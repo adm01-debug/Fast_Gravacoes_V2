@@ -13,9 +13,9 @@
 // endpoint, no cabecalho `X-Fast-Signature: sha256=<hex>`. O cliente confere
 // do lado dele que a chamada veio daqui e nao de um terceiro.
 // ============================================================================
-import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.119.0';
 import { requireUserOrCronSecret } from '../_shared/cronAuth.ts';
-import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
+import { getCorsHeaders } from '../_shared/cors.ts';
 import { createLogger, getOrCreateRequestId } from '../_shared/logger.ts';
 
 const MAX_ENTREGAS_POR_RODADA = 25;
@@ -34,8 +34,9 @@ async function assinar(segredo: string, corpo: string): Promise<string> {
 }
 
 Deno.serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: getCorsHeaders(req) });
+  }
 
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: 'webhook-dispatch', requestId });
@@ -122,9 +123,9 @@ Deno.serve(async (req) => {
       { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
     );
   } catch (e) {
-    // O detalhe vai so para o log; o corpo da resposta nao expoe mensagem interna.
+    const mensagem = e instanceof Error ? e.message : String(e);
     log.error('falha ao despachar webhooks', e);
-    return new Response(JSON.stringify({ error: 'Falha ao despachar webhooks' }), {
+    return new Response(JSON.stringify({ error: mensagem }), {
       status: 500,
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });

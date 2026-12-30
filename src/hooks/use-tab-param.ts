@@ -9,12 +9,10 @@ import { useSearchParams } from 'react-router-dom';
  */
 export function useTabParam<T extends string>(
   defaultTab: T,
-  validTabs?: readonly T[],
-  /** Nome do parametro quando a tela tem mais de uma aba na URL (ex.: modal sobre uma pagina com abas). */
-  param = 'tab'
+  validTabs?: readonly T[]
 ): readonly [T, (next: T) => void] {
   const [searchParams, setSearchParams] = useSearchParams();
-  const raw = searchParams.get(param);
+  const raw = searchParams.get('tab');
 
   const tab = useMemo<T>(() => {
     if (!raw) return defaultTab;
@@ -27,14 +25,14 @@ export function useTabParam<T extends string>(
       setSearchParams(
         (params) => {
           const novos = new URLSearchParams(params);
-          if (next === defaultTab) novos.delete(param);
-          else novos.set(param, next);
+          if (next === defaultTab) novos.delete('tab');
+          else novos.set('tab', next);
           return novos;
         },
         { replace: true }
       );
     },
-    [defaultTab, param, setSearchParams]
+    [defaultTab, setSearchParams]
   );
 
   return [tab, setTab] as const;
