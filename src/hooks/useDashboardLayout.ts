@@ -1,20 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
-import { z } from 'zod';
-import { logger } from '@/lib/logger';
-
-const widgetConfigSchema = z.object({
-  id: z.string(),
-  title: z.string(),
-  section: z.enum(['main', 'sidebar', 'efficiency', 'bottom']),
-  visible: z.boolean(),
-  order: z.number(),
-});
-
-const layoutSchema = z.array(widgetConfigSchema);
 
 export interface WidgetConfig {
   id: string;
@@ -63,20 +50,14 @@ export function useDashboardLayout() {
         if (error) throw error;
 
         if (data?.layout) {
-          const result = layoutSchema.safeParse(data.layout);
-          
-          if (result.success) {
-            const parsed = result.data;
-            // Merge with defaults to handle any new widgets added in code
-            const merged = DEFAULT_WIDGETS.map(defaultWidget => {
-              const savedWidget = parsed.find(w => w.id === defaultWidget.id);
-              return savedWidget ? { ...defaultWidget, ...savedWidget } : defaultWidget;
-            });
-            setWidgets(merged);
-            return;
-          } else {
-            logger.warn('Layout de dashboard inválido no banco', result.error, 'useDashboardLayout');
-          }
+          const parsed = data.layout as unknown as WidgetConfig[];
+          // Merge with defaults to handle any new widgets added in code
+          const merged = DEFAULT_WIDGETS.map(defaultWidget => {
+            const savedWidget = parsed.find(w => w.id === defaultWidget.id);
+            return savedWidget ? { ...defaultWidget, ...savedWidget } : defaultWidget;
+          });
+          setWidgets(merged);
+          return;
         }
 
         // 2. Fallback to localStorage
@@ -117,9 +98,9 @@ export function useDashboardLayout() {
         .from('dashboard_layouts')
         .upsert({
           user_id: user.id,
-          layout: newWidgets as unknown as Json,
+          layout: newWidgets as any,
           updated_at: new Date().toISOString()
-        }, { onConflict: 'user_id' });
+        } as any, { onConflict: 'user_id' });
 
       if (error) throw error;
     } catch (error) {

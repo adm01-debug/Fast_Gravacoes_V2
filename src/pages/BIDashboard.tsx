@@ -1,24 +1,22 @@
 import { useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { logger } from '@/lib/logger';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useKPIs } from '@/features/analytics/hooks/useKPIs';
-import { useOEE } from '@/features/production';
-import { useSchedulingData } from '@/features/jobs';
-import { useOperators } from '@/features/production';
-import { useOperatorMachines } from '@/features/production';
+import { useKPIs } from '@/hooks/useKPIs';
+import { useOEE } from '@/hooks/useOEE';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { useOperators } from '@/hooks/useOperators';
+import { useOperatorMachines } from '@/hooks/useOperatorMachines';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { BIStatCard } from '@/features/analytics/components/bi/BIStatCard';
-import { BILoadingSkeleton } from '@/features/analytics/components/bi/BILoadingSkeleton';
-import { BIPeriodFilters } from '@/features/analytics/components/bi/BIPeriodFilters';
-import { BIHeader } from '@/features/analytics/components/bi/BIHeader';
-import { FuturisticBI } from '@/features/analytics/components/bi/FuturisticBI';
-import { BINormalView } from '@/features/analytics/components/bi/BINormalView';
-import { DrillDownDialog } from '@/features/analytics/components/bi/drilldown/DrillDownDialog';
-import { BIJob } from '@/features/analytics/components/bi/types';
+import { BIStatCard } from '@/components/bi/BIStatCard';
+import { BILoadingSkeleton } from '@/components/bi/BILoadingSkeleton';
+import { BIPeriodFilters } from '@/components/bi/BIPeriodFilters';
+import { BIHeader } from '@/components/bi/BIHeader';
+import { FuturisticBI } from '@/components/bi/FuturisticBI';
+import { BINormalView } from '@/components/bi/BINormalView';
+import { DrillDownDialog } from '@/components/bi/drilldown/DrillDownDialog';
 import { useToast } from '@/hooks/use-toast';
 import {
   TrendingUp, AlertTriangle, Printer, CheckCircle, Clock, Target,
@@ -34,44 +32,16 @@ import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO, diff
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { DelaysAnalysis } from '@/features/analytics/components/bi/delays/DelaysAnalysis';
-import { LossesTable } from '@/features/analytics/components/bi/losses/LossesTable';
-import { AIInsights } from '@/features/analytics/components/bi/AIInsights';
+import { DelaysAnalysis } from '@/components/bi/delays/DelaysAnalysis';
+import { LossesTable } from '@/components/bi/losses/LossesTable';
+import { AIInsights } from '@/components/bi/AIInsights';
 
-import { BIMetrics, BIJob } from '@/features/analytics/types';
+import { BIMetrics, BIJob } from '@/types/bi';
 type PeriodFilter = '7d' | '30d' | '90d' | 'custom';
 interface DateRange { from: Date; to: Date; }
 
 import { CHART_COLORS, PIE_COLORS, STUDIO_MAP, STUDIO_LIST } from '@/constants/biConstants';
 
-function getComparisonDelta(current: number, previous: number) {
-  if (previous === 0) return { delta: 0, trend: 'neutral' as const };
-  const delta = ((current - previous) / previous) * 100;
-  return { delta: Math.abs(delta), trend: delta > 0 ? 'up' as const : delta < 0 ? 'down' as const : 'neutral' as const };
-}
-
-function ComparisonKPICard({ title, value1, value2, icon: Icon, format: formatFn = (v: number) => v.toLocaleString(), higherIsBetter = true }: { title: string; value1: number; value2: number; icon: React.ElementType; format?: (v: number) => string; higherIsBetter?: boolean }) {
-  const { delta, trend } = getComparisonDelta(value1, value2);
-  const isPositive = higherIsBetter ? trend === 'up' : trend === 'down';
-  return (
-    <Card className="card-interactive overflow-hidden group hover:shadow-glow-primary transition-all duration-300">
-      <CardContent className="pt-6">
-        <div className="flex items-start justify-between mb-4">
-          <p className="text-sm font-medium text-muted-foreground">{title}</p>
-          <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-all"><Icon className="h-5 w-5 text-primary" /></div>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          <div><p className="text-xs text-muted-foreground">Período 1</p><p className="text-2xl font-bold gradient-text">{formatFn(value1)}</p></div>
-          <div><p className="text-xs text-muted-foreground">Período 2</p><p className="text-2xl font-bold text-muted-foreground">{formatFn(value2)}</p></div>
-        </div>
-        <div className={cn("mt-4 flex items-center gap-2 text-sm font-medium", isPositive ? "text-success" : trend === 'neutral' ? "text-muted-foreground" : "text-primary")}>
-          {trend === 'up' ? <ArrowUp className="h-4 w-4" /> : trend === 'down' ? <ArrowDown className="h-4 w-4" /> : <Minus className="h-4 w-4" />}
-          <span>{delta.toFixed(1)}% {trend === 'up' ? 'maior' : trend === 'down' ? 'menor' : 'igual'}</span>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
 
 export default function BIDashboard() {
   const navigate = useNavigate();
@@ -250,6 +220,35 @@ export default function BIDashboard() {
     return filter === '7d' ? 'Últimos 7 dias' : filter === '90d' ? 'Últimos 90 dias' : 'Últimos 30 dias';
   };
 
+  const getComparisonDelta = (current: number, previous: number) => {
+    if (previous === 0) return { delta: 0, trend: 'neutral' as const };
+    const delta = ((current - previous) / previous) * 100;
+    return { delta: Math.abs(delta), trend: delta > 0 ? 'up' as const : delta < 0 ? 'down' as const : 'neutral' as const };
+  };
+
+  const ComparisonKPICard = ({ title, value1, value2, icon: Icon, format: formatFn = (v: number) => v.toLocaleString(), higherIsBetter = true }: { title: string; value1: number; value2: number; icon: React.ElementType; format?: (v: number) => string; higherIsBetter?: boolean }) => {
+    const { delta, trend } = getComparisonDelta(value1, value2);
+    const isPositive = higherIsBetter ? trend === 'up' : trend === 'down';
+    return (
+      <Card className="card-interactive overflow-hidden group hover:shadow-glow-primary transition-all duration-300">
+        <CardContent className="pt-6">
+          <div className="flex items-start justify-between mb-4">
+            <p className="text-sm font-medium text-muted-foreground">{title}</p>
+            <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-all"><Icon className="h-5 w-5 text-primary" /></div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div><p className="text-xs text-muted-foreground">Período 1</p><p className="text-2xl font-bold gradient-text">{formatFn(value1)}</p></div>
+            <div><p className="text-xs text-muted-foreground">Período 2</p><p className="text-2xl font-bold text-muted-foreground">{formatFn(value2)}</p></div>
+          </div>
+          <div className={cn("mt-4 flex items-center gap-2 text-sm font-medium", isPositive ? "text-success" : trend === 'neutral' ? "text-muted-foreground" : "text-primary")}>
+            {trend === 'up' ? <ArrowUp className="h-4 w-4" /> : trend === 'down' ? <ArrowDown className="h-4 w-4" /> : <Minus className="h-4 w-4" />}
+            <span>{delta.toFixed(1)}% {trend === 'up' ? 'maior' : trend === 'down' ? 'menor' : 'igual'}</span>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  };
+
   const handleDrillDown = (title: string, jobs: BIJob[]) => {
     setDrillDownTitle(title);
     setDrillDownJobs(jobs.map(j => ({
@@ -302,9 +301,9 @@ export default function BIDashboard() {
         doc.rect(0, 0, 210, 30, 'F');
         doc.setFontSize(18);
         doc.setTextColor(255, 255, 255);
-        doc.text('FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO', 105, 15, { align: 'center' });
+        doc.text('FAST GRAVAÇÕES - DETALHAMENTO BI', 105, 15, { align: 'center' });
         doc.setFontSize(10);
-        doc.text(`QUALIDADE + VELOCIDADE | RELATÓRIO: ${drillDownTitle.toUpperCase()}`, 105, 22, { align: 'center' });
+        doc.text(`RELATÓRIO: ${drillDownTitle.toUpperCase()}`, 105, 22, { align: 'center' });
 
         // Info
         doc.setTextColor(100);
@@ -343,7 +342,7 @@ export default function BIDashboard() {
         description: `O relatório foi baixado com sucesso.`,
       });
     } catch (error) {
-      logger.error('Falha na exportação de relatório BI', error, 'BIDashboard');
+      console.error('Export error:', error);
       toast({
         title: "Erro na exportação",
         description: "Não foi possível gerar o arquivo.",
@@ -385,7 +384,7 @@ export default function BIDashboard() {
         description: "O PDF foi baixado com sucesso.",
       });
     } catch (error) {
-      logger.error('Falha na exportação full do dashboard BI', error, 'BIDashboard');
+      console.error('Full export error:', error);
       toast({
         title: "Erro na exportação",
         description: "Não foi possível capturar o dashboard.",
@@ -546,7 +545,7 @@ export default function BIDashboard() {
           open={drillDownOpen}
           onOpenChange={setDrillDownOpen}
           title={drillDownTitle}
-          jobs={drillDownJobs as any}
+          jobs={drillDownJobs}
           onExport={handleExport}
         />
       </div>
