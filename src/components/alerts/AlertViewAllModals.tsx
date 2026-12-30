@@ -3,11 +3,11 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Calendar, ChevronRight } from "lucide-react";
-import { DbJob, StuckJob } from "@/features/jobs";
-import { parseDateOnly } from "@/lib/dateUtils";
-import { BottleneckAlert, LoadBalancingSuggestion } from "@/features/analytics";
+import { DbJob } from "@/hooks/useJobs";
+import { BottleneckAlert } from "@/hooks/useBottleneckPrediction";
+import { LoadBalancingSuggestion } from "@/hooks/useLoadBalancing";
+import { StuckJob } from "@/hooks/useStuckJobsDetection";
 import { priorityColors, priorityLabels } from "./AlertJobCard";
-
 
 interface JobsViewAllProps {
   jobs: DbJob[];
@@ -39,7 +39,7 @@ export function JobsViewAll({ jobs, onJobClick, getTechniqueById }: JobsViewAllP
                   <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <Calendar className="h-3 w-3" />
-                      {job.scheduled_date ? (parseDateOnly(job.scheduled_date)?.toLocaleDateString('pt-BR') ?? '-') : '-'}
+                      {job.scheduled_date ? new Date(job.scheduled_date).toLocaleDateString('pt-BR') : '-'}
                     </span>
                     <Badge
                       variant="outline"
@@ -141,7 +141,7 @@ export function StuckJobsViewAll({ stuckJobs, onJobClick, getTechniqueById }: St
               className={`p-3 rounded-lg border cursor-pointer transition-colors ${
                 stuck.severity === 'critical'
                   ? 'bg-primary/10 border-primary/30 hover:bg-primary/20'
-                  : 'bg-warning/10 border-warning/30 hover:bg-warning/20'
+                  : 'bg-amber-500/10 border-amber-500/30 hover:bg-amber-500/20'
               }`}
             >
               <div className="flex items-center justify-between">
