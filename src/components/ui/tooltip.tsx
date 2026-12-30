@@ -9,11 +9,8 @@ const TooltipProvider = TooltipPrimitive.Provider;
 // quebra com "must be used within TooltipProvider"). Montamos um provider por
 // Tooltip para que nenhum consumidor — inclusive testes que renderizam o
 // componente isolado — precise envolver a árvore manualmente.
-const Tooltip = ({
-  delayDuration,
-  ...props
-}: React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Root> & { delayDuration?: number }) => (
-  <TooltipProvider delayDuration={delayDuration}>
+const Tooltip = (props: React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Root>) => (
+  <TooltipProvider>
     <TooltipPrimitive.Root {...props} />
   </TooltipProvider>
 );
