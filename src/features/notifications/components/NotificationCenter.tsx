@@ -8,7 +8,6 @@ import { useNotifications } from '@/features/notifications';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import { useNavigate } from 'react-router-dom';
 
 const typeColors: Record<string, string> = {
   info: 'bg-blue-500', success: 'bg-green-500', warning: 'bg-yellow-500', error: 'bg-red-500', urgent: 'bg-red-600',
@@ -16,20 +15,11 @@ const typeColors: Record<string, string> = {
 
 export function NotificationCenter() {
   const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead, deleteNotification } = useNotifications();
-  const navigate = useNavigate();
-
-  const handleNotificationClick = (actionUrl: string | null | undefined) => {
-    if (!actionUrl) return;
-    // Only allow same-origin relative paths to prevent open redirect
-    if (actionUrl.startsWith('/') && !actionUrl.startsWith('//')) {
-      navigate(actionUrl);
-    }
-  };
 
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative" aria-label={unreadCount > 0 ? `Notificações (${unreadCount} não lidas)` : 'Notificações'}>
+        <Button variant="ghost" size="icon" className="relative">
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
             <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs">
@@ -52,12 +42,12 @@ export function NotificationCenter() {
                 value="insights"
                 className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none h-8 px-0 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5"
               >
-                <Sparkles className="h-3 w-3 text-warning" />
+                <Sparkles className="h-3 w-3 text-amber-500" />
                 Insights IA
               </TabsTrigger>
             </TabsList>
             <div className="flex items-center gap-1">
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => markAllAsRead()} disabled={unreadCount === 0} title="Marcar todas como lidas" aria-label="Marcar todas como lidas">
+              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => markAllAsRead()} disabled={unreadCount === 0} title="Marcar todas como lidas">
                 <CheckCheck className="h-4 w-4" />
               </Button>
             </div>
@@ -77,15 +67,11 @@ export function NotificationCenter() {
                   {notifications.map((n) => (
                     <div
                       key={n.id}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Notificação: ${n.title || n.type}`}
                       className={cn(
-                        "p-4 hover:bg-accent/40 cursor-pointer transition-colors relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                        "p-4 hover:bg-accent/40 cursor-pointer transition-colors relative group",
                         !n.is_read && "bg-primary/[0.03]"
                       )}
-                      onClick={() => { markAsRead(n.id); handleNotificationClick(n.action_url); }}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); markAsRead(n.id); handleNotificationClick(n.action_url); } }}
+                      onClick={() => { markAsRead(n.id); if (n.action_url) window.location.href = n.action_url; }}
                     >
                       {!n.is_read && <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary" />}
                       <div className="flex items-start gap-3">
@@ -102,11 +88,11 @@ export function NotificationCenter() {
                         </div>
                         <div className="flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                           {!n.is_read && (
-                            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-primary/10 hover:text-primary" aria-label={`Marcar como lida: ${n.title || n.type}`} onClick={(e) => { e.stopPropagation(); markAsRead(n.id); }}>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-primary/10 hover:text-primary" onClick={(e) => { e.stopPropagation(); markAsRead(n.id); }}>
                               <Check className="h-3.5 w-3.5" />
                             </Button>
                           )}
-                          <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-destructive/10 hover:text-destructive" aria-label={`Excluir notificação: ${n.title || n.type}`} onClick={(e) => { e.stopPropagation(); deleteNotification(n.id); }}>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-destructive/10 hover:text-destructive" onClick={(e) => { e.stopPropagation(); deleteNotification(n.id); }}>
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
                         </div>
@@ -121,34 +107,34 @@ export function NotificationCenter() {
           <TabsContent value="insights" className="m-0">
             <ScrollArea className="h-[450px]">
               <div className="p-4 space-y-4">
-                <div className="p-4 rounded-xl bg-warning/5 border border-warning/20 relative overflow-hidden group hover:border-warning/40 transition-all">
+                <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 relative overflow-hidden group hover:border-amber-500/40 transition-all">
                   <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform">
-                    <BrainCircuit className="h-12 w-12 text-warning" />
+                    <BrainCircuit className="h-12 w-12 text-amber-500" />
                   </div>
                   <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="outline" className="bg-warning/10 text-warning border-warning/30 text-[9px] font-black uppercase tracking-tighter">
+                    <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-500/30 text-[9px] font-black uppercase tracking-tighter">
                       Otimização de Setup
                     </Badge>
                   </div>
-                  <h4 className="font-bold text-sm text-warning">Recomendação de Fluxo</h4>
+                  <h4 className="font-bold text-sm text-amber-700">Recomendação de Fluxo</h4>
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                     Mover <span className="text-foreground font-bold">Job #4521</span> para a <span className="text-foreground font-bold">Máquina 08</span> reduzirá o tempo de setup em 22 minutos devido à similaridade de cor da tinta atual.
                   </p>
-                  <Button variant="link" className="text-warning p-0 h-auto text-[10px] font-bold mt-3 uppercase tracking-wider">
+                  <Button variant="link" className="text-amber-600 p-0 h-auto text-[10px] font-bold mt-3 uppercase tracking-wider">
                     Aplicar recomendação →
                   </Button>
                 </div>
 
-                <div className="p-4 rounded-xl bg-success/5 border border-success/20 relative overflow-hidden group hover:border-success/40 transition-all">
+                <div className="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/20 relative overflow-hidden group hover:border-emerald-500/40 transition-all">
                   <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform">
-                    <TrendingUp className="h-12 w-12 text-success" />
+                    <TrendingUp className="h-12 w-12 text-emerald-500" />
                   </div>
                   <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="outline" className="bg-success/10 text-success border-success/30 text-[9px] font-black uppercase tracking-tighter">
+                    <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-[9px] font-black uppercase tracking-tighter">
                       High Performance
                     </Badge>
                   </div>
-                  <h4 className="font-bold text-sm text-success">Recorde de Eficiência</h4>
+                  <h4 className="font-bold text-sm text-emerald-700">Recorde de Eficiência</h4>
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                     Operador <span className="text-foreground font-bold">Marcos Silva</span> está operando com <span className="text-foreground font-bold">98.2% de OEE</span> na última hora. Considerar envio de badge de "Mestre da Eficiência".
                   </p>
