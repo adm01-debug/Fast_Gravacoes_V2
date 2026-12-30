@@ -116,7 +116,7 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm text-title flex items-center gap-2">
             <Cpu className="h-4 w-4 text-primary animate-float" />
-            <span className="gradient-text font-black uppercase tracking-tighter">Status das Máquinas</span>
+            <span className="gradient-text font-black uppercase tracking-tighter">Status das Máquinas 12/10</span>
           </CardTitle>
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="hidden xl:flex text-[8px] gap-1 h-5 px-1.5 glass border-primary/30 text-primary font-black animate-pulse">
