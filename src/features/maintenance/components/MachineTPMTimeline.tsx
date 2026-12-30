@@ -5,12 +5,12 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import {
   CheckCircle2, Clock, Wrench, Package,
-  Camera, User, ArrowRight, AlertTriangle, Eye
+  User, AlertTriangle, Eye
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { ExecutionDetailsModal } from './ExecutionDetailsModal';
+import { formatarMoeda } from "@/lib/format";
 
 interface MachineTimelineProps {
   machineId: string;
@@ -89,7 +89,7 @@ export function MachineTPMTimeline({ machineId }: MachineTimelineProps) {
                 <div className="flex flex-wrap gap-3">
                   <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
                     <Package className="h-3 w-3" />
-                    {record.total_cost > 0 ? `R$ ${record.total_cost.toFixed(2)} em peças` : 'Sem troca de peças'}
+                    {record.total_cost > 0 ? `${formatarMoeda(record.total_cost)} em peças` : 'Sem troca de peças'}
                   </div>
                   <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
                     <Clock className="h-3 w-3" />
