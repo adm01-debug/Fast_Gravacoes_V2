@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 
 export interface OperatorAudit {
   id: string;
@@ -22,10 +23,12 @@ export function useOperatorAudit(operatorId?: string) {
         query = query.eq('operator_id', operatorId);
       }
 
-      const { data, error } = await query.order('created_at', { ascending: false });
-
-      if (error) throw error;
-      return data as OperatorAudit[];
+      // A.5.4: sem paginacao o PostgREST corta em max-rows (1000) e o resto da
+      // auditoria do operador some sem erro.
+      const rows = await fetchAllRows<OperatorAudit>((o, l) =>
+        query.order('created_at', { ascending: false }).range(o, o + l - 1),
+      );
+      return rows;
     },
   });
 
