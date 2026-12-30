@@ -20,6 +20,14 @@ export interface SlaHeatmapData {
   peakLabel: string | null;
 }
 
+type UntypedSupabase = {
+  from: (t: string) => {
+    select: (cols?: string) => {
+      gte: (col: string, v: string) => Promise<{ data: unknown[] | null; error: unknown }>;
+    };
+  };
+};
+
 const WEEKDAY_LABELS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 export function usePackagingSlaHeatmap(
@@ -32,7 +40,8 @@ export function usePackagingSlaHeatmap(
     queryKey: ['packaging-sla-heatmap', days, settings?.id ?? 'defaults', overrides?.length ?? 0],
     queryFn: async () => {
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-      const { data, error } = await supabase
+      const db = supabase as unknown as UntypedSupabase;
+      const { data, error } = await db
         .from('packaging_tasks')
         .select('id,status,created_at,started_at,completed_at,jobs(technique_id,client)')
         .gte('created_at', since);
