@@ -1,12 +1,10 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { Button } from './button';
-import { supabase } from '@/integrations/supabase/client';
 
 interface Props {
   children: ReactNode;
   fallback?: ReactNode;
-  componentName?: string;
 }
 
 interface State {
@@ -25,53 +23,12 @@ export class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, error };
   }
 
-  async componentDidCatch(error: Error, errorInfo: ErrorInfo): Promise<void> {
+  componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     this.setState({ errorInfo });
-
-    // Log síncrono primeiro: o insert em error_logs abaixo é best-effort e
-    // falha silenciosamente offline, então sem isso o erro real nunca chega
-    // a lugar nenhum (nem console, nem trace do Playwright, nem o DOM do
-    // fallback, que só mostra uma mensagem genérica).
-    console.error(
-      `[ErrorBoundary${this.props.componentName ? `:${this.props.componentName}` : ''}]`,
-      error,
-      errorInfo.componentStack
-    );
-
-    // Segundo canal, síncrono e que funciona offline (ao contrário do insert
-    // abaixo): grava em localStorage pra diagnóstico via E2E/DevTools quando
-    // nem console nem o insert no Supabase estão disponíveis no momento do
-    // crash.
-    try {
-      localStorage.setItem('__last_error_boundary_crash__', JSON.stringify({
-        message: error.message,
-        stack: error.stack,
-        componentStack: errorInfo.componentStack,
-        componentName: this.props.componentName ?? null,
-        timestamp: new Date().toISOString(),
-      }));
-    } catch {
-      // best-effort; nunca deve mascarar o erro original.
-    }
-
-    // Automatically log error to database
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-
-      await supabase.from('error_logs').insert({
-        message: error.message,
-        stack: error.stack,
-        component_name: this.props.componentName || 'Unknown Component',
-        url: window.location.href,
-        user_id: user?.id,
-        metadata: {
-          componentStack: errorInfo.componentStack,
-          userAgent: navigator.userAgent,
-          timestamp: new Date().toISOString()
-        }
-      });
-    } catch {
-      // Persistir o log de erro é best-effort; nunca deve mascarar o erro original.
+    
+    // Log error only in development
+    if (import.meta.env.DEV) {
+      console.error('ErrorBoundary caught an error:', error, errorInfo);
     }
   }
 
@@ -99,9 +56,9 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="mx-auto w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center">
               <AlertTriangle className="h-8 w-8 text-destructive" />
             </div>
-
+            
             <div className="space-y-2">
-              <h1 className="text-2xl text-title font-bold text-foreground">
+              <h1 className="text-2xl font-display font-bold text-foreground">
                 Algo deu errado
               </h1>
               <p className="text-muted-foreground">
@@ -109,16 +66,11 @@ export class ErrorBoundary extends Component<Props, State> {
               </p>
             </div>
 
-            {this.state.error && (
-              <div className="bg-destructive/5 border border-destructive/20 rounded-lg p-4 text-left space-y-2">
-                <p className="text-sm text-destructive font-semibold">
-                  Ocorreu um erro interno. Os detalhes foram registrados para análise.
+            {import.meta.env.DEV && this.state.error && (
+              <div className="bg-destructive/5 border border-destructive/20 rounded-lg p-4 text-left">
+                <p className="text-sm font-mono text-destructive break-all">
+                  {this.state.error.message}
                 </p>
-                {this.props.componentName && (
-                  <p className="text-[11px] text-muted-foreground font-mono">
-                    Módulo: {this.props.componentName}
-                  </p>
-                )}
               </div>
             )}
 
