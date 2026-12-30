@@ -44,7 +44,7 @@ export const Bitrix24SyncPanel = () => {
 
   const handleReauthorize = () => {
     if (oauthStatus?.authorizationUrl) {
-      window.open(sanitizeUrl(oauthStatus.authorizationUrl), '_blank');
+      window.open(sanitizeUrl(oauthStatus.authorizationUrl), '_blank', 'noopener,noreferrer');
     }
   };
 
