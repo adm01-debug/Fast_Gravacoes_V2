@@ -59,7 +59,7 @@ export default function ReportBuilderPage() {
   const originLabel = ROTULO_ORIGEM[origem.split('?')[0]] ?? 'a tela anterior';
   const queryClient = useQueryClient();
 
-  const { data: reportData, isLoading, isError, refetch } = useQuery({
+  const { data: reportData, isLoading } = useQuery({
     queryKey: ['report-preview', selectedTable, selectedColumns, dateRange, selectedStatus],
     queryFn: async () => {
       let query = supabase
@@ -344,8 +344,6 @@ export default function ReportBuilderPage() {
             onToggleColumn={toggleColumn}
             reportData={reportData as Record<string, unknown>[] | undefined}
             isLoading={isLoading}
-            isError={isError}
-            onRetry={() => void refetch()}
           />
         </div>
 
