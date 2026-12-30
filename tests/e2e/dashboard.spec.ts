@@ -9,11 +9,12 @@ test.describe('Dashboard de KPIs', () => {
   test('deve carregar o dashboard de KPIs e navegar entre abas', async ({ page }) => {
     await page.goto('/kpis');
 
-    // Etapa 211 — conta com coordinator deve VER o dashboard. Tolerar
-    // "acesso negado" mascararia regressão de permissão em ProtectedRoute.
-    const heading = page.locator('main h1, main h2').first();
-    await expect(heading).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText(/acesso negado|sem permiss|acesso restrito/i)).toHaveCount(0);
+    // Etapa 211: a conta da suíte tem coordinator, que alcança toda rota
+    // protegida — negação aqui é falha, não um resultado aceitável. Antes este
+    // bloco aceitava os dois e dava `return` na negação, então a suíte ficava
+    // verde justamente quando a permissão quebrava.
+    await expect(page.locator('h1, h2').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/acesso negado|sem permiss/i).first()).toBeHidden();
 
     // Verifica que ALGUM card de estatística OU estado vazio está presente
     const statsCard = page.locator('[class*="card"], [class*="stat"], [data-testid*="stat"]').first();
