@@ -41,7 +41,7 @@ export function MaterialCalculator({
             type="number"
             value={productionQuantity}
             onChange={(e) => setProductionQuantity(Number(e.target.value))}
-            className="w-16 bg-transparent border-none text-[10px] font-bold text-primary focus:ring-0 p-0 text-center"
+            className="w-16 bg-transparent border-none text-[10px] font-bold text-primary focus:ring-2 focus:ring-ring p-0 text-center"
           />
           <span className="text-[10px] font-bold text-primary">UNIDADES</span>
         </div>

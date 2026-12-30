@@ -12,7 +12,13 @@ vi.mock('@/components/layout/MainLayout', () => ({ MainLayout: passthrough }));
 vi.mock('@/components/navigation/Breadcrumbs', () => ({ Breadcrumbs: () => null }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-const estado = { arquivadas: [] as unknown[], erro: null as Error | null, carregando: false };
+const estado = {
+  arquivadas: [] as unknown[],
+  // Lista da tabela `jobs` (OS em operacao). Vazia = nenhum numero em uso.
+  ativas: [] as unknown[],
+  erro: null as Error | null,
+  carregando: false,
+};
 const refetchPaginado = vi.fn();
 
 vi.mock('@/features/jobs', () => ({
@@ -22,10 +28,10 @@ vi.mock('@/features/jobs', () => ({
     error: estado.erro,
     refetch: vi.fn(),
   }),
-  useJobs: () => ({ data: [], refetch: vi.fn() }),
-  // A pagina le a lista paginada no banco para paginar e filtrar; aqui devolve
-  // a mesma lista do mock de archived_jobs.
-  usePaginatedJobs: () => ({
+  useJobs: () => ({ data: estado.ativas, refetch: vi.fn() }),
+  // A tela pagina `archived_jobs` no banco; aqui devolve a mesma lista do mock
+  // de `useArchivedJobs` (o total sai do count exato da consulta).
+  usePaginatedArchivedJobs: () => ({
     data: estado.arquivadas,
     totalCount: estado.arquivadas.length,
     isLoading: estado.carregando,
@@ -70,6 +76,7 @@ const UMA_OS = {
 describe('ArchivedJobsPage', () => {
   beforeEach(() => {
     estado.arquivadas = [];
+    estado.ativas = [];
     estado.erro = null;
     estado.carregando = false;
   });
@@ -105,5 +112,23 @@ describe('ArchivedJobsPage', () => {
   it('lista vazia de verdade explica como arquivar', () => {
     renderizar();
     expect(screen.getByText('Nenhuma OS arquivada ainda')).toBeInTheDocument();
+  });
+
+  it('deslizar o cartao revela o atalho de restaurar', () => {
+    estado.arquivadas = [UMA_OS];
+    renderizar();
+
+    // O botao "Restaurar" sempre aparece; o atalho de deslize e' o segundo,
+    // montado pelo preset e escondido atras do cartao.
+    expect(screen.getAllByText('Restaurar')).toHaveLength(2);
+  });
+
+  it('nao oferece deslizar quando o numero ja esta em uso por uma OS ativa', () => {
+    estado.arquivadas = [UMA_OS];
+    estado.ativas = [{ id: 'b1', order_number: 'OS-900' }];
+    renderizar();
+
+    expect(screen.getByText('número em uso')).toBeInTheDocument();
+    expect(screen.getAllByText('Restaurar')).toHaveLength(1);
   });
 });

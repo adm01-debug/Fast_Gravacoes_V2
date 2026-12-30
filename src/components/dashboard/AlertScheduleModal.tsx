@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useId } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,7 +7,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Calendar, Clock, Sparkles, Settings2, ListTodo, AlertCircle, Check, X, TrendingUp, TrendingDown, Info, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Card } from '@/components/ui/card';
 import { clickableProps } from '@/lib/a11y';
@@ -67,6 +66,7 @@ interface AlertScheduleModalProps {
 }
 
 export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, machines, onScheduled }: AlertScheduleModalProps) {
+  const campoUid = useId();
   const [scheduleDate, setScheduleDate] = useState('');
   const [startTime, setStartTime] = useState('08:00');
   const [selectedMachineId, setSelectedMachineId] = useState('');
@@ -199,14 +199,16 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                 <div {...clickableProps(handleOpenOptimization, { label: 'Analisar otimização' })} className="p-3 bg-primary/10 border border-primary/30 rounded-lg cursor-pointer hover:bg-primary/20 transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary" /><span className="text-sm font-medium text-primary">Sugestão Inteligente</span></div>
+                    {/* O cartao inteiro ja abre a analise (clickableProps na div acima), mas o
+                        botao tem de fazer o que o rotulo promete por conta propria: sem onClick
+                        ele dependia do clique borbulhar e, dentro de um role="button", nao era
+                        acao de verdade. stopPropagation evita o pai disparar de novo. */}
                     <Button
+                      type="button"
                       size="sm"
                       variant="ghost"
                       className="h-6 text-xs group-hover:bg-primary group-hover:text-primary-foreground"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        handleOpenOptimization();
-                      }}
+                      onClick={(e) => { e.stopPropagation(); handleOpenOptimization(); }}
                     >
                       Analisar Otimização
                     </Button>
@@ -215,8 +217,8 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                 </div>
               )}
               <div className="grid gap-4">
-                <div className="space-y-2"><Label>Data</Label><Input type="date" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)} min={format(new Date(), 'yyyy-MM-dd')} /></div>
-                <div className="space-y-2"><Label>Horário de Início</Label><Input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} min="07:00" max="20:00" /></div>
+                <div className="space-y-2"><Label htmlFor={`${campoUid}-1`}>Data</Label><Input id={`${campoUid}-1`} type="date" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)} min={format(new Date(), 'yyyy-MM-dd')} /></div>
+                <div className="space-y-2"><Label htmlFor={`${campoUid}-2`}>Horário de Início</Label><Input id={`${campoUid}-2`} type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} min="07:00" max="20:00" /></div>
                 <div className="space-y-2">
                   <Label>Máquina</Label>
                   <div className="flex gap-2">

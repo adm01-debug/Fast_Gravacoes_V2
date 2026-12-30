@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -26,6 +26,7 @@ import { formatarMoeda } from "@/lib/format";
 
 
 export default function EnergyDashboard() {
+  const campoUid = useId();
   const navigate = useNavigate();
   // A.18.41: saiu do `window.confirm` — mesmo diálogo do restante do sistema.
   const { confirm } = useConfirmation();
@@ -155,9 +156,9 @@ export default function EnergyDashboard() {
                 <DialogHeader><DialogTitle>Cadastrar Meta de Energia</DialogTitle></DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label>Máquina</Label>
+                    <Label htmlFor={`${campoUid}-1`}>Máquina</Label>
                     <Select value={novaMeta.machine_id} onValueChange={(v) => setNovaMeta(prev => ({ ...prev, machine_id: v }))}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger id={`${campoUid}-1`}><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">Fábrica inteira</SelectItem>
                         {machines?.map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
@@ -166,9 +167,9 @@ export default function EnergyDashboard() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Tipo de meta</Label>
+                      <Label htmlFor={`${campoUid}-2`}>Tipo de meta</Label>
                       <Select value={novaMeta.target_type} onValueChange={(v) => setNovaMeta(prev => ({ ...prev, target_type: v }))}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger id={`${campoUid}-2`}><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="consumption">Consumo (kWh)</SelectItem>
                           <SelectItem value="cost">Custo (R$)</SelectItem>
@@ -177,13 +178,13 @@ export default function EnergyDashboard() {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label>Valor da meta *</Label>
-                      <Input type="number" step="0.01" value={novaMeta.target_value} onChange={(e) => setNovaMeta(prev => ({ ...prev, target_value: e.target.value }))} placeholder="Ex: 8500" />
+                      <Label htmlFor={`${campoUid}-3`}>Valor da meta *</Label>
+                      <Input id={`${campoUid}-3`} type="number" step="0.01" value={novaMeta.target_value} onChange={(e) => setNovaMeta(prev => ({ ...prev, target_value: e.target.value }))} placeholder="Ex: 8500" />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2"><Label>Início</Label><Input type="date" value={novaMeta.period_start} onChange={(e) => setNovaMeta(prev => ({ ...prev, period_start: e.target.value }))} /></div>
-                    <div className="space-y-2"><Label>Fim</Label><Input type="date" value={novaMeta.period_end} onChange={(e) => setNovaMeta(prev => ({ ...prev, period_end: e.target.value }))} /></div>
+                    <div className="space-y-2"><Label htmlFor={`${campoUid}-4`}>Início</Label><Input id={`${campoUid}-4`} type="date" value={novaMeta.period_start} onChange={(e) => setNovaMeta(prev => ({ ...prev, period_start: e.target.value }))} /></div>
+                    <div className="space-y-2"><Label htmlFor={`${campoUid}-5`}>Fim</Label><Input id={`${campoUid}-5`} type="date" value={novaMeta.period_end} onChange={(e) => setNovaMeta(prev => ({ ...prev, period_end: e.target.value }))} /></div>
                   </div>
                   <Button onClick={salvarMeta} className="w-full gradient-primary" disabled={createTarget.isPending}>{createTarget.isPending ? 'Salvando...' : 'Cadastrar Meta'}</Button>
                 </div>
@@ -195,16 +196,16 @@ export default function EnergyDashboard() {
                 <DialogHeader><DialogTitle>Registrar Leitura de Energia</DialogTitle></DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label>Máquina *</Label>
+                    <Label htmlFor={`${campoUid}-6`}>Máquina *</Label>
                     <Select value={newConsumption.machine_id} onValueChange={(v) => setNewConsumption(prev => ({ ...prev, machine_id: v }))}>
-                      <SelectTrigger><SelectValue placeholder="Selecione a máquina" /></SelectTrigger>
+                      <SelectTrigger id={`${campoUid}-6`}><SelectValue placeholder="Selecione a máquina" /></SelectTrigger>
                       <SelectContent>{machines?.map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-2"><Label>Consumo (kWh) *</Label><Input type="number" step="0.01" value={newConsumption.consumption_kwh} onChange={(e) => setNewConsumption(prev => ({ ...prev, consumption_kwh: e.target.value }))} placeholder="Ex: 125.50" /></div>
+                  <div className="space-y-2"><Label htmlFor={`${campoUid}-7`}>Consumo (kWh) *</Label><Input id={`${campoUid}-7`} type="number" step="0.01" value={newConsumption.consumption_kwh} onChange={(e) => setNewConsumption(prev => ({ ...prev, consumption_kwh: e.target.value }))} placeholder="Ex: 125.50" /></div>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2"><Label>Fator de Potência</Label><Input type="number" step="0.01" max="1" value={newConsumption.power_factor} onChange={(e) => setNewConsumption(prev => ({ ...prev, power_factor: e.target.value }))} placeholder="Ex: 0.92" /></div>
-                    <div className="space-y-2"><Label>Demanda de Pico (kW)</Label><Input type="number" step="0.1" value={newConsumption.peak_demand_kw} onChange={(e) => setNewConsumption(prev => ({ ...prev, peak_demand_kw: e.target.value }))} placeholder="Ex: 45.5" /></div>
+                    <div className="space-y-2"><Label htmlFor={`${campoUid}-8`}>Fator de Potência</Label><Input id={`${campoUid}-8`} type="number" step="0.01" max="1" value={newConsumption.power_factor} onChange={(e) => setNewConsumption(prev => ({ ...prev, power_factor: e.target.value }))} placeholder="Ex: 0.92" /></div>
+                    <div className="space-y-2"><Label htmlFor={`${campoUid}-9`}>Demanda de Pico (kW)</Label><Input id={`${campoUid}-9`} type="number" step="0.1" value={newConsumption.peak_demand_kw} onChange={(e) => setNewConsumption(prev => ({ ...prev, peak_demand_kw: e.target.value }))} placeholder="Ex: 45.5" /></div>
                   </div>
                   <Button onClick={handleAddConsumption} className="w-full gradient-primary" disabled={addConsumption.isPending}>{addConsumption.isPending ? 'Salvando...' : 'Registrar Leitura'}</Button>
                 </div>
@@ -341,12 +342,12 @@ export default function EnergyDashboard() {
           <DialogContent>
             <DialogHeader><DialogTitle>Corrigir Leitura de Energia</DialogTitle></DialogHeader>
             <div className="space-y-4 py-4">
-              <div className="space-y-2"><Label>Consumo (kWh) *</Label><Input type="number" step="0.01" value={leituraEmEdicao?.consumption_kwh ?? ''} onChange={(e) => setLeituraEmEdicao(prev => prev ? { ...prev, consumption_kwh: e.target.value } : prev)} /></div>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-10`}>Consumo (kWh) *</Label><Input id={`${campoUid}-10`} type="number" step="0.01" value={leituraEmEdicao?.consumption_kwh ?? ''} onChange={(e) => setLeituraEmEdicao(prev => prev ? { ...prev, consumption_kwh: e.target.value } : prev)} /></div>
               <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2"><Label>Fator de Potência</Label><Input type="number" step="0.01" max="1" value={leituraEmEdicao?.power_factor ?? ''} onChange={(e) => setLeituraEmEdicao(prev => prev ? { ...prev, power_factor: e.target.value } : prev)} /></div>
-                <div className="space-y-2"><Label>Demanda de Pico (kW)</Label><Input type="number" step="0.1" value={leituraEmEdicao?.peak_demand_kw ?? ''} onChange={(e) => setLeituraEmEdicao(prev => prev ? { ...prev, peak_demand_kw: e.target.value } : prev)} /></div>
+                <div className="space-y-2"><Label htmlFor={`${campoUid}-11`}>Fator de Potência</Label><Input id={`${campoUid}-11`} type="number" step="0.01" max="1" value={leituraEmEdicao?.power_factor ?? ''} onChange={(e) => setLeituraEmEdicao(prev => prev ? { ...prev, power_factor: e.target.value } : prev)} /></div>
+                <div className="space-y-2"><Label htmlFor={`${campoUid}-12`}>Demanda de Pico (kW)</Label><Input id={`${campoUid}-12`} type="number" step="0.1" value={leituraEmEdicao?.peak_demand_kw ?? ''} onChange={(e) => setLeituraEmEdicao(prev => prev ? { ...prev, peak_demand_kw: e.target.value } : prev)} /></div>
               </div>
-              <div className="space-y-2"><Label>Motivo / observação</Label><Input value={leituraEmEdicao?.notes ?? ''} onChange={(e) => setLeituraEmEdicao(prev => prev ? { ...prev, notes: e.target.value } : prev)} placeholder="Ex: corrigido por leitura do medidor" /></div>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-13`}>Motivo / observação</Label><Input id={`${campoUid}-13`} value={leituraEmEdicao?.notes ?? ''} onChange={(e) => setLeituraEmEdicao(prev => prev ? { ...prev, notes: e.target.value } : prev)} placeholder="Ex: corrigido por leitura do medidor" /></div>
               <p className="text-xs text-muted-foreground">Corrigir o consumo zera o custo calculado da linha; o custo é recalculado com o preço do kWh do período.</p>
               <Button onClick={salvarEdicao} className="w-full gradient-primary" disabled={updateConsumption.isPending}>{updateConsumption.isPending ? 'Salvando...' : 'Salvar Correção'}</Button>
             </div>

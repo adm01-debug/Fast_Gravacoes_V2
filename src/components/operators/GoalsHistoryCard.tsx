@@ -4,11 +4,24 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogFooter,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogAction,
+  AlertDialogCancel,
+} from '@/components/ui/alert-dialog';
+import { EditGoalModal } from '@/components/operators/EditGoalModal';
 import {
   OperatorGoal,
   calculateGoalProgress,
   GOAL_TYPE_LABELS,
-  GoalType
+  GoalType,
+  useOperatorGoals
 } from '@/features/production';
 import { OperatorProductivityMetrics } from '@/features/production';
 import {
@@ -20,6 +33,9 @@ import {
   Calendar,
   ChevronDown,
   ChevronUp,
+  Pencil,
+  Trash2,
+  Loader2,
   BarChart3 } from 'lucide-react';
 import { format, parseISO, isBefore, isAfter } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -53,6 +69,9 @@ interface PeriodGroup {
 export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
   const [selectedOperator, setSelectedOperator] = useState<string>('all');
   const [expandedPeriod, setExpandedPeriod] = useState<string | null>(null);
+  const [goalEmEdicao, setGoalEmEdicao] = useState<OperatorGoal | null>(null);
+  const [goalParaExcluir, setGoalParaExcluir] = useState<OperatorGoal | null>(null);
+  const { deleteGoal, isDeleting } = useOperatorGoals();
 
   // Filter goals by operator
   const filteredGoals = useMemo(() => {
@@ -151,6 +170,83 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
     return value.toLocaleString();
   };
 
+  // A mesma linha de meta serve ao periodo atual e aos anteriores: as acoes
+  // precisam existir nos dois, senao a meta em vigor fica sem correcao.
+  const renderGoalRow = (goal: OperatorGoal) => {
+    const operatorMetrics = operators.find(o => o.operatorId === goal.operator_id);
+    let currentValue = 0;
+    if (operatorMetrics) {
+      switch (goal.goal_type) {
+        case 'efficiency': currentValue = operatorMetrics.efficiencyScore; break;
+        case 'jobs_completed': currentValue = operatorMetrics.totalJobsCompleted; break;
+        case 'pieces_produced': currentValue = operatorMetrics.totalPiecesProduced; break;
+        case 'loss_rate': currentValue = operatorMetrics.lossRate; break;
+      }
+    }
+    const progress = calculateGoalProgress(goal, currentValue);
+
+    return (
+      <div
+        key={goal.id}
+        className="flex items-center justify-between p-2 rounded-md bg-muted/30"
+      >
+        <div className="flex items-center gap-2">
+          <Target className="h-4 w-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm font-medium">
+              {selectedOperator === 'all' && (
+                <span className="text-muted-foreground mr-1">
+                  {getOperatorName(goal.operator_id)}:
+                </span>
+              )}
+              {GOAL_TYPE_LABELS[goal.goal_type as GoalType]}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Meta: {formatValue(goal.target_value, goal.goal_type as GoalType)}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {progress.is_achieved ? (
+            <Badge className="bg-success text-success-foreground">
+              <Trophy className="h-3 w-3 mr-1" />
+              Atingida
+            </Badge>
+          ) : (
+            <Badge variant="destructive">
+              {progress.progress_percentage}%
+            </Badge>
+          )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            aria-label={`Editar meta de ${GOAL_TYPE_LABELS[goal.goal_type as GoalType]} de ${getOperatorName(goal.operator_id)}`}
+            onClick={() => setGoalEmEdicao(goal)}
+          >
+            <Pencil className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 text-destructive hover:text-destructive"
+            aria-label={`Excluir meta de ${GOAL_TYPE_LABELS[goal.goal_type as GoalType]} de ${getOperatorName(goal.operator_id)}`}
+            disabled={isDeleting}
+            onClick={() => setGoalParaExcluir(goal)}
+          >
+            {isDeleting && goalParaExcluir?.id === goal.id ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Trash2 className="h-3.5 w-3.5" />
+            )}
+          </Button>
+        </div>
+      </div>
+    );
+  };
+
   if (goals.length === 0) {
     return (
       <Card className="card-elevated">
@@ -221,6 +317,9 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
                 <p className="text-xs text-muted-foreground">
                   Progresso médio: {currentPeriod.averageProgress}%
                 </p>
+                <div className="space-y-2 mt-3">
+                  {currentPeriod.goals.map(goal => renderGoalRow(goal))}
+                </div>
               </div>
             )}
 
@@ -265,55 +364,7 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
 
                     {expandedPeriod === period.periodKey && (
                       <div className="p-3 pt-0 space-y-2 border-t">
-                        {period.goals.map(goal => {
-                          const operatorMetrics = operators.find(o => o.operatorId === goal.operator_id);
-                          let currentValue = 0;
-                          if (operatorMetrics) {
-                            switch (goal.goal_type) {
-                              case 'efficiency': currentValue = operatorMetrics.efficiencyScore; break;
-                              case 'jobs_completed': currentValue = operatorMetrics.totalJobsCompleted; break;
-                              case 'pieces_produced': currentValue = operatorMetrics.totalPiecesProduced; break;
-                              case 'loss_rate': currentValue = operatorMetrics.lossRate; break;
-                            }
-                          }
-                          const progress = calculateGoalProgress(goal, currentValue);
-
-                          return (
-                            <div
-                              key={goal.id}
-                              className="flex items-center justify-between p-2 rounded-md bg-muted/30"
-                            >
-                              <div className="flex items-center gap-2">
-                                <Target className="h-4 w-4 text-muted-foreground" />
-                                <div>
-                                  <p className="text-sm font-medium">
-                                    {selectedOperator === 'all' && (
-                                      <span className="text-muted-foreground mr-1">
-                                        {getOperatorName(goal.operator_id)}:
-                                      </span>
-                                    )}
-                                    {GOAL_TYPE_LABELS[goal.goal_type as GoalType]}
-                                  </p>
-                                  <p className="text-xs text-muted-foreground">
-                                    Meta: {formatValue(goal.target_value, goal.goal_type as GoalType)}
-                                  </p>
-                                </div>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                {progress.is_achieved ? (
-                                  <Badge className="bg-success text-success-foreground">
-                                    <Trophy className="h-3 w-3 mr-1" />
-                                    Atingida
-                                  </Badge>
-                                ) : (
-                                  <Badge variant="destructive">
-                                    {progress.progress_percentage}%
-                                  </Badge>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })}
+                        {period.goals.map(goal => renderGoalRow(goal))}
                       </div>
                     )}
                   </div>
@@ -467,6 +518,46 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
           </TabsContent>
         </Tabs>
       </CardContent>
+
+      <EditGoalModal
+        key={goalEmEdicao?.id ?? 'sem-meta'}
+        open={!!goalEmEdicao}
+        onOpenChange={(open) => { if (!open) setGoalEmEdicao(null); }}
+        goal={goalEmEdicao}
+        operatorName={goalEmEdicao ? getOperatorName(goalEmEdicao.operator_id) : undefined}
+      />
+
+      <AlertDialog
+        open={!!goalParaExcluir}
+        onOpenChange={(open) => { if (!open && !isDeleting) setGoalParaExcluir(null); }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir esta meta?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {goalParaExcluir
+                ? `A meta de ${GOAL_TYPE_LABELS[goalParaExcluir.goal_type as GoalType]} de ${getOperatorName(goalParaExcluir.operator_id)} será removida. Não há como desfazer.`
+                : ''}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isDeleting}
+              onClick={(e) => {
+                e.preventDefault();
+                if (!goalParaExcluir) return;
+                deleteGoal(goalParaExcluir.id, {
+                  onSuccess: () => setGoalParaExcluir(null),
+                });
+              }}
+            >
+              {isDeleting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }

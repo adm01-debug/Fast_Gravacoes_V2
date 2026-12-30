@@ -32,7 +32,6 @@ export const NotificationIntegrator = () => {
     permission,
     sendNotification,
     sendDelayedJobAlert,
-    sendLowBufferAlert,
     sendBottleneckAlert,
     sendStatusChangeAlert,
     sendProductionCompleteAlert
@@ -46,7 +45,6 @@ export const NotificationIntegrator = () => {
     playCompleteAlert
   } = useNotificationSounds();
 
-  const previousJobsRef = useRef<Map<string, string>>(new Map());
   const notifiedAlertsRef = useRef<Set<string>>(new Set());
   const permissionRef = useRef<string | undefined>(undefined);
   const userIdRef = useRef<string | undefined>(undefined);

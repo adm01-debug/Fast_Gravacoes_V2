@@ -8,7 +8,6 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { useOverflowing } from '@/hooks/use-overflowing';
 import { useNavigate } from 'react-router-dom';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Helmet } from 'react-helmet-async';
 import { format, differenceInDays } from 'date-fns';
 import { parseDateOnly } from '@/lib/dateUtils';
 import { sanitizeCsvCell } from '@/lib/csvSafety';
@@ -48,6 +47,7 @@ import { BlockchainIntegrityCard } from '@/components/traceability/BlockchainInt
 import { ElectronicSignatureDialog } from '@/components/traceability/ElectronicSignatureDialog';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 const STATUS_CONFIG: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
   active: { label: 'Ativo', variant: 'default' },
@@ -69,6 +69,7 @@ type SortField = 'lot_number' | 'product_name' | 'quantity' | 'production_date' 
 type SortDir = 'asc' | 'desc';
 
 export default function TraceabilityPage() {
+  usePageTitle("Rastreabilidade | Qualidade + Velocidade");
   const navigate = useNavigate();
   // A.18.49: filtros na URL (recarregar/Voltar/colar link preserva o filtro).
   const [searchTerm, setSearchTerm] = useUrlState('q');
@@ -293,10 +294,6 @@ export default function TraceabilityPage() {
 
   return (
     <MainLayout>
-      <Helmet>
-        <title>Rastreabilidade | Qualidade + Velocidade</title>
-      </Helmet>
-
       <div className="space-y-6 pb-20">
         <Breadcrumbs />
 
