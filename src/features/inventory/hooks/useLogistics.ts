@@ -28,7 +28,7 @@ export interface DbShipment {
   created_at: string;
   updated_at: string;
   provider?: DbShippingProvider;
-  job?: { id: string; order_number: string; client: string; product?: string } | null;
+  job?: any;
 }
 
 export function useLogistics() {

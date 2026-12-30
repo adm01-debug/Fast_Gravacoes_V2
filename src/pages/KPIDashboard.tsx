@@ -66,7 +66,7 @@ import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
   ResponsiveContainer, Legend
-} from '@/lib/recharts';
+} from 'recharts';
 
 export default function KPIDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
@@ -170,7 +170,7 @@ export default function KPIDashboard() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-display">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-display font-bold">
               <span className="gradient-text">Dashboard de KPIs</span>
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base">
@@ -422,7 +422,7 @@ export default function KPIDashboard() {
       open={drillDownOpen}
       onOpenChange={setDrillDownOpen}
       title={drillDownTitle}
-      jobs={drillDownJobs as unknown as Parameters<typeof DrillDownDialog>[0]['jobs']}
+      jobs={drillDownJobs as any}
       onExport={(format) => handleExport(format, drillDownTitle.replace(/\s+/g, '_'), kpis)}
     />
     </MainLayout>
