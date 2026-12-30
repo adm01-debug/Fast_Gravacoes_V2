@@ -51,6 +51,8 @@ export function CronP95TrendCard() {
               size="sm"
               variant={days === p ? "default" : "outline"}
               className="h-7 px-2 text-xs"
+              aria-label={`Período de ${p} dias`}
+              aria-pressed={days === p}
               onClick={() => setDays(p)}
             >
               {p}d
