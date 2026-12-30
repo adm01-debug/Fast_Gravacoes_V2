@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   ERPJobRequestSchema,
   ERPJobPatchSchema,
@@ -18,7 +18,7 @@ function jsonResponse(req: Request, data: unknown, status = 200): Response {
   });
 }
 
-async function validateApiKey(req: Request, supabase: any): Promise<boolean> {
+async function validateApiKey(req: Request, supabase: ReturnType<typeof createClient>): Promise<boolean> {
   const authHeader = req.headers.get('authorization');
   const apiKey = req.headers.get('x-api-key');
 
@@ -144,7 +144,7 @@ serve(async (req: Request) => {
   return new Response(JSON.stringify({ error: 'Not Found', requestId }), { status: 404, headers: jsonHeaders });
 });
 
-async function handleJobs(req: Request, supabase: any, jobId: string | undefined, url: URL): Promise<Response> {
+async function handleJobs(req: Request, supabase: ReturnType<typeof createClient>, jobId: string | undefined, url: URL): Promise<Response> {
   const method = req.method;
 
   if (method === 'GET') {
@@ -187,38 +187,13 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
       return jsonResponse(req, { error: validation.error, message: "Invalid job data", details: validation.details }, 400);
     }
 
-    // Idempotencia: reenvio da mesma origem devolve o job ja criado (200) em
-    // vez de estourar o indice unico parcial em external_ref.
-    const externalRef = (validation.data as { external_ref?: string }).external_ref;
-    if (externalRef) {
-      const { data: existing, error: findError } = await supabase
-        .from('jobs')
-        .select()
-        .eq('external_ref', externalRef)
-        .maybeSingle();
-      if (findError) throw findError;
-      if (existing) return jsonResponse(req, existing);
-    }
-
     const { data, error } = await supabase
       .from('jobs')
-      .insert({ ...validation.data, status: 'queue' } as any)
+      .insert({ ...validation.data, status: 'queue' })
       .select()
       .single();
 
-    if (error) {
-      // Corrida entre duas entregas simultaneas: a outra transacao gravou
-      // primeiro; devolve o job dela como sucesso.
-      if (error.code === '23505' && externalRef) {
-        const { data: raced } = await supabase
-          .from('jobs')
-          .select()
-          .eq('external_ref', externalRef)
-          .maybeSingle();
-        if (raced) return jsonResponse(req, raced);
-      }
-      throw error;
-    }
+    if (error) throw error;
     return jsonResponse(req, data, 201);
   }
 
@@ -243,21 +218,21 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
   return jsonResponse(req, { error: 'Method not allowed' }, 405);
 }
 
-async function handleMachines(req: Request, supabase: any): Promise<Response> {
+async function handleMachines(req: Request, supabase: ReturnType<typeof createClient>): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
   const { data, error } = await supabase.from('machines').select('*, technique:techniques(name)').eq('is_active', true).order('name');
   if (error) throw error;
   return jsonResponse(req, data);
 }
 
-async function handleOperators(req: Request, supabase: any): Promise<Response> {
+async function handleOperators(req: Request, supabase: ReturnType<typeof createClient>): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
   const { data, error } = await supabase.from('profiles').select('id, full_name, created_at').order('full_name');
   if (error) throw error;
   return jsonResponse(req, data);
 }
 
-async function handleLots(req: Request, supabase: any, lotId: string | undefined, url: URL): Promise<Response> {
+async function handleLots(req: Request, supabase: ReturnType<typeof createClient>, lotId: string | undefined, url: URL): Promise<Response> {
   if (req.method === 'GET') {
     if (lotId) {
       const { data, error } = await supabase.from('production_lots').select('*').eq('id', lotId).single();
@@ -285,7 +260,7 @@ async function handleLots(req: Request, supabase: any, lotId: string | undefined
   return jsonResponse(req, { error: 'Method not allowed' }, 405);
 }
 
-async function handleProductionSummary(req: Request, supabase: any, url: URL): Promise<Response> {
+async function handleProductionSummary(req: Request, supabase: ReturnType<typeof createClient>, url: URL): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
   const date = url.searchParams.get('date') || new Date().toISOString().split('T')[0];
   const { data: jobs, error } = await supabase.from('jobs').select('status, quantity, produced_quantity, lost_pieces').eq('scheduled_date', date).limit(1000);
@@ -306,7 +281,7 @@ async function handleProductionSummary(req: Request, supabase: any, url: URL): P
   return jsonResponse(req, summary);
 }
 
-async function handleKPIs(req: Request, supabase: any, url: URL): Promise<Response> {
+async function handleKPIs(req: Request, supabase: ReturnType<typeof createClient>, url: URL): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
   const today = new Date().toISOString().split('T')[0];
   const [jobsResult, machinesResult, alertsResult] = await Promise.all([
