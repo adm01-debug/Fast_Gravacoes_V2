@@ -394,8 +394,7 @@
     "noShipments": "No shipments found",
     "viewPublicPortal": "View Public Portal",
     "shipmentCreated": "Shipment created successfully",
-    "shipmentUpdated": "Shipment updated successfully",
-    "freightCost": "Freight Cost"
+    "shipmentUpdated": "Shipment updated successfully"
   },
   "tracking": {
     "title": "Track your Order",
