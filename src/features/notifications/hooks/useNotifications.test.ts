@@ -60,7 +60,7 @@ describe('useNotifications', () => {
 
   it('should handle unread count', async () => {
     const { supabase } = await import('@/integrations/supabase/client');
-    // @ts-expect-error mock override em cliente Supabase tipado
+    // @ts-ignore
     supabase.from.mockImplementation((table: string) => {
       if (table === 'push_notifications') {
         return {

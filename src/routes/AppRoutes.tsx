@@ -1,10 +1,9 @@
-import React, { Suspense, lazy, useState, useEffect, useRef, useMemo } from "react";
+import React, { Suspense, lazy, useState, useEffect } from "react";
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { type AppRole } from "@/features/auth";
 import { PageTransition } from "@/components/layout/PageTransition";
-import type { TransitionPreset } from "@/lib/transitions";
 import { useRoutePrefetch } from "@/hooks/useRoutePrefetch";
 import {
   DashboardPageSkeleton,
@@ -23,7 +22,6 @@ const DailyCalendar = lazy(() => import("@/pages/DailyCalendar"));
 const WeeklyCalendar = lazy(() => import("@/pages/WeeklyCalendar"));
 const MonthlyCalendar = lazy(() => import("@/pages/MonthlyCalendar"));
 const PendingQueue = lazy(() => import("@/pages/PendingQueue"));
-const PackagingDashboard = lazy(() => import("@/pages/PackagingDashboard"));
 const AlertsDashboard = lazy(() => import("@/pages/AlertsDashboard"));
 const KanbanBoard = lazy(() => import("@/pages/KanbanBoard"));
 const KPIDashboard = lazy(() => import("@/pages/KPIDashboard"));
@@ -64,7 +62,6 @@ const KioskPage = lazy(() => import("@/pages/KioskPage"));
 const MachineComparisonPage = lazy(() => import("@/pages/MachineComparisonPage"));
 const OperatorHistoryPage = lazy(() => import("@/pages/OperatorHistoryPage"));
 const AdminTelemetriaPage = lazy(() => import("@/pages/AdminTelemetriaPage"));
-const SystemMonitoringPage = lazy(() => import("@/pages/SystemMonitoringPage"));
 const AuditTrailPage = lazy(() => import("@/pages/AuditTrailPage"));
 const DigitalTwin = lazy(() => import("@/pages/DigitalTwin"));
 const LogisticsPage = lazy(() => import("@/pages/LogisticsPage"));
@@ -86,58 +83,38 @@ function getNavigationDirection(prevPath: string, currentPath: string): 'forward
   return currentPath.length >= prevPath.length ? 'forward' : 'backward';
 }
 
-// Route-specific transition overrides (path → preset)
-const ROUTE_TRANSITIONS: Record<string, TransitionPreset> = {
-  '/kiosk': 'fade',
-  '/track': 'fade',
-  '/auth': 'fade',
-  '/reset-password': 'fade',
-};
-
-function resolveRoutePreset(pathname: string): TransitionPreset | undefined {
-  return ROUTE_TRANSITIONS[pathname];
-}
-
 // Helper para rotas protegidas com Suspense
 function ProtectedPage({
   children,
   fallback,
   allowedRoles,
   direction = 'forward',
-  transitionPreset,
 }: {
   children: React.ReactNode;
   fallback: React.ReactNode;
   allowedRoles?: AppRole[];
   direction?: 'forward' | 'backward';
-  transitionPreset?: TransitionPreset;
 }) {
-  const { pathname } = useLocation();
-  const preset = transitionPreset ?? resolveRoutePreset(pathname);
   return (
     <ProtectedRoute allowedRoles={allowedRoles}>
-      <PageTransition direction={direction} preset={preset}>
+      <PageTransition direction={direction}>
         <Suspense fallback={fallback}>{children}</Suspense>
       </PageTransition>
     </ProtectedRoute>
   );
 }
 
-function PublicPage({
-  children,
-  fallback,
-  direction = 'forward',
-  transitionPreset,
-}: {
-  children: React.ReactNode;
+function PublicPage({ 
+  children, 
+  fallback, 
+  direction = 'forward' 
+}: { 
+  children: React.ReactNode; 
   fallback: React.ReactNode;
   direction?: 'forward' | 'backward';
-  transitionPreset?: TransitionPreset;
 }) {
-  const { pathname } = useLocation();
-  const preset = transitionPreset ?? resolveRoutePreset(pathname);
   return (
-    <PageTransition direction={direction} preset={preset}>
+    <PageTransition direction={direction}>
       <Suspense fallback={fallback}>{children}</Suspense>
     </PageTransition>
   );
@@ -147,18 +124,16 @@ export function AnimatedRoutes() {
   const location = useLocation();
   const [prevPath, setPrevPath] = useState(location.pathname);
   const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
-
+  
   useRoutePrefetch();
 
-  // Derived state pattern: compute during render when input changes (React docs recommended)
-  if (location.pathname !== prevPath) {
-    setDirection(getNavigationDirection(prevPath, location.pathname));
-    setPrevPath(location.pathname);
-  }
-
-
-
-
+  useEffect(() => {
+    if (location.pathname !== prevPath) {
+      const newDirection = getNavigationDirection(prevPath, location.pathname);
+      setDirection(newDirection);
+      setPrevPath(location.pathname);
+    }
+  }, [location.pathname, prevPath]);
 
 
   return (
@@ -184,7 +159,6 @@ export function AnimatedRoutes() {
         <Route path="/alerts" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><AlertsDashboard /></ProtectedPage>} />
         <Route path="/kanban" element={<ProtectedPage direction={direction} fallback={<KanbanPageSkeleton />} allowedRoles={['coordinator', 'manager', 'operator']}><KanbanBoard /></ProtectedPage>} />
         <Route path="/new-job" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']}><NewJobPage /></ProtectedPage>} />
-        <Route path="/packaging" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager', 'operator']}><PackagingDashboard /></ProtectedPage>} />
 
         {/* KPIs & Analytics */}
         <Route path="/kpis" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><KPIDashboard /></ProtectedPage>} />
@@ -240,7 +214,6 @@ export function AnimatedRoutes() {
         <Route path="/master-api" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MasterAPIPage /></ProtectedPage>} />
         <Route path="/code-quality" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><CodeQualityDashboard /></ProtectedPage>} />
         <Route path="/admin/telemetria" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><AdminTelemetriaPage /></ProtectedPage>} />
-        <Route path="/admin/monitoring" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SystemMonitoringPage /></ProtectedPage>} />
         <Route path="/simulation" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SimulationDashboard /></ProtectedPage>} />
 
         {/* Kiosk */}
