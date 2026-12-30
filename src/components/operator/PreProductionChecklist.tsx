@@ -102,7 +102,7 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
       }
       toast.success('Checklist concluido. Producao liberada.');
       onComplete?.();
-    } catch (err) {
+    } catch {
       toast.error('Erro ao salvar checklist');
     } finally {
       setIsSubmitting(false);
@@ -178,6 +178,7 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
           <Button
             onClick={handleSubmit}
             disabled={isSubmitting}
+            aria-busy={isSubmitting || undefined}
             className="flex-1 gradient-primary"
           >
             <ClipboardCheck className="h-4 w-4 mr-2" />

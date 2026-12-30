@@ -103,7 +103,6 @@ describe('ERP Job Create — valid payloads', () => {
 
 // ── Job Create — invalid payloads ─────────────────────────────────────────
 describe('ERP Job Create — invalid payloads', () => {
-  const VALID_UUID = '123e4567-e89b-12d3-a456-426614174000';
   const base = {
     order_number: 'ORD-001',
     client: 'Cliente',
@@ -259,7 +258,6 @@ describe('ERP List Response — schema compliance', () => {
 // ── High-volume: 200 random valid job creates ─────────────────────────────
 describe('ERP — 200 random valid job create payloads', () => {
   const PRIORITIES = ['low', 'medium', 'high', 'urgent'] as const;
-  const UUID = '123e4567-e89b-12d3-a456-426614174000';
 
   function randomJob() {
     return {
