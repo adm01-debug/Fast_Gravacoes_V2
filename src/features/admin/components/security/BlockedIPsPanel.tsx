@@ -83,7 +83,9 @@ export function BlockedIPsPanel() {
     setIpToUnblock(null);
   };
 
-  // Merge realtime new blocks with existing
+  // Merge realtime new blocks with existing. O bloqueio chega pelo realtime ainda
+  // valendo, mas fica em `newBlocks` depois de vencer (observação da #565): o
+  // `.filter` de prazo no fim cobre as duas origens, por isso fecha a lista toda.
   const allBlocked = [
     ...newBlocks.filter(nb => !blockedIPs?.some(b => b.id === nb.id)),
     ...(blockedIPs || [])
@@ -140,7 +142,7 @@ export function BlockedIPsPanel() {
               </div>
             ) : (
               <ScrollArea className="h-[400px]">
-                <Table>
+                <Table caption="IPs bloqueados">
                   <TableHeader>
                     <TableRow>
                       <TableHead>IP</TableHead>
@@ -202,7 +204,7 @@ export function BlockedIPsPanel() {
               </div>
             ) : (
               <ScrollArea className="h-[400px]">
-                <Table>
+                <Table caption="IPs com bloqueio expirado">
                   <TableHeader>
                     <TableRow>
                       <TableHead>IP</TableHead>
@@ -251,7 +253,7 @@ export function BlockedIPsPanel() {
 
           <TabsContent value="history">
             <ScrollArea className="h-[400px]">
-              <Table>
+              <Table caption="Historico de IPs bloqueados">
                 <TableHeader>
                   <TableRow>
                     <TableHead>IP</TableHead>
