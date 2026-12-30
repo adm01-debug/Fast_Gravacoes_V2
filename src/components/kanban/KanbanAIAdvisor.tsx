@@ -1,18 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { 
   BrainCircuit, ArrowRight, Zap, AlertTriangle, 
-  CheckCircle2, Sparkles, ChevronRight, Bell, Settings
+  CheckCircle2, Sparkles, ChevronRight 
 } from 'lucide-react';
-import { 
-  Dialog, DialogContent, DialogHeader, DialogTitle,
-  DialogDescription, DialogFooter
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { toast } from 'sonner';
 import { useSmartSequencing } from '@/hooks/useSmartSequencing';
 import { useLoadBalancing } from '@/hooks/useLoadBalancing';
 import { useBottleneckPrediction } from '@/hooks/useBottleneckPrediction';
@@ -22,26 +15,6 @@ export function KanbanAIAdvisor() {
   const { suggestions: sequenceSuggestions, totalSavings } = useSmartSequencing();
   const { suggestions: balancingSuggestions } = useLoadBalancing();
   const { alerts: bottleneckAlerts } = useBottleneckPrediction();
-  
-  const [showSettings, setShowSettings] = useState(false);
-  const [thresholds, setThresholds] = useState(() => {
-    const saved = localStorage.getItem('alert-thresholds');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        return {
-          bottleneckHigh: parsed.bottleneckHigh || 480,
-          bottleneckMedium: parsed.bottleneckRiskMinutes || 300,
-        };
-      } catch (e) {
-        console.error('Error loading thresholds', e);
-      }
-    }
-    return {
-      bottleneckHigh: 480,
-      bottleneckMedium: 300,
-    };
-  });
 
   const totalInsights = sequenceSuggestions.length + balancingSuggestions.length + bottleneckAlerts.length;
 
@@ -64,19 +37,6 @@ export function KanbanAIAdvisor() {
               {totalInsights} Insights
             </Badge>
           </h2>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            className="h-8 w-8 text-muted-foreground hover:text-primary"
-            onClick={() => setShowSettings(true)}
-          >
-            <Settings className="h-4 w-4" />
-          </Button>
-          <div className="p-1.5 rounded-lg bg-background border border-border/50 text-muted-foreground">
-            <Bell className="h-4 w-4" />
-          </div>
         </div>
       </div>
 
@@ -116,62 +76,6 @@ export function KanbanAIAdvisor() {
           />
         )}
       </div>
-
-      <Dialog open={showSettings} onOpenChange={setShowSettings}>
-        <DialogContent className="sm:max-w-md bg-card border-primary/20">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Settings className="h-5 w-5" />
-              Configuração de Alertas Automáticos
-            </DialogTitle>
-            <DialogDescription>
-              Defina os limites de carga para notificações de gargalo.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="high">Risco Alto (Gargalo Crítico)</Label>
-              <div className="flex items-center gap-2">
-                <Input 
-                  id="high" 
-                  type="number" 
-                  value={thresholds.bottleneckHigh} 
-                  onChange={(e) => setThresholds(prev => ({ ...prev, bottleneckHigh: parseInt(e.target.value) }))}
-                />
-                <span className="text-xs text-muted-foreground font-mono w-16">minutos</span>
-              </div>
-              <p className="text-[10px] text-muted-foreground italic">Padrão: 480 min (8 horas)</p>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="medium">Risco Médio (Atenção)</Label>
-              <div className="flex items-center gap-2">
-                <Input 
-                  id="medium" 
-                  type="number" 
-                  value={thresholds.bottleneckMedium} 
-                  onChange={(e) => setThresholds(prev => ({ ...prev, bottleneckMedium: parseInt(e.target.value) }))}
-                />
-                <span className="text-xs text-muted-foreground font-mono w-16">minutos</span>
-              </div>
-              <p className="text-[10px] text-muted-foreground italic">Padrão: 300 min (5 horas)</p>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setShowSettings(false)}>Cancelar</Button>
-            <Button onClick={() => {
-              localStorage.setItem('alert-thresholds', JSON.stringify({
-                bottleneckHigh: thresholds.bottleneckHigh,
-                bottleneckRiskMinutes: thresholds.bottleneckMedium // Sync with DroppableColumn key
-              }));
-              toast.success("Configurações de alerta salvas!");
-              setShowSettings(false);
-              // Trigger reload or state sync if needed, but since it's in localStorage, 
-              // other components will pick it up on next render/mount.
-              window.location.reload(); // Quick way to sync across all components
-            }}>Salvar Configurações</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </motion.div>
   );
 }
