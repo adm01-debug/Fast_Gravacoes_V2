@@ -50,7 +50,7 @@ export const navGroups: NavGroup[] = [
       { icon: Zap, label: 'Eficiência', href: '/efficiency', allowedRoles: STAFF_ONLY },
       { icon: Activity, label: 'SPC Qualidade', href: '/spc', allowedRoles: STAFF_ONLY },
       { icon: Coins, label: 'Custeio ABC', href: '/abc-costing', allowedRoles: STAFF_ONLY },
-      { icon: FlaskConical, label: 'Simulador de Stress e Webhooks', href: '/simulation', allowedRoles: STAFF_ONLY },
+      { icon: FlaskConical, label: 'Simulação', href: '/simulation', allowedRoles: STAFF_ONLY },
     ]
   },
   {
@@ -87,7 +87,7 @@ export const navGroups: NavGroup[] = [
     label: 'Inteligência',
     items: [
       { icon: Brain, label: 'ML Preditivo', href: '/ml-predictions', allowedRoles: STAFF_ONLY },
-      { icon: Cpu, label: 'Gêmeo Digital', href: '/digital-twin', allowedRoles: STAFF_ONLY },
+      { icon: Cpu, label: 'Digital Twin', href: '/digital-twin', allowedRoles: STAFF_ONLY },
       { icon: Bot, label: 'Assistente IA', href: '/assistant', allowedRoles: ALL_ROLES },
       { icon: BookOpen, label: 'Base de Conhecimento', href: '/knowledge', allowedRoles: ALL_ROLES },
       { icon: FileText, label: 'Documentos', href: '/documents', allowedRoles: STAFF_ONLY },
@@ -104,9 +104,7 @@ export const navGroups: NavGroup[] = [
       { icon: Shield, label: 'Segurança', href: '/security', allowedRoles: STAFF_ONLY },
       { icon: QrCode, label: 'Scanner QR', href: '/scanner', allowedRoles: ALL_ROLES },
       { icon: Code2, label: 'Master API Hub', href: '/master-api', allowedRoles: STAFF_ONLY },
-      // Etapa 099: a rota /status nao restringe papel, entao entra para todos.
-      // Mostra so agregados; o detalhe fica em /admin/monitoring, ja no menu.
-      { icon: Activity, label: 'Status do Sistema', href: '/status', allowedRoles: ALL_ROLES },
+      { icon: Activity, label: 'Status do Sistema', href: '/status', allowedRoles: STAFF_ONLY },
       { icon: Settings, label: 'Configurações', href: '/settings', allowedRoles: STAFF_ONLY },
     ]
   },

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson } from "lucide-react";
@@ -9,31 +9,17 @@ import { MermaidDiagram } from './TechnicalArtifacts';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { extrairParametros } from '@/components/technical-assistant/diagnosticParameters';
-import { useUpdateJob } from '@/features/jobs/hooks/useJobs';
 
 interface ChatMessageProps {
   role: 'user' | 'assistant';
   content: string;
   isStreaming?: boolean;
   highlightText?: (text: string) => React.ReactNode;
-  /** OS abertas: destino possivel para os parametros da resposta. */
-  jobs?: Array<{ id: string; order_number: string; notes?: string | null }>;
 }
 
-export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText, jobs }: ChatMessageProps) => {
+export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText }: ChatMessageProps) => {
   const [copied, setCopied] = useState(false);
-  // Etapa 303: confirmacao visual do compartilhamento (a acao existia sem sinal).
-  const [shared, setShared] = useState(false);
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
-  const [targetJobId, setTargetJobId] = useState('');
-  const updateJob = useUpdateJob();
-  // So oferece o que existe de fato: parametro reconhecido na resposta e alguma
-  // OS aberta para receber a anotacao.
-  const parametros = useMemo(
-    () => (role === 'assistant' ? extrairParametros(content) : []),
-    [content, role],
-  );
-  const canApplyParameters = parametros.length > 0 && (jobs?.length ?? 0) > 0;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(content);
@@ -74,33 +60,18 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
     toast.success("JSON do diagnóstico gerado");
   };
 
-  // Grava os parametros nas observacoes da OS escolhida: ficam visiveis no
-  // detalhe da OS e no apontamento, onde o operador confirma na maquina.
-  const handleApplyParameters = async () => {
-    if (!canApplyParameters) return;
-    const job = jobs?.find((item) => item.id === targetJobId) ?? jobs?.[0];
-    if (!job) return;
-
-    const carimbo = new Date().toLocaleString('pt-BR');
-    const bloco = parametros
-      .map((item) => `- ${item.nome}: ${item.valor}${item.unidade ? ' ' + item.unidade : ''}`)
-      .join('\n');
-    const entrada =
-      `[Parametros sugeridos pelo assistente em ${carimbo}]\n${bloco}` +
-      '\nConfirme a altera\u00e7\u00e3o na m\u00e1quina antes de salvar.';
-    const notes = job.notes ? `${job.notes}\n\n${entrada}` : entrada;
-
-    try {
-      await updateJob.mutateAsync({ jobId: job.id, data: { notes } });
-      toast.success(
-        parametros.length === 1
-          ? `Parametro anotado na OS ${job.order_number}: ${parametros[0].nome} = ${parametros[0].valor}`
-          : `${parametros.length} parametros anotados na OS ${job.order_number}`,
-        { description: 'Confirme a altera\u00e7\u00e3o na m\u00e1quina antes de salvar.' },
-      );
-    } catch {
-      toast.error('Nao foi possivel anotar os parametros na OS. Tente de novo.');
+  const handleApplyParameters = () => {
+    const parametros = extrairParametros(content);
+    if (parametros.length === 0) {
+      toast.info("Esta resposta não traz parâmetros de máquina para aplicar.");
+      return;
     }
+    toast.success(
+      parametros.length === 1
+        ? `Parâmetro enviado para revisão: ${parametros[0].nome} = ${parametros[0].valor}`
+        : `${parametros.length} parâmetros enviados para revisão`,
+      { description: "Confirme a alteração na máquina antes de salvar." },
+    );
   };
 
   const handleShare = async () => {
@@ -108,14 +79,9 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
     try {
       if (navigator.share) {
         await navigator.share({ title: 'Diagnóstico técnico', text: resumo });
-        setShared(true);
-        setTimeout(() => setShared(false), 2000);
         return;
       }
       await navigator.clipboard.writeText(resumo);
-      setShared(true);
-      setTimeout(() => setShared(false), 2000);
-
       toast.success("Diagnóstico copiado para compartilhar");
     } catch (erro) {
       // Fechar a folha de compartilhamento do sistema cai aqui e nao e erro.
@@ -204,8 +170,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                 <button onClick={handleCopy} className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground" title="Copiar resposta">
                   {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
-                <button onClick={() => { void handleShare(); }} className={cn("p-1.5 rounded-md hover:bg-muted transition-colors", shared ? "text-success" : "text-muted-foreground")} title="Compartilhar diagnóstico" aria-label="Compartilhar diagnóstico">{shared ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Share2 className="h-3.5 w-3.5" />}</button>
-
+                <button onClick={() => { void handleShare(); }} className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground" title="Compartilhar diagnóstico" aria-label="Compartilhar diagnóstico"><Share2 className="h-3.5 w-3.5" /></button>
                 <div className="w-px h-3 bg-border/50 mx-0.5" />
                 <button 
                   onClick={() => setFeedback('up')} 
@@ -227,31 +192,10 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                 <FileJson className="h-3 w-3" />
                 Gerar JSON
               </Button>
-              {/* Etapa 084: so aparece com parametro reconhecido e OS aberta para
-                  receber a anotacao; sem isso o rotulo prometeria acao inexistente. */}
-              {canApplyParameters && (
-                <>
-                  <select
-                    aria-label="Ordem de servico que recebe os parametros"
-                    value={targetJobId}
-                    onChange={(e) => setTargetJobId(e.target.value)}
-                    className="h-7 rounded-md border border-border/50 bg-background px-1.5 text-[9px] font-bold uppercase tracking-widest text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  >
-                    {(jobs ?? []).map((item) => (
-                      <option key={item.id} value={item.id}>{item.order_number}</option>
-                    ))}
-                  </select>
-                  <Button
-                    onClick={() => { void handleApplyParameters(); }}
-                    disabled={updateJob.isPending}
-                    size="sm"
-                    className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 shadow-lg shadow-primary/10 transition-all hover:scale-105 active:scale-95"
-                  >
-                    <Zap className="h-3 w-3" />
-                    {updateJob.isPending ? 'Anotando...' : 'Aplicar Parametros'}
-                  </Button>
-                </>
-              )}
+              <Button onClick={handleApplyParameters} size="sm" className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 shadow-lg shadow-primary/10 transition-all hover:scale-105 active:scale-95">
+                <Zap className="h-3 w-3" />
+                Aplicar Parâmetros
+              </Button>
             </div>
           </div>
         )}
