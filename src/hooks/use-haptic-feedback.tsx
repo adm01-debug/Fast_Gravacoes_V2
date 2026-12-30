@@ -1,4 +1,5 @@
 import * as React from "react";
+import { HAPTIC_PREFERENCE_EVENT, isHapticEnabled, saveHapticEnabled } from "@/lib/hapticFeedback";
 
 export type HapticPattern = 'light' | 'medium' | 'heavy' | 'selection' | 'success' | 'warning' | 'error';
 
@@ -25,12 +26,33 @@ const HAPTIC_PATTERNS: Record<HapticPattern, number | number[]> = {
 };
 
 export function useHapticFeedback(options: HapticOptions = {}): HapticFeedback {
-  const { enabled: initialEnabled = true } = options;
-  const [enabled, setEnabled] = React.useState(initialEnabled);
+  // A.18.111: a vibração respeita a preferência do usuário gravada em
+  // `user-preferences` (o mesmo opt-out do som). `options.enabled` continua
+  // vencendo quando o chamador quer desligar só naquele ponto.
+  const { enabled: overrideEnabled } = options;
+  const [preferenciaLigada, setPreferenciaLigada] = React.useState(() => isHapticEnabled());
+
+  React.useEffect(() => {
+    if (overrideEnabled !== undefined) return;
+    const sincronizar = () => setPreferenciaLigada(isHapticEnabled());
+    window.addEventListener(HAPTIC_PREFERENCE_EVENT, sincronizar);
+    window.addEventListener('storage', sincronizar);
+    return () => {
+      window.removeEventListener(HAPTIC_PREFERENCE_EVENT, sincronizar);
+      window.removeEventListener('storage', sincronizar);
+    };
+  }, [overrideEnabled]);
+
+  const enabled = overrideEnabled ?? preferenciaLigada;
 
   const isSupported = React.useMemo(() => {
     if (typeof window === 'undefined') return false;
     return 'vibrate' in navigator;
+  }, []);
+
+  const setEnabled = React.useCallback((next: boolean) => {
+    setPreferenciaLigada(next);
+    saveHapticEnabled(next);
   }, []);
 
   const trigger = React.useCallback((pattern: HapticPattern = 'light') => {
@@ -39,7 +61,7 @@ export function useHapticFeedback(options: HapticOptions = {}): HapticFeedback {
     try {
       const vibrationPattern = HAPTIC_PATTERNS[pattern];
       navigator.vibrate(vibrationPattern);
-    } catch (error) {
+    } catch {
       // Silently fail if vibration is not allowed
       // Haptic feedback not available - silent fail in production
     }
@@ -53,46 +75,7 @@ export function useHapticFeedback(options: HapticOptions = {}): HapticFeedback {
   };
 }
 
-// Hook for adding haptic feedback to button clicks
-export function useHapticButton(pattern: HapticPattern = 'light') {
-  const { trigger, isSupported, enabled } = useHapticFeedback();
-
-  const onClick = React.useCallback((originalOnClick?: React.MouseEventHandler<HTMLButtonElement>) => {
-    return (e: React.MouseEvent<HTMLButtonElement>) => {
-      trigger(pattern);
-      originalOnClick?.(e);
-    };
-  }, [pattern, trigger]);
-
-  return {
-    onClick,
-    isSupported,
-    enabled,
-  };
-}
-
-// Higher-order component style hook for any interactive element
-export function useHapticInteraction<T extends HTMLElement>(pattern: HapticPattern = 'light') {
-  const { trigger } = useHapticFeedback();
-
-  const ref = React.useRef<T>(null);
-
-  React.useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
-    const handleInteraction = () => {
-      trigger(pattern);
-    };
-
-    element.addEventListener('touchstart', handleInteraction, { passive: true });
-    element.addEventListener('click', handleInteraction);
-
-    return () => {
-      element.removeEventListener('touchstart', handleInteraction);
-      element.removeEventListener('click', handleInteraction);
-    };
-  }, [pattern, trigger]);
-
-  return ref;
-}
+// Etapa 199: useHapticButton e useHapticInteraction sairam. Nenhum consumidor,
+// e o padrao integrado e outro: dez arquivos importam useHapticFeedback e
+// chamam trigger() no proprio handler (ex.: NavButton.tsx:27, JobBlock.tsx:22,
+// MobileNavigation.tsx:199, OEEDashboard.tsx:184).
