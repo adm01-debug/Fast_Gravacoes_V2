@@ -7,13 +7,17 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
-import { uploadOwnedFile } from '@/lib/storage';
+import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
+import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { useQueryClient } from '@tanstack/react-query';
+import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
 import { QUERY_KEYS } from '@/lib/queryConfig';
-import { DbJob, jobsService } from '@/features/jobs';
+import { DbJob, jobsService, JobConflictError } from '@/features/jobs';
+import { compressImage, mapComLimite } from '@/lib/imageCompression';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
+import { logger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errorHandling';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { safeParseInt, safeParseFloat } from '@/lib/utils';
@@ -98,6 +102,7 @@ export function ProductionRegistrationModal({
   const [notes, setNotes] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+  const [removingPhoto, setRemovingPhoto] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   // Checklist de Qualidade (Hyper-Excellence)
@@ -110,6 +115,7 @@ export function ProductionRegistrationModal({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
+  const { isOnline, registerProductionOffline } = useOfflineSyncContext();
 
   // Reset form when job changes
   const handleOpenChange = (open: boolean) => {
@@ -135,28 +141,36 @@ export function ProductionRegistrationModal({
     setIsUploading(true);
 
     try {
-      const uploadedUrls: string[] = [];
-
-      for (const file of Array.from(files)) {
-        // Validação por Magic Bytes (Segurança 10/10)
+      // Etapa 183 (PERF-07): a validacao por magic bytes roda no arquivo ORIGINAL
+      // (e o conteudo que o operador escolheu); so depois a imagem e redimensionada
+      // e recomprimida. E os envios passam a ser simultaneos com teto de 3: eram
+      // em serie, um `await` por foto, e com cinco fotos na rede da fabrica o
+      // operador esperava cinco vezes.
+      const escolhidos = Array.from(files);
+      const validados: File[] = [];
+      for (const file of escolhidos) {
         const validation = await validateFileMagicBytes(file);
         if (!validation.isValid) {
           toast.error(`Arquivo inválido: ${file.name}. ${validation.error}`);
           continue;
         }
-
-        const fileExt = file.name.split('.').pop();
-        const fileName = `${job.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-
-        try {
-          // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
-          const upload = await uploadOwnedFile('production-photos', fileName, file);
-          uploadedUrls.push(upload.path);
-        } catch (uploadError) {
-          toast.error(`Erro ao enviar foto: ${file.name}`);
-          continue;
-        }
+        validados.push(file);
       }
+
+      const enviados = await mapComLimite(validados, 3, async (original) => {
+        const paraEnviar = await compressImage(original);
+        const fileExt = paraEnviar.name.split('.').pop();
+        const fileName = `${job.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+        try {
+          // Grava o caminho do objeto: a URL assinada expirava em 30 dias (etapa 021).
+          const upload = await uploadOwnedFile('production-photos', fileName, paraEnviar);
+          return upload.path;
+        } catch {
+          toast.error(`Erro ao enviar foto: ${original.name}`);
+          return null;
+        }
+      });
+      const uploadedUrls = enviados.filter((p): p is string => p !== null);
 
       setPhotos(prev => [...prev, ...uploadedUrls]);
       toast.success(`${uploadedUrls.length} foto(s) enviada(s)`);
@@ -170,8 +184,20 @@ export function ProductionRegistrationModal({
     }
   };
 
-  const handleRemovePhoto = (index: number) => {
-    setPhotos(prev => prev.filter((_, i) => i !== index));
+  // Tirar do array nao apagava nada: a foto continuava no balde privado
+  // (production-photos nao tinha policy de DELETE, migration 20261206121500).
+  const handleRemovePhoto = async (photo: string) => {
+    if (!window.confirm('Excluir permanentemente esta foto do servidor?')) return;
+    setRemovingPhoto(photo);
+    try {
+      await removeStoredFile(photo, 'production-photos');
+    } catch {
+      toast.error('Erro ao remover foto do servidor');
+      return;
+    } finally {
+      setRemovingPhoto(null);
+    }
+    setPhotos(prev => prev.filter(p => p !== photo));
   };
 
   const handleSave = async () => {
@@ -202,6 +228,35 @@ export function ProductionRegistrationModal({
 
     setIsSaving(true);
 
+    // A1382 / A.19.51: sem rede, o registro de producao (quantidade, perda,
+    // fotos, checklist e status `finished`) entra na fila offline e e
+    // reaplicado quando a conexao volta — antes a tela dependia de uma
+    // chamada direta ao Supabase e o operador nao conseguia finalizar a OS
+    // na oficina sem sinal.
+    if (!isOnline) {
+      // Sem rede o hook devolve o resultado ja resolvido; o tipo do retorno e a
+      // uniao com o builder do Supabase (caminho online), por isso o cast.
+      const resultado = registerProductionOffline(
+        job.id,
+        producedQuantity,
+        lostPieces,
+        finalNotes,
+        photos.length > 0 ? photos : undefined,
+      ) as unknown as { error: Error | null };
+      if (resultado.error) {
+        showErrorToast(resultado.error, 'Nao foi possivel salvar a producao offline');
+        setIsSaving(false);
+        return;
+      }
+      logger.info('Registro de producao salvo offline', { jobId: job.id }, 'offline');
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
+      toast.success('Producao salva offline. Sera enviada quando a conexao voltar.');
+      onOpenChange(false);
+      setIsSaving(false);
+      return;
+    }
+
     try {
 
       // Montar payload com todos os campos desejados
@@ -221,8 +276,17 @@ export function ProductionRegistrationModal({
       // transicao contra o status real do banco e carimba inicio/fim; os campos de
       // producao vao num update comum, sem mexer em status.
       const { status: _statusIgnorado, ...semStatus } = sanitizedPayload;
-      await jobsService.updateStatus(job.id, 'finished');
-      await jobsService.update(job.id, semStatus as Parameters<typeof jobsService.update>[1]);
+      // Etapa 237 (RN-03): a marca de versao lida com a OS vai na gravacao. Se
+      // outra pessoa (outra aba, o quiosque, o Kanban) concluiu esta OS antes,
+      // a gravacao e recusada em vez de sobrescrever a quantidade e a perda
+      // dela. `updateStatus` carimba a marca nova, por isso a segunda gravacao
+      // usa a marca que ele devolveu, nao a lida no inicio.
+      const comStatus = await jobsService.updateStatus(job.id, 'finished', undefined, {
+        expectedUpdatedAt: job.updated_at,
+      });
+      await jobsService.update(job.id, semStatus as Parameters<typeof jobsService.update>[1], {
+        expectedUpdatedAt: comStatus.updated_at,
+      });
 
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
@@ -230,6 +294,13 @@ export function ProductionRegistrationModal({
       toast.success('Produção finalizada com sucesso!');
       onOpenChange(false);
     } catch (error) {
+      // Etapa 237: em conflito, recarrega as listas antes de avisar — o operador
+      // ve o numero que a outra pessoa gravou e decide com ele na tela.
+      if (error instanceof JobConflictError) {
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SCHEDULING_DATA });
+      }
       showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao salvar registro de produção');
     } finally {
       setIsSaving(false);
@@ -411,8 +482,9 @@ export function ProductionRegistrationModal({
                 <div className="grid grid-cols-3 gap-2">
                   {photos.map((photo, index) => (
                     <div key={index} className="relative group aspect-square">
-                      <img
-                        src={photo}
+                      <StoredEvidenceImage
+                        stored={photo}
+                        bucket="production-photos"
                         alt={`Foto ${index + 1}`}
                         className="w-full h-full object-cover rounded-lg border border-border"
                       />
@@ -421,9 +493,15 @@ export function ProductionRegistrationModal({
                         variant="destructive"
                         size="icon"
                         className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => handleRemovePhoto(index)}
+                        onClick={() => handleRemovePhoto(photo)}
+                        disabled={removingPhoto !== null}
+                        aria-label={`Remover foto ${index + 1}`}
                       >
-                        <Trash2 className="h-3 w-3" />
+                        {removingPhoto === photo ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3 w-3" />
+                        )}
                       </Button>
                     </div>
                   ))}

@@ -8,11 +8,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Plus, ArrowRight, ArrowLeft, Check } from 'lucide-react';
+import { CalendarIcon, Plus, ArrowRight, ArrowLeft, Check, AlertCircle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSchedulingData } from '@/features/jobs';
-import { jobFormFieldsSchema } from '@/features/jobs/types/job.schema';
+import { jobFormFieldsSchema } from '@/schemas';
 import { supabase } from '@/integrations/supabase/client';
 import { calculateEstimatedTime } from '@/features/analytics/hooks/useKPIs';
 import { toast } from 'sonner';
@@ -27,6 +27,10 @@ import * as z from 'zod';
 import { useSmartBack } from '@/hooks/use-smart-back';
 import { useDirtyForm, useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useAuth } from '@/features/auth';
+import { priorityLabels } from '@/features/jobs/lib/pending-queue';
+import { flowStepLabel } from '@/features/jobs/lib/flow-step-label';
+import { useBreadcrumbLabel } from '@/contexts/BreadcrumbContext';
+import { trackFlowStep } from '@/lib/navTelemetry';
 // Etapa 055: a lista de campos e as regras vem do schema canonico da OS
 // (jobFormFieldsSchema); antes esta tela mantinha um recorte proprio, sem os
 // limites de tamanho que a leitura ja cobrava.
@@ -77,7 +81,26 @@ const STEPS: Array<{ id: string; title: string; fields: Array<keyof JobFormValue
     title: 'Agendamento e detalhes',
     fields: [],
   },
+  {
+    id: 'revisao',
+    title: 'Revisar e confirmar',
+    fields: [],
+  },
 ];
+
+/** A.18.131: nome humano do campo invalido, usado no anuncio do erro. */
+const FIELD_LABELS: Partial<Record<keyof JobFormValues, string>> = {
+  order_number: 'Número da OS',
+  client: 'Cliente',
+  product: 'Produto',
+  quantity: 'Quantidade',
+  technique_id: 'Técnica',
+  machine_id: 'Máquina',
+  start_time: 'Início',
+  end_time: 'Fim',
+  notes: 'Observações',
+  gravure_color: 'Cor da gravação',
+};
 
 const defaultValues: JobFormInput = {
   order_number: '',
@@ -93,20 +116,92 @@ const defaultValues: JobFormInput = {
   gravure_color: '',
 };
 
+/** A.18.133: linha do resumo da etapa "Revisar e confirmar". */
+function ReviewItem({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="space-y-0.5">
+      <dt className="text-xs uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dd className={cn('text-sm', !value && 'text-muted-foreground')}>{value || 'Não informado'}</dd>
+    </div>
+  );
+}
+
+/** A.18.133: etapa "Revisar e confirmar" — resumo somente leitura do que sera criado. */
+export function ReviewStep({
+  values,
+  techniqueName,
+  machineName,
+  scheduledDate,
+  onEdit,
+}: {
+  values: JobFormInput;
+  techniqueName?: string;
+  machineName?: string;
+  scheduledDate: string;
+  onEdit: (step: number) => void;
+}) {
+  return (
+    <div className="space-y-4" data-testid="job-review-step">
+      <dl className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <ReviewItem label="Número da OS" value={values.order_number} />
+        <ReviewItem label="Cliente" value={values.client} />
+        <ReviewItem label="Produto" value={values.product} />
+        <ReviewItem label="Quantidade" value={values.quantity ? String(values.quantity) : ''} />
+        <ReviewItem label="Técnica" value={techniqueName ?? ''} />
+        <ReviewItem label="Máquina" value={machineName ?? ''} />
+        <ReviewItem label="Data" value={scheduledDate} />
+        <ReviewItem
+          label="Horário"
+          value={
+            values.start_time || values.end_time
+              ? `${values.start_time || "--:--"} às ${values.end_time || "--:--"}`
+              : ''
+          }
+        />
+        <ReviewItem label="Prioridade" value={priorityLabels[values.priority] ?? ''} />
+        <ReviewItem label="Cor da gravação" value={values.gravure_color ?? ''} />
+        <ReviewItem label="Observações" value={values.notes ?? ''} />
+      </dl>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="outline" size="sm" onClick={() => onEdit(0)}>
+          Editar identificação
+        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={() => onEdit(1)}>
+          Editar agendamento
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export default function NewJobPage() {
   const navigate = useNavigate();
   const { techniques, getMachinesByTechnique, refetchJobs } = useSchedulingData();
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const enviandoRef = useRef(false);
   const [date, setDate] = useState<Date>();
   const [step, setStep] = useState(0);
+  // A.18.131: motivo do bloqueio anunciado para leitor de tela.
+  const [stepError, setStepError] = useState<string | null>(null);
+  // A.18.132: etapas ja validadas podem ser reabertas clicando no indicador.
+  const [furthestStep, setFurthestStep] = useState(0);
   const { goBack } = useSmartBack();
   const { confirmIfDirty } = useDirtyGuard();
+
+  // A.18.140: a trilha mostra em que etapa do cadastro a pessoa está.
+  useBreadcrumbLabel(flowStepLabel(STEPS, step));
+
+  // A.23.24: cada etapa do cadastro é um degrau de funil — sem este evento
+  // não dá para saber onde a pessoa abandona a nova OS.
+  useEffect(() => {
+    trackFlowStep('nova-ordem', step + 1, STEPS.length, STEPS[step]?.title);
+  }, [step]);
 
   const draftKey = draftKeyFor(user?.id);
   const draft = useMemo(() => readDraft(draftKey), [draftKey]);
 
-  const { control, handleSubmit, watch, setValue, trigger, getValues, formState: { errors, isDirty } } =   useForm<JobFormInput, unknown, JobFormValues>({
+  const { control, handleSubmit, watch, setValue, trigger, getValues, reset, getFieldState, formState: { errors, isDirty } } =   useForm<JobFormInput, unknown, JobFormValues>({
     resolver: zodResolver(jobSchema),
     defaultValues: draft?.values ?? defaultValues,
   });
@@ -114,14 +209,33 @@ export default function NewJobPage() {
   // Guarda de formulário sujo: Voltar/swipe/atalhos pedem confirmação.
   // Inclui mudanças na data agendada (fora do react-hook-form) e um
   // rascunho restaurado ainda não enviado.
-  const restoredDate = draft?.scheduled_date ?? '';
+  const draftDate = draft?.scheduled_date ?? '';
+  const [restoredDate, setRestoredDate] = useState(draftDate);
   const currentDate = date ? format(date, 'yyyy-MM-dd') : '';
+  // A.2.17: "Criar outro igual" reabre o formulário com o mesmo conteúdo e
+  // sugere um nº de OS livre — sem isso o operador redigita tudo.
+  const [repeatValues, setRepeatValues] = useState<JobFormInput | null>(null);
+  useEffect(() => {
+    if (!repeatValues) return;
+    const previous = String(repeatValues.order_number ?? '');
+    const suggestion = /-COPIA(\d*)$/.test(previous)
+      ? previous.replace(/-COPIA(\d*)$/, (_m, d: string) => `-COPIA${d ? Number(d) + 1 : 2}`)
+      : `${previous}-COPIA`;
+    reset({ ...repeatValues, order_number: suggestion });
+    setStep(0);
+    setRepeatValues(null);
+    toast.info('Ajuste o nº da OS antes de salvar.', { description: `Sugerido: ${suggestion}` });
+  }, [repeatValues, reset]);
   const [draftPending, setDraftPending] = useState(() => Boolean(draft));
   const clearDraft = useCallback(() => {
     setDraftPending(false);
     try { localStorage.removeItem(draftKey); } catch { /* opcional */ }
   }, [draftKey]);
-  useDirtyForm(isDirty || currentDate !== restoredDate || draftPending, clearDraft);
+  // A.18.129: o diálogo de saída passa a oferecer "Salvar e sair" — a OS é
+  // criada antes de a pessoa sair, em vez de só perder o formulário.
+  const salvarESairRef = useRef<() => Promise<boolean>>(async () => false);
+  const salvarESair = useCallback(() => salvarESairRef.current(), []);
+  useDirtyForm(isDirty || currentDate !== restoredDate || draftPending, clearDraft, salvarESair);
 
   // Restaura rascunho salvo (data fica fora do react-hook-form).
   useEffect(() => {
@@ -176,17 +290,44 @@ export default function NewJobPage() {
   const techniqueId = watch('technique_id');
   const availableMachines = techniqueId ? getMachinesByTechnique(techniqueId) : [];
 
+  const goToStep = useCallback((target: number) => {
+    setStepError(null);
+    setStep(Math.min(Math.max(target, 0), STEPS.length - 1));
+  }, []);
+
   const handleNextStep = async () => {
     const fields = STEPS[step].fields;
-    const valid = fields.length === 0 || (await trigger(fields));
-    if (valid) setStep(s => Math.min(s + 1, STEPS.length - 1));
+    // A.18.131: shouldFocus leva o cursor ao primeiro campo invalido em vez de
+    // deixar a pessoa procurar qual ficou em branco.
+    const valid = fields.length === 0 || (await trigger(fields, { shouldFocus: true }));
+    if (!valid) {
+      const primeiro = fields.find((field) => getFieldState(field).error);
+      setStepError(
+        primeiro
+          ? `Não foi possível avançar: revise ${FIELD_LABELS[primeiro] ?? String(primeiro)}.`
+          : 'Não foi possível avançar: revise os campos desta etapa.',
+      );
+      return;
+    }
+    setStepError(null);
+    const next = Math.min(step + 1, STEPS.length - 1);
+    setFurthestStep((current) => Math.max(current, next));
+    setStep(next);
   };
 
   const handleCancel = () => {
     confirmIfDirty(goBack);
   };
 
-  const onSubmit = async (data: JobFormValues) => {
+  const criarJob = async (
+    data: JobFormValues,
+    { redirecionar }: { redirecionar: boolean },
+  ): Promise<boolean> => {
+    // setIsSubmitting so desabilita o botao no proximo render. Dois Enter (ou
+    // duplo clique) no mesmo tick criavam duas OS com o mesmo pedido; a trava
+    // sincrona barra o segundo envio antes que ele chegue ao banco.
+    if (enviandoRef.current) return false;
+    enviandoRef.current = true;
     setIsSubmitting(true);
 
     try {
@@ -196,7 +337,10 @@ export default function NewJobPage() {
         techniqueSetupTime: selectedTechnique?.setup_time ?? 10,
       });
 
-      const { error } = await supabase.from('jobs').insert({
+      // A.18.128: sem `.select()` o banco não devolve a OS criada, e a pessoa
+      // não tinha como chegar nela — o destino era a home. Agora volta o id e
+      // o sucesso leva direto ao registro criado.
+      const { data: criado, error } = await supabase.from('jobs').insert({
         order_number: data.order_number,
         client: data.client,
         product: data.product,
@@ -211,19 +355,55 @@ export default function NewJobPage() {
         gravure_color: data.gravure_color || null,
         status: 'queue',
         estimated_duration: estimatedDuration,
-      });
+      }).select('id').single();
 
       if (error) throw error;
 
       try { localStorage.removeItem(draftKey); } catch { /* rascunho opcional */ }
-      toast.success('Job criado com sucesso!');
       refetchJobs();
-      navigate('/');
-    } catch (error) {
+      // A.2.17: "Criar outro igual" reabre o formulário pré-preenchido em vez de
+      // jogar o operador na home — lote repetido sem redigitar tudo.
+      const repeatValuesInput = getValues();
+      toast.success('Job criado com sucesso!', {
+        action: {
+          label: 'Criar outro igual',
+          onClick: () => {
+            setRestoredDate(currentDate);
+            setRepeatValues(repeatValuesInput);
+          },
+        },
+      });
+      if (redirecionar) navigate(criado?.id ? `/kanban?os=${encodeURIComponent(data.order_number)}` : '/', { replace: true });
+      return true;
+    } catch {
       toast.error('Erro ao criar job');
+      return false;
     } finally {
+      enviandoRef.current = false;
       setIsSubmitting(false);
     }
+  };
+
+  const onSubmit = async (data: JobFormValues) => {
+    await criarJob(data, { redirecionar: true });
+  };
+
+  // O diálogo de saída reaproveita o mesmo envio do botão "Criar Job": valida
+  // todos os campos e devolve se a OS foi criada. Depois de salvar a navegação
+  // pendente acontece, então o redirecionamento normal da criação é pulado.
+  salvarESairRef.current = async () => {
+    let salvo = false;
+    const valid = await trigger();
+    if (!valid) {
+      toast.error('Revise os campos obrigatórios', {
+        description: 'Há campos com erro — corrija para salvar e sair.',
+      });
+      return false;
+    }
+    await handleSubmit(async (values) => {
+      salvo = await criarJob(values, { redirecionar: false });
+    })();
+    return salvo;
   };
 
   return (
@@ -236,9 +416,32 @@ export default function NewJobPage() {
         />
 
         {/* Stepper de progresso */}
+        {/* A.18.121: leitor de tela não tinha noção de progresso — o stepper
+            mostra bolinhas numeradas, mas nada anunciava "está na 1 de 2". */}
+        <p className="text-xs uppercase tracking-wider text-muted-foreground" aria-live="polite">
+          Etapa {step + 1} de {STEPS.length} — {STEPS[step].title}
+        </p>
+        {stepError && (
+          <p role="alert" className="flex items-center gap-1.5 text-sm text-destructive">
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden />
+            {stepError}
+          </p>
+        )}
+
         <nav aria-label="Etapas do cadastro" className="flex items-center gap-2">
           {STEPS.map((s, i) => (
             <div key={s.id} className="flex items-center gap-2 flex-1">
+              {/* A.18.132: voltar clicando na etapa ja validada, sem redigitar. */}
+              <button
+                type="button"
+                onClick={() => goToStep(i)}
+                disabled={i > furthestStep}
+                aria-label={`Ir para a etapa ${i + 1}: ${s.title}`}
+                className={cn(
+                  'flex items-center gap-2 rounded-md text-left',
+                  i <= furthestStep ? 'cursor-pointer' : 'cursor-default',
+                )}
+              >
               <div
                 className={cn(
                   'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold transition-colors',
@@ -253,11 +456,13 @@ export default function NewJobPage() {
               <span
                 className={cn(
                   'text-sm truncate',
-                  i === step ? 'font-semibold text-foreground' : 'text-muted-foreground'
+                  i === step ? 'font-semibold text-foreground' : 'text-muted-foreground',
+                  i > furthestStep && 'opacity-60',
                 )}
               >
                 {s.title}
               </span>
+              </button>
               {i < STEPS.length - 1 && <div className="flex-1 h-px bg-border min-w-4" aria-hidden />}
             </div>
           ))}
@@ -267,7 +472,11 @@ export default function NewJobPage() {
           <Card className="glass-card">
             <CardHeader>
               <CardTitle className="text-lg">
-                {step === 0 ? 'Informações do Job' : 'Agendamento e detalhes'}
+                {step === 0
+                  ? 'Informações do Job'
+                  : step === 1
+                    ? 'Agendamento e detalhes'
+                    : 'Revisar e confirmar'}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -326,13 +535,13 @@ export default function NewJobPage() {
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label>Técnica *</Label>
+                        <Label htmlFor="technique_id">Técnica *</Label>
                         <Controller
                           name="technique_id"
                           control={control}
                           render={({ field }) => (
                             <Select onValueChange={(v) => { field.onChange(v); setValue('machine_id', ''); }} value={field.value}>
-                              <SelectTrigger className={errors.technique_id ? 'border-destructive' : ''}>
+                              <SelectTrigger id="technique_id" className={errors.technique_id ? 'border-destructive' : ''}>
                                 <SelectValue placeholder="Selecione a técnica" />
                               </SelectTrigger>
                               <SelectContent>
@@ -346,13 +555,13 @@ export default function NewJobPage() {
                         {errors.technique_id && <p className="text-xs text-destructive">{errors.technique_id.message}</p>}
                       </div>
                       <div className="space-y-2">
-                        <Label>Máquina</Label>
+                        <Label htmlFor="machine_id">Máquina</Label>
                         <Controller
                           name="machine_id"
                           control={control}
                           render={({ field }) => (
                             <Select onValueChange={field.onChange} value={field.value ?? undefined} disabled={!techniqueId}>
-                              <SelectTrigger>
+                              <SelectTrigger id="machine_id">
                                 <SelectValue placeholder={techniqueId ? "Selecione a máquina" : "Selecione uma técnica primeiro"} />
                               </SelectTrigger>
                               <SelectContent>
@@ -427,13 +636,13 @@ export default function NewJobPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Prioridade</Label>
+                      <Label htmlFor="priority">Prioridade</Label>
                       <Controller
                         name="priority"
                         control={control}
                         render={({ field }) => (
                           <Select onValueChange={field.onChange} value={field.value}>
-                            <SelectTrigger>
+                            <SelectTrigger id="priority">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -471,10 +680,20 @@ export default function NewJobPage() {
                 </>
               )}
 
+              {step === 2 && (
+                <ReviewStep
+                  values={getValues()}
+                  techniqueName={techniques.find((t) => t.id === getValues('technique_id'))?.name ?? ''}
+                  machineName={availableMachines.find((m) => m.id === getValues('machine_id'))?.name ?? ''}
+                  scheduledDate={date ? format(date, 'dd/MM/yyyy', { locale: ptBR }) : ''}
+                  onEdit={goToStep}
+                />
+              )}
+
               <div className="flex justify-between gap-3 pt-4">
                 <div>
                   {step > 0 && (
-                    <Button type="button" variant="outline" onClick={() => setStep(s => Math.max(s - 1, 0))}>
+                    <Button type="button" variant="outline" onClick={() => goToStep(step - 1)}>
                       <ArrowLeft className="h-4 w-4 mr-2" />
                       Anterior
                     </Button>
