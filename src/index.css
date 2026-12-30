@@ -441,8 +441,17 @@
   }
 
   *:focus-visible {
-    outline: 2px solid hsl(var(--ring));
-    outline-offset: var(--ring-offset);
+    outline: 3px solid hsl(var(--primary));
+    outline-offset: 3px;
+    box-shadow: 0 0 0 4px hsl(var(--primary) / 0.2);
+  }
+
+  /* Zebra Striping for Tables */
+  .table-zebra tr:nth-child(even) {
+    background-color: hsl(var(--muted) / 0.4);
+  }
+  .dark .table-zebra tr:nth-child(even) {
+    background-color: hsl(var(--muted) / 0.1);
   }
 
   html {
