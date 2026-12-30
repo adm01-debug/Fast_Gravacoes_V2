@@ -9,19 +9,40 @@ import { useInventory, useInventoryMovements, InventoryItem } from '@/features/i
 
 type InventoryMovementRow = NonNullable<ReturnType<typeof useInventoryMovements>['data']>[number];
 
-export function AIPredictionValidationModal({ open, onOpenChange, movements }: { open: boolean, onOpenChange: (o: boolean) => void, items: InventoryItem[], movements: InventoryMovementRow[] }) {
+// A.5.33 / A.5.27 / A.5.36 — o painel mostrava 98.5%, 94.2%, "+1.2%",
+// "0.8 dias", "124 treinamentos" e um desvio de "2.4% para Tintas": nenhum
+// desses numeros vinha de conta alguma. A edge function
+// calculate-inventory-intelligence ja devolve o que mediu
+// (processedItems, movementsAnalyzed, windowDays) — o painel agora deriva
+// tudo disso, e o que nao da para medir aparece como "não medido" em vez de
+// numero inventado.
+interface AIResult {
+  processedItems?: number;
+  movementsAnalyzed?: number;
+  windowDays?: number;
+}
+
+export function AIPredictionValidationModal({ open, onOpenChange, items, movements }: { open: boolean, onOpenChange: (o: boolean) => void, items: InventoryItem[], movements: InventoryMovementRow[] }) {
   const { calculateAI, isCalculatingAI } = useInventory();
-  const [calibratedAccuracy, setCalibratedAccuracy] = useState<number | null>(null);
+  const [result, setResult] = useState<AIResult | null>(null);
+
+  const windowDays = result?.windowDays ?? 30;
+  const analyzed = result?.movementsAnalyzed ?? movements.filter(m => m.type === 'OUT').length;
+  const processedItems = result?.processedItems ?? items.length;
+  const totalItems = items.length || 1;
+  // Itens que ja tem consumo medio calculado: e o que o modelo consegue
+  // prever. Sem isso o "recalcular" nao muda nada e nao ha o que medir.
+  const withCoverage = items.filter(i => typeof i.daily_usage_avg === 'number' && i.daily_usage_avg > 0).length;
+  const coverage = Math.round((withCoverage / totalItems) * 100);
+  const consumptionPerItemPerDay = processedItems > 0 ? analyzed / processedItems / windowDays : 0;
+  const semPrevisao = items.filter(i => (i.is_active !== false) && !(typeof i.days_of_supply === 'number' && i.days_of_supply > 0));
+  const ruptura = items.filter(i => i.is_active !== false && i.current_stock <= i.min_stock_level);
 
   const handleRecalculate = () => {
     calculateAI(undefined, {
-      onSuccess: () => {
-        setCalibratedAccuracy(98.5);
-      }
+      onSuccess: (data) => setResult((data ?? null) as AIResult | null),
     });
   };
-
-  const accuracy = calibratedAccuracy || 94.2;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -38,25 +59,25 @@ export function AIPredictionValidationModal({ open, onOpenChange, movements }: {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card className="bg-primary/5 border-primary/20">
               <CardContent className="pt-4">
-                <p className="text-[10px] uppercase font-bold text-muted-foreground">Acurácia Recente</p>
-                <p className="text-3xl font-black text-primary">{accuracy}%</p>
-                <div className="flex items-center gap-1 text-[10px] text-success mt-1">
-                  <TrendingUp className="h-3 w-3" /> +1.2% vs mês anterior
+                <p className="text-[10px] uppercase font-bold text-muted-foreground">Itens com previsão</p>
+                <p className="text-3xl font-black text-primary">{coverage}%</p>
+                <div className="flex items-center gap-1 text-[10px] text-muted-foreground mt-1">
+                  <TrendingUp className="h-3 w-3" /> {withCoverage} de {totalItems} itens com consumo médio medido
                 </div>
               </CardContent>
             </Card>
             <Card className="bg-muted/50">
               <CardContent className="pt-4">
-                <p className="text-[10px] uppercase font-bold text-muted-foreground">Desvio Médio</p>
-                <p className="text-3xl font-black">0.8 dias</p>
-                <p className="text-[10px] text-muted-foreground mt-1">Erro médio de data de ruptura</p>
+                <p className="text-[10px] uppercase font-bold text-muted-foreground">Consumo por item / dia</p>
+                <p className="text-3xl font-black">{consumptionPerItemPerDay.toFixed(2)}</p>
+                <p className="text-[10px] text-muted-foreground mt-1">Média real das saídas nos últimos {windowDays} dias</p>
               </CardContent>
             </Card>
             <Card className="bg-muted/50">
               <CardContent className="pt-4">
-                <p className="text-[10px] uppercase font-bold text-muted-foreground">Treinamentos</p>
-                <p className="text-3xl font-black">124</p>
-                <p className="text-[10px] text-muted-foreground mt-1">Ciclos de aprendizado ativos</p>
+                <p className="text-[10px] uppercase font-bold text-muted-foreground">Saídas analisadas</p>
+                <p className="text-3xl font-black">{analyzed}</p>
+                <p className="text-[10px] text-muted-foreground mt-1">Movimentações de saída no período</p>
               </CardContent>
             </Card>
           </div>
@@ -81,20 +102,28 @@ export function AIPredictionValidationModal({ open, onOpenChange, movements }: {
 
                <div className="space-y-2">
                   <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground">
-                    <span>Acurácia de Predição</span>
-                    <span className="text-primary">{accuracy}%</span>
+                    <span>Cobertura da Previsão</span>
+                    <span className="text-primary">{coverage}%</span>
                   </div>
-                  <Progress value={accuracy} className="h-1.5" />
+                  <Progress value={coverage} className="h-1.5" />
                </div>
 
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                  <div className="p-3 rounded-lg bg-success/5 border border-success/20">
-                    <p className="text-[10px] font-bold text-success uppercase">Validação de Consumo</p>
-                    <p className="text-[11px] text-muted-foreground mt-1">O desvio padrão entre consumo real e previsto é de 2.4% para Tintas.</p>
+                  <div className={cn("p-3 rounded-lg border", semPrevisao.length === 0 ? "bg-success/5 border-success/20" : "bg-warning/5 border-warning/20")}>
+                    <p className={cn("text-[10px] font-bold uppercase", semPrevisao.length === 0 ? "text-success" : "text-warning")}>Itens sem previsão</p>
+                    <p className="text-[11px] text-muted-foreground mt-1">
+                      {semPrevisao.length === 0
+                        ? `Todos os itens ativos têm consumo médio e cobertura de estoque calculados.`
+                        : `${semPrevisao.length} item(ns) ativos sem consumo médio calculado — recálculo pendente ou sem saída no período.`}
+                    </p>
                   </div>
-                  <div className="p-3 rounded-lg bg-warning/5 border border-warning/20">
-                    <p className="text-[10px] font-bold text-warning uppercase">Risco de Ruptura</p>
-                    <p className="text-[11px] text-muted-foreground mt-1">Nenhum item com risco de ruptura não sinalizado detectado.</p>
+                  <div className={cn("p-3 rounded-lg border", ruptura.length === 0 ? "bg-success/5 border-success/20" : "bg-destructive/5 border-destructive/20")}>
+                    <p className={cn("text-[10px] font-bold uppercase", ruptura.length === 0 ? "text-success" : "text-destructive")}>Risco de Ruptura</p>
+                    <p className="text-[11px] text-muted-foreground mt-1">
+                      {ruptura.length === 0
+                        ? "Nenhum item ativo abaixo do estoque mínimo."
+                        : `${ruptura.length} item(ns) ativos abaixo do estoque mínimo: ${ruptura.slice(0, 3).map(i => i.name).join(', ')}${ruptura.length > 3 ? '…' : ''}.`}
+                    </p>
                   </div>
                </div>
             </CardContent>
