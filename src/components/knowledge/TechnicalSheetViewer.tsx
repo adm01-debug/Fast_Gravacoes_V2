@@ -1,7 +1,6 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -23,7 +22,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { 
   Edit, Clock, Wrench, ListOrdered, Package, Lightbulb,
-  AlertTriangle, Info, CheckCircle2, FileDown, Copy, Star, TrendingUp,
+  AlertTriangle, Info, CheckCircle2, FileDown, Copy, Star,
   QrCode, Maximize2, Zap, Droplets, MoveHorizontal, Thermometer,
   CheckSquare, History, ArrowLeftRight 
 } from 'lucide-react';
@@ -33,11 +32,9 @@ import {
   useTechnicalSheetFavorites,
   useTechnicalSheetMutations 
 } from '@/hooks/useTechnicalSheets';
-import { useInventory } from '@/hooks/useInventory';
 import { KnowledgeSheetQRCode } from './KnowledgeSheetQRCode';
 import { KnowledgeStatusBadge } from './KnowledgeStatusBadge';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
 
 interface TechnicalSheetViewerProps {
   sheetId: string;
@@ -48,20 +45,8 @@ interface TechnicalSheetViewerProps {
 export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: TechnicalSheetViewerProps) => {
   const { sheet, steps, sheetMaterials, tips, isLoading } = useTechnicalSheetDetails(sheetId);
   const { data: auditLogs = [], isLoading: isLoadingAudit } = useTechnicalSheetAudit(sheetId);
-  const { data: favorites = [] } = useTechnicalSheetFavorites();
-  const { items: inventoryItems } = useInventory();
-  const { toggleFavorite } = useTechnicalSheetMutations();
   const [checklistMode, setChecklistMode] = useState(false);
   const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
-
-  useEffect(() => {
-    if (sheetId) {
-      supabase.rpc('increment_sheet_view_count', { sheet_id: sheetId })
-        .then(({ error }) => {
-          if (error) console.error('Error incrementing view count:', error);
-        });
-    }
-  }, [sheetId]);
   const [showQR, setShowQR] = useState(false);
   const [productionQuantity, setProductionQuantity] = useState(100);
 
@@ -113,19 +98,6 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
         doc.setFontSize(9);
         sheetMaterials.forEach(m => {
           doc.text(`• ${m.name}${m.quantity ? ` (${m.quantity})` : ''}${m.specification ? ` - ${m.specification}` : ''}`, 18, y);
-          y += 5;
-          if (y > 270) { doc.addPage(); y = 20; }
-        });
-        y += 5;
-      }
-
-      if (sheet.quality_checklist && sheet.quality_checklist.length > 0) {
-        doc.setFontSize(12);
-        doc.text('Critérios de Qualidade', 14, y);
-        y += 7;
-        doc.setFontSize(9);
-        sheet.quality_checklist.forEach(item => {
-          doc.text(`[ ] ${item.description}${item.required ? ' (OBRIGATÓRIO)' : ''}`, 18, y);
           y += 5;
           if (y > 270) { doc.addPage(); y = 20; }
         });
@@ -240,30 +212,15 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
                 <KnowledgeStatusBadge status={sheet.status} />
                 <Badge variant="outline" className="text-[10px] font-bold">v{sheet.version || '1'}</Badge>
               </div>
-              <div className="flex items-center gap-4 mt-1">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] text-muted-foreground uppercase font-semibold">Última atualização:</span>
-                  <span className="text-[10px] text-muted-foreground">{format(new Date(sheet.updated_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <TrendingUp className="h-3 w-3 text-emerald-500" />
-                  <span className="text-[10px] text-muted-foreground font-semibold uppercase">{sheet.view_count || 0} ACESSOS</span>
-                </div>
+              <div className="flex items-center gap-2 mt-1">
+                <span className="text-[10px] text-muted-foreground uppercase font-semibold">Última atualização:</span>
+                <span className="text-[10px] text-muted-foreground">{format(new Date(sheet.updated_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}</span>
               </div>
               {sheet.description && (
                 <p className="text-sm text-muted-foreground mt-2">{sheet.description}</p>
               )}
             </div>
             <div className="flex gap-1.5 flex-shrink-0">
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                onClick={() => toggleFavorite.mutate({ sheetId, isFavorite: favorites.includes(sheetId) })}
-                className={favorites.includes(sheetId) ? "text-amber-500 fill-amber-500" : "text-muted-foreground"}
-                title={favorites.includes(sheetId) ? "Remover dos favoritos" : "Adicionar aos favoritos"}
-              >
-                <Star className="h-4 w-4" />
-              </Button>
               {onDuplicate && (
                 <Button variant="ghost" size="icon" onClick={onDuplicate} title="Duplicar ficha">
                   <Copy className="h-4 w-4" />
@@ -465,30 +422,6 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
                     )}
                   </div>
 
-                  {sheet.machines && (
-                    <Card className="bg-primary/5 border-primary/10 overflow-hidden">
-                      <div className="p-3 bg-primary/10 border-b border-primary/10 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Wrench className="h-4 w-4 text-primary" />
-                          <span className="text-xs font-bold text-primary uppercase tracking-tight">Suporte Técnico: {sheet.machines.name}</span>
-                        </div>
-                        <Button variant="link" size="sm" className="h-auto p-0 text-[10px] text-primary" onClick={() => window.open('/machines', '_self')}>
-                          Ver Máquina
-                        </Button>
-                      </div>
-                      <div className="p-3 space-y-2">
-                        <div className="flex items-center gap-2">
-                          <Info className="h-3 w-3 text-primary/60" />
-                          <span className="text-[10px] text-muted-foreground">Em caso de falha mecânica, acione a manutenção via canal de TPM ou WhatsApp corporativo.</span>
-                        </div>
-                        <div className="flex gap-2">
-                          <Badge variant="outline" className="text-[9px] bg-background">MANUAL PDF</Badge>
-                          <Badge variant="outline" className="text-[9px] bg-background">CHECKLIST TPM</Badge>
-                        </div>
-                      </div>
-                    </Card>
-                  )}
-
                   {sheet.setup_instructions && (
                     <div className="space-y-4">
                       <h3 className="flex items-center gap-2 text-sm font-semibold text-blue-600">
@@ -596,41 +529,17 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
                           scaledQuantity = `${((num * productionQuantity) / 100).toFixed(2)}${unit}`;
                         }
 
-                        const inventoryItem = inventoryItems.find(i => i.name.toLowerCase().includes(mat.name.toLowerCase()));
-                        const isOutOfStock = inventoryItem ? inventoryItem.current_stock <= 0 : false;
-                        const isLowStock = inventoryItem ? inventoryItem.current_stock <= inventoryItem.min_stock_level : false;
-
                         return (
-                          <div key={idx} className={cn(
-                            "flex flex-col p-3 bg-muted/30 rounded-lg border border-border/50 group hover:border-primary/30 transition-colors",
-                            isOutOfStock && "border-red-500/30 bg-red-500/5",
-                            isLowStock && !isOutOfStock && "border-amber-500/30 bg-amber-500/5"
-                          )}>
-                            <div className="flex items-start justify-between">
-                              <div className="flex flex-col">
-                                <span className="text-sm font-bold">{mat.name}</span>
-                                {mat.notes && (
-                                  <span className="text-[10px] text-muted-foreground">{mat.notes}</span>
-                                )}
-                              </div>
-                              <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 font-mono text-[10px]">
-                                {scaledQuantity}
-                              </Badge>
+                          <div key={idx} className="flex items-start justify-between p-3 bg-muted/30 rounded-lg border border-border/50 group hover:border-primary/30 transition-colors">
+                            <div className="flex flex-col">
+                              <span className="text-sm font-medium">{mat.name}</span>
+                              {mat.notes && (
+                                <span className="text-[10px] text-muted-foreground">{mat.notes}</span>
+                              )}
                             </div>
-                            
-                            {inventoryItem && (
-                              <div className="mt-2 pt-2 border-t border-border/30 flex items-center justify-between">
-                                <span className={cn(
-                                  "text-[9px] font-black uppercase tracking-tighter",
-                                  isOutOfStock ? "text-red-500" : isLowStock ? "text-amber-600" : "text-emerald-600"
-                                )}>
-                                  {isOutOfStock ? "SEM ESTOQUE" : isLowStock ? "ESTOQUE CRÍTICO" : "DISPONÍVEL"}
-                                </span>
-                                <span className="text-[10px] font-bold text-muted-foreground">
-                                  Saldo: {inventoryItem.current_stock} {inventoryItem.unit}
-                                </span>
-                              </div>
-                            )}
+                            <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 font-mono text-[10px]">
+                              {scaledQuantity}
+                            </Badge>
                           </div>
                         );
                       })}
