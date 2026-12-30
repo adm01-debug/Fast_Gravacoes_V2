@@ -24,14 +24,14 @@ test.describe('Dashboard de Manutenção (TPM)', () => {
     await page.goto('/tpm');
 
     // Procura QUALQUER aba com texto de alerta
+    // A.22b.22: `if (await alertTab.isVisible(...))` fazia o teste passar sem
+    // validar nada quando a aba nao aparecia. O dashboard de TPM tem a aba de
+    // alertas para o papel da conta E2E — ausencia agora e' falha.
     const alertTab = page.locator('button[role="tab"]').filter({ hasText: /alerta/i }).first();
-    if (await alertTab.isVisible({ timeout: 5000 }).catch(() => false)) {
-      await alertTab.click();
-      await page.waitForTimeout(1000);
-      // Container de alertas deve renderizar (com dados OU estado vazio)
-      const alertContent = page.locator('[role="tabpanel"]').first();
-      const anyText = page.locator('h3, p, span').first();
-      await expect(alertContent.or(anyText).first()).toBeVisible({ timeout: 10_000 });
-    }
+    await expect(alertTab).toBeVisible({ timeout: 10_000 });
+    await alertTab.click();
+    await expect(alertTab).toHaveAttribute('aria-selected', 'true');
+    // Container de alertas deve renderizar (com dados OU estado vazio)
+    await expect(page.locator('[role="tabpanel"]').first()).toBeVisible({ timeout: 10_000 });
   });
 });
