@@ -3,8 +3,19 @@ import { toast } from 'sonner';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FactoryFloorMap } from '@/components/digital-twin/FactoryFloorMap';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Cpu, Activity, Zap, TrendingUp, Settings, Play, RotateCcw, Info } from 'lucide-react';
+import {
+  Cpu,
+  Activity,
+  Zap,
+  TrendingUp,
+  Settings,
+  Play,
+  RotateCcw,
+  Sparkles,
+  Info
+} from 'lucide-react';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SupplyChainPanel } from '@/components/digital-twin/SupplyChainPanel';
@@ -14,10 +25,9 @@ import { useKPIs } from '@/features/analytics/hooks/useKPIs';
 import { useEnergy } from '@/features/analytics/hooks/useEnergy';
 import { useRBAC } from '@/features/auth';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { ROUTE_LABELS } from '@/lib/routeLabels';
 
 export default function DigitalTwin() {
-  usePageTitle(ROUTE_LABELS['/digital-twin']);
+  usePageTitle("Digital Twin - Gêmeo Digital | Qualidade + Velocidade");
   const simulationRef = useRef<HTMLDivElement>(null);
   // Etapa 171: fotografia guardada pelo What-If, para comparar com a leitura ao vivo.
   const [whatIfBaseline, setWhatIfBaseline] = useState<{ oee: number; jobsCount: number | null } | null>(null);
@@ -68,9 +78,8 @@ export default function DigitalTwin() {
               <Cpu className="h-8 w-8 text-primary motion-safe:animate-pulse" />
               Gêmeo Digital
             </h1>
-            {/* A.18.12: o titulo passa a ler o mesmo dicionario do menu e da
-                aba (routeLabels), entao "Digital Twin" x "Gemeo Digital" nao
-                divergem mais. */}
+            {/* A.18.12: "(IA Quântica)" saiu do titulo — o menu chama a tela
+                de "Digital Twin" e o titulo agora usa o mesmo nome. */}
             <p className="text-muted-foreground mt-1 font-medium italic">Simulação de Hiper-Performance e Orquestração Global Autônoma</p>
           </div>
           <div className="flex flex-wrap gap-2">
