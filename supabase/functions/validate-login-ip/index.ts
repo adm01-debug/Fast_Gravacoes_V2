@@ -1,8 +1,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { parseOrError } from "../_shared/validate.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
@@ -47,12 +46,20 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
-    // Machine-to-machine caller: the cron secret is the credential (same one
-    // every scheduled invocation already carries). The lock this function used
-    // to require (WEBHOOK_API_KEY/CRON_API_KEY) was never provisioned, so the
-    // function rejected its own callers and never validated anything.
-    const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) });
-    if (unauthorized) return unauthorized;
+    const apiKey = Deno.env.get('WEBHOOK_API_KEY') || Deno.env.get('CRON_API_KEY');
+    if (!apiKey) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+    const provided = req.headers.get('x-api-key') || req.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
+    if (provided !== apiKey) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
@@ -62,9 +69,8 @@ serve(async (req) => {
     // Server-derived — never trust a client-supplied IP for an allowlist decision.
     const ip_address = getClientIp(req);
 
-    // Abuse mitigation: o gateway exige JWT válido (verify_jwt = true em
-    // config.toml) mas qualquer sessão pode gravar em login_audit.
-    // Limitamos por IP para impedir enumeração/flood de registros.
+    // Abuse mitigation: este endpoint é público (verify_jwt = false) e grava em
+    // login_audit. Limitamos por IP para impedir enumeração/flood de registros.
     const limited = await checkRateLimit(supabase, {
       endpoint: 'validate-login-ip',
       identity: { ip: ip_address },

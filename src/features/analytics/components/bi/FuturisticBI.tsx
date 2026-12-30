@@ -1,20 +1,24 @@
-import { useMemo, useState, useCallback, Suspense } from 'react';
+import { useMemo, useState, useCallback, useEffect, Suspense } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import {
-  TrendingUp, Activity, Gauge, 
-  PieChart, 
-  ShieldAlert, Zap, Package, RefreshCcw} from 'lucide-react';
+  TrendingUp, Activity, Gauge, Target,
+  CheckCircle, PieChart, LineChart, Printer,
+  Users, Wrench, ShieldAlert, Zap, Download, FileText, FileSpreadsheet, Package, Timer, ArrowUpRight, RefreshCcw, Clock, TrendingDown
+} from 'lucide-react';
 import {
-  AreaChart, Area, PieChart as RechartsPieChart, Pie, Cell,
+  AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, Radar, Legend
 } from '@/lib/recharts';
 
+import { format } from 'date-fns';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useOperatorProductivity } from '@/features/production';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
+import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { DrillDownDialog } from './drilldown/DrillDownDialog';
 import { LossesTable } from './losses/LossesTable';
@@ -27,7 +31,6 @@ import { BILoadingSkeleton } from './BILoadingSkeleton';
 const BIAIInsights = lazyWithRetry(() => import('./BIAIInsights').then(m => ({ default: m.BIAIInsights })));
 import { BIPredictiveROI } from './BIPredictiveROI';
 import { CHART_COLORS, GRADIENTS } from '@/constants/biConstants';
-import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
 
 import { BIJob, BIMetrics, BIProps } from './types';
 import { BIMetrics as BIPredictiveROIMetrics } from '@/features/analytics/types';
@@ -40,7 +43,17 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
   const navigate = useNavigate();
   const { operators } = useOperatorProductivity(30);
   const { stats: tpmStats } = useTPM();
-  const { handleExport: baseHandleExport } = useBIExport(biMetrics);
+  const { isExporting, handleExport: baseHandleExport } = useBIExport(biMetrics);
+  const [lastUpdated, setLastUpdated] = useState(new Date());
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (Math.random() > 0.8) {
+        setLastUpdated(new Date());
+      }
+    }, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   const jobsWithLosses = useMemo(() => {
     if (!biMetrics.periodJobsList) return [];
@@ -56,33 +69,6 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
       .filter((j: BIJob) => j.status === 'delayed')
       .slice(0, 10);
   }, [biMetrics.periodJobsList]);
-
-  // Causa raiz dos atrasos a partir dos campos reais da OS atrasada (nao ha
-  // coluna de motivo em `jobs`): cada OS cai em um unico balde, na ordem
-  // abaixo, e o valor e a fatia percentual sobre os atrasos do periodo.
-  const delayRootCauses = useMemo(() => {
-    const total = delayedJobsList.length;
-    if (total === 0) return [];
-    const buckets = [
-      { label: 'Máquina sem alocação', color: CHART_COLORS.primary, match: (j: BIJob) => !j.machine_id },
-      { label: 'Material / refugo', color: CHART_COLORS.purple, match: (j: BIJob) => (j.lost_pieces || 0) > 0 },
-      { label: 'Sem responsável', color: CHART_COLORS.cyan, match: (j: BIJob) => !j.operator_id },
-    ];
-    const counts = buckets.map(() => 0);
-    let outros = 0;
-    delayedJobsList.forEach((job) => {
-      const idx = buckets.findIndex((b) => b.match(job));
-      if (idx === -1) outros += 1;
-      else counts[idx] += 1;
-    });
-    const rows = buckets.map((b, i) => ({
-      label: b.label,
-      value: Math.round((counts[i] / total) * 100),
-      color: b.color,
-    }));
-    rows.push({ label: 'Fluxo / sequenciamento', value: Math.round((outros / total) * 100), color: CHART_COLORS.primary });
-    return rows.filter((r) => r.value > 0);
-  }, [delayedJobsList]);
 
   const handleExport = useCallback((format: 'csv' | 'pdf', type: string) => {
     baseHandleExport(format, type, { jobsWithLosses, delayedJobsList });
@@ -112,22 +98,21 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
           (s === 'revenue' && j.status === 'finished') ||
           (s === 'queue' && (j.status === 'scheduled' || j.status === 'queue')) ||
           (s === 'production' && j.status === 'production') ||
-          // O segmento é o `techniques.id` (`laser`, `uv`, `bordado`…); comparar
-          // por substring maiúscula nunca casava com o slug do banco.
-          (segment !== 'all' && j.technique_id === segment)
+          (segment.includes('Studio') && (
+            (segment === 'Studio Alfa' && j.technique_id?.includes('Laser')) ||
+            (segment === 'Studio Beta' && j.technique_id?.includes('UV')) ||
+            (segment === 'Studio Gamma' && !j.technique_id?.includes('Laser') && !j.technique_id?.includes('UV'))
+          ))
         );
       }).map((j: BIJob) => {
+        const total = (j.produced_quantity || j.quantity || 1) + (j.lost_pieces || 0);
         return {
           ...j,
           order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
           product: j.product_name || 'Produto',
           produced_quantity: j.produced_quantity || 0,
           lost_pieces: j.lost_pieces || 0,
-          // Mesma definicao do grafico diario e do desempenho por tecnica:
-          // pecas boas sobre pecas produzidas. A formula antiga usava a
-          // quantidade pedida como base quando nada havia sido produzido, e
-          // por isso mostrava 100% para OS sem nenhum registro (etapa 071).
-          efficiency: jobEfficiencyLabel(j)
+          efficiency: total > 0 ? (((total - (j.lost_pieces || 0)) / total) * 100).toFixed(1) + '%' : '--'
         };
       });
       setDrillDownJobs(filtered as unknown as Job[]);
@@ -141,24 +126,20 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
     if (!biMetrics.machineUtilization) return [];
     const machineGroups: Record<string, MachineUtil[]> = {};
     (biMetrics.machineUtilization || []).forEach((m: MachineUtil) => {
-      // Agrupa pelo nome da própria técnica do cadastro. O de-para antigo
-      // procurava 'Laser'/'UV' com maiúscula num valor que vem em minúsculo,
-      // então tudo caía em "Studio Gamma".
-      const studioName = m.technique || 'Sem técnica';
+      const studioName = m.technique.includes('Laser') ? 'Studio Alfa' :
+                        m.technique.includes('UV') ? 'Studio Beta' :
+                        'Studio Gamma';
       if (!machineGroups[studioName]) machineGroups[studioName] = [];
       machineGroups[studioName].push(m);
     });
-    const palette = [CHART_COLORS.primary, CHART_COLORS.purple, CHART_COLORS.cyan];
-    return Object.entries(machineGroups).map(([name, machines]: [string, MachineUtil[]], idx: number) => {
+    return Object.entries(machineGroups).map(([name, machines]: [string, MachineUtil[]]) => {
       const totalJobs = (machines || []).reduce((sum: number, m: MachineUtil) => sum + (m.totalJobs || 0), 0);
       const avgUtilization = (machines || []).reduce((sum: number, m: MachineUtil) => sum + (m.utilization || 0), 0) / (machines?.length || 1);
       return {
         name,
         jobs: totalJobs,
         utilization: avgUtilization,
-        // Cor por posição: as técnicas vêm do cadastro e podem ser trocadas sem
-        // que o código precise saber os nomes.
-        color: palette[idx % palette.length]
+        color: name === 'Studio Alfa' ? CHART_COLORS.primary : name === 'Studio Beta' ? CHART_COLORS.purple : CHART_COLORS.cyan
       };
     }).sort((a, b) => b.jobs - a.jobs);
   }, [biMetrics.machineUtilization]);
@@ -388,11 +369,6 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <DelaysAnalysis
-          delayedJobs={delayedJobsList as unknown as Job[]}
-          rootCauses={delayRootCauses}
-          onExport={handleExport}
-        />
         <Card className="bg-black/40 border-primary/20 backdrop-blur-xl">
           <CardHeader>
             <CardTitle className="flex items-center gap-3">
