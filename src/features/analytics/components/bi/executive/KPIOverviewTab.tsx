@@ -2,11 +2,10 @@ import { memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import {
   TrendingUp, TrendingDown, CheckCircle2, Factory,
-  AlertTriangle, Target, Clock, Zap, BrainCircuit, Sparkles, Settings2
+  AlertTriangle, Target, Clock, Zap, BrainCircuit, Sparkles
 } from 'lucide-react';
 import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
@@ -39,9 +38,10 @@ const KPIOverviewTabComponent = ({
             target={`≥ ${kpis.targets.completionRate}%`}
           >
             <Card className="glass-card hover-scale relative overflow-hidden group">
-              <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button variant="ghost" size="icon" className="h-6 w-6" aria-label="Configurar indicador"><Settings2 className="h-3 w-3" /></Button>
-              </div>
+              {/* Os botões "Configurar indicador" foram removidos: não existe tela de
+                  configuração por indicador nesta visão. As metas são editadas no menu de
+                  metas do próprio KPIDashboard e o detalhamento é o clique no Card
+                  (handleDrillDown); o botão ficava habilitado e sem onClick. */}
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1">
@@ -79,9 +79,6 @@ const KPIOverviewTabComponent = ({
             target={`≥ ${kpis.targets.occupancyRate}%`}
           >
             <Card className="glass-card hover-scale group">
-              <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button variant="ghost" size="icon" className="h-6 w-6" aria-label="Configurar indicador"><Settings2 className="h-3 w-3" /></Button>
-              </div>
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1">
@@ -117,9 +114,6 @@ const KPIOverviewTabComponent = ({
               className="glass-card hover-scale group cursor-pointer"
               onClick={() => handleDrillDown('TAXA DE PERDA', 'lost')}
             >
-              <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button variant="ghost" size="icon" className="h-6 w-6" aria-label="Configurar indicador"><Settings2 className="h-3 w-3" /></Button>
-              </div>
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1">

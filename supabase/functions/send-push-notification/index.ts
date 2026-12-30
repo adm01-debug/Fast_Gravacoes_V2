@@ -279,6 +279,37 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     console.log("Sending push notification:", { user_id, title, broadcast });
 
+    // Sem as chaves VAPID nao existe provedor de envio: o caminho de reserva
+    // apenas logava "would send" e incrementava o contador de sucesso, gravando
+    // a notificacao como "sent" sem que nada tivesse saido (etapa 129 do plano
+    // de QA). Canal sem provedor configurado nao e falha de entrega: registra o
+    // estado proprio `provider_not_configured` (mesmo padrao da etapa 016 em
+    // tpm-notifications; `push_notifications.status` e `text` livre, sem CHECK)
+    // com o motivo em `error_message`, e devolve erro de configuracao antes de
+    // buscar as inscricoes.
+    if (!vapidPublicKey || !vapidPrivateKey) {
+      const motivo = "Envio de push nao configurado: VAPID_PUBLIC_KEY e/ou VAPID_PRIVATE_KEY ausentes";
+      console.error(motivo);
+      const { error: registroError } = await supabase
+        .from("push_notifications")
+        .insert({
+          user_id: broadcast ? null : user_id,
+          title,
+          body,
+          icon,
+          data,
+          status: "provider_not_configured",
+          error_message: motivo,
+        });
+      if (registroError) {
+        console.error("Falha ao registrar notificacao sem provedor:", registroError.message);
+      }
+      return new Response(
+        JSON.stringify({ error: motivo, sent: 0, vapid_configured: false }),
+        { status: 503, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      );
+    }
+
     // Fetch subscriptions
     let subscriptionsQuery = supabase.from("push_subscriptions").select("*");
 
@@ -344,10 +375,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
             expiredEndpoints.push(sub.endpoint);
           }
           // result === "failed": transient/config error — keep the subscription.
-        } else {
-          // Fallback: log that push would be sent (VAPID not configured)
-          console.log(`[VAPID not configured] Would send to: ${sub.endpoint.substring(0, 50)}...`);
-          successCount++;
         }
       } catch (error) {
         console.error(`Error sending to ${sub.endpoint}:`, error);
