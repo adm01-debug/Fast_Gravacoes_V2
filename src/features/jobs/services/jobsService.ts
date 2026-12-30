@@ -1,7 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { logger } from '@/lib/logger';
-import { fetchAllRows } from '@/lib/fetchAllRows';
 import { jobSchema, JobStatus, JobPriority } from '../types/job.schema';
 import { assertTransition } from './jobStateMachine';
 import { bulkDeleteBlocker, DELETE_ALLOWED_STATUSES, DELETE_QUANTITY_FILTERS } from '../lib/pending-queue';
@@ -30,7 +29,6 @@ export class JobConflictError extends Error {
   }
 }
 
-export type ArchivedJob = Database['public']['Tables']['archived_jobs']['Row'];
 export type JobInsert = Database['public']['Tables']['jobs']['Insert'];
 export type JobUpdate = Database['public']['Tables']['jobs']['Update'];
 
@@ -123,41 +121,6 @@ async function deleteJobsByIds(ids: string[]): Promise<JobDeleteResult> {
     const blocker = bulkDeleteBlocker({ ...row, status: row.status as JobStatus });
     if (blocker) refused.push({ id, reason: blocker });
     else allowed.push(id);
-  }
-
-  // As FKs production_losses.job_id e shipments.job_id sao ON DELETE RESTRICT
-  // (migrations 20261128110000 e 20261128120000): a OS com perda ou expedicao
-  // registrada nao sai. Sem esta checagem a tela prometia apagar junto e o
-  // banco recusava calado -- o usuario achava que tinha apagado.
-  if (allowed.length > 0) {
-    // Falha de leitura aqui nao pode travar exclusao legitima: o DELETE abaixo
-    // continua sujeito as FKs RESTRICT do banco, que recusam a OS com vinculo.
-    let perdas: { data: unknown } | null = null;
-    let envios: { data: unknown } | null = null;
-    try {
-      perdas = await supabase.from('production_losses').select('job_id').in('job_id', allowed);
-    } catch {
-      perdas = null;
-    }
-    try {
-      envios = await supabase.from('shipments').select('job_id').in('job_id', allowed);
-    } catch {
-      envios = null;
-    }
-    const comVinculo = new Map<string, string>();
-    for (const row of (perdas?.data ?? []) as { job_id: string }[]) {
-      comVinculo.set(row.job_id, 'tem perda de producao registrada (o banco recusa excluir)');
-    }
-    for (const row of (envios?.data ?? []) as { job_id: string }[]) {
-      comVinculo.set(row.job_id, 'tem expedicao registrada (o banco recusa excluir)');
-    }
-    for (let i = allowed.length - 1; i >= 0; i--) {
-      const motivo = comVinculo.get(allowed[i]);
-      if (motivo) {
-        refused.push({ id: allowed[i], reason: motivo });
-        allowed.splice(i, 1);
-      }
-    }
   }
 
   const deleted: string[] = [];
@@ -401,39 +364,14 @@ export const jobsService = {
     return { archived: result.archived, skipped: result.skipped ?? 0 };
   },
 
-  /**
-   * Historico de OS arquivadas. archive_jobs() move a OS (e os filhos em
-   * children) para archived_jobs; ate agora nada no app lia essa tabela, entao
-   * arquivar era o mesmo que apagar do ponto de vista do usuario.
-   */
-  async listArchived(opts?: { limit?: number; search?: string }): Promise<ArchivedJob[]> {
-    const limit = opts?.limit ?? 200;
-    let query = supabase
-      .from('archived_jobs')
-      .select('*')
-      .order('archived_at', { ascending: false })
-      .limit(limit);
-    const termo = opts?.search?.trim();
-    if (termo) {
-      const like = `%${termo.replace(/[%_]/g, '')}%`;
-      query = query.or(`order_number.ilike.${like},client.ilike.${like},product.ilike.${like}`);
-    }
-    const { data, error } = await query;
-    if (error) throw error;
-    return (data ?? []) as unknown as ArchivedJob[];
-  },
-
   async getByDateRange(start: string, end: string): Promise<JobWithRelations[]> {
-    // jobs cresce sem teto: o PostgREST corta em 1000 linhas sem sinalizar
-    // erro, e um intervalo longo (ano inteiro, relatorio anual) perdia OS
-    // silenciosamente. fetchAllRows pagina ate esgotar.
-    const query = supabase
+    const { data, error } = await supabase
       .from('jobs')
       .select('*, machines(name, code), techniques:technique_id(*)')
       .gte('scheduled_date', start)
       .lte('scheduled_date', end)
-      .order('scheduled_date')
-      .order('id');
-    return (await fetchAllRows((o, l) => query.range(o, o + l - 1))) as unknown as JobWithRelations[];
+      .order('scheduled_date');
+    if (error) throw error;
+    return (data || []) as unknown as JobWithRelations[];
   },
 };

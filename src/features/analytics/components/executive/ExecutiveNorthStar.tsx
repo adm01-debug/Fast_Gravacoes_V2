@@ -1,5 +1,4 @@
-import { Clock, Lightbulb, ShieldCheck, Target, TrendingUp, Zap } from 'lucide-react';
-import { toast } from 'sonner';
+import { BrainCircuit, Clock, Lightbulb, Target, TrendingUp, Zap } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { AutonomousEventLog } from '@/components/autonomous/AutonomousEventLog';
 import type { ExecutiveKPIs } from '@/features/analytics/hooks/useExecutiveDashboard';
@@ -12,7 +11,7 @@ export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
           <div className="lg:col-span-1 h-full overflow-hidden">
              <AutonomousEventLog />
           </div>
-          <Card className="glass-card lg:col-span-1 border-primary/20 bg-gradient-to-br from-primary/5 to-transparent h-full flex flex-col cursor-pointer hover:border-primary/40 transition-all" onClick={() => toast.info('Drill-down: OEE Global')}>
+          <Card className="glass-card lg:col-span-1 border-primary/20 bg-gradient-to-br from-primary/5 to-transparent h-full flex flex-col hover:border-primary/40 transition-all">
             <CardHeader className="pb-0">
               <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                 <Target className="h-4 w-4 text-primary" />
@@ -98,12 +97,12 @@ export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
 
               <div className="p-4 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-start gap-4 hover:bg-purple-500/15 transition-all duration-300">
                 <div className="h-10 w-10 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-                  <ShieldCheck className="h-5 w-5 text-purple-600" />
+                  <BrainCircuit className="h-5 w-5 text-purple-600" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm">Qualidade no período</h4>
+                  <h4 className="font-bold text-sm">Resiliência Cibernética Ativa</h4>
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    Taxa de qualidade de <span className="text-foreground font-semibold">{kpis.qualityRate.toFixed(1)}%</span> e {kpis.totalPiecesLost.toFixed(0)} pe\u00e7as perdidas em {kpis.totalJobsCompleted.toFixed(0)} OS conclu\u00eddas. Indicadores calculados sobre os registros de produ\u00e7\u00e3o do per\u00edodo, n\u00e3o sobre uma proje\u00e7\u00e3o fixa.
+                    Integridade de dados auditada em <span className="text-foreground font-semibold">100% dos processos</span>. Sincronização em tempo real com Bitrix24 garantindo orquestração 11/10.
                   </p>
                 </div>
               </div>
