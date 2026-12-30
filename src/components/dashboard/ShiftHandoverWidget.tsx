@@ -1,6 +1,6 @@
-import { useNavFeedback } from '@/hooks/useNavFeedback';
-import { useShiftHandovers, useShiftPendingTasks, ShiftPendingTask } from '@/hooks/useShiftHandover';
-import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
+import { useNavFeedback } from "@/hooks/useNavFeedback";
+import { useShiftHandovers, useShiftPendingTasks, ShiftPendingTask } from "@/hooks/useShiftHandover";
+import { useShiftSchedule } from "@/hooks/shift-handover/useShiftSchedule";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
