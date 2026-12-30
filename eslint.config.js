@@ -52,6 +52,10 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "error",
       // Reduzir uso de non-null assertion (`!`) — força narrowing explícito
       "@typescript-eslint/no-non-null-assertion": "warn",
+      // AT.81: baseline de código morto (import/variável sem uso) travado por
+      // `scripts/check-unused-baseline.mjs` (npm run quality:unused). A regra
+      // fica `off` aqui para o lint diário não inundar; o gate conta as
+      // ocorrências via override e reprova qualquer aumento.
       "@typescript-eslint/no-unused-vars": "off",
       "@typescript-eslint/explicit-function-return-type": "off",
       "@typescript-eslint/no-empty-object-type": "warn",
