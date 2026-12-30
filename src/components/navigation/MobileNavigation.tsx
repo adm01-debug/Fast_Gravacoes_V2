@@ -90,22 +90,21 @@ interface MobileNavButtonProps {
   isActive: boolean;
   badge?: number;
   onClick: () => void;
-  onHaptic: () => void;
 }
 
 const MobileNavButton = memo(function MobileNavButton({ 
   item, 
   isActive, 
   badge,
-  onClick,
-  onHaptic,
+  onClick 
 }: MobileNavButtonProps) {
   const Icon = item.icon;
+  const { trigger } = useHapticFeedback();
   
   const handleClick = useCallback(() => {
-    onHaptic();
+    trigger('light');
     onClick();
-  }, [onHaptic, onClick]);
+  }, [trigger, onClick]);
   
   return (
     <motion.button
@@ -121,7 +120,6 @@ const MobileNavButton = memo(function MobileNavButton({
           : 'text-muted-foreground'
       )}
       aria-current={isActive ? 'page' : undefined}
-      aria-label={`${item.label}${badge && badge > 0 ? `, ${badge} alertas` : ''}`}
     >
       {/* Active indicator pill with animation */}
       <AnimatePresence>
@@ -333,7 +331,6 @@ export function MobileNavigation() {
             isActive={isActive(item.href)}
             badge={item.id === 'alerts' ? alertCount : undefined}
             onClick={() => handleNavigate(item.href)}
-            onHaptic={() => trigger('light')}
           />
         ))}
         
