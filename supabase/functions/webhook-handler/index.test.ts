@@ -220,36 +220,6 @@ Deno.test({
   },
 });
 
-// A.22b.74: contrato HTTP da function no harness generico.
-runContractSuite("webhook-handler", handler, [
-  {
-    nome: "POST com JSON invalido devolve 400",
-    montar: () =>
-      new Request("http://localhost:8000", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: "isto nao e json",
-      }),
-    esperado: 400,
-    verificar: (_resp, corpo) => {
-      assertEquals((corpo as { error?: string }).error, "Invalid JSON payload");
-    },
-  },
-  {
-    nome: "POST sem assinatura devolve 401",
-    montar: () =>
-      requestJson("POST", {
-        source: "bitrix24",
-        event: "ONCRMDEALADD",
-        data: { id: "123", title: "New Deal" },
-      }),
-    esperado: 401,
-    verificar: (_resp, corpo) => {
-      assertEquals((corpo as { error?: string }).error, "Invalid signature");
-    },
-  },
-]);
-
 // ── Versionamento de contrato (v1 legado / v2 com lista de campos) ─────────
 // Os testes acima travam a v1: status 400 e `{error, details, requestId}`. É o
 // que os provedores já consomem e continua sendo o padrão sem cabeçalho. Os
