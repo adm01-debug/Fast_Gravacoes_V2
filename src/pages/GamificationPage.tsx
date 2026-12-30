@@ -14,6 +14,7 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { useGamification } from '@/hooks/useGamification';
+import { useTabParam } from '@/hooks/use-tab-param';
 import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Loader2, History, RefreshCw, ClipboardCheck } from 'lucide-react';
@@ -35,7 +36,8 @@ export default function GamificationPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('weekly');
-  const [activeTab, setActiveTab] = useState<'ranking' | 'rewards' | 'history'>('ranking');
+  // A.18.46 (onda 2): a aba aberta mora em ?tab=.
+  const [activeTab, setActiveTab] = useTabParam<'ranking' | 'rewards' | 'history'>('ranking', ['ranking', 'rewards', 'history'] as const);
 
   const dateLocale = i18n.language === 'en-US' ? enUS : i18n.language === 'es-ES' ? es : ptBR;
 
@@ -132,7 +134,7 @@ export default function GamificationPage() {
               <Zap className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-widest text-primary/70">{t('gamification.balance')}</p>
+              <p className="text-xs font-black uppercase tracking-widest text-primary/70">{t('gamification.balance')}</p>
               <p className="text-xl font-black text-primary">{balance.toLocaleString()} PTS</p>
             </div>
           </div>
@@ -225,7 +227,7 @@ export default function GamificationPage() {
                       )}
                       {redeemReward.isPending && redeemReward.variables?.id === reward.id ? t('gamification.redeeming') : t('gamification.redeem')}
                     </Button>
-                    <div className="mt-4 flex items-center justify-between text-[10px] font-black uppercase tracking-widest">
+                    <div className="mt-4 flex items-center justify-between text-xs font-black uppercase tracking-widest">
                       <span className={balance < reward.cost_points ? 'text-destructive' : 'text-success'}>
                         {balance < reward.cost_points ? t('gamification.pointsNeeded', { points: (reward.cost_points - balance).toLocaleString() }) : t('gamification.sufficientBalance')}
                       </span>
@@ -329,7 +331,7 @@ export default function GamificationPage() {
                     </div>
                     <div className="text-right">
                       <Badge className={cn(
-                        "font-black text-[10px] uppercase",
+                        "font-black text-xs uppercase",
                         redemption.status === 'pending' ? 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20' :
                         redemption.status === 'approved' ? 'bg-green-500/10 text-green-500 border-green-500/20' :
                         'bg-red-500/10 text-red-500 border-red-500/20'
@@ -455,7 +457,7 @@ export default function GamificationPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <p className="font-bold text-base truncate">{r.profile?.full_name}</p>
-                          <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black h-5">
+                          <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 text-xs font-black h-5">
                             {t('gamification.level', { level: r.level })}
                           </Badge>
                         </div>
@@ -467,7 +469,7 @@ export default function GamificationPage() {
                       </div>
 
                       <div className="text-right hidden sm:block">
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('gamification.xpProgress')}</p>
+                        <p className="text-xs font-bold text-muted-foreground uppercase mb-1">{t('gamification.xpProgress')}</p>
                         <div className="w-32">
                           {/* A.8.22: a barra simples não avisava a troca de nível; o
                               ProgressMilestone anuncia 25/50/75/100% da meta de XP. */}

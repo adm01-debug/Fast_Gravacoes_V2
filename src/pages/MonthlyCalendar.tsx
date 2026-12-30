@@ -111,7 +111,7 @@ export default function MonthlyCalendar() {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6">
-          <CalendarSkeleton />
+          <CalendarSkeleton title="Calendário Mensal" />
         </div>
       </MainLayout>
     );
@@ -123,6 +123,7 @@ export default function MonthlyCalendar() {
         <div className="p-4 sm:p-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar o calendário mensal"
             description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então o mapa de carga não representa a produção real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
@@ -237,7 +238,7 @@ export default function MonthlyCalendar() {
                                 <span className="text-lg sm:text-2xl text-title font-bold text-primary leading-none">
                                   {dayJobs.length}
                                 </span>
-                                <span className="text-[10px] text-muted-foreground hidden sm:inline">
+                                <span className="text-xs text-muted-foreground hidden sm:inline">
                                   job{dayJobs.length !== 1 ? 's' : ''}
                                 </span>
                               </div>
@@ -247,8 +248,8 @@ export default function MonthlyCalendar() {
                         <PopoverContent className="w-80 p-0 overflow-hidden bg-card border-border/40 shadow-2xl">
                           <div className="bg-muted/30 p-3 border-b border-border/40 flex items-center justify-between">
                             <div>
-                              <h3 className="text-sm font-bold">{format(day, "dd 'de' MMMM", { locale: ptBR })}</h3>
-                              <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{dayJobs.length} agendamentos</p>
+                              <h2 className="text-sm font-bold">{format(day, "dd 'de' MMMM", { locale: ptBR })}</h2>
+                              <p className="text-xs text-muted-foreground uppercase tracking-wider">{dayJobs.length} agendamentos</p>
                             </div>
                             <Button size="sm" variant="ghost" onClick={() => handleDayClick(day)} className="h-8 text-xs gap-1.5">
                               Abrir dia <Info className="w-3.5 h-3.5" />
@@ -263,7 +264,7 @@ export default function MonthlyCalendar() {
                                       <p className="text-xs font-bold text-foreground truncate group-hover:text-primary transition-colors">
                                         {job.order_number}
                                       </p>
-                                      <p className="text-[10px] text-muted-foreground truncate">{job.client}</p>
+                                      <p className="text-xs text-muted-foreground truncate">{job.client}</p>
                                     </div>
                                     <Badge variant="outline" className={cn("text-[11px] h-4 px-1 shrink-0", statusColors[job.status as JobStatus])}>
                                       {statusLabels[job.status as JobStatus]}

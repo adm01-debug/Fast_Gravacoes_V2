@@ -20,7 +20,7 @@ function statusDoQuadro(): string[] {
     if (fim === -1) throw new Error(`fim de ${nome} nao encontrado em KanbanBoard.tsx`);
     return fonte.slice(inicio, fim);
   });
-  return arrays.flatMap((bloco) => [...bloco.matchAll(/status:\s*'([a-z]+)'/g)].map((m) => m[1]));
+  return arrays.flatMap((bloco) => [...bloco.matchAll(/status:\s*'([a-z_]+)'/g)].map((m) => m[1]));
 }
 
 describe('KANBAN_COLUMN_STATUSES — status com cartao no quadro', () => {

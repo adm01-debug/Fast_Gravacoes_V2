@@ -124,8 +124,13 @@ export function useMLPredictions() {
   // Generate predictions mutation
   const generatePredictions = useMutation({
     mutationFn: async (machineId?: string) => {
+      // A edge so aceita action 'batch_analyze' ou 'single_machine'
+      // (supabase/functions/_shared/validation.ts): 'predict' caia em 400 e
+      // nenhuma previsao era gerada.
       const { data, error } = await supabase.functions.invoke('ml-predictions', {
-        body: { action: 'predict', machine_id: machineId },
+        body: machineId
+          ? { action: 'single_machine', machine_id: machineId }
+          : { action: 'batch_analyze' },
       });
 
       if (error) throw error;

@@ -152,7 +152,7 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h4 className="font-medium">Componentes Utilizados</h4>
+        <h2 className="font-medium">Componentes Utilizados</h2>
         <Button size="sm" onClick={() => { setEditing(null); setNewComponent(FORM_VAZIO); setShowAdd(true); }}><Plus className="h-4 w-4 mr-1" />Adicionar</Button>
       </div>
       {(showAdd || editing) && (
@@ -224,11 +224,11 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
         </Card>
       )}
       {components && components.length > 0 ? (
-        <Table>
+        <Table caption="Componentes do lote">
           <TableHeader><TableRow><TableHead>Componente</TableHead><TableHead>Lote</TableHead><TableHead>Quantidade</TableHead><TableHead>Fornecedor</TableHead><TableHead>Data</TableHead>{podeCorrigir && <TableHead className="text-right">Ações</TableHead>}</TableRow></TableHeader>
           <TableBody>
             {components.map((comp) => (
-              <TableRow key={comp.id}><TableCell>{comp.component_name}{comp.material_id ? <span className="ml-1 text-[10px] text-muted-foreground">#{comp.material_id.slice(0, 8)}</span> : null}</TableCell><TableCell className="font-mono text-sm">{comp.batch_number || '-'}</TableCell><TableCell>{comp.quantity_used} {comp.unit}</TableCell><TableCell>{comp.supplier || '-'}</TableCell><TableCell>{format(new Date(comp.created_at), 'dd/MM HH:mm')}</TableCell>{podeCorrigir && (
+              <TableRow key={comp.id}><TableCell>{comp.component_name}{comp.material_id ? <span className="ml-1 text-xs text-muted-foreground">#{comp.material_id.slice(0, 8)}</span> : null}</TableCell><TableCell className="font-mono text-sm">{comp.batch_number || '-'}</TableCell><TableCell>{comp.quantity_used} {comp.unit}</TableCell><TableCell>{comp.supplier || '-'}</TableCell><TableCell>{format(new Date(comp.created_at), 'dd/MM HH:mm')}</TableCell>{podeCorrigir && (
                 <TableCell className="text-right whitespace-nowrap">
                   <Button variant="ghost" size="icon" aria-label={`Editar ${comp.component_name}`} onClick={() => abrirEdicao(comp)}><Pencil className="h-4 w-4" /></Button>
                   <Button variant="ghost" size="icon" aria-label={`Excluir ${comp.component_name}`} onClick={() => setExcluindo(comp)}><Trash2 className="h-4 w-4 text-destructive" /></Button>

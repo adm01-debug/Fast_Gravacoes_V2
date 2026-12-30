@@ -136,7 +136,7 @@ export function PendingJobsView({
                 ) : (
                   <div ref={tableContainerRef} className="max-h-[600px] overflow-auto scrollbar-thin scrollbar-thumb-primary/20">
                     <div style={{ height: `${rowVirtualizer.getTotalSize()}px`, width: "100%", position: "relative" }}>
-                      <Table>
+                      <Table caption="Fila de jobs pendentes (corpo)">
                         <TableBody>
                           {rowVirtualizer.getVirtualItems().map((virtualRow) => {
                             const job = filteredJobs[virtualRow.index];
@@ -164,9 +164,9 @@ export function PendingJobsView({
                                 <TableCell className="text-muted-foreground max-w-[150px] truncate hidden md:table-cell text-xs sm:text-sm">{job.product}</TableCell>
                                 <TableCell className="text-foreground hidden sm:table-cell text-xs sm:text-sm">{job.quantity.toLocaleString()}</TableCell>
                                 <TableCell className="hidden lg:table-cell">
-                                  <Badge variant="outline" className="text-[10px] px-1.5 h-5" style={{ backgroundColor: `${technique?.color}20`, borderColor: `${technique?.color}50`, color: technique?.color }}>{technique?.short_name || technique?.name}</Badge>
+                                  <Badge variant="outline" className="text-xs px-1.5 h-5" style={{ backgroundColor: `${technique?.color}20`, borderColor: `${technique?.color}50`, color: technique?.color }}>{technique?.short_name || technique?.name}</Badge>
                                 </TableCell>
-                                <TableCell className="text-muted-foreground hidden xl:table-cell text-xs sm:text-sm">{machine?.code || <Badge variant="outline" className="text-red-400 bg-red-400/5 border-red-400/10 text-[10px] animate-pulse">NÃO ATRIBUÍDA</Badge>}</TableCell>
+                                <TableCell className="text-muted-foreground hidden xl:table-cell text-xs sm:text-sm">{machine?.code || <Badge variant="outline" className="text-red-400 bg-red-400/5 border-red-400/10 text-xs animate-pulse">NÃO ATRIBUÍDA</Badge>}</TableCell>
                                 <TableCell className="text-muted-foreground hidden sm:table-cell text-xs sm:text-sm">
                                   {formatDistanceToNow(new Date(job.created_at), { addSuffix: true, locale: ptBR })}
                                 </TableCell>
@@ -174,7 +174,7 @@ export function PendingJobsView({
                                   <div className="flex items-center gap-1"><Calendar className="h-3 w-3 text-muted-foreground" /> {job.scheduled_date ? (parseDateOnly(job.scheduled_date)?.toLocaleDateString('pt-BR') ?? '-') : '-'}</div>
                                 </TableCell>
                                 <TableCell>
-                                  <Badge className={`${priorityColors[job.priority]} border text-[10px] px-1.5 h-5`}>
+                                  <Badge className={`${priorityColors[job.priority]} border text-xs px-1.5 h-5`}>
                                     <span className="hidden sm:inline">{priorityLabels[job.priority]}</span>
                                     <span className="sm:hidden">{job.priority.charAt(0).toUpperCase()}</span>
                                   </Badge>
@@ -182,8 +182,8 @@ export function PendingJobsView({
                                 <TableCell><StatusBadge status={job.status} /></TableCell>
                                 <TableCell className="hidden lg:table-cell">
                                   <div className="flex flex-wrap gap-1">
-                                    {jobsInOptimizedSequence.has(job.id) && <Badge variant="outline" className="bg-warning/10 text-warning border-warning/20 text-[10px] gap-1 px-1.5 h-5"><Zap className="h-2.5 w-2.5" /> Setup</Badge>}
-                                    {jobsWithBalancingSuggestion.has(job.id) && <Badge variant="outline" className="bg-blue-500/10 text-blue-500 border-blue-500/20 text-[10px] gap-1 px-1.5 h-5"><BrainCircuit className="h-2.5 w-2.5" /> Equilíbrio</Badge>}
+                                    {jobsInOptimizedSequence.has(job.id) && <Badge variant="outline" className="bg-warning/10 text-warning border-warning/20 text-xs gap-1 px-1.5 h-5"><Zap className="h-2.5 w-2.5" /> Setup</Badge>}
+                                    {jobsWithBalancingSuggestion.has(job.id) && <Badge variant="outline" className="bg-blue-500/10 text-blue-500 border-blue-500/20 text-xs gap-1 px-1.5 h-5"><BrainCircuit className="h-2.5 w-2.5" /> Equilíbrio</Badge>}
                                   </div>
                                 </TableCell>
                               </TableRow>
@@ -221,22 +221,22 @@ export function PendingJobsView({
                             <CardContent className="p-4 pt-2 space-y-3">
                               <p className="text-xs text-muted-foreground line-clamp-2 min-h-[2rem]">{job.product || 'Sem descrição do produto'}</p>
                               <div className="flex flex-wrap gap-2">
-                                <Badge variant="outline" className="text-[10px] px-1.5 h-5 font-bold" style={{ backgroundColor: `${technique?.color}15`, borderColor: `${technique?.color}30`, color: technique?.color }}>{technique?.name || 'Técnica Indefinida'}</Badge>
-                                <Badge className={`${priorityColors[job.priority]} border text-[10px] px-1.5 h-5`}>{priorityLabels[job.priority]}</Badge>
+                                <Badge variant="outline" className="text-xs px-1.5 h-5 font-bold" style={{ backgroundColor: `${technique?.color}15`, borderColor: `${technique?.color}30`, color: technique?.color }}>{technique?.name || 'Técnica Indefinida'}</Badge>
+                                <Badge className={`${priorityColors[job.priority]} border text-xs px-1.5 h-5`}>{priorityLabels[job.priority]}</Badge>
                               </div>
                               <div className="grid grid-cols-2 gap-2 pt-1 border-t border-border/30">
-                                <div className="flex flex-col gap-0.5"><span className="text-[10px] text-muted-foreground uppercase">Quantidade</span><span className="text-xs font-medium">{job.quantity.toLocaleString()} un</span></div>
-                                <div className="flex flex-col gap-0.5"><span className="text-[10px] text-muted-foreground uppercase">Entrega</span><span className="text-xs font-medium flex items-center gap-1"><Calendar className="h-2.5 w-2.5 text-muted-foreground" /> {job.scheduled_date ? (parseDateOnly(job.scheduled_date)?.toLocaleDateString('pt-BR') ?? '-') : '-'}</span></div>
+                                <div className="flex flex-col gap-0.5"><span className="text-xs text-muted-foreground uppercase">Quantidade</span><span className="text-xs font-medium">{job.quantity.toLocaleString()} un</span></div>
+                                <div className="flex flex-col gap-0.5"><span className="text-xs text-muted-foreground uppercase">Entrega</span><span className="text-xs font-medium flex items-center gap-1"><Calendar className="h-2.5 w-2.5 text-muted-foreground" /> {job.scheduled_date ? (parseDateOnly(job.scheduled_date)?.toLocaleDateString('pt-BR') ?? '-') : '-'}</span></div>
                               </div>
                             </CardContent>
                             <CardFooter className="p-4 pt-0 flex justify-between items-center gap-2">
                               <StatusBadge status={job.status} />
-                              {isStuck && <span className="text-[10px] text-warning font-medium">Estagnado</span>}
+                              {isStuck && <span className="text-xs text-warning font-medium">Estagnado</span>}
                               {onDuplicateJob && (
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="ml-auto h-7 px-2 text-[10px]"
+                                  className="ml-auto h-7 px-2 text-xs"
                                   disabled={isDuplicating}
                                   aria-label={`Duplicar OS ${job.order_number}`}
                                   onClick={(e) => { e.stopPropagation(); onDuplicateJob(job); }}

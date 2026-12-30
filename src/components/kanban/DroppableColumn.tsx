@@ -56,6 +56,8 @@ const statusOrder: Record<JobStatus, number> = {
   'cancelled': 8,
   'buffer': 9,
   'packaging': 10,
+  'waiting_art': 11,
+  'waiting_material': 12,
 };
 
 const WIP_LIMITS = KANBAN_WIP_LIMITS;
@@ -164,7 +166,7 @@ export function DroppableColumn({
         <Button
           variant="ghost"
           size="icon"
-          className="h-5 w-5 p-0 hover:bg-primary/10"
+          className="p-0 hover:bg-primary/10"
           onClick={() => setIsCollapsed(!isCollapsed)}
           aria-label={isCollapsed ? `Expandir ${label}` : `Recolher ${label}`}
         >
@@ -173,7 +175,7 @@ export function DroppableColumn({
         <div className={cn("p-1 rounded-md bg-card border border-border/50 shadow-sm", color)}>
           <Icon className="h-4 w-4" />
         </div>
-        <h3 className="font-semibold text-sm tracking-tight">{label}</h3>
+        <h2 className="font-semibold text-sm tracking-tight">{label}</h2>
         <Badge
           variant={isOverWip ? "destructive" : "secondary"}
           className={cn(
@@ -193,7 +195,7 @@ export function DroppableColumn({
               </div>
             </TooltipTrigger>
             <TooltipContent className="bg-red-950 border-red-500 text-red-100">
-              <p className="font-bold text-[10px] mb-1">RISCO DE QUEBRA</p>
+              <p className="font-bold text-xs mb-1">RISCO DE QUEBRA</p>
               <p className="text-[11px]">Máquinas críticas nesta coluna:</p>
               <ul className="list-disc list-inside text-[11px] mt-1">
                 {criticalMachinesInColumn.map(m => (
@@ -204,7 +206,7 @@ export function DroppableColumn({
           </Tooltip>
         )}
         {leadTimeLabel && (
-          <div className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-full border border-border/50 ml-1" title="Tempo total estimado para processar esta coluna">
+          <div className="flex items-center gap-1 text-xs font-medium text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-full border border-border/50 ml-1" title="Tempo total estimado para processar esta coluna">
             <Clock className="h-3 w-3 text-primary/70" />
             {leadTimeLabel}
           </div>
@@ -216,7 +218,7 @@ export function DroppableColumn({
         <Tooltip>
           <TooltipTrigger asChild>
             <div className="flex flex-col gap-1.5 mb-2 px-1 cursor-help group/risk">
-              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
                 <Activity className={cn(
                   "h-3 w-3",
                   totalEstimatedTime > columnLimit ? "text-red-500 animate-pulse" :
@@ -276,7 +278,7 @@ export function DroppableColumn({
                   />
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground italic leading-relaxed">
+              <p className="text-xs text-muted-foreground italic leading-relaxed">
                 {totalEstimatedTime > columnLimit
                   ? "Esta coluna representa um gargalo crítico. O tempo de processamento excede a disponibilidade estimada."
                   : totalEstimatedTime > columnLimit * 0.7
