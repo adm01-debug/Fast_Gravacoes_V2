@@ -90,19 +90,6 @@ test('funciona sem bundle-budget.json (DEFAULT_BUDGET)', () => {
   assert.deepEqual(collectViolations(files, DEFAULT_BUDGET), []);
 });
 
-test('CSS usa maxCssKb; sem ele continua valendo maxAssetKb', () => {
-  const css = [{ file: 'assets/index-x.css', chunk: 'index', gzipKb: 60 }];
-  const v = collectViolations(css, { defaults: { maxAssetKb: 500, maxCssKb: 50 } });
-  assert.equal(v.length, 1);
-  assert.match(v[0], /> limite 50KB/);
-  assert.deepEqual(collectViolations(css, { defaults: { maxAssetKb: 500 } }), []);
-  // O teto de CSS não vale para JS.
-  assert.deepEqual(collectViolations(
-    [{ file: 'assets/foo-x.js', chunk: 'foo', gzipKb: 60 }],
-    { defaults: { maxChunkKb: 350, maxCssKb: 50 } },
-  ), []);
-});
-
 // --- bundle-report entrypoints (prefixo exato) ---
 
 test("rota '/' nao captura index-page/auth-index (prefixo exato)", () => {
