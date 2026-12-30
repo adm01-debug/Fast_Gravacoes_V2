@@ -2,6 +2,7 @@ import { AlertTriangle, Clock, AlertCircle, Calendar } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { parseDateOnly } from '@/lib/dateUtils';
 import { format } from 'date-fns';
 import { useMemo, useState } from 'react';
 import { useSchedulingData } from '@/features/jobs';
@@ -34,20 +35,26 @@ export function AlertsWidget() {
     // Load alerts configuration for thresholds
     const storedThresholds = localStorage.getItem('alert-thresholds');
     const entityThresholdsStored = localStorage.getItem('entity-thresholds');
-    let thresholds = { bottleneckRiskMinutes: 480 };
+    const thresholds = { bottleneckRiskMinutes: 480 };
     let entityThresholds: Record<string, number> = {};
 
     if (storedThresholds) {
       try {
         const parsed = JSON.parse(storedThresholds);
         if (parsed.bottleneckRiskMinutes) thresholds.bottleneckRiskMinutes = parsed.bottleneckRiskMinutes;
-      } catch (e) {}
+      } catch {
+        // Configuração corrompida no localStorage: descartamos para evitar loop de parse.
+        localStorage.removeItem('alert-thresholds');
+      }
     }
 
     if (entityThresholdsStored) {
       try {
         entityThresholds = JSON.parse(entityThresholdsStored);
-      } catch (e) {}
+      } catch {
+        // Configuração corrompida no localStorage: descartamos para evitar loop de parse.
+        localStorage.removeItem('entity-thresholds');
+      }
     }
 
     jobs.filter(job => job.priority === 'urgent' && !job.scheduled_date && !['finished', 'cancelled'].includes(job.status)).forEach(job => {
@@ -58,8 +65,8 @@ export function AlertsWidget() {
       alertList.push({ id: `delayed-${job.id}`, type: 'delayed', title: 'Job Atrasado', description: `${job.order_number} ultrapassou o prazo previsto`, time: job.updated_at ? new Date(job.updated_at) : now });
     });
 
-    jobs.filter(job => { if (!job.scheduled_date) return false; const jobDate = new Date(job.scheduled_date); return jobDate < today && !['finished', 'cancelled'].includes(job.status); }).forEach(job => {
-      alertList.push({ id: `overdue-${job.id}`, type: 'conflict', title: 'Job Vencido', description: `${job.order_number} passou da data agendada`, time: job.scheduled_date ? new Date(job.scheduled_date) : now });
+    jobs.filter(job => { if (!job.scheduled_date) return false; const jobDate = parseDateOnly(job.scheduled_date); return !!jobDate && jobDate < today && !['finished', 'cancelled'].includes(job.status); }).forEach(job => {
+      alertList.push({ id: `overdue-${job.id}`, type: 'conflict', title: 'Job Vencido', description: `${job.order_number} passou da data agendada`, time: (job.scheduled_date && parseDateOnly(job.scheduled_date)) || now });
     });
 
     jobs.filter(job => job.priority === 'high' && !job.scheduled_date && !['finished', 'cancelled'].includes(job.status)).forEach(job => {
@@ -146,7 +153,7 @@ export function AlertsWidget() {
     <>
       <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.15s]">
         <CardHeader className="pb-2 pt-3 px-3">
-          <CardTitle className="text-sm font-display flex items-center gap-2">
+          <CardTitle className="text-sm text-title flex items-center gap-2">
             <div className="w-6 h-6 rounded-lg bg-status-delayed/20 flex items-center justify-center"><AlertTriangle className="w-3 h-3 text-status-delayed" /></div>
             <span className="gradient-text">Alertas</span>
             {alerts.length > 0 && <Badge variant="outline" className="ml-auto text-[10px] h-5">{alerts.length}</Badge>}
