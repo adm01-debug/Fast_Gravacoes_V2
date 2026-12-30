@@ -1,25 +1,15 @@
-/* eslint-disable react-hooks/exhaustive-deps --
-   Dependências intencionalmente omitidas: incluí-las causaria loops
-   infinitos, invalidação excessiva de cache ou recomputação em cada
-   render. Callbacks/valores externos são estáveis por contrato. */
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import * as React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator,
 } from "@/components/ui/command";
-import { Search, Star, StarOff, ChevronRight, Command, Zap, ArrowRight } from "lucide-react";
+import { Search, Star, StarOff, ChevronRight, Command, Zap, ArrowRight, Layers, Plus } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useAuth } from "@/features/auth";
-import { useDirtyGuard } from "@/contexts/DirtyFormContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { CommandItemType, buildAllCommands, buildContextualCommands, searchCommands } from "./CommandPaletteCommands";
-import { useCommandEntities } from "./useCommandEntities";
 
 function HighlightMatch({ text, query }: { text: string; query: string }) {
   if (!query) return <>{text}</>;
@@ -42,15 +32,12 @@ export function CommandPaletteAdvanced() {
   const location = useLocation();
   const { theme, setTheme } = useTheme();
   const { signOut } = useAuth();
-  const { confirmIfDirty } = useDirtyGuard();
 
   React.useEffect(() => {
-    try {
-      const savedRecent = localStorage.getItem("command_recent");
-      const savedFavorites = localStorage.getItem("command_favorites");
-      if (savedRecent) setRecentCommands(JSON.parse(savedRecent));
-      if (savedFavorites) setFavorites(JSON.parse(savedFavorites));
-    } catch { /* corrupted localStorage — start with empty state */ }
+    const savedRecent = localStorage.getItem("command_recent");
+    const savedFavorites = localStorage.getItem("command_favorites");
+    if (savedRecent) setRecentCommands(JSON.parse(savedRecent));
+    if (savedFavorites) setFavorites(JSON.parse(savedFavorites));
   }, []);
 
   React.useEffect(() => {
@@ -65,37 +52,28 @@ export function CommandPaletteAdvanced() {
 
   React.useEffect(() => { if (!open) { setQuery(""); setMode("default"); } }, [open]);
 
-  // Sair da página via paleta respeita o dirty-guard (formulário com
-  // dados não salvos pergunta antes).
-  const navigateTo = (path: string, commandId: string) => {
-    addRecentCommand(commandId);
-    confirmIfDirty(() => { navigate(path); setOpen(false); });
-  };
+  const navigateTo = (path: string, commandId: string) => { navigate(path); setOpen(false); addRecentCommand(commandId); };
   const executeAction = (commandId: string, action: () => void) => { action(); addRecentCommand(commandId); };
   const addRecentCommand = (id: string) => {
     const updated = [id, ...recentCommands.filter(c => c !== id)].slice(0, 10);
     setRecentCommands(updated);
-    try { localStorage.setItem("command_recent", JSON.stringify(updated)); } catch { /* quota exceeded */ }
+    localStorage.setItem("command_recent", JSON.stringify(updated));
   };
   const toggleFavorite = (id: string) => {
     const updated = favorites.includes(id) ? favorites.filter(f => f !== id) : [...favorites, id];
     setFavorites(updated);
-    try { localStorage.setItem("command_favorites", JSON.stringify(updated)); } catch { /* quota exceeded */ }
+    localStorage.setItem("command_favorites", JSON.stringify(updated));
   };
 
-  const allCommands = React.useMemo(() => buildAllCommands({ navigateTo, executeAction, confirmIfDirty, theme, setTheme, signOut, setOpen }), [theme, navigate, signOut, setTheme, confirmIfDirty]);
+  const allCommands = React.useMemo(() => buildAllCommands({ navigateTo, executeAction, theme, setTheme, signOut, setOpen }), [theme, navigate, signOut, setTheme]);
   const contextualCommands = React.useMemo(() => buildContextualCommands(location.pathname, setOpen), [location.pathname]);
-  const entityCommands = useCommandEntities(query, setOpen);
 
   const filteredCommands = React.useMemo(() => {
     let commands = [...allCommands, ...contextualCommands];
     if (mode === "actions") commands = commands.filter(c => c.category === "actions" || c.category === "contextual");
     else if (mode === "navigation") commands = commands.filter(c => c.category === "navigation");
-    
-    const searchResults = searchCommands(commands, query);
-    // Add entity commands to the top if they exist
-    return [...entityCommands, ...searchResults];
-  }, [allCommands, contextualCommands, entityCommands, query, mode]);
+    return searchCommands(commands, query);
+  }, [allCommands, contextualCommands, query, mode]);
 
   const groupedCommands = React.useMemo(() => {
     const groups: Record<string, CommandItemType[]> = {};
@@ -107,10 +85,6 @@ export function CommandPaletteAdvanced() {
       const favs = favorites.map(id => allCommands.find(c => c.id === id)).filter(Boolean) as CommandItemType[];
       if (favs.length > 0) groups["Favoritos"] = favs;
     }
-    if (!query) {
-      const suggested = entityCommands.slice(0, 3);
-      if (suggested.length > 0) groups["Entidades Sugeridas"] = suggested;
-    }
     const contextual = filteredCommands.filter(c => c.category === "contextual");
     if (contextual.length > 0) groups["Ações Contextuais"] = contextual;
     const actions = filteredCommands.filter(c => c.category === "actions");
@@ -119,8 +93,6 @@ export function CommandPaletteAdvanced() {
     if (navigation.length > 0) groups["Navegação"] = navigation;
     const settings = filteredCommands.filter(c => c.category === "settings");
     if (settings.length > 0) groups["Configurações"] = settings;
-    const search = filteredCommands.filter(c => c.category === "search");
-    if (search.length > 0) groups["Resultados da Busca"] = search;
     return groups;
   }, [filteredCommands, recentCommands, favorites, allCommands, query]);
 
@@ -144,17 +116,17 @@ export function CommandPaletteAdvanced() {
             <Search className="h-12 w-12 text-muted-foreground/30" />
             <div className="text-center">
               <p className="text-muted-foreground font-medium">Nenhum resultado para "{query}"</p>
-              <p className="text-sm text-muted-foreground mt-1">Tente palavras-chave diferentes</p>
+              <p className="text-sm text-muted-foreground/70 mt-1">Tente palavras-chave diferentes</p>
             </div>
           </div>
         </CommandEmpty>
         {!query && mode === "default" && (
           <div className="flex gap-2 p-2 border-b">
-            <button onClick={() => setMode("actions")} aria-label="Filtrar por ações" className="flex items-center gap-2 px-3 min-h-11 text-xs rounded-md bg-muted hover:bg-muted/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <Zap className="h-3 w-3" aria-hidden="true" />Ações<Badge variant="outline" className="text-[11px] px-1">⌘⇧P</Badge>
+            <button onClick={() => setMode("actions")} className="flex items-center gap-2 px-3 py-1.5 text-xs rounded-md bg-muted hover:bg-muted/80 transition-colors">
+              <Zap className="h-3 w-3" />Ações<Badge variant="outline" className="text-[10px] px-1">⌘⇧P</Badge>
             </button>
-            <button onClick={() => setMode("navigation")} aria-label="Filtrar por navegação" className="flex items-center gap-2 px-3 min-h-11 text-xs rounded-md bg-muted hover:bg-muted/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <ArrowRight className="h-3 w-3" aria-hidden="true" />Ir para<Badge variant="outline" className="text-[11px] px-1">⌘G</Badge>
+            <button onClick={() => setMode("navigation")} className="flex items-center gap-2 px-3 py-1.5 text-xs rounded-md bg-muted hover:bg-muted/80 transition-colors">
+              <ArrowRight className="h-3 w-3" />Ir para<Badge variant="outline" className="text-[10px] px-1">⌘G</Badge>
             </button>
           </div>
         )}
@@ -163,26 +135,22 @@ export function CommandPaletteAdvanced() {
             {groupIndex > 0 && <CommandSeparator />}
             <CommandGroup heading={heading}>
               {commands.map((cmd) => (
-                <CommandItem key={cmd.id} onSelect={cmd.action} className="group flex items-center gap-3 py-3 min-h-11">
+                <CommandItem key={cmd.id} onSelect={cmd.action} className="group flex items-center gap-3 py-2.5">
                   <div className={cn("flex items-center justify-center w-8 h-8 rounded-lg", "bg-muted group-hover:bg-primary/10 transition-colors")}>{cmd.icon}</div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-medium"><HighlightMatch text={cmd.name} query={query} /></span>
-                      {cmd.badge && <Badge variant={cmd.badgeVariant || "secondary"} className="text-[11px]">{cmd.badge}</Badge>}
+                      {cmd.badge && <Badge variant={cmd.badgeVariant || "secondary"} className="text-[10px]">{cmd.badge}</Badge>}
                     </div>
                     {cmd.description && <p className="text-xs text-muted-foreground truncate"><HighlightMatch text={cmd.description} query={query} /></p>}
                   </div>
-                  <div className="flex items-center gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                    <button
-                      onClick={(e) => { e.stopPropagation(); toggleFavorite(cmd.id); }}
-                      aria-label={favorites.includes(cmd.id) ? `Remover ${cmd.name} dos favoritos` : `Adicionar ${cmd.name} aos favoritos`}
-                      className="flex items-center justify-center min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 hover:bg-muted rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      {favorites.includes(cmd.id) ? <Star className="h-4 w-4 text-warning fill-warning" aria-hidden="true" /> : <StarOff className="h-4 w-4 text-muted-foreground" aria-hidden="true" />}
+                  <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button onClick={(e) => { e.stopPropagation(); toggleFavorite(cmd.id); }} className="p-1 hover:bg-muted rounded">
+                      {favorites.includes(cmd.id) ? <Star className="h-3.5 w-3.5 text-warning fill-warning" /> : <StarOff className="h-3.5 w-3.5 text-muted-foreground" />}
                     </button>
                   </div>
                   {cmd.shortcut && <Badge variant="outline" className="text-xs font-mono shrink-0">{cmd.shortcut}</Badge>}
-                  <ChevronRight className="h-4 w-4 text-muted-foreground/50" aria-hidden="true" />
+                  <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -205,12 +173,11 @@ export function CommandPaletteTriggerAdvanced({ className }: { className?: strin
   return (
     <button
       onClick={() => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true })); }}
-      aria-label="Abrir paleta de comandos"
-      className={cn("flex items-center gap-2 px-3 min-h-11 text-sm text-muted-foreground hover:text-foreground border rounded-lg hover:bg-accent transition-colors focus:outline-none focus:ring-2 focus:ring-ring", className)}
+      className={cn("flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground hover:text-foreground border rounded-lg hover:bg-accent transition-colors focus:outline-none focus:ring-2 focus:ring-ring", className)}
     >
-      <Search className="h-4 w-4" aria-hidden="true" />
+      <Search className="h-4 w-4" />
       <span className="hidden sm:inline">Buscar...</span>
-      <Badge variant="outline" className="hidden md:flex text-xs gap-1"><Command className="h-3 w-3" aria-hidden="true" />K</Badge>
+      <Badge variant="outline" className="hidden md:flex text-xs gap-1"><Command className="h-3 w-3" />K</Badge>
     </button>
   );
 }
