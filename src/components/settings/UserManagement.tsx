@@ -82,8 +82,10 @@ export function UserManagement() {
   const { data: users = [], isLoading } = useQuery({
     queryKey: QUERY_KEYS.USERS_MANAGEMENT,
     queryFn: async () => {
+      // E152: o telefone vem da visao (filtrada por papel). A tabela
+      // `profiles` nao entrega mais `phone` por GRANT.
       const { data, error } = await supabase
-        .from('profiles')
+        .from('profiles_com_telefone')
         .select('*')
         .order('created_at', { ascending: false });
       if (error) throw error;
