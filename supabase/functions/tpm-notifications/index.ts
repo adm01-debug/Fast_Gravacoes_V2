@@ -3,9 +3,8 @@ import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.1
 import { requireCronSecret } from '../_shared/cronAuth.ts'
 import { processarItemDaFila } from './queueProcessor.ts'
 import { planejarItemTpm, type TemplatePublicado } from './agendamento.ts'
-import { destinatariosDoEmail, usuariosComEmail, type PreferenciaDeNotificacao } from '../_shared/destinatariosDeEmail.ts'
 
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 
 // Teto de tentativas da fila: parametro de negocio, nao numero fixo no meio da
 // consulta (etapa 133). Precedencia: business_config.tpm_notification_max_retries
@@ -65,30 +64,42 @@ export function estadoAposFalha(
 }
 
 /**
- * E-mails de quem recebe os avisos de manutencao: opt-out (sem linha em
- * user_notification_settings = recebe), respeitando o filtro de maquina —
- * lista de maquinas vazia significa "todas as maquinas". Antes exigia linha
- * salva com email_enabled=true; como a tabela e' criada so quando alguem abre
- * as preferencias, ela estava vazia e nenhum e-mail de manutencao saia (A.10.29).
+ * E-mails de quem aceita notificacao por e-mail (user_notification_settings),
+ * respeitando o filtro de maquina — mesma regra de send-tpm-email: lista de
+ * maquinas vazia significa "todas as maquinas".
  */
 export async function destinatariosDaManutencao(
   supabase: SupabaseClient,
   machineId: string | null,
 ): Promise<string[]> {
-  const { data: preferencias, error } = await supabase
+  const { data: inscricoes, error } = await supabase
     .from('user_notification_settings')
-    .select('user_id, email_enabled, notification_types, machine_filters')
+    .select('user_id, machine_filters')
+    .eq('email_enabled', true)
   if (error) throw error
 
-  const usuarios = await usuariosComEmail(supabase)
-  const destinatarios = new Set(
-    destinatariosDoEmail(
-      usuarios.map((u) => u.id),
-      preferencias as PreferenciaDeNotificacao[] | null,
-      { machineId, tipoDesligado: 'tpm_off' },
-    ),
+  const ids = new Set(
+    (inscricoes ?? [])
+      .filter((s) => {
+        const filtros = (s.machine_filters ?? []) as string[]
+        return filtros.length === 0 || (machineId !== null && filtros.includes(machineId))
+      })
+      .map((s) => s.user_id as string),
   )
-  return usuarios.filter((u) => destinatarios.has(u.id)).map((u) => u.email)
+  if (ids.size === 0) return []
+
+  const emails: string[] = []
+  const perPage = 1000
+  for (let page = 1; ; page++) {
+    const { data: usuarios, error: usuariosError } = await supabase.auth.admin.listUsers({ page, perPage })
+    if (usuariosError) throw usuariosError
+    const lista = usuarios?.users ?? []
+    for (const u of lista) {
+      if (u.email && ids.has(u.id)) emails.push(u.email)
+    }
+    if (lista.length < perPage || emails.length >= ids.size) break
+  }
+  return emails
 }
 
 /** Janela do dedupe: o cron roda de hora em hora, o aviso nao. */
@@ -98,8 +109,9 @@ export const JANELA_DEDUPE_MS = 24 * 60 * 60 * 1000
 // do módulo não pode abrir socket (etapa 208), por isso o guarda.
 if (import.meta.main) {
   serve(async (req) => {
-    const preflight = handleCorsPreflight(req)
-    if (preflight) return preflight
+    if (req.method === 'OPTIONS') {
+      return new Response('ok', { headers: getCorsHeaders(req) })
+    }
 
     // Internal/cron-only — no frontend caller. Fail closed.
     const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })

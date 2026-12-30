@@ -1,9 +1,8 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import { AlertTriangle, ArrowLeft } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { RouteRetryButton } from './RouteRetryButton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { reportarErroDeBoundary } from './boundaryTelemetry';
+import { logger } from '@/lib/logger';
 
 interface Props {
   children: ReactNode;
@@ -35,11 +34,9 @@ export class RouteErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, info: ErrorInfo) {
-    reportarErroDeBoundary(
-      'route-error-boundary',
+    logger.error(
+      `[RouteErrorBoundary] tela quebrada em ${this.props.resetKey ?? 'rota desconhecida'}: ${info.componentStack ?? ''}`,
       error,
-      info,
-      `tela ${this.props.resetKey ?? 'rota desconhecida'}`,
     );
   }
 
@@ -72,7 +69,10 @@ export class RouteErrorBoundary extends Component<Props, State> {
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Voltar
               </Button>
-              <RouteRetryButton onRetry={this.handleRetry} />
+              <Button onClick={this.handleRetry}>
+                <RefreshCw className="h-4 w-4 mr-2" />
+                Tentar de novo
+              </Button>
             </div>
           </CardContent>
         </Card>
