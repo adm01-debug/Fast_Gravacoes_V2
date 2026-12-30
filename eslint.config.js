@@ -52,6 +52,10 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "error",
       // Reduzir uso de non-null assertion (`!`) — força narrowing explícito
       "@typescript-eslint/no-non-null-assertion": "warn",
+      // AT.81: baseline de código morto (import/variável sem uso) travado por
+      // `scripts/check-unused-baseline.mjs` (npm run quality:unused). A regra
+      // fica `off` aqui para o lint diário não inundar; o gate conta as
+      // ocorrências via override e reprova qualquer aumento.
       "@typescript-eslint/no-unused-vars": "off",
       "@typescript-eslint/explicit-function-return-type": "off",
       "@typescript-eslint/no-empty-object-type": "warn",
@@ -70,6 +74,18 @@ export default tseslint.config(
       "jsx-a11y/no-noninteractive-tabindex": "warn",
       "jsx-a11y/role-has-required-aria-props": "warn",
       "jsx-a11y/aria-props": "warn",
+      // A.22.30: botão-ícone sem rótulo acessível passa despercebido hoje. Não
+      // basta o default: a regra marcava `<td>`/`<th>` de tabelas (o conteúdo
+      // de texto fica aninhado, fora do `depth` padrão) e enchia o lint de
+      // falso positivo. `depth: 3` reconhece texto descendente e as células
+      // saem da lista de controles.
+      "jsx-a11y/control-has-associated-label": [
+        "warn",
+        {
+          depth: 3,
+          ignoreElements: ["audio", "canvas", "embed", "input", "textarea", "tr", "td", "th", "video"],
+        },
+      ],
     },
   },
   {
