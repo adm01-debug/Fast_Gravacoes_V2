@@ -149,7 +149,7 @@ export function useQuickFavorites() {
       if (!user?.id || !linha || !('favorites' in linha)) return;
       queryClient.setQueryData(
         ['user-favorites', user.id],
-        linha.favorites as unknown as QuickFavorite[]
+        linha.favorites as QuickFavorite[]
       );
       toast('🔄 Favoritos atualizados', { description: 'Seus atalhos foram sincronizados de outro dispositivo.', duration: 3000 });
     },

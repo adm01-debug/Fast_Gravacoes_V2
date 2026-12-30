@@ -184,10 +184,10 @@ export function TPMParameterAlerts() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-xs font-bold text-warning uppercase">{alert.parameter_name}</span>
-                    <Badge variant="outline" className={`text-[10px] ${riskBadge(alert.risk_level).className}`}>
+                    <Badge variant="outline" className={`text-xs ${riskBadge(alert.risk_level).className}`}>
                       {riskBadge(alert.risk_level).label}
                     </Badge>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {alert.created_at ? formatDistanceToNow(new Date(alert.created_at), { addSuffix: true, locale: ptBR }) : '—'}
                     </span>
                   </div>
@@ -200,7 +200,7 @@ export function TPMParameterAlerts() {
                 </div>
               </div>
               {!isCoordinator ? (
-                <p className="text-[10px] text-right text-muted-foreground">
+                <p className="text-xs text-right text-muted-foreground">
                   Baixa restrita à coordenação ou administração.
                 </p>
               ) : resolvingId === alert.id ? (

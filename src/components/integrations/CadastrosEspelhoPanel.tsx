@@ -169,7 +169,7 @@ export function CadastrosEspelhoPanel() {
                   <span className="text-xs text-muted-foreground">{r.documento}</span>
                 )}
                 {r.papeis.map((p) => (
-                  <Badge key={p} variant="secondary" className="text-[10px] uppercase">
+                  <Badge key={p} variant="secondary" className="text-xs uppercase">
                     {p}
                   </Badge>
                 ))}

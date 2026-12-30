@@ -35,7 +35,7 @@ export function DensityMinimap({ jobs, startHour, endHour }: DensityMinimapProps
 
   return (
     <div className="flex items-end gap-px h-8 px-3 py-1 bg-muted/5 border-b border-border/40">
-      <span className="text-[10px] text-muted-foreground uppercase mr-2 self-center">Carga</span>
+      <span className="text-xs text-muted-foreground uppercase mr-2 self-center">Carga</span>
       {buckets.map((b, i) => (
         <div
           key={i}
@@ -47,7 +47,7 @@ export function DensityMinimap({ jobs, startHour, endHour }: DensityMinimapProps
           style={{ height: `${Math.max(2, b.ratio * 100)}%` }}
         />
       ))}
-      <span className="text-[10px] text-muted-foreground ml-2 self-center tabular-nums">
+      <span className="text-xs text-muted-foreground ml-2 self-center tabular-nums">
         Σ {totalLoad}
       </span>
     </div>

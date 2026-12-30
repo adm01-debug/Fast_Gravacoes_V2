@@ -37,14 +37,14 @@ export function MaterialCalculator({
           Insumos Necessários
         </div>
         <div className="flex items-center gap-2 bg-primary/10 px-3 py-1.5 rounded-full border border-primary/20">
-          <span className="text-[10px] font-bold text-primary">CALCULAR PARA:</span>
+          <span className="text-xs font-bold text-primary">CALCULAR PARA:</span>
           <input
             type="number"
             value={productionQuantity}
             onChange={(e) => setProductionQuantity(Number(e.target.value))}
-            className="w-16 bg-transparent border-none text-[10px] font-bold text-primary focus:ring-2 focus:ring-ring p-0 text-center"
+            className="w-16 bg-transparent border-none text-xs font-bold text-primary focus:ring-2 focus:ring-ring p-0 text-center"
           />
-          <span className="text-[10px] font-bold text-primary">UNIDADES</span>
+          <span className="text-xs font-bold text-primary">UNIDADES</span>
         </div>
       </div>
 
@@ -73,10 +73,10 @@ export function MaterialCalculator({
                 <div className="flex flex-col">
                   <span className="text-sm font-bold">{mat.name}</span>
                   {mat.notes && (
-                    <span className="text-[10px] text-muted-foreground">{mat.notes}</span>
+                    <span className="text-xs text-muted-foreground">{mat.notes}</span>
                   )}
                 </div>
-                <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 font-mono text-[10px]">
+                <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 font-mono text-xs">
                   {scaledQuantity}
                 </Badge>
               </div>
@@ -89,7 +89,7 @@ export function MaterialCalculator({
                   )}>
                     {isOutOfStock ? "SEM ESTOQUE" : isLowStock ? "ESTOQUE CRÍTICO" : "DISPONÍVEL"}
                   </span>
-                  <span className="text-[10px] font-bold text-muted-foreground">
+                  <span className="text-xs font-bold text-muted-foreground">
                     Saldo: {inventoryItem.current_stock} {inventoryItem.unit}
                   </span>
                 </div>

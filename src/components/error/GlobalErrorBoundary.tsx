@@ -1,31 +1,19 @@
-import { Component, ErrorInfo, ReactNode } from 'react';
+import { ErrorInfo, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import i18n from '@/i18n';
 import { gerarCodigoDeSuporte, registrarErroNoBanco, reportarErroDeBoundary } from './boundaryTelemetry';
+import { ErrorBoundaryBase } from './boundaryBase';
 
 interface Props {
   children: ReactNode;
   fallback?: ReactNode;
 }
 
-interface State {
-  hasError: boolean;
-  error: Error | null;
-  codigoSuporte?: string;
-}
-
-export class GlobalErrorBoundary extends Component<Props, State> {
+export class GlobalErrorBoundary extends ErrorBoundaryBase<Props> {
   public static readonly displayName = 'GlobalErrorBoundary';
-  public state: State = {
-    hasError: false,
-    error: null
-  };
-
-  public static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error };
-  }
+  protected readonly defaultNome = 'GlobalErrorBoundary';
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     // Etapa 210 + A.18b.38 — o envio ao monitoramento externo e a gravação em
@@ -38,26 +26,25 @@ export class GlobalErrorBoundary extends Component<Props, State> {
   }
 
   private handleReset = () => {
-    this.setState({ hasError: false, error: null });
+    this.resetar();
     window.location.reload();
   };
 
   private handleGoHome = () => {
-    this.setState({ hasError: false, error: null });
+    this.resetar();
     window.location.href = '/';
   };
 
-  public render() {
-    if (this.state.hasError) {
-      if (this.props.fallback) {
-        return this.props.fallback;
-      }
+  protected renderErro(error: Error | null): ReactNode {
+    if (this.props.fallback) {
+      return this.props.fallback;
+    }
 
-      const isTelemetryError = this.state.error?.message?.toLowerCase().includes('telemetry') ||
-                               this.state.error?.message?.toLowerCase().includes('postgrest');
-      const isRealtimeError = this.state.error?.message?.toLowerCase().includes('realtime') ||
-                              this.state.error?.message?.toLowerCase().includes('websocket') ||
-                              this.state.error?.message?.toLowerCase().includes('network');
+    const isTelemetryError = error?.message?.toLowerCase().includes('telemetry') ||
+                             error?.message?.toLowerCase().includes('postgrest');
+    const isRealtimeError = error?.message?.toLowerCase().includes('realtime') ||
+                            error?.message?.toLowerCase().includes('websocket') ||
+                            error?.message?.toLowerCase().includes('network');
 
       const chaveTitulo = isTelemetryError
         ? 'errors.boundary.titleInfra'
@@ -96,7 +83,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
                   <div className="w-1.5 h-1.5 rounded-full bg-destructive" />
                   Stack Trace / Debug Info
                 </div>
-                {this.state.error?.stack || this.state.error?.message || 'Erro desconhecido'}
+                {error?.stack || error?.message || 'Erro desconhecido'}
               </div>
 
               <div className="grid grid-cols-2 gap-4 pt-2">
@@ -131,8 +118,5 @@ export class GlobalErrorBoundary extends Component<Props, State> {
           </Card>
         </div>
       );
-    }
-
-    return this.props.children;
   }
 }

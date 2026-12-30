@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useJobs, useTechniques, DbJob } from '@/features/jobs';
+import { useRecentJobs, useTechniques, DbJob } from '@/features/jobs';
 import { useMachines } from '@/features/production';
 import { format, addDays } from 'date-fns';
 import { BottleneckAlert, TechniqueCapacity } from '../types';
@@ -44,7 +44,7 @@ export function readBottleneckThresholds(value: unknown): BottleneckThresholds {
 export { DEFAULT_THRESHOLDS as DEFAULT_BOTTLENECK_THRESHOLDS };
 
 export function useBottleneckPrediction() {
-  const { data: jobs } = useJobs();
+  const { data: jobs } = useRecentJobs();
   const { data: machines } = useMachines();
   const { data: techniques } = useTechniques();
   const { getConfig } = useBusinessConfig();

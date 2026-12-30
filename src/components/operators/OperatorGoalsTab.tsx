@@ -154,7 +154,7 @@ export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
                     <CardTitle className="text-sm font-bold">
                       {GOAL_TYPE_LABELS[goal.goal_type]}
                     </CardTitle>
-                    <CardDescription className="text-[10px]">
+                    <CardDescription className="text-xs">
                       Meta: {goal.target_value}{goal.goal_type === 'efficiency' || goal.goal_type === 'loss_rate' ? '%' : ''}
                     </CardDescription>
                   </div>

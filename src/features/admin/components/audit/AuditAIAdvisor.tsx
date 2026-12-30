@@ -54,7 +54,7 @@ export function AuditAIAdvisor() {
           </CardTitle>
           <Badge
             variant="outline"
-            className={`text-[10px] uppercase font-bold ${verificacao && verificacao.broken > 0 ? 'border-destructive/40 text-destructive' : 'border-primary/30 text-primary'}`}
+            className={`text-xs uppercase font-bold ${verificacao && verificacao.broken > 0 ? 'border-destructive/40 text-destructive' : 'border-primary/30 text-primary'}`}
           >
             {isFetching ? 'VERIFICANDO...' : selo}
           </Badge>

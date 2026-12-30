@@ -67,11 +67,11 @@ export function MachineCard<M extends MachineCardData>({ machine, isSelected, on
           </p>
 
           <div className="flex items-center gap-3 mt-2">
-            <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+            <div className="flex items-center gap-1 text-xs text-muted-foreground font-bold uppercase tracking-wider">
               <Activity className={cn("h-3 w-3", (metrics?.oee || 0) < 65 ? "text-destructive" : "text-primary")} />
               <span>OEE {metrics?.oee ? `${metrics.oee}%` : '--'}</span>
             </div>
-            <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+            <div className="flex items-center gap-1 text-xs text-muted-foreground font-bold uppercase tracking-wider">
               <Zap className={cn("h-3 w-3", (metrics?.availability || 0) < 80 ? "text-warning" : "text-success")} />
               <span>{metrics?.availability ? `${metrics.availability}%` : '--'} Disponib.</span>
             </div>

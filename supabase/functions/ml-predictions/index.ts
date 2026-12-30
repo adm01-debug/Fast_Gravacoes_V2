@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { mlPredictionPayloadSchema } from "../_shared/validation.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { assertMethod } from "../_shared/http.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { parseOrError } from "../_shared/validation.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
@@ -14,6 +15,8 @@ Deno.serve(async (req) => {
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: "ml-predictions", requestId });
   const cors = withRequestId(getCorsHeaders(req), requestId);
+  const naoPermitido = assertMethod(req, ["POST"], cors);
+  if (naoPermitido) return naoPermitido;
 
   try {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
