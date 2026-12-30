@@ -1,6 +1,5 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { bulkDeleteBlocker, pendingStatuses, priorityOrder, selectBulkDeleteTargets, selectHiddenDeleteTargets, type SortField, type SortDirection } from '@/features/jobs/lib/pending-queue';
-import { jobsService } from '@/features/jobs/services/jobsService';
+import { bulkDeleteBlocker, pendingStatuses, priorityOrder, selectBulkDeleteTargets, selectHiddenDeleteTargets, jobsService, type SortField, type SortDirection } from '@/features/jobs';
 import { PendingJobsView } from '@/components/planning/pending-queue/PendingJobsView';
 import { SmartSuggestionsSection, type PendingQueueAISelection } from '@/components/planning/pending-queue/SmartSuggestionsSection';
 
@@ -38,16 +37,16 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { DbJob } from "@/features/jobs";
 import { JobStatus } from "@/types/scheduling";
-import { canTransition } from "@/features/jobs/services/jobStateMachine";
+import { canTransition } from "@/features/jobs";
 import { PendingQueueStats } from "@/components/planning/PendingQueueStats";
 import { PaginationControls } from "@/components/ui/pagination-controls";
 import { useDebounce } from "@/hooks/useDebounce";
-import { usePaginatedJobs } from "@/features/jobs/hooks/usePaginatedJobs";
+import { usePaginatedJobs, useQueueCounts } from "@/features/jobs";
 import { AISuggestionDetails } from "@/components/planning/AISuggestionDetails";
 import { motion } from "framer-motion";
 import { useDataExport } from "@/features/admin";
 import { useSmartSequencingWithActions } from "@/features/jobs";
-import { useRecordDuplication } from "@/features/jobs/hooks/useRecordDuplication";
+import { useRecordDuplication } from "@/features/jobs";
 import type { SequencingSuggestion } from "@/features/jobs";
 import { useLoadBalancingWithActions } from "@/features/analytics/hooks/useLoadBalancingWithActions";
 import type { LoadBalancingSuggestion } from "@/features/analytics";
@@ -216,26 +215,10 @@ export default function PendingQueue() {
   };
 
 
-  // Stats
-  const stats = useMemo(() => {
-    const now = new Date();
-    const stuckThreshold = subHours(now, 4);
-
-    return {
-      total: filteredJobs.length,
-      urgent: filteredJobs.filter(j => j.priority === 'urgent').length,
-      delayed: filteredJobs.filter(j => j.status === 'delayed').length,
-      rework: filteredJobs.filter(j => j.status === 'rework').length,
-      stuck: filteredJobs.filter(j => j.status === 'ready' && isAfter(stuckThreshold, new Date(j.updated_at))).length,
-      optimizationPotential: seqSuggestions.reduce((acc, s) => acc + s.estimatedSavings, 0),
-    };
-  }, [filteredJobs, seqSuggestions]);
-
-
   // Etapa 180: a tabela pagina no servidor (range + count exato). A lista
   // completa de `useSchedulingData` tem teto (JOBS_LIST_LIMIT) e cortava a fila
-  // sem aviso; aqui cada pagina vem filtrada e ordenada pelo banco. Estatisticas,
-  // sequenciamento e acoes em lote continuam sobre a lista carregada.
+  // sem aviso; aqui cada pagina vem filtrada e ordenada pelo banco.
+  // Sequenciamento e acoes em lote continuam sobre a lista carregada.
   const buscaServidor = useDebounce(searchTerm ?? '', 300);
   const filtrosServidor = useMemo(() => {
     const filtros: Record<string, string | string[]> = {
@@ -257,6 +240,24 @@ export default function PendingQueue() {
   useEffect(() => { setFiltrosPaginados(filtrosServidor); }, [filtrosServidor, setFiltrosPaginados]);
   useEffect(() => { setOrdemPaginada(colunaOrdem, sortDirection); }, [colunaOrdem, sortDirection, setOrdemPaginada]);
   const pagedJobs = useMemo(() => (paginaServidor.data ?? []) as unknown as DbJob[], [paginaServidor.data]);
+
+  // Cartões: contados no banco, com o mesmo recorte da tabela. Enquanto a
+  // contagem não chega (ou se falhar), valem os números da lista carregada.
+  const { data: contagens, refetch: refazerContagens } = useQueueCounts(buscaServidor, filtrosServidor);
+  const stats = useMemo(() => {
+    const now = new Date();
+    const stuckThreshold = subHours(now, 4);
+
+    return {
+      total: contagens?.total ?? filteredJobs.length,
+      urgent: contagens?.urgent ?? filteredJobs.filter(j => j.priority === 'urgent').length,
+      delayed: contagens?.delayed ?? filteredJobs.filter(j => j.status === 'delayed').length,
+      rework: filteredJobs.filter(j => j.status === 'rework').length,
+      stuck: contagens?.stuck ?? filteredJobs.filter(j => j.status === 'ready' && isAfter(stuckThreshold, new Date(j.updated_at))).length,
+      optimizationPotential: seqSuggestions.reduce((acc, s) => acc + s.estimatedSavings, 0),
+    };
+  }, [filteredJobs, seqSuggestions, contagens]);
+
 
   // Virtualization
   const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -374,6 +375,7 @@ export default function PendingQueue() {
               : undefined,
           });
           queryClient.invalidateQueries({ queryKey: ['jobs'] });
+          queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
         } else if (refused.length > 0) {
           toast.error('Nenhuma OS foi excluída', {
             description: refused.map(item => item.reason).join('; '),
@@ -417,6 +419,7 @@ export default function PendingQueue() {
 
       setSelectedJobs(new Set());
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
     } catch {
       toast.error('Erro ao processar ação em massa');
     }
@@ -723,7 +726,7 @@ export default function PendingQueue() {
                   variant="error"
                   title="Não foi possível carregar esta página da fila"
                   description="A leitura falhou, então a tabela vazia não significa fila zerada. Nada foi alterado: tente novamente."
-                  action={{ label: "Tentar novamente", onClick: () => void paginaServidor.refetch(), icon: <RotateCcw className="h-4 w-4" /> }}
+                  action={{ label: "Tentar novamente", onClick: () => void Promise.all([paginaServidor.refetch(), refazerContagens()]), icon: <RotateCcw className="h-4 w-4" /> }}
                 />
               </div>
             ) : paginaServidor.isLoading && !paginaServidor.data ? (
