@@ -258,7 +258,7 @@ function ToastItem({
           variant="ghost"
           size="icon"
           aria-label="Fechar notificação"
-          className="flex-shrink-0 hover:bg-muted/50"
+          className="h-6 w-6 flex-shrink-0 hover:bg-muted/50"
           onClick={() => onDismiss(id)}
         >
           <X className="h-4 w-4" />
