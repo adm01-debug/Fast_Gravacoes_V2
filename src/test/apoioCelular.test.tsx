@@ -20,7 +20,9 @@ const ler = (rel: string) => readFileSync(path.join(raiz, rel), 'utf8');
 describe('busca global no cabecalho', () => {
   it('o MainLayout monta a barra de busca', () => {
     const fonte = ler('src/components/layout/MainLayout.tsx');
-    expect(fonte).toContain("import { GlobalSearchBar }");
+    // A barra entra por lazyWithRetry (fora do bundle inicial); o que importa
+    // e que o modulo seja carregado e o componente montado no cabecalho.
+    expect(fonte).toMatch(/import\(['"]\.\.\/navigation\/GlobalSearchBar['"]\)/);
     expect(fonte).toMatch(/<GlobalSearchBar[\s/>]/);
   });
 
