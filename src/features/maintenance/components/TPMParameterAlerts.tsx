@@ -1,9 +1,11 @@
-import { useState, useEffect } from 'react';
-import { Zap, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+ 
+import { Zap, AlertTriangle, CheckCircle } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { logger } from '@/lib/logger';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -26,28 +28,16 @@ interface TPMParameterAlert {
 export function TPMParameterAlerts() {
   const [alerts, setAlerts] = useState<TPMParameterAlert[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    fetchAlerts();
-
-    // Subscription for new alerts
-    const channel = supabase
-      .channel('parameter-alerts')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tpm_parameter_alerts' }, () => {
-        fetchAlerts();
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, []);
+  const isMountedRef = useRef(true);
 
   const fetchAlerts = async () => {
     try {
       setIsLoading(true);
       const { data, error } = await supabase
         .from('tpm_parameter_alerts')
+        // execution_id referencia maintenance_records (o fluxo de conclusão
+        // grava record.id, nunca tpm_executions.id — ver migration
+        // 20261001143400_realign_tpm_execution_fks).
         .select('*, execution:maintenance_records(id, machine:machines(name, code))')
         .eq('is_resolved', false)
         .order('created_at', { ascending: false });
@@ -60,6 +50,17 @@ export function TPMParameterAlerts() {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    fetchAlerts();
+    return () => { isMountedRef.current = false; };
+  }, []);
+
+  // Subscription for new alerts
+  useRealtimeChannel('parameter-alerts', [{ table: 'tpm_parameter_alerts' }], () => {
+    fetchAlerts();
+  });
 
   const resolveAlert = async (id: string) => {
     try {
