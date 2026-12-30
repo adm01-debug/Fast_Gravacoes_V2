@@ -43,7 +43,10 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: 'npm'
+          # Sem cache de proposito: este workflow roda no contexto do branch
+          # padrao, com os segredos de producao, e faz checkout de
+          # `workflow_run.head_sha`. Popular o cache a partir dai envenenaria o
+          # cache de todos os workflows do repo (CodeQL: cache poisoning).
 
       - name: Install dependencies
         run: npm ci --legacy-peer-deps --no-fund
@@ -81,7 +84,10 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: 'npm'
+          # Sem cache de proposito: este workflow roda no contexto do branch
+          # padrao, com os segredos de producao, e faz checkout de
+          # `workflow_run.head_sha`. Popular o cache a partir dai envenenaria o
+          # cache de todos os workflows do repo (CodeQL: cache poisoning).
 
       - name: Install dependencies
         run: npm ci --legacy-peer-deps --no-fund
@@ -117,7 +123,10 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: 'npm'
+          # Sem cache de proposito: este workflow roda no contexto do branch
+          # padrao, com os segredos de producao, e faz checkout de
+          # `workflow_run.head_sha`. Popular o cache a partir dai envenenaria o
+          # cache de todos os workflows do repo (CodeQL: cache poisoning).
 
       - name: Install dependencies
         run: npm ci --legacy-peer-deps --no-fund
