@@ -42,7 +42,7 @@ const routeLabels: Record<string, string> = {
   'calendar': 'Calendário',
   'pending': 'Fila Pendente',
   'alerts': 'Alertas',
-  'executive': 'Fábrica Autônoma',
+  'executive': 'Executivo',
   'assistant': 'Assistente Técnico',
   'knowledge': 'Base de Conhecimento',
   'design-system': 'Design System',

@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { categorizeError } from '@/lib/errorHandling';
-import { logger } from '@/lib/logger';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 import { ABCActivity, ABCCostPool, ABCActivityRate, ABCJobCost, ABC_ERROR_CONTEXT } from './types';
 
@@ -18,7 +17,7 @@ export function useABCData() {
       
       if (error) {
         if (import.meta.env.DEV) {
-          logger.error('[useABCCosts] activities fetch failed: ' + categorizeError(error), error, 'ABC');
+          console.error('[useABCCosts] activities fetch failed:', categorizeError(error), error);
         }
         throw error;
       }
@@ -40,7 +39,7 @@ export function useABCData() {
       
       if (error) {
         if (import.meta.env.DEV) {
-          logger.error('[useABCCosts] pools fetch failed: ' + categorizeError(error), error, 'ABC');
+          console.error('[useABCCosts] pools fetch failed:', categorizeError(error), error);
         }
         throw error;
       }
@@ -61,7 +60,7 @@ export function useABCData() {
       
       if (error) {
         if (import.meta.env.DEV) {
-          logger.error('[useABCCosts] rates fetch failed: ' + categorizeError(error), error, 'ABC');
+          console.error('[useABCCosts] rates fetch failed:', categorizeError(error), error);
         }
         throw error;
       }
@@ -82,7 +81,7 @@ export function useABCData() {
       
       if (error) {
         if (import.meta.env.DEV) {
-          logger.error('[useABCCosts] jobCosts fetch failed: ' + categorizeError(error), error, 'ABC');
+          console.error('[useABCCosts] jobCosts fetch failed:', categorizeError(error), error);
         }
         throw error;
       }
@@ -105,7 +104,7 @@ export function useABCData() {
       
       if (error) {
         if (import.meta.env.DEV) {
-          logger.error('[useABCCosts] jobs fetch failed: ' + categorizeError(error), error, 'ABC');
+          console.error('[useABCCosts] jobs fetch failed:', categorizeError(error), error);
         }
         throw error;
       }
@@ -125,7 +124,7 @@ export function useABCData() {
       
       if (error) {
         if (import.meta.env.DEV) {
-          logger.error('[useABCCosts] techniques fetch failed: ' + categorizeError(error), error, 'ABC');
+          console.error('[useABCCosts] techniques fetch failed:', categorizeError(error), error);
         }
         throw error;
       }
