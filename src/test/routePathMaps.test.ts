@@ -76,6 +76,7 @@ const SEM_MENU: Record<string, string> = {
   '/install': 'convite do PWA — aberta pelo navegador, não pelo menu',
   '/kiosk': 'entrada pelo botão de quiosque do painel do operador',
   '/packaging/kiosk': 'entrada pelo painel de embalagem',
+  '/abc': 'atalho antigo que redireciona para /abc-costing',
   '*': 'rota de erro 404',
 };
 
@@ -84,8 +85,8 @@ function menuTargets(): string[] {
   return [...source.matchAll(/href:\s*'\/([^']*)'/g)].map((m) => `/${m[1]}`);
 }
 
-function temPortaDeEntrada(rota: string, routes: Set<string>): boolean {
-  const padrao = new RegExp(`['"\`]${rota.replace(/[/]/g, '\\/')}['"\`]`);
+function temPortaDeEntrada(rota: string, _routes: Set<string>): boolean {
+  const padrao = new RegExp(`['"\`]${rota.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"\`]`, 'm');
   return sourceFiles(srcDir).some((file) => padrao.test(readFileSync(file, 'utf8')));
 }
 

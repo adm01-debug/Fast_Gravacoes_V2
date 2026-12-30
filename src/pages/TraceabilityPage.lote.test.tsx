@@ -21,7 +21,10 @@ vi.mock('@/features/inventory', async (importOriginal) => {
 
 vi.mock('@/features/jobs', () => ({ useJobs: vi.fn() }));
 
-vi.mock('@/hooks/useDebounce', () => ({ useDebounce: (v: unknown) => v }));
+vi.mock('@/hooks/useDebounce', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/useDebounce')>()),
+  useDebounce: (v: unknown) => v,
+}));
 
 // jsdom não tem layout: o virtualizador real mede 0px de altura e não renderiza
 // linha nenhuma, então as ações por lote ficariam fora do DOM.

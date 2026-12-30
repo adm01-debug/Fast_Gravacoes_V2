@@ -166,7 +166,7 @@ export function TPMNotificationSettings() {
                       <MessageCircle className="h-5 w-5 text-green-500" />
                       <div>
                         <p className="font-medium">WhatsApp</p>
-                        <p className="text-xs text-muted-foreground">Alertas críticos via WhatsApp Business</p>
+                        <p className="text-xs text-muted-foreground">Sem provedor de WhatsApp configurado: a preferência fica salva, mas nenhuma mensagem é enviada por este canal.</p>
                       </div>
                     </div>
                     <Switch
