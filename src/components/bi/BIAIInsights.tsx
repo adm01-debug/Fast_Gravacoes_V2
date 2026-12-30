@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 
-import { useOEEAlerts } from '@/features/production';
+import { useOEEAlerts } from '@/hooks/useOEEAlerts';
 
 interface BIAIInsightsProps {
   biMetrics: {

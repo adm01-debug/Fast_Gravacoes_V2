@@ -2,10 +2,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Timer, Database, Activity, Scale, Calendar, TrendingDown } from "lucide-react";
-import { DbJob } from "@/features/jobs";
+import { DbJob } from "@/hooks/useJobs";
 import { BottleneckAlert } from "@/hooks/useBottleneckPrediction";
 import { LoadBalancingSuggestion } from "@/hooks/useLoadBalancing";
-import { StuckJob } from "@/features/jobs";
+import { StuckJob } from "@/hooks/useStuckJobsDetection";
 
 interface StuckJobsCardProps {
   stuckJobs: StuckJob[];

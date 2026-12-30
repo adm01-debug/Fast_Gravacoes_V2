@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
-import { DbMachine } from '@/features/jobs';
+import { DbMachine } from '@/hooks/useJobs';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
@@ -11,7 +11,7 @@ import {
   Activity, AlertTriangle, Map as MapIcon, Zap, Search, FileDown
 } from 'lucide-react';
 import { TargetArrowIcon } from '@/components/icons/TargetArrowIcon';
-import { useSchedulingData } from '@/features/jobs';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { Skeleton } from '@/components/ui/skeleton';
 // Breadcrumbs removed - handled by MainLayout
 import { VoiceButton } from '@/components/voice/VoiceCommands';
@@ -19,24 +19,24 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useEntityAuditTrail } from '@/features/admin';
+import { useEntityAuditTrail } from '@/hooks/useAuditTrail';
 import { AuditEntryCard } from '@/components/audit/AuditEntryCard';
 import { HistoryPeriodFilter, type HistoryPeriodValue } from '@/components/audit/HistoryPeriodFilter';
-import { MachineTPMPanel } from '@/features/maintenance/components/MachineTPMPanel';
-import { useTPM } from '@/features/maintenance/hooks/useTPM';
-import { MaintenanceExecutionModal } from '@/features/maintenance/components/MaintenanceExecutionModal';
-import { CreateScheduleModal } from '@/features/maintenance/components/CreateScheduleModal';
-import { useAuth } from '@/features/auth';
+import { MachineTPMPanel } from '@/components/tpm/MachineTPMPanel';
+import { useTPM } from '@/hooks/useTPM';
+import { MaintenanceExecutionModal } from '@/components/tpm/MaintenanceExecutionModal';
+import { CreateScheduleModal } from '@/components/tpm/CreateScheduleModal';
+import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { MachineReliabilityTab } from '@/components/machines/MachineReliabilityTab';
-import { useMTBFMTTR } from '@/features/production';
-import { useDataExport } from '@/features/admin';
+import { useMTBFMTTR } from '@/hooks/useMTBFMTTR';
+import { useDataExport } from '@/hooks/useDataExport';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import { MachineCard } from '@/components/machines/MachineCard';
 import { MachineBulkActions } from '@/components/machines/MachineBulkActions';
-import { useOEE } from '@/features/production';
+import { useOEE } from '@/hooks/useOEE';
 import { QrCode as QrCodeIcon, Download, Trash2, Power } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 
@@ -72,7 +72,7 @@ export default function MachinesPage() {
       return;
     }
 
-    const schedule = schedules.find((s: any) => s.id === scheduleId);
+    const schedule = schedules.find(s => s.id === scheduleId);
     setSelectedSchedule(schedule);
 
     startMaintenance.mutate({
@@ -80,7 +80,7 @@ export default function MachinesPage() {
       performed_by: user.id,
       performed_by_name: profile.full_name || 'Usuário',
     }, {
-      onSuccess: (record: any) => {
+      onSuccess: (record) => {
         setCurrentRecordId(record.id);
         setExecutionModalOpen(true);
       }
@@ -123,7 +123,7 @@ export default function MachinesPage() {
   };
 
   const filteredMachines = useMemo(() => {
-    return machines.filter((m: any) => {
+    return machines.filter(m => {
       const matchesSearch = m.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
                            m.name.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = statusFilter === 'all' ||
@@ -134,7 +134,7 @@ export default function MachinesPage() {
   }, [machines, searchTerm, statusFilter]);
 
   const machinesByTechnique = useMemo(() => {
-    return filteredMachines.reduce((acc: any, machine: any) => {
+    return filteredMachines.reduce((acc, machine) => {
       const techniqueId = machine.technique_id;
       if (!acc[techniqueId]) {
         acc[techniqueId] = [];
@@ -312,7 +312,7 @@ export default function MachinesPage() {
                               />
                               <span>{technique?.name || 'Técnica Desconhecida'}</span>
                               <Badge variant="secondary" className="text-[10px] uppercase font-bold tracking-widest">
-                                {(techMachines as any[]).length}
+                                {techMachines.length}
                               </Badge>
                             </CardTitle>
                             <Button
@@ -320,10 +320,10 @@ export default function MachinesPage() {
                               size="sm"
                               className="text-[10px] uppercase font-bold tracking-tighter"
                               onClick={() => {
-                                const allSelected = (techMachines as any[]).every((m: any) => selectedMachines.has(m.id));
+                                const allSelected = techMachines.every(m => selectedMachines.has(m.id));
                                 setSelectedMachines(prev => {
                                   const next = new Set(prev);
-                                  (techMachines as any[]).forEach((m: any) => {
+                                  techMachines.forEach(m => {
                                     if (allSelected) next.delete(m.id);
                                     else next.add(m.id);
                                   });
@@ -331,13 +331,13 @@ export default function MachinesPage() {
                                 });
                               }}
                             >
-                              {(techMachines as any[]).every((m: any) => selectedMachines.has(m.id)) ? 'Deselecionar' : 'Selecionar Grupo'}
+                              {techMachines.every(m => selectedMachines.has(m.id)) ? 'Deselecionar' : 'Selecionar Grupo'}
                             </Button>
                           </div>
                         </CardHeader>
                         <CardContent className="pt-6">
                           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                            {(techMachines as any[]).map((machine: any, idx: number) => {
+                            {techMachines.map((machine, idx) => {
                               const machineMetrics = oeeData?.byMachine.find(m => m.machineId === machine.id);
                               return (
                                 <div key={machine.id} className="relative group">

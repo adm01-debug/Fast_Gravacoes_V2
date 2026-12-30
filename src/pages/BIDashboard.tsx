@@ -5,10 +5,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useKPIs } from '@/hooks/useKPIs';
-import { useOEE } from '@/features/production';
-import { useSchedulingData } from '@/features/jobs';
-import { useOperators } from '@/features/production';
-import { useOperatorMachines } from '@/features/production';
+import { useOEE } from '@/hooks/useOEE';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { useOperators } from '@/hooks/useOperators';
+import { useOperatorMachines } from '@/hooks/useOperatorMachines';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { BIStatCard } from '@/components/bi/BIStatCard';
 import { BILoadingSkeleton } from '@/components/bi/BILoadingSkeleton';
@@ -34,7 +34,6 @@ import { cn } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DelaysAnalysis } from '@/components/bi/delays/DelaysAnalysis';
 import { LossesTable } from '@/components/bi/losses/LossesTable';
-import { AIInsights } from '@/components/bi/AIInsights';
 
 import { BIMetrics, BIJob } from '@/types/bi';
 type PeriodFilter = '7d' | '30d' | '90d' | 'custom';
@@ -313,7 +312,8 @@ export default function BIDashboard() {
 
         const tableBody = drillDownJobs.map(j => [
           j.order_number || '---',
-          j.product || j.product_name || '---',
+          j.client || 'Consumidor Final',
+          j.product || '---',
           j.produced_quantity ?? 0,
           j.lost_pieces ?? 0,
           j.efficiency || '---',
@@ -351,64 +351,13 @@ export default function BIDashboard() {
     }
   };
 
-  const handleFullExport = async () => {
-    toast({
-      title: "Gerando PDF Executivo",
-      description: "Capturando gráficos e métricas consolidada...",
-    });
-
-    try {
-      const { default: jsPDF } = await import('jspdf');
-      const { default: html2canvas } = await import('html2canvas');
-      const element = document.getElementById('bi-dashboard-content');
-      if (!element) throw new Error('Element not found');
-
-      const canvas = await html2canvas(element, {
-        scale: 2,
-        useCORS: true,
-        logging: false,
-        backgroundColor: '#ffffff'
-      });
-      
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      const imgProps = pdf.getImageProperties(imgData);
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-      
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`relatorio_executivo_bi_${new Date().getTime()}.pdf`);
-
-      toast({
-        title: "Relatório gerado!",
-        description: "O PDF foi baixado com sucesso.",
-      });
-    } catch (error) {
-      console.error('Full export error:', error);
-      toast({
-        title: "Erro na exportação",
-        description: "Não foi possível capturar o dashboard.",
-        variant: "destructive"
-      });
-    }
-  };
-
   return (
     <MainLayout>
-      <div className="p-6 space-y-8 animate-fade-in" id="bi-dashboard-content">
+      <div className="p-6 space-y-8 animate-fade-in">
         <Breadcrumbs />
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <BIHeader comparisonMode={comparisonMode} setComparisonMode={setComparisonMode} onNavigate={(path) => navigate(path)} />
           <div className="flex items-center gap-2 bg-muted/50 p-1 rounded-lg">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleFullExport}
-              className="gap-2 bg-background border-primary/20 hover:bg-primary/5 text-primary"
-            >
-              <Printer className="h-4 w-4" /> Exportar PDF
-            </Button>
-            <div className="w-px h-4 bg-border mx-1" />
             <Button
               variant={viewMode === 'classic' ? 'secondary' : 'ghost'}
               size="sm"
@@ -445,8 +394,6 @@ export default function BIDashboard() {
           collaborators={(operators || []).map(o => ({ id: o.user_id, name: o.full_name || 'Sem nome' }))}
           machines={machines.map(m => ({ id: m.id, name: m.name }))}
         />
-
-        <AIInsights metrics={biMetrics} />
 
         {comparisonMode && biMetrics2 ? (
           <>
