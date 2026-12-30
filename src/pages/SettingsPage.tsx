@@ -35,12 +35,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { usePushSubscription } from '@/hooks/usePushSubscription';
 import { UserManagement } from '@/components/settings/UserManagement';
-import { PasswordResetRequests } from '@/components/settings/PasswordResetRequests';
-import { TwoFactorSetup } from '@/components/settings/TwoFactorSetup';
-import { IPAllowlist } from '@/components/settings/IPAllowlist';
-import { LoginAuditLog } from '@/components/settings/LoginAuditLog';
-import { AutoThemeToggle } from '@/components/settings/AutoThemeToggle';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 
 // Settings persistence hook
 function usePersistedSettings() {
@@ -179,17 +173,14 @@ export default function SettingsPage() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <Breadcrumbs />
-        
         <div>
           <h1 className="text-2xl font-display font-bold gradient-text">Configurações Avançadas</h1>
           <p className="text-muted-foreground">Gerencie todas as configurações do sistema</p>
         </div>
 
         <Tabs defaultValue="general" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="general">Geral</TabsTrigger>
-            <TabsTrigger value="security">Segurança</TabsTrigger>
             <TabsTrigger value="notifications">Notificações</TabsTrigger>
             <TabsTrigger value="alerts">Alertas</TabsTrigger>
             <TabsTrigger value="users">Usuários</TabsTrigger>
@@ -223,8 +214,6 @@ export default function SettingsPage() {
                   />
                 </div>
                 <Separator />
-                <AutoThemeToggle compact />
-                <Separator />
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label className="flex items-center gap-2">
@@ -242,8 +231,6 @@ export default function SettingsPage() {
                 </div>
               </CardContent>
             </Card>
-            
-            <AutoThemeToggle />
 
             <div className="grid gap-4 md:grid-cols-2">
               <Card className="glass-card">
@@ -274,13 +261,6 @@ export default function SettingsPage() {
                 </CardContent>
               </Card>
             </div>
-          </TabsContent>
-
-          {/* Security Tab */}
-          <TabsContent value="security" className="space-y-4">
-            <TwoFactorSetup />
-            <IPAllowlist />
-            <LoginAuditLog />
           </TabsContent>
 
           {/* Notifications Tab */}
@@ -449,7 +429,6 @@ export default function SettingsPage() {
           {/* Users Tab */}
           <TabsContent value="users" className="space-y-4">
             <UserManagement />
-            <PasswordResetRequests />
           </TabsContent>
 
           {/* Backup Tab */}
