@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MobileHeader, MobileHeaderSpacer } from "@/components/navigation/MobileHeader";
 import { cn } from "@/lib/utils";
+import { useSmartBack } from "@/hooks/use-smart-back";
+import { trackNav404 } from "@/lib/navTelemetry";
+import { SkipLinks } from "@/components/accessibility";
 
 // Popular pages for suggestions
 const popularPages = [
@@ -55,14 +58,15 @@ const NotFound = () => {
   useEffect(() => {
     // Update document title
     document.title = 'Página não encontrada | FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO';
+    // A.23.21: link quebrado/e-mail antigo tem de aparecer no Sentry, não só
+    // no console de quem abriu.
+    trackNav404(location.pathname);
   }, [location.pathname]);
 
+  const { goBack } = useSmartBack();
+
   const handleBack = () => {
-    if (window.history.length > 1) {
-      navigate(-1);
-    } else {
-      navigate('/');
-    }
+    goBack();
   };
 
   const handleSearch = (e: React.FormEvent) => {
@@ -74,6 +78,8 @@ const NotFound = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* A.18.90: 404 tambem fica fora do MainLayout (rota publica). */}
+      <SkipLinks links={[{ id: 'skip-main', label: 'Ir para o conteúdo da página', target: '#main-content' }]} />
       {/* Mobile Header */}
       <MobileHeader
         title="Página não encontrada"
@@ -82,7 +88,7 @@ const NotFound = () => {
       />
       <MobileHeaderSpacer />
 
-      <div className="flex min-h-[calc(100vh-56px)] items-center justify-center p-4">
+      <div id="main-content" tabIndex={-1} className="flex min-h-[calc(100vh-56px)] items-center justify-center p-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -114,7 +120,7 @@ const NotFound = () => {
               Página não encontrada
             </h1>
             <p className="text-muted-foreground">
-              A página <span className="font-mono text-sm bg-muted px-1.5 py-0.5 rounded">{location.pathname}</span> não existe.
+              A página <span className="font-mono text-sm text-foreground bg-muted px-1.5 py-0.5 rounded">{location.pathname}</span> não existe.
             </p>
           </div>
 
