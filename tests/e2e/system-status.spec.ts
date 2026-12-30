@@ -15,9 +15,10 @@ test.describe('Status do sistema', () => {
   test('renderiza o painel consolidado com os agregados', async ({ page }) => {
     await page.goto('/status');
 
-    const heading = page.getByRole('heading').first();
-    const denied = page.getByText(/acesso negado|sem permiss/i).first();
-    await expect(heading.or(denied).first()).toBeVisible({ timeout: 15_000 });
+    // Etapa 211: /status não restringe papel (AppRoutes.tsx), então negação
+    // aqui é falha — antes o teste aceitava as duas coisas.
+    await expect(page.getByRole('heading').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/acesso negado|sem permiss/i).first()).toBeHidden();
 
     // Estado geral OU mensagem de indisponibilidade (dados podem estar vazios)
     const estadoGeral = page.getByText(/Estado geral|Sa[úu]de/i).first();
@@ -34,13 +35,11 @@ test.describe('Status do sistema', () => {
   test('painel de monitoramento exibe tendência das rotinas', async ({ page }) => {
     await page.goto('/admin/monitoring');
 
-    // Heading OU acesso negado (dependendo do papel do usuário E2E)
-    const heading = page.locator('h1, h2, h3').first();
-    const negado = page.getByText(/acesso negado|sem permiss/i).first();
-    await expect(heading.or(negado).first()).toBeVisible({ timeout: 15000 });
-
-    // Se a página carregou (não foi bloqueada), verifica botões de período
-    if (await negado.isVisible().catch(() => false)) return; // skip se bloqueado
+    // Etapa 211: /admin/monitoring é coordinator/manager (AppRoutes.tsx) e a
+    // conta da suíte tem coordinator — negação é falha. O comentário antigo
+    // dizia "dependendo do papel do usuário E2E", mas o papel é conhecido.
+    await expect(page.locator('h1, h2, h3').first()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(/acesso negado|sem permiss/i).first()).toBeHidden();
 
     const periodButtons = page.getByRole('button').filter({ hasText: /\d+d/ });
     if (await periodButtons.first().isVisible({ timeout: 3000 }).catch(() => false)) {
