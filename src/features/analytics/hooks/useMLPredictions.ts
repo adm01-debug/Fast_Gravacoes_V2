@@ -1,8 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
-import { logger } from '@/lib/logger';
+import { showErrorToast, categorizeError, ErrorCodes } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
 // Error context for debugging
@@ -49,73 +48,77 @@ export interface PredictionHistory {
   resolved_at: string | null;
 }
 
-// Fechamento da previsao: o coordenador informa o que aconteceu de verdade.
-// prediction_id, machine_id e predicted_risk_score sao NOT NULL na tabela,
-// por isso vem da previsao que esta sendo encerrada.
-export interface PredictionAccuracyInput {
-  historyId: string | null;
-  predictionId: string;
-  machineId: string;
-  predictedRiskScore: number;
-  predictedFailureDate: string | null;
-  actualFailureDate: string | null;
-  wasAccurate: boolean;
-  accuracyNotes: string | null;
-}
-
 export function useMLPredictions() {
   const queryClient = useQueryClient();
 
   // Fetch active predictions
-  const { data: predictions = [], isLoading: loadingPredictions, refetch, error: predictionsError } = useQuery({
+  const { data: predictions = [], isLoading: loadingPredictions, refetch } = useQuery({
     queryKey: ['ml-predictions'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('machine_predictions')
-        .select('*, machines(id, name, code)')
-        .eq('is_active', true)
-        .order('risk_score', { ascending: false });
+      try {
+        const { data, error } = await supabase
+          .from('machine_predictions')
+          .select('*, machines(id, name, code)')
+          .eq('is_active', true)
+          .order('risk_score', { ascending: false });
 
-      if (error) throw error;
-      return data.map((p: Record<string, unknown>) => ({
-        ...p,
-        machine: p.machines,
-        factors: Array.isArray(p.factors) ? p.factors : [],
-        recommendations: Array.isArray(p.recommendations) ? p.recommendations : [],
-      })) as MachinePrediction[];
+        if (error) {
+          throw error;
+        }
+        return data.map((p: Record<string, unknown>) => ({
+          ...p,
+          machine: p.machines,
+          factors: Array.isArray(p.factors) ? p.factors : [],
+          recommendations: Array.isArray(p.recommendations) ? p.recommendations : [],
+        })) as MachinePrediction[];
+      } catch (err) {
+        throw err;
+      }
     },
     staleTime: STALE_TIMES.DYNAMIC,
     ...defaultQueryOptions,
   });
 
   // Fetch prediction history
-  const { data: predictionHistory = [], isLoading: loadingHistory, error: historyError, refetch: refetchHistory } = useQuery({
+  const { data: predictionHistory = [], isLoading: loadingHistory } = useQuery({
     queryKey: ['ml-prediction-history'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      try {
+        const { data, error } = await supabase
         .from('prediction_history')
         .select('*')
         .order('created_at', { ascending: false })
         .limit(200);
 
-      if (error) throw error;
+      if (error) {
+        throw error;
+      }
       return data as PredictionHistory[];
+      } catch (err) {
+        throw err;
+      }
     },
     staleTime: STALE_TIMES.DYNAMIC,
     ...defaultQueryOptions,
   });
 
   // Fetch machines
-  const { data: machines = [], error: machinesError, refetch: refetchMachines } = useQuery({
+  const { data: machines = [] } = useQuery({
     queryKey: ['machines-for-ml'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('machines')
-        .select('*')
-        .eq('is_active', true)
-        .order('name');
-      if (error) throw error;
-      return data;
+      try {
+        const { data, error } = await supabase
+          .from('machines')
+          .select('*')
+          .eq('is_active', true)
+          .order('name');
+        if (error) {
+          throw error;
+        }
+        return data;
+      } catch (err) {
+        throw err;
+      }
     },
     staleTime: STALE_TIMES.STATIC,
     ...defaultQueryOptions,
@@ -124,13 +127,8 @@ export function useMLPredictions() {
   // Generate predictions mutation
   const generatePredictions = useMutation({
     mutationFn: async (machineId?: string) => {
-      // A edge so aceita action 'batch_analyze' ou 'single_machine'
-      // (supabase/functions/_shared/validation.ts): 'predict' caia em 400 e
-      // nenhuma previsao era gerada.
       const { data, error } = await supabase.functions.invoke('ml-predictions', {
-        body: machineId
-          ? { action: 'single_machine', machine_id: machineId }
-          : { action: 'batch_analyze' },
+        body: { action: 'predict', machine_id: machineId },
       });
 
       if (error) throw error;
@@ -142,25 +140,20 @@ export function useMLPredictions() {
       queryClient.invalidateQueries({ queryKey: ['ml-predictions'] });
       toast.success(`${data.predictions_generated} previsões geradas com sucesso`);
     },
-    onError: (error: Error, variables: string | undefined) => {
-      void (async () => {
-        try {
-          await supabase.from('error_logs').insert({
-            component_name: 'useMLPredictions:generatePredictions',
-            message: error.message,
-            metadata: { machine_id: variables, severity: 'high' }
-          });
-        } catch (logErr: unknown) {
-          logger.error('Falha ao registrar erro em error_log', logErr, 'useMLPredictions');
-        }
-      })();
+    onError: (error: Error) => {
+      // Registro detalhado de erro de ML para auditoria (Tipagem corrigida)
+      supabase.from('error_logs').insert({
+        component_name: 'useMLPredictions:generatePredictions',
+        message: error.message,
+        metadata: { machine_id: generatePredictions.variables, severity: 'high' }
+      }).then();
 
       if (error.message.includes('Rate limit')) {
         toast.error('Limite de requisições excedido. Tente novamente em alguns minutos.');
       } else if (error.message.includes('Payment required')) {
         toast.error('Créditos insuficientes. Adicione créditos ao workspace.');
       } else {
-        toast.error('Erro ao gerar previsões. Tente novamente.');
+        toast.error('Erro ao gerar previsões: ' + error.message);
       }
     },
   });
@@ -168,12 +161,10 @@ export function useMLPredictions() {
   // Acknowledge prediction mutation
   const acknowledgePrediction = useMutation({
     mutationFn: async (predictionId: string) => {
-      const { data: { user } } = await supabase.auth.getUser();
       const { error } = await supabase
         .from('machine_predictions')
         .update({
           acknowledged_at: new Date().toISOString(),
-          acknowledged_by: user?.id ?? null,
         })
         .eq('id', predictionId);
 
@@ -182,77 +173,6 @@ export function useMLPredictions() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ml-predictions'] });
       toast.success('Previsão reconhecida');
-    },
-    onError: (error: Error) => {
-      showErrorToast(error, undefined, ML_ERROR_CONTEXT.generate);
-    },
-  });
-
-  // Registra (ou corrige) o resultado real da previsao em prediction_history.
-  const savePredictionAccuracy = useMutation({
-    mutationFn: async (input: PredictionAccuracyInput) => {
-      const row = {
-        prediction_id: input.predictionId,
-        machine_id: input.machineId,
-        predicted_risk_score: input.predictedRiskScore,
-        predicted_failure_date: input.predictedFailureDate,
-        actual_failure_date: input.actualFailureDate,
-        was_accurate: input.wasAccurate,
-        accuracy_notes: input.accuracyNotes,
-        resolved_at: new Date().toISOString(),
-      };
-      // Escrita barrada pela policy volta sem erro e sem linha: o .select('id')
-      // prova que gravou antes de a tela confirmar.
-      const { data, error } = input.historyId
-        ? await supabase
-            .from('prediction_history')
-            .update(row)
-            .eq('id', input.historyId)
-            .select('id')
-            .maybeSingle()
-        : await supabase
-            .from('prediction_history')
-            .insert(row)
-            .select('id')
-            .maybeSingle();
-
-      if (error) throw error;
-      if (!data) {
-        throw new Error('Nenhum registro foi gravado. Verifique sua permissão (coordenador).');
-      }
-      return data.id as string;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['ml-prediction-history'] });
-      toast.success('Resultado da previsão registrado.');
-    },
-    onError: (error: Error) => {
-      showErrorToast(error, undefined, ML_ERROR_CONTEXT.history);
-    },
-  });
-
-  // Reabre a previsao: apaga o fechamento para ele poder ser refeito.
-  const reopenPredictionAccuracy = useMutation({
-    mutationFn: async (historyId: string) => {
-      const { data, error } = await supabase
-        .from('prediction_history')
-        .delete()
-        .eq('id', historyId)
-        .select('id')
-        .maybeSingle();
-
-      if (error) throw error;
-      if (!data) {
-        throw new Error('Nenhum registro foi removido. Verifique sua permissão (coordenador).');
-      }
-      return data.id as string;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['ml-prediction-history'] });
-      toast.success('Previsão reaberta.');
-    },
-    onError: (error: Error) => {
-      showErrorToast(error, undefined, ML_ERROR_CONTEXT.history);
     },
   });
 
@@ -296,18 +216,9 @@ export function useMLPredictions() {
     machines,
     stats,
     isLoading: loadingPredictions || loadingHistory,
-    // Etapa 167: falha de leitura deixava a tela sem previsao, igual a "nenhum risco detectado".
-    error: predictionsError || historyError || machinesError || null,
     generatePredictions,
     acknowledgePrediction,
-    savePredictionAccuracy,
-    reopenPredictionAccuracy,
     refetch,
-    refetchAll: () => {
-      void refetch();
-      void refetchHistory();
-      void refetchMachines();
-    },
     getRiskLevel,
     getPredictionTypeLabel,
   };

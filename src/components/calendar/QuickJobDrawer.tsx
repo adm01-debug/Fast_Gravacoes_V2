@@ -1,20 +1,30 @@
-/* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { useCallback, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useForm, Controller } from 'react-hook-form';
-import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
 import { DbMachine, DbTechnique } from '@/features/jobs';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { format, addMinutes, parse } from 'date-fns';
 import { Loader2, Plus, Zap } from 'lucide-react';
-import { quickJobSchema, type QuickJobFormValues } from './quickJobSchema';
-import { useFormDraft } from '@/hooks/useFormDraft';
+
+const quickJobSchema = z.object({
+  order_number: z.string().min(1, 'OS obrigatória'),
+  client: z.string().min(1, 'Cliente obrigatório'),
+  product: z.string().min(1, 'Produto obrigatório'),
+  quantity: z.string().min(1, 'Qtd obrigatória'),
+  technique_id: z.string().min(1, 'Técnica obrigatória'),
+  machine_id: z.string().min(1, 'Máquina obrigatória'),
+  start_time: z.string().min(1, 'Início obrigatório'),
+  end_time: z.string().min(1, 'Fim obrigatório'),
+});
+
+type QuickJobFormValues = z.infer<typeof quickJobSchema>;
 
 interface QuickJobDrawerProps {
   open: boolean;
@@ -39,18 +49,13 @@ export function QuickJobDrawer({
 }: QuickJobDrawerProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // A.18.122: o agendamento rapido perde o que foi digitado se a aba fechar.
-  // O rascunho devolve os campos de texto; a tecnica e a maquina dependem do
-  // dia/horario escolhido no calendario, que e recalculado na abertura.
-  const { draft, clearDraft, watchForDraft } = useFormDraft<QuickJobFormValues>({ formId: 'quick-job' });
-
   const { control, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<QuickJobFormValues>({
     resolver: zodResolver(quickJobSchema),
     defaultValues: {
-      order_number: draft?.values.order_number ?? '',
-      client: draft?.values.client ?? '',
-      product: draft?.values.product ?? '',
-      quantity: draft?.values.quantity ?? '',
+      order_number: '',
+      client: '',
+      product: '',
+      quantity: '',
       technique_id: '',
       machine_id: '',
       start_time: '',
@@ -58,40 +63,8 @@ export function QuickJobDrawer({
     }
   });
 
-  useEffect(() => {
-    const desligar = watchForDraft(watch);
-    return desligar;
-  }, [watchForDraft, watch]);
-
   const techniqueId = watch('technique_id');
   const availableMachines = machines.filter(m => m.technique_id === techniqueId);
-
-  // A.18.43: agendamento rapido digitado pela metade era descartado ao sair.
-  const sujo = Boolean(watch('order_number') || watch('client') || watch('product') || watch('quantity'));
-  const descartar = useCallback(() => {
-    reset();
-    clearDraft();
-    if (selectedMachineId) {
-      const machine = machines.find(m => m.id === selectedMachineId);
-      if (machine) {
-        setValue('technique_id', machine.technique_id);
-        setValue('machine_id', machine.id);
-      }
-    }
-    if (selectedTime) {
-      const inicio = `${selectedTime.hour.toString().padStart(2, '0')}:${selectedTime.minute.toString().padStart(2, '0')}`;
-      setValue('start_time', inicio);
-      setValue('end_time', format(addMinutes(parse(inicio, 'HH:mm', new Date()), 60), 'HH:mm'));
-    }
-  }, [reset, setValue, selectedMachineId, selectedTime, machines, clearDraft]);
-  useDirtyForm(open && sujo, descartar);
-
-  // Cancelar tem de passar pelo descarte: sem isso o reset do efeito de
-  // abertura nao roda e o texto digitado volta na proxima abertura.
-  const cancelar = useCallback(() => {
-    descartar();
-    onOpenChange(false);
-  }, [descartar, onOpenChange]);
 
   useEffect(() => {
     if (open) {
@@ -124,7 +97,7 @@ export function QuickJobDrawer({
         order_number: data.order_number,
         client: data.client,
         product: data.product,
-        quantity: parseInt(data.quantity, 10),
+        quantity: parseInt(data.quantity),
         technique_id: data.technique_id,
         machine_id: data.machine_id,
         scheduled_date: format(selectedDate, 'yyyy-MM-dd'),
@@ -137,17 +110,16 @@ export function QuickJobDrawer({
 
       if (error) {
         if (error.message?.includes('Conflito de agendamento')) {
-          toast.error('Conflito de agendamento: máquina já possui job neste horário.');
+          toast.error(error.message);
           return;
         }
         throw error;
       }
 
       toast.success('Job agendado com sucesso!');
-      clearDraft();
       onSuccess();
       onOpenChange(false);
-    } catch {
+    } catch (error) {
 
       toast.error('Erro ao agendar job');
     } finally {
@@ -159,7 +131,7 @@ export function QuickJobDrawer({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="sm:max-w-md border-l border-border/40 bg-card/95 backdrop-blur-md">
         <SheetHeader className="pb-6">
-          <SheetTitle className="flex items-center gap-2 text-title gradient-text">
+          <SheetTitle className="flex items-center gap-2 text-xl font-display font-bold gradient-text">
             <Zap className="w-5 h-5 text-primary animate-pulse" />
             Agendamento Rápido
           </SheetTitle>
@@ -279,9 +251,9 @@ export function QuickJobDrawer({
           </div>
 
           <SheetFooter className="pt-6">
-            <LoadingButton type="button" variant="outline" onClick={cancelar} isLoading={isSubmitting}>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
               Cancelar
-            </LoadingButton>
+            </Button>
             <Button type="submit" className="gradient-primary" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
