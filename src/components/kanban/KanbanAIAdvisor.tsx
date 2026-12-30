@@ -22,8 +22,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
 import { useSmartSequencing, SequencingSuggestion } from '@/features/jobs';
-import { useLoadBalancing, LoadBalancingSuggestion } from '@/features/analytics/hooks/useLoadBalancing';
-import { useBottleneckPrediction } from '@/features/analytics/hooks/useBottleneckPrediction';
+import { useLoadBalancing, useBottleneckPrediction, LoadBalancingSuggestion } from '@/features/analytics';
+
 import { motion, AnimatePresence } from 'framer-motion';
 
 export function KanbanAIAdvisor() {
