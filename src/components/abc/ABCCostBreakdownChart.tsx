@@ -1,6 +1,7 @@
+import { memo, useMemo } from 'react';
 import { PieChart as PieChartIcon } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from '@/lib/recharts';
 import { ABCCostPool, ABCJobCost } from '@/hooks/useABCCosts';
 
 interface ABCCostBreakdownChartProps {
@@ -17,19 +18,21 @@ const COLORS = [
   'hsl(217 91% 60%)',
 ];
 
-export function ABCCostBreakdownChart({ costPools, jobCosts }: ABCCostBreakdownChartProps) {
-  const data = costPools.map((pool, index) => {
-    const poolCosts = jobCosts.filter(jc => jc.cost_pool_id === pool.id);
-    const totalCost = poolCosts.reduce((sum, c) => sum + Number(c.total_cost), 0);
+export const ABCCostBreakdownChart = memo(function ABCCostBreakdownChart({ costPools, jobCosts }: ABCCostBreakdownChartProps) {
+  const data = useMemo(() => {
+    return costPools.map((pool, index) => {
+      const poolCosts = jobCosts.filter(jc => jc.cost_pool_id === pool.id);
+      const totalCost = poolCosts.reduce((sum, c) => sum + Number(c.total_cost), 0);
 
-    return {
-      name: pool.name,
-      value: totalCost,
-      color: COLORS[index % COLORS.length],
-    };
-  }).filter(d => d.value > 0);
+      return {
+        name: pool.name,
+        value: totalCost,
+        color: COLORS[index % COLORS.length],
+      };
+    }).filter(d => d.value > 0);
+  }, [costPools, jobCosts]);
 
-  const totalCost = data.reduce((sum, d) => sum + d.value, 0);
+  const totalCost = useMemo(() => data.reduce((sum, d) => sum + d.value, 0), [data]);
 
   const renderCustomLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: {
     cx: number; cy: number; midAngle: number; innerRadius: number; outerRadius: number; percent: number;
@@ -57,7 +60,7 @@ export function ABCCostBreakdownChart({ costPools, jobCosts }: ABCCostBreakdownC
   return (
     <Card className="card-glass">
       <CardHeader className="pb-4">
-        <CardTitle className="flex items-center gap-2 text-lg font-display">
+        <CardTitle className="flex items-center gap-2 text-title">
           <PieChartIcon className="h-5 w-5 text-primary" />
           Distribuição de Custos
         </CardTitle>
@@ -67,7 +70,7 @@ export function ABCCostBreakdownChart({ costPools, jobCosts }: ABCCostBreakdownC
           <>
             <div className="text-center mb-4">
               <p className="text-sm text-muted-foreground">Custo Total Alocado</p>
-              <p className="text-2xl font-bold font-display text-primary">
+              <p className="text-display text-primary">
                 {totalCost.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
               </p>
             </div>
@@ -115,4 +118,4 @@ export function ABCCostBreakdownChart({ costPools, jobCosts }: ABCCostBreakdownC
       </CardContent>
     </Card>
   );
-}
+});
