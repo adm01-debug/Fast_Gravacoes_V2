@@ -78,8 +78,7 @@ export function FuturisticStatCard({
                   <PopoverTrigger asChild>
                     <Button
                       variant="ghost"
-                      size="icon"
-                      className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-white"
+                      size="icon" className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-white"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <Download className="h-3 w-3" />
@@ -120,7 +119,7 @@ export function FuturisticStatCard({
               </div>
             ) : <div />}
             {onClick && (
-              <div className="flex items-center gap-1 text-[8px] text-primary/40 uppercase text-title tracking-[0.2em] opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-1 text-[11px] text-primary/40 uppercase text-title tracking-[0.2em] opacity-0 group-hover:opacity-100 transition-opacity">
                 Drill-down <motion.div animate={{ x: [0, 3, 0] }} transition={{ repeat: Infinity, duration: 1.5 }}><TrendingUp className="h-2 w-2 rotate-90" /></motion.div>
               </div>
             )}
