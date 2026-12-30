@@ -1,8 +1,9 @@
-import { createClient } from 'npm:@supabase/supabase-js'
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0'
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
 import { checkRateLimit } from '../_shared/rateLimit.ts'
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
 import { authenticate, requireElevatedAal2 } from '../_shared/auth.ts'
+import { createOperatorSchema } from '../_shared/validation.ts'
 
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
@@ -69,36 +70,14 @@ Deno.serve(async (req) => {
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       })
     }
-    const { email, password, full_name, phone } = rawBody
-
-    if (!email || !password || !full_name) {
-      return new Response(JSON.stringify({ error: 'Email, senha e nome são obrigatórios' }), {
+    const parsed = createOperatorSchema.safeParse(rawBody)
+    if (!parsed.success) {
+      return new Response(JSON.stringify({ error: parsed.error.issues[0]?.message ?? 'Corpo inválido' }), {
         status: 400,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       })
     }
-
-    // Basic email format check
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return new Response(JSON.stringify({ error: 'Formato de email inválido' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      })
-    }
-
-    // Password policy — must match src/lib/passwordPolicy.ts (newPasswordSchema)
-    if (password.length < 8) {
-      return new Response(JSON.stringify({ error: 'A senha deve ter no mínimo 8 caracteres' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      })
-    }
-    if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
-      return new Response(JSON.stringify({ error: 'A senha deve conter letra minúscula, maiúscula e número' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      })
-    }
+    const { email, password, full_name, phone } = parsed.data
 
     // Create user with admin API
     const { data: newUser, error: createError } = await supabaseAdmin.auth.admin.createUser({
