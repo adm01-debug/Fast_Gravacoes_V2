@@ -231,6 +231,22 @@ const OEEDashboard = memo(function OEEDashboard() {
   const { data, isLoading, error: oeeError, downloadReport } = useOEE(parseInt(period, 10), 30, oeeFilters);
   const { losses } = useProductionLosses(undefined, lossFilters);
 
+  // A.11.7: o cartão de resumo citava o primeiro estúdio/técnica/material da
+  // lista (ordem fixa do mapa), não o de pior desempenho. Só entram estúdios
+  // com job finalizado no período — estúdio sem leitura tem oee 0 e não é gargalo.
+  const estudiosComDados = (data?.byStudio ?? []).filter(s => s.hasData);
+  const piorEstudio = estudiosComDados.length > 0
+    ? estudiosComDados.reduce((pior, atual) => (atual.oee < pior.oee ? atual : pior))
+    : null;
+  const tecnicasComDados = data?.byTechnique ?? [];
+  const piorTecnica = tecnicasComDados.length > 0
+    ? tecnicasComDados.reduce((pior, atual) => (atual.averagePerformance < pior.averagePerformance ? atual : pior))
+    : null;
+  const materiaisComDados = data?.byMaterial ?? [];
+  const piorMaterial = materiaisComDados.length > 0
+    ? materiaisComDados.reduce((pior, atual) => (atual.oee < pior.oee ? atual : pior))
+    : null;
+
   const applyPreset = (preset: DashboardPreset) => {
     const p = preset as unknown as OEEPreset;
     if (p.filters.period) setPeriod(p.filters.period);
@@ -399,7 +415,7 @@ const OEEDashboard = memo(function OEEDashboard() {
               </PopoverTrigger>
               <PopoverContent className="w-80 p-4">
                 <div className="space-y-4">
-                  <h2 className="font-bold text-sm">Presets do Dashboard</h2>
+                  <h4 className="font-bold text-sm">Presets do Dashboard</h4>
                   <div className="flex gap-2">
                     <Input 
                       placeholder="Nome do preset..." 
@@ -521,15 +537,14 @@ const OEEDashboard = memo(function OEEDashboard() {
           <CardContent className="py-6 flex flex-col md:flex-row items-center gap-6">
             <div className="flex-1 space-y-2">
               <div className="flex items-center gap-2">
-                 <Badge className="bg-primary/20 text-primary border-primary/30 animate-pulse uppercase text-[10px] font-black">Studio Intelligence</Badge>
                  <h2 className="text-xl font-bold tracking-tight">Análise Preditiva FAST - {data.hasOEEData ? `${data.overallOEE.toFixed(1)}%` : '—'}</h2>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {!data.hasOEEData
                   ? "Sem jobs finalizados neste período — configure um intervalo com produção concluída para ver a análise preditiva."
-                  : data.overallOEE >= 85
-                    ? "Sua operação atingiu o nível de excelência industrial. A sincronia entre Studios e Materiais está otimizada."
-                    : `Detectamos gargalos no Studio ${data.byStudio[0]?.studioName || 'Principal'}. A performance com ${data.byMaterial[0]?.material || 'materiais variados'} pode ser melhorada em ${(85 - data.overallOEE).toFixed(1)}% para atingir a meta global.`}
+                  : data.overallOEE >= metaEfetiva.target
+                    ? `Sua operação atingiu a meta de ${metaEfetiva.target}% definida em ${metaEfetiva.label}.`
+                    : `Detectamos o menor OEE no Studio ${piorEstudio?.studioName || '—'} (${piorEstudio ? `${piorEstudio.oee.toFixed(1)}%` : 'sem leitura'}). A performance com ${piorMaterial?.material || 'materiais variados'} está ${(metaEfetiva.target - data.overallOEE).toFixed(1)} pontos abaixo da meta de ${metaEfetiva.target}% (${metaEfetiva.label}).`}
               </p>
             </div>
 
@@ -604,9 +619,11 @@ const OEEDashboard = memo(function OEEDashboard() {
                   <Lightbulb className="h-5 w-5 text-indicator-warning" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-bold text-sm truncate">{data.overallPerformance < 85 ? t('oee.performanceBottleneck', 'Gargalo de Performance') : 'Otimização Ativa'}</h3>
+                  <h3 className="font-bold text-sm truncate">{data.overallPerformance < metaEfetiva.target ? t('oee.performanceBottleneck', 'Gargalo de Performance') : 'Otimização Ativa'}</h3>
                   <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
-                    {data.overallPerformance < 85 ? `A técnica ${data.byTechnique[0]?.techniqueName} apresenta perdas.` : 'Performance estabilizada.'}
+                    {data.overallPerformance < metaEfetiva.target
+                      ? (piorTecnica ? `A técnica ${piorTecnica.techniqueName} tem a menor performance (${piorTecnica.averagePerformance.toFixed(1)}%).` : 'Performance estabilizada.')
+                      : 'Performance estabilizada.'}
                   </p>
                   <Button variant="link" size="sm" onClick={() => setActiveTab('losses')} className="p-0 h-auto text-indicator-warning text-[10px] font-black uppercase mt-1">
                     {t('common.viewDetails', 'Ver Detalhes')} <ArrowRight className="ml-1 h-3 w-3" />
