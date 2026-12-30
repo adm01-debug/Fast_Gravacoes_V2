@@ -37,6 +37,16 @@ COMMENT ON TABLE public.indicadores_360_chaves IS
 
 ALTER TABLE public.indicadores_360_chaves ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.indicadores_360_chaves FROM anon, authenticated;
+GRANT ALL ON public.indicadores_360_chaves TO service_role;
+
+-- Ninguem le a tabela por PostgREST: a funcao SECURITY DEFINER e a unica porta.
+DROP POLICY IF EXISTS "indicadores_360_chaves so pelo dono" ON public.indicadores_360_chaves;
+CREATE POLICY "indicadores_360_chaves so pelo dono"
+  ON public.indicadores_360_chaves
+  FOR ALL
+  TO service_role
+  USING (true)
+  WITH CHECK (true);
 
 -- Ninguem le a tabela por PostgREST: a funcao SECURITY DEFINER e a unica porta.
 
@@ -158,7 +168,7 @@ BEGIN
   END LOOP;
 
   -- ---- 5. P07.F1.I04 idade da fila (dias da OS mais antiga ainda em fila) ----
-  SELECT max(v_hoje - j.created_at::date), count(*) INTO v_valor, v_n
+  SELECT max(v_hoje - (j.created_at AT TIME ZONE 'America/Sao_Paulo')::date), count(*) INTO v_valor, v_n
     FROM public.jobs j
    WHERE j.status = 'queue';
   IF v_n > 0 AND v_valor IS NOT NULL THEN
@@ -219,7 +229,7 @@ BEGIN
     FROM public.jobs j
    WHERE j.status = ANY (c_abertos)
      AND j.priority IN ('urgent','high','critica')
-     AND j.created_at::date BETWEEN v_ini AND v_fim;
+     AND (j.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN v_ini AND v_fim;
   IF v_n > 0 THEN
     v_itens := v_itens || jsonb_build_object(
       'codigo', 'P07.F1.I07',
@@ -255,7 +265,7 @@ BEGIN
   SELECT count(*), COALESCE(sum(pl.quantity), 0) INTO v_n, v_valor
     FROM public.production_losses pl
    WHERE pl.created_at IS NOT NULL
-     AND pl.created_at::date BETWEEN v_ini AND v_fim;
+     AND (pl.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN v_ini AND v_fim;
   IF v_n > 0 THEN
     v_itens := v_itens || jsonb_build_object(
       'codigo', 'P07.F2.I03',
@@ -342,6 +352,146 @@ BEGIN
       'referencia_abrir', '/producao?status=waiting_material'
     );
   END IF;
+
+  -- ================= Indicadores herdados da PR #1381 (nao perder trabalho) =====
+  -- Chão de fábrica (P03) e expedição (P04). Formato identico ao resto do arquivo.
+
+  -- Producao concluida no mes: pecas boas que sairam
+  SELECT count(*), COALESCE(sum(j.produced_quantity), 0)
+    INTO v_n, v_valor
+    FROM public.jobs j
+   WHERE j.status = 'finished'
+     AND (j.actual_end_time AT TIME ZONE 'America/Sao_Paulo')::date
+         BETWEEN GREATEST(v_ini, c_estreia) AND v_fim;
+  IF v_n > 0 THEN
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P03.F3.I01',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'mes', 'inicio', GREATEST(v_ini, c_estreia), 'fim', v_fim),
+      'valor', v_valor, 'unidade', 'pecas', 'n_amostra', v_n,
+      'referencia_abrir', '/jobs?status=finished'
+    );
+  END IF;
+
+  -- Perda de producao no mes (pecas que se perderam)
+  SELECT count(*), COALESCE(sum(l.quantity), 0)
+    INTO v_n, v_valor
+    FROM public.production_losses l
+   WHERE (l.created_at AT TIME ZONE 'America/Sao_Paulo')::date
+         BETWEEN GREATEST(v_ini, c_estreia) AND v_fim;
+  IF v_n > 0 THEN
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P03.F3.I02',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'mes', 'inicio', GREATEST(v_ini, c_estreia), 'fim', v_fim),
+      'valor', v_valor, 'unidade', 'pecas', 'n_amostra', v_n,
+      'referencia_abrir', '/production-losses'
+    );
+  END IF;
+
+  -- Percentual de perda sobre o que entrou em producao (usa o v_valor de I02)
+  IF v_n > 0 THEN
+    SELECT COALESCE(sum(j.produced_quantity + COALESCE(j.lost_pieces, 0)), 0)
+      INTO v_valor
+      FROM public.jobs j
+     WHERE j.status = 'finished'
+       AND (j.actual_end_time AT TIME ZONE 'America/Sao_Paulo')::date
+           BETWEEN GREATEST(v_ini, c_estreia) AND v_fim;
+    IF v_valor > 0 THEN
+      v_itens := v_itens || jsonb_build_object(
+        'codigo', 'P03.F3.I03',
+        'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+        'periodo', jsonb_build_object('tipo', 'mes', 'inicio', GREATEST(v_ini, c_estreia), 'fim', v_fim),
+        'valor', round(100.0 * (
+          SELECT COALESCE(sum(l.quantity), 0) FROM public.production_losses l
+           WHERE (l.created_at AT TIME ZONE 'America/Sao_Paulo')::date
+                 BETWEEN GREATEST(v_ini, c_estreia) AND v_fim
+        ) / v_valor, 2),
+        'unidade', '%', 'n_amostra', v_n, 'referencia_abrir', '/production-losses'
+      );
+    END IF;
+  END IF;
+
+  -- Tempo medio de producao (inicio real -> fim real)
+  SELECT count(*), round(avg(EXTRACT(EPOCH FROM (j.actual_end_time - j.actual_start_time)) / 3600.0)::numeric, 2)
+    INTO v_n, v_valor
+    FROM public.jobs j
+   WHERE j.status = 'finished'
+     AND j.actual_start_time IS NOT NULL AND j.actual_end_time IS NOT NULL
+     AND (j.actual_end_time AT TIME ZONE 'America/Sao_Paulo')::date
+         BETWEEN GREATEST(v_ini, c_estreia) AND v_fim;
+  IF v_n > 0 THEN
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P03.F4.I01',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'mes', 'inicio', GREATEST(v_ini, c_estreia), 'fim', v_fim),
+      'valor', v_valor, 'unidade', 'horas', 'n_amostra', v_n,
+      'referencia_abrir', '/jobs?status=finished'
+    );
+  END IF;
+
+  -- Entregas por etapa de expedicao (agora)
+  FOR v_rec IN
+    SELECT COALESCE(j.shipping_status, 'sem_expedicao') AS etapa, count(*) AS qtd
+      FROM public.jobs j
+     WHERE (j.created_at AT TIME ZONE 'America/Sao_Paulo')::date >= c_estreia
+       AND j.status <> 'canceled'
+     GROUP BY 1
+  LOOP
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P04.F2.I01',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', v_rec.etapa, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'agora', 'inicio', c_estreia, 'fim', v_hoje),
+      'valor', v_rec.qtd, 'unidade', 'ordens', 'n_amostra', v_rec.qtd,
+      'referencia_abrir', '/jobs?shipping=' || v_rec.etapa
+    );
+  END LOOP;
+
+  -- Manuseio (embalagem) concluido no mes
+  SELECT count(*), COALESCE(sum(t.approved_quantity), 0)
+    INTO v_n, v_valor
+    FROM public.packaging_tasks t
+   WHERE t.completed_at IS NOT NULL
+     AND (t.completed_at AT TIME ZONE 'America/Sao_Paulo')::date
+         BETWEEN GREATEST(v_ini, c_estreia) AND v_fim;
+  IF v_n > 0 THEN
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P04.F3.I01',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'mes', 'inicio', GREATEST(v_ini, c_estreia), 'fim', v_fim),
+      'valor', v_valor, 'unidade', 'pecas', 'n_amostra', v_n, 'referencia_abrir', '/packaging'
+    );
+  END IF;
+
+  -- Manuseio fora do prazo
+  SELECT count(*), count(*) FILTER (WHERE COALESCE(t.was_overdue_on_complete, false))
+    INTO v_n, v_valor
+    FROM public.packaging_tasks t
+   WHERE t.completed_at IS NOT NULL
+     AND (t.completed_at AT TIME ZONE 'America/Sao_Paulo')::date
+         BETWEEN GREATEST(v_ini, c_estreia) AND v_fim;
+  IF v_n > 0 AND v_valor > 0 THEN
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P04.F3.I02',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'mes', 'inicio', GREATEST(v_ini, c_estreia), 'fim', v_fim),
+      'valor', round(100.0 * v_valor / v_n, 2), 'unidade', '%', 'n_amostra', v_n, 'referencia_abrir', '/packaging'
+    );
+  END IF;
+
+  -- Fila agora: ordens esperando
+  SELECT count(*) INTO v_n
+    FROM public.jobs j WHERE j.status IN ('queue', 'ready', 'scheduled');
+  IF v_n > 0 THEN
+    v_itens := v_itens || jsonb_build_object(
+      'codigo', 'P03.F2.I01',
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
+      'periodo', jsonb_build_object('tipo', 'agora', 'inicio', c_estreia, 'fim', v_hoje),
+      'valor', v_n, 'unidade', 'ordens', 'n_amostra', v_n, 'referencia_abrir', '/jobs'
+    );
+  END IF;
+  -- ================= fim do bloco herdado da #1381 =================
+
 
   RETURN jsonb_build_object(
     'contrato_versao', '1',

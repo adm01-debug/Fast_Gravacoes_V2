@@ -85,3 +85,38 @@ O criterio e "o painel 360 le a porta por 1 dia sem falha". Isso exige: chave ca
 `indicadores_360_chaves` no projeto de producao (hash), a migration aplicada e a fonte `fast`
 cadastrada no `ingestao.fonte` do Promo 360 com `X-Indicadores-Chave`. Migration e DDL em producao
 ? regra 8: PR aberta para o dono liberar.
+
+
+## Indicadores herdados da PR #1381 (fundidos em 31/12)
+
+A #1381 e a #1398 foram escritas na mesma sessao e cobriam campos diferentes do mesmo contrato.
+Nenhuma das duas foi descartada: as 8 leituras de chao de fabrica/expedicao da #1381 entraram
+no mesmo arquivo, com os mesmos campos de recorte e periodo.
+
+| Codigo | Nome | Como e calculado |
+|---|---|---|
+| P03.F3.I01 | Producao concluida no mes | soma de `produced_quantity` das OS `finished` no mes |
+| P03.F3.I02 | Perda no mes | soma de `production_losses.quantity` no mes |
+| P03.F3.I03 | Percentual de perda | perda / (produzido + `lost_pieces`) x 100 |
+| P03.F4.I01 | Tempo medio de producao | media de `actual_end_time - actual_start_time` em horas |
+| P04.F2.I01 | Entregas por etapa | contagem de OS agrupada por `shipping_status` (uma linha por etapa) |
+| P04.F3.I01 | Manuseio concluido | soma de `approved_quantity` das tarefas concluidas no mes |
+| P04.F3.I02 | Manuseio fora do prazo | % de tarefas com `was_overdue_on_complete` |
+| P03.F2.I01 | Fila agora | OS em `queue`/`ready`/`scheduled` |
+
+## Dois bugs de fuso corrigidos na fusao
+
+1. `P07.F1.I04` (dias de espera na fila) usava `j.created_at::date`, que converte para UTC: uma OS
+   criada 22h no Brasil virava "amanha" e o indicador vinha **negativo**. Passou a usar
+   `(created_at AT TIME ZONE 'America/Sao_Paulo')::date`.
+2. O mesmo cast cru existia no filtro de `production_losses` (linha 268). Corrigido igual.
+
+## Prova (31/12, postgres:17 descartavel)
+
+- `contrato_versao=1`, `fonte=fast`, `data_de_estreia=2027-01-05`.
+- Chave errada -> erro `42501` (401).
+- Estreia real (2027) com dados de 2026: **3 itens** (so o que e de "agora"), sem inventar zero.
+- Estreia simulada em 2026 com dado de teste: **14 itens** com valor conferido a mao —
+  P03.F3.I01=1000 pecas, P03.F3.I02=10, P03.F3.I03=0,98%, P03.F4.I01=12h, P04.F3.I02=100%,
+  P07.F1.I04=5 dias.
+- 21 codigos no arquivo; nem todos saem no mesmo mes porque cada um depende do proprio evento.
