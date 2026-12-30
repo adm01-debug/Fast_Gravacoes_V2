@@ -248,7 +248,7 @@ export function KanbanAIAdvisor() {
 
                   <div className="grid grid-cols-2 gap-3 items-center">
                     <div className="p-2 rounded bg-red-400/5 border border-red-400/20 text-center">
-                      <p className="text-[9px] text-muted-foreground uppercase mb-1">Origem (Sobrecarregada)</p>
+                      <p className="text-[11px] text-muted-foreground uppercase mb-1">Origem (Sobrecarregada)</p>
                       <p className="text-[10px] font-bold truncate">{s.currentMachineName}</p>
                       <p className="text-[10px] text-red-400 font-mono mt-1">{Math.round(s.currentLoad)}% Ocupação</p>
                     </div>
@@ -256,7 +256,7 @@ export function KanbanAIAdvisor() {
                       <ArrowRight className="h-4 w-4 text-muted-foreground absolute" />
                     </div>
                     <div className="p-2 rounded bg-green-400/5 border border-green-400/20 text-center">
-                      <p className="text-[9px] text-muted-foreground uppercase mb-1">Destino (Capacidade)</p>
+                      <p className="text-[11px] text-muted-foreground uppercase mb-1">Destino (Capacidade)</p>
                       <p className="text-[10px] font-bold truncate">{s.suggestedMachineName}</p>
                       <p className="text-[10px] text-green-400 font-mono mt-1">{Math.round(s.suggestedLoad)}% Ocupação</p>
                     </div>
