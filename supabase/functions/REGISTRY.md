@@ -89,7 +89,9 @@ migrá-los para `cron.schedule` em migrations futuras.
 
 Além dos triggers, pode haver db-webhooks equivalentes configurados no painel
 (deduplicar se houver envio duplo). Chamadas exigem header `x-cron-secret`
-(ou service-role/`WEBHOOK_API_KEY` no caso de `send-loss-risk-alert`).
+**em todas** — `WEBHOOK_API_KEY` e `CRON_API_KEY` não existem no projeto e
+foram removidas do código (etapa 019): quem as lia recusava o próprio
+chamador. `validate-login-ip` idem: só o `CRON_SECRET`.
 
 ## Órfãs — decisão documentada
 
