@@ -412,6 +412,9 @@ if (import.meta.main) {
                 user_agent: req.headers.get('user-agent'),
                 request_path: '/auth/v1/check-login-lockout',
               }),
+              // Sem prazo, um security-alert travado segurava a resposta de
+              // bloqueio do login até o limite da function (A.21.44).
+              signal: AbortSignal.timeout(5000),
             });
             if (!geoEventRes.ok) {
               console.error('[check-login-lockout] falha ao registrar geo_bloqueado:', geoEventRes.status, await geoEventRes.text());
