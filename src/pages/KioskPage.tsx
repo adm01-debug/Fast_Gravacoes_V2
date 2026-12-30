@@ -193,7 +193,7 @@ export default function KioskPage() {
     // A.18.80: o quiosque ficava num círculo girando no meio do nada. Com o
     // esqueleto o operador já vê onde as máquinas vão aparecer.
     return (
-      <div className="min-h-screen bg-background p-4 sm:p-6" aria-busy="true" aria-label="Carregando fila de produção">
+      <div className="min-h-screen bg-background p-4 sm:p-6" role="status" aria-busy="true" aria-label="Carregando fila de produção">
         <div className="h-10 w-64 bg-muted animate-pulse rounded-lg" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -279,7 +279,12 @@ export default function KioskPage() {
           </Button>
         </div>
       )}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 items-end pointer-events-none">
+      <div
+        className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 items-end pointer-events-none"
+        role="status"
+        aria-live="assertive"
+        aria-atomic="false"
+      >
         <AnimatePresence>
           {!isOnline && (
             <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
