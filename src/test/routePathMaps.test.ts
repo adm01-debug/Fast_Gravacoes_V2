@@ -73,10 +73,10 @@ const SEM_MENU: Record<string, string> = {
   '/reset-password': 'chega por link de e-mail, não por clique no sistema',
   '/mfa-enrollment': 'forced pela ProtectedRoute quando o papel exige MFA',
   '/track': 'página pública de rastreamento, compartilhada por link',
-  '/abc': 'atalho legado que redireciona para /abc-costing (rota com menu)',
   '/install': 'convite do PWA — aberta pelo navegador, não pelo menu',
   '/kiosk': 'entrada pelo botão de quiosque do painel do operador',
   '/packaging/kiosk': 'entrada pelo painel de embalagem',
+  '/abc': 'atalho antigo que redireciona para /abc-costing',
   '*': 'rota de erro 404',
 };
 
@@ -86,10 +86,7 @@ function menuTargets(): string[] {
 }
 
 function temPortaDeEntrada(rota: string, routes: Set<string>): boolean {
-  // Escapa todo metacaractere: a rota vem do config e entra na RegExp, entao
-  // escapar so a barra deixava `.`, `(` e `+` interpretados como padrao.
-  const escapada = rota.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const padrao = new RegExp(`['"\`]${escapada}['"\`]`);
+  const padrao = new RegExp(`['"\`]${rota.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"\`]`, 'm');
   return sourceFiles(srcDir).some((file) => padrao.test(readFileSync(file, 'utf8')));
 }
 

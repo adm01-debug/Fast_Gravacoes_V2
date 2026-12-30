@@ -4,7 +4,18 @@ import path from 'path';
 import { componentTagger } from "lovable-tagger";
 import { visualizer } from 'rollup-plugin-visualizer';
 
+// AT.55: versao que o Sentry usa para agrupar/identificar o build. No Vercel o
+// SHA do commit vem pronto; fora dele, `VITE_APP_RELEASE` ou "dev".
+const APP_RELEASE =
+  process.env.VITE_APP_RELEASE ||
+  process.env.VERCEL_GIT_COMMIT_SHA ||
+  process.env.GITHUB_SHA ||
+  'dev';
+
 export default defineConfig(({ mode }) => ({
+  define: {
+    __APP_RELEASE__: JSON.stringify(APP_RELEASE),
+  },
   server: {
     host: "::",
     port: 8090,

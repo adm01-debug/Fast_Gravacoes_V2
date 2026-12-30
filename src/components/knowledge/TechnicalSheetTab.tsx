@@ -147,8 +147,8 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
                           <span className="text-[10px] text-muted-foreground">Em caso de falha mecânica, acione a manutenção via canal de TPM ou WhatsApp corporativo.</span>
                         </div>
                         <div className="flex gap-2">
-                          <Badge variant="outline" className="text-[9px] bg-background">MANUAL PDF</Badge>
-                          <Badge variant="outline" className="text-[9px] bg-background">CHECKLIST TPM</Badge>
+                          <Badge variant="outline" className="text-[11px] bg-background">MANUAL PDF</Badge>
+                          <Badge variant="outline" className="text-[11px] bg-background">CHECKLIST TPM</Badge>
                         </div>
                       </div>
                     </Card>
@@ -177,7 +177,33 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
                           <div key={item.id} className="flex items-center gap-3 p-3 rounded-lg bg-success/5 border border-success/10">
                             <CheckCircle2 className="h-4 w-4 text-success flex-shrink-0" />
                             <span className="text-sm font-medium">{item.description}</span>
-                            {item.required && <Badge variant="outline" className="ml-auto text-[8px] h-4">REQ</Badge>}
+                            {item.required && <Badge variant="outline" className="ml-auto text-[11px] h-4">REQ</Badge>}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {sheet.consumables && sheet.consumables.length > 0 && (
+                    <div className="space-y-4">
+                      <h3 className="flex items-center gap-2 text-sm font-semibold text-primary">
+                        <Package className="h-4 w-4" />
+                        Insumos e Consumíveis
+                      </h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {sheet.consumables.map((item) => (
+                          <div key={item.id} className="p-3 rounded-lg bg-primary/5 border border-primary/10">
+                            <p className="text-sm font-medium">{item.name}</p>
+                            <div className="flex items-center gap-2 mt-1">
+                              {item.quantity && (
+                                <Badge variant="outline" className="text-[11px] h-4">{item.quantity}</Badge>
+                              )}
+                              {item.alternative && (
+                                <span className="text-[11px] text-muted-foreground italic">
+                                  alternativa: {item.alternative}
+                                </span>
+                              )}
+                            </div>
                           </div>
                         ))}
                       </div>

@@ -77,7 +77,7 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
                 <div className="flex flex-col items-end gap-1">
                   <div className="flex items-center gap-1.5">
                     <Badge variant="outline" className={cn(
-                      "text-[9px] font-black uppercase px-1.5 h-4",
+                      "text-[11px] font-black uppercase px-1.5 h-4",
                       suggestion.setupComplexity === 'high' ? "bg-red-500/10 text-red-500 border-red-500/20" :
                       suggestion.setupComplexity === 'medium' ? "bg-warning/10 text-warning border-warning/20" :
                       "bg-success/10 text-success border-success/20"
@@ -116,7 +116,7 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
               </div>
 
               <div className="space-y-2 mb-4 bg-muted/20 p-2 rounded-lg border border-border/50">
-                <div className="flex items-center justify-between text-[9px] font-black text-muted-foreground uppercase tracking-wider">
+                <div className="flex items-center justify-between text-[11px] font-black text-muted-foreground uppercase tracking-wider">
                   <div className="flex items-center gap-1">
                     <LayoutPanelTop className="h-2.5 w-2.5" />
                     Agrupamento AI
@@ -198,7 +198,7 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
                 </div>
                 <div className="ml-auto flex items-center gap-1">
                    <div className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-                   <span className="text-[9px] font-bold text-primary uppercase">Alta Eficiência</span>
+                   <span className="text-[11px] font-bold text-primary uppercase">Alta Eficiência</span>
                 </div>
               </div>
 
@@ -208,13 +208,13 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
                   <div className="space-y-2">
                     {suggestionToDetail.currentSequence.slice(0, 5).map((job, i) => (
                       <div key={job.id} className="flex items-center gap-2 text-[11px] opacity-60">
-                        <span className="w-4 h-4 flex items-center justify-center rounded-full bg-muted text-[9px]">{i + 1}</span>
+                        <span className="w-4 h-4 flex items-center justify-center rounded-full bg-muted text-[11px]">{i + 1}</span>
                         <span className="truncate flex-1">{job.order_number} - {job.client}</span>
                         <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: job.gravure_color || '#444' }} />
                       </div>
                     ))}
                     {suggestionToDetail.currentSequence.length > 5 && (
-                      <p className="text-[9px] text-center italic text-muted-foreground">+ {suggestionToDetail.currentSequence.length - 5} outros jobs</p>
+                      <p className="text-[11px] text-center italic text-muted-foreground">+ {suggestionToDetail.currentSequence.length - 5} outros jobs</p>
                     )}
                   </div>
                 </Card>
@@ -230,13 +230,13 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
                   <div className="space-y-2">
                     {suggestionToDetail.optimizedSequence.slice(0, 5).map((job, i) => (
                       <div key={job.id} className="flex items-center gap-2 text-[11px] font-medium">
-                        <span className="w-4 h-4 flex items-center justify-center rounded-full bg-primary/20 text-primary text-[9px] font-bold">{i + 1}</span>
+                        <span className="w-4 h-4 flex items-center justify-center rounded-full bg-primary/20 text-primary text-[11px] font-bold">{i + 1}</span>
                         <span className="truncate flex-1">{job.order_number} - {job.client}</span>
                         <div className="w-1.5 h-1.5 rounded-full shadow-[0_0_5px_rgba(255,255,255,0.2)]" style={{ backgroundColor: job.gravure_color || '#444' }} />
                       </div>
                     ))}
                     {suggestionToDetail.optimizedSequence.length > 5 && (
-                      <p className="text-[9px] text-center italic text-primary/70 font-semibold">+ {suggestionToDetail.optimizedSequence.length - 5} jobs otimizados</p>
+                      <p className="text-[11px] text-center italic text-primary/70 font-semibold">+ {suggestionToDetail.optimizedSequence.length - 5} jobs otimizados</p>
                     )}
                   </div>
                 </Card>
@@ -244,19 +244,19 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 <div className="p-3 rounded-lg bg-yellow-500/5 border border-yellow-500/10 text-center">
-                  <p className="text-[9px] text-yellow-500/70 uppercase font-bold mb-1">Economia Setup</p>
+                  <p className="text-[11px] text-yellow-500/70 uppercase font-bold mb-1">Economia Setup</p>
                   <p className="text-xl font-bold text-yellow-500">{suggestionToDetail.estimatedSavings}m</p>
                 </div>
                 <div className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/10 text-center">
-                  <p className="text-[9px] text-blue-500/70 uppercase font-bold mb-1">Carga Estimada</p>
+                  <p className="text-[11px] text-blue-500/70 uppercase font-bold mb-1">Carga Estimada</p>
                   <p className="text-xl font-bold text-blue-500">{suggestionToDetail.totalMinutes}m</p>
                 </div>
                 <div className="p-3 rounded-lg bg-purple-500/5 border border-purple-500/10 text-center">
-                  <p className="text-[9px] text-purple-500/70 uppercase font-bold mb-1">Redução Trocas</p>
+                  <p className="text-[11px] text-purple-500/70 uppercase font-bold mb-1">Redução Trocas</p>
                   <p className="text-xl font-bold text-purple-500">{suggestionToDetail.currentChanges} → {suggestionToDetail.optimizedChanges}</p>
                 </div>
                 <div className="p-3 rounded-lg bg-green-500/5 border border-green-500/10 text-center">
-                  <p className="text-[9px] text-green-500/70 uppercase font-bold mb-1">Total Peças</p>
+                  <p className="text-[11px] text-green-500/70 uppercase font-bold mb-1">Total Peças</p>
                   <p className="text-lg font-bold text-green-500">{suggestionToDetail.totalQuantity.toLocaleString()}</p>
                 </div>
               </div>

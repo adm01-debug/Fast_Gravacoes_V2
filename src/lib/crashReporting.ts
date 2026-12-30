@@ -15,7 +15,14 @@ import * as Sentry from '@sentry/react';
 
 export interface CrashContext {
   /** Origem do reporte — vira tag `source` no monitoramento. */
-  source: 'global-error-boundary' | 'auth-error-boundary' | 'window-error' | 'unhandled-rejection';
+  source:
+    | 'global-error-boundary'
+    | 'auth-error-boundary'
+    | 'route-error-boundary'
+    | 'section-error-boundary'
+    | 'component-error-boundary'
+    | 'window-error'
+    | 'unhandled-rejection';
   componentStack?: string | null;
   /** Dados extras já sanitizados (sem PII — ver logger.ts). */
   extra?: Record<string, unknown>;
