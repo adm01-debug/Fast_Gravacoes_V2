@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
@@ -9,8 +9,6 @@ import { useAuth } from '@/features/auth';
 import { ClipboardCheck, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { logger } from '@/lib/logger';
-import { unwrap } from '@/lib/unwrap';
 
 interface PreProductionChecklistProps {
   jobId: string;
@@ -48,41 +46,21 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
   // concluido o checklist com os quatro itens marcados.
   const [checklistComplete, setChecklistComplete] = useState<boolean>(false);
 
-  const [loadError, setLoadError] = useState(false);
-  const [tentativa, setTentativa] = useState(0);
-
   // Check if checklist already exists
   useEffect(() => {
     async function check() {
-      try {
-        const data = unwrap(
-          await supabase
-            .from('pre_production_checklists')
-            .select('id, completed_at, material_verified, color_verified, machine_clean, tools_ready, notes')
-            .eq('job_id', jobId)
-            .maybeSingle(),
-        );
-        setLoadError(false);
-        if (data) {
-          setExistingChecklist(true);
-          setChecklistComplete(Boolean(data.completed_at));
-          // A.2.15: o rascunho gravado voltava sem os itens marcados -- o operador
-          // reabria a OS e perdia de vista o que ja tinha verificado.
-          setState({
-            material_verified: Boolean(data.material_verified),
-            color_verified: Boolean(data.color_verified),
-            machine_clean: Boolean(data.machine_clean),
-            tools_ready: Boolean(data.tools_ready),
-            notes: data.notes ?? '',
-          });
-        }
-      } catch (error) {
-        logger.error('Falha ao ler o checklist pré-produção', error, 'PreProductionChecklist');
-        setLoadError(true);
+      const { data } = await supabase
+        .from('pre_production_checklists')
+        .select('id, completed_at')
+        .eq('job_id', jobId)
+        .maybeSingle();
+      if (data) {
+        setExistingChecklist(true);
+        setChecklistComplete(Boolean(data.completed_at));
       }
     }
     check();
-  }, [jobId, tentativa]);
+  }, [jobId]);
 
   const allChecked = checklistItems.every(item => state[item.key]);
 
@@ -115,7 +93,7 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
       }
       toast.success('Checklist concluido. Producao liberada.');
       onComplete?.();
-    } catch {
+    } catch (err) {
       toast.error('Erro ao salvar checklist');
     } finally {
       setIsSubmitting(false);
@@ -153,15 +131,6 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        {loadError && (
-          <div role="alert" className="flex items-center justify-between gap-2 rounded-lg border border-destructive/40 p-3">
-            <p className="text-sm text-destructive">Não foi possível ler o checklist já salvo desta OS.</p>
-            <Button variant="outline" size="sm" onClick={() => setTentativa((t) => t + 1)}>
-              Tentar novamente
-            </Button>
-          </div>
-        )}
-
         {checklistItems.map(item => (
           <label
             key={item.key}
@@ -197,19 +166,16 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
         />
 
         <div className="flex gap-2">
-          <LoadingButton
+          <Button
             onClick={handleSubmit}
-            isLoading={isSubmitting}
-            // Gravar sem ter lido apagaria o rascunho ou a conclusão anterior.
-            disabled={loadError}
-            aria-busy={isSubmitting || undefined}
+            disabled={isSubmitting}
             className="flex-1 gradient-primary"
           >
             <ClipboardCheck className="h-4 w-4 mr-2" />
             {/* A.2.15: o rotulo dizia 'Salvar Parcial' mas o rascunho nao libera
                 a OS - o botao agora deixa claro que e so guardar o progresso. */}
             {allChecked ? 'Confirmar Checklist' : 'Salvar Rascunho'}
-          </LoadingButton>
+          </Button>
           {onSkip && (
             <Button variant="ghost" onClick={onSkip} className="text-muted-foreground">
               Pular

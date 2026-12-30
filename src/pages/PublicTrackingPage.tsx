@@ -26,7 +26,6 @@ import { ptBR, enUS, es } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SkipLinks } from '@/components/accessibility';
-import { usePageTitle } from '@/hooks/usePageTitle';
 
 interface TrackingJob {
   id: string;
@@ -45,9 +44,6 @@ interface TrackingJob {
 
 export default function PublicTrackingPage() {
   const { t, i18n } = useTranslation();
-  // N57: /track nao passa por MainLayout (unico chamador do hook), entao a aba
-  // ficava sem titulo e a troca de tela nao era anunciada ao leitor de tela.
-  usePageTitle();
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const [code, setCode] = useState('');
@@ -247,7 +243,7 @@ export default function PublicTrackingPage() {
                       <Hash className="h-6 w-6 text-primary" />
                     </div>
                     <div>
-                      <p className="text-xs font-black uppercase tracking-widest text-primary/70">{t('tracking.orderNumber')}</p>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-primary/70">{t('tracking.orderNumber')}</p>
                       <h2 className="text-2xl font-black tracking-tight">{job.order_number}</h2>
                     </div>
                   </div>
@@ -273,7 +269,7 @@ export default function PublicTrackingPage() {
                     { key: 'received', icon: Clock, label: t('tracking.steps.received') },
                     { key: 'production', icon: Truck, label: t('tracking.steps.production') },
                     { key: 'finished', icon: CheckCircle2, label: t('tracking.steps.finished') }
-                  ].map((step, _index) => {
+                  ].map((step, index) => {
                     const isCompleted = (step.key === 'received') ||
                                        (step.key === 'production' && ['production', 'finished'].includes(job.status)) ||
                                        (step.key === 'finished' && job.status === 'finished');
@@ -286,7 +282,7 @@ export default function PublicTrackingPage() {
                         )}>
                           <Icon className="h-5 w-5" />
                         </div>
-                        <span className={cn("text-xs font-black uppercase tracking-tighter", isCompleted ? "text-primary" : "text-muted-foreground")}>
+                        <span className={cn("text-[10px] font-black uppercase tracking-tighter", isCompleted ? "text-primary" : "text-muted-foreground")}>
                           {step.label}
                         </span>
                       </div>
@@ -297,7 +293,7 @@ export default function PublicTrackingPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <div className="space-y-4">
                     <div className="space-y-1">
-                      <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t('tracking.product')}</p>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t('tracking.product')}</p>
                       <div className="flex items-center gap-2 text-lg font-bold">
                         <Package className="h-5 w-5 text-primary/70" />
                         {job.product}
@@ -307,7 +303,7 @@ export default function PublicTrackingPage() {
 
                   <div className="space-y-4">
                     <div className="space-y-1">
-                      <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t('tracking.deliveryForecast')}</p>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t('tracking.deliveryForecast')}</p>
                       <div className="flex items-center gap-2 text-lg font-bold">
                         <Calendar className="h-5 w-5 text-primary/70" />
                         {job.scheduled_date ? format(parseDateOnly(job.scheduled_date) ?? new Date(), "dd 'de' MMMM", { locale: dateLocale }) : t('common.none')}
@@ -315,7 +311,7 @@ export default function PublicTrackingPage() {
                     </div>
                     {job.shipment && (
                       <div className="space-y-1">
-                        <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t('tracking.shippingStatus')} ({job.shipment.provider?.name})</p>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t('tracking.shippingStatus')} ({job.shipment.provider?.name})</p>
                         <div className="flex items-center gap-2 text-lg font-bold">
                           <Truck className="h-5 w-5 text-primary/70" />
                           {(job.shipment.status && shippingStatusMap[job.shipment.status]) || t('logistics.status.pending')}

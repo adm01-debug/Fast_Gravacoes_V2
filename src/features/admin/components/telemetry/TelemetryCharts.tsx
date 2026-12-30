@@ -136,12 +136,11 @@ export function TelemetryCharts({ rows, timeFilter }: TelemetryChartsProps) {
           </ResponsiveContainer>
           {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
           <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-            <summary className="cursor-pointer px-3 py-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
+            <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
               Ver dados em tabela
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
-              <table className="w-full text-xs">
-                <caption className="sr-only">Chamadas por periodo</caption>
+              <table className="w-full text-[10px]">
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase">
               <th scope="col" className="py-1">Período</th>
@@ -189,12 +188,11 @@ export function TelemetryCharts({ rows, timeFilter }: TelemetryChartsProps) {
           </ResponsiveContainer>
           {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
           <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-            <summary className="cursor-pointer px-3 py-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
+            <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
               Ver dados em tabela
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
-              <table className="w-full text-xs">
-                <caption className="sr-only">Tempo de resposta por periodo</caption>
+              <table className="w-full text-[10px]">
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase">
               <th scope="col" className="py-1">Período</th>
@@ -239,12 +237,11 @@ export function TelemetryCharts({ rows, timeFilter }: TelemetryChartsProps) {
             </ResponsiveContainer>
           {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
           <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-            <summary className="cursor-pointer px-3 py-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
+            <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
               Ver dados em tabela
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
-              <table className="w-full text-xs">
-                <caption className="sr-only">Alertas por tabela</caption>
+              <table className="w-full text-[10px]">
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase">
               <th scope="col" className="py-1">Tabela</th>

@@ -1,9 +1,7 @@
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { parseOrError, pdfGeneratorSchema, PDF_REPORT_TYPES } from "../_shared/validation.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
 // mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
@@ -40,6 +38,7 @@ Deno.serve(async (req) => {
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
     // Etapas 26-27 do plano-50: middleware comum substitui a verificação manual
     // duplicada. Contrato preservado: coordinator/manager/admin (sem AAL2).
@@ -60,41 +59,27 @@ Deno.serve(async (req) => {
       return forbidden;
     }
 
-    // A.16.50/A.16.59: relatorio percorre o periodo inteiro e nao tinha teto
-    // nenhum. Mesmo helper e mesma tabela (`rate_limit_settings`) das outras
-    // funcoes, por usuario que pede o arquivo.
-    const rateClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const rateLimited = await checkRateLimit(rateClient, {
-      endpoint: "pdf-generator",
-      identity: {
-        userId: auth.ctx.userId,
-        email: auth.ctx.email,
-        ip: req.headers.get("x-forwarded-for"),
-      },
-      max: 30,
-      windowSeconds: 3600,
-      corsHeaders: cors,
-      requestId,
-    });
-    if (rateLimited) {
-      log.warn("rate_limited", { userId: auth.ctx.userId });
-      return rateLimited;
+    const body = await req.json().catch(() => null);
+    if (!body) {
+      return new Response(JSON.stringify({ error: "Invalid request body" }), {
+        status: 400,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
     }
+    const { type, data, options } = body;
 
-    const corpoPdf = await parseOrError(pdfGeneratorSchema, req, {
-      corsHeaders: cors,
-      requestId,
-      mensagemLegada: "Tipo de relatório inválido",
-    });
-    if (corpoPdf.response) return corpoPdf.response;
-    const { type, data, options } = corpoPdf.data;
-    type AllowedType = typeof PDF_REPORT_TYPES[number];
-
-    const { type, data, options } = parsed.data;
+    const ALLOWED_TYPES = ["job-report", "quality-report", "maintenance-report"] as const;
+    type AllowedType = typeof ALLOWED_TYPES[number];
+    if (!ALLOWED_TYPES.includes(type)) {
+      return new Response(JSON.stringify({ error: "Tipo de relatório inválido" }), {
+        status: 400,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
 
     let textContent: Uint8Array;
 
-    switch (type) {
+    switch (type as AllowedType) {
       case "job-report":
         textContent = await generateJobReport(data, options);
         break;
@@ -106,7 +91,7 @@ Deno.serve(async (req) => {
         break;
     }
 
-    return new Response(textContent.buffer as ArrayBuffer, {
+    return new Response(textContent!.buffer as ArrayBuffer, {
       headers: {
         ...cors,
         // Honesto: o corpo é texto UTF-8, não um PDF binário.

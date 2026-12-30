@@ -8,6 +8,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,7 +29,6 @@ import {
   useMaintenanceTypesMutations,
   type MaintenanceTypeFormData,
 } from '@/features/maintenance/hooks/useMaintenanceTypesMutations';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 const FORM_VAZIO: MaintenanceTypeFormData = {
   name: '',
@@ -45,7 +54,7 @@ export function MaintenanceTypesManagerDialog({
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<MaintenanceTypeFormData>(FORM_VAZIO);
-  const { confirm } = useConfirmation();
+  const [typeToDelete, setTypeToDelete] = useState<MaintenanceType | null>(null);
   const { createType, updateType, deleteType } = useMaintenanceTypesMutations();
 
   // `isCoordinator` do front tambem e verdadeiro para admin; a policy usa
@@ -81,13 +90,10 @@ export function MaintenanceTypesManagerDialog({
     });
   };
 
-  const pedirExclusao = async (alvo: MaintenanceType) => {
-    const confirmado = await confirm({
-      title: `Excluir ${alvo.name}?`,
-      description:
-        'O tipo sai da lista de agendamento. Se já houver agendamento, checklist ou registro usando este tipo, o banco recusa a exclusão.',
-    });
-    if (!confirmado) return;
+  const handleConfirmDelete = () => {
+    const alvo = typeToDelete;
+    if (!alvo) return;
+    setTypeToDelete(null);
     deleteType.mutate(alvo.id, {
       onSuccess: () => {
         if (editingId === alvo.id) limparForm();
@@ -156,7 +162,7 @@ export function MaintenanceTypesManagerDialog({
                     size="icon"
                     aria-label={`Excluir ${type.name}`}
                     disabled={deleteType.isPending}
-                    onClick={() => void pedirExclusao(type)}
+                    onClick={() => setTypeToDelete(type)}
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -245,6 +251,26 @@ export function MaintenanceTypesManagerDialog({
         </div>
       </DialogContent>
 
+      <AlertDialog
+        open={typeToDelete !== null}
+        onOpenChange={(aberto) => {
+          if (!aberto) setTypeToDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir {typeToDelete?.name}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              O tipo sai da lista de agendamento. Se já houver agendamento, checklist ou
+              registro usando este tipo, o banco recusa a exclusão.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmDelete}>Confirmar</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   );
 }

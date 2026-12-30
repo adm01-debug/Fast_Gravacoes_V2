@@ -10,7 +10,7 @@ import { MaterialCalculator } from '@/components/knowledge/TechnicalSheetMateria
 import { VisualReference } from '@/components/knowledge/TechnicalSheetVisualReference';
 import { SheetProductionParamsCard } from '@/components/knowledge/SheetProductionParamsCard';
 import type { TechnicalSheet, TechnicalSheetMaterial, TechnicalSheetStep, TechnicalSheetTip } from '@/hooks/technical-sheets/technicalSheetsTypes';
-import type { useInventory } from '@/features/inventory';
+import type { useInventory } from '@/features/inventory/hooks/useInventory';
 
 type InventoryItems = ReturnType<typeof useInventory>['items'];
 
@@ -68,7 +68,7 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
                         <div className="space-y-3">
                           {sheet.materials?.name && (
                             <div className="p-3 rounded-lg bg-primary/10 border border-primary/20 animate-in fade-in slide-in-from-left-2">
-                              <Label className="text-xs text-primary uppercase font-black flex items-center gap-1">
+                              <Label className="text-[10px] text-primary uppercase font-black flex items-center gap-1">
                                 <Package className="h-3 w-3" /> Recomendação por Material
                               </Label>
                               <p className="text-sm font-bold mt-1">
@@ -80,13 +80,13 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
                           )}
                           {sheet.ink_specifications && (
                             <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
-                              <Label className="text-xs text-muted-foreground uppercase">Tinta / Solventes / Pigmentos</Label>
+                              <Label className="text-[10px] text-muted-foreground uppercase">Tinta / Solventes / Pigmentos</Label>
                               <p className="text-sm font-medium">{sheet.ink_specifications}</p>
                             </div>
                           )}
                           {sheet.tooling_specifications && (
                             <div className="p-3 rounded-lg bg-secondary/20 border border-border/30">
-                              <Label className="text-xs text-muted-foreground uppercase">Ferramental (Rodo/Lâmina/Tela)</Label>
+                              <Label className="text-[10px] text-muted-foreground uppercase">Ferramental (Rodo/Lâmina/Tela)</Label>
                               <p className="text-sm font-medium">{sheet.tooling_specifications}</p>
                             </div>
                           )}
@@ -117,12 +117,12 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
 
                             return (
                               <div key={param} className="p-3 rounded-lg bg-warning/5 border border-warning/10">
-                                <Label className="text-xs text-muted-foreground uppercase flex items-center gap-1">
+                                <Label className="text-[10px] text-muted-foreground uppercase flex items-center gap-1">
                                   {param === 'temperature' ? <Thermometer className="h-3 w-3" /> : param === 'squeegee_passes' ? <MoveHorizontal className="h-3 w-3" /> : <Zap className="h-3 w-3" />} {labels[param]}
                                 </Label>
                                 <p className="text-sm font-bold">{String(value ?? '-') || '-'}</p>
                                 {range && (range.min || range.max) && (
-                                  <p className="text-xs text-muted-foreground mt-1 border-t border-warning/10 pt-1">
+                                  <p className="text-[10px] text-muted-foreground mt-1 border-t border-warning/10 pt-1">
                                     Faixa: {range.min || '-'} a {range.max || '-'}
                                   </p>
                                 )}
@@ -141,14 +141,14 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
                           <Wrench className="h-4 w-4 text-primary" />
                           <span className="text-xs font-bold text-primary uppercase tracking-tight">Suporte Técnico: {sheet.machines.name}</span>
                         </div>
-                        <Button variant="link" size="sm" className="h-auto p-0 text-xs text-primary" onClick={() => window.open('/machines', '_self')}>
+                        <Button variant="link" size="sm" className="h-auto p-0 text-[10px] text-primary" onClick={() => window.open('/machines', '_self')}>
                           Ver Máquina
                         </Button>
                       </div>
                       <div className="p-3 space-y-2">
                         <div className="flex items-center gap-2">
                           <Info className="h-3 w-3 text-primary/60" />
-                          <span className="text-xs text-muted-foreground">Em caso de falha mecânica, acione a manutenção via canal de TPM ou WhatsApp corporativo.</span>
+                          <span className="text-[10px] text-muted-foreground">Em caso de falha mecânica, acione a manutenção via canal de TPM ou WhatsApp corporativo.</span>
                         </div>
                         <div className="flex gap-2">
                           <Badge variant="outline" className="text-[11px] bg-background">MANUAL PDF</Badge>
@@ -226,13 +226,13 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           {sheet.gap_specifications && (
                             <div className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/10">
-                              <Label className="text-xs text-muted-foreground uppercase font-bold">GAP / Distanciamento</Label>
+                              <Label className="text-[10px] text-muted-foreground uppercase font-bold">GAP / Distanciamento</Label>
                               <p className="text-sm">{sheet.gap_specifications}</p>
                             </div>
                           )}
                           {sheet.quality_requirements && (
                             <div className="p-3 rounded-lg bg-success/5 border border-success/10">
-                              <Label className="text-xs text-muted-foreground uppercase font-bold text-success">Requisitos de Qualidade</Label>
+                              <Label className="text-[10px] text-muted-foreground uppercase font-bold text-success">Requisitos de Qualidade</Label>
                               <p className="text-sm font-medium">{sheet.quality_requirements}</p>
                             </div>
                           )}
@@ -240,7 +240,7 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
 
                         {sheet.challenges_notes && (
                           <div className="p-3 rounded-lg bg-warning/5 border border-warning/10">
-                            <Label className="text-xs text-warning uppercase font-bold flex items-center gap-1">
+                            <Label className="text-[10px] text-warning uppercase font-bold flex items-center gap-1">
                               <AlertTriangle className="h-3 w-3" /> Desafios Técnicos
                             </Label>
                             <p className="text-sm mt-1 whitespace-pre-wrap">{sheet.challenges_notes}</p>
@@ -249,7 +249,7 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
 
                         {sheet.failure_scenarios && (
                           <div className="p-3 rounded-lg bg-rose-500/5 border border-rose-500/10">
-                            <Label className="text-xs text-rose-700 uppercase font-bold flex items-center gap-1">
+                            <Label className="text-[10px] text-rose-700 uppercase font-bold flex items-center gap-1">
                               <Info className="h-3 w-3" /> Cenários de Falha (Evitar Perdas)
                             </Label>
                             <p className="text-sm mt-1 text-rose-800 whitespace-pre-wrap">{sheet.failure_scenarios}</p>

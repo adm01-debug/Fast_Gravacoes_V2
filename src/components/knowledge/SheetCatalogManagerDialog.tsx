@@ -9,6 +9,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Check, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import {
   SheetCatalogEntry,
@@ -17,7 +27,6 @@ import {
   useSheetCatalog,
   useSheetCatalogMutations,
 } from '@/hooks/technical-sheets/useSheetCatalogMutations';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 interface SheetCatalogManagerDialogProps {
   kind: SheetCatalogKind;
@@ -44,7 +53,7 @@ export function SheetCatalogManagerDialog({
   const [editando, setEditando] = useState<{ id: string; name: string; description: string } | null>(
     null,
   );
-  const { confirm } = useConfirmation();
+  const [paraExcluir, setParaExcluir] = useState<SheetCatalogEntry | null>(null);
 
   const falha = createEntry.error || renameEntry.error || deleteEntry.error;
   const mensagemFalha = falha instanceof Error ? falha.message : null;
@@ -74,19 +83,14 @@ export function SheetCatalogManagerDialog({
     }
   };
 
-  const handleExcluir = async (entry: SheetCatalogEntry) => {
-    const confirmado = await confirm({
-      title: `Excluir ${singular.toLowerCase()}?`,
-      description: `"${entry.name}" será excluído do catálogo. Não há como desfazer.`,
-      confirmLabel: 'Excluir',
-      variant: 'destructive',
-    });
-    if (!confirmado) return;
+  const handleExcluir = async () => {
+    if (!paraExcluir) return;
     try {
-      await deleteEntry.mutateAsync({ id: entry.id, name: entry.name });
+      await deleteEntry.mutateAsync({ id: paraExcluir.id, name: paraExcluir.name });
     } catch {
       // FK em uso ou falta de papel: mensagem fica na tela.
     }
+    setParaExcluir(null);
   };
 
   return (
@@ -189,14 +193,29 @@ export function SheetCatalogManagerDialog({
                         placeholder="Descrição"
                         className="h-8"
                       />
-                      <Button type="button" variant="ghost" size="icon" aria-label="Salvar" onClick={handleRenomear} disabled={!editando.name.trim() || renameEntry.isPending}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        aria-label="Salvar"
+                        onClick={handleRenomear}
+                        disabled={!editando.name.trim() || renameEntry.isPending}
+                      >
                         {renameEntry.isPending ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
                           <Check className="h-4 w-4" />
                         )}
                       </Button>
-                      <Button type="button" variant="ghost" size="icon" aria-label="Cancelar edição" onClick={() => setEditando(null)}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        aria-label="Cancelar edição"
+                        onClick={() => setEditando(null)}
+                      >
                         <X className="h-4 w-4" />
                       </Button>
                     </div>
@@ -213,17 +232,29 @@ export function SheetCatalogManagerDialog({
                           </p>
                         )}
                       </div>
-                      <Button type="button" variant="ghost" size="icon" aria-label={`Renomear ${entry.name}`} onClick={() => setEditando({ id: entry.id, name: entry.name, description: entry.description || '', }) }>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        aria-label={`Renomear ${entry.name}`}
+                        onClick={() =>
+                          setEditando({
+                            id: entry.id,
+                            name: entry.name,
+                            description: entry.description || '',
+                          })
+                        }
+                      >
                         <Pencil className="h-4 w-4" />
                       </Button>
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
                         aria-label={`Excluir ${entry.name}`}
-                        disabled={deleteEntry.isPending}
-                        onClick={() => void handleExcluir(entry)}
+                        onClick={() => setParaExcluir(entry)}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -235,6 +266,27 @@ export function SheetCatalogManagerDialog({
         </DialogContent>
       </Dialog>
 
+      <AlertDialog
+        open={!!paraExcluir}
+        onOpenChange={(aberto) => {
+          if (!aberto) setParaExcluir(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir {singular.toLowerCase()}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {`"${paraExcluir?.name ?? ''}" será excluído do catálogo. Não há como desfazer.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleExcluir} disabled={deleteEntry.isPending}>
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
