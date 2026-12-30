@@ -12,7 +12,7 @@ import { CalendarIcon, Plus, ArrowRight, ArrowLeft, Check, AlertCircle } from 'l
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSchedulingData } from '@/features/jobs';
-import { jobFormFieldsSchema } from '@/schemas';
+import { jobFormFieldsSchema } from '@/features/jobs/types/job.schema';
 import { supabase } from '@/integrations/supabase/client';
 import { calculateEstimatedTime } from '@/features/analytics/hooks/useKPIs';
 import { toast } from 'sonner';
@@ -30,7 +30,6 @@ import { useAuth } from '@/features/auth';
 import { priorityLabels } from '@/features/jobs/lib/pending-queue';
 import { flowStepLabel } from '@/features/jobs/lib/flow-step-label';
 import { useBreadcrumbLabel } from '@/contexts/BreadcrumbContext';
-import { trackFlowStep } from '@/lib/navTelemetry';
 // Etapa 055: a lista de campos e as regras vem do schema canonico da OS
 // (jobFormFieldsSchema); antes esta tela mantinha um recorte proprio, sem os
 // limites de tamanho que a leitura ja cobrava.
@@ -191,12 +190,6 @@ export default function NewJobPage() {
 
   // A.18.140: a trilha mostra em que etapa do cadastro a pessoa está.
   useBreadcrumbLabel(flowStepLabel(STEPS, step));
-
-  // A.23.24: cada etapa do cadastro é um degrau de funil — sem este evento
-  // não dá para saber onde a pessoa abandona a nova OS.
-  useEffect(() => {
-    trackFlowStep('nova-ordem', step + 1, STEPS.length, STEPS[step]?.title);
-  }, [step]);
 
   const draftKey = draftKeyFor(user?.id);
   const draft = useMemo(() => readDraft(draftKey), [draftKey]);
@@ -535,13 +528,13 @@ export default function NewJobPage() {
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="technique_id">Técnica *</Label>
+                        <Label>Técnica *</Label>
                         <Controller
                           name="technique_id"
                           control={control}
                           render={({ field }) => (
                             <Select onValueChange={(v) => { field.onChange(v); setValue('machine_id', ''); }} value={field.value}>
-                              <SelectTrigger id="technique_id" className={errors.technique_id ? 'border-destructive' : ''}>
+                              <SelectTrigger className={errors.technique_id ? 'border-destructive' : ''}>
                                 <SelectValue placeholder="Selecione a técnica" />
                               </SelectTrigger>
                               <SelectContent>
@@ -555,13 +548,13 @@ export default function NewJobPage() {
                         {errors.technique_id && <p className="text-xs text-destructive">{errors.technique_id.message}</p>}
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="machine_id">Máquina</Label>
+                        <Label>Máquina</Label>
                         <Controller
                           name="machine_id"
                           control={control}
                           render={({ field }) => (
                             <Select onValueChange={field.onChange} value={field.value ?? undefined} disabled={!techniqueId}>
-                              <SelectTrigger id="machine_id">
+                              <SelectTrigger>
                                 <SelectValue placeholder={techniqueId ? "Selecione a máquina" : "Selecione uma técnica primeiro"} />
                               </SelectTrigger>
                               <SelectContent>
@@ -636,13 +629,13 @@ export default function NewJobPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="priority">Prioridade</Label>
+                      <Label>Prioridade</Label>
                       <Controller
                         name="priority"
                         control={control}
                         render={({ field }) => (
                           <Select onValueChange={field.onChange} value={field.value}>
-                            <SelectTrigger id="priority">
+                            <SelectTrigger>
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>

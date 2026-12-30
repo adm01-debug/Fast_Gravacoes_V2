@@ -51,7 +51,7 @@ import type { SequencingSuggestion } from "@/features/jobs";
 import { useLoadBalancingWithActions } from "@/features/analytics/hooks/useLoadBalancingWithActions";
 import type { LoadBalancingSuggestion } from "@/features/analytics";
 import { useAutoBufferPromotion } from "@/features/jobs";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { isAfter, subHours } from "date-fns";
 import { useJobDeepLink } from '@/hooks/useJobDeepLink';
 
@@ -516,23 +516,25 @@ export default function PendingQueue() {
             )}
 
             <div className="flex items-center gap-2 ml-auto sm:ml-0">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => triggerPromotion()}
-                    disabled={isPromoting}
-                    className={`h-8 border-violet-500/30 text-violet-400 hover:bg-violet-500/10 ${isPromoting ? 'animate-pulse' : ''}`}
-                  >
-                    <Zap className={`h-4 w-4 mr-1 ${isPromoting ? 'animate-spin' : ''}`} />
-                    {isPromoting ? 'Promovendo...' : 'Buffer Force'}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Acionar promoção automática manual do Buffer agora</p>
-                </TooltipContent>
-              </Tooltip>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => triggerPromotion()}
+                      disabled={isPromoting}
+                      className={`h-8 border-violet-500/30 text-violet-400 hover:bg-violet-500/10 ${isPromoting ? 'animate-pulse' : ''}`}
+                    >
+                      <Zap className={`h-4 w-4 mr-1 ${isPromoting ? 'animate-spin' : ''}`} />
+                      {isPromoting ? 'Promovendo...' : 'Buffer Force'}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Acionar promoção automática manual do Buffer agora</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
 
               <Button
                 variant="outline"
@@ -601,7 +603,7 @@ export default function PendingQueue() {
               </div>
 
               <Select value={selectedTechnique} onValueChange={setSelectedTechnique}>
-                <SelectTrigger aria-label="Filtrar por técnica" className="bg-background/50 border-border/50">
+                <SelectTrigger className="bg-background/50 border-border/50">
                   <SelectValue placeholder="Técnica" />
                 </SelectTrigger>
                 <SelectContent>
@@ -615,7 +617,7 @@ export default function PendingQueue() {
               </Select>
 
               <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-                <SelectTrigger aria-label="Filtrar por status" className="bg-background/50 border-border/50">
+                <SelectTrigger className="bg-background/50 border-border/50">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -629,7 +631,7 @@ export default function PendingQueue() {
               </Select>
 
               <Select value={selectedPriority} onValueChange={setSelectedPriority}>
-                <SelectTrigger aria-label="Filtrar por prioridade" className="bg-background/50 border-border/50">
+                <SelectTrigger className="bg-background/50 border-border/50">
                   <SelectValue placeholder="Prioridade" />
                 </SelectTrigger>
                 <SelectContent>

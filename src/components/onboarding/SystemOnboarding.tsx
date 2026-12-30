@@ -4,8 +4,7 @@ const Joyride = JoyrideBase as unknown as ComponentType<Record<string, unknown>>
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth';
 import { useLocation } from 'react-router-dom';
-import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
-import { ROUTE_PATHS } from '@/routes/routePaths';
+import { useTheme } from 'next-themes';
 
 const STORAGE_KEY_PREFIX = 'onboarding_completed_v1';
 
@@ -55,7 +54,7 @@ const FLOW_TIPS: Record<string, ContextTip> = {
     content:
       'Aqui as ordens andam por etapa: fila, agendada, produção e finalizada. Arraste o cartão para mover a OS.',
   },
-  [ROUTE_PATHS.newJob]: {
+  '/new-job': {
     title: 'Criar ordem de serviço',
     content:
       'Cadastre a OS em três passos: identificação, agendamento e revisão antes de confirmar.',

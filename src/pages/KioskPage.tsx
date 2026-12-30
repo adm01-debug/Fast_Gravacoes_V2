@@ -18,8 +18,6 @@ import { useOEE } from "@/features/production/hooks/useOEE";
 import { useEnergy } from "@/features/analytics/hooks/useEnergy";
 import { startOfMonth, endOfMonth } from "date-fns";
 import { useIdleTimeout } from "@/hooks/useIdleTimeout";
-import { SkipLinks } from "@/components/accessibility";
-import { PreProductionChecklistModal } from "@/components/operator/PreProductionChecklistModal";
 import { KioskExitDialog } from "@/components/kiosk/KioskExitDialog";
 import { KioskIdleOverlay } from "@/components/kiosk/KioskIdleOverlay";
 
@@ -39,8 +37,6 @@ export default function KioskPage() {
   // A.18.134/135: inatividade bloqueia a tela (retoma no mesmo ponto) e a
   // saida do quiosque passa por PIN quando VITE_KIOSK_EXIT_PIN esta definido.
   const [saidaAberta, setSaidaAberta] = useState(false);
-  // R1.5: iniciar produção no quiosque exige o checklist pré-produção completo.
-  const [checklistJobId, setChecklistJobId] = useState<string | null>(null);
   const { isIdle, retomar } = useIdleTimeout({ timeoutMs: 3 * 60 * 1000, onIdle: () => setSaidaAberta(false) });
   const sairDoKiosk = useCallback(() => navigate('/operator'), [navigate]);
   const claim = useKioskClaim(selectedMachineId ?? 'todas', profile?.full_name ?? undefined);
@@ -134,20 +130,11 @@ export default function KioskPage() {
 
   const selectedMachine = selectedMachineId ? getMachineById(selectedMachineId) : null;
 
-  const handleStartProduction = (jobId: string) => {
+  const handleStartProduction = async (jobId: string) => {
     if (claim.isClaimedByOthers) {
       toast.error('Esta máquina está aberta em outra aba. Clique em Assumir aqui.');
       return;
     }
-    // Retomar OS pausada não repete o checklist; início de produção exige.
-    if (jobs?.find(j => j.id === jobId)?.status === 'paused') {
-      void iniciarProducao(jobId);
-      return;
-    }
-    setChecklistJobId(jobId);
-  };
-
-  const iniciarProducao = async (jobId: string) => {
     const job = jobs?.find(j => j.id === jobId);
     if (!job) return;
     try {
@@ -286,28 +273,19 @@ export default function KioskPage() {
         </AnimatePresence>
       </div>
       {isIdle && <KioskIdleOverlay onResume={retomar} />}
-      <PreProductionChecklistModal
-        jobId={checklistJobId}
-        open={checklistJobId !== null}
-        onOpenChange={(aberto) => { if (!aberto) setChecklistJobId(null); }}
-        onComplete={(id) => { void iniciarProducao(id); }}
-      />
       <KioskExitDialog open={saidaAberta} onOpenChange={setSaidaAberta} onConfirmed={sairDoKiosk} />
-      <SkipLinks links={[{ id: "skip-main", label: "Ir para o quadro de produção", target: "#main-content" }]} />
-      <main id="main-content" tabIndex={-1} className="outline-none flex-1">
-        <KioskMode
-          oeePorMaquina={oeePorMaquina}
-          energiaPorMaquina={energiaPorMaquina}
-          jobs={kioskJobs}
-          machineName={selectedMachine?.name || "Todas as Máquinas"}
-          operatorName={profile?.full_name || undefined}
-          onStartProduction={handleStartProduction}
-          onPauseProduction={handlePauseProduction}
-          onCompleteProduction={handleCompleteProduction}
-          onRefresh={handleRefresh}
-          isOnline={isOnline}
-        />
-      </main>
+      <KioskMode
+        oeePorMaquina={oeePorMaquina}
+        energiaPorMaquina={energiaPorMaquina}
+        jobs={kioskJobs}
+        machineName={selectedMachine?.name || "Todas as Máquinas"}
+        operatorName={profile?.full_name || undefined}
+        onStartProduction={handleStartProduction}
+        onPauseProduction={handlePauseProduction}
+        onCompleteProduction={handleCompleteProduction}
+        onRefresh={handleRefresh}
+        isOnline={isOnline}
+      />
     </>
   );
 }

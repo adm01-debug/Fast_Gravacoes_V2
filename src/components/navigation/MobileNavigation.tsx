@@ -31,7 +31,7 @@ import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import { useBackNavigation } from '@/hooks/use-back-navigation';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
-import { deveMostrarBarraMobile, deveRenderizarBarraMobile, rotaTemVoltarMobile } from './mobileNavVisibility';
+import { deveMostrarBarraMobile, rotaTemVoltarMobile } from './mobileNavVisibility';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -287,8 +287,7 @@ export function MobileNavigation() {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  // A.18.116: no tablet a barra inferior também aparece (modo de uma mão).
-  const { isMobile, isTablet, prefersReducedMotion } = useDevice();
+  const { isMobile, prefersReducedMotion } = useDevice();
   const { role } = useAuth();
   const alertCount = useAlertCount();
   const { unreadCount: notificationCount } = useNotifications();
@@ -344,8 +343,8 @@ export function MobileNavigation() {
     setSheetOpen(true);
   }, [trigger]);
 
-  // A.18.116: barra inferior no celular e no tablet; no desktop nao rende.
-  if (!deveRenderizarBarraMobile({ isMobile, isTablet })) return null;
+  // Only render on mobile
+  if (!isMobile) return null;
 
   const rotaTemVoltar = rotaTemVoltarMobile(location.pathname);
   const barraVisivel = deveMostrarBarraMobile({

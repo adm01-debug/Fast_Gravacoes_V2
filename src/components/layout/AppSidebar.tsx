@@ -32,12 +32,10 @@ import { trackNavBack } from '@/lib/navTelemetry';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { NavButton } from './sidebar/NavButton';
-import { sidebarDeveRecolher, itemDoMenuVisivel } from './sidebar/sidebarNavConfig';
+import { sidebarDeveRecolher } from './sidebar/sidebarNavConfig';
 import { NavGroupComponent } from './sidebar/NavGroupComponent';
 import { navGroups, adminNavItems } from './sidebar/sidebarNavConfig';
 import { StaggeredList } from '../ui/micro-interactions';
-import { ROUTE_PATHS } from '@/routes/routePaths';
-import { useFeatureFlags } from '@/contexts/FeatureFlagsContext';
 
 export function AppSidebar() {
   const { t } = useTranslation();
@@ -57,9 +55,6 @@ export function AppSidebar() {
   const { data: packagingOverdueCount = 0, isError: packagingOverdueFailed } = usePackagingOverdueCount();
   const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
   const { confirmIfDirty } = useDirtyGuard();
-  // Telas controladas por feature flag: desligada no painel, some do menu
-  // (e continua acessivel por URL para quem ja tem o link).
-  const { isEnabled: flagLigada } = useFeatureFlags();
 
   const toggleGroup = useCallback((groupId: string) => {
     setOpenGroups(prev => prev.includes(groupId) ? prev.filter(id => id !== groupId) : [...prev, groupId]);
@@ -93,19 +88,19 @@ export function AppSidebar() {
       .map(group => ({
         ...group,
         items: group.items.filter(item => {
-          if (!itemDoMenuVisivel(item, role, flagLigada)) return false;
+          if (item.allowedRoles && !(role && item.allowedRoles.includes(role))) return false;
           return !isOperador || OPERADOR_TELAS.includes(item.href);
         })
       }))
       .filter(group => group.items.length > 0);
-  }, [role, isOperador, flagLigada]);
+  }, [role, isOperador]);
 
   const filteredAdminNavItems = useMemo(() => {
     return adminNavItems.filter(item => {
-      if (!itemDoMenuVisivel(item, role, flagLigada)) return false;
+      if (item.allowedRoles && !(role && item.allowedRoles.includes(role))) return false;
       return !isOperador || OPERADOR_TELAS.includes(item.href);
     });
-  }, [role, isOperador, flagLigada]);
+  }, [role, isOperador]);
   const isActive = useCallback((href: string) => {
     if (href === '/') return location.pathname === '/';
     return location.pathname === href || location.pathname.startsWith(href + '/');
@@ -115,7 +110,7 @@ export function AppSidebar() {
     return navGroups.find(g => g.items.some(i => isActive(i.href)));
   }, [isActive]);
 
-  const handleNewJobPrefetch = useCallback(() => { prefetchRoute(ROUTE_PATHS.newJob); }, []);
+  const handleNewJobPrefetch = useCallback(() => { prefetchRoute('/new-job'); }, []);
 
   const { ref: swipeRef } = useSwipeGesture<HTMLDivElement>({ onSwipeRight: () => { if (isMobile && !mobileOpen) setMobileOpen(true); }, onSwipeLeft: () => { if (isMobile && mobileOpen) setMobileOpen(false); }, threshold: 50, disabled: !isMobile });
   const focusTrapRef = useFocusTrap<HTMLElement>({ enabled: isMobile && mobileOpen, autoFocus: true, restoreFocus: true });
@@ -222,7 +217,7 @@ export function AppSidebar() {
               <Tooltip delayDuration={0}>
                 <TooltipTrigger asChild>
                   <Button asChild className="w-full h-11 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary rounded-xl shadow-lg p-0 flex items-center justify-center">
-                    <Link to={ROUTE_PATHS.newJob} aria-label="Novo Agendamento" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
+                    <Link to="/new-job" aria-label="Novo Agendamento" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
                       <Plus className="h-5 w-5" />
                     </Link>
                   </Button>
@@ -233,7 +228,7 @@ export function AppSidebar() {
               </Tooltip>
             ) : (
               <Button asChild className="w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg">
-                <Link to={ROUTE_PATHS.newJob} onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
+                <Link to="/new-job" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
                   <Plus className="h-5 w-5" />
                   {!compacto && <span className="font-black uppercase tracking-[0.2em] text-[10px] leading-none">Novo Agendamento</span>}
                 </Link>
