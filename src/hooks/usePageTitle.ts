@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const APP_NAME = 'FAST GRAVAÇÕES';
+const APP_NAME = 'Fast Gravações';
 
 /**
  * Map of route paths to page titles.
