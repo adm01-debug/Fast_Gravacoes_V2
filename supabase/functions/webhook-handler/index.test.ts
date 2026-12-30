@@ -1,6 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/testing/asserts.ts";
 import { handler } from "./index.ts";
-import { requestJson, runContractSuite } from "../_shared/test-utils.ts";
 
 // Etapa 300: o handler assina o corpo com HMAC-SHA256 usando
 // WEBHOOK_SECRET_<SOURCE> desde o hardening. Os testes de contrato antigos

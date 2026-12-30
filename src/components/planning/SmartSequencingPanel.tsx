@@ -157,7 +157,6 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
                   size="sm"
                   variant="outline"
                   className="h-8 px-2 border-primary/20 hover:bg-primary/5 text-primary"
-                  aria-label="Ver explicação da sugestão"
                   onClick={(e) => {
                     e.stopPropagation();
                     if (onExplain) {
