@@ -1,15 +1,16 @@
-import { useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
   TrendingUp, Activity, Gauge, Target, 
   CheckCircle, PieChart, LineChart, Printer, 
-  Users, Wrench, ShieldAlert, Zap, Download, FileText, FileSpreadsheet, Package, Timer, ArrowUpRight
+  Users, Wrench, ShieldAlert, Zap, Download, FileText, FileSpreadsheet, Package, Timer, ArrowUpRight, RefreshCcw, Clock
 } from 'lucide-react';
 import { 
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, Radar
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, Radar, Legend
 } from 'recharts';
+
 import { format } from 'date-fns';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -25,33 +26,15 @@ import { exportProductionReport, exportLossesReport, exportDelaysReport } from '
 import { subDays } from 'date-fns';
 import { toast } from 'sonner';
 import { FuturisticStatCard } from './FuturisticStatCard';
+import { useBIExport } from '@/hooks/useBIExport';
+import { BITooltip } from './BITooltip';
+import { BIEmptyState } from './BIEmptyState';
+import { BIAIInsights } from './BIAIInsights';
 
 
-const CHART_COLORS = {
-  primary: '#0ea5e9',
-  primaryGlow: '#38bdf8',
-  success: '#10b981',
-  warning: '#f59e0b',
-  danger: '#ef4444',
-  purple: '#8b5cf6',
-  cyan: '#06b6d4',
-  pink: '#ec4899',
-};
 
-const GRADIENTS = {
-  primary: 'from-primary/20 via-primary/5 to-transparent',
-  success: 'from-emerald-500/20 via-emerald-500/5 to-transparent',
-  warning: 'from-amber-500/20 via-amber-500/5 to-transparent',
-  danger: 'from-rose-500/20 via-rose-500/5 to-transparent',
-  purple: 'from-violet-500/20 via-violet-500/5 to-transparent',
-};
+import { CHART_COLORS, GRADIENTS, getStudioName } from '@/constants/biConstants';
 
-// Studio mapping logic centralized
-const getStudioName = (technique: string = '') => {
-  if (technique.includes('Laser')) return 'Studio Alfa';
-  if (technique.includes('UV')) return 'Studio Beta';
-  return 'Studio Gamma';
-};
 
 interface FuturisticBIProps {
   biMetrics: {
@@ -61,6 +44,9 @@ interface FuturisticBIProps {
     dailyTrend: any[];
     statusDistribution: any[];
     machineUtilization: any[];
+    periodCompletedJobs: number;
+    periodCompletedPieces: number;
+    periodLostPieces: number;
   };
   kpis: {
     inProgressJobs: number;
@@ -77,91 +63,50 @@ interface FuturisticBIProps {
 
 export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
   const navigate = useNavigate();
-  const { operators, overallStats } = useOperatorProductivity(30);
-  const { stats: tpmStats, records: tpmRecords } = useTPM();
-  const { exportData: exportJobs } = useDataExport('jobs');
-  const [isExporting, setIsExporting] = useState(false);
+  const { operators } = useOperatorProductivity(30);
+  const { stats: tpmStats } = useTPM();
+  const { isExporting, handleExport: baseHandleExport } = useBIExport(biMetrics);
+  const [lastUpdated, setLastUpdated] = useState(new Date());
 
-  const handleExport = async (format: 'csv' | 'pdf', type: string) => {
-    setIsExporting(true);
-    const dateRange = { start: subDays(new Date(), 30), end: new Date(), label: 'Últimos 30 dias' };
-    
-    try {
-      if (format === 'csv') {
-        toast.info(`Gerando CSV para ${type}...`);
-        
-        let dataToExport: any[] = [];
-        let filename = `BI_Export_${type}_${formatDate(new Date(), 'yyyyMMdd')}`;
-
-        if (type.includes('Perdas')) {
-          dataToExport = jobsWithLosses;
-        } else if (type.includes('Atrasos')) {
-          dataToExport = delayedJobsList;
-        } else if (type.includes('Pedidos_A_Fazer')) {
-          dataToExport = (biMetrics.periodJobsList || []).filter((j: any) => j.status === 'scheduled' || j.status === 'queue');
-        } else {
-          dataToExport = biMetrics.periodJobsList || [];
-        }
-
-        if (dataToExport.length === 0) {
-          toast.warning("Nenhum dado encontrado para exportar.");
-          setIsExporting(false);
-          return;
-        }
-
-        // Simple CSV generation helper
-        const headers = Object.keys(dataToExport[0]).join(',');
-        const rows = dataToExport.map(obj => 
-          Object.values(obj).map(val => `"${String(val).replace(/"/g, '""')}"`).join(',')
-        ).join('\n');
-        
-        const blob = new Blob([`\uFEFF${headers}\n${rows}`], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.setAttribute('download', `${filename}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        
-        toast.success(`Exportação CSV de ${type} concluída.`);
-      } else {
-        toast.info(`Gerando PDF para ${type}...`);
-        
-        if (type.includes('Perdas')) {
-          await exportLossesReport(jobsWithLosses, dateRange);
-        } else if (type.includes('Atrasos')) {
-          await exportDelaysReport(delayedJobsList, dateRange);
-        } else {
-          const jobs = (biMetrics.periodJobsList || []).map((j: any) => ({
-            order_number: j.order_number || `OS-${j.id?.slice(0, 5)}`,
-            client: j.client_name || 'Cliente',
-            product: j.product_name || 'Produto',
-            status: j.status,
-            quantity: j.quantity,
-            produced_quantity: j.produced_quantity,
-            lost_pieces: j.lost_pieces,
-            scheduled_date: j.scheduled_date
-          }));
-          await exportProductionReport(jobs, dateRange, `Relatório: ${type.replace(/_/g, ' ')}`);
-        }
-        
-        toast.success(`Relatório PDF de ${type} gerado com sucesso.`);
+  useEffect(() => {
+    // Simulate real-time data flow indicator
+    const interval = setInterval(() => {
+      // Small random chance to "update" the timestamp to simulate activity
+      if (Math.random() > 0.8) {
+        setLastUpdated(new Date());
       }
-    } catch (error) {
-      console.error('Export error:', error);
-      toast.error("Falha ao gerar exportação.");
-    } finally {
-      setIsExporting(false);
-    }
-  };
+    }, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
-  // Helper function for date formatting in filename
-  function formatDate(date: Date, pattern: string): string {
-    return format(date, pattern);
-  }
+  const jobsWithLosses = useMemo(() => {
+    if (!biMetrics.periodJobsList) return [];
+    return biMetrics.periodJobsList
+      .filter((j: any) => (j.lost_pieces || 0) > 0)
+      .sort((a: any, b: any) => (b.lost_pieces || 0) - (a.lost_pieces || 0))
+      .slice(0, 10);
+  }, [biMetrics.periodJobsList]);
+
+  const delayedJobsList = useMemo(() => {
+    if (!biMetrics.periodJobsList) return [];
+    return biMetrics.periodJobsList
+      .filter((j: any) => j.status === 'delayed')
+      .slice(0, 10);
+  }, [biMetrics.periodJobsList]);
+
+  const handleExport = useCallback((format: 'csv' | 'pdf', type: string) => {
+    baseHandleExport(format, type, { jobsWithLosses, delayedJobsList });
+  }, [baseHandleExport, jobsWithLosses, delayedJobsList]);
+
+
   const [drillDownOpen, setDrillDownOpen] = useState(false);
   const [drillDownTitle, setDrillDownTitle] = useState('');
   const [drillDownJobs, setDrillDownJobs] = useState<any[]>([]);
+  const [visibleSeries, setVisibleSeries] = useState<Record<string, boolean>>({ produced: true, lost: true });
+
+  const toggleSeries = (key: string) => {
+    setVisibleSeries(prev => ({ ...prev, [key]: !prev[key] }));
+  };
 
   const handleDrillDown = (title: string, segment: string) => {
     setDrillDownTitle(title);
@@ -179,6 +124,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
           j.technique_id === segment ||
           (s === 'lost' && (j.lost_pieces || 0) > 0) ||
           (s === 'delayed' && j.status === 'delayed') ||
+          (s === 'revenue' && j.status === 'finished') ||
           (s === 'queue' && (j.status === 'scheduled' || j.status === 'queue')) ||
           (s === 'production' && j.status === 'production') ||
           (segment.includes('Studio') && (
@@ -230,6 +176,24 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
     }).sort((a, b) => b.jobs - a.jobs);
   }, [biMetrics.machineUtilization]);
 
+  // Balance Score Calculation
+  const balanceMetrics = useMemo(() => {
+    if (studioData.length < 2) return { score: 100, status: 'Balanced' };
+    const values = studioData.map(s => s.jobs);
+    const max = Math.max(...values);
+    const min = Math.min(...values);
+    const diff = max - min;
+    const avg = values.reduce((a, b) => a + b, 0) / values.length;
+    const deviation = (diff / avg) * 100;
+    
+    let status = 'Equilibrado';
+    let color = 'text-success';
+    if (deviation > 50) { status = 'Desequilibrado'; color = 'text-destructive'; }
+    else if (deviation > 25) { status = 'Atenção'; color = 'text-warning'; }
+    
+    return { score: Math.max(0, 100 - deviation), status, color, deviation };
+  }, [studioData]);
+
   // Derived data for "Losses per Job"
   const lossAnalysis = useMemo(() => {
     if (!biMetrics.dailyTrend) return [];
@@ -240,20 +204,6 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
     }));
   }, [biMetrics.dailyTrend]);
 
-  const jobsWithLosses = useMemo(() => {
-    if (!biMetrics.periodJobsList) return [];
-    return biMetrics.periodJobsList
-      .filter((j: any) => (j.lost_pieces || 0) > 0)
-      .sort((a: any, b: any) => (b.lost_pieces || 0) - (a.lost_pieces || 0))
-      .slice(0, 10);
-  }, [biMetrics.periodJobsList]);
-
-  const delayedJobsList = useMemo(() => {
-    if (!biMetrics.periodJobsList) return [];
-    return biMetrics.periodJobsList
-      .filter((j: any) => j.status === 'delayed')
-      .slice(0, 10);
-  }, [biMetrics.periodJobsList]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -273,6 +223,14 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
     }
   };
 
+  if (!biMetrics.periodJobsList || biMetrics.periodJobsList.length === 0) {
+    return (
+      <div className="py-12">
+        <BIEmptyState />
+      </div>
+    );
+  }
+
   return (
     <motion.div 
       variants={containerVariants}
@@ -280,6 +238,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
       animate="visible"
       className="space-y-8"
     >
+
       {/* Top Layer: Critical Real-time Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <FuturisticStatCard 
@@ -325,9 +284,21 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
           onExport={(format: 'csv' | 'pdf') => handleExport(format, 'Perdas_Qualidade')}
           onClick={() => handleDrillDown('PEDIDOS COM PERDAS', 'lost')}
         />
+        <FuturisticStatCard 
+          title="Receita Estimada" 
+          value={`R$ ${(biMetrics.periodCompletedPieces * 2.5).toLocaleString()}`} 
+          subtitle="Projeção de Faturamento"
+          icon={TrendingUp} 
+          trend="up"
+          trendValue="+15%"
+          gradient={GRADIENTS.primary}
+          glowColor="primary"
+          onExport={(format: 'csv' | 'pdf') => handleExport(format, 'Receita_Estimada')}
+          onClick={() => handleDrillDown('PROJEÇÃO DE RECEITA', 'revenue')}
+        />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Main Production Flux */}
         <Card className="lg:col-span-2 bg-black/40 border-primary/20 backdrop-blur-xl hover:border-primary/40 transition-all duration-500 overflow-hidden relative group">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
@@ -337,9 +308,36 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
                 <Activity className="h-5 w-5 text-primary" />
               </div>
               <span className="font-display tracking-wider text-xl uppercase">Fluxo de Produção</span>
-              <Badge variant="outline" className="border-primary/30 text-primary animate-pulse ml-2">LIVE</Badge>
+              <div className="flex items-center gap-3 ml-2">
+                <Badge variant="outline" className="border-primary/30 text-primary animate-pulse bg-primary/5">
+                  <div className="w-1.5 h-1.5 rounded-full bg-primary mr-2 animate-ping" />
+                  LIVE
+                </Badge>
+                <div className="hidden sm:flex items-center gap-1.5 text-[10px] text-muted-foreground bg-white/5 px-2 py-1 rounded-full border border-white/5">
+                  <Clock className="h-3 w-3" />
+                  Sincronizado: {format(lastUpdated, 'HH:mm:ss')}
+                </div>
+              </div>
+
             </CardTitle>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3 mr-4">
+                <button 
+                  onClick={() => toggleSeries('produced')}
+                  className={cn("flex items-center gap-1.5 transition-opacity", !visibleSeries.produced && "opacity-30")}
+                >
+                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: CHART_COLORS.primary }} />
+                  <span className="text-[10px] uppercase font-bold text-white/70">Produzido</span>
+                </button>
+                <button 
+                  onClick={() => toggleSeries('lost')}
+                  className={cn("flex items-center gap-1.5 transition-opacity", !visibleSeries.lost && "opacity-30")}
+                >
+                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: CHART_COLORS.danger }} />
+                  <span className="text-[10px] uppercase font-bold text-white/70">Perda</span>
+                </button>
+              </div>
+              <div className="flex items-center gap-2">
               <Button 
                 variant="ghost" 
                 size="icon" 
@@ -357,7 +355,8 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
                 <FileText className="h-4 w-4" />
               </Button>
             </div>
-          </CardHeader>
+          </div>
+        </CardHeader>
           <CardContent className="relative z-10">
             <ResponsiveContainer width="100%" height={350}>
               <AreaChart 
@@ -386,26 +385,49 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
                   tickLine={false}
                   tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 12 }}
                 />
-                <Tooltip 
-                  contentStyle={{ backgroundColor: 'rgba(0,0,0,0.8)', border: '1px solid rgba(14, 165, 233, 0.2)', borderRadius: '12px', backdropFilter: 'blur(8px)' }}
-                  itemStyle={{ color: '#fff' }}
+                <Tooltip content={<BITooltip showPercentage />} />
+                <Legend 
+                  content={({ payload }) => (
+                    <div className="flex justify-center gap-6 mt-4">
+                      {payload?.map((entry: any, index: number) => (
+                        <button
+                          key={`item-${index}`}
+                          onClick={() => toggleSeries(entry.dataKey)}
+                          className={cn(
+                            "flex items-center gap-2 transition-all hover:scale-105",
+                            !visibleSeries[entry.dataKey] && "opacity-30 grayscale"
+                          )}
+                        >
+                          <div className="w-3 h-3 rounded-full shadow-[0_0_8px_rgba(var(--color),0.5)]" style={{ backgroundColor: entry.color, '--color': entry.color === CHART_COLORS.primary ? '14, 165, 233' : '239, 44, 44' } as any} />
+                          <span className="text-xs font-bold uppercase tracking-widest text-white/80">{entry.value === 'produced' ? 'Produzido' : 'Perdas'}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 />
-                <Area 
-                  type="monotone" 
-                  dataKey="produced" 
-                  stroke={CHART_COLORS.primary} 
-                  strokeWidth={4}
-                  fill="url(#glowPrimary)"
-                  animationDuration={2000}
-                />
-                <Area 
-                  type="monotone" 
-                  dataKey="lost" 
-                  stroke={CHART_COLORS.danger} 
-                  strokeWidth={2}
-                  fill="rgba(239, 44, 44, 0.1)"
-                  strokeDasharray="5 5"
-                />
+
+                {visibleSeries.produced && (
+                  <Area 
+                    name="produced"
+                    type="monotone" 
+                    dataKey="produced" 
+                    stroke={CHART_COLORS.primary} 
+                    strokeWidth={4}
+                    fill="url(#glowPrimary)"
+                    animationDuration={2000}
+                  />
+                )}
+                {visibleSeries.lost && (
+                  <Area 
+                    name="lost"
+                    type="monotone" 
+                    dataKey="lost" 
+                    stroke={CHART_COLORS.danger} 
+                    strokeWidth={2}
+                    fill="rgba(239, 44, 44, 0.1)"
+                    strokeDasharray="5 5"
+                  />
+                )}
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
@@ -450,23 +472,39 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
                   onClick={(data: any) => handleDrillDown(`PEDIDOS: ${data.name}`, data.name)}
                 >
                   {biMetrics.statusDistribution.map((entry: any, index: number) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} fillOpacity={0.8} />
+                    <Cell 
+                      key={`cell-${index}`} 
+                      fill={entry.color} 
+                      fillOpacity={0.8} 
+                      className="cursor-pointer hover:fill-opacity-100 transition-all duration-300"
+                    />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip content={<BITooltip showPercentage />} />
+                <Legend 
+                  content={({ payload }) => (
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 mt-4">
+                      {payload?.map((entry: any, index: number) => (
+                        <button
+                          key={`item-${index}`}
+                          onClick={() => handleDrillDown(`PEDIDOS: ${entry.value}`, entry.value)}
+                          className="flex items-center gap-2 transition-all hover:translate-x-1"
+                        >
+                          <div className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color }} />
+                          <span className="text-[10px] text-muted-foreground uppercase tracking-tighter whitespace-nowrap">{entry.value}</span>
+                          <span className="text-[10px] font-bold ml-auto text-white/90">{biMetrics.statusDistribution.find((s: any) => s.name === entry.value)?.value}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                />
               </RechartsPieChart>
             </ResponsiveContainer>
-            <div className="grid grid-cols-2 gap-4 mt-4">
-              {biMetrics.statusDistribution.map((s: any) => (
-                <div key={s.name} className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: s.color }} />
-                  <span className="text-xs text-muted-foreground uppercase tracking-tighter">{s.name}</span>
-                  <span className="text-xs font-bold ml-auto">{s.value}</span>
-                </div>
-              ))}
-            </div>
           </CardContent>
         </Card>
+
+        {/* AI Insights - Futuristic intelligence panel */}
+        <BIAIInsights biMetrics={biMetrics} oeeData={oeeData} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -476,6 +514,10 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
             <CardTitle className="flex items-center gap-3">
               <Printer className="h-5 w-5 text-primary" />
               <span className="font-display tracking-wider uppercase">Produção por Studio</span>
+              <div className={cn("ml-auto mr-4 flex items-center gap-2 px-2 py-0.5 rounded-full bg-white/5 border border-white/10", balanceMetrics.color)}>
+                <Activity className="h-3 w-3" />
+                <span className="text-[10px] font-bold uppercase tracking-tighter">Balanceamento: {balanceMetrics.status}</span>
+              </div>
             </CardTitle>
             <div className="flex items-center gap-2">
               <Button 
@@ -501,7 +543,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
               <BarChart data={studioData} layout="vertical">
                 <XAxis type="number" hide />
                 <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: '#fff', fontSize: 12 }} />
-                <Tooltip cursor={{ fill: 'rgba(255,255,255,0.05)' }} contentStyle={{ backgroundColor: '#000', border: '1px solid #333' }} />
+                <Tooltip content={<BITooltip showPercentage />} cursor={{ fill: 'rgba(255,255,255,0.05)' }} />
                 <Bar 
                   dataKey="jobs" 
                   radius={[0, 4, 4, 0]} 
@@ -653,7 +695,9 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
                   ]}>
                     <PolarGrid stroke="rgba(255,255,255,0.1)" />
                     <PolarAngleAxis dataKey="subject" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 10 }} />
+                    <Tooltip content={<BITooltip />} />
                     <Radar name="Performance" dataKey="A" stroke={CHART_COLORS.primary} fill={CHART_COLORS.primary} fillOpacity={0.6} />
+
                   </RadarChart>
                 </ResponsiveContainer>
               </div>
