@@ -1,7 +1,12 @@
 import { z } from 'zod';
+import { JOB_STATUSES, type JobStatus as JobStatusCanonico } from '@/constants';
 
-export const jobStatusSchema = z.enum(['queue', 'ready', 'scheduled', 'production', 'finished', 'paused', 'cancelled', 'delayed', 'rework', 'buffer', 'packaging']);
-export type JobStatus = z.infer<typeof jobStatusSchema>;
+// AT.64: derivado da fonte única — status novo no banco entra aqui sozinho.
+export const jobStatusSchema = z.enum(
+  Object.values(JOB_STATUSES) as [JobStatusCanonico, ...JobStatusCanonico[]],
+);
+// AT.64: reexporta a união canônica em vez de inferir uma paralela.
+export type { JobStatus } from '@/constants';
 
 export const jobPrioritySchema = z.enum(['low', 'medium', 'high', 'urgent']);
 export type JobPriority = z.infer<typeof jobPrioritySchema>;
