@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react';
 
 export interface AppNotification {
   id: string;
@@ -51,8 +51,13 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
 
   const clear = useCallback(() => setNotifications([]), []);
 
+  const value = useMemo(
+    () => ({ notifications, unreadCount, add, markAsRead, markAllAsRead, remove, clear }),
+    [notifications, unreadCount, add, markAsRead, markAllAsRead, remove, clear],
+  );
+
   return (
-    <NotificationsContext.Provider value={{ notifications, unreadCount, add, markAsRead, markAllAsRead, remove, clear }}>
+    <NotificationsContext.Provider value={value}>
       {children}
     </NotificationsContext.Provider>
   );
@@ -62,4 +67,12 @@ export function useNotificationsContext() {
   const ctx = useContext(NotificationsContext);
   if (!ctx) throw new Error('useNotificationsContext must be used within NotificationsProvider');
   return ctx;
+}
+
+/**
+ * Versao tolerante para widgets que podem ser renderizados isolados
+ * (layout em teste, story, preview). Devolve `null` em vez de estourar.
+ */
+export function useOptionalNotificationsContext(): NotificationsContextType | null {
+  return useContext(NotificationsContext) ?? null;
 }
