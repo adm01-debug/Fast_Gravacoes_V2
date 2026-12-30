@@ -1,5 +1,4 @@
 import { MainLayout } from '@/components/layout/MainLayout';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,7 +14,6 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ErpApiKeysPanel } from '@/features/admin/components/integrations/ErpApiKeysPanel';
 import { useErpApiKeys } from '@/features/admin/hooks/useErpApiKeys';
-import { WebhookLogsPanel } from '@/features/admin/components/integrations/WebhookLogsPanel';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
@@ -27,17 +25,13 @@ const formatarUso = (valor: string | null) =>
   valor ? new Date(valor).toLocaleString('pt-BR') : 'nunca usada';
 
 export default function MasterAPIPage() {
-  // A.18.46 (onda 2): a aba (docs | logs) fica em ?tab=.
-  const { aba, irParaAba } = useTabDefault('docs', ['docs', 'logs']);
-  const { keys: chaves, ativas, isLoading, error: erroChaves, podeGerenciar, refetch: recarregarChaves } = useErpApiKeys();
-  const chavesOk = !erroChaves && !isLoading && podeGerenciar && ativas > 0;
+  const { keys: chaves, ativas, isLoading, error: erroChaves } = useErpApiKeys();
+  const chavesOk = !erroChaves && !isLoading && ativas > 0;
   const rotuloChaves = erroChaves
     ? 'Chaves sem acesso'
     : isLoading
       ? 'Consultando chaves…'
-      : !podeGerenciar
-        ? 'Chaves restritas a manager/admin'
-        : `${ativas} ${ativas === 1 ? 'chave ativa' : 'chaves ativas'}`;
+      : `${ativas} ${ativas === 1 ? 'chave ativa' : 'chaves ativas'}`;
 
   // Caminhos reais servidos por supabase/functions/erp-api (API_DOCS da função e
   // docs/operacoes/openapi-edge-functions.yaml). Os anteriores
@@ -50,13 +44,9 @@ export default function MasterAPIPage() {
     { method: 'GET', path: '/machines', desc: 'Lista máquinas ativas', params: '' },
     { method: 'GET', path: '/operators', desc: 'Lista operadores', params: '' },
     { method: 'GET', path: '/production/summary', desc: 'Resumo de produção do dia', params: 'date' },
-    // `offset` em /lots e `date` em /kpis nao existem no handler (erp-api
-    // index.ts handleLots/handleKPIs): /lots so pagina por limit e /kpis sempre
-    // responde o dia corrente. Anunciar o que a API ignora e o defeito que esta
-    // tela nasceu para corrigir.
-    { method: 'GET', path: '/lots', desc: 'Lista lotes (mais recentes primeiro)', params: 'limit' },
-    { method: 'POST', path: '/lots', desc: 'Cria lote de produção (product_name vem do job quando omitido)', params: 'job_id, lot_number, quantity, product_name, notes' },
-    { method: 'GET', path: '/kpis', desc: 'KPIs de produção do dia corrente', params: '' },
+    { method: 'GET', path: '/lots', desc: 'Lista lotes', params: 'limit, offset' },
+    { method: 'POST', path: '/lots', desc: 'Cria lote de produção', params: 'job_id, lot_number, quantity, operator_id, notes' },
+    { method: 'GET', path: '/kpis', desc: 'KPIs de produção', params: 'date' },
   ];
 
   const apiBase = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/erp-api`;
@@ -69,7 +59,7 @@ export default function MasterAPIPage() {
           <div>
             <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-3">
               <Code2 className="h-8 w-8 text-primary" />
-              Master API Hub
+              Master API Master Hub
             </h1>
             <p className="text-muted-foreground mt-1">Conecte sua fábrica a qualquer ERP, CRM ou BI Externo</p>
           </div>
@@ -102,7 +92,7 @@ export default function MasterAPIPage() {
                          <Globe className="h-6 w-6" />
                       </div>
                       <div>
-                         <h2 className="font-bold text-sm">Webhooks de Eventos</h2>
+                         <h4 className="font-bold text-sm">Webhooks de Eventos</h4>
                          <p className="text-xs text-muted-foreground mt-1">Configure URLs para receber notificações em tempo real de fim de produção.</p>
                       </div>
                    </div>
@@ -115,7 +105,7 @@ export default function MasterAPIPage() {
                          <Database className="h-6 w-6" />
                       </div>
                       <div>
-                         <h2 className="font-bold text-sm">Data Warehouse Sync</h2>
+                         <h4 className="font-bold text-sm">Data Warehouse Sync</h4>
                          <p className="text-xs text-muted-foreground mt-1">Exportação bruta diária via SFTP ou Azure Blob Storage.</p>
                       </div>
                    </div>
@@ -123,18 +113,7 @@ export default function MasterAPIPage() {
              </Card>
           </div>
 
-        {/* A aba de uso reaproveita a consulta da pagina e o projeto desliga
-            refetchOnWindowFocus (src/lib/queryConfig.ts), entao testar a chave
-            em outro aplicativo e voltar deixava "nunca usada" ate recarregar.
-            Abrir a aba agora relê. */}
-        <Tabs
-          value={aba}
-          className="space-y-6"
-          onValueChange={(valor) => {
-            irParaAba(valor);
-            if (valor === 'logs' && podeGerenciar) void recarregarChaves();
-          }}
-        >
+        <Tabs defaultValue="docs" className="space-y-6">
           <TabsList className="bg-muted/50 p-1">
              <TabsTrigger value="docs" className="gap-2">
                 <Terminal className="h-4 w-4" />
@@ -156,13 +135,11 @@ export default function MasterAPIPage() {
                       </CardTitle>
                       <CardDescription>Siga o padrão JSON:API para integração bidirecional</CardDescription>
                    </div>
-                   {/* asChild: sem ele sai <a><button>, dois controles focaveis
-                       para um unico link (mesmo achado UI-24 da navegacao). */}
-                   <Button asChild variant="link" className="text-xs font-bold gap-1 text-primary p-0">
-                      <a href={OPENAPI_SPEC_URL} target="_blank" rel="noopener noreferrer">
+                   <a href={OPENAPI_SPEC_URL} target="_blank" rel="noopener noreferrer">
+                      <Button variant="link" className="text-xs font-bold gap-1 text-primary p-0">
                          Abrir no OpenAPI <ExternalLink className="h-3 w-3" />
-                      </a>
-                   </Button>
+                      </Button>
+                   </a>
                 </CardHeader>
                 <CardContent className="p-0">
                    <div className="divide-y divide-border/30">
@@ -184,7 +161,7 @@ export default function MasterAPIPage() {
                            {ep.params && (
                               <div className="mt-4 flex flex-wrap gap-2">
                                  {ep.params.split(', ').map(p => (
-                                   <Badge key={p} variant="secondary" className="text-[11px] bg-muted/50 text-muted-foreground border-none">
+                                   <Badge key={p} variant="secondary" className="text-[9px] bg-muted/50 text-muted-foreground border-none">
                                       {p}
                                    </Badge>
                                  ))}
@@ -209,12 +186,7 @@ export default function MasterAPIPage() {
 {`const response = await fetch('${apiBase}/jobs', {
   method: 'POST',
   headers: {
-    // 1) JWT do gateway: a função roda com verify_jwt = true, então sem este
-    //    cabeçalho o Supabase responde 401 antes de olhar a chave do ERP.
-    //    Use a chave publicável (anon) do projeto — NUNCA a service_role.
-    'Authorization': 'Bearer <chave_publicavel_do_projeto>',
-    // 2) Chave do ERP, emitida em "Chaves da API ERP" (exibida uma única vez
-    //    na criação). É outra credencial, não substitui a de cima.
+    // Chave emitida em "Chaves da API ERP" (exibida uma única vez na criação)
     'x-api-key': 'fgv_live_<sua_chave>',
     'Content-Type': 'application/json'
   },
@@ -236,13 +208,13 @@ const data = await response.json();
              </Card>
           </TabsContent>
 
-          <TabsContent value="logs" className="space-y-6">
+          <TabsContent value="logs">
              <Card className="glass-card">
                 <CardHeader className="pb-3">
                    <CardTitle className="text-sm font-black uppercase tracking-widest">Uso das chaves da API</CardTitle>
                    <CardDescription>
-                      Último acesso registrado por chave (public.erp_api_keys.last_used_at). O histórico
-                      por requisição recebida do ERP/CRM está no painel de webhooks abaixo.
+                      Último acesso registrado por chave (public.erp_api_keys.last_used_at). A API não guarda
+                      histórico por requisição.
                    </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -252,10 +224,6 @@ const data = await response.json();
                       </p>
                    ) : isLoading ? (
                       <p className="text-sm text-muted-foreground">Carregando chaves…</p>
-                   ) : !podeGerenciar ? (
-                      <p className="text-sm text-muted-foreground">
-                         O registro de uso das chaves é restrito a manager/admin.
-                      </p>
                    ) : chaves.length === 0 ? (
                       <p className="text-sm text-muted-foreground">Nenhuma chave emitida ainda.</p>
                    ) : (
@@ -275,8 +243,6 @@ const data = await response.json();
                    )}
                 </CardContent>
              </Card>
-
-             <WebhookLogsPanel />
           </TabsContent>
         </Tabs>
       </div>
