@@ -13,6 +13,7 @@ const enviarFoto = vi.fn();
 vi.mock('../services/packagingService', () => ({
   packagingService: { uploadDefectPhoto: (...a: unknown[]) => enviarFoto(...a) },
 }));
+vi.mock('@/features/auth', () => ({ useAuth: () => ({ user: { id: 'usuario-de-teste' } }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 // O upload devolve o caminho do objeto (packagingService.uploadDefectPhoto),
