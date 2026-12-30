@@ -185,55 +185,55 @@ export default function SecurityDashboard() {
       {/* Main Content */}
       <Tabs {...propriedadesAbas} className="space-y-4">
         <TabsList className="flex flex-wrap h-auto w-full gap-1">
-          <TabsTrigger value="overview" className="gap-2">
+          <TabsTrigger value="overview" className="gap-2" aria-label="Visão Geral">
             <LayoutDashboard className="h-4 w-4" />
             <span className="hidden md:inline">Visão Geral</span>
           </TabsTrigger>
-          <TabsTrigger value="devices" className="gap-2">
+          <TabsTrigger value="devices" className="gap-2" aria-label="Sessões">
             <Smartphone className="h-4 w-4" />
             <span className="hidden md:inline">Sessões</span>
           </TabsTrigger>
-          <TabsTrigger value="mfa" className="gap-2">
+          <TabsTrigger value="mfa" className="gap-2" aria-label="MFA">
             <Key className="h-4 w-4" />
             <span className="hidden md:inline">MFA</span>
           </TabsTrigger>
-          <TabsTrigger value="password" className="gap-2">
+          <TabsTrigger value="password" className="gap-2" aria-label="Senha">
             <KeyRound className="h-4 w-4" />
             <span className="hidden md:inline">Senha</span>
           </TabsTrigger>
-          <TabsTrigger value="alerts" className="gap-2">
+          <TabsTrigger value="alerts" className="gap-2" aria-label="Alertas">
             <Bell className="h-4 w-4" />
             <span className="hidden md:inline">Alertas</span>
           </TabsTrigger>
-          <TabsTrigger value="events" className="gap-2">
+          <TabsTrigger value="events" className="gap-2" aria-label="Eventos">
             <Activity className="h-4 w-4" />
             <span className="hidden md:inline">Eventos</span>
           </TabsTrigger>
-          <TabsTrigger value="blocked" className="gap-2">
+          <TabsTrigger value="blocked" className="gap-2" aria-label="IPs">
             <ShieldAlert className="h-4 w-4" />
             <span className="hidden md:inline">IPs</span>
           </TabsTrigger>
-          <TabsTrigger value="geo" className="gap-2">
+          <TabsTrigger value="geo" className="gap-2" aria-label="Geo">
             <Globe className="h-4 w-4" />
             <span className="hidden md:inline">Geo</span>
           </TabsTrigger>
-          <TabsTrigger value="ratelimit" className="gap-2">
+          <TabsTrigger value="ratelimit" className="gap-2" aria-label="Rate Limit">
             <Settings className="h-4 w-4" />
             <span className="hidden md:inline">Rate Limit</span>
           </TabsTrigger>
-          <TabsTrigger value="permissions" className="gap-2">
+          <TabsTrigger value="permissions" className="gap-2" aria-label="Permissões">
             <Users className="h-4 w-4" />
             <span className="hidden md:inline">Permissões</span>
           </TabsTrigger>
-          <TabsTrigger value="audit" className="gap-2">
+          <TabsTrigger value="audit" className="gap-2" aria-label="Auditoria">
             <Lock className="h-4 w-4" />
             <span className="hidden md:inline">Auditoria</span>
           </TabsTrigger>
-          <TabsTrigger value="csp" className="gap-2">
+          <TabsTrigger value="csp" className="gap-2" aria-label="CSP">
             <ShieldAlert className="h-4 w-4" />
             <span className="hidden md:inline">CSP</span>
           </TabsTrigger>
-          <TabsTrigger value="rls" className="gap-2">
+          <TabsTrigger value="rls" className="gap-2" aria-label="RLS">
             <Database className="h-4 w-4" />
             <span className="hidden md:inline">RLS</span>
           </TabsTrigger>
