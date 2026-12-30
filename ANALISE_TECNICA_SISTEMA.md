@@ -1,5 +1,9 @@
 # Relatório de Análise Técnica — FAST GRAVAÇÕES ES v2
 
+> **Documento histórico (2026-05-20).** Números e achados abaixo valem para aquela data; não use como
+> estado corrente. Para o estado atual, consulte a branch `contexto` (`docs/contexto/`) e
+> `docs/auditorias/atualizacao-2026-12-14/`.
+
 **Data:** 2026-05-20  
 
 > ⚠️ **Documento histórico de 2026** — os números e a lista de pendências não refletem o
