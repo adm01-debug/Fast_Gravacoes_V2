@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -25,11 +20,8 @@ import { AlertRiskPanel } from './execution/AlertRiskPanel';
 import { SupplyList } from './execution/SupplyList';
 import { AdjustmentParameters } from './execution/AdjustmentParameters';
 import { ReplacementParts } from './execution/ReplacementParts';
-import { ChecklistSection } from '@/features/maintenance/components/execution/ChecklistSection';
-import { RegulagemSection } from '@/features/maintenance/components/execution/RegulagemSection';
-import { GeneralInfoSection } from '@/features/maintenance/components/execution/GeneralInfoSection';
 
-export interface ExecutionAlert {
+interface ExecutionAlert {
   alert_type: string;
   parameter_name?: string;
   expected_range?: string;
@@ -80,8 +72,6 @@ interface MaintenanceExecutionModalProps {
     execution_alerts?: ExecutionAlert[];
     failure_risk_detected?: boolean;
   }) => void;
-  /** True while the parent's completeMaintenance mutation is in flight — disables the confirm button to prevent duplicate submissions on rapid clicks. */
-  isSubmitting?: boolean;
 }
 
 export function MaintenanceExecutionModal({
@@ -90,7 +80,6 @@ export function MaintenanceExecutionModal({
   schedule,
   recordId,
   onComplete,
-  isSubmitting = false,
 }: MaintenanceExecutionModalProps) {
   const { checklists } = useTPM();
   const { sheets: technicalSheets } = useTechnicalSheets();
@@ -129,7 +118,7 @@ export function MaintenanceExecutionModal({
     notes?: string;
     photo_url?: string;
   }>>({});
-  const [parts, setParts] = useState<Array<{ _key: string; name: string; code: string; quantity: number }>>([]);
+  const [parts, setParts] = useState<Array<{ name: string; code: string; quantity: number }>>([]);
   const [signature, setSignature] = useState('');
   const [isUploading, setIsUploading] = useState(false);
 
@@ -192,42 +181,39 @@ export function MaintenanceExecutionModal({
     if (!sheet) return;
 
     const ranges = sheet?.settings_ranges || {};
+    const newAlerts: typeof activeAlerts = [];
 
-    // Use functional update so we read the *current* activeAlerts (not a stale
-    // closure capture) when preserving evidence_urls on existing alerts.
-    setActiveAlerts(prevAlerts => {
-      const newAlerts: typeof prevAlerts = [];
+    const checkRange = (name: string, value: string, range: { min?: string; max?: string } | undefined) => {
+      if (!range || (!range.min && !range.max)) return;
+      const val = parseFloat(value.replace(/[^0-9.]/g, ''));
+      if (isNaN(val) && value !== '') return;
 
-      const checkRange = (name: string, value: string, range: { min?: string; max?: string } | undefined) => {
-        if (!range || (!range.min && !range.max)) return;
-        const val = parseFloat(value.replace(/[^0-9.]/g, ''));
-        if (isNaN(val) && value !== '') return;
+      const min = range.min ? parseFloat(range.min.replace(/[^0-9.]/g, '')) : -Infinity;
+      const max = range.max ? parseFloat(range.max.replace(/[^0-9.]/g, '')) : Infinity;
 
-        const min = range.min ? parseFloat(range.min.replace(/[^0-9.]/g, '')) : -Infinity;
-        const max = range.max ? parseFloat(range.max.replace(/[^0-9.]/g, '')) : Infinity;
+      if (!isNaN(val) && (val < min || val > max)) {
+        // Find existing alert to preserve evidence_urls
+        const existingAlert = activeAlerts.find(a => a.parameter_name === name);
 
-        if (!isNaN(val) && (val < min || val > max)) {
-          const existingAlert = prevAlerts.find(a => a.parameter_name === name);
-          newAlerts.push({
-            alert_type: 'out_of_range',
-            parameter_name: name,
-            expected_range: `Mín: ${range.min || '-'} / Máx: ${range.max || '-'}`,
-            actual_value: value,
-            severity: 'critical',
-            description: `Risco de Perda: ${name} fora do intervalo recomendado (${value}).`,
-            evidence_urls: existingAlert?.evidence_urls || [],
-            is_critical_risk: true
-          });
-        }
-      };
+        newAlerts.push({
+          alert_type: 'out_of_range',
+          parameter_name: name,
+          expected_range: `Mín: ${range.min || '-'} / Máx: ${range.max || '-'}`,
+          actual_value: value,
+          severity: 'critical',
+          description: `Risco de Perda: ${name} fora do intervalo recomendado (${value}).`,
+          evidence_urls: existingAlert?.evidence_urls || [],
+          is_critical_risk: true
+        });
+      }
+    };
 
-      checkRange('Passadas de Rodo', adjustmentParams.squeegee_passes, ranges.squeegee_passes);
-      checkRange('Pressão', adjustmentParams.pressure, ranges.pressure);
-      checkRange('Velocidade', adjustmentParams.speed, ranges.speed);
-      checkRange('Temperatura', adjustmentParams.temperature, ranges.temperature);
+    checkRange('Passadas de Rodo', adjustmentParams.squeegee_passes, ranges.squeegee_passes);
+    checkRange('Pressão', adjustmentParams.pressure, ranges.pressure);
+    checkRange('Velocidade', adjustmentParams.speed, ranges.speed);
+    checkRange('Temperatura', adjustmentParams.temperature, ranges.temperature);
 
-      return newAlerts;
-    });
+    setActiveAlerts(newAlerts);
   }, [adjustmentParams, selectedSheetId, technicalSheets]);
 
   useEffect(() => {
@@ -262,7 +248,7 @@ export function MaintenanceExecutionModal({
   };
 
   const handleAddPart = () => {
-    setParts([...parts, { _key: crypto.randomUUID(), name: '', code: '', quantity: 1 }]);
+    setParts([...parts, { name: '', code: '', quantity: 1 }]);
   };
 
   const handleRemovePart = (index: number) => {
@@ -449,13 +435,32 @@ export function MaintenanceExecutionModal({
         <ScrollArea className="flex-1 pr-4 -mr-4">
           <div className="space-y-6 py-4">
             {/* Checklist Items */}
-            <ChecklistSection
-              checklist={checklist}
-              responses={responses}
-              onResponseUpdate={handleResponseUpdate}
-              onFileUpload={handleFileUpload}
-              isUploading={isUploading}
-            />
+            {checklist ? (
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <CheckCircle2 className="h-5 w-5 text-success" />
+                  Checklist Obrigatório
+                </h3>
+                <div className="space-y-3">
+                  {checklist.items?.map((item) => (
+                    <ChecklistItem
+                      key={item.id}
+                      item={item}
+                      response={responses[item.id]}
+                      onUpdate={(updates) => handleResponseUpdate(item.id, updates)}
+                      onFileUpload={(file) => handleFileUpload(item.id, file)}
+                      isUploading={isUploading}
+                    />
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3 p-4 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700">
+                <AlertTriangle className="h-5 w-5" />
+                <p className="text-sm">Nenhum checklist configurado para este tipo de manutenção.</p>
+              </div>
+            )}
+
             {/* Alert/Risk Monitoring */}
             <AlertRiskPanel
               alerts={activeAlerts}
@@ -464,45 +469,231 @@ export function MaintenanceExecutionModal({
             />
 
             {/* Technical Sheet & Adjustments */}
-            <RegulagemSection
-              machineId={schedule.machine_id}
-              technicalSheets={technicalSheets}
-              selectedSheetId={selectedSheetId}
-              onSheetChange={setSelectedSheetId}
-              adjustmentParams={adjustmentParams}
-              setAdjustmentParams={setAdjustmentParams}
-              activeAlerts={activeAlerts}
-              suppliesUsed={suppliesUsed}
-              setSuppliesUsed={setSuppliesUsed}
-              qualityResponses={qualityResponses}
-              setQualityResponses={setQualityResponses}
-              onAlertEvidenceUpload={handleAlertEvidenceUpload}
-              isUploading={isUploading}
-            />
+            <div className="space-y-4 pt-4 border-t border-border/50">
+              <h3 className="text-lg font-semibold flex items-center gap-2">
+                <Zap className="h-5 w-5 text-amber-500" />
+                Regulagem Técnica
+              </h3>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Vincular Ficha Técnica (Obrigatório) *</Label>
+                  <Select
+                    value={selectedSheetId || ""}
+                    onValueChange={(value) => setSelectedSheetId(value || null)}
+                  >
+                    <SelectTrigger className={!selectedSheetId ? "border-destructive/50" : ""}>
+                      <SelectValue placeholder="Selecione o Produto/Técnica..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {technicalSheets.filter(s => s.recommended_machine_id === schedule.machine_id).map(sheet => (
+                        <SelectItem key={sheet.id} value={sheet.id}>{sheet.title} ({sheet.techniques?.name || 'Técnica'})</SelectItem>
+                      ))}
+                      {technicalSheets.filter(s => s.recommended_machine_id !== schedule.machine_id).length > 0 && (
+                        <>
+                          <Separator className="my-2" />
+                          <p className="px-2 py-1 text-[10px] font-bold uppercase text-muted-foreground">Outras Máquinas</p>
+                          {technicalSheets.filter(s => s.recommended_machine_id !== schedule.machine_id).map(sheet => (
+                            <SelectItem key={sheet.id} value={sheet.id}>{sheet.title} (Outra Máquina)</SelectItem>
+                          ))}
+                        </>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <AdjustmentParameters
+                  adjustmentParams={adjustmentParams}
+                  setAdjustmentParams={setAdjustmentParams}
+                  activeAlerts={activeAlerts}
+                  selectedSheetId={selectedSheetId}
+                  technicalSheets={technicalSheets}
+                />
+
+                {/* Real-time Alerts Panel */}
+                {activeAlerts.length > 0 && (
+                  <div className="space-y-3">
+                    <Label className="text-xs font-bold text-destructive uppercase flex items-center gap-1">
+                      <AlertTriangle className="h-3 w-3" /> Alertas de Risco Identificados
+                    </Label>
+                    <div className="space-y-2">
+                      {activeAlerts.map((alert, idx) => (
+                        <div key={idx} className="p-3 rounded-lg bg-destructive/5 border border-destructive/20 flex items-start justify-between gap-3">
+                          <div className="flex-1 space-y-1">
+                            <p className="text-sm font-semibold text-destructive">{alert.description}</p>
+                            <p className="text-[10px] text-muted-foreground">Range: {alert.expected_range}</p>
+                            {alert.evidence_urls.length > 0 && (
+                              <div className="flex flex-wrap gap-2 mt-2">
+                                {alert.evidence_urls.map((url, i) => (
+                                  <img key={i} src={url} alt="Evidência" className="h-10 w-10 object-cover rounded border" />
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex flex-col items-end gap-2">
+                            <div className="relative">
+                              <Input
+                                type="file"
+                                className="hidden"
+                                id={`evidence-${idx}`}
+                                accept="image/*"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) handleAlertEvidenceUpload(idx, file);
+                                }}
+                                disabled={isUploading}
+                              />
+                              <Label
+                                htmlFor={`evidence-${idx}`}
+                                className="inline-flex items-center justify-center rounded-md text-[10px] font-medium border border-destructive/20 bg-background hover:bg-destructive/5 h-7 px-2 cursor-pointer gap-1 text-destructive"
+                              >
+                                <Camera className="h-3 w-3" /> Anexar Evidência
+                              </Label>
+                            </div>
+                            {alert.is_critical_risk && alert.evidence_urls.length === 0 && (
+                              <Badge variant="outline" className="text-[8px] bg-destructive/10 text-destructive border-destructive/20 uppercase">
+                                Bloqueante
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {selectedSheetId && technicalSheets.find(s => s.id === selectedSheetId)?.setup_instructions && (
+                  <div className="p-4 rounded-lg bg-blue-500/5 border border-blue-500/10 space-y-2">
+                    <Label className="text-xs text-blue-700 font-bold uppercase flex items-center gap-1">
+                      <Info className="h-3 w-3" /> Setup e Preparação
+                    </Label>
+                    <p className="text-xs text-blue-800 whitespace-pre-wrap">
+                      {technicalSheets.find(s => s.id === selectedSheetId)?.setup_instructions}
+                    </p>
+                  </div>
+                )}
+
+                {/* Supplies Used Tracking */}
+                {selectedSheetId && Object.keys(suppliesUsed).length > 0 && (
+                  <SupplyList
+                    supplies={suppliesUsed}
+                    onUpdate={(id, updates) => setSuppliesUsed(prev => ({
+                      ...prev,
+                      [id]: { ...prev[id], ...updates }
+                    }))}
+                  />
+                )}
+
+                {selectedSheetId && technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist && (technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist?.length || 0) > 0 && (
+                  <div className="space-y-3 pt-2">
+                    <Label className="text-sm font-semibold flex items-center gap-2">
+                      <CheckSquare className="h-4 w-4 text-emerald-500" />
+                      Checklist de Qualidade (Obrigatório)
+                    </Label>
+                    <div className="grid grid-cols-1 gap-3">
+                      {technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist?.map((item) => (
+                        <div key={item.id} className="space-y-2 p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/10">
+                          <div className="flex items-center gap-3">
+                            <Checkbox
+                              id={`quality-${item.id}`}
+                              checked={qualityResponses[item.id]?.approved || false}
+                              onCheckedChange={(checked) => setQualityResponses(prev => ({
+                                ...prev,
+                                [item.id]: { ...prev[item.id], approved: !!checked }
+                              }))}
+                            />
+                            <Label htmlFor={`quality-${item.id}`} className="text-sm cursor-pointer flex-1">
+                              {item.description}
+                              {item.required && <span className="text-destructive ml-1">*</span>}
+                            </Label>
+                          </div>
+                          {!qualityResponses[item.id]?.approved && (
+                            <div className="pl-7">
+                              <Input
+                                placeholder="Justificativa da reprovação/pendência..."
+                                className="h-8 text-xs bg-background"
+                                value={qualityResponses[item.id]?.justification || ""}
+                                onChange={(e) => setQualityResponses(prev => ({
+                                  ...prev,
+                                  [item.id]: { ...prev[item.id], justification: e.target.value }
+                                }))}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
 
             {/* General Info */}
-            <GeneralInfoSection
-              downtime={downtime}
-              onDowntimeChange={setDowntime}
-              totalCost={totalCost}
-              onTotalCostChange={setTotalCost}
-              notes={notes}
-              onNotesChange={setNotes}
-              parts={parts}
-              onAddPart={handleAddPart}
-              onRemovePart={handleRemovePart}
-              onUpdatePart={handleUpdatePart}
-              signature={signature}
-              onSignatureChange={setSignature}
-            />
+            <div className="space-y-4 pt-4 border-t border-border/50">
+              <h3 className="text-lg font-semibold">Informações Gerais</h3>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2">
+                    <Clock className="h-4 w-4" /> Tempo de Máquina Parada (min)
+                  </Label>
+                  <Input
+                    type="number"
+                    value={downtime}
+                    onChange={(e) => setDowntime(parseInt(e.target.value) || 0)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Custo Total (Opcional)</Label>
+                  <Input
+                    type="number"
+                    placeholder="R$ 0,00"
+                    value={totalCost}
+                    onChange={(e) => setTotalCost(parseFloat(e.target.value) || 0)}
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Observações Adicionais</Label>
+                <Textarea
+                  placeholder="Relate problemas encontrados, peças trocadas, etc."
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  className="min-h-[80px]"
+                />
+              </div>
+
+              {/* Parts Replacement */}
+              <ReplacementParts
+                parts={parts}
+                onAdd={handleAddPart}
+                onRemove={handleRemovePart}
+                onUpdate={handleUpdatePart}
+              />
+
+              {/* Signature */}
+              <div className="space-y-4 pt-4 border-t border-border/50">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <PenTool className="h-5 w-5 text-primary" />
+                  Assinatura Digital
+                </h3>
+                <div className="p-4 border border-dashed rounded-lg bg-muted/20 text-center">
+                  <Input
+                    placeholder="Assine aqui (Nome Completo)"
+                    value={signature}
+                    onChange={(e) => setSignature(e.target.value)}
+                    className="max-w-md mx-auto text-center font-serif italic text-lg"
+                  />
+                  <p className="text-[10px] text-muted-foreground mt-2">Esta assinatura declara a veracidade dos dados informados.</p>
+                </div>
+              </div>
+            </div>
           </div>
         </ScrollArea>
 
         <DialogFooter className="mt-6">
-          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>Cancelar</Button>
-          <Button onClick={handleComplete} disabled={isSubmitting} className="gap-2">
+          <Button variant="outline" onClick={onClose}>Cancelar</Button>
+          <Button onClick={handleComplete} className="gap-2">
             <CheckCircle2 className="h-4 w-4" />
-            {isSubmitting ? 'Salvando...' : 'Concluir Manutenção'}
+            Concluir Manutenção
           </Button>
         </DialogFooter>
       </DialogContent>
