@@ -1,4 +1,4 @@
-import { useShiftHandovers, useShiftPendingTasks, SHIFT_TYPE_LABELS, ShiftHandover, ShiftPendingTask } from '@/hooks/useShiftHandover';
+import { useShiftHandovers, useShiftPendingTasks, SHIFT_TYPE_LABELS, ShiftPendingTask } from '@/hooks/useShiftHandover';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -35,7 +35,7 @@ export function ShiftHandoverWidget() {
   return (
     <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.35s]">
       <CardHeader className="pb-2 pt-3 px-3">
-        <CardTitle className="text-sm font-display flex items-center justify-between">
+        <CardTitle className="text-sm text-title flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-orange-500/20">
               <ArrowRightLeft className="h-3.5 w-3.5 text-orange-400" />
@@ -58,7 +58,7 @@ export function ShiftHandoverWidget() {
           <div className="p-2 rounded-lg bg-secondary/30 border border-border/20 space-y-2">
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Último Turno</p>
-              <Badge variant="outline" className="text-[9px] h-4 border-orange-500/30 text-orange-400">
+              <Badge variant="outline" className="text-[11px] h-4 border-orange-500/30 text-orange-400">
                 {SHIFT_TYPE_LABELS[lastHandover.shift_type as keyof typeof SHIFT_TYPE_LABELS].split(' ')[0]}
               </Badge>
             </div>
@@ -75,8 +75,8 @@ export function ShiftHandoverWidget() {
                 <p className="text-[11px] font-medium truncate">
                   {lastHandover.outgoing_profile?.full_name?.split(' ')[0]} → {lastHandover.incoming_profile?.full_name?.split(' ')[0] || 'Pendente'}
                 </p>
-                <p className="text-[9px] text-muted-foreground">
-                  {format(parseDateOnly(lastHandover.shift_date)!, "dd 'de' MMM", { locale: ptBR })}
+                <p className="text-[11px] text-muted-foreground">
+                  {format(parseDateOnly(lastHandover.shift_date) ?? new Date(), "dd 'de' MMM", { locale: ptBR })}
                 </p>
               </div>
             </div>
@@ -107,7 +107,7 @@ export function ShiftHandoverWidget() {
                     task.priority === 'critical' ? "bg-red-500" : task.priority === 'high' ? "bg-orange-500" : "bg-blue-500"
                   )} />
                   <p className="text-[10px] font-medium flex-1 truncate">{task.title}</p>
-                  <Badge variant="secondary" className="text-[8px] h-3.5 px-1 font-mono uppercase">
+                  <Badge variant="secondary" className="text-[11px] h-3.5 px-1 font-mono uppercase">
                     {task.machine?.code || 'GERAL'}
                   </Badge>
                 </div>
