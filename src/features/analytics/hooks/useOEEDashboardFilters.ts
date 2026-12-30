@@ -1,6 +1,7 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { startOfDay, endOfDay, subDays } from 'date-fns';
 import { toast } from 'sonner';
+import { useSearchParams } from 'react-router-dom';
 
 export interface OEEDashboardFilters {
   period: string;
@@ -29,28 +30,31 @@ export interface OEELossFilters extends Omit<OEEQueryFilters, 'startDate' | 'end
   endDate: string;
 }
 
+function readUrlParam(key: string, fallback: string): string {
+  const params = new URLSearchParams(window.location.search);
+  return params.get(key) ?? fallback;
+}
+
 export function useOEEDashboardFilters() {
-  const [period, setPeriod] = useState('30');
-  const [machineId, setMachineId] = useState('all');
-  const [techniqueId, setTechniqueId] = useState('all');
-  const [studioId, setStudioId] = useState('all');
-  const [shift, setShift] = useState('all');
-  const [activeTab, setActiveTab] = useState('overview');
+  const [period, setPeriod] = useState(() => readUrlParam('period', '30'));
+  const [machineId, setMachineId] = useState(() => readUrlParam('machineId', 'all'));
+  const [techniqueId, setTechniqueId] = useState(() => readUrlParam('techniqueId', 'all'));
+  const [studioId, setStudioId] = useState(() => readUrlParam('studioId', 'all'));
+  const [shift, setShift] = useState(() => readUrlParam('shift', 'all'));
+  const [activeTab, setActiveTabState] = useState(() => readUrlParam('tab', 'overview'));
+  const [, setSearchParams] = useSearchParams();
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const p = params.get('period');
-    const m = params.get('machineId');
-    const t = params.get('techniqueId');
-    const s = params.get('shift');
-    const tab = params.get('tab');
-
-    if (p) setPeriod(p);
-    if (m) setMachineId(m);
-    if (t) setTechniqueId(t);
-    if (s) setShift(s);
-    if (tab) setActiveTab(tab);
-  }, []);
+  // A.18.45: a aba lida da URL nao voltava para ela ao clicar; agora o clique
+  // tambem grava `?tab=` (replace, para nao empilhar historico a cada troca).
+  const setActiveTab = useCallback((next: string) => {
+    setActiveTabState(next);
+    setSearchParams((params) => {
+      const novos = new URLSearchParams(params);
+      if (next === 'overview') novos.delete('tab');
+      else novos.set('tab', next);
+      return novos;
+    }, { replace: true });
+  }, [setSearchParams]);
 
   const dateRange = useMemo<OEEDateRange>(() => {
     const now = new Date();
