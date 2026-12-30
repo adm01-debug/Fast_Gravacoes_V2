@@ -24,8 +24,7 @@ npm run test           # Vitest unit tests (single run)
 npm run test:watch     # Vitest watch mode
 npm run test:coverage  # Vitest with v8 coverage
 npm run test:e2e       # Playwright e2e (auto-runs `npm run preview` as webServer)
-npm run ci             # quality:any (ratchet de any) + build + e2e
-```
+npm run ci             # quality:any && build && test:e2e (package.json:52)```
 
 Run a single unit test file or test:
 ```bash
@@ -62,17 +61,18 @@ Package manager: **npm** (`npm ci --legacy-peer-deps`, exactly what `ci.yml`, `d
 ### Feature modules vs. shared layers
 There are two parallel organizational schemes — respect the existing one when extending:
 
-- `src/features/<domain>/` — self-contained domains (`auth`, `jobs`, `inventory`, `production`, `maintenance`, `analytics`, `notifications`, `admin`, `packaging`, `logistics`) with their own `components/`, `hooks/`, `services/`, `types/`, and a barrel `index.ts`. Import features through their barrel (e.g. `@/features/auth`), not deep paths. Exception: files *inside* a feature import siblings by deep path (e.g. `@/features/jobs/services/techniquesService` from `src/features/jobs/hooks`) — importing your own feature's barrel creates a module cycle. Auth, RBAC, MFA, and session management all live in `src/features/auth`.
-- `src/components/<area>/` — large catalog of UI grouped by domain area; `src/components/ui/` is the shadcn/ui primitive layer (configured via `components.json`, alias `@/components/ui`).
+- `src/features/<domain>/` — self-contained domains (`auth`, `jobs`, `inventory`, `production`, `maintenance`, `analytics`, `notifications`, `packaging`, `logistics`, `admin`) with their own `components/`, `hooks/`, `services/`, `types/`, and a barrel `index.ts`. Import features through their barrel (e.g. `@/features/auth`), not deep paths. Exception: files *inside* a feature import siblings by deep path (e.g. `@/features/jobs/services/techniquesService` from `src/features/jobs/hooks`) — importing your own feature's barrel creates a module cycle. Auth, RBAC, MFA, and session management all live in `src/features/auth`.- `src/components/<area>/` — large catalog of UI grouped by domain area; `src/components/ui/` is the shadcn/ui primitive layer (configured via `components.json`, alias `@/components/ui`).
 - `src/hooks/`, `src/contexts/`, `src/services/`, `src/lib/`, `src/schemas/`, `src/types/` — cross-cutting shared layers.
 
 ### Backend integration
-- `src/integrations/supabase/client.ts` exports the typed `supabase` client (`import { supabase } from "@/integrations/supabase/client"`). **This file is auto-generated — do not hand-edit.** Its custom `global.fetch` instruments PostgREST/RPC calls for latency + error telemetry via `@/lib/logger`. `src/integrations/supabase/types.ts` is the generated `Database` type.
+- `src/integrations/supabase/client.ts` exports the typed `supabase` client (`import { supabase } from "@/integrations/supabase/client"`). **This file is maintained by hand** (only `types.ts` is generated) — its `storage`/`fetch` options are edited directly. Its custom `global.fetch` instruments PostgREST/RPC calls for latency + error telemetry via `@/lib/logger`. `src/integrations/supabase/types.ts` is the generated `Database` type.
 - `supabase/functions/<name>/` are Deno Edge Functions (ERP API, Bitrix24 sync, ML predictions, PDF/Excel generation, push/email, security/login checks, cron jobs, etc.); shared helpers live in `supabase/functions/_shared`.
 - `supabase/migrations/` holds the SQL schema history.
 
 ### Cross-cutting infrastructure in `src/lib`
 Reusable resilience/IO utilities tested in `src/test/`: `circuitBreaker.ts`, `rateLimiter.ts`, `retryWithBackoff.ts`, `sanitize.ts`, `validation.ts`, `errorHandling.ts`, `offlineStorage.ts` (offline-first sync), plus export helpers (`pdfExport`, `excelExport`, `*Export.ts`) and `logger.ts`. The app is offline-capable (PWA with its own service worker, `public/sw.js`, versioned by `__BUILD_ID__` — the project does not use `vite-plugin-pwa`; offline data lives in `OfflineSyncProvider` / `OfflineSyncContext`).
+
+**Service worker upgrade:** `npm run build` runs `scripts/ci/inject-sw-version.mjs`, which replaces `__BUILD_ID__` in `public/sw.js`; the cache name `fast-grava-<BUILD_ID>` changes every build, and `activate` deletes the caches from older builds. `sw.js` calls `skipWaiting()` on install and `clients.claim()` on activate, so the new worker takes control immediately while the open tab keeps running the old bundle. `useServiceWorkerUpdate` (`src/hooks/useServiceWorkerUpdate.ts`) watches the registration: when a worker reaches `installed` (or is already `waiting`) and the tab is controlled, `UpdateAvailableBanner` shows "Nova versao disponivel" with a reload button; the operator chooses when to reload so nothing being typed is lost. The observation logic is exported as `observarAtualizacaoDoWorker` and covered by `useServiceWorkerUpdate.test.ts`.
 
 ## Conventions
 
@@ -81,8 +81,7 @@ Reusable resilience/IO utilities tested in `src/test/`: `circuitBreaker.ts`, `ra
 - **Server state:** TanStack React Query. **Client/global state:** React Context (in `src/contexts`) — the project does not use Zustand.
 - **Styling:** Tailwind (`tailwind.config.ts`) + shadcn/ui; default theme is **dark** (`next-themes`, `defaultTheme="dark"`). Use `cn()` from `@/lib/utils` for class merging.
 - **i18n:** `i18next` / `react-i18next`, locales in `src/i18n/locales`. User-facing strings are Portuguese.
-- **TypeScript:** strict-ish (`noImplicitAny`, `strictNullChecks`; `noUnusedLocals`/`noUnusedParameters` are **off** in `tsconfig.app.json` and `tsconfig.node.json`, and the unused-code ratchet `scripts/check-unused-baseline.mjs` covers that gap). Note ESLint downgrades many rules to warnings for this large pre-existing codebase, but keeps `react-hooks/rules-of-hooks` and `no-debugger` as errors.
-- **Monitoring:** Sentry is initialized in `main.tsx`; Web Vitals are forwarded to Sentry.
+- **TypeScript:** strict-ish (`noImplicitAny`, `strictNullChecks`; `noUnusedLocals`/`noUnusedParameters` estão **off** em `tsconfig.app.json:18-19` e `tsconfig.node.json:17-18` — a checagem de código morto é feita pelo gate `check-unused-baseline.mjs`). Note ESLint downgrades many rules to warnings for this large pre-existing codebase, but keeps `react-hooks/rules-of-hooks` and `no-debugger` as errors.- **Monitoring:** Sentry is initialized in `main.tsx`; Web Vitals are forwarded to Sentry.
 
 ## Git hooks (Husky)
 
