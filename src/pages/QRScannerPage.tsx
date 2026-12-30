@@ -8,7 +8,7 @@ import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
 import { QrCode, History, BarChart3, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { useSmartBack } from "@/hooks/use-smart-back";
+import { useBackNavigation } from "@/hooks/use-back-navigation";
 import { useRegisterShortcut } from "@/components/shortcuts/KeyboardShortcuts";
 
 const QRScannerPage = () => {
@@ -16,7 +16,9 @@ const QRScannerPage = () => {
   // A.6.7: abrir o scanner pelo atalho/QR nao deixava caminho de volta — a
   // unica saida era o menu. Volta para onde a pessoa estava; se nao existe
   // historico interno (link direto), abre o painel em vez de repetir o scanner.
-  const { canGoBack, goBack } = useSmartBack("/dashboard");
+  // O destino sem histórico era "/dashboard", rota que não existe (o painel é
+  // "/") — a pessoa caía em 404 ao abrir o scanner por link direto.
+  const { canGoBack, voltar: goBack } = useBackNavigation({ fallbackTo: "/", origin: "button" });
 
   // A.8.40: `useRegisterShortcut` existia e ninguem usava. O operador que
   // acabou de escanear troca de aba no teclado (1/2/3) sem soltar o leitor.
@@ -50,7 +52,7 @@ const QRScannerPage = () => {
             </Button>
           ) : (
             <Button variant="ghost" size="sm" asChild aria-label="Ir para o painel">
-              <Link to="/dashboard">
+              <Link to="/">
                 <ArrowLeft className="h-4 w-4 mr-1" />
                 Painel
               </Link>

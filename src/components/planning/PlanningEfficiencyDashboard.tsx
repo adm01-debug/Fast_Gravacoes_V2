@@ -7,10 +7,7 @@ import { logger } from '@/lib/logger';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
-  BarChart3, Target, Zap, Clock,
-  ArrowUpRight, AlertTriangle, Sparkles, ChevronDown, ChevronUp, Activity,
-  LayoutGrid, BrainCircuit } from 'lucide-react';
+import { BarChart3, Target, Zap, Clock, AlertTriangle, Sparkles, ChevronDown, ChevronUp, Activity, LayoutGrid, BrainCircuit } from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
 import { useSmartSequencingWithActions } from '@/features/jobs';
 import { useLoadBalancingWithActions } from '@/features/analytics/hooks/useLoadBalancingWithActions';
@@ -19,7 +16,7 @@ import { useMTBFMTTR } from '@/features/production';
 import { OEETrendChart } from '@/features/analytics/components/oee/OEETrendChart';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 export function PlanningEfficiencyDashboard() {
   const { jobs } = useSchedulingData();
@@ -96,7 +93,7 @@ export function PlanningEfficiencyDashboard() {
             <div className="p-2 bg-primary/10 rounded-lg group-hover:bg-primary/20 transition-colors">
               <Target className="h-5 w-5 text-primary" />
             </div>
-            <div className="flex items-center gap-1 text-[9px] font-black text-primary animate-pulse tracking-tighter">
+            <div className="flex items-center gap-1 text-[11px] font-black text-primary animate-pulse tracking-tighter">
               <Sparkles className="h-2.5 w-2.5" />
               AI-DRIVEN ENGINE
             </div>
@@ -179,7 +176,7 @@ export function PlanningEfficiencyDashboard() {
               <Activity className="h-5 w-5 text-purple-400" />
             </div>
             {reliabilitySummary.criticalMachines.length > 0 && (
-              <Badge variant="destructive" className="text-[8px] px-1 py-0 h-4">RISCO ALTO</Badge>
+              <Badge variant="destructive" className="text-[11px] px-1 py-0 h-4">RISCO ALTO</Badge>
             )}
           </div>
           <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mb-1">Confiabilidade de Ativos</p>
@@ -212,7 +209,7 @@ export function PlanningEfficiencyDashboard() {
               ))}
             </div>
             {reliabilitySummary.criticalMachines.length > 0 && (
-              <p className="text-[9px] text-red-400/80 leading-tight italic">
+              <p className="text-[11px] text-red-400/80 leading-tight italic">
                 Atenção: {reliabilitySummary.criticalMachines[0].machineName} apresenta MTBF crítico.
               </p>
             )}
@@ -243,17 +240,17 @@ export function PlanningEfficiencyDashboard() {
             </div>
           </div>
           <div className="space-y-1 mt-1">
-            <div className="flex justify-between text-[8px] text-muted-foreground uppercase font-semibold">
+            <div className="flex justify-between text-[11px] text-muted-foreground uppercase font-semibold">
               <span>Disponibilidade</span>
               <span>{Math.round(stats.oeeData?.overallAvailability || 0)}%</span>
             </div>
             <Progress value={stats.oeeData?.overallAvailability || 0} className="h-0.5 bg-blue-500/10" />
-            <div className="flex justify-between text-[8px] text-muted-foreground uppercase font-semibold">
+            <div className="flex justify-between text-[11px] text-muted-foreground uppercase font-semibold">
               <span>Desempenho</span>
               <span>{Math.round(stats.oeeData?.overallPerformance || 0)}%</span>
             </div>
             <Progress value={stats.oeeData?.overallPerformance || 0} className="h-0.5 bg-blue-500/10" />
-            <div className="flex justify-between text-[8px] text-muted-foreground uppercase font-semibold">
+            <div className="flex justify-between text-[11px] text-muted-foreground uppercase font-semibold">
               <span>Qualidade</span>
               <span>{Math.round(stats.oeeData?.overallQuality || 0)}%</span>
             </div>
@@ -300,29 +297,27 @@ export function PlanningEfficiencyDashboard() {
                         </span>
                       </div>
                       <div className="flex gap-1 h-1.5">
-                        {tech.machines.map((machine, idx) => (
-                          <TooltipProvider key={machine.machine.id}>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <div
-                                  className={cn(
-                                    "flex-1 rounded-sm transition-all cursor-help",
-                                    machine.occupancyRate > 95 ? "bg-red-500" :
-                                    machine.occupancyRate > 80 ? "bg-warning" :
-                                    machine.occupancyRate < 20 ? "bg-blue-400/50" : "bg-primary/40"
-                                  )}
-                                />
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p className="text-[10px] font-bold">{machine.machine.name}</p>
-                                <p className="text-[10px]">{Math.round(machine.occupancyRate)}% de ocupação</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
+                        {tech.machines.map((machine, _idx) => (
+                          <Tooltip key={machine.machine.id}>
+                            <TooltipTrigger asChild>
+                              <div
+                                className={cn(
+                                  "flex-1 rounded-sm transition-all cursor-help",
+                                  machine.occupancyRate > 95 ? "bg-red-500" :
+                                  machine.occupancyRate > 80 ? "bg-warning" :
+                                  machine.occupancyRate < 20 ? "bg-blue-400/50" : "bg-primary/40"
+                                )}
+                              />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p className="text-[10px] font-bold">{machine.machine.name}</p>
+                              <p className="text-[10px]">{Math.round(machine.occupancyRate)}% de ocupação</p>
+                            </TooltipContent>
+                          </Tooltip>
                         ))}
                       </div>
                       {tech.isUnbalanced && (
-                        <p className="text-[8px] text-warning flex items-center gap-1 mt-1">
+                        <p className="text-[11px] text-warning flex items-center gap-1 mt-1">
                           <AlertTriangle className="h-2 w-2" /> Desbalanceado (∆ {Math.round(tech.maxOccupancy - tech.minOccupancy)}%)
                         </p>
                       )}
