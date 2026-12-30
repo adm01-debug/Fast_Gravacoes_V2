@@ -2758,6 +2758,59 @@ export type Database = {
         }
         Relationships: []
       }
+      packaging_sla_overrides: {
+        Row: {
+          client: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          notes: string | null
+          sla_packaging_hours: number
+          sla_total_hours: number
+          sla_triage_hours: number
+          technique_id: string | null
+          updated_at: string
+          warning_threshold_pct: number
+        }
+        Insert: {
+          client?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          sla_packaging_hours?: number
+          sla_total_hours?: number
+          sla_triage_hours?: number
+          technique_id?: string | null
+          updated_at?: string
+          warning_threshold_pct?: number
+        }
+        Update: {
+          client?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          sla_packaging_hours?: number
+          sla_total_hours?: number
+          sla_triage_hours?: number
+          technique_id?: string | null
+          updated_at?: string
+          warning_threshold_pct?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "packaging_sla_overrides_technique_id_fkey"
+            columns: ["technique_id"]
+            isOneToOne: false
+            referencedRelation: "techniques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       packaging_task_checklist: {
         Row: {
           checked_at: string | null
@@ -2815,6 +2868,8 @@ export type Database = {
           assigned_to: string | null
           completed_at: string | null
           created_at: string
+          delay_category: string | null
+          delay_reason: string | null
           id: string
           job_id: string
           notes: string | null
@@ -2826,12 +2881,15 @@ export type Database = {
           status: string
           total_weight_kg: number | null
           updated_at: string
+          was_overdue_on_complete: boolean
         }
         Insert: {
           approved_quantity?: number
           assigned_to?: string | null
           completed_at?: string | null
           created_at?: string
+          delay_category?: string | null
+          delay_reason?: string | null
           id?: string
           job_id: string
           notes?: string | null
@@ -2843,12 +2901,15 @@ export type Database = {
           status?: string
           total_weight_kg?: number | null
           updated_at?: string
+          was_overdue_on_complete?: boolean
         }
         Update: {
           approved_quantity?: number
           assigned_to?: string | null
           completed_at?: string | null
           created_at?: string
+          delay_category?: string | null
+          delay_reason?: string | null
           id?: string
           job_id?: string
           notes?: string | null
@@ -2860,6 +2921,7 @@ export type Database = {
           status?: string
           total_weight_kg?: number | null
           updated_at?: string
+          was_overdue_on_complete?: boolean
         }
         Relationships: [
           {
