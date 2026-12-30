@@ -21,10 +21,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # main NUNCA cancela: run cancelado na main nao conclui com 'success', e o
-  # deploy.yml (workflow_run com conclusion == 'success') nunca dispara.
-  # Em PR/branch continua cancelando (economia de runner em push repetido).
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: true
 
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 1: Lint + type-check
