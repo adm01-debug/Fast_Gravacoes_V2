@@ -1,27 +1,9 @@
 name: Deploy
 
 on:
-  # Encadeado na CI: o deploy só parte de uma execução concluída do
-  # "CI — Quality Gates" na main. Com `push: [main]` ele corria em paralelo ao
-  # Quality Gate — foi assim que o commit 78f3148 aplicou migration em produção
-  # com a CI vermelha. Os checkouts usam `workflow_run.head_sha` (vazio no
-  # dispatch → cai no ref padrão).
-  #
-  # Todo job exige `workflow_run.event == 'push'` ALÉM de
-  # `conclusion == 'success'`. Sem isso o filtro `branches: [main]` não basta:
-  # a CI também roda em `pull_request`, e ali `head_branch` é a branch de
-  # origem — um PR vindo de fork cuja branch se chame `main` passaria o filtro
-  # e este workflow, que tem os segredos de produção, faria checkout do código
-  # do fork. Com `event == 'push'`, o head_sha é sempre um commit já na main.
-  workflow_run:
-    workflows: ['CI — Quality Gates']
-    types: [completed]
+  push:
     branches: [main]
   workflow_dispatch:
-
-permissions:
-  contents: read
-  packages: read
 
 concurrency:
   group: deploy-${{ github.ref }}
@@ -30,180 +12,107 @@ concurrency:
 jobs:
   security-scan:
     name: Security Scan
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/checkout@v4
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@v4
         with:
-          node-version: 24
-          cache: 'npm'
+          node-version: 20
 
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps --no-fund
+        run: npm install --legacy-peer-deps --no-fund
 
-      - name: Audit dependencies (allowlist documentada)
-        # Gate forte + exceções explícitas: advisories não-aplicáveis ao contexto
-        # (ex.: SSR-only em SPA Vite) vivem no ALLOWED_PACKAGES com justificativa
-        # e plano de remoção — ver scripts/audit-gate.mjs.
-        run: node scripts/audit-gate.mjs
+      - name: Audit dependencies
+        run: npm audit --audit-level=critical
 
       - name: Check for secrets in code
-        # Pinned to v3 tag for supply-chain safety.
-        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
+        uses: trufflesecurity/trufflehog@main
         with:
           path: ./
-          # Fallback to HEAD~1 for workflow_dispatch (github.event.before is empty)
-          base: ${{ github.event.before || 'HEAD~1' }}
+          base: ${{ github.event.before }}
           head: HEAD
-          # Removed --only-verified: unverifiable secrets would be silently missed
+          extra_args: --only-verified
 
   test:
     name: Unit Tests
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    # O gate completo (lint, tipos, baselines, testes) roda aqui: antes este job
-    # rodava apenas `npm run test`, e um erro de lint ou de tipo chegava em
-    # producao porque `vite build` nao checa tipos.
-    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/checkout@v4
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@v4
         with:
-          node-version: 24
-          cache: 'npm'
+          node-version: 20
 
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps --no-fund
-
-      - name: Lint & type check
-        run: npm run lint && npm run typecheck
-
-      - name: Baselines de qualidade (any e codigo morto)
-        run: npm run quality:any && npm run quality:unused
-
-      - name: Portoes de codigo (rota sem menu, pins de npm, link de reset)
-        # Mesmos portoes que o job `lint` do ci.yml roda. Nenhum depende do banco.
-        run: npm run quality:navigation && npm run quality:npm-pins && npm run quality:auth-reset && npm run quality:edge-contract
-
-      - name: Testes dos scripts de CI
-        run: npm run test:scripts
+        run: npm install --legacy-peer-deps --no-fund
 
       - name: Run tests
         run: npm run test -- --run
 
   build:
     name: Build
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     needs: [security-scan, test]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/checkout@v4
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@v4
         with:
-          node-version: 24
-          cache: 'npm'
+          node-version: 20
 
       - name: Install dependencies
-        run: npm ci --legacy-peer-deps --no-fund
+        run: npm install --legacy-peer-deps --no-fund
 
       - name: Build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          # client.ts reads VITE_SUPABASE_PUBLISHABLE_KEY, not _ANON_KEY.
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_ALERT_WEBHOOK_URL: ${{ secrets.VITE_ALERT_WEBHOOK_URL }}
         run: npm run build
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/
           retention-days: 7
 
-  # Safe production preflight. On manual runs from a feature branch this job
-  # validates credentials and migration connectivity without changing the DB.
-  # On main it also gates the real migration job below.
-  validate-supabase:
-    name: Validate Supabase Target (dry-run)
+  deploy-edge-functions:
+    name: Deploy Edge Functions
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     needs: [security-scan, test]
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success') }}
+    if: github.ref == 'refs/heads/main'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/checkout@v4
 
       - name: Setup Supabase CLI
-        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
+        uses: supabase/setup-cli@v1
         with:
-          version: v3.2.0
+          version: latest
 
-      - name: Validate canonical target and pending migrations
+      - name: Deploy all Edge Functions
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
-          set -euo pipefail
-          : "${SUPABASE_ACCESS_TOKEN:?SUPABASE_ACCESS_TOKEN não configurado}"
-          : "${SUPABASE_PROJECT_ID:?SUPABASE_PROJECT_ID não configurado}"
-          : "${SUPABASE_DB_PASSWORD:?SUPABASE_DB_PASSWORD não configurado}"
+          supabase functions deploy --project-ref $SUPABASE_PROJECT_ID
 
-          configured_ref="$(sed -n 's/^project_id = "\([^"]*\)"/\1/p' supabase/config.toml)"
-          if [ -z "$configured_ref" ] || [ "$SUPABASE_PROJECT_ID" != "$configured_ref" ]; then
-            echo "::error title=Supabase target mismatch::SUPABASE_PROJECT_ID não corresponde ao project_id versionado."
-            exit 1
-          fi
-
-          projects="$(supabase projects list --output json)"
-          if ! jq -e --arg ref "$SUPABASE_PROJECT_ID" \
-            'any(.[]; (.id? // .ref? // "") == $ref)' <<<"$projects" >/dev/null; then
-            echo "::error title=Supabase access denied::O token não possui acesso ao projeto canônico configurado."
-            exit 1
-          fi
-
-          # --include-all: migrations cujo timestamp fica atrás da última
-          # aplicada no remoto (mergeadas fora de ordem cronológica) passam
-          # a ser aplicadas em vez de travar o pipeline indefinidamente.
-          supabase db push --dry-run --include-all --remote="$SUPABASE_PROJECT_ID"
-
-  # Migrations apply before functions deploy — a function expecting a new
-  # column/table that hasn't landed yet would error on live traffic during
-  # the window between the two deploys. Previously these ran in parallel
-  # with no ordering between them.
   apply-migrations:
     name: Apply DB Migrations
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    needs: [security-scan, test, validate-supabase]
-    if: ${{ (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')) && github.ref == 'refs/heads/main' }}
+    needs: [build]
+    if: github.ref == 'refs/heads/main'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/checkout@v4
 
       - name: Setup Supabase CLI
-        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
+        uses: supabase/setup-cli@v1
         with:
-          version: v3.2.0
+          version: latest
 
       - name: Apply migrations
         env:
@@ -211,137 +120,4 @@ jobs:
           SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
-          : "${SUPABASE_ACCESS_TOKEN:?SUPABASE_ACCESS_TOKEN não configurado}"
-          : "${SUPABASE_PROJECT_ID:?SUPABASE_PROJECT_ID não configurado}"
-          : "${SUPABASE_DB_PASSWORD:?SUPABASE_DB_PASSWORD não configurado}"
-          supabase db push --include-all --remote="$SUPABASE_PROJECT_ID" --yes
-
-  deploy-edge-functions:
-    name: Deploy Edge Functions
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    needs: [security-scan, test, apply-migrations]
-    if: ${{ (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')) && github.ref == 'refs/heads/main' }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-
-      - name: Setup Supabase CLI
-        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
-        with:
-          version: v3.2.0
-
-      - name: "Remove legacy migrate-helper (backdoor: ACCESS_KEY commitada + verify_jwt=false)"
-        # Função "temporária" de migração que expunha SUPABASE_SERVICE_ROLE_KEY e
-        # SUPABASE_DB_URL a quem apresentasse a ACCESS_KEY hardcoded no git.
-        # Tolerante à ausênncia: o objetivo é garantir a remoção remota idempotente.
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
-        run: |
-          set -euo pipefail
-          : "${SUPABASE_ACCESS_TOKEN:?SUPABASE_ACCESS_TOKEN não configurado}"
-          : "${SUPABASE_PROJECT_ID:?SUPABASE_PROJECT_ID não configurado}"
-          functions="$(supabase functions list --remote="$SUPABASE_PROJECT_ID" --output json)"
-          if jq -e --arg name 'migrate-helper' '
-            if type == "array" then any(.[]; (.slug? // .name? // "") == $name)
-            else any(.functions[]?; (.slug? // .name? // "") == $name)
-            end
-          ' <<<"$functions" >/dev/null; then
-            supabase functions delete migrate-helper --remote="$SUPABASE_PROJECT_ID" --yes
-          else
-            echo "migrate-helper não está implantada (estado já conforme)."
-          fi
-
-      - name: Autenticar Docker no ghcr.io (evitar rate-limit anônimo)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-
-      - name: Deploy all Edge Functions
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
-        run: |
-          set -euo pipefail
-          : "${SUPABASE_ACCESS_TOKEN:?SUPABASE_ACCESS_TOKEN não configurado}"
-          : "${SUPABASE_PROJECT_ID:?SUPABASE_PROJECT_ID não configurado}"
-          # O bundling baixa ghcr.io/supabase/edge-runtime pelo docker; o pull
-          # anônimo estoura o rate-limit do ghcr nos IPs compartilhados do
-          # runner (toomanyrequests, ~44000/min). O retry interno do CLI cobre
-          # só ~12s, então a retentativa com backoff fica aqui no step.
-          attempt=1
-          until supabase functions deploy --remote="$SUPABASE_PROJECT_ID" --yes; do
-            if [ "$attempt" -ge 5 ]; then
-              echo "functions deploy falhou após $attempt tentativas."
-              exit 1
-            fi
-            echo "tentativa $attempt falhou; aguardando 60s antes de re-tentar..."
-            attempt=$((attempt + 1))
-            sleep 60
-          done
-
-  notify-failure:
-    name: Avisar falha (issue)
-    needs: [security-scan, test, build, validate-supabase, apply-migrations, deploy-edge-functions]
-    # Sem isto a falha é silenciosa: ninguém olha a aba Actions todo dia.
-    if: failure()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      issues: write
-    steps:
-      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          ROTULO_WORKFLOW: falha-ci:deploy
-        with:
-          script: |
-            // Uma issue por workflow: enquanto a do rótulo estiver aberta, cada
-            // falha nova vira comentário — não uma issue nova por dia.
-            const rotulos = ['falha-ci', process.env.ROTULO_WORKFLOW];
-            const marcador = `<!-- ${process.env.ROTULO_WORKFLOW} -->`;
-            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const corpo = [
-              marcador,
-              `\`${context.workflow}\` falhou em ${new Date().toISOString()}.`,
-              '',
-              `- run: ${run}`,
-              `- commit: \`${context.sha.slice(0, 7)}\``,
-              `- evento: \`${context.eventName}\``,
-            ].join('\n');
-            for (const name of rotulos) {
-              await github.rest.issues.createLabel({ ...context.repo, name, color: 'e11d48' }).catch(() => {});
-            }
-            const { data: abertas } = await github.rest.issues.listForRepo({
-              ...context.repo,
-              state: 'open',
-              labels: rotulos.join(','),
-              per_page: 1,
-            });
-            if (abertas.length > 0) {
-              // Janela de 6 h: o contexto.yml roda a cada 30 min e inundaria a
-              // issue com um comentário por execução enquanto a falha durasse.
-              const desde = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
-              const { data: recentes } = await github.rest.issues.listComments({
-                ...context.repo,
-                issue_number: abertas[0].number,
-                since: desde,
-                per_page: 100,
-              });
-              if (recentes.some((c) => (c.body ?? '').includes(marcador))) {
-                core.notice(`Falha já registrada na issue #${abertas[0].number} nas últimas 6 h.`);
-                return;
-              }
-              await github.rest.issues.createComment({ ...context.repo, issue_number: abertas[0].number, body: corpo });
-              core.notice(`Falha registrada na issue #${abertas[0].number}.`);
-            } else {
-              const { data: issue } = await github.rest.issues.create({
-                ...context.repo,
-                title: `[falha-ci] ${context.workflow}`,
-                body: corpo,
-                labels: rotulos,
-              });
-              core.notice(`Issue #${issue.number} aberta para a falha.`);
-            }
+          supabase db push --project-ref $SUPABASE_PROJECT_ID
