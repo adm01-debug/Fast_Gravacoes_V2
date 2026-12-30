@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { resolveEffectiveSlaSettings } from './resolveEffectiveSlaSettings';
 
 export interface PackagingSettings {
   id: string;
@@ -23,16 +24,11 @@ const DEFAULTS: PackagingSettings = {
   warning_threshold_pct: 75,
 };
 
-type UntypedSupabase = {
-  from: (t: string) => { select: (cols?: string) => { limit: (n: number) => { maybeSingle: () => Promise<{ data: unknown; error: unknown }> } } };
-};
-
 export function usePackagingSettings() {
   return useQuery<PackagingSettings>({
     queryKey: ['packaging-settings'],
     queryFn: async () => {
-      const db = supabase as unknown as UntypedSupabase;
-      const { data, error } = await db.from('packaging_settings').select('*').limit(1).maybeSingle();
+      const { data, error } = await supabase.from('packaging_settings').select('*').limit(1).maybeSingle();
       if (error) throw error;
       return { ...DEFAULTS, ...(data as Partial<PackagingSettings> | null ?? {}) } as PackagingSettings;
     },
@@ -63,27 +59,13 @@ export function computeSla(
   settings: PackagingSettings,
   overrides?: import('./usePackagingSlaOverrides').PackagingSlaOverride[] | null,
 ): SlaInfo {
-  // Resolve effective settings if overrides are provided and task carries job context
+  // N22: a regra "cliente+tecnica > cliente > tecnica > global" morava duplicada
+  // aqui e em usePackagingSlaOverrides. Passou a ter uma unica implementacao em
+  // resolveEffectiveSlaSettings.ts (import tardio do tipo evita ciclo).
   if (overrides && overrides.length > 0 && task.jobs) {
-    // Lazy-import via dynamic require would break bundlers; inline a simple resolver
-    const clientLc = task.jobs.client?.trim().toLowerCase() ?? null;
-    const techId = task.jobs.technique_id ?? null;
-    const active = overrides.filter((o) => o.is_active);
-    const matched =
-      active.find((o) => o.technique_id === techId && o.client && o.client.toLowerCase() === clientLc) ??
-      active.find((o) => o.technique_id === null && o.client && o.client.toLowerCase() === clientLc) ??
-      active.find((o) => o.client === null && o.technique_id === techId) ??
-      null;
-    if (matched) {
-      settings = {
-        ...settings,
-        sla_triage_hours: matched.sla_triage_hours,
-        sla_packaging_hours: matched.sla_packaging_hours,
-        sla_total_hours: matched.sla_total_hours,
-        warning_threshold_pct: matched.warning_threshold_pct,
-      };
-    }
+    settings = resolveEffectiveSlaSettings(task.jobs, settings, overrides).settings;
   }
+
   if (task.status === 'ready_to_ship' || task.status === 'on_hold') {
     return { level: 'ok', elapsedHours: 0, slaHours: 0, progressPct: 0, label: '—' };
   }
