@@ -39,11 +39,7 @@ const TopProgressBar = lazyWithRetry(() => import('../navigation/TopProgressBar'
 
 
 import { useDevice } from '@/hooks/use-device';
-<<<<<<< HEAD
 import { deveRenderizarBarraMobile } from '@/components/navigation/mobileNavVisibility';
-=======
-import { precisaRespiroInferiorDaBarra } from '@/components/navigation/mobileNavVisibility';
->>>>>>> 720dc12616 (fix(layout): barra inferior do tablet nao cobre mais o fim da pagina (A.18.116))
 import { cn } from '@/lib/utils';
 import { useNavigationHotkeys } from '@/hooks/use-navigation-hotkeys';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
@@ -65,11 +61,6 @@ const EmptyFallback = null;
 
 export function MainLayout({ children }: MainLayoutProps) {
   const { isMobile, isTablet } = useDevice();
-<<<<<<< HEAD
-=======
-  // A.18.116: o respiro inferior acompanha a barra, que aparece tambem no tablet.
-  const temBarraInferior = precisaRespiroInferiorDaBarra({ isMobile, isTablet });
->>>>>>> 720dc12616 (fix(layout): barra inferior do tablet nao cobre mais o fim da pagina (A.18.116))
   const location = useLocation();
   const { unreadCount } = useNotifications();
 
@@ -87,7 +78,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   const { isOnline } = useNetworkStatus();
   // A.18.26: mesma sequencia do BackButton (sentinela -> formulario sujo ->
   // historico/pai logico -> telemetria), agora numa implementacao so.
-  const { voltar } = useBackNavigation({ origin: 'swipe' });
+  const { voltar, destino: destinoVoltar } = useBackNavigation({ origin: 'swipe' });
 
 
   // A.18.130: guarda a tela atual para o card "continuar onde parei".
@@ -146,7 +137,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   const gestoVoltarAtivo = useGestoVoltarPreferencia();
 
   // Swipe to back on mobile
-  const { ref: swipeRef, direction: swipeDirection, distance: swipeDistance, swiping: swipingBack } = useSwipeGesture({
+  const { ref: swipeRef, direction: swipeDirection, distance: swipeDistance, swiping: swipingBack, fromEdge } = useSwipeGesture({
     onSwipeRight: () => {
       if (isMobile && location.pathname !== '/' && location.pathname !== '/auth') {
         // Sentinela ativa = dialog aberto — Back fecha o dialog, não
@@ -206,20 +197,18 @@ export function MainLayout({ children }: MainLayoutProps) {
               swiping={swipingBack}
               direction={swipeDirection}
               distance={swipeDistance}
+              fromEdge={fromEdge}
+              destinoFallback={destinoVoltar}
             />
           </Suspense>
 
           {/* Content with proper padding and safe-area insets */}
           <MainContent className={cn(
             "pt-12 md:pt-4",
-<<<<<<< HEAD
             // A.18.116: a barra inferior rende no celular E no tablet
             // (deveRenderizarBarraMobile, ate 1023px). Com `md:pb-4` o respiro
             // sumia em 768-1023px e a barra fixa cobria o fim do conteudo.
             "pb-24 lg:pb-4",
-=======
-            temBarraInferior ? "pb-24" : "pb-4",
->>>>>>> 720dc12616 (fix(layout): barra inferior do tablet nao cobre mais o fim da pagina (A.18.116))
             "px-4 sm:px-6 lg:px-8",
             "min-h-0",
             "transition-all duration-300"
@@ -344,15 +333,10 @@ export function MainLayout({ children }: MainLayoutProps) {
 
           </MainContent>
 
-<<<<<<< HEAD
           {/* Mobile navigation spacer - mesma regra da barra (celular e tablet) */}
           {deveRenderizarBarraMobile({ isMobile, isTablet }) && (
             <div className="h-20 shrink-0" aria-hidden="true" />
           )}
-=======
-          {/* Mobile navigation spacer */}
-          {temBarraInferior && <div className="h-20 shrink-0" aria-hidden="true" />}
->>>>>>> 720dc12616 (fix(layout): barra inferior do tablet nao cobre mais o fim da pagina (A.18.116))
         </main>
 
         {/* Mobile navigation */}
