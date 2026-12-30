@@ -9,8 +9,6 @@ import { Progress } from '@/components/ui/progress';
 import { useExecutiveDashboard, getDateRangePresets, DateRange } from '@/hooks/useExecutiveDashboard';
 import { exportExecutiveDashboardPDF } from '@/lib/pdfExport';
 import { 
-  BarChart, 
-  Bar, 
   XAxis, 
   YAxis, 
   CartesianGrid, 
@@ -21,7 +19,6 @@ import {
   PieChart,
   Pie,
   Cell,
-  Legend,
   AreaChart,
   Area
 } from 'recharts';
@@ -37,13 +34,14 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
-  Zap,
   BarChart3,
   PieChart as PieChartIcon,
   Activity
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { VoiceButton } from '@/components/voice/VoiceCommands';
 
 export default function ExecutiveDashboard() {
   const datePresets = getDateRangePresets();
@@ -143,6 +141,8 @@ export default function ExecutiveDashboard() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in-up">
+        <Breadcrumbs />
+        
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
@@ -153,6 +153,12 @@ export default function ExecutiveDashboard() {
           </div>
           
           <div className="flex items-center gap-3">
+            <VoiceButton onCommand={(cmd) => {
+              if (cmd.startsWith('search:')) {
+                toast.info(`Busca: ${cmd.replace('search:', '')}`);
+              }
+            }} />
+            
             <Select 
               value={selectedRange.label} 
               onValueChange={(value) => {
