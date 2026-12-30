@@ -1,11 +1,15 @@
 import { useMemo, useCallback } from 'react';
 import { ABCCostPool, ABCJobCost, JobCostSummary, TechniqueCostSummary } from './types';
+import type { Database } from '@/integrations/supabase/types';
+
+type Job = Database['public']['Tables']['jobs']['Row'];
+type Technique = Database['public']['Tables']['techniques']['Row'];
 
 interface UseABCCalculationsProps {
   costPools: ABCCostPool[];
   jobCosts: ABCJobCost[];
-  jobs: any[];
-  techniques: any[];
+  jobs: Job[];
+  techniques: Technique[];
 }
 
 export function useABCCalculations({ costPools, jobCosts, jobs, techniques }: UseABCCalculationsProps) {
@@ -16,7 +20,7 @@ export function useABCCalculations({ costPools, jobCosts, jobs, techniques }: Us
 
     const costs = jobCosts.filter(jc => jc.job_id === jobId);
     const totalCost = costs.reduce((sum, c) => sum + Number(c.total_cost), 0);
-    
+
     const costByPool = costPools.map(pool => {
       const poolCosts = costs.filter(c => c.cost_pool_id === pool.id);
       const amount = poolCosts.reduce((sum, c) => sum + Number(c.total_cost), 0);
@@ -47,9 +51,10 @@ export function useABCCalculations({ costPools, jobCosts, jobs, techniques }: Us
       const techniqueJobs = jobs.filter(j => j.technique_id === technique.id);
       const techniqueJobIds = techniqueJobs.map(j => j.id);
       const techniqueCosts = jobCosts.filter(jc => techniqueJobIds.includes(jc.job_id));
-      
+
       const totalCost = techniqueCosts.reduce((sum, c) => sum + Number(c.total_cost), 0);
-      const totalQuantity = techniqueJobs.reduce((sum, j) => sum + (j.produced_quantity ?? j.quantity ?? 0), 0);
+      // Null produced_quantity means "not recorded" — not "fully produced".
+      const totalQuantity = techniqueJobs.reduce((sum, j) => sum + (j.produced_quantity ?? 0), 0);
 
       const costByPool = costPools.map(pool => {
         const poolCosts = techniqueCosts.filter(c => c.cost_pool_id === pool.id);
@@ -77,7 +82,7 @@ export function useABCCalculations({ costPools, jobCosts, jobs, techniques }: Us
   const totals = useMemo(() => {
     const totalBudget = costPools.reduce((sum, p) => sum + Number(p.monthly_budget), 0);
     const totalAllocatedCost = jobCosts.reduce((sum, c) => sum + Number(c.total_cost), 0);
-    const totalPiecesProduced = jobs.reduce((sum, j) => sum + (j.produced_quantity ?? j.quantity ?? 0), 0);
+    const totalPiecesProduced = jobs.reduce((sum, j) => sum + (j.produced_quantity ?? 0), 0);
     const averageUnitCost = totalPiecesProduced > 0 ? totalAllocatedCost / totalPiecesProduced : 0;
 
     return {
