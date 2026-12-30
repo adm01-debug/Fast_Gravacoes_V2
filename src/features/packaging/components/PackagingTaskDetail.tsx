@@ -14,7 +14,7 @@ import { usePackagingSettings, computeSla } from '../hooks/usePackagingSettings'
 import { usePackagingSlaOverrides } from '../hooks/usePackagingSlaOverrides';
 import { DefectTriageForm } from './DefectTriageForm';
 import { PackagingRegisterForm } from './PackagingRegisterForm';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/use-toast';
 import { lerPesoDaBalanca, BalancaError } from '@/lib/balanca';
 import { DEFECT_TYPE_LABELS, DECISION_LABELS, SEVERITY_LABELS, TASK_STATUS_LABELS } from '../types/packaging.schema';
 import { PackagingChecklistPanel } from './PackagingChecklistPanel';
@@ -31,6 +31,7 @@ interface Props {
 export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
   const { task, defects, isLoading, assign, changeStatus, releaseHold, registerPackaging, recordDefect } = usePackagingTask(taskId);
   const { isCoordinator, isManager, isAdmin } = useAuth();
+  const { toast } = useToast();
   const { data: settings } = usePackagingSettings();
   const { data: overrides } = usePackagingSlaOverrides();
   const [showLabel, setShowLabel] = useState(false);
@@ -40,10 +41,6 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
 
   const sla = task && settings ? computeSla(task, settings, overrides) : null;
   const isOverdue = sla?.level === 'overdue';
-  // A OS cancelada poe a tarefa em `on_hold` por gatilho no banco
-  // (trg_job_cancelled_hold_packaging), sem nota nenhuma. Sem olhar o status da
-  // OS, a tela sugeria defeito critico e convidava a liberar um pedido morto.
-  const isJobCancelled = task?.jobs?.status === 'cancelled';
 
   const handleRelease = (status: 'in_triage' | 'packaging') => {
     releaseHold.mutate(
@@ -94,20 +91,7 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
               </Button>
             )}
             {task.status === 'on_hold' && (
-              isJobCancelled ? (
-                <div className="space-y-1 rounded-md border border-destructive/40 p-3">
-                  <p className="text-sm font-medium">Tarefa em espera: OS cancelada</p>
-                  <p className="text-sm text-muted-foreground">
-                    O cancelamento da OS parou o manuseio deste pedido e bloqueia o despacho do envio.
-                    Não libere a tarefa: ela só deve voltar ao fluxo se a OS for reaberta.
-                  </p>
-                  {task.jobs?.cancel_reason && (
-                    <p className="text-xs text-muted-foreground">
-                      Motivo do cancelamento: {task.jobs.cancel_reason}
-                    </p>
-                  )}
-                </div>
-              ) : canRelease ? (
+              canRelease ? (
                 <div className="space-y-2 rounded-md border border-amber-500/40 p-3">
                   <p className="text-sm font-medium">Tarefa em espera</p>
                   <Label htmlFor="release-note" className="text-xs text-muted-foreground">
@@ -159,47 +143,31 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
               </TabsContent>
 
               <TabsContent value="triage" className="pt-4">
-                {/* Defeito com decisao 'rework' dispara trg_packaging_defect_create_rework, que
-                    insere OS nova em 'queue' com parent_job_id = esta OS, sem olhar o status dela.
-                    Em OS cancelada a triagem reabriria producao de pedido morto. */}
-                {isJobCancelled ? (
-                  <p className="text-sm text-muted-foreground">
-                    OS cancelada: não registre defeito por aqui. Defeito com decisão “retrabalho” abre
-                    automaticamente uma OS nova na fila de produção para este pedido, que está cancelado.
-                  </p>
-                ) : (
-                  <>
-                    <p className="text-sm text-muted-foreground mb-3">
-                      Registre peças com defeito encontradas durante a inspeção pós-personalização.
-                    </p>
-                    <DefectTriageForm
-                      taskId={task.id}
-                      defectReasons={settings?.defect_reasons}
-                      submitting={recordDefect.isPending}
-                      onSubmit={async (values) => { await recordDefect.mutateAsync(values); }}
-                    />
-                  </>
-                )}
+                <p className="text-sm text-muted-foreground mb-3">
+                  Registre peças com defeito encontradas durante a inspeção pós-personalização.
+                </p>
+                <DefectTriageForm
+                  taskId={task.id}
+                  submitting={recordDefect.isPending}
+                  onSubmit={async (values) => { await recordDefect.mutateAsync(values); }}
+                />
               </TabsContent>
 
               <TabsContent value="packaging" className="pt-4">
                 {task.status === 'on_hold' ? (
                   <p className="text-sm text-muted-foreground">
-                    {isJobCancelled
-                      ? 'Tarefa em espera porque a OS foi cancelada. Não há embalagem a registrar enquanto o pedido estiver cancelado.'
-                      : 'Tarefa em espera. Registrar embalagem só depois da liberação por coordenador, gerente ou administrador.'}
+                    Tarefa em espera. Registrar embalagem só depois da liberação por coordenador, gerente ou administrador.
                   </p>
                 ) : (
                   <>
                     <PackagingRegisterForm
                       received={task.received_quantity}
-                      defaultPackageTypes={settings?.package_types}
                       submitting={registerPackaging.isPending}
                       onSubmit={async (values) => { await registerPackaging.mutateAsync(values); }}
                       onScaleWeight={async () => {
                         try {
                           const peso = await lerPesoDaBalanca();
-                          toast('Peso lido da balança', { description: `${peso.toFixed(3)} kg` });
+                          toast({ title: 'Peso lido da balança', description: `${peso.toFixed(3)} kg` });
                           return peso;
                         } catch (erro) {
                           // Cancelar o dialogo do navegador nao e' falha: nao avisa nada.
@@ -207,7 +175,7 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
                             throw erro;
                           }
                           const mensagem = erro instanceof Error ? erro.message : 'Falha ao ler a balança.';
-                          toast.error('Não deu para ler a balança', { description: mensagem });
+                          toast({ title: 'Não deu para ler a balança', description: mensagem, variant: 'destructive' });
                           throw erro;
                         }
                       }}
