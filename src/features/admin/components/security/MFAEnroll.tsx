@@ -55,9 +55,9 @@ export function MFAEnroll() {
           </div>
 
           <div className="space-y-2">
-            <span className="text-xs text-muted-foreground">
+            <Label className="text-xs text-muted-foreground">
               Ou insira manualmente: <code className="text-xs text-foreground bg-muted px-1 rounded">{enrollmentData.totp.secret}</code>
-            </span>
+            </Label>
           </div>
 
           <div className="space-y-2">
