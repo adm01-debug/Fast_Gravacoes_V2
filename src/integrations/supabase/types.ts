@@ -136,6 +136,27 @@ export type Database = {
         }
         Relationships: []
       }
+      abc_settings: {
+        Row: {
+          id: string
+          labor_hours_factor: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          id?: string
+          labor_hours_factor?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          labor_hours_factor?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       abc_job_costs: {
         Row: {
           activity_id: string
@@ -1822,6 +1843,7 @@ export type Database = {
           client: string
           created_at: string
           delay_reason: string | null
+          dispatch_deadline: string | null
           end_time: string | null
           estimated_duration: number
           external_ref: string | null
@@ -1857,6 +1879,7 @@ export type Database = {
           client: string
           created_at?: string
           delay_reason?: string | null
+          dispatch_deadline?: string | null
           end_time?: string | null
           estimated_duration?: number
           external_ref?: string | null
@@ -1892,6 +1915,7 @@ export type Database = {
           client?: string
           created_at?: string
           delay_reason?: string | null
+          dispatch_deadline?: string | null
           end_time?: string | null
           estimated_duration?: number
           external_ref?: string | null
@@ -4882,6 +4906,9 @@ export type Database = {
           sample_number: number
           std_deviation: number | null
           values: number[]
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
         }
         Insert: {
           created_at?: string
@@ -4900,6 +4927,9 @@ export type Database = {
           sample_number: number
           std_deviation?: number | null
           values: number[]
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
         }
         Update: {
           created_at?: string
@@ -4918,6 +4948,9 @@ export type Database = {
           sample_number?: number
           std_deviation?: number | null
           values?: number[]
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
         }
         Relationships: [
           {
@@ -6839,6 +6872,16 @@ export type Database = {
       archive_shipment: {
         Args: { p_shipment_id: string; p_archived: boolean }
         Returns: undefined
+      }
+      // AT.47: criacao de envio atomica (INSERT do envio + vinculo do job).
+      criar_envio: {
+        Args: { p_dados: Json }
+        Returns: Json
+      }
+      // AT.47: restauracao de OS arquivada atomica (INSERT em jobs + DELETE do arquivo).
+      restaurar_job_arquivado: {
+        Args: { p_job_id: string }
+        Returns: string
       }
       // F-150: transferencia atomica (UPDATE do local + INSERT da movimentacao).
       transfer_inventory_items: {
