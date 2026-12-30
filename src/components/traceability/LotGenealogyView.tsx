@@ -37,7 +37,7 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
             <div className="p-2 rounded-lg bg-primary/10">
               <GitBranch className="h-6 w-6 text-primary animate-pulse" />
             </div>
-            Genealogia Hyper-Traceability
+            Genealogia do Lote
           </DialogTitle>
           <DialogDescription id="lot-genealogy-description" className="font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
             Mapeamento 360° de componentes e produtos derivados (Audit Ready)
@@ -60,7 +60,7 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
                   <ArrowLeft className="h-4 w-4" />
                   Ancestrais (Insumos/Lotes Pai)
                 </h3>
-                <Badge variant="outline" className="text-[9px] font-black border-blue-500/20 text-blue-500">{parents.length} Componentes</Badge>
+                <Badge variant="outline" className="text-[11px] font-black border-blue-500/20 text-blue-500">{parents.length} Componentes</Badge>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -81,7 +81,7 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
                         </div>
                         <div className="text-right shrink-0 ml-3">
                            <div className="text-[10px] font-black text-blue-600">{item.quantity_used} {item.unit}</div>
-                           <Badge variant="outline" className="text-[8px] h-3.5 mt-1 border-blue-500/10">VERIFICADO</Badge>
+                           <Badge variant="outline" className="text-[11px] h-3.5 mt-1 border-blue-500/10">VERIFICADO</Badge>
                         </div>
                       </CardContent>
                     </Card>
@@ -120,11 +120,11 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
 
                     <div className="grid grid-cols-2 gap-8 mt-8 w-full border-t border-primary/10 pt-6">
                        <div className="flex flex-col">
-                          <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Yield Operacional</span>
+                          <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">Yield Operacional</span>
                           <span className="text-lg font-black text-primary">{Math.round((lot.produced_quantity / lot.quantity) * 100)}%</span>
                        </div>
                        <div className="flex flex-col">
-                          <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Data Produção</span>
+                          <span className="text-[11px] font-black text-muted-foreground uppercase tracking-widest">Data Produção</span>
                           <span className="text-lg font-black text-primary">{format(parseDateOnly(lot.production_date) ?? new Date(), 'dd/MM')}</span>
                        </div>
                     </div>
@@ -140,7 +140,7 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
             {/* Children - Successors */}
             <section className="relative">
               <div className="flex items-center justify-between mb-6">
-                <Badge variant="outline" className="text-[9px] font-black border-success/20 text-success">{children.length} Derivados</Badge>
+                <Badge variant="outline" className="text-[11px] font-black border-success/20 text-success">{children.length} Derivados</Badge>
                 <h3 className="text-xs font-black uppercase tracking-widest flex items-center gap-2 text-success">
                   Sucessores (Produtos Derivados)
                   <ArrowRight className="h-4 w-4" />
@@ -165,7 +165,7 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
                         </div>
                         <div className="shrink-0 ml-3 text-right">
                            <div className="text-[10px] font-black text-success">{item.quantity_used} {item.unit}</div>
-                           <Badge variant="outline" className="text-[8px] h-3.5 mt-1 border-success/10 uppercase">Derivado</Badge>
+                           <Badge variant="outline" className="text-[11px] h-3.5 mt-1 border-success/10 uppercase">Derivado</Badge>
                         </div>
                       </CardContent>
                     </Card>
@@ -187,12 +187,12 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
                    </div>
                    <div>
                       <p className="text-[10px] font-black uppercase tracking-tighter">Chain Consistency</p>
-                      <p className="text-[9px] text-muted-foreground">Integridade verificada via Master API Industrial</p>
+                      <p className="text-[11px] text-muted-foreground">Integridade verificada via Master API Industrial</p>
                    </div>
                 </div>
                 <div className="flex items-center gap-2">
-                   <Badge variant="secondary" className="bg-background/80 text-[8px] font-black border-border/50">NODE_STATUS: SYNCED</Badge>
-                   <Badge variant="secondary" className="bg-background/80 text-[8px] font-black border-border/50">VERSION: 2.11.4</Badge>
+                   <Badge variant="secondary" className="bg-background/80 text-[11px] font-black border-border/50">NODE_STATUS: SYNCED</Badge>
+                   <Badge variant="secondary" className="bg-background/80 text-[11px] font-black border-border/50">VERSION: 2.11.4</Badge>
                 </div>
             </div>
           </div>
