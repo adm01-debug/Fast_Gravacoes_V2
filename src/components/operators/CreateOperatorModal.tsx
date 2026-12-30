@@ -101,7 +101,13 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
       });
 
       if (response.error) {
-        throw new Error(response.error.message);
+        // A.17.46: functions.invoke() transforma qualquer resposta >= 400 num
+        // FunctionsHttpError cujo .message e sempre "Edge Function returned a
+        // non-2xx status code" ? o texto util (e-mail ja cadastrado, Auth fora
+        // do ar) so existe no corpo. Ler o corpo antes de desistir dele.
+        const contexto = (response.error as { context?: { json?: () => Promise<{ error?: string }> } }).context;
+        const corpo = contexto?.json ? await contexto.json().catch(() => null) : null;
+        throw new Error(corpo?.error ?? response.error.message);
       }
 
       const apiError = response.data?.error;

@@ -23,6 +23,14 @@ interface UseBackNavigationOptions {
  * `confirmIfDirty` fazia o Voltar perder a edição; outra contava saída de
  * deep-link antes da confirmação. Aqui fica a única implementação.
  */
+/** Aceita so rota interna em `location.state.from` (evita open redirect). */
+function origemInterna(state: unknown): string | undefined {
+  if (!state || typeof state !== 'object') return undefined;
+  const from = (state as { from?: unknown }).from;
+  if (typeof from !== 'string' || !from.startsWith('/') || from.startsWith('//')) return undefined;
+  return from;
+}
+
 export function useBackNavigation({
   fallbackTo,
   origin = 'button',
@@ -30,8 +38,13 @@ export function useBackNavigation({
   const location = useLocation();
   // A.6.7: quem chegou pelo QR do scanner carrega `origem=/scanner`; o Voltar
   // devolve o operador ao leitor (e a OS seguinte) em vez da rota pai.
+  // A.18.142: a paleta de busca marca a tela de destino com `state.from`
+  // (caminho + query de onde o usuario saiu). Depois de recarregar a pagina o
+  // historico interno se perde; o Voltar usa essa origem em vez do pai logico.
+  const origemDaBusca = origemInterna(location.state);
   const destino = fallbackTo
     ?? scannerReturnPath(new URLSearchParams(location.search))
+    ?? origemDaBusca
     ?? paiDaRota(location.pathname);
   const { canGoBack, goBack } = useSmartBack(destino);
   const { confirmIfDirty } = useDirtyGuard();
