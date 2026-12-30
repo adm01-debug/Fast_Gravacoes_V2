@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useState, useEffect } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -6,25 +7,12 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { DbMachine, DbTechnique } from '@/features/jobs';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { format, addMinutes, parse } from 'date-fns';
 import { Loader2, Plus, Zap } from 'lucide-react';
-
-const quickJobSchema = z.object({
-  order_number: z.string().min(1, 'OS obrigatória'),
-  client: z.string().min(1, 'Cliente obrigatório'),
-  product: z.string().min(1, 'Produto obrigatório'),
-  quantity: z.string().min(1, 'Qtd obrigatória'),
-  technique_id: z.string().min(1, 'Técnica obrigatória'),
-  machine_id: z.string().min(1, 'Máquina obrigatória'),
-  start_time: z.string().min(1, 'Início obrigatório'),
-  end_time: z.string().min(1, 'Fim obrigatório'),
-});
-
-type QuickJobFormValues = z.infer<typeof quickJobSchema>;
+import { quickJobSchema, type QuickJobFormValues } from './quickJobSchema';
 
 interface QuickJobDrawerProps {
   open: boolean;
@@ -110,7 +98,7 @@ export function QuickJobDrawer({
 
       if (error) {
         if (error.message?.includes('Conflito de agendamento')) {
-          toast.error(error.message);
+          toast.error('Conflito de agendamento: máquina já possui job neste horário.');
           return;
         }
         throw error;
@@ -131,7 +119,7 @@ export function QuickJobDrawer({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="sm:max-w-md border-l border-border/40 bg-card/95 backdrop-blur-md">
         <SheetHeader className="pb-6">
-          <SheetTitle className="flex items-center gap-2 text-xl font-display font-bold gradient-text">
+          <SheetTitle className="flex items-center gap-2 text-title gradient-text">
             <Zap className="w-5 h-5 text-primary animate-pulse" />
             Agendamento Rápido
           </SheetTitle>
