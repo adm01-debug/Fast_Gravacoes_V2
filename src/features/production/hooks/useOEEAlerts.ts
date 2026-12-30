@@ -1,11 +1,10 @@
-import { useOEE, MachineOEE } from './useOEE';
+import { useOEE } from './useOEE';
 import { useBusinessConfig } from '@/features/admin';
 import { supabase } from '@/integrations/supabase/client';
 import { useEffect, useRef, useCallback } from 'react';
 import { startOfDay, endOfDay } from 'date-fns';
 import { logger } from '@/lib/logger';
 import { usePushNotifications, useNotificationSounds } from '@/features/notifications';
-import { isRealtimeAlertEnabled } from '@/features/notifications/lib/notificationPreferencesStore';
 import { toast } from 'sonner';
 import { createAppError } from '@/lib/errorHandling';
 
@@ -19,10 +18,10 @@ export function useOEEAlerts() {
   const { sendNotification } = usePushNotifications();
   const { playBottleneckAlert } = useNotificationSounds();
 
-  const checkMetric = useCallback(async (machine: MachineOEE, name: string, value: number, warningThreshold: number, criticalThreshold?: number) => {
-    // Etapa 198 — a preferência vem da fonte única; antes o hook lia uma chave
-    // de localStorage em formato paralelo, que a tela nunca gravava.
-    if (!isRealtimeAlertEnabled('oeeAlerts')) return;
+  const checkMetric = useCallback(async (machine: any, name: string, value: number, warningThreshold: number, criticalThreshold?: number) => {
+    const prefs = localStorage.getItem('notification-preferences');
+    const oeeAlertsEnabled = prefs ? JSON.parse(prefs).oeeAlerts !== false : true;
+    if (!oeeAlertsEnabled) return;
     // Logic to prevent alert spam: only alert once every 4 hours per metric/machine
     const now = Date.now();
     const throttleMs = 4 * 60 * 60 * 1000;
@@ -47,7 +46,7 @@ export function useOEEAlerts() {
         // App notification
         const title = severity === 'CRITICAL' ? `🚨 CRÍTICO: ${name} em Queda` : `⚠️ ALERTA: ${name} Baixo`;
         const body = `${machine.machineName}: ${value.toFixed(1)}% (Limite: ${threshold}%)`;
-
+        
         toast[severity === 'CRITICAL' ? 'error' : 'warning'](title, {
           description: body,
           duration: 10000,
@@ -75,7 +74,7 @@ export function useOEEAlerts() {
           p_threshold: threshold,
           p_severity: severity
         });
-
+        
         lastAlertsRef.current[alertKey] = now;
         logger.info(`Alert triggered for ${machine.machineName}: ${name} is ${value}%`, { machine: machine.machineName, metric: name, value }, CONTEXT);
       } catch (err) {
@@ -87,13 +86,6 @@ export function useOEEAlerts() {
 
   useEffect(() => {
     if (!oeeData || !oeeData.byMachine) return;
-
-    // Skip alerts for the entire effect when there is no real production data —
-    // zero OEE because of missing jobs is not an operational alert.
-    const hasAnyProduction = oeeData.byMachine.some(
-      m => m.totalJobs > 0 && m.plannedProductionMinutes > 0
-    );
-    if (!hasAnyProduction) return;
 
     const thresholds = {
       oee: {
@@ -115,9 +107,6 @@ export function useOEEAlerts() {
     };
 
     oeeData.byMachine.forEach(machine => {
-      // Don't alert on 0% if the machine had no jobs at all in this period
-      if (machine.totalJobs === 0 || machine.plannedProductionMinutes === 0) return;
-
       // Check main metrics
       checkMetric(machine, 'OEE', machine.oee, thresholds.oee.warning, thresholds.oee.critical);
       checkMetric(machine, 'Disponibilidade', machine.availability, thresholds.availability.warning);
