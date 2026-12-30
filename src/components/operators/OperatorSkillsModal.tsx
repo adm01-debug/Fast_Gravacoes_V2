@@ -7,7 +7,6 @@ import { useOperatorSkills, type SkillLevel } from '@/features/production';
 import { useSchedulingData } from '@/features/jobs';
 import type { OperatorWithProfile } from '@/features/production';
 import { Loader2, ShieldCheck, Award, Star, X } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface OperatorSkillsModalProps {
@@ -131,6 +130,7 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label={`Remover competência ${tech?.name || skill.technique_id}`}
                           className="h-8 w-8 text-muted-foreground hover:text-destructive"
                           onClick={() => deleteSkill(skill.id)}
                         >
