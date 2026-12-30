@@ -79,10 +79,11 @@ export function TPMNotificationSettings() {
     setIsSendingTest(true);
     const result = await sendTestNotification(testMachineId, testChannel, force);
 
-    if (result && result.needsValidation && result.machine) {
+    if (result?.needsValidation && result.machine) {
       setValidationData({ machine: result.machine, recipients: result.recipients as ValidationRecipient[] });
       setShowValidation(true);
-    } else if (result && result.success) {
+    } else {
+      // Em falha o toast já avisou; manter o diálogo aberto só geraria novo log de erro.
       setShowValidation(false);
     }
 
@@ -165,7 +166,7 @@ export function TPMNotificationSettings() {
                       <MessageCircle className="h-5 w-5 text-green-500" />
                       <div>
                         <p className="font-medium">WhatsApp</p>
-                        <p className="text-xs text-muted-foreground">Alertas críticos via WhatsApp Business</p>
+                        <p className="text-xs text-muted-foreground">Sem provedor de WhatsApp configurado: a preferência fica salva, mas nenhuma mensagem é enviada por este canal.</p>
                       </div>
                     </div>
                     <Switch

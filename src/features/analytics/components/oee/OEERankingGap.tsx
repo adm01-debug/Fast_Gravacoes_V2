@@ -87,7 +87,7 @@ export const OEERankingGap = memo(function OEERankingGap({
               <div className="text-xs font-black text-destructive">
                 {(item.losses ?? 0).toLocaleString()}
               </div>
-              <p className="text-[9px] font-bold text-muted-foreground uppercase">Peças Perdidas</p>
+              <p className="text-[11px] font-bold text-muted-foreground uppercase">Peças Perdidas</p>
             </>
           ) : (
             <>
@@ -98,7 +98,7 @@ export const OEERankingGap = memo(function OEERankingGap({
                 {isAboveTarget ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
                 {Math.abs(item.gap).toFixed(1)}%
               </div>
-              <p className="text-[9px] font-bold text-muted-foreground uppercase">vs Meta ({targetOEE}%)</p>
+              <p className="text-[11px] font-bold text-muted-foreground uppercase">vs Meta ({targetOEE}%)</p>
             </>
           )}
         </div>
