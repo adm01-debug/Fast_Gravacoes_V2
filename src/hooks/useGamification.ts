@@ -257,6 +257,16 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     rewards: rewardsQuery.data || [],
     balance: balanceQuery.data || 0,
     isLoading: rankingsQuery.isLoading || achievementsQuery.isLoading || rewardsQuery.isLoading,
+    // Etapa 080: sem o erro aqui, a tela mostrava ranking vazio, zero conquista
+    // e saldo 0 quando a leitura falhava — o operador concluia que perdeu os
+    // pontos dele.
+    error: rankingsQuery.error || achievementsQuery.error || rewardsQuery.error,
+    refetchAll: () => {
+      rankingsQuery.refetch();
+      achievementsQuery.refetch();
+      rewardsQuery.refetch();
+      balanceQuery.refetch();
+    },
     periodStart,
     periodEnd,
     calculateRankings: () => calculateRankingsMutation.mutate(period),
