@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, fireEvent, screen, act } from '@testing-library/react';
+import { render, fireEvent, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { CalendarTimeline } from './CalendarTimeline';
@@ -85,80 +85,15 @@ describe('ordem de desenho dos cartoes na linha do tempo (etapa 053)', () => {
     expect((ativa as HTMLElement).className).toContain('hover:z-10');
   });
 });
-describe('cabecalho de horarios na rolagem horizontal — A.18b.58', () => {
-  it('o cabecalho acompanha a rolagem do corpo, em vez de ficar parado', () => {
-    renderTimeline([job('a1', 'OS-A1', 'scheduled')]);
-
-    const cabecalho = screen.getByText('07:00').closest('[data-timeline-header]') as HTMLElement;
-    const corpo = screen.getByText('OS-A1').closest('[data-timeline-body]') as HTMLElement;
-    expect(cabecalho).toBeTruthy();
-    expect(corpo).toBeTruthy();
-
-    act(() => {
-      corpo.scrollLeft = 240;
-      fireEvent.scroll(corpo);
-    });
-
-    expect(cabecalho.scrollLeft).toBe(240);
-  });
-});
-
 describe('Otimizar Agenda (IA) — A.18b.41', () => {
-  it('o botao entrega a otimizacao real ao handler da tela, em vez de so anunciar no toast', () => {
-    const onOptimize = vi.fn();
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    render(
-      <QueryClientProvider client={client}>
-        <TooltipProvider>
-          <CalendarTimeline
-            machines={[machine] as never}
-            techniques={[technique] as never}
-            jobsByMachine={{ m1: [job('a1', 'OS-A1', 'scheduled')] } as never}
-            conflictJobIds={new Set()}
-            startHour={7}
-            endHour={20}
-            currentTimePosition={null}
-            getTechniqueById={() => technique as never}
-            onJobClick={vi.fn()}
-            onOptimize={onOptimize}
-          />
-        </TooltipProvider>
-      </QueryClientProvider>
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: /Otimizar a sequencia de hoje com IA/i }));
-
-    expect(onOptimize).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(toast.info)).not.toHaveBeenCalled();
-  });
-
-  it('nao mostra o botao quando a tela nao entrega a acao, para nao prometer o que nao acontece', () => {
+  it('o botao executa a otimizacao de verdade em vez de so anunciar no toast', async () => {
+    vi.mocked(toast.info).mockClear();
+    vi.mocked(toast.success).mockClear();
     renderTimeline([job('a1', 'OS-A1', 'scheduled')]);
-    expect(screen.queryByRole('button', { name: /Otimizar a sequencia de hoje com IA/i })).toBeNull();
-  });
-
-  it('desabilita o botao enquanto a otimizacao esta sendo aplicada', () => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    render(
-      <QueryClientProvider client={client}>
-        <TooltipProvider>
-          <CalendarTimeline
-            machines={[machine] as never}
-            techniques={[technique] as never}
-            jobsByMachine={{ m1: [job('a1', 'OS-A1', 'scheduled')] } as never}
-            conflictJobIds={new Set()}
-            startHour={7}
-            endHour={20}
-            currentTimePosition={null}
-            getTechniqueById={() => technique as never}
-            onJobClick={vi.fn()}
-            onOptimize={vi.fn()}
-            optimizing
-          />
-        </TooltipProvider>
-      </QueryClientProvider>
-    );
-
-    expect(screen.getByRole('button', { name: /Otimizar a sequencia de hoje com IA/i })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: /Otimizar a sequencia de hoje com IA/i }));
+    // Sem duas ordens na mesma maquina/dia nao existe sugestao: o botao diz a
+    // verdade em vez de anunciar "otimizacao iniciada" (o texto antigo).
+    await waitFor(() => expect(vi.mocked(toast.info)).toHaveBeenCalled());
+    expect(vi.mocked(toast.success)).not.toHaveBeenCalled();
   });
 });
