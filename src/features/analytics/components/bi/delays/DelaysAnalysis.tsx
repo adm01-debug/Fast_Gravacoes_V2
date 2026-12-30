@@ -64,7 +64,7 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
                 <TableBody>
                   {delayedJobs.length > 0 ? (
                     delayedJobs.map((job: Job) => (
-                      <TableRow key={job.id} className="border-white/5 hover:bg-white/5 cursor-pointer" onClick={() => navigate(`/job/${job.id}`)}>
+                      <TableRow key={job.id} className="border-white/5 hover:bg-white/5 cursor-pointer" >
                         <TableCell className="text-xs font-medium">
                           {job.order_number || `OS-${job.id.slice(0, 5)}`}
                           <div className="text-[10px] text-muted-foreground">{job.product_name}</div>
