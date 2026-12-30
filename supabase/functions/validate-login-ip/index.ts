@@ -1,11 +1,11 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { parseOrError } from "../_shared/validate.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
-import { validateIPRequestSchema } from "../_shared/validation.ts";
+import { parseOrError, validateIPRequestSchema } from "../_shared/validation.ts";
 
 // IPv4-only general-prefix CIDR match (any /0-/32, not just /8, /16, /24).
 function ipv4ToInt(ip: string): number | null {
@@ -38,28 +38,22 @@ function getClientIp(req: Request): string | null {
 
 serve(async (req) => {
   // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
-    const apiKey = Deno.env.get('WEBHOOK_API_KEY') || Deno.env.get('CRON_API_KEY');
-    if (!apiKey) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-    const provided = req.headers.get('x-api-key') || req.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
-    if (provided !== apiKey) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
+    // A.21.2/QA.019: a trava compara com WEBHOOK_API_KEY/CRON_API_KEY, que
+    // nunca existiram nos secrets — a function respondia 401 sempre. O guard
+    // padrao do repo e o CRON_SECRET (x-cron-secret ou Bearer), fail-closed
+    // porque escreve em login_audit com service role.
+    const semSegredo = requireCronSecret(req, {
+      failClosed: true,
+      corsHeaders: getCorsHeaders(req),
+    });
+    if (semSegredo) return semSegredo;
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
