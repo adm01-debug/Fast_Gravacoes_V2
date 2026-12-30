@@ -1,8 +1,0 @@
-{
-  "imports": {
-    "std/http/": "https://deno.land/std@0.224.0/http/",
-    "std/dotenv/": "https://deno.land/std@0.224.0/dotenv/",
-    "@supabase/supabase-js": "npm:@supabase/supabase-js",
-    "zod": "npm:zod"
-  }
-}
