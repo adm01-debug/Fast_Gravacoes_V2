@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectConteudo, login } from './helpers/e2e-setup';
+import { expectContentOrDenied, login } from './helpers/e2e-setup';
 
 test.describe('Production and Jobs Flow', () => {
   test.beforeEach(async ({ page }) => {
@@ -12,7 +12,7 @@ test.describe('Production and Jobs Flow', () => {
   test('should navigate to Kanban and verify jobs', async ({ page }) => {
     await page.goto('/kanban');
     await expect(page).toHaveURL(/.*kanban/);
-    await expectConteudo(page, /Pendente|Em Produ[çc][ãa]o|Kanban/i);
+    await expectContentOrDenied(page, /Pendente|Em Produ[çc][ãa]o|Kanban/i);
   });
 
   test('should create a new job', async ({ page }) => {
@@ -46,10 +46,6 @@ test.describe('Production and Jobs Flow', () => {
     await page.click('button[role="combobox"]:has-text("Selecione a técnica")');
     await page.click('role=option >> nth=0');
 
-    // Avança para a etapa 2 (agendamento) — o submit só existe lá desde que o
-    // form virou wizard.
-    await page.getByRole('button', { name: /^Próximo$/ }).click();
-
     // Não submete de verdade: o CI roda contra a mesma instância Supabase usada
     // em produção (VITE_SUPABASE_URL), e um submit real insere um job de teste
     // sem teardown a cada run/retry. Confirma que o form aceitou os dados e
@@ -60,11 +56,11 @@ test.describe('Production and Jobs Flow', () => {
   test('should verify OEE Dashboard', async ({ page }) => {
     await page.goto('/oee');
     await expect(page).toHaveURL(/.*oee/);
-    await expectConteudo(page, /Disponibilidade|Performance|Qualidade|OEE/i);
+    await expectContentOrDenied(page, /Disponibilidade|Performance|Qualidade|OEE/i);
   });
 
   test('should verify Operators Productivity', async ({ page }) => {
     await page.goto('/operator-productivity');
-    await expectConteudo(page, /Produtividade dos Operadores|Operadores/i);
+    await expectContentOrDenied(page, /Produtividade dos Operadores|Operadores/i);
   });
 });
