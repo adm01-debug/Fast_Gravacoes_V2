@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { AlertTriangle, MoveHorizontal, Thermometer } from 'lucide-react';
 
@@ -75,7 +76,7 @@ export function AdjustmentParameters({ adjustmentParameters }: AdjustmentParamet
               </p>
             )}
             {differsFromRecommended && !outOfRange && (
-              <p className="text-[11px] text-warning font-medium">Rec: {recommended}</p>
+              <p className="text-[9px] text-warning font-medium">Rec: {recommended}</p>
             )}
           </div>
         );
