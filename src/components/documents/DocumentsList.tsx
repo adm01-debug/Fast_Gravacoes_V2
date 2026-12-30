@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { StoredEvidenceLink } from '@/components/common/StoredEvidenceLink';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { 
-  FileText, 
-  Image, 
-  File, 
-  Upload, 
-  Search, 
-  CheckCircle, 
-  XCircle, 
+import {
+  FileText,
+  Image,
+  File,
+  Upload,
+  Search,
+  CheckCircle,
+  XCircle,
   AlertCircle,
   Eye,
   Download,
@@ -24,7 +25,7 @@ import { ptBR } from 'date-fns/locale';
 import { TechnicalDocument, useDocuments } from '@/hooks/useDocuments';
 import { DocumentUploadModal } from './DocumentUploadModal';
 import { DocumentViewer } from './DocumentViewer';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/features/auth';
 
 interface DocumentsListProps {
   technicalSheetId?: string;
@@ -36,7 +37,7 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [showUpload, setShowUpload] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState<TechnicalDocument | null>(null);
-  
+
   const { documents, isLoading, deleteDocument } = useDocuments(technicalSheetId);
   const { role } = useAuth();
 
@@ -98,8 +99,12 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
             {filteredDocuments.slice(0, 5).map((doc) => (
               <div
                 key={doc.id}
-                className="flex items-center gap-2 p-2 rounded-lg border hover:bg-muted/20 cursor-pointer transition-colors"
+                role="button"
+                tabIndex={0}
+                aria-label={`Abrir documento ${doc.title}`}
+                className="flex items-center gap-2 p-2 rounded-lg border hover:bg-muted/20 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 onClick={() => setSelectedDocument(doc)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDocument(doc); } }}
               >
                 {getFileIcon(doc.file_type)}
                 <div className="flex-1 min-w-0">
@@ -112,9 +117,9 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
           </div>
         )}
 
-        <DocumentUploadModal 
-          open={showUpload} 
-          onOpenChange={setShowUpload} 
+        <DocumentUploadModal
+          open={showUpload}
+          onOpenChange={setShowUpload}
           technicalSheetId={technicalSheetId}
         />
         <DocumentViewer
@@ -192,7 +197,7 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
                   className="flex items-center gap-4 p-4 rounded-lg border hover:bg-muted/20 transition-colors group"
                 >
                   {getFileIcon(doc.file_type)}
-                  
+
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <p className="font-medium truncate">{doc.title}</p>
@@ -215,21 +220,21 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
                   </div>
 
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Button 
-                      variant="ghost" 
+                    <Button
+                      variant="ghost"
                       size="icon"
                       onClick={() => setSelectedDocument(doc)}
                     >
                       <Eye className="h-4 w-4" />
                     </Button>
                     <Button variant="ghost" size="icon" asChild>
-                      <a href={doc.file_url} download={doc.file_name}>
+                      <StoredEvidenceLink stored={doc.file_url} bucket="technical-documents" download={doc.file_name}>
                         <Download className="h-4 w-4" />
-                      </a>
+                      </StoredEvidenceLink>
                     </Button>
                     {canManage && (
-                      <Button 
-                        variant="ghost" 
+                      <Button
+                        variant="ghost"
                         size="icon"
                         onClick={() => deleteDocument.mutate(doc.id)}
                       >
@@ -244,8 +249,8 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
         )}
       </CardContent>
 
-      <DocumentUploadModal 
-        open={showUpload} 
+      <DocumentUploadModal
+        open={showUpload}
         onOpenChange={setShowUpload}
         technicalSheetId={technicalSheetId}
       />
