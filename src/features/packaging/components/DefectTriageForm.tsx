@@ -16,22 +16,17 @@ import {
   type PackagingDefectSeverity,
   type PackagingDefectDecision,
 } from '../types/packaging.schema';
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import { packagingService } from '../services/packagingService';
 import { toast } from 'sonner';
 
-export interface DefectTriagePayload extends DefectTriageForm {
-  requestId: string;
-}
-
 interface Props {
   taskId: string;
-  onSubmit: (values: DefectTriagePayload) => Promise<void> | void;
+  onSubmit: (values: DefectTriageForm) => Promise<void> | void;
   submitting?: boolean;
 }
 
 export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
-  const campoUid = useId();
   const [uploading, setUploading] = useState(false);
   const form = useForm<DefectTriageFormInput, unknown, DefectTriageForm>({
     resolver: zodResolver(defectTriageFormSchema),
@@ -41,7 +36,6 @@ export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
       severity: 'minor',
       photo_url: '',
       notes: '',
-      loss_reason: '',
     },
   });
 
@@ -60,10 +54,16 @@ export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
   };
 
   const handleFormSubmit = async (values: DefectTriageForm) => {
-    // request_id: chave de idempotência única por submissão. O React Query reusa as
-    // mesmas variables no retry automático; a RPC (F-010) retorna sem efeito se a
-    // mesma chave já foi processada, evitando defeito/quantidade duplicados.
-    await onSubmit({ ...values, requestId: crypto.randomUUID() });
+    if (values.severity === 'critical') {
+      try {
+        await packagingService.updateStatus(taskId, 'on_hold');
+        toast.info('Tarefa colocada em espera — notifique o coordenador');
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : 'Erro ao colocar tarefa em espera');
+        return;
+      }
+    }
+    await onSubmit(values);
   };
 
   return (
@@ -77,12 +77,12 @@ export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
           )}
         </div>
         <div>
-          <Label htmlFor={`${campoUid}-1`}>Tipo de defeito</Label>
+          <Label>Tipo de defeito</Label>
           <Select
             value={form.watch('defect_type')} /* eslint-disable-line react-hooks/incompatible-library -- RHF watch() nao memoizavel por design */
             onValueChange={(v) => form.setValue('defect_type', v as PackagingDefectType)}
           >
-            <SelectTrigger id={`${campoUid}-1`}><SelectValue /></SelectTrigger>
+            <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               {Object.entries(DEFECT_TYPE_LABELS).map(([k, label]) => (
                 <SelectItem key={k} value={k}>{label}</SelectItem>
@@ -91,12 +91,12 @@ export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
           </Select>
         </div>
         <div>
-          <Label htmlFor={`${campoUid}-2`}>Severidade</Label>
+          <Label>Severidade</Label>
           <Select
             value={form.watch('severity')}
             onValueChange={(v) => form.setValue('severity', v as PackagingDefectSeverity)}
           >
-            <SelectTrigger id={`${campoUid}-2`}><SelectValue /></SelectTrigger>
+            <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               {Object.entries(SEVERITY_LABELS).map(([k, label]) => (
                 <SelectItem key={k} value={k}>{label}</SelectItem>
@@ -105,12 +105,12 @@ export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
           </Select>
         </div>
         <div>
-          <Label htmlFor={`${campoUid}-3`}>Decisão</Label>
+          <Label>Decisão</Label>
           <Select
             value={form.watch('decision') ?? ''}
             onValueChange={(v) => form.setValue('decision', v as PackagingDefectDecision)}
           >
-            <SelectTrigger id={`${campoUid}-3`}><SelectValue placeholder="Selecione uma decisão" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder="Selecione uma decisão" /></SelectTrigger>
             <SelectContent>
               {Object.entries(DECISION_LABELS).map(([k, label]) => (
                 <SelectItem key={k} value={k}>{label}</SelectItem>
@@ -163,18 +163,6 @@ export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
         <Textarea id="notes" rows={3} {...form.register('notes')} />
         {form.formState.errors.notes && (
           <p className="text-xs text-destructive mt-1">{form.formState.errors.notes.message}</p>
-        )}
-      </div>
-      <div>
-        <Label htmlFor="loss_reason">Motivo da perda</Label>
-        <Textarea
-          id="loss_reason"
-          rows={2}
-          placeholder="Obrigatório quando a rejeição superar 5% da quantidade recebida"
-          {...form.register('loss_reason')}
-        />
-        {form.formState.errors.loss_reason && (
-          <p className="text-xs text-destructive mt-1">{form.formState.errors.loss_reason.message}</p>
         )}
       </div>
       {form.watch('severity') === 'critical' && (
