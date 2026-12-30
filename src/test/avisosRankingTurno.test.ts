@@ -16,19 +16,19 @@ const mutations = readFileSync(
   'utf8',
 );
 
-describe('A.10.57 ? aviso de ranking e de turno', () => {
-  it('o c?lculo do ranking registra o aviso em push_notifications', () => {
+describe('A.10.57 - aviso de ranking e de turno', () => {
+  it('o calculo do ranking registra o aviso em push_notifications', () => {
     expect(ranking).toMatch(/from\("push_notifications"\)\s*\n?\s*\.insert\(\{/);
     expect(ranking).toMatch(/type: "ranking_fechado"/);
     expect(ranking).toMatch(/period_start/);
   });
 
-  it('n?o repete o aviso quando o mesmo per?odo j? foi anunciado', () => {
+  it('nao repete o aviso quando o mesmo periodo ja foi anunciado', () => {
     expect(ranking).toMatch(/\.from\("push_notifications"\)\s*\n?\s*\.select\("id"\)/);
     expect(ranking).toMatch(/if \(existente\) return false;/);
   });
 
-  it('falha do aviso n?o derruba o c?lculo do ranking', () => {
+  it('falha do aviso nao derruba o calculo do ranking', () => {
     expect(ranking).toMatch(/try \{\s*avisoEnviado = await registrarAvisoRanking/);
     expect(ranking).toMatch(/catch \(avisoError\) \{[\s\S]{0,120}console\.error/);
   });
