@@ -313,7 +313,6 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
-   "src/constants/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/a11y.ts",
    "src/lib/utils.ts"
@@ -1112,8 +1111,7 @@
   "src/components/jobs/JobQuickActions.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
-   "src/features/jobs/index.ts",
-   "src/features/jobs/services/jobStateMachine.ts"
+   "src/features/jobs/index.ts"
   ],
   "src/components/jobs/JobTraceabilityTab.tsx": [
    "src/components/ui/badge.tsx",
@@ -3759,7 +3757,6 @@
    "src/lib/errorHandling.ts"
   ],
   "src/features/jobs/hooks/useSchedulingConflicts.ts": [
-   "src/constants/index.ts",
    "src/features/jobs/index.ts",
    "src/features/production/index.ts"
   ],
@@ -3834,7 +3831,6 @@
    "src/features/jobs/services/jobsService.ts"
   ],
   "src/features/jobs/services/jobsService.ts": [
-   "src/features/jobs/lib/pending-queue.ts",
    "src/features/jobs/services/jobStateMachine.ts",
    "src/features/jobs/types/job.schema.ts",
    "src/integrations/supabase/client.ts",
@@ -5708,11 +5704,9 @@
    "src/components/planning/PendingQueueStats.tsx",
    "src/components/planning/pending-queue/PendingJobsView.tsx",
    "src/components/planning/pending-queue/SmartSuggestionsSection.tsx",
-   "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
-   "src/components/ui/empty-state.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx",
@@ -5723,7 +5717,6 @@
    "src/features/jobs/index.ts",
    "src/features/jobs/lib/pending-queue.ts",
    "src/features/jobs/services/jobStateMachine.ts",
-   "src/features/jobs/services/jobsService.ts",
    "src/hooks/useFuseSearch.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",

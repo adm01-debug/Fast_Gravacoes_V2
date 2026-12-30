@@ -2075,7 +2075,7 @@
    "hooks_exportados": [
     "useSchedulingConflicts"
    ],
-   "linhas": 159,
+   "linhas": 157,
    "dominio": "features/jobs",
    "tabelas": [],
    "rpcs": [],

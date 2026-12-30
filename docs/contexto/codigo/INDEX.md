@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `760ed63904f67d3cd9b78cc9720914aad2fc899d` (2026-11-25T12:28:59-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `fa8cd714d098f6b3c6121763fe5502b55bc363b4` (2026-11-24T22:47:38Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1080), SQL (268), Markdown (108), JavaScript (54), JSON (33), YAML (15), Python (13), Shell (6)
+- linguagens: TypeScript (1075), SQL (268), Markdown (108), JavaScript (54), JSON (33), YAML (15), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1613 |
-| arquivos_codigo | 1144 |
-| linhas_codigo | 193442 |
+| arquivos_total | 1608 |
+| arquivos_codigo | 1139 |
+| linhas_codigo | 191909 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 133 |
 | migrations | 260 |
 | cron_jobs | 4 |
-| testes | 145 |
+| testes | 140 |
 | workflows | 12 |
 | scripts | 41 |
 | docs_md | 108 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (403), src/features (144), src/pages (56)
 - hooks: src/features (113), src/hooks (54), src/components (15)
 - servicos_logica: src/lib (42), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (108), tests/ (19), outro (18)
+- testes: co-localizado (*.test) (104), outro (18), tests/ (18)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (6), scripts/graphify (5), scripts/inventario (5)
@@ -123,7 +123,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `/calendar/monthly` [tela] → src/pages/MonthlyCalendar.tsx (protegida)
 - `/calendar/weekly` [tela] → src/pages/WeeklyCalendar.tsx (protegida)
 - `/code-quality` [tela] → src/pages/CodeQualityDashboard.tsx (protegida)
-- `/design-system` [tela] → src/pages/DesignSystemPage.tsx (protegida)
+- `/design-system` [tela] → src/pages/DesignSystemPage.tsx
 - `/digital-twin` [tela] → src/pages/DigitalTwin.tsx (protegida)
 - `/documents` [tela] → src/pages/DocumentsPage.tsx (protegida)
 - `/efficiency` [tela] → src/pages/EfficiencyDashboard.tsx (protegida)
@@ -221,9 +221,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - env de integração (só nomes): BACKUP_API_KEY, BITRIX24_ACCESS_TOKEN, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_REFRESH_TOKEN, BITRIX24_WEBHOOK_SECRET, BITRIX24_WEBHOOK_TOKEN, BITRIX24_WEBHOOK_URL, CRON_API_KEY, CRON_SECRET, LOVABLE_API_KEY, RESEND_API_KEY, SECRET, SENTRY_DSN, VITE_ALERT_WEBHOOK_URL, VITE_GOOGLE_ANALYTICS_ID, VITE_GOOGLE_MAPS_API_KEY, VITE_SENTRY_DSN, WEBHOOK_API_KEY
 
 ## Permissões / papéis
-- papéis no código: coordinator (8), operator (7), user (7), admin (6), assistant (4), manager (4), system (2)
+- papéis no código: coordinator (8), operator (7), user (7), admin (5), assistant (4), manager (4), system (2)
 - enums de papel: app_role: coordinator|operator|manager|admin
-- guards: src/components/auth/ProtectedRoute.tsx, src/contexts/DirtyFormContext.tsx · rotas protegidas: 51 · públicas: /*, /auth, /install, /reset-password, /track
+- guards: src/components/auth/ProtectedRoute.tsx, src/contexts/DirtyFormContext.tsx · rotas protegidas: 50 · públicas: /*, /auth, /design-system, /install, /reset-password, /track
 - feature flags: nenhuma
 
 ## Alertas (baseline.json → alertas)
@@ -235,8 +235,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - edges_chamadas_sem_pasta: 0
 - tabelas_sem_rls: 0
 - tabelas_usadas_sem_definicao: 1 — ex.: backups
-- tabelas_so_no_types: 0
-- tabelas_com_drift_migration_vs_types: 9 — ex.: archived_jobs, business_config, jobs
+- tabelas_so_no_types: 8 — ex.: email_verification_tokens, gamification_settings, packaging_equipment
+- tabelas_com_drift_migration_vs_types: 9 — ex.: business_config, jobs, operator_rankings
 - rpcs_sem_definicao: 0
 - componentes_orfaos: 30 — ex.: src/components/accessibility/AccessibleIconButton.tsx, src/components/accessibility/FocusTrap.tsx, src/components/alerts/AlertCard.tsx
 - componentes_com_nome_duplicado: 6 — ex.: AdjustmentParameters, DashboardSkeleton, JobQuickActions
@@ -246,8 +246,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8527 nós · 32404 arestas · 406 comunidades · grafo do commit `760ed639`
-- comunidades maiores: Card (250), cn (189), ResponsiveContainer (157), Button (154), ScrollArea (140), useAuth (125), AppRoutes.tsx (123), package.json (119), SelectContent (113), generate.py (112), TabsList (111), snapshot.py (108)
+- 8486 nós · 32296 arestas · 398 comunidades · grafo do commit `fa8cd714`
+- comunidades maiores: SelectContent (196), Card (171), client.ts (160), Button (144), MainLayout (142), production/index.ts (133), package.json (125), CardHeader (122), test_snapshot.py (121), snapshot.py (120), Input (120), DbJob (113)
 - símbolos mais chamados: cn() (src/lib/utils.ts), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -260,16 +260,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - AGENTS.md (10)
 - .github/workflows/deploy.yml (9)
 - scripts/audit-gate.mjs (9)
-- docs/qa/05-PROGRESSO.md (8)
 - .github/workflows/contexto.yml (7)
 - PENDENCIAS.md (7)
 - index.html (7)
-- src/pages/PublicTrackingPage.tsx (7)
 - supabase/functions/check-login-lockout/index.ts (7)
 - tests/e2e/offline.spec.ts (7)
+- vercel.json (7)
+- CLAUDE.md (6)
 
 ## Workflows
-- `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
+- `automation-local.yml` — Automação local (pull_request, push, workflow_dispatch)
 - `branch-hygiene-audit.yml` — Branch Hygiene Audit (schedule, workflow_dispatch; cron 56 7 * * 1)
 - `ci.yml` — CI — Quality Gates (pull_request, push, workflow_dispatch)
 - `contexto.yml` — Contexto para agentes de IA (30 min) (push, schedule, workflow_dispatch; cron 3,33 * * * *)
@@ -354,7 +354,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `PENDENCIAS.md` — PENDENCIAS — itens que dependem de ação manual do Joaquim (64 linhas)
 - `README.md` — FAST Gravações - Sistema de Gestão Industrial (53 linhas)
 - `RELATORIO_CI.md` — RELATORIO_CI — Inventário e correção dos workflows (2026-10-28) (87 linhas)
-- `docs/ARCHITECTURE.md` — Guia de Arquitetura e Documentação Técnica (249 linhas)
+- `docs/ARCHITECTURE.md` — Guia de Arquitetura e Documentação Técnica (244 linhas)
 - `docs/AUTOMACAO_LOCAL.md` — Automação local — Fast_Gravacoes_V2 (107 linhas)
 - `docs/QA_AUDIT_2026-06-14.md` — QA Audit — FAST GRAVAÇÕES ES v2 (142 linhas)
 - `docs/QA_SIMULACAO_CENARIOS_2026-06-14.md` — Simulação de Cenários & Hardening — FAST GRAVAÇÕES ES v2 (134 linhas)
@@ -369,21 +369,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
-- 2026-11-25 `760ed63` fix: aviso de erro da fila cobre tecnicas e maquinas e teste prova a volta da fila (etapa 260) (#309)
-- 2026-11-25 `970aef7` feat: avisa o que a exclusao em massa apaga e quais OS estao impedidas (etapa 037) (#306)
-- 2026-11-25 `d139424` feat: centraliza quais status ocupam a maquina no agendamento (etapa 052) (#302)
-- 2026-11-25 `d0e7a1d` feat: mostra erro com tentar novamente na fila de pendentes (etapa 260) (#301)
-- 2026-11-25 `cd834ba` infra: remove push em main do automation-local (recupera PR #229) (#298)
-- 2026-11-25 `d0cab10` feat: cancelar OS com motivo obrigatorio e tipos do banco regenerados (etapas 046/047) (#297)
-- 2026-11-25 `5cc8d77` fix: fecha /design-system para visitante (SEG-01, etapa 011) (#296)
-- 2026-11-25 `d592aac` fix: fecha a escalada de privilegio no external-db-bridge (etapa 056 / SEG-04) (#295)
-- 2026-11-24 `fc44f91` fix: dar nome acessivel aos setores do grafico de status em /kpis (#299)
 - 2026-11-24 `fa8cd71` chore: registra etapas 001-003 do plano de QA com a evidência de cada uma (#293)
 - 2026-11-24 `1c4e616` fix: passa redirectTo explicito no pedido de recuperacao de senha (etapa 006) (#294)
 - 2026-11-24 `4779aa1` fix: isola public.has_role e revoga EXECUTE de anon/authenticated (#292)
 - 2026-11-24 `03ce70b` fix: encerra o laco entre /auth e / quando o 2FA nao pode ser desafiado (#291)
 - 2026-11-24 `d5e8d2b` fix: install do graphify repara ambiente divergente do pin em vez de reprovar (#290)
 - 2026-11-24 `828487b` fix: grafico do simulador agrupa por cenario base (etapa 076) (#289)
+- 2026-11-24 `3a296f2` fix: stack trace rolavel acessivel por teclado (useOverflowing) (#288)
+- 2026-11-24 `8777e18` chore(graphify): sobe o pin de 0.9.48 para 0.9.115 (#287)
+- 2026-11-24 `81d45ca` fix: restabelece EXECUTE de public.has_role para authenticated (#285)
+- 2026-11-24 `3aafbf1` fix: erp-api responde 400 (nao 500) em dado invalido (#280)
+- 2026-11-24 `1b65d05` fix: viewport do ScrollArea focavel so quando ha rolagem (#286)
+- 2026-11-24 `765030a` ci: evita rodar E2E duas vezes para o mesmo tree (#282)
+- 2026-11-24 `5bc2d12` chore: lista public.techniques no db-admin inspect (#284)
+- 2026-11-24 `e16478a` feat: cadastra Embossing, Corte, Decalque e Hot Stamping no dicionario de tecnicas (#283)
+- 2026-11-24 `fb794d1` fix: recriar public.erp_api_keys (tabela ausente em producao) (#277)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

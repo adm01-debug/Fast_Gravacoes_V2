@@ -707,7 +707,7 @@
     "AlertScheduleModal"
    ],
    "export_default": null,
-   "linhas": 356,
+   "linhas": 331,
    "dominio": "components/dashboard",
    "hooks_locais": [],
    "tabelas": [
@@ -2506,7 +2506,7 @@
     "JobDetailsModal"
    ],
    "export_default": null,
-   "linhas": 596,
+   "linhas": 512,
    "dominio": "components/jobs",
    "hooks_locais": [
     "useConfirmation",
@@ -2515,8 +2515,7 @@
     "useDuplicateJob",
     "useEntityAuditTrail",
     "useSchedulingData",
-    "useUpdateJob",
-    "useUpdateJobStatus"
+    "useUpdateJob"
    ],
    "tabelas": [],
    "edges": [],
@@ -2592,7 +2591,7 @@
     "JobQuickActions"
    ],
    "export_default": null,
-   "linhas": 85,
+   "linhas": 73,
    "dominio": "components/jobs",
    "hooks_locais": [],
    "tabelas": [],
@@ -5403,7 +5402,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 16,
+   "usado_por": 15,
    "orfao": false
   },
   {
@@ -5797,7 +5796,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -7301,7 +7300,7 @@
     "KPIOverviewTab"
    ],
    "export_default": null,
-   "linhas": 371,
+   "linhas": 365,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -9252,7 +9251,7 @@
     "KanbanBoard"
    ],
    "export_default": "KanbanBoard",
-   "linhas": 576,
+   "linhas": 562,
    "dominio": "pages",
    "hooks_locais": [
     "useFuseSearch",
@@ -9621,7 +9620,7 @@
     "PendingQueue"
    ],
    "export_default": "PendingQueue",
-   "linhas": 634,
+   "linhas": 515,
    "dominio": "pages",
    "hooks_locais": [
     "useAutoBufferPromotion",
@@ -9644,7 +9643,7 @@
     "PublicTrackingPage"
    ],
    "export_default": "PublicTrackingPage",
-   "linhas": 313,
+   "linhas": 311,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],

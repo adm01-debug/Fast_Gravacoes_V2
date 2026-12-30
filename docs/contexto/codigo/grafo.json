@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 993,
- "arestas": 4578,
+ "arestas": 4571,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -26,7 +26,7 @@
   },
   {
    "arquivo": "src/features/jobs/index.ts",
-   "importado_por": 111
+   "importado_por": 110
   },
   {
    "arquivo": "src/components/ui/input.tsx",
@@ -153,15 +153,15 @@
    "importado_por": 19
   },
   {
-   "arquivo": "src/components/ui/alert-dialog.tsx",
-   "importado_por": 16
-  },
-  {
    "arquivo": "src/contexts/DirtyFormContext.tsx",
    "importado_por": 16
   },
   {
    "arquivo": "src/features/notifications/index.ts",
+   "importado_por": 16
+  },
+  {
+   "arquivo": "supabase/functions/_shared/cronAuth.ts",
    "importado_por": 16
   }
  ],
@@ -222,9 +222,8 @@
     ]
    },
    {
-    "tamanho": 3,
+    "tamanho": 2,
     "arquivos": [
-     "src/features/jobs/lib/pending-queue.ts",
      "src/features/jobs/services/jobStateMachine.ts",
      "src/features/jobs/services/jobsService.ts"
     ]
@@ -289,6 +288,7 @@
   "src/components/ui/sidebar.tsx",
   "src/components/ui/stepper.tsx",
   "src/components/ui/toggle-group.tsx",
+  "src/constants/index.ts",
   "src/features/admin/components/audit/AuditTrailDrawer.tsx",
   "src/features/analytics/components/bi/AIInsights.tsx",
   "src/features/analytics/components/bi/delays/DelaysAnalysis.tsx",
@@ -333,7 +333,7 @@
   },
   {
    "modulo": "features/jobs",
-   "depende_de": 9,
+   "depende_de": 8,
    "importado_por": 24
   },
   {
@@ -372,11 +372,6 @@
    "importado_por": 8
   },
   {
-   "modulo": "components/dashboard",
-   "depende_de": 13,
-   "importado_por": 2
-  },
-  {
    "modulo": "components/navigation",
    "depende_de": 8,
    "importado_por": 7
@@ -385,6 +380,11 @@
    "modulo": "features/inventory",
    "depende_de": 6,
    "importado_por": 9
+  },
+  {
+   "modulo": "components/dashboard",
+   "depende_de": 12,
+   "importado_por": 2
   },
   {
    "modulo": "components/jobs",
