@@ -110,8 +110,19 @@ vi.mock('@/hooks/useShiftHandover', () => ({
     updateChecklistItem: mutacaoVazia,
     addPendingTask: mutacaoVazia,
   }),
-  SHIFT_TYPE_LABELS: { morning: 'Manhã', afternoon: 'Tarde', night: 'Noite' },
-  getCurrentShiftType: () => 'morning',
+}));
+
+// A.8.72: a pagina le os turnos pela configuracao (useShiftSchedule).
+vi.mock('@/hooks/shift-handover/useShiftSchedule', () => ({
+  useShiftSchedule: () => ({
+    schedule: {
+      morning: { start: 6, end: 14, label: 'Manhã' },
+      afternoon: { start: 14, end: 22, label: 'Tarde' },
+      night: { start: 22, end: 6, label: 'Noite' },
+    },
+    labels: { morning: 'Manhã (06:00 - 14:00)', afternoon: 'Tarde (14:00 - 22:00)', night: 'Noite (22:00 - 06:00)' },
+    isLoading: false,
+  }),
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -135,8 +146,7 @@ vi.mock('@/integrations/supabase/client', () => ({
 
 import ShiftHandoverPage from './ShiftHandoverPage';
 
-// A.18.46: a aba da pagina vive em ?tab= (useTabParam), entao a arvore
-// precisa de um Router como no app real.
+// A.18.46 (onda 2): a tela le a aba de ?tab= via useTabParam, que exige um Router.
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <MemoryRouter>
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>

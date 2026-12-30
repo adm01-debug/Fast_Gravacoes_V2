@@ -49,9 +49,8 @@ import { useAnuncioDeCarga } from '@/hooks/useLiveAnnounce';
 
 export default function InventoryPage() {
   // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('inventory', ['abc', 'history', 'inventory', 'wms']);
-
-  usePageTitle("Gestão de Materiais | Inventory Intelligence", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
+  const { propriedadesAbas } = useTabDefault('inventory', ['inventory', 'wms', 'abc', 'history']);
+  usePageTitle("Estoque", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
   const {
     items, isLoading, error: inventoryError, refetch: refetchInventory, recordMovement, stats, canManageItems,
     createItem, isCreatingItem, updateItem, isUpdatingItem,
@@ -63,7 +62,7 @@ export default function InventoryPage() {
     rotulo: 'Estoque',
     quantidade: items.length,
   });
-  const { data: movements } = useInventoryMovements();
+  const { data: movements, error: movementsError, refetch: refetchMovements } = useInventoryMovements();
   // OS em producao: opcoes para vincular a saida de material ao lote que a
   // consumiu (inventory_movements.job_id).
   const { jobs } = useSchedulingData();
@@ -230,7 +229,7 @@ export default function InventoryPage() {
         <PageHeader
           showBreadcrumbs={false}
           title="Gestão de Materiais"
-          description="Inventory Intelligence & Controle de Insumos"
+          description="Controle de insumos, tintas, telas e solventes"
           actions={
             <>
              <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5" onClick={() => setIsAIPredictionModalOpen(true)}>
@@ -268,6 +267,17 @@ export default function InventoryPage() {
             title="Não foi possível carregar o estoque"
             description="A leitura dos materiais falhou, então a lista abaixo pode estar incompleta. Nada foi alterado."
             action={{ label: 'Tentar novamente', onClick: () => void refetchInventory() }}
+          />
+        )}
+
+        {/* QA.080: a leitura das movimentacoes alimenta a sugestao de compra e
+            a validacao das previsoes; falhar em silencio escondia a causa. */}
+        {movementsError && (
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar as movimentações"
+            description="As sugestões de compra e a validação das previsões usam o histórico de saídas e ficam incompletas até a leitura voltar. Nada foi alterado."
+            action={{ label: 'Tentar novamente', onClick: () => void refetchMovements() }}
           />
         )}
 

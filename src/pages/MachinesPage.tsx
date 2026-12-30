@@ -43,8 +43,7 @@ import type { MachineInput } from '@/features/production/services/machinesServic
 
 export default function MachinesPage() {
   // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('list', ['heatmap', 'list']);
-
+  const { propriedadesAbas } = useTabDefault('list', ['list', 'heatmap']);
   const { machines, techniques, isLoadingMachines, getTechniqueById, error: erroMaquinas, refetchAll } = useSchedulingData();
     const { user, profile, isCoordinator, isManager, isAdmin } = useAuth();
   // A policy "Coordinators can manage machines" libera a escrita para esses

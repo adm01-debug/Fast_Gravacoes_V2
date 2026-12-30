@@ -1,5 +1,4 @@
 import { MainLayout } from '@/components/layout/MainLayout';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -27,8 +26,6 @@ const formatarUso = (valor: string | null) =>
   valor ? new Date(valor).toLocaleString('pt-BR') : 'nunca usada';
 
 export default function MasterAPIPage() {
-  // A.18.46 (onda 2): a aba (docs | logs) fica em ?tab=.
-  const { aba, irParaAba } = useTabDefault('docs', ['docs', 'logs']);
   const { keys: chaves, ativas, isLoading, error: erroChaves, podeGerenciar, refetch: recarregarChaves } = useErpApiKeys();
   const chavesOk = !erroChaves && !isLoading && podeGerenciar && ativas > 0;
   const rotuloChaves = erroChaves
@@ -69,7 +66,7 @@ export default function MasterAPIPage() {
           <div>
             <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-3">
               <Code2 className="h-8 w-8 text-primary" />
-              Master API Hub
+              API Mestre
             </h1>
             <p className="text-muted-foreground mt-1">Conecte sua fábrica a qualquer ERP, CRM ou BI Externo</p>
           </div>
@@ -102,7 +99,7 @@ export default function MasterAPIPage() {
                          <Globe className="h-6 w-6" />
                       </div>
                       <div>
-                         <h4 className="font-bold text-sm">Webhooks de Eventos</h4>
+                         <h2 className="font-bold text-sm">Webhooks de Eventos</h2>
                          <p className="text-xs text-muted-foreground mt-1">Configure URLs para receber notificações em tempo real de fim de produção.</p>
                       </div>
                    </div>
@@ -115,7 +112,7 @@ export default function MasterAPIPage() {
                          <Database className="h-6 w-6" />
                       </div>
                       <div>
-                         <h4 className="font-bold text-sm">Data Warehouse Sync</h4>
+                         <h2 className="font-bold text-sm">Data Warehouse Sync</h2>
                          <p className="text-xs text-muted-foreground mt-1">Exportação bruta diária via SFTP ou Azure Blob Storage.</p>
                       </div>
                    </div>
@@ -128,10 +125,9 @@ export default function MasterAPIPage() {
             em outro aplicativo e voltar deixava "nunca usada" ate recarregar.
             Abrir a aba agora relê. */}
         <Tabs
-          value={aba}
+          defaultValue="docs"
           className="space-y-6"
           onValueChange={(valor) => {
-            irParaAba(valor);
             if (valor === 'logs' && podeGerenciar) void recarregarChaves();
           }}
         >
