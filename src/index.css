@@ -441,9 +441,11 @@
   }
 
   *:focus-visible {
-    outline: 3px solid hsl(var(--primary));
-    outline-offset: 3px;
-    box-shadow: 0 0 0 4px hsl(var(--primary) / 0.2);
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px hsl(var(--primary) / 0.18);
+    border-radius: calc(var(--radius) - 2px);
+    transition: box-shadow 150ms var(--easing-standard), outline-offset 150ms var(--easing-standard);
   }
 
   /* Zebra Striping for Tables */
@@ -549,6 +551,13 @@
   .gradient-text {
     @apply bg-clip-text text-transparent;
     background-image: var(--gradient-primary);
+    -webkit-background-clip: text;
+    background-size: 200% auto;
+    transition: background-position var(--duration-slow) var(--easing-standard);
+  }
+
+  .gradient-text:hover {
+    background-position: right center;
   }
 
   .gradient-text-success {
@@ -660,13 +669,24 @@
   }
 
   .card-interactive {
-    @apply bg-card rounded-xl border border-border p-6 transition-all duration-200 cursor-pointer;
+    @apply bg-card rounded-xl border border-border p-6 cursor-pointer;
     box-shadow: var(--shadow-sm);
+    transition: transform var(--duration-normal) var(--easing-standard),
+                box-shadow var(--duration-normal) var(--easing-standard),
+                border-color var(--duration-fast) var(--easing-standard),
+                background-color var(--duration-fast) var(--easing-standard);
+    will-change: transform;
   }
 
   .card-interactive:hover {
-    @apply border-primary/30 -translate-y-0.5;
-    box-shadow: var(--shadow-lg), 0 0 20px hsl(24 95% 55% / 0.08);
+    @apply border-primary/40 -translate-y-0.5;
+    box-shadow: var(--shadow-lg), 0 0 24px hsl(var(--primary) / 0.10);
+  }
+
+  .card-interactive:active {
+    transform: translateY(0);
+    box-shadow: var(--shadow-sm);
+    transition-duration: var(--duration-fast);
   }
 
   .card-glass {

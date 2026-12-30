@@ -1,9 +1,11 @@
+import * as React from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Database, Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
-import { addDays, differenceInDays } from 'date-fns';
+import { addDays, differenceInDays, isBefore, parseISO } from 'date-fns';
 import { showErrorToast, categorizeError } from '@/lib/errorHandling';
+import { CheckCircle2 } from 'lucide-react';
 import { 
   MaintenanceSchedule, 
   MaintenanceAlert, 
@@ -166,10 +168,24 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
 
       // Validar Requisitos de Qualidade
       if (data.quality_checklist_results && Array.isArray(data.quality_checklist_results)) {
-        const failures = data.quality_checklist_results.filter(r => r.status === 'fail' && !r.notes);
+        const failures = data.quality_checklist_results.filter(r => r.status === 'fail' && (!r.notes || r.notes.length < 5));
         if (failures.length > 0) {
-          throw new Error(`Reprovação em ${failures.length} itens de qualidade sem justificativa técnica.`);
+          throw new Error(`Reprovação em ${failures.length} itens de qualidade exige justificativa técnica detalhada.`);
         }
+      }
+
+      // Validar Tempos e Custos
+      if (data.downtime_minutes && data.downtime_minutes > 480) {
+         toast.warning("Tempo de parada muito alto (>8h) detectado. Certifique-se de que o valor está correto.", {
+           action: { label: 'Revisar', onClick: () => {} }
+         });
+      }
+
+      if (data.total_cost && data.total_cost > 10000) {
+         toast.warning("Custo de manutenção elevado detectado. Verifique se o valor está em centavos ou reais.", {
+           description: `R$ ${(data.total_cost).toLocaleString('pt-BR')}`,
+           duration: 6000
+         });
       }
 
       // Update the main record to 'completed' (Pending Approval)
@@ -336,6 +352,8 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
       const scheduleData = recordData.schedule;
       const nextDue = addDays(new Date(), scheduleData?.interval_days || 30).toISOString();
 
+
+
       // Update the record to 'approved'
       const { error: recordError } = await supabase
         .from('maintenance_records')
@@ -373,7 +391,10 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
       queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
       queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
       queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
-      toast.success('Manutenção aprovada e próximo agendamento atualizado');
+      toast.success('Manutenção aprovada e próximo agendamento atualizado', {
+        description: `Próxima revisão agendada.`,
+        icon: React.createElement(CheckCircle2, { className: "h-4 w-4 text-success" } as any)
+      });
     },
     onError: (error) => {
       showErrorToast(error, 'Erro ao aprovar manutenção', TPM_ERROR_CONTEXT.records);
@@ -398,9 +419,12 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
 
       if (error) throw error;
     },
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
-      toast.info('Solicitação de correção enviada ao técnico');
+      toast.info('Solicitação de correção enviada ao técnico', {
+        description: variables.notes.substring(0, 100) + (variables.notes.length > 100 ? '...' : ''),
+        duration: 5000
+      });
     },
     onError: (error) => {
       showErrorToast(error, 'Erro ao solicitar correção', TPM_ERROR_CONTEXT.records);

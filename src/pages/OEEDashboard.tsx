@@ -1,6 +1,7 @@
 import { useState, lazy, Suspense, useMemo, memo, useCallback, useEffect } from 'react';
 import { startOfDay, endOfDay, subDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { jsPDF } from 'jspdf';
 import { useTranslation } from 'react-i18next';
 import { Helmet } from 'react-helmet';
 import { cn } from '@/lib/utils';
@@ -70,7 +71,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
-import { useDashboardPresets } from '@/features/admin';
+import { useDashboardPresets, DashboardPreset } from '@/features/admin';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { KPIPageSkeleton, ChartSkeleton, TableSkeleton } from '@/components/loading';
@@ -93,6 +94,22 @@ const StudioHealthMonitor = lazy(() => import('@/features/analytics/components/o
 const HyperInsights = lazy(() => import('@/features/analytics/components/oee/HyperInsights').then(m => ({ default: m.HyperInsights })));
 
 
+
+interface OEEPreset {
+  name: string;
+  filters: {
+    period?: string;
+    machineId?: string;
+    techniqueId?: string;
+    shift?: string;
+  };
+}
+
+interface jsPDFWithAutoTable extends jsPDF {
+  lastAutoTable: {
+    finalY: number;
+  };
+}
 
 const OEEDashboard = memo(function OEEDashboard() {
   const { t } = useTranslation();
@@ -156,12 +173,13 @@ const OEEDashboard = memo(function OEEDashboard() {
   const { data, isLoading, downloadReport } = useOEE(parseInt(period), 30, oeeFilters);
   const { losses, isLoading: lossesLoading } = useProductionLosses(undefined, lossFilters);
 
-  const applyPreset = (preset: any) => {
-    if (preset.filters.period) setPeriod(preset.filters.period);
-    if (preset.filters.machineId) setMachineId(preset.filters.machineId);
-    if (preset.filters.techniqueId) setTechniqueId(preset.filters.techniqueId);
-    if (preset.filters.shift) setShift(preset.filters.shift);
-    toast.success(`Filtro "${preset.name}" aplicado`);
+  const applyPreset = (preset: DashboardPreset) => {
+    const p = preset as unknown as OEEPreset;
+    if (p.filters.period) setPeriod(p.filters.period);
+    if (p.filters.machineId) setMachineId(p.filters.machineId);
+    if (p.filters.techniqueId) setTechniqueId(p.filters.techniqueId);
+    if (p.filters.shift) setShift(p.filters.shift);
+    toast.success(`Filtro "${p.name}" aplicado`);
   };
 
   const handleSavePreset = () => {
@@ -233,7 +251,6 @@ const OEEDashboard = memo(function OEEDashboard() {
       link.click();
       document.body.removeChild(link);
     } else if (reportFormat === 'pdf') {
-      const { jsPDF } = await import('jspdf');
       const { default: autoTable } = await import('jspdf-autotable');
       const doc = new jsPDF();
       
@@ -321,7 +338,7 @@ const OEEDashboard = memo(function OEEDashboard() {
       });
       
       // Action Plan section
-      const finalY = (doc as any).lastAutoTable.finalY + 15;
+      const finalY = (doc as jsPDFWithAutoTable).lastAutoTable.finalY + 15;
       if (finalY < 250) {
         doc.setFontSize(14);
         doc.setTextColor(232, 93, 58);
@@ -357,6 +374,10 @@ const OEEDashboard = memo(function OEEDashboard() {
     window.scrollTo(0, 0);
   }, []);
 
+  const machinesAtWorldClass = useMemo(() => data?.byMachine.filter(m => m.oee >= WORLD_CLASS_OEE).length ?? 0, [data?.byMachine]);
+  const machinesBelowTarget = useMemo(() => data?.byMachine.filter(m => m.oee < 65 && m.totalJobs > 0).length ?? 0, [data?.byMachine]);
+  const activeMachinesCount = useMemo(() => data?.byMachine.filter(m => m.totalJobs > 0).length ?? 0, [data?.byMachine]);
+
   if (isLoading) {
     return <KPIPageSkeleton />;
   }
@@ -373,9 +394,6 @@ const OEEDashboard = memo(function OEEDashboard() {
       </div>
     );
   }
-
-  const machinesAtWorldClass = useMemo(() => data.byMachine.filter(m => m.oee >= WORLD_CLASS_OEE).length, [data.byMachine]);
-  const machinesBelowTarget = useMemo(() => data.byMachine.filter(m => m.oee < 65 && m.totalJobs > 0).length, [data.byMachine]);
 
   return (
       <div className="p-6 space-y-6">
@@ -1232,7 +1250,7 @@ const OEEDashboard = memo(function OEEDashboard() {
                          <Settings2 className="h-5 w-5 text-primary" />
                       </div>
                       <div>
-                        <p className="text-2xl font-black text-primary">{useMemo(() => data.byMachine.filter(m => m.totalJobs > 0).length, [data.byMachine])}</p>
+                        <p className="text-2xl font-black text-primary">{activeMachinesCount}</p>
                         <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">Máquinas Ativas</p>
                       </div>
                    </div>
