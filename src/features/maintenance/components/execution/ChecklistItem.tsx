@@ -1,48 +1,18 @@
-import { useId } from "react";
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Camera, CheckCircle2 } from 'lucide-react';
-import { useStoredFileUrl } from '@/lib/useStoredFileUrl';
-
-export interface ChecklistItemData {
-  id: string;
-  description: string;
-  is_critical?: boolean;
-  requires_measurement?: boolean;
-  measurement_unit?: string | null;
-  min_value?: number | null;
-  max_value?: number | null;
-  requires_photo?: boolean;
-}
-
-export interface ChecklistItemResponse {
-  is_checked?: boolean;
-  measurement_value?: number;
-  notes?: string;
-  photo_url?: string;
-}
-
-export type ChecklistItemUpdate = Partial<ChecklistItemResponse>;
 
 interface ChecklistItemProps {
-  item: ChecklistItemData;
-  response: ChecklistItemResponse | null | undefined;
-  onUpdate: (updates: ChecklistItemUpdate) => void;
+  item: any;
+  response: any;
+  onUpdate: (updates: any) => void;
   onFileUpload: (file: File) => void;
   isUploading: boolean;
-  /** URL de exibicao ja resolvida; quando ausente, o proprio item resolve. */
-  photoPreviewUrl?: string;
-  /** Balde onde a foto foi gravada (etapa 021 guarda o caminho, nao o link). */
-  photoBucket?: string;
 }
 
-export function ChecklistItem({ item, response, onUpdate, onFileUpload, isUploading, photoPreviewUrl, photoBucket = 'tpm-evidences' }: ChecklistItemProps) {
-  const campoUid = useId();
-  const storedPhotoUrl = useStoredFileUrl(response?.photo_url, photoBucket);
-  const photoUrl = photoPreviewUrl ?? storedPhotoUrl;
+export function ChecklistItem({ item, response, onUpdate, onFileUpload, isUploading }: ChecklistItemProps) {
   return (
     <div className="p-4 rounded-lg bg-secondary/20 border border-border/50 space-y-3">
       <div className="flex items-start gap-3">
@@ -66,8 +36,8 @@ export function ChecklistItem({ item, response, onUpdate, onFileUpload, isUpload
       <div className="flex flex-wrap gap-4 pl-8">
         {item.requires_measurement && (
           <div className="flex items-center gap-2">
-            <Label htmlFor={`${campoUid}-1`} className="text-xs whitespace-nowrap">Medição ({item.measurement_unit}):</Label>
-            <Input id={`${campoUid}-1`}
+            <Label className="text-xs whitespace-nowrap">Medição ({item.measurement_unit}):</Label>
+            <Input
               type="number"
               size={1}
               className="h-8 w-24"
@@ -85,17 +55,9 @@ export function ChecklistItem({ item, response, onUpdate, onFileUpload, isUpload
         {item.requires_photo && (
           <div className="flex items-center gap-2">
             {response?.photo_url ? (
-              photoUrl ? (
-                <Button asChild variant="outline" size="sm" className="h-8 gap-1">
-                  <a href={photoUrl} target="_blank" rel="noreferrer">
-                    <Camera className="h-3 w-3" /> Ver foto
-                  </a>
-                </Button>
-              ) : (
-                <Badge variant="outline" className="text-success gap-1 h-8">
-                  <CheckCircle2 className="h-3 w-3" /> Foto OK
-                </Badge>
-              )
+              <Badge variant="outline" className="text-emerald-500 gap-1 h-8">
+                <CheckCircle2 className="h-3 w-3" /> Foto OK
+              </Badge>
             ) : (
               <div className="relative">
                 <Input
