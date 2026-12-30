@@ -4,10 +4,9 @@
 //
 // Schedule via pg_cron every 5 minutes. Secure via CRON_SECRET header.
 
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId } from "../_shared/logger.ts";
-import { requireCronSecret } from "../_shared/cronAuth.ts";
 
 interface HealthResponse {
   status: "pass" | "warn" | "fail";
@@ -56,12 +55,11 @@ Deno.serve(async (req) => {
   const log = createLogger({ fn: "health-monitor", requestId });
   const corsHeaders = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
-  // Cron auth — fail closed: sem CRON_SECRET configurado ninguém passa
-  // (as irmãs usam o mesmo requireCronSecret; a versão inline era fail-open).
-  const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders });
-  if (unauthorized) {
+  // Cron auth
+  const cronSecret = Deno.env.get("CRON_SECRET");
+  if (cronSecret && req.headers.get("x-cron-secret") !== cronSecret) {
     log.warn("unauthorized_cron_call");
-    return unauthorized;
+    return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: corsHeaders });
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
@@ -69,9 +67,9 @@ Deno.serve(async (req) => {
   const supabase = createClient(supabaseUrl, serviceRoleKey);
 
   // Poll internal health-check
-  let health: HealthResponse | null;
+  let health: HealthResponse | null = null;
   const startedAt = Date.now();
-  let latencyMs: number;
+  let latencyMs = 0;
   try {
     const res = await fetch(`${supabaseUrl}/functions/v1/health-check`, {
       headers: { Authorization: `Bearer ${serviceRoleKey}` },
