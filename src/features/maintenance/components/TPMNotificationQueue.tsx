@@ -1,5 +1,4 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { intervaloAuto } from '@/lib/queryConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -8,7 +7,7 @@ import { ptBR } from 'date-fns/locale';
 import { Clock, Search, RefreshCw, AlertCircle, PlayCircle, BarChart3, BellRing } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useState } from 'react';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -32,7 +31,7 @@ export function TPMNotificationQueue() {
       if (error) throw error;
       return data;
     },
-    refetchInterval: () => intervaloAuto(30_000)
+    refetchInterval: 30000
   });
 
   const retryMutation = useMutation({
@@ -149,20 +148,20 @@ export function TPMNotificationQueue() {
         <Button variant="outline" size="sm" onClick={() => queryClient.invalidateQueries({ queryKey: ['tpm-notification-queue'] })}>
           <RefreshCw className="h-4 w-4 mr-2" /> Atualizar
         </Button>
-        <LoadingButton
+        <Button
           variant="default"
           size="sm"
           onClick={() => checkNowMutation.mutate()}
-          isLoading={checkNowMutation.isPending}
+          disabled={checkNowMutation.isPending}
           title="Verifica agora os prazos de manutenção e enfileira os avisos (o agendador faz isso de hora em hora)"
         >
           <BellRing className="h-4 w-4 mr-2" />
           {checkNowMutation.isPending ? 'Verificando...' : 'Verificar prazos agora'}
-        </LoadingButton>
+        </Button>
       </div>
 
       <div className="rounded-md border bg-card">
-        <Table caption="Fila de notificacoes TPM">
+        <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Criação</TableHead>
@@ -211,7 +210,7 @@ export function TPMNotificationQueue() {
                         size="icon"
                         className="h-8 w-8 text-primary"
                         onClick={() => retryMutation.mutate(item.id)}
-                        title="Tentar novamente" aria-label={"Tentar novamente"}
+                        title="Tentar novamente"
                       >
                         <PlayCircle className="h-4 w-4" />
                       </Button>
