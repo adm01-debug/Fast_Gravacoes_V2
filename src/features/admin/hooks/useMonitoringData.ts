@@ -1,8 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { subHours, startOfHour, format } from "date-fns";
-import { intervaloAuto } from '@/lib/queryConfig';
-import { useDocumentVisible } from '@/hooks/useDocumentVisible';
 
 export type MonitoringWindow = "1h" | "24h" | "7d";
 
@@ -27,12 +25,10 @@ export interface MonitoringSnapshot {
   timeline: Array<{ hour: string; errors: number; slow: number; rls: number }>;
 }
 
-export function useMonitoringData(windowKey: MonitoringWindow, enabled = true) {
-  const abaVisivel = useDocumentVisible();
+export function useMonitoringData(windowKey: MonitoringWindow) {
   return useQuery<MonitoringSnapshot>({
     queryKey: ["monitoring", windowKey],
-    enabled: enabled && abaVisivel,
-    refetchInterval: () => intervaloAuto(30_000),
+    refetchInterval: 30_000,
     queryFn: async () => {
       const since = subHours(new Date(), windowToHours[windowKey]).toISOString();
 
@@ -71,29 +67,10 @@ export function useMonitoringData(windowKey: MonitoringWindow, enabled = true) {
           .limit(1000),
       ]);
 
-      // O erro das consultas era ignorado e o painel caía em zeros, que se leem como
-      // "sistema saudável" justamente quando nada foi medido. Falha em qualquer uma
-      // das cinco leituras precisa rejeitar para a página mostrar o estado de erro.
-      const falha = [rlsRes, errorsRes, slowRes, loginRes, avgRes].find((res) => res.error)?.error;
-      if (falha) throw new Error(falha.message);
-
-      const rls = (rlsRes.data ?? []).map((r) => ({
-        ...r,
-        user_email: (r.user_email as string | null) ?? null,
-      }));
+      const rls = rlsRes.data ?? [];
       const errors = errorsRes.data ?? [];
-      const slow = (slowRes.data ?? []).map((r) => ({
-        ...r,
-        table_name: r.table_name as string | null,
-        severity: r.severity as string | null,
-      }));
-      const logins = (loginRes.data ?? []).map((r) => ({
-        id: r.id,
-        created_at: r.created_at,
-        user_email: r.user_email,
-        failure_reason: r.failure_reason,
-        ip_address: r.ip_address == null ? null : String(r.ip_address),
-      }));
+      const slow = slowRes.data ?? [];
+      const logins = loginRes.data ?? [];
       const durations = (avgRes.data ?? []).map((r) => r.duration_ms ?? 0);
       const avgMs = durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : 0;
 
