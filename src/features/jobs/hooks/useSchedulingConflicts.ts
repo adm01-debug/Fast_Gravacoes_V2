@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { useJobs, useMachines } from '../index';
+import { useJobs } from '../index';
+import { useMachines } from '@/features/production';
 import { parseISO, parse, isValid, areIntervalsOverlapping } from 'date-fns';
 
 export interface SchedulingConflict {
@@ -115,7 +116,8 @@ export const useSchedulingConflicts = () => {
                 });
               }
             }
-          } catch (e) {
+          } catch {
+            // Datas inválidas em um job: ignora o par e continua a detecção.
           }
         }
       }
