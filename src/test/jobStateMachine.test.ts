@@ -65,26 +65,16 @@ describe('canTransition', () => {
     it('blocks rework → queue', () => expect(canTransition('rework', 'queue')).toBe(false));
   });
 
-  // Etapa 109: 'buffer' e 'packaging' saíram da máquina de estados — nada grava
-  // esses valores em jobs.status (a embalagem é a tabela packaging_tasks), então
-  // eles não são origem nem destino de transição.
-  describe('buffer (fora do fluxo)', () => {
-    it('blocks buffer → ready', () => expect(canTransition('buffer', 'ready')).toBe(false));
-    it('blocks buffer → scheduled', () => expect(canTransition('buffer', 'scheduled')).toBe(false));
-    it('blocks buffer → cancelled', () => expect(canTransition('buffer', 'cancelled')).toBe(false));
-    it('blocks ready → buffer', () => expect(canTransition('ready', 'buffer')).toBe(false));
-    it('blocks queue → buffer', () => expect(canTransition('queue', 'buffer')).toBe(false));
+  describe('buffer', () => {
+    it('allows buffer → ready', () => expect(canTransition('buffer', 'ready')).toBe(true));
+    it('allows buffer → scheduled', () => expect(canTransition('buffer', 'scheduled')).toBe(true));
+    it('allows buffer → cancelled', () => expect(canTransition('buffer', 'cancelled')).toBe(true));
+    it('blocks buffer → production', () => expect(canTransition('buffer', 'production')).toBe(false));
+    it('blocks buffer → finished', () => expect(canTransition('buffer', 'finished')).toBe(false));
   });
 
-  describe('packaging (fora do fluxo)', () => {
-    it('blocks packaging → finished', () => expect(canTransition('packaging', 'finished')).toBe(false));
-    it('blocks packaging → rework', () => expect(canTransition('packaging', 'rework')).toBe(false));
-    it('blocks packaging → cancelled', () => expect(canTransition('packaging', 'cancelled')).toBe(false));
-    it('blocks production → packaging', () => expect(canTransition('production', 'packaging')).toBe(false));
-  });
-
-  describe('finished (estado terminal)', () => {
-    it('blocks finished → packaging', () => expect(canTransition('finished', 'packaging')).toBe(false));
+  describe('finished (post-production: only auto-packaging follows)', () => {
+    it('allows finished → packaging (auto)', () => expect(canTransition('finished', 'packaging')).toBe(true));
     it('blocks finished → queue', () => expect(canTransition('finished', 'queue')).toBe(false));
     it('blocks finished → production', () => expect(canTransition('finished', 'production')).toBe(false));
     it('blocks finished → cancelled', () => expect(canTransition('finished', 'cancelled')).toBe(false));
@@ -110,10 +100,8 @@ describe('getValidTransitions', () => {
     expect(targets).not.toContain('finished');
   });
 
-  it('returns no target for finished (terminal) and for the statuses out of the flow', () => {
-    expect(getValidTransitions('finished')).toEqual([]);
-    expect(getValidTransitions('buffer')).toEqual([]);
-    expect(getValidTransitions('packaging')).toEqual([]);
+  it('returns only packaging for finished (post-production step)', () => {
+    expect(getValidTransitions('finished')).toEqual(['packaging']);
   });
 
   it('returns only queue for cancelled', () => {
@@ -143,26 +131,16 @@ describe('assertTransition', () => {
     expect(() => assertTransition('finished', 'queue')).toThrow('"finished" → "queue"');
   });
 
-  it('throws for finished → production and reports finished as terminal', () => {
+  it('throws for finished → production and lists packaging as the only valid target', () => {
     expect(() => assertTransition('finished', 'production')).toThrow(
-      'Transições válidas: nenhuma (estado terminal)'
-    );
-  });
-
-  it('refuses buffer and packaging as transition targets (Etapa 109)', () => {
-    expect(() => assertTransition('finished', 'packaging')).toThrow(
-      'Transição inválida: "finished" → "packaging"'
-    );
-    expect(() => assertTransition('ready', 'buffer')).toThrow(
-      'Transição inválida: "ready" → "buffer"'
+      'Transições válidas: packaging'
     );
   });
 
   it('falls back to "estado terminal" wording for a status with no mapped transitions', () => {
-    // Vale para `finished` (terminal), para os estados fora do fluxo (`buffer`,
-    // `packaging`) e para qualquer status ausente do mapa.
-    expect(() => assertTransition('buffer', 'ready')).toThrow('nenhuma (estado terminal)');
-    expect(() => assertTransition('packaging', 'finished')).toThrow('nenhuma (estado terminal)');
+    // No JobStatus in the current schema is fully terminal anymore (`finished`
+    // now transitions to `packaging`), so this exercises the defensive
+    // fallback in assertTransition's message for a status absent from the map.
     expect(() => assertTransition('unknown' as JobStatus, 'production')).toThrow(
       'nenhuma (estado terminal)'
     );
