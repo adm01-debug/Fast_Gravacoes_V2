@@ -8,7 +8,7 @@ export const ErrorResponseSchema = z.object({
 });
 
 // --- Webhook Contracts ---
-export const WebhookSourceSchema = z.enum(["stripe", "external_system"]);
+export const WebhookSourceSchema = z.enum(["bitrix24", "stripe", "external_system"]);
 
 export const WebhookPayloadSchema = z.object({
   source: WebhookSourceSchema,

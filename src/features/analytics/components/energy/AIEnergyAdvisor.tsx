@@ -5,7 +5,6 @@ import { motion } from 'framer-motion';
 import { useEnergy } from '@/features/analytics/hooks/useEnergy';
 import { EnergyAlertsPanel } from './EnergyAlertsPanel';
 import { useMemo } from 'react';
-import { formatarNumero } from '@/lib/format';
 
 export function AIEnergyAdvisor() {
   const { stats } = useEnergy();
@@ -18,7 +17,7 @@ export function AIEnergyAdvisor() {
       list.push({
         type: 'success',
         title: 'Eficiência Energética Excelente',
-        description: `Sua fábrica opera com score ${stats.energyScore}/100. O fator de potência médio (${formatarNumero(stats.avgPowerFactor, 2)}) está acima do limite regulatório.`,
+        description: `Sua fábrica opera com score ${stats.energyScore}/100. O fator de potência médio (${stats.avgPowerFactor.toFixed(2)}) está acima do limite regulatório.`,
         icon: <Leaf className="h-4 w-4 text-success" />
       });
     }
@@ -72,7 +71,7 @@ export function AIEnergyAdvisor() {
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg font-bold flex items-center gap-2">
               <BrainCircuit className="h-5 w-5 text-success animate-pulse" />
-              Assistente de Energia (IA)
+              AI Sustainable Advisor
             </CardTitle>
             <Badge variant="outline" className="text-[10px] uppercase font-bold border-success/30 text-success">Green Factor</Badge>
           </div>
@@ -91,7 +90,7 @@ export function AIEnergyAdvisor() {
                 {insight.icon}
               </div>
               <div className="space-y-1">
-                <h3 className="text-sm font-bold leading-none">{insight.title}</h3>
+                <h4 className="text-sm font-bold leading-none">{insight.title}</h4>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {insight.description}
                 </p>
