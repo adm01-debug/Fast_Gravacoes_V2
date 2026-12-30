@@ -57,7 +57,6 @@ vi.mock('@/features/maintenance/hooks/useTPM', () => ({
     maintenanceTypes: [],
     startMaintenance: { mutate: vi.fn() },
     completeMaintenance: { mutate: vi.fn(), isPending: false },
-    cancelExecution: { mutate: vi.fn(), isPending: false },
     createSchedule: { mutate: vi.fn(), isPending: false },
   }),
 }));

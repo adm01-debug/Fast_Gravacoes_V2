@@ -11,18 +11,6 @@ import { createAppError } from '@/lib/errorHandling';
 
 const CONTEXT = 'useOEEAlerts';
 
-/** Lê `alert-thresholds` da tela de Configurações (A.3.29). */
-function readThreshold(key: string, fallback: number): number {
-  try {
-    const stored = localStorage.getItem('alert-thresholds');
-    if (!stored) return fallback;
-    const value = Number((JSON.parse(stored) as Record<string, unknown>)[key]);
-    return Number.isFinite(value) ? value : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
 export function useOEEAlerts() {
   const { data: oeeData } = useOEE(1, 0, { startDate: startOfDay(new Date()), endDate: endOfDay(new Date()) }); // Check current day OEE strictly
   const { getConfig } = useBusinessConfig();
@@ -80,7 +68,7 @@ export function useOEEAlerts() {
         });
 
         // Persist in DB
-        const { error: notifyError } = await supabase.rpc('check_and_notify_kpi_alert', {
+        await supabase.rpc('check_and_notify_kpi_alert', {
           p_machine_id: machine.machineId,
           p_metric_name: name,
           p_metric_value: value,
@@ -88,13 +76,7 @@ export function useOEEAlerts() {
           p_severity: severity
         });
 
-        // A.2.42: o cooldown era gravado mesmo com a RPC falhando — o alerta sumia
-        // do banco e do sino pelos 15 min seguintes. So descansa se persistiu.
-        if (notifyError) {
-          logger.error(`KPI alert nao persistido para ${machine.machineName}`, createAppError(notifyError, { context: CONTEXT }), CONTEXT);
-        } else {
-          lastAlertsRef.current[alertKey] = now;
-        }
+        lastAlertsRef.current[alertKey] = now;
         logger.info(`Alert triggered for ${machine.machineName}: ${name} is ${value}%`, { machine: machine.machineName, metric: name, value }, CONTEXT);
       } catch (err) {
         const appError = createAppError(err, { context: CONTEXT, machine: machine.machineName, metric: name });
@@ -115,10 +97,8 @@ export function useOEEAlerts() {
 
     const thresholds = {
       oee: {
-        // A.3.29: os limites salvos em Configurações (oeeWarning/oeeCritical)
-        // prevalecem sobre o padrão do business_config.
-        warning: Number(getConfig('oee_threshold_warning', readThreshold('oeeWarning', 70))),
-        critical: Number(getConfig('oee_threshold_critical', readThreshold('oeeCritical', 50))),
+        warning: Number(getConfig('oee_threshold_warning', 65)),
+        critical: Number(getConfig('oee_threshold_critical', 50)),
       },
       availability: {
         warning: Number(getConfig('availability_threshold_warning', 70)),

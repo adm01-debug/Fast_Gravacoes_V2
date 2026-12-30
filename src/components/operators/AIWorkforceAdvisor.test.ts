@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildWorkforceInsights } from './workforceInsights';
+import { buildWorkforceInsights } from './AIWorkforceAdvisor';
 import type { OperatorProductivityMetrics } from '@/features/production/hooks/useOperatorProductivity';
 
 function op(over: Partial<OperatorProductivityMetrics>): OperatorProductivityMetrics {
