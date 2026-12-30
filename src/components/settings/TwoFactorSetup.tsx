@@ -15,6 +15,7 @@ import { logger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errorHandling';
 import { Shield, ShieldCheck, ShieldOff, Loader2, Copy, QrCode, Key, AlertTriangle } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import { gravarEspelhoMfa } from '@/features/auth/services/mfaMirror';
 
 export function TwoFactorSetup() {
   const { t } = useTranslation();
@@ -49,9 +50,25 @@ export function TwoFactorSetup() {
     }
   };
 
+  // Toda tentativa de enroll que nao chega ao verify deixa um fator TOTP
+  // `unverified` na conta. Ele nao aparece em `listFactors().data.totp`
+  // (que so retorna `verified`), mas o GoTrue ainda recusa um novo enroll com
+  // 422 "a factor with the friendly name ... already exists". Sem limpar esses
+  // orfaos o 2FA fica permanentemente impossivel de ativar.
+  const removeStaleTotpFactors = async () => {
+    const { data, error } = await supabase.auth.mfa.listFactors();
+    if (error) return;
+    const stale = (data?.all ?? []).filter(f => f.factor_type === 'totp' && f.status !== 'verified');
+    for (const factor of stale) {
+      await supabase.auth.mfa.unenroll({ factorId: factor.id });
+    }
+  };
+
   const handleStartEnroll = async () => {
     setIsEnrolling(true);
     try {
+      await removeStaleTotpFactors();
+
       const { data, error } = await supabase.auth.mfa.enroll({
         factorType: 'totp',
         friendlyName: 'FastGrava TOTP',
@@ -97,13 +114,16 @@ export function TwoFactorSetup() {
       if (verifyError) throw verifyError;
 
       // Save to user_mfa_settings
-      await supabase.from('user_mfa_settings').upsert({
-        user_id: (user?.id ?? ""),
-        totp_enabled: true,
-        totp_verified_at: new Date().toISOString(),
-      });
+      const espelho = await gravarEspelhoMfa(user?.id ?? '', true);
 
-      toast.success('2FA ativado com sucesso!');
+      if (espelho.ok) {
+        toast.success('2FA ativado com sucesso!');
+      } else {
+        logger.error('Falha ao gravar espelho de 2FA', espelho.error, 'TwoFactorSetup');
+        toast.warning('2FA ativado, mas o registro não foi salvo', {
+          description: 'Seu login já exige o código do aplicativo. Avise o coordenador: o painel de operadores pode continuar mostrando seu 2FA como não ativado.',
+        });
+      }
       setShowEnrollDialog(false);
       setEnrollData(null);
       setVerifyCode('');
@@ -147,13 +167,16 @@ export function TwoFactorSetup() {
       if (unenrollError) throw unenrollError;
 
       // Update user_mfa_settings
-      await supabase.from('user_mfa_settings').upsert({
-        user_id: (user?.id ?? ""),
-        totp_enabled: false,
-        totp_verified_at: null,
-      });
+      const espelho = await gravarEspelhoMfa(user?.id ?? '', false);
 
-      toast.success('2FA desativado com sucesso');
+      if (espelho.ok) {
+        toast.success('2FA desativado com sucesso');
+      } else {
+        logger.error('Falha ao gravar espelho de 2FA', espelho.error, 'TwoFactorSetup');
+        toast.warning('2FA desativado, mas o registro não foi salvo', {
+          description: 'Seu login não exige mais o código do aplicativo. Avise o coordenador: o painel de operadores pode continuar mostrando seu 2FA como ativado.',
+        });
+      }
       setShowDisableDialog(false);
       setDisableCode('');
       fetchMfaFactors();
