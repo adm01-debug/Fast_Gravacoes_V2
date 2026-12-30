@@ -1,4 +1,4 @@
-
+ 
 import { useState, useRef, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,11 +19,9 @@ import {
   Scissors,
   X
 } from "lucide-react";
+import { toast } from "sonner";
 import { showErrorToast } from "@/lib/errorHandling";
 import { edgeFunctionFetch } from "@/lib/edgeFunctionFetch";
-import { createSseDataReader } from "@/lib/sseDataReader";
-import { useTechnicalConversations, useTechnicalMessages } from "@/hooks/useTechnicalConversations";
-import { Trash2, History, Plus } from "lucide-react";
 
 interface Message {
   role: "user" | "assistant";
@@ -49,28 +47,6 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-  // A.11.9: o chat flutuante vivia em estado local — fechar a janela ou
-  // recarregar a pagina apagava a conversa inteira. As conversas e mensagens
-  // agora ficam nas tabelas technical_conversations / technical_messages, as
-  // mesmas que a pagina do assistente usa.
-  // `null` = ainda nao escolheu: usa a conversa mais recente salva. Assim o
-  // painel reabre com o historico e nao com a tela de boas-vindas.
-  const [conversationId, setConversationId] = useState<string | null>(null);
-  // "Nova conversa" precisa zerar a tela sem cair de volta na mais recente.
-  const [novaConversa, setNovaConversa] = useState(false);
-  const [showHistory, setShowHistory] = useState(false);
-  const { conversations, createConversation, deleteConversation } = useTechnicalConversations();
-
-  const conversaAtiva = novaConversa ? conversationId : (conversationId ?? conversations[0]?.id ?? null);
-  const { messages: mensagensSalvas, addMessage } = useTechnicalMessages(conversaAtiva);
-
-  // As mensagens da conversa carregada substituem a tela local assim que
-  // chegam (ajuste no render, nao em efeito).
-  const [salvasAplicadas, setSalvasAplicadas] = useState(mensagensSalvas);
-  if (salvasAplicadas !== mensagensSalvas) {
-    setSalvasAplicadas(mensagensSalvas);
-    setMessages(mensagensSalvas.map((m) => ({ role: m.role, content: m.content })));
-  }
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -78,7 +54,7 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
     }
   }, [messages]);
 
-  const streamChat = async (userMessages: Message[]): Promise<string> => {
+  const streamChat = async (userMessages: Message[]) => {
     const resp = await edgeFunctionFetch("technical-assistant", {
       method: "POST",
       body: JSON.stringify({ messages: userMessages }),
@@ -96,40 +72,51 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
 
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();
-    // Acumulador em array: o React Compiler exige variaveis de closure imutaveis.
+    let textBuffer = "";
+    // Use an array accumulator to avoid mutating a `let` variable inside a
+    // closure — the React Compiler requires local variables used in closures to
+    // be treated as immutable values.
     const contentChunks: string[] = [];
 
-    const aplicarEvento = (jsonStr: string) => {
-      try {
-        const parsed = JSON.parse(jsonStr);
-        const content = parsed.choices?.[0]?.delta?.content as string | undefined;
-        if (!content) return;
-        contentChunks.push(content);
-        const assistantContent = contentChunks.join("");
-        setMessages(prev => {
-          const last = prev[prev.length - 1];
-          if (last?.role === "assistant") {
-            return prev.map((m, i) =>
-              i === prev.length - 1 ? { ...m, content: assistantContent } : m
-            );
-          }
-          return [...prev, { role: "assistant", content: assistantContent }];
-        });
-      } catch {
-        // Evento malformado: descarta so ele, o resto do stream continua.
-      }
-    };
-
-    // A.11.23: mesmo leitor de SSE da pagina do assistente — so entrega evento
-    // completo, entao pedaco cortado no meio do JSON nao some da resposta.
-    const leitorSse = createSseDataReader(aplicarEvento);
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      leitorSse.push(decoder.decode(value, { stream: true }));
+      textBuffer += decoder.decode(value, { stream: true });
+
+      let newlineIndex: number;
+      while ((newlineIndex = textBuffer.indexOf("\n")) !== -1) {
+        let line = textBuffer.slice(0, newlineIndex);
+        textBuffer = textBuffer.slice(newlineIndex + 1);
+
+        if (line.endsWith("\r")) line = line.slice(0, -1);
+        if (line.startsWith(":") || line.trim() === "") continue;
+        if (!line.startsWith("data: ")) continue;
+
+        const jsonStr = line.slice(6).trim();
+        if (jsonStr === "[DONE]") break;
+
+        try {
+          const parsed = JSON.parse(jsonStr);
+          const content = parsed.choices?.[0]?.delta?.content as string | undefined;
+          if (content) {
+            contentChunks.push(content);
+            const assistantContent = contentChunks.join("");
+            setMessages(prev => {
+              const last = prev[prev.length - 1];
+              if (last?.role === "assistant") {
+                return prev.map((m, i) =>
+                  i === prev.length - 1 ? { ...m, content: assistantContent } : m
+                );
+              }
+              return [...prev, { role: "assistant", content: assistantContent }];
+            });
+          }
+        } catch {
+          textBuffer = line + "\n" + textBuffer;
+          break;
+        }
+      }
     }
-    leitorSse.flush();
-    return contentChunks.join("");
   };
 
   const sendMessage = async (text?: string) => {
@@ -143,21 +130,7 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
     setIsLoading(true);
 
     try {
-      // Grava antes de chamar a IA: se a resposta falhar, a pergunta do usuario
-      // nao se perde ao fechar o painel.
-      let idConversa = conversaAtiva;
-      if (!idConversa) {
-        const criada = await createConversation.mutateAsync(messageText.slice(0, 30));
-        idConversa = criada.id;
-        setNovaConversa(true);
-        setConversationId(criada.id);
-      }
-      await addMessage.mutateAsync({ role: 'user', content: messageText });
-
-      const resposta = await streamChat(updatedMessages);
-      if (resposta && idConversa) {
-        await addMessage.mutateAsync({ role: 'assistant', content: resposta });
-      }
+      await streamChat(updatedMessages);
     } catch (error) {
       showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao processar mensagem');
       // Remove the failed assistant message if any
@@ -193,70 +166,13 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
               Assistente Técnico IA
               <Badge variant="secondary" className="ml-2">Beta</Badge>
             </CardTitle>
-            <div className="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setShowHistory((v) => !v)}
-                title="Conversas anteriores"
-                aria-label="Conversas anteriores"
-              >
-                <History className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => { setNovaConversa(true); setConversationId(null); setMessages([]); }}
-                title="Nova conversa"
-                aria-label="Nova conversa"
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="icon" onClick={onClose}>
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
+            <Button variant="ghost" size="icon" onClick={onClose}>
+              <X className="h-4 w-4" />
+            </Button>
           </div>
           <p className="text-sm text-muted-foreground">
             Tire dúvidas sobre técnicas de gravação, máquinas, insumos e processos
           </p>
-          {showHistory && (
-            <div className="mt-3 max-h-48 overflow-y-auto rounded-lg border border-border/50 divide-y divide-border/40">
-              {conversations.length === 0 ? (
-                <p className="p-3 text-xs text-muted-foreground">Nenhuma conversa salva ainda.</p>
-              ) : (
-                conversations.map((c) => (
-                  <div
-                    key={c.id}
-                    className={`flex items-center gap-2 px-3 py-2 text-sm ${c.id === conversaAtiva ? 'bg-primary/10' : ''}`}
-                  >
-                    <button
-                      type="button"
-                      className="flex-1 truncate text-left hover:underline"
-                      onClick={() => { setNovaConversa(true); setConversationId(c.id); setShowHistory(false); }}
-                    >
-                      {c.title}
-                      <span className="ml-2 text-[10px] text-muted-foreground">
-                        {new Date(c.updated_at).toLocaleDateString('pt-BR')}
-                      </span>
-                    </button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-6 w-6 text-muted-foreground hover:text-destructive"
-                      aria-label={`Excluir conversa ${c.title}`}
-                      onClick={async () => {
-                        await deleteConversation.mutateAsync(c.id);
-                        if (c.id === conversaAtiva) { setNovaConversa(true); setConversationId(null); setMessages([]); }
-                      }}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
         </CardHeader>
 
         <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
