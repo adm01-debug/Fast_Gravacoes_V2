@@ -10,7 +10,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, BookOpen, Plus, Lightbulb } from 'lucide-react';
+import { BookOpen, Plus, Lightbulb } from 'lucide-react';
 import { useTechnicalSheets, useTechnicalSheetMutations, TechnicalSheet } from '@/hooks/useTechnicalSheets';
 import { useRegisterSheetView } from '@/hooks/technical-sheets/useRegisterSheetView';
 import { useQuery } from '@tanstack/react-query';
@@ -205,7 +205,6 @@ const TechnicalKnowledgeBase = () => {
               canEdit={canEdit}
               onCreateNew={handleCreateNew}
               isLoading={isLoadingSheets}
-              highlightTerm={searchTerm}
               hasFilters={hasFilters}
             />
           </div>
@@ -223,8 +222,7 @@ const TechnicalKnowledgeBase = () => {
                   setIsEditing(false);
                 }}
               >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                Voltar para lista
+                ← Voltar para lista
               </Button>
             )}
 
