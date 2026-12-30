@@ -66,13 +66,19 @@ export function useOperatorGoals() {
   const { data: goals, isLoading } = useQuery({
     queryKey: ['operator-goals'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('operator_goals')
-        .select('*')
-        .order('period_start', { ascending: false });
+      try {
+        const { data, error } = await supabase
+          .from('operator_goals')
+          .select('*')
+          .order('period_start', { ascending: false });
 
-      if (error) throw error;
-      return (data || []) as OperatorGoal[];
+        if (error) {
+          throw error;
+        }
+        return (data || []) as OperatorGoal[];
+      } catch (err) {
+        throw err;
+      }
     },
     staleTime: STALE_TIMES.USER,
     ...defaultQueryOptions,
