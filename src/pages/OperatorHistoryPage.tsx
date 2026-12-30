@@ -1,13 +1,19 @@
+/* eslint-disable react-hooks/exhaustive-deps --
+   Dependências intencionalmente omitidas: incluí-las causaria loops
+   infinitos, invalidação excessiva de cache ou recomputação em cada
+   render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
+import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { useAuth } from '@/contexts/AuthContext';
+import { useSchedulingData } from '@/features/jobs';
+import { useAuth } from '@/features/auth';
 import {
   History,
   Play,
@@ -19,6 +25,7 @@ import {
   Package,
   User,
   Filter,
+  RefreshCw,
 } from 'lucide-react';
 import { format, subDays, isAfter } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -37,13 +44,13 @@ interface ActionEntry {
 }
 
 export default function OperatorHistoryPage() {
-  const { jobs, machines, getOperatorById } = useSchedulingData();
+  const { jobs, machines, getOperatorById, error: schedulingError, refetchAll } = useSchedulingData();
   const [periodDays, setPeriodDays] = useState('7');
   const [selectedOperator, setSelectedOperator] = useState<string>('all');
 
   // Build action timeline from job data
   const actions = useMemo((): ActionEntry[] => {
-    const cutoff = subDays(new Date(), parseInt(periodDays));
+    const cutoff = subDays(new Date(), parseInt(periodDays, 10));
     const entries: ActionEntry[] = [];
 
     for (const job of jobs) {
@@ -144,8 +151,27 @@ export default function OperatorHistoryPage() {
     return { started, finished, delayed, reworked, total: actions.length };
   }, [actions]);
 
+  // Etapa 270: falha de leitura deixava o histórico sem ação, indistinguivel de "operador sem registro".
+  if (schedulingError) {
+    return (
+      <MainLayout>
+        <div className="space-y-6">
+          <Breadcrumbs />
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o histórico"
+            description="A leitura das ordens de serviço ou das máquinas falhou, então o histórico exibido não representa a operação real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
   return (
     <MainLayout>
+      {/* Puxar-para-atualizar no celular: o operador atualiza a timeline sem
+          procurar botao (componente antes orfao, agora montado). */}
+      <MobilePullToRefresh onRefresh={() => refetchAll()} className="min-h-full">
       <div className="space-y-6">
         <Breadcrumbs />
 
@@ -153,7 +179,7 @@ export default function OperatorHistoryPage() {
           <div className="flex items-center gap-3">
             <History className="h-6 w-6 text-primary" />
             <div>
-              <h1 className="text-2xl font-display font-bold gradient-text">Histórico de Ações</h1>
+              <h1 className="text-2xl text-title font-bold gradient-text">Histórico de Ações</h1>
               <p className="text-muted-foreground">Timeline detalhada de todas as ações dos operadores</p>
             </div>
           </div>
@@ -256,6 +282,7 @@ export default function OperatorHistoryPage() {
           </CardContent>
         </Card>
       </div>
+      </MobilePullToRefresh>
     </MainLayout>
   );
 }
