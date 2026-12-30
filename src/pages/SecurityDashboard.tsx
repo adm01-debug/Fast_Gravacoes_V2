@@ -1,9 +1,8 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { 
   Shield, 
   ShieldCheck, 
@@ -17,8 +16,7 @@ import {
   Key,
   Bell,
   LayoutDashboard,
-  Globe,
-  Command
+  Globe
 } from 'lucide-react';
 import { useBlockedIPs, useRateLimitLogs, useSecurityEvents } from '@/hooks/useRateLimitLogs';
 import { BlockedIPsPanel } from '@/components/security/BlockedIPsPanel';
@@ -37,15 +35,8 @@ import { PushNotificationSettings } from '@/components/security/PushNotification
 import { PasskeySettings } from '@/components/security/PasskeySettings';
 import { useMFA } from '@/hooks/useMFA';
 import { useUserDevices } from '@/hooks/useUserDevices';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { VoiceButton } from '@/components/voice/VoiceCommands';
-import { CyberResilienceScore } from '@/components/security/CyberResilienceScore';
-import { AICyberAdvisor } from '@/components/security/AICyberAdvisor';
-import { MainLayout } from '@/components/layout/MainLayout';
-
 
 export default function SecurityDashboard() {
-  const navigate = useNavigate();
   const { isCoordinator, isManager } = useAuth();
   const { data: blockedIPs } = useBlockedIPs();
   const { data: rateLimitLogs } = useRateLimitLogs(100);
@@ -66,33 +57,16 @@ export default function SecurityDashboard() {
   const trustedDevices = devices?.filter(d => d.is_trusted).length || 0;
 
   return (
-    <MainLayout>
-      <div className="container mx-auto py-6 space-y-6">
-        <Breadcrumbs />
-        
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-display font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">Cyber Resilience 10/10</span>
-              </h1>
-              <FavoriteButton 
-                path="/security" 
-                name="Segurança" 
-              />
-            </div>
-            <p className="text-muted-foreground mt-1">
-              Zero Trust Architecture e Orquestração de Defesa Ativa IA
-            </p>
-          </div>
-        <div className="flex items-center gap-2">
-          <VoiceButton />
-          <FavoritesDropdown onNavigate={(url) => navigate(url)} />
-          <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
-            <Command className="h-3 w-3" />K para buscar
-          </Badge>
-        </div>
+    <div className="container mx-auto py-6 space-y-6">
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+          <Shield className="h-8 w-8" />
+          Painel de Segurança Unificado
+        </h1>
+        <p className="text-muted-foreground">
+          Visão completa de todas as configurações de segurança do sistema
+        </p>
       </div>
 
       {/* Stats */}
@@ -203,19 +177,9 @@ export default function SecurityDashboard() {
         </TabsList>
 
         <TabsContent value="overview">
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-            <div className="lg:col-span-3">
-              <div className="grid gap-6 md:grid-cols-2">
-                <CyberResilienceScore />
-                <SecurityOverviewCard />
-                <div className="md:col-span-2">
-                  <SecurityAlertsPanel />
-                </div>
-              </div>
-            </div>
-            <div className="lg:col-span-1">
-              <AICyberAdvisor />
-            </div>
+          <div className="grid gap-6 md:grid-cols-2">
+            <SecurityOverviewCard />
+            <SecurityAlertsPanel />
           </div>
         </TabsContent>
 
@@ -267,7 +231,6 @@ export default function SecurityDashboard() {
           <LoginAuditLog />
         </TabsContent>
       </Tabs>
-      </div>
-    </MainLayout>
+    </div>
   );
 }
