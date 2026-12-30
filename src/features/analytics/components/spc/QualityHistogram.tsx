@@ -66,6 +66,27 @@ export function QualityHistogram({ parameter, measurements }: QualityHistogramPr
           <div className="flex items-center gap-1"><div className="h-2 w-2 rounded-full bg-primary/60" /> Em Especificação</div>
           <div className="flex items-center gap-1"><div className="h-2 w-2 rounded-full bg-destructive/60" /> Fora de Especificação</div>
         </div>
+        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            Ver dados em tabela
+          </summary>
+          <div className="overflow-x-auto px-3 pb-3">
+            <table className="w-full text-[10px]">
+              <thead>
+                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Faixa</th><th scope="col" className="py-1 text-right">Amostras</th></tr>
+              </thead>
+              <tbody>
+          {(data || []).map((d, i) => (
+            <tr key={`tab-${i}`} className="border-t border-white/5">
+              <th scope="row" className="py-1 text-left font-bold">{d.label}</th>
+            <td className="py-1 text-right">{d.count}</td>
+            </tr>
+          ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </CardContent>
     </Card>
   );
