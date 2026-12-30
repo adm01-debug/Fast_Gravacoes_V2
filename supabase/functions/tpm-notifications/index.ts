@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
-import { createClient } from 'npm:@supabase/supabase-js'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { requireCronSecret } from '../_shared/cronAuth.ts'
 
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -68,10 +68,6 @@ serve(async (req) => {
     for (const item of queueItems || []) {
       console.log(`Processando item da fila: ${item.id} (${item.channel})`)
 
-      // Estado registrado no log quando a tentativa nao entrega. Canal sem
-      // provedor e configuracao, nao falha de entrega (etapa 016 do plano de QA).
-      let logStatus = 'failure'
-
       try {
         if (item.channel === 'email' && resendApiKey) {
           // Envio real via Resend — mesmo padrão já usado e validado em send-tpm-email.
@@ -96,7 +92,6 @@ serve(async (req) => {
           // Sem provedor real de envio para este canal (ex.: whatsapp/push sem
           // integração implementada, ou email sem RESEND_API_KEY configurada) —
           // nunca marcar como enviado sem ter tentado enviar de verdade.
-          logStatus = 'provider_not_configured'
           throw new Error(`Canal '${item.channel}' sem provedor de envio configurado`)
         }
 
@@ -121,21 +116,6 @@ serve(async (req) => {
         console.error('Error processing TPM notification item:', item.id, e)
         const nextRetry = new Date()
         nextRetry.setMinutes(nextRetry.getMinutes() + Math.pow(2, item.retry_count + 1))
-
-        // Toda tentativa que nao entrega fica registrada com o motivo: antes so
-        // o envio bem-sucedido gerava linha, entao falha de entrega do provedor
-        // e canal sem provedor ficavam invisiveis no log (etapa 016).
-        const { error: logError } = await supabase.from('tpm_notification_logs').insert({
-          machine_id: item.machine_id,
-          channel: item.channel,
-          severity: item.severity,
-          recipient: item.recipient,
-          status: logStatus,
-          error_message: e instanceof Error ? e.message : String(e)
-        })
-        // Sem esta checagem, um insert recusado pelo banco (ex.: CHECK de status)
-        // deixava o log vazio sem nenhum rastro de que a gravacao falhou.
-        if (logError) console.error('Falha ao gravar o log de notificacao TPM:', item.id, logError.message)
 
         await supabase
           .from('tpm_notification_queue')
