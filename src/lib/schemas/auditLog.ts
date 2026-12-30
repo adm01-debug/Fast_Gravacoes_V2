@@ -55,7 +55,7 @@ export const auditFiltersSchema = z.object({
   action: auditActionSchema.optional(),
   fromDate: z.string().optional(),
   toDate: z.string().optional(),
-  limit: z.number().int().positive().max(500).default(100),
+  limit: z.number().int().positive().max(2000).default(100),
 });
 
 export type AuditFilters = z.infer<typeof auditFiltersSchema>;
