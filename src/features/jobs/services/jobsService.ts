@@ -408,9 +408,7 @@ export const jobsService = {
       updateData.actual_end_time = new Date().toISOString();
     }
 
-    const job = await this.update(id, updateData, opts);
-
-    return job;
+    return this.update(id, updateData, opts);
   },
 
   async delete(id: string): Promise<void> {
