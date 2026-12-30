@@ -2,7 +2,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { SPCParameter, SPCMeasurement } from '@/hooks/useSPC';
+import { SPCParameter, SPCMeasurement } from '@/features/analytics/hooks/useSPC';
 
 export const exportSPCReport = async (parameter: SPCParameter, measurements: SPCMeasurement[], capability: any) => {
   const doc = new jsPDF();
@@ -91,7 +91,7 @@ export const exportSPCReport = async (parameter: SPCParameter, measurements: SPC
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i);
     doc.setFontSize(8);
-    doc.text(`Fast Gravações MES - Página ${i} de ${pageCount}`, 14, 285);
+    doc.text(`FAST GRAVAÇÕES MES - Página ${i} de ${pageCount}`, 14, 285);
   }
 
   doc.save(`Relatorio_SPC_${parameter.name.replace(/\s+/g, '_')}_${format(now, 'yyyyMMdd')}.pdf`);
