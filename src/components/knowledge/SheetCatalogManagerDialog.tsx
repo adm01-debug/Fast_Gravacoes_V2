@@ -193,29 +193,14 @@ export function SheetCatalogManagerDialog({
                         placeholder="Descrição"
                         className="h-8"
                       />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        aria-label="Salvar"
-                        onClick={handleRenomear}
-                        disabled={!editando.name.trim() || renameEntry.isPending}
-                      >
+                      <Button type="button" variant="ghost" size="icon-sm" aria-label="Salvar" onClick={handleRenomear} disabled={!editando.name.trim() || renameEntry.isPending}>
                         {renameEntry.isPending ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
                           <Check className="h-4 w-4" />
                         )}
                       </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        aria-label="Cancelar edição"
-                        onClick={() => setEditando(null)}
-                      >
+                      <Button type="button" variant="ghost" size="icon-sm" aria-label="Cancelar edição" onClick={() => setEditando(null)}>
                         <X className="h-4 w-4" />
                       </Button>
                     </div>
@@ -232,27 +217,14 @@ export function SheetCatalogManagerDialog({
                           </p>
                         )}
                       </div>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        aria-label={`Renomear ${entry.name}`}
-                        onClick={() =>
-                          setEditando({
-                            id: entry.id,
-                            name: entry.name,
-                            description: entry.description || '',
-                          })
-                        }
-                      >
+                      <Button type="button" variant="ghost" size="icon-sm" aria-label={`Renomear ${entry.name}`} onClick={() => setEditando({ id: entry.id, name: entry.name, description: entry.description || '', }) }>
                         <Pencil className="h-4 w-4" />
                       </Button>
                       <Button
                         type="button"
                         variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        size="icon-sm"
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                         aria-label={`Excluir ${entry.name}`}
                         onClick={() => setParaExcluir(entry)}
                       >
