@@ -25,12 +25,14 @@ export class GlobalErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.error('Uncaught error:', error, errorInfo);
+    
     // Log using our standard error handling
     const appError = createAppError(error, { errorInfo });
     import('@/lib/logger').then(({ logger }) => {
-      logger.error('Critical UI Error captured by Boundary', {
+      logger.error('Critical UI Error captured by Boundary', { 
         error: appError,
-        componentStack: errorInfo.componentStack
+        componentStack: errorInfo.componentStack 
       });
     });
   }
@@ -52,18 +54,16 @@ export class GlobalErrorBoundary extends Component<Props, State> {
       }
 
       const isTelemetryError = this.state.error?.message?.toLowerCase().includes('telemetry') || 
-                               this.state.error?.message?.toLowerCase().includes('postgrest') ||
-                               this.state.error?.message?.toLowerCase().includes('inventory');
+                               this.state.error?.message?.toLowerCase().includes('postgrest');
       const isRealtimeError = this.state.error?.message?.toLowerCase().includes('realtime') || 
-                              this.state.error?.message?.toLowerCase().includes('websocket') ||
-                              this.state.error?.message?.toLowerCase().includes('network');
+                              this.state.error?.message?.toLowerCase().includes('websocket');
 
       return (
         <div className="min-h-screen flex items-center justify-center p-4 bg-background">
           <Card className="w-full max-w-md border-destructive/20 shadow-2xl animate-in fade-in zoom-in duration-500">
             <CardHeader className="text-center pb-2">
               <div className="mx-auto w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mb-4 ring-8 ring-destructive/5">
-                <AlertTriangle className="h-8 w-8 text-destructive motion-safe:animate-pulse" />
+                <AlertTriangle className="h-8 w-8 text-destructive animate-pulse" />
               </div>
               <CardTitle className="text-2xl font-black tracking-tight uppercase">
                 {isTelemetryError ? 'Falha na Infraestrutura' : isRealtimeError ? 'Falha de Sincronização' : 'Ops! Algo deu errado'}
