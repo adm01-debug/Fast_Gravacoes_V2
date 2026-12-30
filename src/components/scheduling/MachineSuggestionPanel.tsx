@@ -4,7 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import { CheckCircle2, Info, Sparkles, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, Cpu, Info, Sparkles, AlertTriangle } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface MachineSuggestionPanelProps {
@@ -65,14 +66,14 @@ export function MachineSuggestionPanel({ techniqueId, onSelectMachine }: Machine
 
                   <div className="flex gap-2">
                     <div className="flex-1 space-y-1.5 p-2 rounded-lg bg-background/40">
-                      <div className="flex items-center justify-between text-[11px] font-bold text-muted-foreground uppercase">
+                      <div className="flex items-center justify-between text-[9px] font-bold text-muted-foreground uppercase">
                         <span>Carga Atual</span>
                         <span>{bestMachine.totalLoad} min</span>
                       </div>
                       <Progress value={(bestMachine.totalLoad / 480) * 100} className="h-1 bg-violet-500/20" />
                     </div>
                     <div className="flex-1 space-y-1.5 p-2 rounded-lg bg-background/40">
-                      <div className="flex items-center justify-between text-[11px] font-bold text-muted-foreground uppercase">
+                      <div className="flex items-center justify-between text-[9px] font-bold text-muted-foreground uppercase">
                         <span>OEE Histórico</span>
                         <span>{machineOEE(bestMachine.machineId)}%</span>
                       </div>
@@ -107,12 +108,8 @@ export function MachineSuggestionPanel({ techniqueId, onSelectMachine }: Machine
                   {suggestions.slice(1, 3).map((s) => (
                     <div
                       key={s.machineId}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Selecionar máquina ${s.machineCode}`}
-                      className="p-2 rounded-lg bg-secondary/30 border border-border/50 hover:bg-secondary/50 transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="p-2 rounded-lg bg-secondary/30 border border-border/50 hover:bg-secondary/50 transition-colors cursor-pointer group"
                       onClick={() => onSelectMachine?.(s.machineId)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelectMachine?.(s.machineId); } }}
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-medium group-hover:text-primary transition-colors">{s.machineCode}</span>
