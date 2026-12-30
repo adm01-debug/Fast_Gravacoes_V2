@@ -14,6 +14,7 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { useGamification } from '@/hooks/useGamification';
+import { useTabParam } from '@/hooks/use-tab-param';
 import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Loader2, History, RefreshCw, ClipboardCheck } from 'lucide-react';
@@ -35,7 +36,8 @@ export default function GamificationPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('weekly');
-  const [activeTab, setActiveTab] = useState<'ranking' | 'rewards' | 'history'>('ranking');
+  // A.18.46 (onda 2): a aba aberta mora em ?tab=.
+  const [activeTab, setActiveTab] = useTabParam<'ranking' | 'rewards' | 'history'>('ranking', ['ranking', 'rewards', 'history'] as const);
 
   const dateLocale = i18n.language === 'en-US' ? enUS : i18n.language === 'es-ES' ? es : ptBR;
 
@@ -229,7 +231,7 @@ export default function GamificationPage() {
                       <span className={balance < reward.cost_points ? 'text-destructive' : 'text-success'}>
                         {balance < reward.cost_points ? t('gamification.pointsNeeded', { points: (reward.cost_points - balance).toLocaleString() }) : t('gamification.sufficientBalance')}
                       </span>
-                      <span className="text-muted-foreground">{reward.stock ? t('gamification.stock', { stock: reward.stock }) : t('gamification.infiniteStock')}</span>
+                      <span className="text-muted-foreground">{reward.stock < 0 ? t('gamification.infiniteStock') : t('gamification.stock', { stock: reward.stock })}</span>
                     </div>
                   </CardContent>
                 </Card>

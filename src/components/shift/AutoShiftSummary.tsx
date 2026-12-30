@@ -12,39 +12,20 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { getCurrentShiftType } from '@/hooks/shift-handover/shiftHandoverTypes';
+import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
+import { janelaDoTurno } from './autoShiftWindow';
 
 // A.8.71 — o resumo do turno usava 07/14/22 enquanto a passagem de turno
 // (fonte canonica, shiftHandoverTypes.ts:80-91) usa 06/14/22. Quem entrava
 // as 06:00 via o resumo ainda dizendo "Turno Manha" do dia anterior.
-const SHIFT_WINDOWS = {
-  morning: { label: 'Turno Manhã', startHour: 6, endHour: 14 },
-  afternoon: { label: 'Turno Tarde', startHour: 14, endHour: 22 },
-  night: { label: 'Turno Noite', startHour: 22, endHour: 6 },
-} as const;
-
-function janelaDoTurno(now: Date) {
-  const tipo = getCurrentShiftType();
-  const { label, startHour, endHour } = SHIFT_WINDOWS[tipo];
-  const start = new Date(now);
-  const end = new Date(now);
-  start.setHours(startHour, 0, 0, 0);
-  end.setHours(endHour, 0, 0, 0);
-  // Turno noite comeca antes da meia-noite e termina no dia seguinte.
-  if (endHour < startHour) {
-    if (now.getHours() < endHour) start.setDate(start.getDate() - 1);
-    else end.setDate(end.getDate() + 1);
-  }
-  return { tipo, label, start, end };
-}
-
 export function AutoShiftSummary() {
   const { jobs, machines, isLoading } = useOperatorDashboardData();
   const { techniques } = useSchedulingData();
+  const { schedule } = useShiftSchedule();
 
   const handleExportPDF = useCallback(() => {
     if (!jobs || !machines) return;
-    const { label, start: shiftStart, end: shiftEnd } = janelaDoTurno(new Date());
+    const { label, start: shiftStart, end: shiftEnd } = janelaDoTurno(new Date(), schedule);
     const shiftName = label.replace('Turno ', '');
 
     try {
@@ -60,12 +41,12 @@ export function AutoShiftSummary() {
     } catch {
       toast.error('Erro ao gerar relatório PDF');
     }
-  }, [jobs, machines, techniques]);
+  }, [jobs, machines, techniques, schedule]);
 
   const summary = useMemo(() => {
     if (!jobs) return null;
 
-    const { start: shiftStart, end: shiftEnd } = janelaDoTurno(new Date());
+    const { start: shiftStart, end: shiftEnd } = janelaDoTurno(new Date(), schedule);
 
     // Antes era so `updated >= shiftStart`: no turno da noite (22h as 6h) e em
     // qualquer turno depois da meia-noite, isso contava tudo do dia anterior.
@@ -97,9 +78,9 @@ export function AutoShiftSummary() {
       totalMachines: machines?.length || 0,
       shiftStart,
       shiftEnd,
-      shiftLabel: janelaDoTurno(new Date()).label,
+      shiftLabel: janelaDoTurno(new Date(), schedule).label,
     };
-  }, [jobs, machines]);
+  }, [jobs, machines, schedule]);
 
   if (isLoading || !summary) return null;
 
