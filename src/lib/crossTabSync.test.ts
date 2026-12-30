@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   assinarAtualizacoes,
+  assinarSaidaDeSessao,
   publicarAtualizacao,
+  publicarSaidaDeSessao,
   resetarCanalDeAbas,
 } from '@/lib/crossTabSync';
 
@@ -82,5 +84,36 @@ describe('crossTabSync (A.10.13)', () => {
     abaA.postMessage({ escopos: ['notifications'], origem: 'outra-aba' });
 
     expect(ouvinte).not.toHaveBeenCalled();
+  });
+
+  // A.15.9 — logout entre abas
+  it('avisa a outra aba quando a sessao e encerrada aqui', () => {
+    const outraAba = new CanalFalso('fastgrava-sessao');
+    const ouvinte = vi.fn();
+    outraAba.addEventListener('message', ouvinte);
+
+    publicarSaidaDeSessao();
+
+    expect(ouvinte).toHaveBeenCalledTimes(1);
+    expect(ouvinte.mock.calls[0][0].data).toMatchObject({ motivo: 'logout' });
+  });
+
+  it('nao entrega aviso de dados no canal de sessao nem o contrario', () => {
+    const ouvinteSessao = vi.fn();
+    const cancelar = assinarSaidaDeSessao(ouvinteSessao);
+
+    // Mensagem do canal de dados (sem `motivo`) nao e saida de sessao.
+    new CanalFalso('fastgrava-dados').postMessage({ escopos: ['notifications'], origem: 'outra-aba' });
+
+    expect(ouvinteSessao).not.toHaveBeenCalled();
+    cancelar();
+  });
+
+  it('parar de assinar a saida remove o ouvinte', () => {
+    const outraAba = new CanalFalso('fastgrava-sessao');
+    const cancelar = assinarSaidaDeSessao(() => {});
+    cancelar();
+
+    expect(outraAba.ouvintes.size).toBe(0);
   });
 });
