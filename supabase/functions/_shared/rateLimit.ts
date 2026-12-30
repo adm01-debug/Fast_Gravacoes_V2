@@ -107,7 +107,10 @@ export async function isRateLimitSaturated(
   supabase: Supa,
   opts: Pick<RateLimitOptions, "endpoint" | "identity" | "max" | "windowSeconds">,
 ): Promise<boolean> {
-  const { endpoint, identity, max, windowSeconds } = opts;
+  const { endpoint, identity } = opts;
+  const regra = await resolveRateLimitSettings(supabase, endpoint);
+  const max = regra?.max ?? opts.max;
+  const windowSeconds = regra?.windowSeconds ?? opts.windowSeconds;
   const key = resolveKey(identity);
   const windowStart = new Date(Date.now() - windowSeconds * 1000);
   try {
@@ -129,7 +132,10 @@ export async function checkRateLimit(
   supabase: Supa,
   opts: RateLimitOptions,
 ): Promise<Response | null> {
-  const { endpoint, identity, max, windowSeconds, corsHeaders, requestId } = opts;
+  const { endpoint, identity, corsHeaders, requestId } = opts;
+  const regra = await resolveRateLimitSettings(supabase, endpoint);
+  const max = regra?.max ?? opts.max;
+  const windowSeconds = regra?.windowSeconds ?? opts.windowSeconds;
   const key = resolveKey(identity);
   const now = new Date();
   const windowStart = new Date(now.getTime() - windowSeconds * 1000);
@@ -188,5 +194,99 @@ export async function checkRateLimit(
     return null;
   } catch {
     return null; // fail open
+  }
+}
+
+// A.16.79 — o painel `/security` grava limites em `rate_limit_settings`
+// (endpoint_pattern, max_requests, window_seconds) e nada os lia: as funções
+// usavam apenas os defaults passados no código. resolveRateLimitSettings
+// consulta o banco e escolhe a regra ativa de maior prioridade:
+//   1) endpoint idêntico
+//   2) prefixo com wildcard `*` (ex.: `/api/*` casando `/api/foo`)
+// O coringa global (`*` / `/*`) é ignorado de propósito: ele zeraria os
+// limites afinados por endpoint (o seed `*` = 200/60 abriria ate o gate de
+// login) e transformaria o painel num botao de "desligar protecao".
+// Em empate, vence o padrão mais específico (mais caracteres sem `*`).
+// Qualquer erro na consulta devolve `null` e o chamador segue com o default
+// do código (fail-open, mesma política do contador).
+export interface RateLimitRule {
+  max: number;
+  windowSeconds: number;
+  pattern: string;
+}
+
+interface RateLimitSettingRow {
+  endpoint_pattern: string;
+  max_requests: number;
+  window_seconds: number;
+  is_active: boolean;
+}
+
+function patternMatches(pattern: string, endpoint: string): boolean {
+  const alvo = endpoint.toLowerCase();
+  const padrao = pattern.trim().toLowerCase();
+  if (!padrao) return false;
+  if (padrao === alvo) return true;
+  if (!padrao.includes("*")) return false;
+  if (padrao.replace(/\*/g, "") === "") return false; // coringa global
+  const prefixo = padrao.slice(0, padrao.indexOf("*"));
+  return prefixo.length > 0 && alvo.startsWith(prefixo);
+}
+
+function patternWeight(pattern: string): number {
+  const semCuringa = pattern.replace(/\*/g, "");
+  // Curinga global perde de qualquer prefixo; prefixo longo vence o curto.
+  return semCuringa.length === 0 ? -1 : semCuringa.length;
+}
+
+export function pickRateLimitRule(
+  endpoint: string,
+  rows: RateLimitSettingRow[] | null | undefined,
+): RateLimitRule | null {
+  let melhor: RateLimitSettingRow | null = null;
+  for (const row of rows ?? []) {
+    if (!row || row.is_active === false) continue;
+    if (!patternMatches(row.endpoint_pattern ?? "", endpoint)) continue;
+    if (typeof row.max_requests !== "number" || row.max_requests <= 0) continue;
+    if (typeof row.window_seconds !== "number" || row.window_seconds <= 0) continue;
+    if (
+      !melhor ||
+      patternWeight(row.endpoint_pattern) > patternWeight(melhor.endpoint_pattern)
+    ) {
+      melhor = row;
+    }
+  }
+  if (!melhor) return null;
+  return {
+    max: melhor.max_requests,
+    windowSeconds: melhor.window_seconds,
+    pattern: melhor.endpoint_pattern,
+  };
+}
+
+const SETTINGS_TTL_MS = 60_000;
+let settingsCache: { at: number; rows: RateLimitSettingRow[] } | null = null;
+
+// Cache de 60s: o painel nao precisa de efeito instantaneo e cada requisicao
+// nao pode pagar uma consulta extra. Erro de leitura mantem o cache antigo.
+export async function resolveRateLimitSettings(
+  supabase: Supa,
+  endpoint: string,
+): Promise<RateLimitRule | null> {
+  try {
+    if (!settingsCache || Date.now() - settingsCache.at > SETTINGS_TTL_MS) {
+      const { data, error } = await supabase
+        .from("rate_limit_settings")
+        .select("endpoint_pattern, max_requests, window_seconds, is_active")
+        .eq("is_active", true);
+      if (error) return settingsCache ? pickRateLimitRule(endpoint, settingsCache.rows) : null;
+      // Cliente sem suporte a esta tabela (mock/teste, banco antigo) devolve
+      // algo que nao e lista: nao envenena o cache, segue o default.
+      if (!Array.isArray(data)) return settingsCache ? pickRateLimitRule(endpoint, settingsCache.rows) : null;
+      settingsCache = { at: Date.now(), rows: data as RateLimitSettingRow[] };
+    }
+    return pickRateLimitRule(endpoint, settingsCache.rows);
+  } catch {
+    return settingsCache ? pickRateLimitRule(endpoint, settingsCache.rows) : null;
   }
 }
