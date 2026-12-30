@@ -1,20 +1,23 @@
-import { useMemo, useState, useCallback, Suspense } from 'react';
-import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { useMemo, useState, useCallback, useEffect, lazy, Suspense } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import {
-  TrendingUp, Activity, Gauge, 
-  PieChart, 
-  ShieldAlert, Zap, Package, RefreshCcw} from 'lucide-react';
+  TrendingUp, Activity, Gauge, Target,
+  CheckCircle, PieChart, LineChart, Printer,
+  Users, Wrench, ShieldAlert, Zap, Download, FileText, FileSpreadsheet, Package, Timer, ArrowUpRight, RefreshCcw, Clock, TrendingDown
+} from 'lucide-react';
 import {
-  AreaChart, Area, PieChart as RechartsPieChart, Pie, Cell,
+  AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, Radar, Legend
 } from '@/lib/recharts';
 
+import { format } from 'date-fns';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useOperatorProductivity } from '@/features/production';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
+import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { DrillDownDialog } from './drilldown/DrillDownDialog';
 import { LossesTable } from './losses/LossesTable';
@@ -24,7 +27,7 @@ import { useBIExport } from '@/features/admin';
 import { BITooltip } from './BITooltip';
 import { BIEmptyState } from './BIEmptyState';
 import { BILoadingSkeleton } from './BILoadingSkeleton';
-const BIAIInsights = lazyWithRetry(() => import('./BIAIInsights').then(m => ({ default: m.BIAIInsights })));
+const BIAIInsights = lazy(() => import('./BIAIInsights').then(m => ({ default: m.BIAIInsights })));
 import { BIPredictiveROI } from './BIPredictiveROI';
 import { CHART_COLORS, GRADIENTS } from '@/constants/biConstants';
 
@@ -39,7 +42,17 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
   const navigate = useNavigate();
   const { operators } = useOperatorProductivity(30);
   const { stats: tpmStats } = useTPM();
-  const { handleExport: baseHandleExport } = useBIExport(biMetrics);
+  const { isExporting, handleExport: baseHandleExport } = useBIExport(biMetrics);
+  const [lastUpdated, setLastUpdated] = useState(new Date());
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (Math.random() > 0.8) {
+        setLastUpdated(new Date());
+      }
+    }, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   const jobsWithLosses = useMemo(() => {
     if (!biMetrics.periodJobsList) return [];
@@ -55,33 +68,6 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
       .filter((j: BIJob) => j.status === 'delayed')
       .slice(0, 10);
   }, [biMetrics.periodJobsList]);
-
-  // Causa raiz dos atrasos a partir dos campos reais da OS atrasada (nao ha
-  // coluna de motivo em `jobs`): cada OS cai em um unico balde, na ordem
-  // abaixo, e o valor e a fatia percentual sobre os atrasos do periodo.
-  const delayRootCauses = useMemo(() => {
-    const total = delayedJobsList.length;
-    if (total === 0) return [];
-    const buckets = [
-      { label: 'Máquina sem alocação', color: CHART_COLORS.primary, match: (j: BIJob) => !j.machine_id },
-      { label: 'Material / refugo', color: CHART_COLORS.purple, match: (j: BIJob) => (j.lost_pieces || 0) > 0 },
-      { label: 'Sem responsável', color: CHART_COLORS.cyan, match: (j: BIJob) => !j.operator_id },
-    ];
-    const counts = buckets.map(() => 0);
-    let outros = 0;
-    delayedJobsList.forEach((job) => {
-      const idx = buckets.findIndex((b) => b.match(job));
-      if (idx === -1) outros += 1;
-      else counts[idx] += 1;
-    });
-    const rows = buckets.map((b, i) => ({
-      label: b.label,
-      value: Math.round((counts[i] / total) * 100),
-      color: b.color,
-    }));
-    rows.push({ label: 'Fluxo / sequenciamento', value: Math.round((outros / total) * 100), color: CHART_COLORS.primary });
-    return rows.filter((r) => r.value > 0);
-  }, [delayedJobsList]);
 
   const handleExport = useCallback((format: 'csv' | 'pdf', type: string) => {
     baseHandleExport(format, type, { jobsWithLosses, delayedJobsList });
@@ -164,7 +150,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
     const min = Math.min(...values);
     const diff = max - min;
     const avg = values.reduce((a, b) => a + b, 0) / values.length;
-    const deviation = avg > 0 ? (diff / avg) * 100 : 0;
+    const deviation = (diff / avg) * 100;
     let status = 'Equilibrado';
     let color = 'text-success';
     if (deviation > 50) { status = 'Desequilibrado'; color = 'text-destructive'; }
@@ -382,11 +368,6 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <DelaysAnalysis
-          delayedJobs={delayedJobsList as unknown as Job[]}
-          rootCauses={delayRootCauses}
-          onExport={handleExport}
-        />
         <Card className="bg-black/40 border-primary/20 backdrop-blur-xl">
           <CardHeader>
             <CardTitle className="flex items-center gap-3">
