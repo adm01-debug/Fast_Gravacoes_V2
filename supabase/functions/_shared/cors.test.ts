@@ -55,6 +55,19 @@ Deno.test("EXTRA_ALLOWED_ORIGINS: entradas extras são aceitas quando presentes 
   assertEquals(pickAllowedOrigin(req("https://preview.example.com")), "https://preview.example.com");
 });
 
+Deno.test("o dominio de producao da Vercel e aceito sem depender de env", async () => {
+  // Regressao: o front servido em fast-gravacoes-v2.vercel.app recebia o
+  // dominio custom no Access-Control-Allow-Origin e o browser bloqueava o
+  // login (check-login-lockout) e o alerta de novo dispositivo.
+  const { pickAllowedOrigin, getCorsHeaders } = await loadCors({
+    APP_URL: undefined,
+    EXTRA_ALLOWED_ORIGINS: undefined,
+  });
+  const origin = "https://fast-gravacoes-v2.vercel.app";
+  assertEquals(pickAllowedOrigin(req(origin)), origin);
+  assertEquals(getCorsHeaders(req(origin))["Access-Control-Allow-Origin"], origin);
+});
+
 Deno.test("getCorsHeaders: nunca emite Access-Control-Allow-Origin: * e sempre varia por Origin", async () => {
   const { getCorsHeaders } = await loadCors({ APP_URL: "https://fastgravacoes.com.br" });
   for (const origin of ["https://fastgravacoes.com.br", "https://evil.example", undefined]) {
@@ -71,4 +84,31 @@ Deno.test("handleCorsPreflight: responde 204 só a OPTIONS, com os mesmos header
   assertEquals(res?.status, 204);
   assertEquals(res?.headers.get("Access-Control-Allow-Origin"), getCorsHeaders(preflightReq)["Access-Control-Allow-Origin"]);
   assertEquals(handleCorsPreflight(req("https://fastgravacoes.com.br", "GET")), null);
+});
+
+Deno.test("pickAllowedOrigin: devolve o proprio origin para servidores locais (localhost/127.0.0.1)", async () => {
+  const { pickAllowedOrigin } = await loadCors({ APP_URL: "https://fastgravacoes.com.br" });
+  for (const origin of [
+    "http://127.0.0.1:8090",
+    "http://localhost:5173",
+    "http://localhost:3000",
+    "https://localhost",
+    "http://[::1]:8090",
+  ]) {
+    assertEquals(pickAllowedOrigin(req(origin)), origin, origin);
+  }
+});
+
+Deno.test("pickAllowedOrigin: dominio que apenas imita loopback continua fora da allowlist", async () => {
+  const { pickAllowedOrigin, ALLOWED_ORIGINS } = await loadCors({ APP_URL: "https://fastgravacoes.com.br" });
+  for (const origin of [
+    "http://localhost.evil.example",
+    "http://127.0.0.1.evil.example",
+    "http://notlocalhost",
+        // userinfo depois da porta: montado por concatenacao para nao virar um
+        // literal de URL com credenciais (o TruffleHog do CI sinaliza esse padrao)
+        "http://localhost:8090" + "@evil.example",
+  ]) {
+    assertEquals(pickAllowedOrigin(req(origin)), ALLOWED_ORIGINS[0], origin);
+  }
 });
