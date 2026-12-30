@@ -19,23 +19,33 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: >-
-        JWT de usuário Supabase (verify_jwt=true em todas, exceto csp-report).
-        Várias functions rejeitam antes de chegar no handler quando o JWT falta.
+        JWT de usuário Supabase (verify_jwt=true em todas, exceto csp-report e
+        bitrix24-sync — o callback OAuth do Bitrix chega do navegador sem Bearer,
+        ver `supabase/config.toml`). Várias functions rejeitam antes de chegar no
+        handler quando o JWT falta.
     cronSecret:
       type: apiKey
       in: header
       name: x-cron-secret
       description: Segredo interno para crons/functions internas (requireCronSecret).
-    apiKey:
+    apiKeyAuth:
       type: apiKey
       in: header
       name: x-api-key
-      description: Chave estática por function (ex.: ERP_API_KEY, BACKUP_API_KEY).
+      description: >-
+        Chave estática por function (ex.: ERP_API_KEY, BACKUP_API_KEY).
     webhookSignature:
       type: apiKey
       in: header
       name: x-webhook-signature
       description: HMAC-SHA256 do body com o segredo do webhook (ERP/Bitrix).
+    webhookSecret:
+      type: apiKey
+      in: header
+      name: x-bitrix-webhook-secret
+      description: >-
+        Segredo compartilhado do webhook Bitrix24 (BITRIX24_WEBHOOK_SECRET);
+        aceita também `?token=` na query — ver `verifyBitrixWebhookSecret`.
   schemas:
     Error:
       type: object
@@ -96,10 +106,12 @@ paths:
   /functions/v1/calculate-rankings:
     post:
       summary: Recalcula rankings de gamificação do período
+      security: [{ bearerAuth: [] }]
       responses: { '200': { description: OK } }
   /functions/v1/ml-predictions:
     post:
       summary: Predições ML (atraso, quebra) para jobs/máquinas
+      security: [{ bearerAuth: [] }]
       responses: { '200': { description: Predições } }
   /functions/v1/technical-assistant:
     post:
@@ -194,7 +206,8 @@ paths:
       summary: >-
         OAuth callback do Bitrix24 — o fluxo de autorização redireciona o
         browser para `?action=oauth-callback&code=...&state=...` via GET.
-        verify_jwt=true no gateway: o redirect também precisa de JWT válido.
+        verify_jwt=false no gateway (`supabase/config.toml`): um redirect de
+        navegador não carrega Bearer. O handler se protege por `state` assinado.
       parameters:
         - in: query
           name: action
@@ -210,17 +223,15 @@ paths:
     post:
       summary: >-
         Sincronização Bitrix24 — despacha pelo query param obrigatório
-        `?action=`. verify_jwt=true no gateway: TODA chamada precisa de
-        Bearer JWT válido (ex.: anon key) só para chegar ao handler.
-        Autorização por action: `push` exige usuário autenticado (não
-        x-cron-secret), `webhook` passa por DUAS checagens —
-        `x-bitrix-webhook-secret` ou `?token=` igual a
-        BITRIX24_WEBHOOK_SECRET, E `x-webhook-secret` ou `?token=` igual a
-        BITRIX24_WEBHOOK_TOKEN (se os valores forem iguais, um único
-        `?token=` satisfaz as duas), demais ações exigem JWT com papel
-        coordinator/manager/admin. Chamada sem action retorna
-        'Invalid action'.
-      security: [{ bearerAuth: [] }]
+        `?action=`. verify_jwt=false no gateway (`supabase/config.toml`), então
+        a autorização é feita no handler, por action: `push` exige usuário
+        autenticado (Bearer de sessão, não x-cron-secret), `webhook` exige o
+        segredo compartilhado do Bitrix (`x-bitrix-webhook-secret` ou `?token=`
+        igual a BITRIX24_WEBHOOK_SECRET — ver `verifyBitrixWebhookSecret`, é a
+        ÚNICA checagem do webhook), `oauth-callback` não exige credencial, e as
+        demais ações exigem JWT com papel coordinator/manager/admin. Chamada sem
+        action retorna 'Invalid action'.
+      security: [{ bearerAuth: [] }, { webhookSecret: [] }]
       parameters:
         - in: query
           name: action
@@ -231,17 +242,28 @@ paths:
           name: x-bitrix-webhook-secret
           required: false
           schema: { type: string }
-          description: BITRIX24_WEBHOOK_SECRET — 1ª checagem de action=webhook
-        - in: header
-          name: x-webhook-secret
-          required: false
-          schema: { type: string }
-          description: BITRIX24_WEBHOOK_TOKEN — 2ª checagem de action=webhook
-      responses: { '200': { description: OK }, '400': { description: Invalid action } }
+          description: BITRIX24_WEBHOOK_SECRET — única checagem de action=webhook
+      responses:
+        '200': { description: 'OK; action=webhook responde 200 mesmo com erro no corpo (Bitrix reenvia em qualquer status fora de 2xx)' }
+        '400': { description: 'Payload fora do schema da action (Zod), ação inválida ou campo obrigatório ausente' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Deal do Bitrix não encontrado' }
+        '502': { description: 'Falha de terceiro — troca de token OAuth ou escrita de mapeamento no banco' }
   /functions/v1/external-db-bridge:
     post:
-      summary: Ponte para banco externo (órfã — ver REGISTRY.md)
-      responses: { '200': { description: OK } }
+      summary: >-
+        Ponte para banco externo (órfã — ver REGISTRY.md). Roda com service-role,
+        então só `admin`/`manager` passam (`authenticate` + `requireRole`), e
+        escrita (`insert`/`update`/`delete`) exige `admin`. update/delete sem
+        `match` não vazio são recusados. `limit` vai a 1000 (default 100), `offset`
+        nunca negativo e `data` aceita no máximo 500 linhas por chamada. `match` e
+        `data` só aceitam nome simples de coluna (até 20 filtros e 100 campos por linha).
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: '{ result, recordCount, durationMs }' }
+        '400': { description: Corpo inválido (Zod) ou update/delete sem match não vazio }
+        '401': { description: Bearer ausente/inválido }
+        '403': { description: Papel fora de admin/manager, ou escrita pedida por manager }
 
   # ============ Manutenção / TPM ============
   /functions/v1/daily-maintenance-summary:
@@ -251,8 +273,11 @@ paths:
       responses: { '200': { description: OK } }
   /functions/v1/tpm-notifications:
     post:
-      summary: Notificações de manutenção TPM
-      responses: { '200': { description: OK } }
+      summary: Notificações de manutenção TPM (drena tpm_notification_queue)
+      security: [{ bearerAuth: [], cronSecret: [] }]
+      responses:
+        '200': { description: '{ processadas, falhas }' }
+        '401': { description: CRON_SECRET ausente ou inválido (fail-closed) }
   /functions/v1/send-tpm-email:
     post:
       summary: E-mail de alerta TPM (db webhook em maintenance_alerts)
@@ -266,7 +291,17 @@ paths:
   /functions/v1/send-push-notification:
     post:
       summary: Push web (VAPID) para subscriptions
-      responses: { '200': { description: '{ sent, failed }' } }
+      description: >-
+        Aceita service-role (chamada interna entre functions) ou JWT de sessão.
+        Com JWT, `user_id` de outra pessoa e `broadcast` só passam para
+        coordinator/admin (index.ts:227-260); fora isso o operador só notifica
+        a si mesmo. `broadcast` exige admin/manager (ou service-role).
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: '{ sent, failed }' }
+        '401': { description: Sem JWT válido e sem service-role }
+        '403': { description: Papel insuficiente para notificar outro usuário ou para broadcast }
+        '400': { description: 'user_id ausente em chamada não-broadcast' }
   /functions/v1/cron-alert-email:
     post:
       summary: E-mails agendados de alertas (cron no painel)
@@ -274,12 +309,24 @@ paths:
       responses: { '200': { description: OK } }
   /functions/v1/send-email-report:
     post:
-      summary: Relatório por e-mail
-      responses: { '200': { description: OK } }
+      summary: >-
+        Relatório por e-mail (cron `send-email-report-daily`). Só o caminho de
+        cron exige segredo; chamada com JWT de usuário gera relatório sob demanda.
+      security: [{ cronSecret: [] }, { bearerAuth: [] }]
+      responses:
+        '200': { description: '{ sent, failed }' }
+        '401': { description: Sem CRON_SECRET e sem JWT válido }
   /functions/v1/security-alert:
     post:
-      summary: Alerta de evento de segurança
-      responses: { '200': { description: OK } }
+      summary: >-
+        Registra evento na trilha `security_events`. Aceita CRON_SECRET (cron) OU
+        JWT de sessão (assinatura eletrônica, reautenticação, teste de
+        notificação TPM) — nunca request sem credencial. Com JWT, o evento é
+        atribuído ao usuário daquele token.
+      security: [{ cronSecret: [] }, { bearerAuth: [] }]
+      responses:
+        '200': { description: '{ id }' }
+        '401': { description: Sem CRON_SECRET e sem JWT válido }
 
   # ============ Relatórios / export ============
   /functions/v1/pdf-generator:
@@ -311,8 +358,42 @@ paths:
   # ============ Infra / housekeeping ============
   /functions/v1/health-check:
     get:
-      summary: Health check da function layer
-      responses: { '200': { description: '{ status: ok }' } }
+      summary: >-
+        Health check da function layer (formato draft-inadarei-api-health-check).
+        Sempre responde 200; o estado geral vai no corpo, em `status`
+        (`healthy` | `degraded` | `unhealthy`) e em `checks`.
+      responses:
+        '200':
+          description: application/health+json
+          content:
+            application/health+json:
+              schema:
+                type: object
+                required: [status, version, serviceId, timestamp, checks]
+                properties:
+                  status:
+                    type: string
+                    enum: [healthy, degraded, unhealthy]
+                  version: { type: string, example: 2.0.0 }
+                  releaseId: { type: string }
+                  serviceId: { type: string, example: fast-gravacoes-edge }
+                  timestamp: { type: string, format: date-time }
+                  responseTime: { type: string, example: 84ms }
+                  requestId: { type: string }
+                  checks:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      properties:
+                        status: { type: string, enum: [pass, warn, fail] }
+                        observedValue: { type: [number, string] }
+                        observedUnit: { type: string }
+                        time: { type: string, format: date-time }
+                        output: { type: string }
+                    description: >-
+                      Chaves hoje: database:read, storage:list, auth:session,
+                      queue:tpm_notifications (backlog > 500 = warn) e
+                      config:secrets (secret crítico ausente = fail, sem expor valores).
   /functions/v1/health-monitor:
     post:
       summary: Monitor agendado de saúde (pg_cron)
