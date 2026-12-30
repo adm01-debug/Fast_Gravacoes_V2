@@ -17,23 +17,19 @@ import {
 import { Shield, ShieldCheck, ShieldOff, Loader2, Trash2, Key } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { MFAEnroll } from './MFAEnroll';
 
 export function MFASettings() {
   const { factors, isLoading, isMFAEnabled, unenroll, refreshFactors } = useMFA();
     const { requireReauth } = useReauth();
   const [factorToRemove, setFactorToRemove] = useState<string | null>(null);
-  const [codigoDesativacao, setCodigoDesativacao] = useState('');
   const [isRemoving, setIsRemoving] = useState(false);
 
-    const removeFactor = async (factorId: string, code: string) => {
+    const removeFactor = async (factorId: string) => {
     setIsRemoving(true);
-      const success = await unenroll(factorId, code);
+      const success = await unenroll(factorId);
     if (success) {
       setFactorToRemove(null);
-      setCodigoDesativacao('');
     }
     setIsRemoving(false);
   };
@@ -44,7 +40,7 @@ export function MFASettings() {
       // Remover o autenticador tira uma camada de proteção da conta: exige a senha
       // do dono, não só a sessão aberta neste computador (AUT-10).
       requireReauth('disable_mfa', () => {
-        void removeFactor(factorId, codigoDesativacao);
+        void removeFactor(factorId);
       });
     };
 
@@ -125,7 +121,7 @@ export function MFASettings() {
                     size="icon"
                     className="text-destructive hover:text-destructive hover:bg-destructive/10"
                     onClick={() => setFactorToRemove(factor.id)}
-                  >
+                   aria-label="Excluir">
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
@@ -155,15 +151,7 @@ export function MFASettings() {
       )}
 
       {/* Remove Confirmation Dialog */}
-      <AlertDialog
-        open={!!factorToRemove}
-        onOpenChange={(aberto) => {
-          if (!aberto && !isRemoving) {
-            setFactorToRemove(null);
-            setCodigoDesativacao('');
-          }
-        }}
-      >
+      <AlertDialog open={!!factorToRemove} onOpenChange={() => setFactorToRemove(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Remover Autenticador?</AlertDialogTitle>
@@ -172,33 +160,11 @@ export function MFASettings() {
               Sua conta ficará menos segura.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <div className="space-y-2">
-            <Label htmlFor="mfa-codigo-desativacao">Código do aplicativo autenticador</Label>
-            <Input
-              id="mfa-codigo-desativacao"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              placeholder="000000"
-              value={codigoDesativacao}
-              onChange={(e) => setCodigoDesativacao(e.target.value.replace(/\D/g, ''))}
-              disabled={isRemoving}
-            />
-            <p className="text-xs text-muted-foreground">
-              Abra seu app autenticador e digite os 6 dígitos atuais. Sem o código o autenticador não pode ser removido.
-            </p>
-          </div>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isRemoving}>Cancelar</AlertDialogCancel>
             <AlertDialogAction
-              onClick={(e) => {
-                // Sem o código o challenge falharia: segura o diálogo aberto
-                // em vez de fechar e mostrar só um toast de erro.
-                e.preventDefault();
-                if (codigoDesativacao.length !== 6) return;
-                handleRemove();
-              }}
-              disabled={isRemoving || codigoDesativacao.length !== 6}
+              onClick={handleRemove}
+              disabled={isRemoving}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {isRemoving ? (
