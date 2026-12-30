@@ -15,7 +15,7 @@ Escopo auditado:
 
 - `src/features/admin/**` — 3 pastas de componentes (telemetry, monitoring, audit, security), 24 hooks, 2 services, 3 arquivos de types.
 - `src/components/settings/**` (12 arquivos), `src/components/integrations/**` (4 arquivos).
-- Páginas de admin/config/telemetria: `SettingsPage`, `SecurityDashboard`, `AuditTrailPage`, `AdminTelemetriaPage`, `SystemMonitoringPage`, `SystemStatusPage`, `MasterAPIPage`, `CodeQualityDashboard`, `Bitrix24ConfigPage`.
+- Páginas de admin/config/telemetria: `SettingsPage`, `SecurityDashboard`, `AuditTrailPage`, `AdminTelemetriaPage`, `SystemMonitoringPage`, `SystemStatusPage`, `MasterAPIPage`, `CodeQualityDashboard` (o `Bitrix24ConfigPage` foi removido em 2026-12-30; o CRM passou a ser nativo em `/crm`).
 - **Todas as 33 Edge Functions** de `supabase/functions/` (35 entradas − `_shared/` − `import_map.json`), com grep individual do nome de cada uma em `src/`.
 - `supabase/functions/_shared/**` (cors, cronAuth, rateLimit, logger, htmlEscape, validate/validation, contracts).
 - `src/lib/edgeFunctionFetch.ts`, `src/lib/circuitBreaker.ts`, `src/lib/retryWithBackoff.ts`, `src/lib/rateLimiter.ts`, `src/lib/logger.ts`.
