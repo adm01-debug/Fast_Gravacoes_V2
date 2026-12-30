@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, BrainCircuit, Activity } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -18,6 +17,7 @@ import { TPMCalendar } from '@/features/maintenance/components/TPMCalendar';
 import { TPMScheduleList } from '@/features/maintenance/components/TPMScheduleList';
 import { CreateScheduleModal } from '@/features/maintenance/components/CreateScheduleModal';
 import { TPMNotificationSettings } from '@/features/maintenance/components/TPMNotificationSettings';
+import { AutonomousAbnormalitiesPanel } from '@/features/maintenance/components/AutonomousAbnormalitiesPanel';
 import { ChecklistManager } from '@/features/maintenance/components/ChecklistManager';
 import { MTBFMTTRWidget } from '@/features/maintenance/components/MTBFMTTRWidget';
 import { MaintenanceExecutionModal } from '@/features/maintenance/components/MaintenanceExecutionModal';
@@ -33,8 +33,10 @@ import { PredictiveHealthCard } from '@/features/maintenance/components/Predicti
 import { MonitoramentoAtivoCard } from '@/features/maintenance/components/MonitoramentoAtivoCard';
 import { VirtualSensorPanel } from '@/features/maintenance/components/VirtualSensorPanel';
 import { AutonomousMaintenancePanel } from '@/features/maintenance/components/AutonomousMaintenancePanel';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function TPMDashboard() {
+  usePageTitle("FAST GRAVAÇÕES | TPM - Manutenção");
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const {
@@ -183,10 +185,6 @@ export default function TPMDashboard() {
 
   return (
     <MainLayout>
-      <Helmet>
-        <title>FAST GRAVAÇÕES | TPM - Manutenção</title>
-      </Helmet>
-
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
         <Breadcrumbs />
 
@@ -347,6 +345,9 @@ export default function TPMDashboard() {
                 </span>
               )}
             </TabsTrigger>
+            <TabsTrigger value="autonoma" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
+              Autônoma
+            </TabsTrigger>
             <TabsTrigger value="reports" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               Relatórios
             </TabsTrigger>
@@ -420,6 +421,13 @@ export default function TPMDashboard() {
               />
               <TPMParameterAlerts />
             </div>
+          </TabsContent>
+
+          {/* A.4.62: abnormalidades que o operador registra na manutencao autonoma.
+              A tabela e a RPC existiam em producao sem nenhuma tela que as lesse;
+              o registro em si fica em /manutencao-autonoma, que aceita operador. */}
+          <TabsContent value="autonoma" className="animate-fade-in">
+            <AutonomousAbnormalitiesPanel />
           </TabsContent>
 
           <TabsContent value="reports" className="animate-fade-in">

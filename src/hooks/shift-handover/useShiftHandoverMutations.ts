@@ -62,8 +62,20 @@ export function useShiftHandoverMutations() {
       if (handover.status !== 'pending_acceptance') {
         throw new Error(`Passagem não está aguardando aceite (status atual: ${handover.status}).`);
       }
-      const { error } = await supabase.from('shift_handovers').update({ status: 'completed', incoming_operator_id: user.id, accepted_at: new Date().toISOString() }).eq('id', id);
+      const { data: accepted, error } = await supabase
+        .from('shift_handovers')
+        .update({ status: 'completed', incoming_operator_id: user.id, accepted_at: new Date().toISOString() })
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
       if (error) throw error;
+      if (!accepted) {
+        // UPDATE barrado pela RLS volta 204 sem erro e sem linha. A policy
+        // `Operators can update their handovers` só libera o operador que sai,
+        // quem já está marcado como entrando ou coordenador ativo — e
+        // `incoming_operator_id` ainda é NULL neste ponto.
+        throw new Error('Sem permissão para aceitar esta passagem de turno. Apenas um coordenador ativo pode aceitar a passagem de outro operador.');
+      }
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-handovers'] }); queryClient.invalidateQueries({ queryKey: ['shift-handover'] }); toast.success('Passagem de turno aceita'); },
     onError: (error) => { showErrorToast(error, 'Erro ao aceitar'); }

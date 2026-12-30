@@ -1,7 +1,7 @@
 import React, { useCallback, memo, forwardRef } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { prefetchRoute } from '@/lib/prefetch';
+import { usePrefetchRoute } from '@/hooks/useRoutePrefetch';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { SoundFeedback } from '@/lib/soundFeedback';
@@ -13,6 +13,8 @@ export interface NavItem {
   href: string;
   badge?: number;
   allowedRoles?: string[];
+  /** Feature flag (tabela feature_flags) que precisa estar ligada para o item aparecer. */
+  flag?: string;
 }
 
 interface NavButtonProps {
@@ -22,7 +24,7 @@ interface NavButtonProps {
   isActive: boolean;
 }
 
-export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(function NavButton({ item, collapsed, isMobile, isActive }, ref) {
+export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(function NavButton({ item, collapsed, isMobile, isActive }, _ref) {
   const Icon = item.icon;
   const { trigger } = useHapticFeedback();
 
@@ -30,14 +32,20 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
   // dizer o que conta. Vira parte do nome acessível do item.
   const rotuloComBadge = item.badge ? `${item.label} (${item.badge} pendentes)` : item.label;
 
-  const handleClick = useCallback(() => {
+  // A.18.73: o retorno tem de vir no toque, nao na troca de tela. O clique
+  // original saiu daqui: com ele, o som do "forward" virava "back" no botao
+  // Voltar. `onPointerDown` dispara antes do navegador iniciar a navegacao.
+  const handlePressStart = useCallback(() => {
     trigger('light');
     SoundFeedback.navForward();
   }, [trigger]);
 
+  // A.18b.107: o hook existia sem consumidor; o botao da sidebar e o consumidor
+  // natural do prefetch sob demanda (hover/focus).
+  const prefetchRoute = usePrefetchRoute();
   const handlePrefetch = useCallback(() => {
     prefetchRoute(item.href);
-  }, [item.href]);
+  }, [item.href, prefetchRoute]);
 
   // Etapas 111/273 (UI-24): era <Link><Button>, que gera <a><button> no HTML —
   // estrutura invalida e rotulo anunciado duas vezes pelo leitor de tela. Com
@@ -66,9 +74,12 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
       <Link
         to={item.href}
         aria-label={rotuloComBadge}
+        // A.18.39: sem aria-current o leitor de tela nao diz em qual item do
+        // menu a pessoa esta; a barra lateral marcava o ativo apenas por cor.
+        aria-current={isActive ? 'page' : undefined}
         onMouseEnter={handlePrefetch}
         onFocus={handlePrefetch}
-        onClick={handleClick}
+        onPointerDown={handlePressStart}
       >
         <Icon className={cn('h-5 w-5 shrink-0 transition-all duration-300 group-hover/nav:scale-125 group-hover/nav:rotate-3 group-hover/nav:text-primary', isActive && 'text-primary drop-shadow-[0_0_8px_rgba(var(--primary-rgb),0.5)]')} />
         {(!collapsed || isMobile) && <span className="truncate text-[10px] font-black tracking-[0.2em] leading-none uppercase">{item.label}</span>}

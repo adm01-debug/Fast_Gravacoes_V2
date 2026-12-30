@@ -70,9 +70,12 @@ if (import.meta.main) {
         log.warn("auth.rejected");
         return auth.response;
       }
-      // A.9.53: insert em query_telemetry passa com o token do usuário (a RLS
-      // exige `auth.uid()`); a service-role só fica para as queries do bridge.
-      const telemetryKey = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") || serviceRoleKey;
+      // BD-12 (etapas 218..223) removeu a policy de INSERT do navegador nas
+      // trilhas: com o token do usuário o insert em `query_telemetry` passou a
+      // ser recusado e o bridge ficou sem registrar nada. A trilha agora só
+      // aceita escrita de servidor — a identidade segue vinculada porque o
+      // payload leva `userId` de `auth.ctx` (ver `buildTelemetryPayload`).
+      const telemetryKey = serviceRoleKey;
 
       // Este bridge roda com service-role (bypass de RLS) — restrito a
       // admin/manager. Contrato preservado; elevacao para AAL2 fica como

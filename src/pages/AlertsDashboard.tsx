@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+
 import { parseDateOnly } from "@/lib/dateUtils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,9 @@ import { AlertJobCard } from "@/components/alerts/AlertJobCard";
 import { AlertStatsGrid } from "@/components/alerts/AlertStatsGrid";
 import { JobsViewAll, BottleneckViewAll, LoadBalancingViewAll, StuckJobsViewAll } from "@/components/alerts/AlertViewAllModals";
 import { StuckJobsCard, DataIntegrityCard, BottleneckCard, LoadBalancingCard, CriticalSummaryCard } from "@/components/alerts/AlertSpecialCards";
+import { useJobDeepLink } from "@/hooks/useJobDeepLink";
+// Caminho direto: `@/features/admin` nao exporta o cartao de parametros.
+import { BusinessConfigCard } from "@/features/admin/components/BusinessConfigCard";
 
 type ViewAllModalType = 'jobs' | 'bottleneck' | 'loadBalancing' | 'stuckJobs' | null;
 
@@ -36,24 +39,12 @@ export default function AlertsDashboard() {
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewAllModal, setViewAllModal] = useState<ViewAllModalData | null>(null);
-  // A.18.124: `?modal=job&id=` reabre o detalhe da OS depois de um recarregamento.
-  const [searchParams, setSearchParams] = useSearchParams();
-  const modalParam = searchParams.get('modal');
-  const idParam = searchParams.get('id');
-  const clearModalParam = () => {
-    if (!searchParams.has('modal') && !searchParams.has('id')) return;
-    const next = new URLSearchParams(searchParams);
-    next.delete('modal');
-    next.delete('id');
-    setSearchParams(next, { replace: true });
-  };
 
   const { jobs, getTechniqueById, error: schedulingError, refetchAll } = useSchedulingData();
 
-  const deepLinkJob = useMemo(
-    () => (modalParam === 'job' && idParam ? jobs.find(j => j.id === idParam) ?? null : null),
-    [modalParam, idParam, jobs],
-  );
+  // A.18.124/A.18.125: `?modal=job&id=` reabre o detalhe da OS depois de um
+  // recarregamento — a mesma regra vale em qualquer tela (useJobDeepLink).
+  const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink(jobs);
   const activeJob = selectedJob ?? deepLinkJob;
   const isJobModalOpen = isModalOpen || deepLinkJob !== null;
 
@@ -76,10 +67,7 @@ export default function AlertsDashboard() {
   }, [jobs]);
 
   const handleJobClick = (dbJob: DbJob) => {
-    const next = new URLSearchParams(searchParams);
-    next.set('modal', 'job');
-    next.set('id', dbJob.id);
-    setSearchParams(next, { replace: true });
+    openJob(dbJob.id);
     setSelectedJob(dbJob);
     setIsModalOpen(true);
   };
@@ -127,7 +115,7 @@ export default function AlertsDashboard() {
         open={isJobModalOpen}
         onOpenChange={(open) => {
           setIsModalOpen(open);
-          if (!open) clearModalParam();
+          if (!open) clearDeepLink();
         }}
       />
 
@@ -199,6 +187,8 @@ export default function AlertsDashboard() {
         <BottleneckCard alerts={bottleneckAlerts} onViewAll={() => setViewAllModal({ type: 'bottleneck', title: 'Previsão de Gargalos', bottleneckAlerts })} />
         <LoadBalancingCard suggestions={loadBalancingSuggestions} onViewAll={() => setViewAllModal({ type: 'loadBalancing', title: 'Desbalanceamento de Carga', loadBalancingSuggestions })} />
         <CriticalSummaryCard totalAlerts={totalAlerts} criticalJobs={alertData.delayed.length + alertData.overdue.length} criticalBottlenecks={criticalCount ?? 0} stuckCriticalCount={stuckCritical} />
+        {/* Limites que os alertas de OEE e o buffer automatico leem de business_config. */}
+        <BusinessConfigCard />
       </div>
     </div>
     </MainLayout>

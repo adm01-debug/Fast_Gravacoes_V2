@@ -12,6 +12,11 @@ describe('parseQrPayload', () => {
     expect(p).toEqual({ kind: 'inventory', id: 'inv-9' });
   });
 
+  it('reconhece a etiqueta de lote gerada pelo LotQRCode', () => {
+    const p = parseQrPayload(JSON.stringify({ type: 'LOT', id: 'lot-3', lot_number: 'LT-001' }));
+    expect(p).toEqual({ kind: 'lot', id: 'lot-3' });
+  });
+
   it('reconhece o JSON de job legado', () => {
     const p = parseQrPayload(JSON.stringify({ type: 'job', id: 'job-7' }));
     expect(p).toEqual({ kind: 'job_id', id: 'job-7' });

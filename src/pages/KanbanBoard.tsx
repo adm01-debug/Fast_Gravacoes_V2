@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
+import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   DndContext, DragOverlay, closestCorners,
@@ -39,19 +40,20 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { motion } from 'framer-motion';
+import { useJobDeepLink } from '@/hooks/useJobDeepLink';
 
-const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string; wipLimit?: number }[] = [
-  { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-indicator-info', wipLimit: 25 },
-  { status: 'ready', label: 'No Jeito', icon: Package, color: 'text-indicator-warning', wipLimit: 12 },
-  { status: 'scheduled', label: 'Agendado', icon: Calendar, color: 'text-accent-purple', wipLimit: 15 },
-  { status: 'production', label: 'Em Produção', icon: Play, color: 'text-accent-cyan', wipLimit: 10 },
-  { status: 'finished', label: 'Finalizado', icon: CheckCircle2, color: 'text-indicator-success', wipLimit: 100 },
+const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
+  { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-indicator-info' },
+  { status: 'ready', label: 'No Jeito', icon: Package, color: 'text-indicator-warning' },
+  { status: 'scheduled', label: 'Agendado', icon: Calendar, color: 'text-accent-purple' },
+  { status: 'production', label: 'Em Produção', icon: Play, color: 'text-accent-cyan' },
+  { status: 'finished', label: 'Finalizado', icon: CheckCircle2, color: 'text-indicator-success' },
 ];
 
-const exceptionStatuses: { status: JobStatus; label: string; icon: React.ElementType; color: string; wipLimit?: number }[] = [
-  { status: 'paused', label: 'Pausado', icon: Pause, color: 'text-indicator-warning', wipLimit: 8 },
-  { status: 'delayed', label: 'Atrasado', icon: AlertTriangle, color: 'text-indicator-danger', wipLimit: 8 },
-  { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-accent-pink', wipLimit: 5 },
+const exceptionStatuses: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
+  { status: 'paused', label: 'Pausado', icon: Pause, color: 'text-indicator-warning' },
+  { status: 'delayed', label: 'Atrasado', icon: AlertTriangle, color: 'text-indicator-danger' },
+  { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-accent-pink' },
 ];
 
 // A.3.4: colunas de destino do menu "Mover para…" — cada cartão só oferece
@@ -79,6 +81,14 @@ export default function KanbanBoard() {
   // QR. Sem isso o operador que escaneia a etiqueta tinha que redigitar o
   // numero no campo de busca para achar a mesma OS.
   const [searchParams] = useSearchParams();
+  // A.18b.16: "Recolher Todas as Colunas" na paleta so fechava o menu. O
+  // endereco /kanban?editar=1 liga o modo de edicao, que recolhe tudo de uma
+  // vez (e expande quando o usuario desliga).
+  const modoEdicaoKanban = useDeepLinkFlag('editar');
+  const [colunasRecolhidas, setColunasRecolhidas] = useState<Record<string, boolean>>({});
+  const colunaRecolhida = (status: string) => colunasRecolhidas[status] ?? modoEdicaoKanban;
+  const alternarColuna = (status: string, collapsed: boolean) =>
+    setColunasRecolhidas((prev) => ({ ...prev, [status]: collapsed }));
   const orderFromUrl = searchParams.get('os') ?? '';
   // N63: a paleta de comandos ("Abrir Filtros") aplica filtros pela URL, para
   // valer tambem quando o Kanban ja esta montado em outra aba.
@@ -150,6 +160,10 @@ export default function KanbanBoard() {
     getTechniqueById, getMachineById,
     jobsUpdatedAt, isFetchingJobs,
   } = useSchedulingData();
+  // A.18.125: `?modal=job&id=` abre o detalhe da OS direto, vindo de qualquer link.
+  const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink<DbJob>(jobs);
+  const activeJobDeepLinked = selectedJob ?? deepLinkJob;
+  const isJobModalOpen = isModalOpen || deepLinkJob !== null;
 
   const handleJobsUpdate = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['jobs'] });
@@ -182,11 +196,31 @@ export default function KanbanBoard() {
   const activeFiltersCount = [selectedTechnique, selectedPriority, selectedMachine]
     .filter(v => v !== 'all').length;
 
+
+  // A.18.137: anterior/proxima dentro do detalhe, sobre a mesma lista da tela.
+  const jobNavigation = useMemo(() => {
+    if (!activeJobDeepLinked) return {};
+    const indice = filteredJobs.findIndex((j) => j.id === activeJobDeepLinked.id);
+    if (indice < 0) return {};
+    const irPara = (alvo: DbJob) => {
+      if (deepLinkJob) openJob(alvo.id);
+      else {
+        setSelectedJob(alvo);
+        setIsModalOpen(true);
+      }
+    };
+    return {
+      onPrevious: indice > 0 ? () => irPara(filteredJobs[indice - 1]) : undefined,
+      onNext: indice < filteredJobs.length - 1 ? () => irPara(filteredJobs[indice + 1]) : undefined,
+      positionLabel: `${indice + 1} de ${filteredJobs.length}`,
+    };
+  }, [activeJobDeepLinked, filteredJobs, deepLinkJob, openJob]);
   const getJobsByStatus = useCallback((status: JobStatus) => {
     return filteredJobs.filter(job => job.status === status);
   }, [filteredJobs]);
 
   const handleJobClick = (dbJob: DbJob) => {
+    openJob(dbJob.id);
     setSelectedJob(dbJob);
     setIsModalOpen(true);
   };
@@ -438,7 +472,15 @@ export default function KanbanBoard() {
 
   return (
     <MainLayout>
-      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
+      <JobDetailsModal
+        job={activeJobDeepLinked}
+        {...jobNavigation}
+        open={isJobModalOpen}
+        onOpenChange={(open) => {
+          setIsModalOpen(open);
+          if (!open) clearDeepLink();
+        }}
+      />
 
       <DndContext
         sensors={sensors}
@@ -452,6 +494,8 @@ export default function KanbanBoard() {
           {/* Breadcrumbs removed - handled by MainLayout */}
 
           {/* Header */}
+          {/* A.18.71: a acao primaria fica sempre no mesmo lugar do titulo
+              (a direita), em vez de espalhada pelo corpo da pagina. */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-3">
@@ -608,6 +652,8 @@ export default function KanbanBoard() {
                             selectedJobs={selectedJobs}
                             onSelectJob={handleSelectJob}
                             onQuickAction={handleQuickAction}
+                            isCollapsed={colunaRecolhida(column.status)}
+                            onCollapsedChange={(c) => alternarColuna(column.status, c)}
                           />
                         );
                       })}
@@ -660,10 +706,11 @@ export default function KanbanBoard() {
                       getMachineById={getMachineById}
                       onJobClick={handleJobClick}
                       viewMode={viewMode}
-                      wipLimit={column.wipLimit}
                       selectedJobs={selectedJobs}
                       onSelectJob={handleSelectJob}
                       onQuickAction={handleQuickAction}
+                      isCollapsed={colunaRecolhida(column.status)}
+                      onCollapsedChange={(c) => alternarColuna(column.status, c)}
                     />
                   ))}
                 </div>

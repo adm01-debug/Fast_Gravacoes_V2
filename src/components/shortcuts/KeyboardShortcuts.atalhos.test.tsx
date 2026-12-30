@@ -5,6 +5,14 @@ import * as React from 'react';
 
 vi.mock('@/contexts/DirtyFormContext', () => ({ useDirtyGuard: () => ({ confirmIfDirty: (fn: () => void) => fn() }) }));
 
+const preferencias = vi.hoisted(() => ({ atalhosLigados: true }));
+vi.mock('@/contexts/UserPreferencesContext', () => ({
+  useUserPreferences: () => ({
+    preferences: { shortcutsEnabled: preferencias.atalhosLigados },
+    updatePreference: vi.fn(),
+  }),
+}));
+
 import { KeyboardShortcutsProvider, useRegisterShortcut } from './KeyboardShortcuts';
 
 function TelaComAtalho({ onAbrir }: { onAbrir: () => void }) {
@@ -46,5 +54,27 @@ describe('KeyboardShortcuts — Esc fecha a camada aberta (A.18.91/A.18b.1)', ()
 
     expect(ouviu).toHaveBeenCalledTimes(1);
     expect((ouviu.mock.calls[0][0] as KeyboardEvent).key).toBe('Escape');
+  });
+});
+describe('KeyboardShortcuts — atalhos desligaveis (A.18.109)', () => {
+  it('com os atalhos desligados a tecla registrada nao dispara', () => {
+    preferencias.atalhosLigados = false;
+    const abrir = vi.fn();
+    montar(<TelaComAtalho onAbrir={abrir} />);
+
+    fireEvent.keyDown(window, { key: 'x' });
+
+    expect(abrir).not.toHaveBeenCalled();
+    preferencias.atalhosLigados = true;
+  });
+
+  it('com os atalhos desligados a ajuda com ? continua abrindo', () => {
+    preferencias.atalhosLigados = false;
+    montar(<p>tela</p>);
+
+    fireEvent.keyDown(window, { key: '?' });
+
+    expect(document.querySelector('[role="dialog"]')).toBeTruthy();
+    preferencias.atalhosLigados = true;
   });
 });

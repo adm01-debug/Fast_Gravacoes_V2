@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useId } from 'react';
 import { Maximize2, Minimize2, Printer, QrCode } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { escapeHtml } from '@/lib/sanitize';
 import { InventoryItem } from '@/features/inventory/hooks/useInventory';
 
 export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean, onOpenChange: (o: boolean) => void, items: InventoryItem[] }) {
+  const campoUid = useId();
   const [size, setSize] = useState(150);
   const [showText, setShowText] = useState(true);
   const [expanded, setExpanded] = useState(false);
@@ -63,8 +64,8 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
                 <Slider value={[size]} min={80} max={250} step={10} onValueChange={(v) => setSize(v[0])} />
               </div>
               <div className="flex items-center justify-between">
-                <Label className="text-xs">Exibir Nome/ID</Label>
-                <Checkbox checked={showText} onCheckedChange={(v) => setShowText(!!v)} />
+                <Label htmlFor={`${campoUid}-1`} className="text-xs">Exibir Nome/ID</Label>
+                <Checkbox id={`${campoUid}-1`} checked={showText} onCheckedChange={(v) => setShowText(!!v)} />
               </div>
             </div>
             <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 space-y-2">

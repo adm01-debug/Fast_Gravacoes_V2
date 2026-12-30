@@ -7,6 +7,7 @@ import { Coins } from 'lucide-react';
 import { useBusinessConfig } from '@/features/admin';
 import { toast } from '@/hooks/use-toast';
 import { showErrorToast } from '@/lib/errorHandling';
+import { formatarMoeda } from "@/lib/format";
 
 const PADRAO = 2.5;
 
@@ -71,7 +72,7 @@ export function PricePerPieceCard() {
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
-            Vigente: R$ {salvo.toFixed(2)}. Cada alteração fica registrada na Trilha de Auditoria com autor e data.
+            Vigente: {formatarMoeda(salvo)}. Cada alteração fica registrada na Trilha de Auditoria com autor e data.
           </p>
         </div>
       </CardContent>

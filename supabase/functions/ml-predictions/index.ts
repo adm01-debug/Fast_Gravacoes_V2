@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { mlPredictionPayloadSchema } from "../_shared/validation.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-import { parseOrError } from "../_shared/validate.ts";
+import { parseOrError } from "../_shared/validation.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
 import { zonedParts } from "../_shared/operationalDay.ts";
 
@@ -284,6 +284,19 @@ Responda APENAS com JSON no formato:
         // Duas previsoes ativas para a mesma maquina confundem o painel; o
         // erro precisa aparecer em vez de passar em silencio (N43).
         console.error(`Failed to retire previous predictions for ${machine.name}:`, retireError);
+      }
+
+      // A.11.41: `prediction_history` alimenta a tendencia de risco e a
+      // acuracia do modelo; sem este registro o painel ficava vazio para
+      // sempre (stats.md: 0 linhas).
+      const { error: historyError } = await supabase.from("prediction_history").insert({
+        prediction_id: newPrediction.id,
+        machine_id: machine.id,
+        predicted_risk_score: Number(newPrediction.risk_score) || 0,
+        predicted_failure_date: predictedFailureDate,
+      });
+      if (historyError) {
+        console.error(`Failed to record prediction history for ${machine.name}:`, historyError);
       }
 
       predictions.push({

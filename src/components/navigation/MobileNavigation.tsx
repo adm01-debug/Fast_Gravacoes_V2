@@ -1,6 +1,5 @@
 import { memo, useMemo, useState, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Home,
@@ -31,6 +30,7 @@ import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import { useBackNavigation } from '@/hooks/use-back-navigation';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
+import { deveMostrarBarraMobile, deveRenderizarBarraMobile, rotaTemVoltarMobile } from './mobileNavVisibility';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -107,14 +107,19 @@ const MobileNavButton = memo(function MobileNavButton({
 }: MobileNavButtonProps) {
   const Icon = item.icon;
 
-  const handleClick = useCallback(() => {
+  // A.18.73: o retorno sai no toque (onPointerDown), antes da troca de tela.
+  const handlePressStart = useCallback(() => {
     onHaptic();
     SoundFeedback.navForward();
+  }, [onHaptic]);
+
+  const handleClick = useCallback(() => {
     onClick();
-  }, [onHaptic, onClick]);
+  }, [onClick]);
 
   return (
     <motion.button
+      onPointerDown={handlePressStart}
       onClick={handleClick}
       whileTap={{ scale: 0.92 }}
       transition={{ duration: 0.1 }}
@@ -278,10 +283,10 @@ function MoreMenuContent({
 }
 
 export function MobileNavigation() {
-  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const { isMobile, prefersReducedMotion } = useDevice();
+  // A.18.116: no tablet a barra inferior também aparece (modo de uma mão).
+  const { isMobile, isTablet, prefersReducedMotion } = useDevice();
   const { role } = useAuth();
   const alertCount = useAlertCount();
   const { unreadCount: notificationCount } = useNotifications();
@@ -337,15 +342,22 @@ export function MobileNavigation() {
     setSheetOpen(true);
   }, [trigger]);
 
-  // Only render on mobile
-  if (!isMobile) return null;
+  // A.18.116: barra inferior no celular e no tablet; no desktop nao rende.
+  if (!deveRenderizarBarraMobile({ isMobile, isTablet })) return null;
+
+  const rotaTemVoltar = rotaTemVoltarMobile(location.pathname);
+  const barraVisivel = deveMostrarBarraMobile({
+    isVisible,
+    sheetOpen,
+    pathname: location.pathname,
+  });
 
   return (
     <motion.nav
       initial={false}
       animate={{
-        y: isVisible || sheetOpen || location.pathname === '/auth' ? 0 : 100,
-        opacity: isVisible || sheetOpen || location.pathname === '/auth' ? 1 : 0
+        y: barraVisivel ? 0 : 100,
+        opacity: barraVisivel ? 1 : 0
       }}
 
       transition={{
@@ -366,7 +378,7 @@ export function MobileNavigation() {
       <div className="flex items-stretch justify-around max-w-md mx-auto h-16">
         {/* Dynamic Back Button for Mobile Nav Bar */}
         <AnimatePresence>
-          {location.pathname !== '/' && location.pathname !== '/operator' && location.pathname !== '/auth' && (
+          {rotaTemVoltar && (
             <motion.div
               initial={{ width: 0, opacity: 0 }}
               animate={{ width: 'auto', opacity: 1 }}
@@ -380,10 +392,7 @@ export function MobileNavigation() {
               <MobileNavButton
                 item={{ id: 'back', icon: ArrowLeft, label: 'Voltar', href: '#' }}
                 isActive={false}
-                onClick={() => {
-                  SoundFeedback.navBack();
-                  voltar();
-                }}
+                onClick={voltar}
                 onHaptic={() => trigger('light')}
               />
             </motion.div>
