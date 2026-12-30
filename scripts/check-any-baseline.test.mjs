@@ -6,8 +6,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, syml
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'module';
-const ts = createRequire(import.meta.url)('typescript');
+import ts from 'typescript';
 import { findAnyLines, isCounted, readBaseline, decide } from './check-any-baseline.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
