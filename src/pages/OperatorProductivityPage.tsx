@@ -1,9 +1,7 @@
 import { useState, useMemo } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
-import { EmptyState } from '@/components/ui/empty-state';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -12,10 +10,10 @@ import { useOperatorProductivity, OperatorProductivityMetrics, ProductivityPerio
 import { useOperatorEvolution } from '@/features/production';
 import { useOperatorGoals } from '@/features/production';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { CalendarDays, Download, Plus, Users, Gauge, CheckCircle2, AlertTriangle, Trophy, Search } from 'lucide-react';
+import { CalendarDays, Download, Plus, Users, Gauge, CheckCircle2, AlertTriangle, Trophy, Search, Target } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CreateGoalModal } from '@/components/operators/CreateGoalModal';
-import { GoalsSummary } from '@/components/operators/OperatorGoalsCard';
+import { OperatorGoalsCard, GoalsSummary } from '@/components/operators/OperatorGoalsCard';
 import { GoalsHistoryCard } from '@/components/operators/GoalsHistoryCard';
 import { GoalAlertsWidget } from '@/components/operators/GoalAlertsWidget';
 import { generateProductivityReport } from '@/lib/productivityReport';
@@ -25,12 +23,12 @@ import { EvolutionChart } from '@/components/operators/EvolutionChart';
 import { EfficiencyChart } from '@/components/operators/EfficiencyChart';
 import { ProductionRadarChart } from '@/components/operators/ProductionRadarChart';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { AIWorkforceAdvisor } from '@/components/operators/AIWorkforceAdvisor';
 
 
 export default function OperatorProductivityPage() {
   const [period, setPeriod] = useState<ProductivityPeriod>(30);
-  const { operators, overallStats, isLoading, error } = useOperatorProductivity(period);
-  const queryClient = useQueryClient();
+  const { operators, overallStats, isLoading } = useOperatorProductivity(period);
   const { goals, activeGoals, getGoalsByOperator } = useOperatorGoals();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
@@ -83,23 +81,6 @@ export default function OperatorProductivityPage() {
     );
   }
 
-  // Etapa 168: falha de leitura deixava a tela com todos os indicadores em
-  // zero, indistinguivel de "ninguem produziu".
-  if (error) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6 lg:p-8">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar a produtividade"
-            description="A leitura das ordens, dos operadores e das marcações falhou, então os indicadores desta tela não representam o período. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: 'Tentar novamente', onClick: () => void queryClient.invalidateQueries() }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
-
   return (
     <MainLayout>
       <div className="space-y-6 animate-fade-in">
@@ -107,8 +88,8 @@ export default function OperatorProductivityPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl text-title font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">Produtividade</span>
+              <h1 className="text-3xl font-display font-black tracking-tighter">
+                <span className="gradient-text animate-pulse-glow">Workforce Performance 10/10</span>
               </h1>
             </div>
             <p className="text-muted-foreground mt-1">Métricas avançadas de capital humano e inteligência operacional</p>
@@ -143,12 +124,19 @@ export default function OperatorProductivityPage() {
           <OperatorProductivityStatCard title="Taxa de Perda Média" value={`${overallStats.averageLossRate.toFixed(1)}%`} subtitle="Índice de refugo geral" icon={AlertTriangle} trend={overallStats.averageLossRate <= 5 ? 'up' : 'down'} />
         </div>
 
-        {activeGoals.length > 0 && (
-          <div className="grid grid-cols-1 gap-4">
-            <GoalsSummary allGoals={activeGoals} allMetrics={operators} />
-            <GoalAlertsWidget maxVisible={3} />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            {activeGoals.length > 0 && (
+              <div className="grid grid-cols-1 gap-4">
+                <GoalsSummary allGoals={activeGoals} allMetrics={operators} />
+                <GoalAlertsWidget maxVisible={3} />
+              </div>
+            )}
           </div>
-        )}
+          <div className="lg:col-span-1">
+            <AIWorkforceAdvisor />
+          </div>
+        </div>
 
         {overallStats.topPerformer && overallStats.topPerformer.totalJobsCompleted > 0 && (
           <Card className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border-primary/20">
@@ -210,7 +198,7 @@ export default function OperatorProductivityPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredOperators.map((operator, index) => (
-              <div key={operator.operatorId} role="button" tabIndex={0} aria-label={`Ver detalhes de ${operator.operatorName || operator.operatorId}`} className="animate-fade-in cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl" style={{ animationDelay: `${index * 50}ms` }} onClick={() => setSelectedOperator(operator)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedOperator(operator); } }}>
+              <div key={operator.operatorId} className="animate-fade-in cursor-pointer" style={{ animationDelay: `${index * 50}ms` }} onClick={() => setSelectedOperator(operator)}>
                 <OperatorProductivityCard
                   operator={operator}
                   goals={getGoalsByOperator(operator.operatorId)}
