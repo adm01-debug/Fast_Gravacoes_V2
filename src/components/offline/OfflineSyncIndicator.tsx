@@ -1,4 +1,4 @@
-import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
+import { useOfflineSync } from '@/hooks/useOfflineSync';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -35,7 +35,7 @@ export function OfflineSyncIndicator({
     lastSyncedAt,
     forceSync,
     hasCachedData
-  } = useOfflineSyncContext();
+  } = useOfflineSync();
 
   if (variant === 'minimal') {
     return (
