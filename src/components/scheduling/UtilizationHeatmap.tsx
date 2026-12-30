@@ -1,20 +1,15 @@
-import { useMachineUtilization } from '@/features/production';
-import { useSchedulingData } from '@/features/jobs';
+import { useMachineUtilization } from '@/hooks/useMachineUtilization';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { DbJob } from '@/features/jobs';
-
-interface MachineForHeatmap {
-  id: string;
-  code: string;
-  name: string;
-  technique_id?: string | null;
-}
+import { DbJob } from '@/hooks/useJobs';
 
 interface UtilizationHeatmapProps {
   jobs: DbJob[];
-  machines: MachineForHeatmap[];
+  machines: any[];
 }
 
 export function UtilizationHeatmap({ jobs, machines }: UtilizationHeatmapProps) {
@@ -26,7 +21,7 @@ export function UtilizationHeatmap({ jobs, machines }: UtilizationHeatmapProps) 
   const getHeatColor = (value: number) => {
     if (value === 0) return 'bg-secondary/20';
     if (value < 0.3) return 'bg-success/40';
-    if (value < 0.6) return 'bg-warning/40';
+    if (value < 0.6) return 'bg-amber-500/40';
     if (value < 0.9) return 'bg-orange-500/60';
     return 'bg-destructive/70';
   };
@@ -45,12 +40,12 @@ export function UtilizationHeatmap({ jobs, machines }: UtilizationHeatmapProps) 
         <span className="text-[10px] uppercase font-bold text-muted-foreground mr-2 tracking-widest">Carga:</span>
         {machines.map((machine) => {
           const value = utilization[machine.id] || 0;
-          const technique = machine.technique_id ? getTechniqueById(machine.technique_id) : null;
-
+          const technique = getTechniqueById(machine.technique_id);
+          
           return (
             <Tooltip key={machine.id}>
               <TooltipTrigger asChild>
-                <div
+                <div 
                   className={cn(
                     "w-6 h-6 rounded-sm border border-border/30 flex items-center justify-center cursor-help transition-all hover:scale-110 hover:z-10 hover:border-primary/50",
                     getHeatColor(value)
@@ -69,7 +64,7 @@ export function UtilizationHeatmap({ jobs, machines }: UtilizationHeatmapProps) 
                   </div>
                   <p className={cn(
                     "text-[10px] font-bold uppercase",
-                    value > 0.8 ? "text-destructive" : value > 0.5 ? "text-warning" : "text-success"
+                    value > 0.8 ? "text-destructive" : value > 0.5 ? "text-amber-500" : "text-success"
                   )}>
                     Carga {getHeatLabel(value)}
                   </p>
