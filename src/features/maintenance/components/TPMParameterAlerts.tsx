@@ -1,90 +1,60 @@
- 
-import { Zap, AlertTriangle, CheckCircle } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
+import { Zap, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
-import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { logger } from '@/lib/logger';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 
-interface TPMParameterAlert {
-  id: string;
-  parameter_name: string | null;
-  recorded_value: string | number | null;
-  recommended_range: string | null;
-  created_at: string | null;
-  execution?: {
-    machine?: {
-      name?: string | null;
-      code?: string | null;
-    } | null;
-  } | null;
-}
-
 export function TPMParameterAlerts() {
-  const [alerts, setAlerts] = useState<TPMParameterAlert[]>([]);
+  const [alerts, setAlerts] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    fetchAlerts();
+
+    // Subscription for new alerts
+    const channel = supabase
+      .channel('parameter-alerts')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tpm_parameter_alerts' }, () => {
+        fetchAlerts();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
 
   const fetchAlerts = async () => {
     try {
       setIsLoading(true);
       const { data, error } = await supabase
         .from('tpm_parameter_alerts')
-        // execution_id referencia maintenance_records (o fluxo de conclusão
-        // grava record.id, nunca tpm_executions.id — ver migration
-        // 20261001143400_realign_tpm_execution_fks).
         .select('*, execution:maintenance_records(id, machine:machines(name, code))')
         .eq('is_resolved', false)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setAlerts((data ?? []) as unknown as TPMParameterAlert[]);
-      setLoadError(null);
+      setAlerts(data || []);
     } catch (err) {
       logger.warn('Falha ao carregar alertas de parâmetros TPM', err, 'TPMParameterAlerts');
-      // Falha de leitura nao pode se passar por "nenhum desvio": o painel
-      // precisa aparecer com o aviso para ninguem assumir maquina regulada.
-      setLoadError('Não foi possível carregar os desvios de regulagem.');
     } finally {
       setIsLoading(false);
     }
   };
 
-  useEffect(() => {
-    isMountedRef.current = true;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount de fonte externa (Supabase); o fetch alem disso e retriggerado pelo channel, nao por props/state.
-    fetchAlerts();
-    return () => { isMountedRef.current = false; };
-  }, []);
-
-  // Subscription for new alerts
-  useRealtimeChannel('parameter-alerts', [{ table: 'tpm_parameter_alerts' }], () => {
-    fetchAlerts();
-  });
-
   const resolveAlert = async (id: string) => {
     try {
-      // A policy de UPDATE e restrita a admin/coordenador: para os demais a
-      // RLS filtra a linha e o update volta sem erro e sem linha afetada, com
-      // o desvio ainda aberto. So confirma quando a linha volta.
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('tpm_parameter_alerts')
         .update({ is_resolved: true })
-        .eq('id', id)
-        .select('id')
-        .maybeSingle();
+        .eq('id', id);
 
       if (error) throw error;
-      if (!data) {
-        toast.error('Desvio não foi marcado: sem permissão para resolver este alerta');
-        return;
-      }
       toast.success('Alerta resolvido');
       fetchAlerts();
     } catch (err) {
@@ -92,7 +62,7 @@ export function TPMParameterAlerts() {
     }
   };
 
-  if (alerts.length === 0 && !isLoading && !loadError) return null;
+  if (alerts.length === 0 && !isLoading) return null;
 
   return (
     <Card className="card-glass border-warning/30">
@@ -101,24 +71,12 @@ export function TPMParameterAlerts() {
           <Zap className="h-5 w-5" />
           Desvios de Regulagem Técnica
           <Badge variant="outline" className="ml-2 bg-warning/10 border-warning/30 text-warning">
-            {loadError ? '—' : alerts.length}
+            {alerts.length}
           </Badge>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 max-h-[400px] overflow-y-auto">
-        {loadError ? (
-          <div className="py-4 text-center space-y-2">
-            <p className="text-sm text-destructive">{loadError}</p>
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-8 text-xs"
-              onClick={() => { setLoadError(null); void fetchAlerts(); }}
-            >
-              Tentar novamente
-            </Button>
-          </div>
-        ) : isLoading ? (
+        {isLoading ? (
           <div className="py-4 text-center text-muted-foreground">Carregando desvios...</div>
         ) : (
           alerts.map((alert) => (
@@ -134,7 +92,7 @@ export function TPMParameterAlerts() {
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-xs font-bold text-warning uppercase">{alert.parameter_name}</span>
                     <span className="text-[10px] text-muted-foreground">
-                      {alert.created_at ? formatDistanceToNow(new Date(alert.created_at), { addSuffix: true, locale: ptBR }) : '—'}
+                      {formatDistanceToNow(new Date(alert.created_at), { addSuffix: true, locale: ptBR })}
                     </span>
                   </div>
                   <p className="text-sm">
