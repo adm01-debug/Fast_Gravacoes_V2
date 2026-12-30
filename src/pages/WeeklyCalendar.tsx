@@ -3,7 +3,8 @@ import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { format, startOfWeek, endOfWeek, addWeeks, subWeeks, addDays, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
-import { CalendarDays, AlertTriangle, ChevronRight, ChevronDown } from 'lucide-react';
+import { CalendarDays, AlertTriangle, ChevronRight, ChevronDown, RefreshCw } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -145,7 +146,7 @@ export default function WeeklyCalendar() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
 
-  const { jobs, techniques, machines, getTechniqueById, refetchJobs } = useSchedulingData();
+  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError } = useSchedulingData();
   const { handleDragStart, handleDragEnd, activeId } = useWeeklyDragDrop({ onUpdate: refetchJobs, allJobs: jobs });
   const activeJob = useMemo(() => jobs.find(j => j.id === activeId), [jobs, activeId]);
   const { mutate: updateStatus } = useUpdateJobStatus();
@@ -301,6 +302,21 @@ export default function WeeklyCalendar() {
     );
   };
 
+  // Etapa 263: falha de leitura deixava a tela vazia, indistinguivel de "sem OS no periodo".
+  if (schedulingError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o calendário semanal"
+            description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então a semana não representa a produção real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchJobs(), icon: <RefreshCw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
   return (
     <MainLayout>
       <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
