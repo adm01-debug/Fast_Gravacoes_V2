@@ -12,9 +12,20 @@ export function useDashboardSettings() {
       
       if (error) throw error;
       
-      const map: Record<string, number> = {};
+      // `kpi_thresholds` é um único JSON com várias metas (oee_target,
+      // quality_target, industry_benchmark...), não uma chave por meta — o
+      // `Number(item.value)` de um objeto devolvia NaN e a tela de OEE nunca
+      // conseguia usar a meta salva em /executive.
+      const map: Record<string, string | number> = {};
       data?.forEach(item => {
-        map[item.key] = Number(item.value);
+        const valor = item.value as unknown;
+        if (valor && typeof valor === 'object' && !Array.isArray(valor)) {
+          Object.entries(valor as Record<string, unknown>).forEach(([k, v]) => {
+            if (typeof v === 'number' || typeof v === 'string') map[k] = v;
+          });
+          return;
+        }
+        map[item.key] = Number(valor);
       });
       return map;
     },
