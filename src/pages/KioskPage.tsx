@@ -2,12 +2,11 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { KioskMode } from "@/components/kiosk/KioskMode";
 import { useSchedulingData } from "@/features/jobs";
-import { useUpdateJobStatus } from "@/features/jobs";
 import { notifyStatusChange } from "@/features/notifications";
 import { logger } from "@/lib/logger";
 import { useAuth } from "@/features/auth";
 import { ProductionRegistrationModal } from "@/components/operator/ProductionRegistrationModal";
-import { useOfflineSync } from "@/hooks/useOfflineSync";
+import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, RefreshCw, CloudOff } from "lucide-react";
 import { toast } from "sonner";
@@ -18,9 +17,9 @@ export default function KioskPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
   const { jobs, refetchAll, isLoading, getTechniqueById, getMachineById } = useSchedulingData();
-  const { isOnline, isSyncing, updateJobOffline, cacheData } = useOfflineSync();
+  const { isOnline, isSyncing, updateJobOffline, cacheData } = useOfflineSyncContext();
 
-  const [selectedMachineId, setSelectedMachineId] = useState<string | null>(null);
+  const [selectedMachineId] = useState<string | null>(null);
   const [productionJobId, setProductionJobId] = useState<string | null>(null);
   const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
 
@@ -76,6 +75,7 @@ export default function KioskPage() {
           orderNumber: job.order_number,
           quantity: job.quantity,
           produced: job.produced_quantity || undefined,
+                    actualStartTime: job.actual_start_time || undefined,
           status: statusMap[job.status],
           priority: priorityMap[job.priority] ?? "normal",
           technique: technique?.name,
@@ -91,11 +91,12 @@ export default function KioskPage() {
     const job = jobs?.find(j => j.id === jobId);
     if (!job) return;
     try {
-      await updateJobOffline(jobId, { status: "production", actual_start_time: new Date().toISOString(), operator_id: profile?.id });
+      const { error: updateError } = await updateJobOffline(jobId, { status: "production", actual_start_time: new Date().toISOString(), operator_id: profile?.id });
+      if (updateError) throw updateError; // Etapa 283: nao avisa "iniciada" se o banco recusou
       notifyStatusChange(job.client, job.status, "production");
     } catch (error) {
       logger.error('Falha ao iniciar produção no quiosque', error, 'KioskPage');
-      toast.error('Não foi possível iniciar a produção');
+      toast.error(error instanceof Error ? error.message : 'Não foi possível iniciar a produção');
     }
   };
 
@@ -103,11 +104,12 @@ export default function KioskPage() {
     const job = jobs?.find(j => j.id === jobId);
     if (!job) return;
     try {
-      await updateJobOffline(jobId, { status: "paused", operator_id: profile?.id });
+      const { error: updateError } = await updateJobOffline(jobId, { status: "paused", operator_id: profile?.id });
+      if (updateError) throw updateError;
       notifyStatusChange(job.client, job.status, "paused");
     } catch (error) {
       logger.error('Falha ao pausar produção no quiosque', error, 'KioskPage');
-      toast.error('Não foi possível pausar a produção');
+      toast.error(error instanceof Error ? error.message : 'Não foi possível pausar a produção');
     }
   };
 

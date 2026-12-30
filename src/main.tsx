@@ -2,6 +2,7 @@
 import "@/lib/envGuard";
 import { createRoot } from "react-dom/client";
 import { onCLS, onFID, onLCP, onTTFB, onINP } from "web-vitals";
+import { initWebVitals } from "@/lib/webVitals";
 import * as Sentry from "@sentry/react";
 import App from "./App.tsx";
 import "./index.css";
@@ -12,7 +13,6 @@ import "./i18n";
 
 // Import global providers
 import { AccessibilityProvider } from "./components/accessibility/AccessibilityProvider";
-import { OfflineProvider } from "./hooks/useLocalStorage";
 
 // Sentry: initialize only when DSN is configured. Without init(),
 // captureMessage/captureException são no-ops silenciosos.
@@ -38,6 +38,9 @@ const sendToSentry = ({ name, delta, id, value }: { name: string; delta: number;
     tags: { vital_name: name },
   });
 };
+
+// Grava as medições reais para o painel de telemetria (etapa 075).
+initWebVitals();
 
 onCLS(sendToSentry);
 onFID(sendToSentry);
@@ -79,8 +82,6 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 
 createRoot(document.getElementById("root") as HTMLElement).render(
   <AccessibilityProvider>
-    <OfflineProvider>
-      <App />
-    </OfflineProvider>
+    <App />
   </AccessibilityProvider>
 );
