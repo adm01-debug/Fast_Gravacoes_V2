@@ -36,12 +36,11 @@ interface FromOptions {
 function mockSupabaseFrom(opts: FromOptions = {}) {
   // shipping_providers
   const providersOrder = vi.fn().mockResolvedValue({ data: opts.providers ?? [], error: null });
-  // F-169: sem .eq('is_active') — a listagem e completa.
-  const providersSelect = vi.fn(() => ({ order: providersOrder }));
+  const providersEq = vi.fn(() => ({ order: providersOrder }));
+  const providersSelect = vi.fn(() => ({ eq: providersEq }));
 
   // shipments (list)
-  const shipmentsLimit = vi.fn().mockResolvedValue({ data: opts.shipments ?? [], error: null });
-  const shipmentsOrder = vi.fn(() => ({ limit: shipmentsLimit }));
+  const shipmentsOrder = vi.fn().mockResolvedValue({ data: opts.shipments ?? [], error: null });
   const shipmentsListSelect = vi.fn(() => ({ order: shipmentsOrder }));
 
   // shipments insert -> .insert(data).select().single()
@@ -69,11 +68,8 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
   // RPC update_shipment_status (F-010): default 'ok' a menos que o teste configure blocked.
   const rpcResult = opts.shipmentStatusRpc === 'blocked' ? 'blocked' : 'ok';
   const rpcFn = vi.fn().mockResolvedValue({ data: rpcResult, error: opts.rpcUpdateError ?? null });
-  // F-159: arquivamento por RPC (soft delete).
-  const archiveFn = vi.fn().mockResolvedValue({ data: null, error: null });
   (supabase.rpc as unknown as Mock).mockImplementation((fnName: string, args: Record<string, unknown>) => {
     if (fnName === 'update_shipment_status') return rpcFn(args);
-    if (fnName === 'archive_shipment') return archiveFn(args);
     throw new Error(`rpc inesperada: ${fnName}`);
   });
 
@@ -85,10 +81,10 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
   });
 
   return {
-    providersOrder,
+    providersEq, providersOrder,
     shipmentsOrder, shipmentsInsert, insertSelect, insertSingle,
     shipmentsUpdate, shipmentsUpdateEq, lookupEq, lookupSingle,
-    jobsUpdate, jobsUpdateEq, rpcFn, archiveFn,
+    jobsUpdate, jobsUpdateEq, rpcFn,
   };
 }
 
@@ -97,13 +93,13 @@ describe('useLogistics', () => {
     vi.clearAllMocks();
   });
 
-  it('busca todas as transportadoras, ordenadas por nome (F-169)', async () => {
+  it('busca apenas transportadoras ativas, ordenadas por nome', async () => {
     const mocks = mockSupabaseFrom({ providers: [{ id: 'p1', name: 'Correios', is_active: true }] });
 
     const { result } = renderHook(() => useLogistics(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.providers.isSuccess).toBe(true));
 
-    // F-169: a lista completa (inclusive inativas) alimenta a aba de gestao.
+    expect(mocks.providersEq).toHaveBeenCalledWith('is_active', true);
     expect(mocks.providersOrder).toHaveBeenCalledWith('name');
     expect(result.current.providers.data).toEqual([{ id: 'p1', name: 'Correios', is_active: true }]);
   });
@@ -200,7 +196,7 @@ describe('useLogistics', () => {
       await result.current.updateShipment.mutateAsync({ id: 'ship-1', data: input });
     });
 
-    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'delivered', p_reason: null });
+    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'delivered' });
     // status foi tratado pela RPC: o patch de colunas não inclui status
     expect(mocks.shipmentsUpdate).not.toHaveBeenCalled();
     expect(mocks.lookupEq).toHaveBeenCalledWith('id', 'ship-1');
@@ -235,7 +231,7 @@ describe('useLogistics', () => {
       await result.current.updateShipment.mutateAsync({ id: 'ship-1', data: { status: 'in_transit' } });
     });
 
-    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'in_transit', p_reason: null });
+    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'in_transit' });
     expect(mocks.jobsUpdate).not.toHaveBeenCalled();
   });
 
@@ -258,7 +254,7 @@ describe('useLogistics', () => {
 
     await result.current.updateShipment.mutateAsync({ id: 'ship-1', data: { status: 'in_transit' } });
 
-    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'in_transit', p_reason: null });
+    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'in_transit' });
     // bloqueado: não altera colunas e não sincroniza o job
     expect(mocks.shipmentsUpdate).not.toHaveBeenCalled();
     expect(mocks.lookupEq).not.toHaveBeenCalled();
@@ -279,22 +275,9 @@ describe('useLogistics', () => {
     // retido: nada é gravado (nem rastreio, nem observação) — a edição fica
     // parcial apenas no formulário, não no banco.
     expect(res).toEqual({ blocked: true });
-    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'in_transit', p_reason: null });
+    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'in_transit' });
     expect(mocks.shipmentsUpdate).not.toHaveBeenCalled();
     expect(mocks.lookupEq).not.toHaveBeenCalled();
     expect(mocks.jobsUpdate).not.toHaveBeenCalled();
-  });
-
-  it('arquiva o envio por RPC em vez de apagar historico (F-159)', async () => {
-    const mocks = mockSupabaseFrom({ shipments: [{ id: 'ship-1' }] });
-
-    const { result } = renderHook(() => useLogistics(), { wrapper: createWrapper() });
-    await waitFor(() => expect(result.current.shipments.isSuccess).toBe(true));
-
-    await result.current.archiveShipment.mutateAsync({ id: 'ship-1', archived: true });
-
-    expect(mocks.archiveFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_archived: true });
-    // nunca DELETE: a lista continua existindo e o registro sai por archived_at
-    expect(mocks.shipmentsUpdate).not.toHaveBeenCalled();
   });
 });
