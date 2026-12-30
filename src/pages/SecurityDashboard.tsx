@@ -5,8 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import {
-  Shield,
-  ShieldCheck,
   ShieldAlert,
   Activity,
   Users,
@@ -22,8 +20,10 @@ import {
 } from 'lucide-react';
 import { useBlockedIPs, useRateLimitLogs, useSecurityEvents } from '@/features/admin';
 import { BlockedIPsPanel } from '@/features/admin/components/security/BlockedIPsPanel';
+import { LoginLockoutsPanel } from '@/features/admin/components/security/LoginLockoutsPanel';
 import { RateLimitSettings } from '@/features/admin/components/security/RateLimitSettings';
 import { SecurityEventsLog } from '@/features/admin/components/security/SecurityEventsLog';
+import { CspViolationsPanel } from '@/features/admin/components/security/CspViolationsPanel';
 import { PermissionMatrix } from '@/features/admin/components/security/PermissionMatrix';
 import { PermissionManager } from '@/features/admin/components/security/PermissionManager';
 import { MFASettings } from '@/features/admin/components/security/MFASettings';
@@ -39,8 +39,6 @@ import { useMFA } from '@/features/auth';
 import { useUserDevices } from '@/hooks/useUserDevices';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
-import { CyberResilienceScore } from '@/features/admin/components/security/CyberResilienceScore';
-import { AICyberAdvisor } from '@/features/admin/components/security/AICyberAdvisor';
 import { MainLayout } from '@/components/layout/MainLayout';
 
 
@@ -75,7 +73,7 @@ export default function SecurityDashboard() {
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-3xl text-title font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">Cyber Resilience 10/10</span>
+                <span className="gradient-text animate-pulse-glow">Cyber Resilience</span>
               </h1>
               <FavoriteButton
                 path="/security"
@@ -159,7 +157,7 @@ export default function SecurityDashboard() {
 
       {/* Main Content */}
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="grid grid-cols-10 w-full">
+        <TabsList className="grid grid-cols-11 w-full">
           <TabsTrigger value="overview" className="gap-2">
             <LayoutDashboard className="h-4 w-4" />
             <span className="hidden md:inline">Visão Geral</span>
@@ -200,21 +198,17 @@ export default function SecurityDashboard() {
             <Lock className="h-4 w-4" />
             <span className="hidden md:inline">Auditoria</span>
           </TabsTrigger>
+          <TabsTrigger value="csp" className="gap-2">
+            <ShieldAlert className="h-4 w-4" />
+            <span className="hidden md:inline">CSP</span>
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview">
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-            <div className="lg:col-span-3">
-              <div className="grid gap-6 md:grid-cols-2">
-                <CyberResilienceScore />
-                <SecurityOverviewCard />
-                <div className="md:col-span-2">
-                  <SecurityAlertsPanel />
-                </div>
-              </div>
-            </div>
-            <div className="lg:col-span-1">
-              <AICyberAdvisor />
+          <div className="grid gap-6 md:grid-cols-2">
+            <SecurityOverviewCard />
+            <div className="md:col-span-2">
+              <SecurityAlertsPanel />
             </div>
           </div>
         </TabsContent>
@@ -246,6 +240,9 @@ export default function SecurityDashboard() {
             <BlockedIPsPanel />
             <IPAllowlist />
           </div>
+          <div className="mt-6">
+            <LoginLockoutsPanel />
+          </div>
         </TabsContent>
 
         <TabsContent value="geo">
@@ -265,6 +262,10 @@ export default function SecurityDashboard() {
 
         <TabsContent value="audit">
           <LoginAuditLog />
+        </TabsContent>
+
+        <TabsContent value="csp">
+          <CspViolationsPanel />
         </TabsContent>
       </Tabs>
       </div>
