@@ -1,4 +1,4 @@
-import { z } from "npm:zod@4.6.7";
+import { z } from "npm:zod";
 
 // --- Shared Types ---
 export const ErrorResponseSchema = z.object({
