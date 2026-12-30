@@ -5,9 +5,12 @@ import { PackagingQueueList } from '@/features/packaging/components/PackagingQue
 import { PackagingStatsCards } from '@/features/packaging/components/PackagingStatsCards';
 import { PackagingTaskDetail } from '@/features/packaging/components/PackagingTaskDetail';
 import { PackagingQualityDashboard } from '@/features/packaging/components/PackagingQualityDashboard';
+import { PackagingThroughputTable } from '@/features/packaging/components/PackagingThroughputTable';
 import { PackagingSlaAlerts } from '@/features/packaging/components/PackagingSlaAlerts';
-import { Package as PackageIcon } from 'lucide-react';
+import { Package as PackageIcon, Monitor } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
+import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 
 export default function PackagingDashboard() {
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
@@ -34,15 +37,22 @@ export default function PackagingDashboard() {
       <div className="container mx-auto px-4 py-6 space-y-6">
         <div className="flex items-center gap-3">
           <PackageIcon className="w-6 h-6 text-primary" />
-          <div>
+          <div className="flex-1">
             <h1 className="text-2xl font-bold">Manuseio e Embalagem</h1>
             <p className="text-sm text-muted-foreground">
               Triagem final, embalagem e liberação para expedição.
             </p>
           </div>
+          <Button asChild variant="outline">
+            <Link to="/packaging/kiosk">
+              <Monitor className="h-4 w-4 mr-2" />
+              Modo Kiosk
+            </Link>
+          </Button>
         </div>
 
         <PackagingStatsCards tasks={allTasks ?? []} />
+        <PackagingSlaAlerts tasks={allTasks ?? []} onOpen={setOpenTaskId} />
 
         <Tabs defaultValue="pending">
           <TabsList className="grid grid-cols-2 md:grid-cols-5 w-full">
@@ -85,8 +95,9 @@ export default function PackagingDashboard() {
               onOpen={setOpenTaskId}
             />
           </TabsContent>
-          <TabsContent value="quality" className="mt-4">
+          <TabsContent value="quality" className="mt-4 space-y-4">
             <PackagingQualityDashboard />
+            <PackagingThroughputTable days={30} />
           </TabsContent>
         </Tabs>
 
