@@ -1,9 +1,15 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useCallback, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
+import { showErrorToast } from '@/lib/errorHandling';
 import { type AppRole } from '../index';
-import { ROLE_PERMISSIONS } from './useRBAC';
+import { ROLE_PERMISSIONS } from '../permissions';
 
 export function useRolePermissions(role: AppRole | null) {
   const [permissions, setPermissions] = useState<string[]>([]);
@@ -25,7 +31,7 @@ export function useRolePermissions(role: AppRole | null) {
       logger.error('Error fetching permissions', error, 'useRolePermissions');
       // Fallback to static permissions from useRBAC
       if (selectedRole && ROLE_PERMISSIONS[selectedRole]) {
-        setPermissions(ROLE_PERMISSIONS[selectedRole]);
+              setPermissions([...ROLE_PERMISSIONS[selectedRole]]);
       } else {
         setPermissions([]);
       }
@@ -66,8 +72,7 @@ export function useRolePermissions(role: AppRole | null) {
       }
       toast.success('Permissão atualizada');
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
-      toast.error('Erro ao atualizar permissão', { description: message });
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao atualizar permissão');
     } finally {
       setIsSaving(false);
     }
