@@ -1,4 +1,5 @@
 import { Label } from '@/components/ui/label';
+import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Camera, Zap, Info } from 'lucide-react';
@@ -58,14 +59,14 @@ export function AlertRiskPanel({ alerts, onEvidenceUpload, isUploading }: AlertR
               <div className="flex flex-wrap gap-2 pt-2 border-t border-destructive/10">
                 {alert.evidence_urls.map((url: string, pIdx: number) => (
                   <div key={pIdx} className="relative h-12 w-12 rounded border border-destructive/20 overflow-hidden">
-                    <img src={url} alt="Evidência" className="h-full w-full object-cover" />
+                    <StoredEvidenceImage stored={url} bucket="execution-evidence" alt="Evidência" className="h-full w-full object-cover" />
                   </div>
                 ))}
               </div>
             )}
 
             {alert.is_critical_risk && alert.evidence_urls.length === 0 && (
-              <Badge variant="outline" className="text-[8px] bg-destructive/10 text-destructive border-destructive/20 uppercase">
+              <Badge variant="outline" className="text-[11px] bg-destructive/10 text-destructive border-destructive/20 uppercase">
                 Bloqueante
               </Badge>
             )}
