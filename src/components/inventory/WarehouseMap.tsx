@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
-import { useInventory } from '@/features/inventory';
+import { useInventory } from '@/hooks/useInventory';
 
 interface WarehouseMapProps {
   items: any[];
@@ -81,7 +81,7 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
   return (
     <Card className="glass-card">
       <CardHeader>
-        <CardTitle className="text-sm text-title flex items-center gap-2">
+        <CardTitle className="text-sm font-display flex items-center gap-2">
           <MapPin className="h-4 w-4 text-primary" />
           Mapa do Almoxarifado (WMS)
         </CardTitle>
@@ -97,12 +97,12 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
                 {levels.map(level => {
                   const locationItems = getItemsAt(area, level);
                   const isLow = locationItems.some(item => item.current_stock <= item.min_stock_level);
-
+                  
                   return (
                     <TooltipProvider key={`${area}${level}`}>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <div
+                          <div 
                             onClick={() => handleTransferInit(`${area}${level}`)}
                             className={cn(
                             "h-12 border rounded-md flex items-center justify-center transition-all cursor-pointer relative group active:scale-95",
@@ -132,7 +132,7 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
                               locationItems.map(item => (
                                 <div key={item.id} className="flex items-center justify-between gap-4 text-[10px]">
                                   <span>{item.name}</span>
-                                  <span className={cn("font-bold", item.current_stock <= item.min_stock_level ? "text-destructive" : "text-success")}>
+                                  <span className={cn("font-bold", item.current_stock <= item.min_stock_level ? "text-destructive" : "text-emerald-500")}>
                                     {item.current_stock} {item.unit}
                                   </span>
                                 </div>
@@ -184,9 +184,9 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
               <Label className="text-[11px] uppercase font-black text-muted-foreground">Nova Localização (Ex: A2, B4)</Label>
               <div className="relative">
                 <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/50" />
-                <Input
-                  placeholder="Ex: A2"
-                  value={newLocation}
+                <Input 
+                  placeholder="Ex: A2" 
+                  value={newLocation} 
                   onChange={(e) => setNewLocation(e.target.value.toUpperCase())}
                   maxLength={2}
                   className="pl-10 font-black tracking-widest text-lg"
@@ -196,8 +196,8 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
             </div>
           </div>
           <DialogFooter>
-            <Button
-              className="w-full gap-2 font-black uppercase text-xs h-11"
+            <Button 
+              className="w-full gap-2 font-black uppercase text-xs h-11" 
               onClick={handleTransferExecute}
               disabled={isApiProcessing || !newLocation}
             >
@@ -213,9 +213,9 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
       </Dialog>
 
       <Dialog open={isConfirming} onOpenChange={setIsConfirming}>
-        <DialogContent className="sm:max-w-[350px] border-warning/50 bg-warning/5">
+        <DialogContent className="sm:max-w-[350px] border-amber-500/50 bg-amber-500/5">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-warning">
+            <DialogTitle className="flex items-center gap-2 text-amber-500">
               <AlertCircle className="h-5 w-5" />
               Confirmar Operação
             </DialogTitle>
@@ -227,7 +227,7 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
             <Button variant="outline" className="flex-1" onClick={() => setIsConfirming(false)} disabled={isApiProcessing}>
               Cancelar
             </Button>
-            <Button className="flex-1 bg-warning hover:bg-warning text-white" onClick={confirmTransfer} disabled={isApiProcessing}>
+            <Button className="flex-1 bg-amber-500 hover:bg-amber-600 text-white" onClick={confirmTransfer} disabled={isApiProcessing}>
               {isApiProcessing ? "Transferindo..." : "Confirmar"}
             </Button>
           </DialogFooter>
