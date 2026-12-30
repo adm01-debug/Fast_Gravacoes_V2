@@ -5,7 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/features/auth';
 import { ClipboardCheck, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -114,17 +114,20 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
         {checklistItems.map(item => (
           <label
             key={item.key}
+            htmlFor={`checklist-${item.key}`}
             className={cn(
               'flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-all',
-              state[item.key] 
-                ? 'bg-success/5 border-success/30' 
+              state[item.key]
+                ? 'bg-success/5 border-success/30'
                 : 'bg-background/50 border-border hover:border-primary/30'
             )}
           >
             <Checkbox
+              id={`checklist-${item.key}`}
               checked={state[item.key]}
               onCheckedChange={(checked) => setState(prev => ({ ...prev, [item.key]: !!checked }))}
               className="mt-0.5"
+              aria-label={item.label}
             />
             <div>
               <p className={cn('text-sm font-medium', state[item.key] && 'text-success')}>
