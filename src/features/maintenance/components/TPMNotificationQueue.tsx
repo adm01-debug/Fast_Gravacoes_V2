@@ -1,11 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { autoRefreshInterval } from '@/lib/queryConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Clock, Search, RefreshCw, AlertCircle, PlayCircle, BarChart3, BellRing } from 'lucide-react';
+import { Clock, Search, RefreshCw, AlertCircle, PlayCircle, BarChart3 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -32,7 +31,7 @@ export function TPMNotificationQueue() {
       if (error) throw error;
       return data;
     },
-    refetchInterval: autoRefreshInterval(30000)
+    refetchInterval: 30000
   });
 
   const retryMutation = useMutation({
@@ -53,26 +52,6 @@ export function TPMNotificationQueue() {
     },
     onError: (error: Error) => {
       showErrorToast(error, 'Erro ao retentar notificação');
-    }
-  });
-
-  const checkNowMutation = useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.rpc('check_tpm_schedules_notifications');
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast.success('Verificação de prazos disparada. A fila é atualizada em instantes.');
-      // A edge function roda de forma assíncrona (pg_net): recarrega logo e de novo após alguns segundos.
-      queryClient.invalidateQueries({ queryKey: ['tpm-notification-queue'] });
-      setTimeout(() => queryClient.invalidateQueries({ queryKey: ['tpm-notification-queue'] }), 6000);
-    },
-    onError: (error: { code?: string; message?: string }) => {
-      if (error?.code === '42501') {
-        toast.error('Só coordenador, gerente ou admin pode verificar os prazos de TPM.');
-        return;
-      }
-      showErrorToast(error as Error, 'Erro ao verificar prazos de TPM');
     }
   });
 
@@ -148,16 +127,6 @@ export function TPMNotificationQueue() {
         </div>
         <Button variant="outline" size="sm" onClick={() => queryClient.invalidateQueries({ queryKey: ['tpm-notification-queue'] })}>
           <RefreshCw className="h-4 w-4 mr-2" /> Atualizar
-        </Button>
-        <Button
-          variant="default"
-          size="sm"
-          onClick={() => checkNowMutation.mutate()}
-          disabled={checkNowMutation.isPending}
-          title="Verifica agora os prazos de manutenção e enfileira os avisos (o agendador faz isso de hora em hora)"
-        >
-          <BellRing className="h-4 w-4 mr-2" />
-          {checkNowMutation.isPending ? 'Verificando...' : 'Verificar prazos agora'}
         </Button>
       </div>
 

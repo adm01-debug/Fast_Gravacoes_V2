@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { autoRefreshInterval } from "@/lib/queryConfig";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -52,7 +51,7 @@ export function computeDrift(p95Series: Array<number | null>): number | null {
 export function useCronP95Daily(days = 90) {
   return useQuery<CronP95DailySeries[]>({
     queryKey: ["cron-p95-daily", days],
-    refetchInterval: autoRefreshInterval(600_000),
+    refetchInterval: 600_000,
     retry: false,
     queryFn: async () => {
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000)

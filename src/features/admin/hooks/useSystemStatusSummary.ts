@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { autoRefreshInterval } from "@/lib/queryConfig";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -59,7 +58,7 @@ export function deriveOverallStatus(summary: SystemStatusSummary | null): Overal
 export function useSystemStatusSummary() {
   return useQuery<SystemStatusSummary | null>({
     queryKey: ["system-status-summary"],
-    refetchInterval: autoRefreshInterval(120_000),
+    refetchInterval: 120_000,
     retry: false,
     queryFn: async () => {
       const { data, error } = await (
