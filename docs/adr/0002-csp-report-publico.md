@@ -16,6 +16,17 @@
   assinatura — página + diretiva + URI bloqueada + origem + disposition,
   1h), e tabela `csp_violation_reports` sem policy de INSERT para
   anon/auth (só o service role da function escreve).
+- **Filtro de origem e buckets dedicados:** o mesmo `vercel.json` roda em
+  preview deploys, que reportam para este coletor de producao. A env
+  `CSP_REPORT_ALLOWED_HOSTS` (hosts separados por virgula) restringe a origem;
+  com a env ausente o filtro **nao** fica inerte: `*.vercel.app`, `localhost`
+  e `*.localhost` sao rejeitados por padrao. Relatorio de host fora da lista
+  responde 204 e passa antes por um par de buckets proprio
+  (`csp-report-rejected` por IP a 120/min e `csp-report-rejected-global` a
+  600/min), para o spam de preview nao consumir a cota de producao
+  (120/min por IP e 300/min global). Quem servir producao num subdominio
+  `.vercel.app` precisa declarar a env explicitamente.
+  Implementacao: `supabase/functions/csp-report/index.ts`.
 - **Consequências:** relatórios só chegam via header HTTP — `report-uri` em
   meta tag é ignorado pelos browsers, por isso a meta CSP de `index.html`
   não a declara. Em staging, os relatórios continuam indo para a tabela de
