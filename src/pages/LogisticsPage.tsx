@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useTabDefault } from '@/hooks/use-tab-default';
 import { useUrlState } from '@/hooks/useUrlState';
 import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -63,6 +64,8 @@ const getStatusConfig = (t: (key: string) => string) => ({
 }) as const;
 
 export default function LogisticsPage() {
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
+  const { propriedadesAbas } = useTabDefault('list', ['list', 'costs', 'audit', 'providers']);
   const { t, i18n } = useTranslation();
   const statusMap = getStatusConfig(t);
   const dateLocale = i18n.language === 'en-US' ? enUS : i18n.language === 'es-ES' ? es : ptBR;
@@ -280,7 +283,7 @@ export default function LogisticsPage() {
           </Card>
         </div>
 
-        <Tabs defaultValue="list" className="space-y-6">
+        <Tabs {...propriedadesAbas} className="space-y-6">
           <TabsList className="bg-muted/50 p-1 border border-border/50">
             <TabsTrigger value="list" className="gap-2">
               <Activity className="h-4 w-4" />
