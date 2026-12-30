@@ -3,7 +3,8 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
+import { FavoriteButton } from '@/components/favorites/FavoriteButton';
+import { FavoritesDropdown } from '@/components/favorites/FavoritesDropdown';
 import { 
   Shield, 
   ShieldCheck, 
@@ -39,7 +40,6 @@ import { useMFA } from '@/hooks/useMFA';
 import { useUserDevices } from '@/hooks/useUserDevices';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
-import { CyberResilienceScore } from '@/components/security/CyberResilienceScore';
 
 export default function SecurityDashboard() {
   const navigate = useNavigate();
@@ -75,8 +75,9 @@ export default function SecurityDashboard() {
               Painel de Segurança Unificado
             </h1>
             <FavoriteButton 
-              path="/security" 
-              name="Segurança" 
+              pageId="security" 
+              pageName="Segurança" 
+              pageUrl="/security" 
             />
           </div>
           <p className="text-muted-foreground">
@@ -200,8 +201,7 @@ export default function SecurityDashboard() {
         </TabsList>
 
         <TabsContent value="overview">
-          <div className="grid gap-6 md:grid-cols-3">
-            <CyberResilienceScore />
+          <div className="grid gap-6 md:grid-cols-2">
             <SecurityOverviewCard />
             <SecurityAlertsPanel />
           </div>
