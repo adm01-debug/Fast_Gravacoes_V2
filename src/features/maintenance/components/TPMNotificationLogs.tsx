@@ -129,10 +129,10 @@ export function TPMNotificationLogs() {
       )}
 
       <div className="rounded-md border">
-        <Table caption="Registro de notificacoes TPM">
+        <Table>
           <TableHeader>
             <TableRow>
-              <TableHead aria-sort="descending">Data/Hora</TableHead>
+              <TableHead>Data/Hora</TableHead>
               <TableHead>Máquina</TableHead>
               <TableHead>Canal</TableHead>
               <TableHead>Severidade</TableHead>
