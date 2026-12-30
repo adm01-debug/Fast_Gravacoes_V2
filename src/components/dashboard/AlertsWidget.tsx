@@ -9,6 +9,7 @@ import { useSchedulingData } from '@/features/jobs';
 import { AlertScheduleModal } from './AlertScheduleModal';
 import { useStuckJobsDetection } from '@/features/jobs';
 import { useOEE } from '@/features/production';
+import { useAlertLimits } from '@/hooks/useAlertLimits';
 
 interface Alert {
   id: string;
@@ -26,36 +27,16 @@ export function AlertsWidget() {
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const { stuckJobs } = useStuckJobsDetection();
   const { data: oeeData } = useOEE(7); // Last 7 days
+  // A.10.30: limiares vem de business_config (fonte compartilhada), nao do localStorage.
+  const { limites, entidades } = useAlertLimits();
 
   const alerts = useMemo(() => {
     const alertList: Alert[] = [];
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-    // Load alerts configuration for thresholds
-    const storedThresholds = localStorage.getItem('alert-thresholds');
-    const entityThresholdsStored = localStorage.getItem('entity-thresholds');
-    const thresholds = { bottleneckRiskMinutes: 480 };
-    let entityThresholds: Record<string, number> = {};
-
-    if (storedThresholds) {
-      try {
-        const parsed = JSON.parse(storedThresholds);
-        if (parsed.bottleneckRiskMinutes) thresholds.bottleneckRiskMinutes = parsed.bottleneckRiskMinutes;
-      } catch {
-        // Configuração corrompida no localStorage: descartamos para evitar loop de parse.
-        localStorage.removeItem('alert-thresholds');
-      }
-    }
-
-    if (entityThresholdsStored) {
-      try {
-        entityThresholds = JSON.parse(entityThresholdsStored);
-      } catch {
-        // Configuração corrompida no localStorage: descartamos para evitar loop de parse.
-        localStorage.removeItem('entity-thresholds');
-      }
-    }
+    const thresholds = { bottleneckRiskMinutes: limites.bottleneckRiskMinutes };
+    const entityThresholds = entidades;
 
     jobs.filter(job => job.priority === 'urgent' && !job.scheduled_date && !['finished', 'cancelled'].includes(job.status)).forEach(job => {
       alertList.push({ id: `urgent-${job.id}`, type: 'conflict', title: 'Urgente Sem Agendamento', description: `${job.order_number} (${job.client}) precisa ser agendado`, time: job.created_at ? new Date(job.created_at) : now, jobId: job.id, canSchedule: true });
@@ -138,7 +119,7 @@ export function AlertsWidget() {
     }
 
     return alertList.slice(0, 10);
-  }, [jobs, stuckJobs, oeeData]);
+  }, [entidades, jobs, limites.bottleneckRiskMinutes, stuckJobs, oeeData]);
 
   const selectedJob = useMemo(() => selectedJobId ? jobs.find(j => j.id === selectedJobId) || null : null, [selectedJobId, jobs]);
 
@@ -156,7 +137,7 @@ export function AlertsWidget() {
           <CardTitle className="text-sm text-title flex items-center gap-2">
             <div className="w-6 h-6 rounded-lg bg-status-delayed/20 flex items-center justify-center"><AlertTriangle className="w-3 h-3 text-status-delayed" /></div>
             <span className="gradient-text">Alertas</span>
-            {alerts.length > 0 && <Badge variant="outline" className="ml-auto text-[10px] h-5">{alerts.length}</Badge>}
+            {alerts.length > 0 && <Badge variant="outline" className="ml-auto text-xs h-5">{alerts.length}</Badge>}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-1.5 px-3 pb-3 max-h-[200px] overflow-y-auto scrollbar-thin">
@@ -170,7 +151,7 @@ export function AlertsWidget() {
                   <div className={cn('w-6 h-6 rounded-lg flex items-center justify-center shrink-0', alertColors[alert.type])}><Icon className="w-3 h-3" /></div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium text-foreground truncate">{alert.title}</p>
-                    <p className="text-[10px] text-muted-foreground truncate">{alert.description}</p>
+                    <p className="text-xs text-muted-foreground truncate">{alert.description}</p>
                   </div>
                   {alert.canSchedule && <Calendar className="w-3 h-3 text-primary opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />}
                 </div>
