@@ -13,11 +13,6 @@
  * dentro da janela de `DEDUPE_HOURS`. O aviso no aplicativo (`cron_alert`)
  * tem deduplicação própria e é gravado mesmo quando o e-mail não sai.
  * Opt-out de e-mail desliga apenas o e-mail: o aviso na central continua.
- * Cada linha grava `data->>'email_enviado'` com o resultado da rodada para
- * AQUELE destinatário (só `true` quando ele tinha e-mail pendente e o
- * provedor aceitou o lote), e a resposta HTTP devolve `failed` com as rotinas
- * cujo envio não foi aceito — recusa do provedor ou ausência de resposta —
- * inclusive quando o aviso na central já existia.
  *
  * Marcador só conta quando existe para TODOS os destinatários ativos: a RLS
  * deixa cada usuário inserir a própria notificação, então aceitar uma linha
@@ -38,17 +33,45 @@ import {
   MOTIVO_SEM_CREDENCIAL,
 } from "../_shared/emailDelivery.ts";
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { createClient } from "npm:@supabase/supabase-js";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
-// A.22.11: regras de decisao separadas para terem teste Deno proprio.
-import { isProblem, latestPerJob, type HealthRow } from "./rotinas.ts";
 
+const FAILURE_THRESHOLD = 3;
 const DEDUPE_HOURS = 6;
 /** `snapshot_cron_health()` usa 12h para rotina silenciosa; espelha a janela. */
 const STALE_DEDUPE_HOURS = 12;
 const FROM = "Fast Gravações <alertas@resend.dev>";
+
+interface HealthRow {
+  jobid: number;
+  jobname: string | null;
+  schedule: string | null;
+  last_status: string | null;
+  last_run: string | null;
+  last_error: string | null;
+  consecutive_failures: number | null;
+  is_stale: boolean | null;
+  expected_interval_minutes: number | null;
+  captured_at: string;
+}
+
+/** Mantém apenas a coleta mais recente de cada rotina. */
+function latestPerJob(rows: HealthRow[]): HealthRow[] {
+  const map = new Map<number, HealthRow>();
+  for (const row of rows) {
+    const current = map.get(row.jobid);
+    if (!current || row.captured_at > current.captured_at) map.set(row.jobid, row);
+  }
+  return Array.from(map.values());
+}
+
+function isProblem(row: HealthRow): "failure" | "stale" | null {
+  if ((row.consecutive_failures ?? 0) >= FAILURE_THRESHOLD) return "failure";
+  if (row.is_stale === true) return "stale";
+  return null;
+}
 
 function buildHtml(row: HealthRow, kind: "failure" | "stale"): string {
   const name = escapeHtml(row.jobname ?? `job ${row.jobid}`);
@@ -111,8 +134,6 @@ async function enviarAlertaEmail(
         }: ${row.jobname ?? row.jobid}`,
         html: buildHtml(row, kind),
       }),
-      // Resend pendurado nao pode segurar a rodada do cron.
-      signal: AbortSignal.timeout(10_000),
     });
     // 2xx já é aceite do provedor: corpo ilegível não pode derrubar a rodada.
     const corpo = await res.text().catch(() => "");
@@ -122,19 +143,25 @@ async function enviarAlertaEmail(
   }
 }
 
-/**
- * Corpo da rodada, separado do `serve` para ser exercitado por teste com um
- * client e um provedor dublês (etapa 213). Toda a decisão de "enviado ou não"
- * fica aqui; o `serve` só cuida de CORS e autenticação.
- */
-export async function runCronAlertEmail(
-  supabase: SupabaseClient,
-  env: { resendApiKey: string | undefined },
-): Promise<{ body: Record<string, unknown>; status: number }> {
-  const json = (body: Record<string, unknown>, status = 200) => ({ body, status });
+serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders });
+  if (unauthorized) return unauthorized;
+
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
 
   try {
-    const resendApiKey = env.resendApiKey;
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    );
+    const resendApiKey = Deno.env.get("RESEND_API_KEY");
 
     const since = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
     const { data, error } = await supabase
@@ -235,12 +262,10 @@ export async function runCronAlertEmail(
       marcadorParaTodos(kind === "failure" ? falhasDaColeta : silenciosasDaColeta, jobid, recipientIds);
 
     let sent = 0;
-    let falhas = 0;
     const skipped: number[] = [];
     const semCredencial: number[] = [];
     const semDestinatario: number[] = [];
     const avisosNoApp: number[] = [];
-    const falhasDeEnvio: number[] = [];
 
     for (const { row, kind } of problems) {
       const jobid = String(row.jobid);
@@ -253,21 +278,12 @@ export async function runCronAlertEmail(
                 const emailsPendentes = pendentes
                   .map((id) => emailPorId.get(id))
                   .filter((e): e is string => Boolean(e));
-                // Quem de fato tinha e-mail pendente: o resultado do lote vale
-                // por destinatário, não para toda a lista que recebe o aviso.
-                const comEmailPendente = new Set(pendentes.filter((id) => emailPorId.has(id)));
 
                 if (pendentes.length === 0) {
         skipped.push(row.jobid);
                 } else if (motivoSemEmail === null && resendApiKey && emailsPendentes.length > 0) {
                   const entrega = await enviarAlertaEmail(resendApiKey, emailsPendentes, row, kind);
-        if (!entrega.ok) {
-          console.error("[cron-alert-email] Resend error", entrega.reason);
-          // Recusa do provedor entra na contagem devolvida mesmo quando o aviso
-          // na central já existia: antes ela desaparecia da resposta.
-          falhas += 1;
-          falhasDeEnvio.push(row.jobid);
-        }
+        if (!entrega.ok) console.error("[cron-alert-email] Resend error", entrega.reason);
         emailSaiu = entrega.ok;
                 } else if (motivoSemEmail === null) {
                   // Quem falta já recebeu ou desligou o e-mail: não há envio a fazer e
@@ -301,7 +317,6 @@ export async function runCronAlertEmail(
           status: "sent",
           data: {
             type: registro === "confirmado" ? "cron_email_sent" : "cron_alert",
-            email_enviado: registro === "confirmado" && comEmailPendente.has(userId),
             jobid: row.jobid,
             jobname: row.jobname,
             kind,
@@ -315,38 +330,13 @@ export async function runCronAlertEmail(
     return json({
       problems: problems.length,
       sent,
-      failed: falhas,
       skipped,
       semCredencial,
       semDestinatario,
       avisosNoApp,
-      falhasDeEnvio,
     });
   } catch (e) {
     console.error("[cron-alert-email] unexpected", e);
     return json({ error: "Internal error" }, 500);
   }
-}
-
-// `import.meta.main` evita abrir o listener quando o módulo é importado por teste.
-if (import.meta.main) serve(async (req) => {
-  const corsHeaders = getCorsHeaders(req);
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
-
-  // Autenticação antes de qualquer trabalho: é um endpoint de rotina.
-  const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders });
-  if (unauthorized) return unauthorized;
-
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-  );
-  const { body, status } = await runCronAlertEmail(supabase, {
-    resendApiKey: Deno.env.get("RESEND_API_KEY"),
-  });
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
-  });
 });
