@@ -1,27 +1,77 @@
-import { useMemo } from 'react';
+import { useMemo, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { useOperatorDashboardData } from '@/hooks/useOperatorDashboardData';
-import { 
-  FileText, CheckCircle2, AlertTriangle, Clock, 
-  TrendingUp, Printer 
+import { Button } from '@/components/ui/button';
+import { useOperatorDashboardData } from '@/features/production';
+import { useSchedulingData } from '@/features/jobs';
+import { exportShiftReportPDF, type ShiftReportData } from '@/lib/shiftReportPdf';
+import { toast } from 'sonner';
+import {
+  FileText, CheckCircle2, AlertTriangle, Clock,
+  TrendingUp, Printer, FileDown
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { getCurrentShiftType } from '@/hooks/shift-handover/shiftHandoverTypes';
+
+// A.8.71 — o resumo do turno usava 07/14/22 enquanto a passagem de turno
+// (fonte canonica, shiftHandoverTypes.ts:80-91) usa 06/14/22. Quem entrava
+// as 06:00 via o resumo ainda dizendo "Turno Manha" do dia anterior.
+const SHIFT_WINDOWS = {
+  morning: { label: 'Turno Manhã', startHour: 6, endHour: 14 },
+  afternoon: { label: 'Turno Tarde', startHour: 14, endHour: 22 },
+  night: { label: 'Turno Noite', startHour: 22, endHour: 6 },
+} as const;
+
+function janelaDoTurno(now: Date) {
+  const tipo = getCurrentShiftType();
+  const { label, startHour, endHour } = SHIFT_WINDOWS[tipo];
+  const start = new Date(now);
+  const end = new Date(now);
+  start.setHours(startHour, 0, 0, 0);
+  end.setHours(endHour, 0, 0, 0);
+  // Turno noite comeca antes da meia-noite e termina no dia seguinte.
+  if (endHour < startHour) {
+    if (now.getHours() < endHour) start.setDate(start.getDate() - 1);
+    else end.setDate(end.getDate() + 1);
+  }
+  return { tipo, label, start, end };
+}
 
 export function AutoShiftSummary() {
   const { jobs, machines, isLoading } = useOperatorDashboardData();
+  const { techniques } = useSchedulingData();
+
+  const handleExportPDF = useCallback(() => {
+    if (!jobs || !machines) return;
+    const { label, start: shiftStart, end: shiftEnd } = janelaDoTurno(new Date());
+    const shiftName = label.replace('Turno ', '');
+
+    try {
+      exportShiftReportPDF({
+        shiftName,
+        shiftStart,
+        shiftEnd,
+        jobs: jobs as unknown as ShiftReportData['jobs'],
+        machines: machines as unknown as ShiftReportData['machines'],
+        techniques: techniques as unknown as ShiftReportData['techniques'],
+      });
+      toast.success('Relatório PDF gerado com sucesso!');
+    } catch {
+      toast.error('Erro ao gerar relatório PDF');
+    }
+  }, [jobs, machines, techniques]);
 
   const summary = useMemo(() => {
     if (!jobs) return null;
 
-    const now = new Date();
-    const shiftStart = new Date(now);
-    shiftStart.setHours(now.getHours() >= 14 ? 14 : 7, 0, 0, 0);
+    const { start: shiftStart, end: shiftEnd } = janelaDoTurno(new Date());
 
+    // Antes era so `updated >= shiftStart`: no turno da noite (22h as 6h) e em
+    // qualquer turno depois da meia-noite, isso contava tudo do dia anterior.
     const shiftJobs = jobs.filter(j => {
       const updated = new Date(j.updated_at);
-      return updated >= shiftStart;
+      return updated >= shiftStart && updated <= shiftEnd;
     });
 
     const completed = shiftJobs.filter(j => j.status === 'finished');
@@ -46,24 +96,34 @@ export function AutoShiftSummary() {
       activeMachines,
       totalMachines: machines?.length || 0,
       shiftStart,
+      shiftEnd,
+      shiftLabel: janelaDoTurno(new Date()).label,
     };
   }, [jobs, machines]);
 
   if (isLoading || !summary) return null;
 
-  const currentShift = new Date().getHours() >= 14 ? 'Turno Tarde' : 'Turno Manhã';
+  const currentShift = summary.shiftLabel;
 
   return (
     <Card className="glass-card">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-base flex items-center gap-2">
-            <FileText className="h-4 w-4 text-primary" />
-            Resumo do Turno
-          </CardTitle>
-          <Badge variant="secondary" className="text-xs">
-            {currentShift} • {format(summary.shiftStart, 'HH:mm', { locale: ptBR })}
-          </Badge>
+          <div className="flex items-center gap-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <FileText className="h-4 w-4 text-primary" />
+              Resumo do Turno
+            </CardTitle>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={handleExportPDF} className="h-7 text-xs">
+              <FileDown className="h-3 w-3 mr-1" />
+              PDF
+            </Button>
+            <Badge variant="secondary" className="text-xs">
+              {currentShift} • {format(summary.shiftStart, 'HH:mm', { locale: ptBR })}–{format(summary.shiftEnd, 'HH:mm', { locale: ptBR })}
+            </Badge>
+          </div>
         </div>
       </CardHeader>
       <CardContent>
