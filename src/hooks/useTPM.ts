@@ -1,10 +1,12 @@
 // Main TPM hook - combines data, mutations, and stats
 // Refactored into smaller modules for maintainability
 
-import { useTPMData, useTPMMutations, useTPMStats } from './tpm';
+import { useTPMData } from './tpm/useTPMData';
+import { useTPMMutations } from './tpm/useTPMMutations';
+import { useTPMStats } from './tpm/useTPMStats';
 
 // Re-export types for backward compatibility
-export * from './tpm';
+export * from './tpm/types';
 
 export function useTPM() {
   // Data fetching with realtime subscriptions
@@ -16,7 +18,6 @@ export function useTPM() {
     alerts,
     machines,
     isLoading,
-    fetchRecordDetails,
   } = useTPMData();
 
   // Mutations for CRUD operations
@@ -24,9 +25,6 @@ export function useTPM() {
     createSchedule,
     startMaintenance,
     completeMaintenance,
-    approveMaintenance,
-    approveBatch,
-    requestCorrection,
     checkAndGenerateAlerts,
     resolveAlert,
   } = useTPMMutations({ schedules, alerts });
@@ -46,7 +44,6 @@ export function useTPM() {
     
     // Loading
     isLoading,
-    fetchRecordDetails,
     
     // Helpers
     getSchedulesByStatus,
@@ -55,9 +52,6 @@ export function useTPM() {
     createSchedule,
     startMaintenance,
     completeMaintenance,
-    approveMaintenance,
-    approveBatch,
-    requestCorrection,
     checkAndGenerateAlerts,
     resolveAlert,
   };

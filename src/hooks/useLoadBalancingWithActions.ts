@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useJobs, useMachines, useTechniques, DbJob, DbMachine, DbTechnique } from './useJobs';
 import { toast } from 'sonner';
-import { format, isValid as isValidDate } from 'date-fns';
+import { parseISO, format, isValid } from 'date-fns';
 import { showErrorToast, createAppError } from '@/lib/errorHandling';
 
 const LOAD_BALANCING_ERROR_CONTEXT = {
@@ -158,8 +158,7 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
       return { byTechnique: [], suggestions: [], isLoading: true };
     }
 
-    // Validate and use targetDate, fallback to today if invalid
-    const date = targetDate && isValidDate(targetDate) ? targetDate : new Date();
+    const date = targetDate || new Date();
     const dateStr = format(date, 'yyyy-MM-dd');
 
     // Calculate load per machine
@@ -169,13 +168,11 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
       const technique = techniques.find(t => t.id === machine.technique_id);
       if (!technique) return;
 
-      const dailyCapacity = technique.medium_threshold || DAILY_CAPACITY_MINUTES;
-
       machineLoads.set(machine.id, {
         machine,
         technique,
         scheduledMinutes: 0,
-        availableMinutes: dailyCapacity,
+        availableMinutes: DAILY_CAPACITY_MINUTES,
         occupancyRate: 0,
         jobCount: 0,
         jobs: []
@@ -200,9 +197,8 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
 
     // Calculate occupancy rates
     machineLoads.forEach(load => {
-      const dailyCapacity = load.technique.medium_threshold || DAILY_CAPACITY_MINUTES;
-      load.occupancyRate = Math.min(100, (load.scheduledMinutes / dailyCapacity) * 100);
-      load.availableMinutes = Math.max(0, dailyCapacity - load.scheduledMinutes);
+      load.occupancyRate = Math.min(100, (load.scheduledMinutes / DAILY_CAPACITY_MINUTES) * 100);
+      load.availableMinutes = Math.max(0, DAILY_CAPACITY_MINUTES - load.scheduledMinutes);
     });
 
     // Group by technique and find imbalances
