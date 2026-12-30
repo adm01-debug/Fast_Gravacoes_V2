@@ -38,12 +38,13 @@ export function QuickJobDrawer({
   techniques,
   onSuccess
 }: QuickJobDrawerProps) {
+  const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // A.18.122: o agendamento rapido perde o que foi digitado se a aba fechar.
   // O rascunho devolve os campos de texto; a tecnica e a maquina dependem do
   // dia/horario escolhido no calendario, que e recalculado na abertura.
-  const { draft: rascunho, saveDraft, clearDraft, watchForDraft } = useFormDraft<QuickJobFormValues>({ formId: 'quick-job' });
+  const { draft: rascunho, clearDraft, watchForDraft } = useFormDraft<QuickJobFormValues>({ formId: 'quick-job', userId: user?.id });
 
   const { control, handleSubmit, setValue, watch, reset, getValues, formState: { errors } } = useForm<QuickJobFormValues>({
     resolver: zodResolver(quickJobSchema),
@@ -94,14 +95,12 @@ export function QuickJobDrawer({
   // agendamento rapido abre pelo calendario (modal), entao o rascunho vale
   // entre aberturas — quem sai para conferir a OS e volta nao redigita.
   useEffect(() => {
-    const subscription = watch((values) => {
-      if (enviando.current) return;
-      const util = Boolean(values.order_number || values.client || values.product || values.quantity);
-      if (util) saveDraft(values as QuickJobFormValues);
-      else clearDraft();
-    });
-    return () => subscription.unsubscribe();
-  }, [watch, saveDraft, clearDraft]);
+    if (enviando.current) {
+      clearDraft();
+      return;
+    }
+    return watchForDraft(watch, (values) => !values.order_number && !values.client && !values.product && !values.quantity);
+  }, [watch, watchForDraft, clearDraft]);
 
   useEffect(() => {
     if (!open || !rascunho || rascunhoAvisado.current) return;

@@ -538,6 +538,51 @@
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-68daadd1e43393d0",
+      "kind": "legacy",
+      "files": [
+        "scripts/graphify/tests/test_alias_real.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/graphify/tests/test_alias_real.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-c730c80a75da7501",
+      "kind": "legacy",
+      "files": [
+        "scripts/graphify/tests/test_classificacao.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/graphify/tests/test_classificacao.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-c61016990e3726c6",
+      "kind": "legacy",
+      "files": [
+        "scripts/graphify/tests/test_sql_parser.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/graphify/tests/test_sql_parser.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-6add96711eef222b",
       "kind": "legacy",
       "files": [

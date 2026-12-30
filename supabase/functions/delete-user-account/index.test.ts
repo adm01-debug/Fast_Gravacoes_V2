@@ -8,6 +8,7 @@ import {
   BAN_DURATION,
   DOMINIO_ANONIMIZADO,
   decidirEliminacao,
+  eliminacaoSuspensa,
   emailAnonimizado,
   mapearErroDaRpc,
   metadadosAnonimizados,
@@ -103,4 +104,11 @@ Deno.test("erros da RPC viram o envelope certo", () => {
   assertEquals(mapearErroDaRpc({ message: "perfil nao encontrado" }).codigo, "ALVO_INEXISTENTE");
   assertEquals(mapearErroDaRpc({ code: "42501", message: "x" }).codigo, "PAPEL_INSUFICIENTE");
   assertEquals(mapearErroDaRpc({ message: "qualquer outra" }).codigo, "FALHA_PERFIL");
+});
+
+Deno.test("eliminacao de conta fica suspensa ate alguem ligar de proposito", () => {
+  for (const valor of [undefined, "", "nao", "true"]) {
+    assertEquals(eliminacaoSuspensa(valor)?.codigo, "ELIMINACAO_SUSPENSA");
+  }
+  assertEquals(eliminacaoSuspensa("sim"), null);
 });
