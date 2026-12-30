@@ -1,11 +1,11 @@
 import { useLocation, Link, useNavigate } from "react-router-dom";
 import { useState, useEffect, useMemo } from "react";
+import { useFuseSearch } from "@/hooks/useFuseSearch";
 import { motion } from "framer-motion";
 import { Home, ArrowLeft, Search, Calendar, LayoutGrid, BarChart3, Settings, Users, Bell, FileText, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MobileHeader, MobileHeaderSpacer } from "@/components/navigation/MobileHeader";
-import { useIsMobile } from "@/hooks/use-device";
 import { cn } from "@/lib/utils";
 
 // Popular pages for suggestions
@@ -37,25 +37,27 @@ function findSimilarPages(pathname: string) {
 const NotFound = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const isMobile = useIsMobile();
   const [searchQuery, setSearchQuery] = useState('');
   
   const similarPages = useMemo(() => findSimilarPages(location.pathname), [location.pathname]);
   
+  // Apply Fuse.js fuzzy search for pages
+  const fuseFilteredPages = useFuseSearch(popularPages, searchQuery, {
+    keys: ['name', 'description'],
+    threshold: 0.4,
+  });
+
   const filteredPages = useMemo(() => {
     if (!searchQuery) return popularPages.slice(0, 6);
-    return popularPages.filter(page => 
-      page.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      page.description.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [searchQuery]);
+    return fuseFilteredPages;
+  }, [searchQuery, fuseFilteredPages]);
 
   useEffect(() => {
     if (import.meta.env.DEV) {
       console.error("404 Error: User attempted to access non-existent route:", location.pathname);
     }
     // Update document title
-    document.title = 'Página não encontrada | FastGrava';
+    document.title = 'Página não encontrada | Fast Gravações';
   }, [location.pathname]);
 
   const handleBack = () => {
