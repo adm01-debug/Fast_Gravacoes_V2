@@ -1,6 +1,6 @@
 import { useProductionLots, useLotComponents, useLotMovements } from '@/features/inventory';
 import { useJobStatusHistory } from '@/features/jobs';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Package, Truck, Layers, Info, History, Clock, User } from 'lucide-react';
@@ -58,7 +58,7 @@ export function JobTraceabilityTab({ jobId }: JobTraceabilityTabProps) {
               <div>
                 <h3 className="text-lg font-bold">Lote: {jobLot.lot_number}</h3>
                 <p className="text-sm text-muted-foreground">
-                  Produzido em {format(parseDateOnly(jobLot.production_date)!, "dd/MM/yyyy", { locale: ptBR })}
+                  Produzido em {format(parseDateOnly(jobLot.production_date) ?? new Date(), "dd/MM/yyyy", { locale: ptBR })}
                 </p>
               </div>
             </div>
