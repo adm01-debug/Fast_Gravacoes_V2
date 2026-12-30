@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { Plus } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,7 @@ interface LotMovementsTabProps {
 }
 
 export function LotMovementsTab({ lot, movements }: LotMovementsTabProps) {
+  const campoUid = useId();
   const [showAdd, setShowAdd] = useState(false);
   const [newMovement, setNewMovement] = useState({ movement_type: 'production', quantity: 0, from_location: '', to_location: '', reason: '' });
   const { addMovement } = useTraceabilityMutations();
@@ -41,16 +42,16 @@ export function LotMovementsTab({ lot, movements }: LotMovementsTabProps) {
           <CardContent className="pt-4 space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Tipo *</Label>
-                <Select value={newMovement.movement_type} onValueChange={(v) => setNewMovement(p => ({ ...p, movement_type: v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(MOVEMENT_TYPES).map(([key, label]) => (<SelectItem key={key} value={key}>{label}</SelectItem>))}</SelectContent></Select>
+                <Label htmlFor={`${campoUid}-1`}>Tipo *</Label>
+                <Select value={newMovement.movement_type} onValueChange={(v) => setNewMovement(p => ({ ...p, movement_type: v }))}><SelectTrigger id={`${campoUid}-1`}><SelectValue /></SelectTrigger><SelectContent>{Object.entries(MOVEMENT_TYPES).map(([key, label]) => (<SelectItem key={key} value={key}>{label}</SelectItem>))}</SelectContent></Select>
               </div>
-              <div className="space-y-2"><Label>Quantidade *</Label><Input type="number" value={newMovement.quantity} onChange={(e) => setNewMovement(p => ({ ...p, quantity: parseInt(e.target.value, 10) || 0 }))} /></div>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-2`}>Quantidade *</Label><Input id={`${campoUid}-2`} type="number" value={newMovement.quantity} onChange={(e) => setNewMovement(p => ({ ...p, quantity: parseInt(e.target.value, 10) || 0 }))} /></div>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2"><Label>Origem</Label><Input value={newMovement.from_location} onChange={(e) => setNewMovement(p => ({ ...p, from_location: e.target.value }))} placeholder="Local de origem" /></div>
-              <div className="space-y-2"><Label>Destino</Label><Input value={newMovement.to_location} onChange={(e) => setNewMovement(p => ({ ...p, to_location: e.target.value }))} placeholder="Local de destino" /></div>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-3`}>Origem</Label><Input id={`${campoUid}-3`} value={newMovement.from_location} onChange={(e) => setNewMovement(p => ({ ...p, from_location: e.target.value }))} placeholder="Local de origem" /></div>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-4`}>Destino</Label><Input id={`${campoUid}-4`} value={newMovement.to_location} onChange={(e) => setNewMovement(p => ({ ...p, to_location: e.target.value }))} placeholder="Local de destino" /></div>
             </div>
-            <div className="space-y-2"><Label>Motivo</Label><Textarea value={newMovement.reason} onChange={(e) => setNewMovement(p => ({ ...p, reason: e.target.value }))} rows={2} /></div>
+            <div className="space-y-2"><Label htmlFor={`${campoUid}-5`}>Motivo</Label><Textarea id={`${campoUid}-5`} value={newMovement.reason} onChange={(e) => setNewMovement(p => ({ ...p, reason: e.target.value }))} rows={2} /></div>
             <div className="flex gap-2"><Button variant="outline" onClick={() => setShowAdd(false)}>Cancelar</Button><Button onClick={handleAdd} disabled={addMovement.isPending}>Registrar</Button></div>
           </CardContent>
         </Card>
