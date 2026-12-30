@@ -55,6 +55,7 @@ import { useAutoBufferPromotion } from "@/features/jobs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { isAfter, subHours } from "date-fns";
 import { useJobDeepLink } from '@/hooks/useJobDeepLink';
+import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
 
 // Campo de ordenacao da tela -> coluna real de `jobs` (`priority` vira
 // `priority_rank` dentro do usePaginatedJobs).
@@ -142,6 +143,8 @@ export default function PendingQueue() {
   const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink<DbJob>(jobs);
   const activeJobDeepLinked = selectedJob ?? deepLinkJob;
   const isJobModalOpen = isModalOpen || deepLinkJob !== null;
+  // A.18.138: ao fechar o detalhe, o cartao de origem volta a receber foco e destaque.
+  useHighlightAfterClose(isJobModalOpen, activeJobDeepLinked?.id);
 
   // Pre-filter by status first
   const pendingJobs = useMemo(() => {

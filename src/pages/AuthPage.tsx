@@ -277,7 +277,7 @@ export default function AuthPage() {
               size="icon"
               aria-label={theme === 'dark' ? 'Alternar para tema claro' : 'Alternar para tema escuro'}
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="h-9 w-9 rounded-full text-zinc-400 hover:text-white hover:bg-white/5"
+              className="rounded-full text-zinc-400 hover:text-white hover:bg-white/5"
             >
               <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
               <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
