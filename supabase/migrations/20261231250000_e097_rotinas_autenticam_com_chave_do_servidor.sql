@@ -40,10 +40,64 @@ CREATE TABLE IF NOT EXISTS app_private.e097_comando_anterior (
 );
 
 -- Guarda o comando atual antes de mexer (uma vez; reaplicar nao sobrescreve o original).
+--
+-- REESCRITA DO COMANDO (formatos REAIS lidos de producao em 29/12/2026, 16 rotinas):
+-- o cabecalho e montado com `jsonb_build_object(..., 'Authorization', 'Bearer ' || <expr>)`
+-- -- aspas SIMPLES, chamada de funcao e a chave vinda de runtime_config. As 16 rotinas
+-- usam duas variantes da mesma expressao:
+--   coalesce((SELECT value FROM app_private.runtime_config WHERE key = 'service_role_key'), '')
+--   coalesce(app_private.runtime_config_get('service_role_key'), '')
+-- O gateway das edge functions espera a chave CRUA em `apikey`, sem `Bearer `. Como o
+-- valor ja sai de runtime_config (que recebe a chave nova), basta trocar o NOME do
+-- cabecalho e remover o prefixo -- nenhum segredo entra no comando, no log ou no repo.
+CREATE OR REPLACE FUNCTION app_private.e097_reescrever(p_command text)
+RETURNS text
+LANGUAGE plpgsql
+IMMUTABLE
+SET search_path TO ''
+AS $fn$
+DECLARE
+  v_candidatos text[] := ARRAY[
+    -- formato real de producao: jsonb_build_object com aspas simples. O `|| ` que
+    -- concatenava o Bearer sai junto, senao sobra um operador solto.
+    -- FORMATO REAL (lido de cron.job em 29/12/2026, as 16 rotinas): aspa simples
+    -- NORMAL, nao dobrada. Este e o unico formato que ocorre hoje.
+    E'\'Authorization\', \'Bearer \' || ',
+    E'\'Authorization\', \'Bearer \'',
+    E'\'Authorization\', \'Bearer\' || ',
+    E'\'Authorization\', \'Bearer\'',
+    -- formato literal JSON (defensivo; nao ocorre em producao hoje)
+    '"Authorization": "Bearer "',
+    '"Authorization":"Bearer "'
+  ];
+  v_nome text;
+  v_novo text;
+BEGIN
+  IF p_command IS NULL THEN
+    RETURN NULL;
+  END IF;
+
+  FOREACH v_nome IN ARRAY v_candidatos LOOP
+    IF position(v_nome in p_command) > 0 THEN
+      v_novo := replace(p_command, v_nome, '''apikey'', ');
+      RETURN v_novo;
+    END IF;
+  END LOOP;
+
+  -- Formato desconhecido: devolve NULL para que a rotina fique intacta e o nome dela
+  -- seja anunciado. NUNCA reescreve "no escuro" -- foi o defeito apontado no parecer.
+  RETURN NULL;
+END;
+$fn$;
+
+REVOKE ALL ON FUNCTION app_private.e097_reescrever(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION app_private.e097_reescrever(text) TO service_role;
+
 INSERT INTO app_private.e097_comando_anterior (jobname, command)
 SELECT c.jobname, c.command
   FROM cron.job c
  WHERE c.command LIKE '%service_role_key%'
+  AND c.jobname IS NOT NULL   -- cron.job.jobname aceita NULL e a coluna de guarda e chave
 ON CONFLICT (jobname) DO NOTHING;
 
 DO $e097$
@@ -52,6 +106,7 @@ DECLARE
   v_segredo text;
   v_novo    text;
   v_total   integer := 0;
+  v_falhas  text[] := ARRAY[]::text[];
 BEGIN
   IF to_regclass('cron.job') IS NULL THEN
     RAISE NOTICE 'E097: sem pg_cron neste banco, nada a fazer';
@@ -90,32 +145,31 @@ BEGIN
   FOR r IN
     SELECT c.jobid, c.jobname, c.command
       FROM cron.job c
-     WHERE position('enfileirar_cron(' in c.command) > 0
+     -- As 16 rotinas reais de producao chamam `net.http_post(` direto; nenhuma
+     -- chama `enfileirar_cron(`, e essa funcao mora em app_private, nao em public.
+     -- Aceita os dois formatos para nao perder rotina que use o atalho.
+     WHERE (position('net.http_post(' in c.command) > 0
+            OR position('enfileirar_cron(' in c.command) > 0)
        AND position('Authorization' in c.command) > 0
        AND position('service_role_key' in c.command) > 0
+       AND c.jobname IS NOT NULL
   LOOP
-    -- O valor do cabecalho ja vem de runtime_config, que passa a guardar a chave
-    -- nova. Troca-se so o nome, e o `Bearer ` sai: o gateway das edge functions
-    -- espera a chave crua em `apikey`. url, corpo e tempo limite ficam intactos.
-    -- O cron grava o comando com aspas duplas; as duas formas sao tratadas.
-    v_novo := replace(r.command, '''Authorization'', ''Bearer ''', '''apikey'', ''');
-    v_novo := replace(v_novo,     '"Authorization", ''Bearer ''', '"apikey", ''');
-    v_novo := replace(v_novo,     '''Authorization'', "Bearer "', '''apikey'', ''');
-    v_novo := replace(v_novo,     '"Authorization", "Bearer "', '"apikey", ''');
-    v_novo := replace(v_novo,     '''Authorization'', ''Bearer''', '''apikey'', ''');
-    v_novo := replace(v_novo,     '"Authorization", "Bearer"', '"apikey", ''');
-    IF v_novo = r.command THEN
-      v_novo := replace(replace(r.command, 'Authorization', 'apikey'), 'Bearer ', '');
-    END IF;
+    v_novo := app_private.e097_reescrever(r.command);
 
-    IF v_novo = r.command THEN
+    IF v_novo IS NULL THEN
+      RAISE NOTICE 'E097: rotina % nao reconhecida, ficou intacta', r.jobname;
       CONTINUE;
     END IF;
 
     BEGIN
-      EXECUTE 'EXPLAIN ' || v_novo;
+      -- `cron.job.command` pode vir com ';' ou quebra de linha no fim; sem o rtrim o
+      -- EXPLAIN saia como `...;;` e estourava `syntax error at or near ";"`.
+      EXECUTE 'EXPLAIN ' || rtrim(v_novo, ';' || chr(10) || chr(13) || ' ');
     EXCEPTION WHEN OTHERS THEN
-      RAISE EXCEPTION 'E097: a rotina % ficaria invalida, nada foi alterado: %', r.jobname, SQLERRM;
+      -- (3) Uma rotina ruim NAO derruba as boas: avisa, pula e segue com as outras 15.
+      v_falhas := v_falhas || r.jobname;
+      RAISE NOTICE 'E097: rotina % ficou intacta (nao compila): %', r.jobname, SQLERRM;
+      CONTINUE;
     END;
 
     PERFORM cron.alter_job(job_id := r.jobid, command := v_novo);
@@ -123,6 +177,10 @@ BEGIN
   END LOOP;
 
   RAISE NOTICE 'E097: % rotina(s) passaram a autenticar com a chave do servidor', v_total;
+  IF array_length(v_falhas, 1) IS NOT NULL THEN
+    RAISE WARNING 'E097: % rotina(s) ficaram intactas e seguem recusadas: %',
+      array_length(v_falhas, 1), array_to_string(v_falhas, ', ');
+  END IF;
 END
 $e097$;
 
@@ -144,15 +202,19 @@ DECLARE
 BEGIN
   v_base_url := coalesce(app_private.functions_base_url(), '');
   IF v_base_url = '' THEN
-    RAISE EXCEPTION 'functions_base_url vazio - push pendente nao despachado'
+    RAISE EXCEPTION 'functions_base_url vazio — push pendente nao despachado'
       USING ERRCODE = 'P0001';
   END IF;
 
   SELECT rc.value INTO v_service_key FROM app_private.runtime_config rc WHERE rc.key = 'service_role_key';
   IF coalesce(v_service_key, '') = '' THEN
-    RAISE EXCEPTION 'service_role_key ausente em app_private.runtime_config - push pendente nao despachado'
+    RAISE EXCEPTION 'service_role_key ausente em app_private.runtime_config — push pendente nao despachado'
       USING ERRCODE = 'P0001';
   END IF;
+
+  -- Nada a fazer (e nenhuma chamada HTTP) quando nao ha aviso pendente recente.
+  -- Inclui linhas presas em 'sending' ha mais de 10 min (execucao interrompida):
+  -- a edge function as devolve para a fila.
 
   IF NOT EXISTS (
     SELECT 1 FROM public.push_notifications
@@ -165,6 +227,18 @@ BEGIN
   ) THEN
     RETURN;
   END IF;
+
+-- Aviso criado ANTES desta correcao nunca foi despachado: os 401 derrubaram a rotina
+-- desde 29/12. Se nada for feito, ele fica em 'pending' para sempre e dispara em bloco
+-- no primeiro despacho que o alcance -- aviso de 3 dias atras no telefone de alguem.
+-- Regra do coordenador (mural 4521): marcado como expirado, NAO APAGADO, para que
+-- a contagem e o historico continuem visiveis. O despacho ja ignora o que tem mais
+-- de 2 dias (`created_at > now() - interval '2 days'`), entao nada dispara daqui.
+UPDATE public.push_notifications
+   SET status = 'expired',
+       sent_at = coalesce(sent_at, now())
+ WHERE status IN ('pending', 'sending')
+   AND created_at < now() - interval '2 days';
 
   PERFORM net.http_post(
     url  := v_base_url || '/send-push-notification?mode=dispatch_pending',
