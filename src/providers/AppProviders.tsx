@@ -8,7 +8,7 @@ import { ReauthProvider } from "@/contexts/ReauthContext";
 import { EfficiencyNotificationProvider } from "@/components/notifications/EfficiencyNotificationProvider";
 import { RealtimeNotificationsProvider } from "@/components/notifications/RealtimeNotificationsProvider";
 import { OfflineSyncProvider } from "@/contexts/OfflineSyncContext";
-// SessionManager removed to avoid redundancy with consolidated AuthProvider logic
+import { SessionManager } from "@/hooks/useSessionManager";
 import { ProductDesignProvider } from "@/components/design-system/ProductDesignProvider";
 import { CelebrationProvider } from "@/components/ui/celebration";
 import { FeedbackProvider } from "@/components/feedback/FeedbackProvider";
@@ -17,7 +17,6 @@ import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { NavigationListener } from "@/components/navigation/NavigationListener";
 import { InAppNotificationWatcher } from "@/components/notifications/InAppNotificationWatcher";
 import { SmartAlertsWatcher } from "@/components/notifications/SmartAlertsWatcher";
-import { BIAlertsWatcher } from "@/components/bi/BIAlertsWatcher";
 
 import { BreadcrumbProvider } from "@/contexts/BreadcrumbContext";
 import { ConfirmationProvider } from "@/contexts/ConfirmationContext";
@@ -62,7 +61,6 @@ function Observers() {
       <NavigationListener />
       <InAppNotificationWatcher />
       <SmartAlertsWatcher />
-      <BIAlertsWatcher />
     </>
   );
 }
@@ -85,7 +83,7 @@ const ComposedProviders = composeProviders([
   AuthProvider,
   ReauthProvider,
   PermissionsProvider,
-  // SessionManager logic now inside AuthProvider
+  SessionManager,
   // Data & sync layer
   OfflineSyncProvider,
   NetworkStatusProvider,
