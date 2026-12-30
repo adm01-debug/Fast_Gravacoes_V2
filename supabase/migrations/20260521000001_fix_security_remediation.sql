@@ -88,17 +88,37 @@ CREATE INDEX IF NOT EXISTS idx_jobs_technique_id
 CREATE INDEX IF NOT EXISTS idx_jobs_created_at
   ON public.jobs (created_at DESC);
 
-CREATE INDEX IF NOT EXISTS idx_production_losses_machine_id
-  ON public.production_losses (machine_id) WHERE machine_id IS NOT NULL;
+-- machine_id e recorded_at existem apenas no banco legado de producao e nao
+-- sao criados pela cadeia versionada; sem a guarda abaixo o arquivo aborta em
+-- banco limpo (staging, DR, dev local, CI).
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public' AND table_name = 'production_losses'
+                AND column_name = 'machine_id') THEN
+    EXECUTE 'CREATE INDEX IF NOT EXISTS idx_production_losses_machine_id ON public.production_losses (machine_id) WHERE machine_id IS NOT NULL';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public' AND table_name = 'production_losses'
+                AND column_name = 'recorded_at') THEN
+    EXECUTE 'CREATE INDEX IF NOT EXISTS idx_production_losses_recorded_at ON public.production_losses (recorded_at DESC)';
+  END IF;
+END $$;
 
 CREATE INDEX IF NOT EXISTS idx_production_losses_job_id
   ON public.production_losses (job_id) WHERE job_id IS NOT NULL;
 
-CREATE INDEX IF NOT EXISTS idx_production_losses_recorded_at
-  ON public.production_losses (recorded_at DESC);
-
-CREATE INDEX IF NOT EXISTS idx_spc_alerts_machine_id
-  ON public.spc_alerts (machine_id) WHERE machine_id IS NOT NULL;
+-- spc_alerts.machine_id nao existe na cadeia versionada; guarda para nao
+-- abortar o db push em banco limpo.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public' AND table_name = 'spc_alerts'
+                AND column_name = 'machine_id') THEN
+    EXECUTE 'CREATE INDEX IF NOT EXISTS idx_spc_alerts_machine_id ON public.spc_alerts (machine_id) WHERE machine_id IS NOT NULL';
+  END IF;
+END $$;
 
 CREATE INDEX IF NOT EXISTS idx_spc_alerts_resolved_at
   ON public.spc_alerts (resolved_at) WHERE resolved_at IS NULL;
