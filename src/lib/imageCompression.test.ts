@@ -1,4 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+const invoke = vi.hoisted(() => vi.fn());
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke } } }));
+
 import { compressImage, podeComprimir, mapComLimite, COMPRESSAO_PADRAO } from './imageCompression';
 
 const arquivo = (nome: string, tipo: string, bytes = 5_000_000) =>
@@ -89,9 +92,47 @@ describe('compressImage (etapa 183)', () => {
 
   it('falha ao decodificar nao quebra o envio: devolve o original', async () => {
     globalThis.createImageBitmap = vi.fn(async () => { throw new Error('corrompida'); }) as never;
+    invoke.mockResolvedValue({ data: null, error: { message: 'illegible' } });
     const original = arquivo('ruim.jpg', 'image/jpeg');
 
     await expect(compressImage(original)).resolves.toBe(original);
+  });
+
+  it('aparelho nao decodifica: a edge image-optimizer devolve a versao menor', async () => {
+    globalThis.createImageBitmap = vi.fn(async () => { throw new Error('sem suporte'); }) as never;
+    invoke.mockResolvedValue({ data: new Blob([new Uint8Array(400_000)]), error: null });
+    const original = arquivo('foto.png', 'image/png');
+
+    const saida = await compressImage(original);
+
+    expect(saida).not.toBe(original);
+    expect(saida.type).toBe('image/jpeg');
+    expect(saida.name).toBe('foto.jpg');
+    expect(saida.size).toBe(400_000);
+    expect(invoke).toHaveBeenCalledWith(
+      `image-optimizer?maxDimension=${COMPRESSAO_PADRAO.maxDimension}&quality=82`,
+      expect.objectContaining({ headers: { 'Content-Type': 'image/png' } }),
+    );
+  });
+
+  it('a edge devolve arquivo maior ou lança: fica o original', async () => {
+    globalThis.createImageBitmap = vi.fn(async () => { throw new Error('sem suporte'); }) as never;
+    const original = arquivo('foto.jpg', 'image/jpeg', 1000);
+
+    invoke.mockResolvedValue({ data: new Blob([new Uint8Array(5000)]), error: null });
+    await expect(compressImage(original)).resolves.toBe(original);
+
+    invoke.mockRejectedValue(new Error('rede'));
+    await expect(compressImage(original)).resolves.toBe(original);
+  });
+
+  it('WebP que o aparelho nao decodifica nao vai para a edge (ela so le JPEG e PNG)', async () => {
+    globalThis.createImageBitmap = vi.fn(async () => { throw new Error('sem suporte'); }) as never;
+    invoke.mockClear();
+    const original = arquivo('foto.webp', 'image/webp');
+
+    await expect(compressImage(original)).resolves.toBe(original);
+    expect(invoke).not.toHaveBeenCalled();
   });
 
   it('PDF passa intacto, sem tocar em canvas', async () => {
