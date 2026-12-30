@@ -41,6 +41,10 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
 
   const sla = task && settings ? computeSla(task, settings, overrides) : null;
   const isOverdue = sla?.level === 'overdue';
+  // A OS cancelada poe a tarefa em `on_hold` por gatilho no banco
+  // (trg_job_cancelled_hold_packaging), sem nota nenhuma. Sem olhar o status da
+  // OS, a tela sugeria defeito critico e convidava a liberar um pedido morto.
+  const isJobCancelled = task?.jobs?.status === 'cancelled';
 
   const handleRelease = (status: 'in_triage' | 'packaging') => {
     releaseHold.mutate(
@@ -91,7 +95,20 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
               </Button>
             )}
             {task.status === 'on_hold' && (
-              canRelease ? (
+              isJobCancelled ? (
+                <div className="space-y-1 rounded-md border border-destructive/40 p-3">
+                  <p className="text-sm font-medium">Tarefa em espera: OS cancelada</p>
+                  <p className="text-sm text-muted-foreground">
+                    O cancelamento da OS parou o manuseio deste pedido e bloqueia o despacho do envio.
+                    Não libere a tarefa: ela só deve voltar ao fluxo se a OS for reaberta.
+                  </p>
+                  {task.jobs?.cancel_reason && (
+                    <p className="text-xs text-muted-foreground">
+                      Motivo do cancelamento: {task.jobs.cancel_reason}
+                    </p>
+                  )}
+                </div>
+              ) : canRelease ? (
                 <div className="space-y-2 rounded-md border border-amber-500/40 p-3">
                   <p className="text-sm font-medium">Tarefa em espera</p>
                   <Label htmlFor="release-note" className="text-xs text-muted-foreground">
@@ -143,25 +160,41 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
               </TabsContent>
 
               <TabsContent value="triage" className="pt-4">
-                <p className="text-sm text-muted-foreground mb-3">
-                  Registre peças com defeito encontradas durante a inspeção pós-personalização.
-                </p>
-                <DefectTriageForm
-                  taskId={task.id}
-                  submitting={recordDefect.isPending}
-                  onSubmit={async (values) => { await recordDefect.mutateAsync(values); }}
-                />
+                {/* Defeito com decisao 'rework' dispara trg_packaging_defect_create_rework, que
+                    insere OS nova em 'queue' com parent_job_id = esta OS, sem olhar o status dela.
+                    Em OS cancelada a triagem reabriria producao de pedido morto. */}
+                {isJobCancelled ? (
+                  <p className="text-sm text-muted-foreground">
+                    OS cancelada: não registre defeito por aqui. Defeito com decisão “retrabalho” abre
+                    automaticamente uma OS nova na fila de produção para este pedido, que está cancelado.
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      Registre peças com defeito encontradas durante a inspeção pós-personalização.
+                    </p>
+                    <DefectTriageForm
+                      taskId={task.id}
+                      defectReasons={settings?.defect_reasons}
+                      submitting={recordDefect.isPending}
+                      onSubmit={async (values) => { await recordDefect.mutateAsync(values); }}
+                    />
+                  </>
+                )}
               </TabsContent>
 
               <TabsContent value="packaging" className="pt-4">
                 {task.status === 'on_hold' ? (
                   <p className="text-sm text-muted-foreground">
-                    Tarefa em espera. Registrar embalagem só depois da liberação por coordenador, gerente ou administrador.
+                    {isJobCancelled
+                      ? 'Tarefa em espera porque a OS foi cancelada. Não há embalagem a registrar enquanto o pedido estiver cancelado.'
+                      : 'Tarefa em espera. Registrar embalagem só depois da liberação por coordenador, gerente ou administrador.'}
                   </p>
                 ) : (
                   <>
                     <PackagingRegisterForm
                       received={task.received_quantity}
+                      defaultPackageTypes={settings?.package_types}
                       submitting={registerPackaging.isPending}
                       onSubmit={async (values) => { await registerPackaging.mutateAsync(values); }}
                       onScaleWeight={async () => {
