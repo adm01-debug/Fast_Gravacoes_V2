@@ -1,10 +1,6 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
-import { useMemo, useState, useEffect } from 'react';
-import { Check, X, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { useMemo, useState, useEffect, useCallback } from 'react';
+import { Progress } from '@/components/ui/progress';
+import { Check, X, AlertCircle, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useDebounce } from '@/hooks/useDebounce';
 
@@ -134,9 +130,9 @@ export function PasswordStrengthIndicator({
     const metCount = criteria.filter((c) => c.met).length;
     const strength = password.length === 0 ? 0 : Math.round((metCount / criteria.length) * 100);
 
-    let level: 'none' | 'weak' | 'fair' | 'good' | 'strong';
-    let label: string;
-    let colorClass: string;
+    let level: 'none' | 'weak' | 'fair' | 'good' | 'strong' = 'none';
+    let label = '';
+    let colorClass = '';
 
     if (password.length === 0) {
       level = 'none';
