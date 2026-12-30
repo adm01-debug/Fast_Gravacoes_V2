@@ -100,9 +100,21 @@ function temPaiQueLigaOclique(src: string, posicaoDaTag: number): boolean {
   return false;
 }
 
+/**
+ * Remove comentarios (de linha e de bloco, incluindo os do JSX)
+ * preservando as quebras
+ * de linha, para que a linha apontada no erro continue sendo a real. Sem isto,
+ * um comentario que cita <button> conta como botao vivo.
+ */
+function semComentario(src: string): string {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, (bloco) => bloco.replace(/[^\n]/g, ' '))
+    .replace(/^\s*\/\/.*$/gm, (linha) => ' '.repeat(linha.length));
+}
+
 describe('etapa 084 — botoes habilitados sem acao', () => {
   it.each(ARQUIVOS_VARRIDOS)('%s nao tem botao habilitado sem acao', (arquivo) => {
-    const src = readFileSync(path.join(root, arquivo), 'utf8');
+    const src = semComentario(readFileSync(path.join(root, arquivo), 'utf8'));
     const mortos = tagsDeAbertura(src)
       .filter(({ tag }) => !prometeEcumpre(tag) && !estaDesabilitado(tag))
       .filter(({ tag }) => !temPaiQueLigaOclique(src, src.indexOf(tag)))
@@ -115,8 +127,10 @@ describe('etapa 084 — botoes habilitados sem acao', () => {
     const src = readFileSync(path.join(root, 'src/components/technical-assistant/ChatArea.tsx'), 'utf8');
     // nao basta ter onClick: o handler precisa mexer na conversa de verdade
     expect(src).toContain('onClick={handleCopyAll}');
-    expect(src).toMatch(/const handleCopyAll = \(\) => \{[\s\S]*navigator\.clipboard\.writeText\(transcript\)/);
-    expect(src).toContain('.map((msg) =>');
+    // O handler pode ser function ou useCallback; o que importa e que ele
+    // mande o texto montado para o clipboard.
+    expect(src).toMatch(/navigator\.clipboard\.writeText\(conversationPlainText\(\)\)/);
+    expect(src).toContain('.map((m) =>');
     // e nao pode ser handler vazio nem console.log
     expect(src).not.toMatch(/onClick=\{\(\)\s*=>\s*\{?\s*\}?\}/);
     expect(src).not.toMatch(/onClick=\{\(\)\s*=>\s*console\.log/);

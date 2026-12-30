@@ -201,7 +201,7 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
                       className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={async () => {
                         const url = await resolveStoredFileUrl(doc.file_url, 'technical-documents');
-                        window.open(sanitizeUrl(url), '_blank');
+                        window.open(sanitizeUrl(url), '_blank', 'noopener,noreferrer');
                       }}
                     >
                       <Download className="h-4 w-4" />
