@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 197,
+ "total": 196,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -561,7 +561,7 @@
    "hooks_exportados": [
     "useReauth"
    ],
-   "linhas": 279,
+   "linhas": 233,
    "dominio": "contexts",
    "tabelas": [
     "security_events"
@@ -571,18 +571,15 @@
    "hooks_internos": [
     "useCallback",
     "useContext",
-    "useEffect",
     "useMemo",
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 1,
    "usado_por_arquivos": [
-    "src/components/settings/UserManagement.tsx",
-    "src/features/admin/components/security/MFASettings.tsx",
     "src/providers/AppProviders.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/contexts/SearchContext.tsx",
@@ -747,7 +744,7 @@
     "useAuditTrail",
     "useEntityAuditTrail"
    ],
-   "linhas": 108,
+   "linhas": 107,
    "dominio": "features/admin",
    "tabelas": [
     "audit_log"
@@ -1322,7 +1319,7 @@
    "hooks_exportados": [
     "useEnergy"
    ],
-   "linhas": 324,
+   "linhas": 299,
    "dominio": "features/analytics",
    "tabelas": [
     "energy_alerts",
@@ -1345,7 +1342,7 @@
     "src/pages/DigitalTwin.tsx",
     "src/pages/EnergyDashboard.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/analytics/hooks/useExecutiveDashboard.ts",
@@ -1609,23 +1606,21 @@
    "hooks_exportados": [
     "useAuthenticatorAssuranceLevel"
    ],
-   "linhas": 154,
+   "linhas": 105,
    "dominio": "features/auth",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useAuth",
-    "useCallback",
-    "useEffect",
-    "useState"
+    "useEffect"
    ],
    "canais_realtime": [],
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/features/auth/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/auth/hooks/useMFA.ts",
@@ -1655,25 +1650,22 @@
    "hooks_exportados": [
     "useRBAC"
    ],
-   "linhas": 232,
+   "linhas": 250,
    "dominio": "features/auth",
-   "tabelas": [
-    "role_permissions"
-   ],
+   "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useAuth",
-    "useEffect",
-    "useMemo",
-    "useState"
+    "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
+    "src/features/auth/hooks/useRolePermissions.ts",
     "src/features/auth/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/auth/hooks/useRolePermissions.ts",
@@ -1779,16 +1771,14 @@
    "hooks_exportados": [
     "useLogistics"
    ],
-   "linhas": 193,
+   "linhas": 164,
    "dominio": "features/inventory",
    "tabelas": [
     "jobs",
     "shipments",
     "shipping_providers"
    ],
-   "rpcs": [
-    "update_shipment_status"
-   ],
+   "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useMutation",
@@ -1867,7 +1857,7 @@
    "hooks_exportados": [
     "useDailyDragDrop"
    ],
-   "linhas": 84,
+   "linhas": 83,
    "dominio": "features/jobs",
    "tabelas": [
     "jobs"
@@ -1880,7 +1870,7 @@
    "usado_por_arquivos": [
     "src/features/jobs/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/jobs/hooks/useDuplicateJob.ts",
@@ -1932,14 +1922,13 @@
   {
    "arquivo": "src/features/jobs/hooks/useJobs.ts",
    "hooks_exportados": [
-    "useArchiveJob",
     "useBufferStatus",
     "useDeleteJob",
     "useJobs",
     "useUpdateJob",
     "useUpdateJobStatus"
    ],
-   "linhas": 200,
+   "linhas": 168,
    "dominio": "features/jobs",
    "tabelas": [],
    "rpcs": [],
@@ -2033,7 +2022,7 @@
    "hooks_exportados": [
     "usePriorityEscalation"
    ],
-   "linhas": 119,
+   "linhas": 118,
    "dominio": "features/jobs",
    "tabelas": [
     "jobs"
@@ -2079,7 +2068,7 @@
    "hooks_exportados": [
     "useSchedulingConflicts"
    ],
-   "linhas": 159,
+   "linhas": 157,
    "dominio": "features/jobs",
    "tabelas": [],
    "rpcs": [],
@@ -2104,7 +2093,7 @@
     "useSchedulingData",
     "useTechniquesData"
    ],
-   "linhas": 339,
+   "linhas": 338,
    "dominio": "features/jobs",
    "tabelas": [
     "profiles",
@@ -2155,12 +2144,12 @@
    "hooks_exportados": [
     "useSmartSequencingWithActions"
    ],
-   "linhas": 318,
+   "linhas": 338,
    "dominio": "features/jobs",
-   "tabelas": [],
-   "rpcs": [
-    "apply_job_sequence"
+   "tabelas": [
+    "jobs"
    ],
+   "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useCallback",
@@ -2176,7 +2165,7 @@
    "usado_por_arquivos": [
     "src/features/jobs/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/jobs/hooks/useStuckJobsDetection.ts",
@@ -2226,7 +2215,7 @@
    "hooks_exportados": [
     "useWeeklyDragDrop"
    ],
-   "linhas": 100,
+   "linhas": 99,
    "dominio": "features/jobs",
    "tabelas": [
     "jobs"
@@ -2239,7 +2228,7 @@
    "usado_por_arquivos": [
     "src/features/jobs/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/maintenance/hooks/index.ts",
@@ -2275,11 +2264,10 @@
     "useTPMStats"
    ],
    "canais_realtime": [],
-   "usado_por": 19,
+   "usado_por": 18,
    "usado_por_arquivos": [
     "src/components/dashboard/MaintenanceAlertsWidget.tsx",
     "src/components/digital-twin/FactoryFloorMap.tsx",
-    "src/components/machines/MachineReliabilityTab.tsx",
     "src/features/analytics/components/bi/FuturisticBI.tsx",
     "src/features/maintenance/components/BatchApprovalPreviewModal.tsx",
     "src/features/maintenance/components/ChecklistManager.tsx",
@@ -2304,11 +2292,10 @@
    "hooks_exportados": [
     "useTPMAlertMutations"
    ],
-   "linhas": 239,
+   "linhas": 156,
    "dominio": "features/maintenance",
    "tabelas": [
-    "maintenance_alerts",
-    "maintenance_schedules"
+    "maintenance_alerts"
    ],
    "rpcs": [],
    "edges": [
@@ -2586,7 +2573,7 @@
    "hooks_exportados": [
     "useNotifications"
    ],
-   "linhas": 303,
+   "linhas": 216,
    "dominio": "features/notifications",
    "tabelas": [
     "machine_predictions",
@@ -2726,7 +2713,7 @@
    "hooks_exportados": [
     "useTPMNotifications"
    ],
-   "linhas": 304,
+   "linhas": 279,
    "dominio": "features/notifications",
    "tabelas": [
     "machines",
@@ -2748,7 +2735,7 @@
     "src/features/notifications/components/NotificationIntegrator.tsx",
     "src/features/notifications/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/notifications/hooks/useWebPushNotifications.ts",
@@ -3021,7 +3008,7 @@
    "hooks_exportados": [
     "usePackagingTask"
    ],
-   "linhas": 91,
+   "linhas": 90,
    "dominio": "features/packaging",
    "tabelas": [],
    "rpcs": [],
@@ -3305,16 +3292,15 @@
    "hooks_exportados": [
     "useOperatorEvolution"
    ],
-   "linhas": 256,
+   "linhas": 242,
    "dominio": "features/production",
    "tabelas": [
+    "jobs",
     "operator_machines",
     "profiles",
     "user_roles"
    ],
-   "rpcs": [
-    "get_finished_jobs_for_evolution"
-   ],
+   "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useAuth",
@@ -3638,7 +3624,7 @@
    "hooks_exportados": [
     "useABCMutations"
    ],
-   "linhas": 183,
+   "linhas": 182,
    "dominio": "hooks/abc",
    "tabelas": [
     "abc_activity_rates",
@@ -3964,30 +3950,6 @@
    "coberto_por_testes": 0
   },
   {
-   "arquivo": "src/hooks/use-overflowing.ts",
-   "hooks_exportados": [
-    "useOverflowing"
-   ],
-   "linhas": 29,
-   "dominio": "hooks",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useEffect",
-    "useState"
-   ],
-   "canais_realtime": [],
-   "usado_por": 4,
-   "usado_por_arquivos": [
-    "src/components/error/StackTrace.tsx",
-    "src/components/ui/scroll-area.tsx",
-    "src/pages/OEEDashboard.tsx",
-    "src/pages/TraceabilityPage.tsx"
-   ],
-   "coberto_por_testes": 1
-  },
-  {
    "arquivo": "src/hooks/use-pull-to-refresh.tsx",
    "hooks_exportados": [
     "usePullToRefresh"
@@ -4156,7 +4118,7 @@
    "hooks_exportados": [
     "useAlertCount"
    ],
-   "linhas": 41,
+   "linhas": 40,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -4529,7 +4491,7 @@
    "hooks_exportados": [
     "useMachineSuggestion"
    ],
-   "linhas": 76,
+   "linhas": 75,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -4596,7 +4558,7 @@
    "hooks_exportados": [
     "useOfflineSync"
    ],
-   "linhas": 805,
+   "linhas": 663,
    "dominio": "hooks",
    "tabelas": [
     "jobs",
@@ -4843,7 +4805,7 @@
    "hooks_exportados": [
     "useTechniqueCapacityAlerts"
    ],
-   "linhas": 100,
+   "linhas": 99,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],

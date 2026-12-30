@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 994,
- "arestas": 4589,
+ "nos": 990,
+ "arestas": 4543,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -10,7 +10,7 @@
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 308
+   "importado_por": 307
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -22,11 +22,11 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 189
+   "importado_por": 184
   },
   {
    "arquivo": "src/features/jobs/index.ts",
-   "importado_por": 111
+   "importado_por": 108
   },
   {
    "arquivo": "src/components/ui/input.tsx",
@@ -38,7 +38,7 @@
   },
   {
    "arquivo": "src/features/auth/index.ts",
-   "importado_por": 87
+   "importado_por": 84
   },
   {
    "arquivo": "src/components/ui/select.tsx",
@@ -46,7 +46,7 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 82
+   "importado_por": 81
   },
   {
    "arquivo": "src/features/production/index.ts",
@@ -61,12 +61,12 @@
    "importado_por": 62
   },
   {
-   "arquivo": "src/lib/logger.ts",
-   "importado_por": 61
+   "arquivo": "src/components/ui/scroll-area.tsx",
+   "importado_por": 59
   },
   {
-   "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 60
+   "arquivo": "src/lib/logger.ts",
+   "importado_por": 59
   },
   {
    "arquivo": "src/components/ui/progress.tsx",
@@ -81,12 +81,8 @@
    "importado_por": 49
   },
   {
-   "arquivo": "src/lib/dateUtils.ts",
-   "importado_por": 48
-  },
-  {
    "arquivo": "src/components/ui/tooltip.tsx",
-   "importado_por": 46
+   "importado_por": 45
   },
   {
    "arquivo": "src/lib/recharts.ts",
@@ -103,6 +99,10 @@
   {
    "arquivo": "src/integrations/supabase/types.ts",
    "importado_por": 35
+  },
+  {
+   "arquivo": "src/lib/dateUtils.ts",
+   "importado_por": 33
   },
   {
    "arquivo": "src/components/ui/table.tsx",
@@ -122,7 +122,7 @@
   },
   {
    "arquivo": "src/features/inventory/index.ts",
-   "importado_por": 25
+   "importado_por": 24
   },
   {
    "arquivo": "src/lib/realtimeChannel.ts",
@@ -150,11 +150,7 @@
   },
   {
    "arquivo": "src/features/maintenance/hooks/useTPM.ts",
-   "importado_por": 19
-  },
-  {
-   "arquivo": "src/components/ui/alert-dialog.tsx",
-   "importado_por": 16
+   "importado_por": 18
   },
   {
    "arquivo": "src/contexts/DirtyFormContext.tsx",
@@ -162,6 +158,10 @@
   },
   {
    "arquivo": "src/features/notifications/index.ts",
+   "importado_por": 16
+  },
+  {
+   "arquivo": "supabase/functions/_shared/cronAuth.ts",
    "importado_por": 16
   }
  ],
@@ -222,9 +222,8 @@
     ]
    },
    {
-    "tamanho": 3,
+    "tamanho": 2,
     "arquivos": [
-     "src/features/jobs/lib/pending-queue.ts",
      "src/features/jobs/services/jobStateMachine.ts",
      "src/features/jobs/services/jobsService.ts"
     ]
@@ -289,6 +288,7 @@
   "src/components/ui/sidebar.tsx",
   "src/components/ui/stepper.tsx",
   "src/components/ui/toggle-group.tsx",
+  "src/constants/index.ts",
   "src/features/admin/components/audit/AuditTrailDrawer.tsx",
   "src/features/analytics/components/bi/AIInsights.tsx",
   "src/features/analytics/components/bi/delays/DelaysAnalysis.tsx",
@@ -313,7 +313,7 @@
   },
   {
    "modulo": "pages",
-   "depende_de": 56,
+   "depende_de": 55,
    "importado_por": 3
   },
   {
@@ -324,7 +324,7 @@
   {
    "modulo": "hooks",
    "depende_de": 14,
-   "importado_por": 32
+   "importado_por": 31
   },
   {
    "modulo": "integrations/supabase",
@@ -333,13 +333,13 @@
   },
   {
    "modulo": "features/jobs",
-   "depende_de": 9,
+   "depende_de": 8,
    "importado_por": 24
   },
   {
    "modulo": "features/auth",
    "depende_de": 4,
-   "importado_por": 26
+   "importado_por": 25
   },
   {
    "modulo": "features/analytics",
@@ -364,22 +364,12 @@
   {
    "modulo": "contexts",
    "depende_de": 6,
-   "importado_por": 13
+   "importado_por": 12
   },
   {
    "modulo": "features/admin",
-   "depende_de": 10,
+   "depende_de": 9,
    "importado_por": 8
-  },
-  {
-   "modulo": "components/dashboard",
-   "depende_de": 13,
-   "importado_por": 2
-  },
-  {
-   "modulo": "components/jobs",
-   "depende_de": 12,
-   "importado_por": 3
   },
   {
    "modulo": "components/navigation",
@@ -390,6 +380,16 @@
    "modulo": "features/inventory",
    "depende_de": 6,
    "importado_por": 9
+  },
+  {
+   "modulo": "components/dashboard",
+   "depende_de": 12,
+   "importado_por": 2
+  },
+  {
+   "modulo": "components/jobs",
+   "depende_de": 11,
+   "importado_por": 3
   },
   {
    "modulo": "components/settings",

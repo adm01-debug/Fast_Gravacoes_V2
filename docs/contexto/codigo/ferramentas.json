@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1091)",
-   "SQL (274)",
-   "Markdown (108)",
+   "TypeScript (1055)",
+   "SQL (257)",
+   "Markdown (100)",
    "JavaScript (54)",
    "JSON (33)",
    "YAML (15)",
@@ -114,7 +114,7 @@
    "date-fns": "^3.6.0",
    "date-fns-tz": "^3.2.0",
    "framer-motion": "^12.39.0",
-   "i18next": "^27.2.2",
+   "i18next": "^26.1.0",
    "i18next-browser-languagedetector": "^8.3.0",
    "next-themes": "^0.4.6",
    "react": "^18.3.1",
@@ -123,11 +123,11 @@
    "react-dropzone": "^15.0.0",
    "react-helmet-async": "^2.0.5",
    "react-hook-form": "^7.92.0",
-   "react-i18next": "^18.0.3",
+   "react-i18next": "^16.5.0",
    "react-intersection-observer": "^9.16.0",
    "react-joyride": "^3.2.0",
    "react-markdown": "^10.1.0",
-   "react-resizable-panels": "^4.24.1",
+   "react-resizable-panels": "^2.1.9",
    "react-router-dom": "^7.18.5",
    "recharts": "^2.15.4",
    "tailwindcss-animate": "^1.0.7",
@@ -170,6 +170,7 @@
    "nome": "Automação local",
    "gatilhos": [
     "pull_request",
+    "push",
     "workflow_dispatch"
    ],
    "crons": [],
@@ -242,7 +243,6 @@
     "simulation-tests",
     "build",
     "bundle-diff",
-    "e2e-guard",
     "e2e",
     "rls-regression",
     "quality-gate"
@@ -667,7 +667,7 @@
   {
    "arquivo": "docs/ARCHITECTURE.md",
    "titulo": "Guia de Arquitetura e Documentação Técnica",
-   "linhas": 249
+   "linhas": 244
   },
   {
    "arquivo": "docs/AUTOMACAO_LOCAL.md",
@@ -683,11 +683,6 @@
    "arquivo": "docs/QA_SIMULACAO_CENARIOS_2026-06-14.md",
    "titulo": "Simulação de Cenários & Hardening — FAST GRAVAÇÕES ES v2",
    "linhas": 134
-  },
-  {
-   "arquivo": "docs/plano-190-etapas-261122.md",
-   "titulo": "Plano de melhorias e correções em 190 etapas — Fast Gravações V2",
-   "linhas": 1314
   },
   {
    "arquivo": "docs/plano-50-etapas-260924.md",
@@ -710,11 +705,6 @@
    "linhas": 831
   },
   {
-   "arquivo": "docs/plano-ux-navegacao-200-etapas-261122.md",
-   "titulo": "Plano de UX de Navegação e Transição entre Telas — 200 Etapas",
-   "linhas": 1760
-  },
-  {
    "arquivo": "docs/prod-readiness.md",
    "titulo": "Fast Gravacoes V2 - Prontidao para Producao",
    "linhas": 189
@@ -732,10 +722,6 @@
   {
    "pasta": "docs/agentes",
    "arquivos_md": 7
-  },
-  {
-   "pasta": "docs/qa",
-   "arquivos_md": 6
   },
   {
    "pasta": "docs/adr",
@@ -889,12 +875,12 @@
    {
     "pacote": "i18next",
     "servico": "i18next",
-    "versao": "^27.2.2"
+    "versao": "^26.1.0"
    },
    {
     "pacote": "react-i18next",
     "servico": "i18next",
-    "versao": "^18.0.3"
+    "versao": "^16.5.0"
    },
    {
     "pacote": "@tanstack/react-query",
@@ -1001,7 +987,7 @@
    "activity-feed",
    "admin-telemetry-realtime",
    "chat-${channel}",
-   "notifications-page-realtime-${userId}",
+   "notifications-page-realtime",
    "shift-handovers-realtime",
    "user-favorites-${user.id}"
   ]
@@ -1022,7 +1008,7 @@
    },
    {
     "papel": "admin",
-    "ocorrencias": 6
+    "ocorrencias": 4
    },
    {
     "papel": "assistant",
@@ -1053,10 +1039,11 @@
    "src/components/auth/ProtectedRoute.tsx",
    "src/contexts/DirtyFormContext.tsx"
   ],
-  "rotas_protegidas": 51,
+  "rotas_protegidas": 50,
   "rotas_publicas": [
    "/*",
    "/auth",
+   "/design-system",
    "/install",
    "/reset-password",
    "/track"

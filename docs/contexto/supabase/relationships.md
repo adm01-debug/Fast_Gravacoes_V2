@@ -18,7 +18,6 @@
 | public.energy_alerts | machine_id | public.machines | id | NO ACTION | NO ACTION |
 | public.energy_consumption | machine_id | public.machines | id | NO ACTION | NO ACTION |
 | public.energy_targets | machine_id | public.machines | id | NO ACTION | NO ACTION |
-| public.erp_api_keys | created_by | auth.users | id | NO ACTION | NO ACTION |
 | public.geo_blocking_rules | created_by | auth.users | id | NO ACTION | NO ACTION |
 | public.geo_blocking_settings | updated_by | auth.users | id | NO ACTION | NO ACTION |
 | public.inventory_movements | item_id | public.inventory_items | id | CASCADE | NO ACTION |
@@ -27,7 +26,7 @@
 | public.ip_allowlist | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.job_status_audit | changed_by | auth.users | id | NO ACTION | NO ACTION |
 | public.job_status_audit | job_id | public.jobs | id | CASCADE | NO ACTION |
-| public.job_status_history | changed_by | public.profiles | id | SET NULL | NO ACTION |
+| public.job_status_history | changed_by | auth.users | id | NO ACTION | NO ACTION |
 | public.job_status_history | job_id | public.jobs | id | CASCADE | NO ACTION |
 | public.jobs | machine_id | public.machines | id | NO ACTION | NO ACTION |
 | public.jobs | operator_id | auth.users | id | NO ACTION | NO ACTION |
@@ -83,7 +82,7 @@
 | public.pre_production_checklists | job_id | public.jobs | id | CASCADE | NO ACTION |
 | public.prediction_history | machine_id | public.machines | id | NO ACTION | NO ACTION |
 | public.prediction_history | prediction_id | public.machine_predictions | id | CASCADE | NO ACTION |
-| public.production_losses | job_id | public.jobs | id | RESTRICT | NO ACTION |
+| public.production_losses | job_id | public.jobs | id | CASCADE | NO ACTION |
 | public.production_losses | operator_id | auth.users | id | NO ACTION | NO ACTION |
 | public.production_lots | job_id | public.jobs | id | SET NULL | NO ACTION |
 | public.profiles | id | auth.users | id | CASCADE | NO ACTION |
@@ -107,7 +106,7 @@
 | public.shift_pending_tasks | handover_id | public.shift_handovers | id | CASCADE | NO ACTION |
 | public.shift_pending_tasks | job_id | public.jobs | id | NO ACTION | NO ACTION |
 | public.shift_pending_tasks | machine_id | public.machines | id | NO ACTION | NO ACTION |
-| public.shipments | job_id | public.jobs | id | RESTRICT | NO ACTION |
+| public.shipments | job_id | public.jobs | id | CASCADE | NO ACTION |
 | public.shipments | provider_id | public.shipping_providers | id | NO ACTION | NO ACTION |
 | public.spc_alerts | measurement_id | public.spc_measurements | id | SET NULL | NO ACTION |
 | public.spc_alerts | parameter_id | public.spc_control_parameters | id | CASCADE | NO ACTION |

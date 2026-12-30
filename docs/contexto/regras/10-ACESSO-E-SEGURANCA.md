@@ -1,20 +1,20 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ebc953ffaf` · branch `main` · 2026-11-26 02:22 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `82df4465f0` · branch `main` · 2026-11-22 10:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-11-26T02:19:24Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-11-22T09:37:26Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Perfis / roles identificados
 
-`admin`, `assistant`, `coordinator`, `denied`, `g`, `granted`, `manager`, `operator`, `p`, `perm`, `role`, `target`, `user`
+`IN`, `admin`, `assistant`, `coordinator`, `denied`, `g`, `granted`, `manager`, `operator`, `p`, `perm`, `role`, `target`, `user`
 
 - Tabelas de perfil/permissão: `role_permissions`, `user_roles`
 - Colunas de perfil: `rls_test_results.role` (text not null), `role_permissions.role` (app_role not null), `technical_messages.role` (text not null), `user_roles.role` (app_role not null default 'operator'::app_role)
 - Claims do JWT usados em políticas/funções: `aal`
-- Funções usadas dentro de políticas RLS (a regra real está no corpo delas — veja `docs/contexto/supabase/`): `has_any_active_role`, `has_permission`, `has_role`, `is_staff`
+- Funções usadas dentro de políticas RLS (a regra real está no corpo delas — veja `docs/contexto/supabase/`): `has_any_active_role`, `has_role`, `is_staff`
 
-## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-11-26T02:19:24Z)
+## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-11-22T09:37:26Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -44,10 +44,9 @@
 | `document_versions` | enabled | authenticated: (has_any_active_role() AND (EXISTS ( SELECT 1 FROM technical_documents td WHERE ((td.id = document_versions.document_id) AND ((td.status = 'approved'::text) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::a … (íntegra: seção B do `07`)<br>public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) |
 | `edge_health_history` | enabled | authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)) | — | — | — |
 | `efficiency_alert_history` | enabled | authenticated: has_any_active_role() | authenticated: WITH CHECK (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role)) | authenticated: USING (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role)) | — |
-| `energy_alerts` | enabled | authenticated: has_any_active_role()<br>authenticated: has_permission('energy:read'::text) | authenticated: WITH CHECK (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role)) | authenticated: USING (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role)) | authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role)) |
-| `energy_consumption` | enabled | authenticated: has_any_active_role()<br>authenticated: has_permission('energy:read'::text) | authenticated: WITH CHECK app_private.has_role(auth.uid(), 'coordinator'::app_role) | authenticated: USING app_private.has_role(auth.uid(), 'coordinator'::app_role) | authenticated: app_private.has_role(auth.uid(), 'coordinator'::app_role) |
-| `energy_targets` | enabled | authenticated: has_any_active_role()<br>authenticated: has_permission('energy:read'::text) | authenticated: WITH CHECK app_private.has_role(auth.uid(), 'coordinator'::app_role) | authenticated: USING app_private.has_role(auth.uid(), 'coordinator'::app_role) | authenticated: app_private.has_role(auth.uid(), 'coordinator'::app_role) |
-| `erp_api_keys` | enabled | public: app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) | public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) | public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) | public: app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) |
+| `energy_alerts` | enabled | authenticated: has_any_active_role()<br>authenticated: has_any_active_role() | authenticated: WITH CHECK has_any_active_role() | authenticated: USING has_any_active_role() | authenticated: has_any_active_role() |
+| `energy_consumption` | enabled | authenticated: has_any_active_role()<br>public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) |
+| `energy_targets` | enabled | authenticated: has_any_active_role()<br>public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) |
 | `error_logs` | enabled | public: (( SELECT auth.uid() AS uid) = user_id) | public: WITH CHECK (( SELECT auth.uid() AS uid) IS NOT NULL) | — | — |
 | `feature_flags` | enabled | authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)<br>authenticated: has_any_active_role() | authenticated: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) | authenticated: USING app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) | authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) |
 | `gamification_rewards` | enabled | authenticated: ((is_active = true) AND has_any_active_role()) | — | — | — |
@@ -155,7 +154,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo. Célula só com **E AINDA EXIGE (RESTRICTIVE)** = ninguém passa (restritiva não concede).
 
-## Onde o RLS é IGNORADO (service_role) — 96 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 90 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -247,19 +246,12 @@
 - `supabase/migrations/20261028223000_bitrix_oauth_states.sql`
 - `supabase/migrations/20261029002000_fix_schedule_policies_and_archive_rpc.sql`
 - `supabase/migrations/20261118100000_fix_check_job_overlap_update_sem_mudanca.sql`
-- `supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql`
-- `supabase/migrations/20261123000000_enforce_energy_read_permission_rls.sql`
-- `supabase/migrations/20261126110000_restore_public_has_role_execute.sql`
-- `supabase/migrations/20261127120000_isolate_public_has_role.sql`
-- `supabase/migrations/20261128130000_f038_arquivar_os_concluida.sql`
-- `supabase/migrations/20261128150000_f053_os_concluida_nao_ocupa_maquina.sql`
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
 - `app_private.has_role`
 - `app_private.runtime_config_get`
 - `archive_finished_jobs`
-- `archive_jobs`
 - `assign_packaging_task`
 - `audit_job_changes`
 - `audit_job_status_change`
@@ -276,7 +268,6 @@
 - `enforce_packaging_checklist_before_ship`
 - `exec_sql`
 - `get_cron_health`
-- `get_finished_jobs_for_evolution`
 - `get_packaging_leaderboard`
 - `get_packaging_manifest`
 - `get_public_tracking`
@@ -285,7 +276,6 @@
 - `handle_new_user`
 - `handle_parameter_alert_notification`
 - `has_any_active_role`
-- `has_permission`
 - `has_role`
 - `increment_sheet_view_count`
 - `is_staff`
@@ -300,7 +290,6 @@
 - `on_job_finished_create_packaging_task`
 - `on_packaging_defect_create_rework_job`
 - `on_packaging_ready_create_shipment`
-- `preventdefault_hold_shipment_update`
 - `purge_old_logs`
 - `record_packaging_defect`
 - `rollback_inventory_stock`
@@ -309,7 +298,6 @@
 - `trigger_auto_promotion`
 - `trigger_send_tpm_email`
 - `update_inventory_stock`
-- `update_shipment_status`
 - `validate_inventory_stock`
 - `validate_stock_before_movement`
 - `verify_audit_chain`
@@ -334,32 +322,30 @@ Middleware matcher (Next.js): nenhum
 
 | Ação | Para/De | Privilégios | Objetos |
 |---|---|---|---|
-| grant | anon | execute | `app_private.has_role` |
-| grant | anon, authenticated | execute | `get_public_tracking`, `get_public_tracking`, `get_public_tracking` |
+| grant | anon, authenticated | execute | `get_public_tracking`, `get_public_tracking` |
 | grant | authenticated | all | `packaging_waste` |
-| grant | authenticated | execute | `has_role`, `get_user_role`, `verify_audit_chain`, `verify_audit_chain`, `increment_sheet_view_count`, `refresh_operator_rankings`, `calculate_days_of_supply`, `has_role`, `get_cron_health`, `get_system_status_summary`, `get_system_status_summary`, `get_packaging_leaderboard`, `get_packaging_manifest`, `approve_maintenance_record`, `record_packaging_defect` … +6 |
+| grant | authenticated | execute | `has_role`, `get_user_role`, `verify_audit_chain`, `verify_audit_chain`, `increment_sheet_view_count`, `refresh_operator_rankings`, `calculate_days_of_supply`, `has_role`, `get_cron_health`, `get_system_status_summary`, `get_system_status_summary`, `get_packaging_leaderboard`, `get_packaging_manifest`, `approve_maintenance_record` |
 | grant | authenticated | select | `packaging_settings`, `cron_health_history`, `cron_p95_daily`, `edge_health_history`, `packaging_equipment` |
 | grant | authenticated | select, insert, update, delete | `packaging_tasks`, `packaging_defects`, `packaging_checklist_items`, `packaging_task_checklist`, `packaging_sla_overrides` |
-| grant | authenticated, service_role | execute | `audit_logistics_changes`, `audit_technical_sheet_changes`, `audit_tpm_execution_changes`, `check_job_overlap`, `create_technical_sheet_version`, `handle_new_user`, `log_role_changes`, `log_security_violation`, `log_technical_sheet_change`, `notify_loss_risk`, `notify_tpm_email`, `trigger_auto_promotion`, `update_inventory_stock`, `validate_inventory_stock`, `verify_audit_chain` … +15 |
+| grant | authenticated, service_role | execute | `audit_logistics_changes`, `audit_technical_sheet_changes`, `audit_tpm_execution_changes`, `check_job_overlap`, `create_technical_sheet_version`, `handle_new_user`, `log_role_changes`, `log_security_violation`, `log_technical_sheet_change`, `notify_loss_risk`, `notify_tpm_email`, `trigger_auto_promotion`, `update_inventory_stock`, `validate_inventory_stock`, `verify_audit_chain` … +9 |
 | grant | postgres | all privileges | `cron` |
 | grant | postgres, service_role | execute | `log_technical_sheet_change`, `trigger_auto_promotion` |
 | grant | service_role | all | `packaging_tasks`, `packaging_defects`, `packaging_settings`, `packaging_checklist_items`, `packaging_task_checklist`, `packaging_sla_overrides`, `cron_health_history`, `cron_p95_daily`, `edge_health_history`, `packaging_waste`, `packaging_equipment` |
-| grant | service_role | execute | `has_role`, `count_running_machines`, `count_active_operators_since`, `get_user_role`, `increment_sheet_view_count`, `has_role`, `has_any_active_role`, `purge_old_logs`, `purge_old_logs`, `get_cron_health`, `snapshot_cron_health`, `snapshot_cron_health`, `auto_reassign_stale_packaging_tasks`, `rate_limit_check_and_record`, `purge_old_logs` … +5 |
+| grant | service_role | execute | `has_role`, `count_running_machines`, `count_active_operators_since`, `get_user_role`, `increment_sheet_view_count`, `has_role`, `has_any_active_role`, `purge_old_logs`, `purge_old_logs`, `get_cron_health`, `snapshot_cron_health`, `snapshot_cron_health`, `auto_reassign_stale_packaging_tasks`, `rate_limit_check_and_record`, `purge_old_logs` … +3 |
 | grant | service_role, postgres | execute | `snapshot_cron_health` |
-| revoke | PUBLIC | all | `log_technical_sheet_change`, `has_any_active_role`, `purge_old_logs`, `get_system_status_summary`, `get_packaging_leaderboard`, `auto_reassign_stale_packaging_tasks`, `get_packaging_manifest`, `app_private.runtime_config`, `app_private.runtime_config_get`, `approve_maintenance_record`, `has_permission` |
+| revoke | PUBLIC | all | `log_technical_sheet_change`, `has_any_active_role`, `purge_old_logs`, `get_system_status_summary`, `get_packaging_leaderboard`, `auto_reassign_stale_packaging_tasks`, `get_packaging_manifest`, `app_private.runtime_config`, `app_private.runtime_config_get`, `approve_maintenance_record` |
 | revoke | PUBLIC | execute | `trigger_auto_promotion`, `audit_logistics_changes`, `audit_technical_sheet_changes`, `audit_tpm_execution_changes`, `check_job_overlap`, `create_technical_sheet_version`, `handle_new_user`, `log_role_changes`, `log_security_violation`, `log_technical_sheet_change`, `notify_loss_risk`, `notify_tpm_email`, `trigger_auto_promotion`, `update_inventory_stock`, `validate_inventory_stock` … +18 |
 | revoke | PUBLIC, anon | all | `get_cron_health`, `cron_expected_interval_minutes`, `get_system_status_summary` |
-| revoke | PUBLIC, anon | execute | `complete_maintenance_record`, `complete_maintenance_record`, `check_job_overlap`, `audit_job_status_change`, `log_job_status_change`, `check_job_overlap` |
+| revoke | PUBLIC, anon | execute | `complete_maintenance_record`, `complete_maintenance_record`, `check_job_overlap` |
 | revoke | PUBLIC, anon, authenticated | all | `count_running_machines`, `count_active_operators_since`, `snapshot_cron_health`, `snapshot_cron_health`, `snapshot_cron_health` |
-| revoke | PUBLIC, anon, authenticated | execute | `check_and_notify_kpi_alert`, `test_rls_policies`, `verify_audit_chain`, `verify_audit_chain`, `has_any_active_role`, `on_packaging_ready_create_shipment`, `on_packaging_defect_create_rework_job`, `enforce_packaging_checklist_before_ship`, `notify_packaging_task_created`, `notify_packaging_defect_critical`, `rollup_cron_p95_daily`, `rollup_cron_p95_daily`, `has_role` |
+| revoke | PUBLIC, anon, authenticated | execute | `check_and_notify_kpi_alert`, `test_rls_policies`, `verify_audit_chain`, `verify_audit_chain`, `has_any_active_role`, `on_packaging_ready_create_shipment`, `on_packaging_defect_create_rework_job`, `enforce_packaging_checklist_before_ship`, `notify_packaging_task_created`, `notify_packaging_defect_critical`, `rollup_cron_p95_daily`, `rollup_cron_p95_daily` |
 | revoke | anon | execute | `purge_old_logs`, `on_job_finished_create_packaging_task`, `get_system_status_summary`, `rate_limit_check_and_record`, `purge_old_logs`, `insert_csp_report_dedup`, `rate_limit_check_and_record_pair`, `get_packaging_manifest`, `get_packaging_leaderboard`, `get_system_status_summary`, `get_cron_health`, `auto_reassign_stale_packaging_tasks` |
 | revoke | anon, authenticated, public | execute | `get_user_role`, `increment_sheet_view_count` |
 | revoke | authenticated | execute | `purge_old_logs`, `on_job_finished_create_packaging_task`, `rate_limit_check_and_record`, `purge_old_logs`, `insert_csp_report_dedup`, `rate_limit_check_and_record_pair` |
-| revoke | public | all | `get_cron_health`, `get_public_tracking`, `get_public_tracking`, `record_packaging_defect`, `assign_packaging_task`, `get_public_tracking` |
+| revoke | public | all | `get_cron_health`, `get_public_tracking`, `get_public_tracking` |
 | revoke | public | execute | `validate_stock_before_movement`, `log_job_status_change`, `check_and_notify_kpi_alert`, `audit_machine_changes`, `audit_job_changes`, `rollback_inventory_stock`, `audit_log_immutable`, `log_security_violation`, `compute_audit_hash`, `process_audit_log_hashing`, `calculate_audit_hash` |
 | revoke | public, anon | all | `app_private.has_role`, `app_private.has_role` |
-| revoke | public, anon | execute | `verify_audit_chain`, `archive_jobs`, `get_finished_jobs_for_evolution` |
-| revoke | public, anon, authenticated | execute | `has_role`, `archive_finished_jobs`, `archive_finished_jobs` |
+| revoke | public, anon, authenticated | execute | `has_role`, `archive_finished_jobs` |
 
 ## Riscos de acesso detectados
 
@@ -382,7 +368,6 @@ _nenhuma coluna de tenant identificada — sistema single-tenant ou isolamento p
 | `bitrix24_field_mappings` | `is_active` |
 | `cron_health_history` | `active` |
 | `energy_targets` | `is_active` |
-| `erp_api_keys` | `is_active` |
 | `gamification_rewards` | `is_active` |
 | `ip_allowlist` | `is_active` |
 | `machine_predictions` | `is_active` |
@@ -428,7 +413,6 @@ _nenhuma coluna de tenant identificada — sistema single-tenant ou isolamento p
 | `energy_alerts` | `created_at` |
 | `energy_consumption` | `created_at` |
 | `energy_targets` | `created_at`, `created_by`, `updated_at` |
-| `erp_api_keys` | `created_at`, `created_by` |
 | `error_logs` | `created_at` |
 | `feature_flags` | `created_at`, `updated_at` |
 | `gamification_rewards` | `created_at` |

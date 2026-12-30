@@ -453,7 +453,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 175,
+   "usado_por": 173,
    "usado_por_modulos": [
     "components/auth",
     "components/calendar",
@@ -489,7 +489,7 @@
     "lib/offline",
     "pages"
    ],
-   "coberto_por_testes": 14,
+   "coberto_por_testes": 11,
    "orfao": false
   },
   {
@@ -506,7 +506,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 6385,
+   "linhas": 6278,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -669,27 +669,21 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 43,
+   "usado_por": 30,
    "usado_por_modulos": [
-    "components/abc",
     "components/alerts",
     "components/dashboard",
     "components/jobs",
     "components/kanban",
-    "components/machines",
-    "components/operator",
     "components/planning",
     "components/traceability",
     "features/analytics",
     "features/jobs",
-    "features/maintenance",
     "features/production",
-    "hooks",
-    "hooks/abc",
     "lib",
     "pages"
    ],
-   "coberto_por_testes": 5,
+   "coberto_por_testes": 3,
    "orfao": false
   },
   {
@@ -1006,7 +1000,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 59,
+   "usado_por": 58,
    "usado_por_modulos": [
     "components/auth",
     "components/chat",
@@ -1032,7 +1026,7 @@
     "lib/offline",
     "pages"
    ],
-   "coberto_por_testes": 2,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -1161,23 +1155,16 @@
     "FailedAction",
     "MAX_RETRIES",
     "PendingAction",
-    "QUARANTINE_TTL_MS",
-    "QuarantinedQueue",
     "RETRY_BACKOFF_BASE_MS",
     "ReplayResult",
     "STORAGE_KEYS",
-    "clearOfflineQueueStorage",
-    "dropQuarantinedQueue",
     "mergeJobIntoCache",
-    "purgeExpiredQuarantines",
-    "quarantineOfflineQueueStorage",
     "readAcknowledgedFromStorage",
-    "readQuarantinedQueue",
     "readQueueFromStorage",
     "safeLocalStorageSet"
    ],
    "export_default": null,
-   "linhas": 244,
+   "linhas": 97,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1344,7 +1331,7 @@
     "generateProductivityReport"
    ],
    "export_default": null,
-   "linhas": 308,
+   "linhas": 307,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1641,11 +1628,10 @@
     "auditActionSchema",
     "auditChainVerificationSchema",
     "auditFiltersSchema",
-    "auditLogEntrySchema",
-    "auditRowFromDb"
+    "auditLogEntrySchema"
    ],
    "export_default": null,
-   "linhas": 62,
+   "linhas": 48,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1662,7 +1648,7 @@
     "pages",
     "schemas"
    ],
-   "coberto_por_testes": 2,
+   "coberto_por_testes": 0,
    "orfao": false
   },
   {
@@ -1698,18 +1684,16 @@
    "camada": "lib",
    "exports": [
     "SCENARIOS",
-    "ScenarioAggregate",
     "SimulationPayload",
     "SimulationResult",
     "SimulationScenario",
     "SimulationSource",
-    "aggregateScenarioResults",
     "generateFuzzPayload",
     "generateScenarios",
     "runMassiveSimulation"
    ],
    "export_default": null,
-   "linhas": 190,
+   "linhas": 168,
    "tabelas": [],
    "rpcs": [],
    "edges": [
@@ -1724,7 +1708,7 @@
    "usado_por_modulos": [
     "pages"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 0,
    "orfao": false
   },
   {

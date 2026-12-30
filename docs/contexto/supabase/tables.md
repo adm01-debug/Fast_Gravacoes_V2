@@ -9,7 +9,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.abc_activity_rates](tables/public/abc_activity_rates.md) | table | sim | 2 | 8 | não |  |
 | [public.abc_cost_pools](tables/public/abc_cost_pools.md) | table | sim | 2 | 8 | não |  |
 | [public.abc_job_costs](tables/public/abc_job_costs.md) | table | sim | 2 | 9 | não |  |
-| [public.archived_jobs](tables/public/archived_jobs.md) | table | sim | 1 | 35 | não |  |
+| [public.archived_jobs](tables/public/archived_jobs.md) | table | sim | 1 | 33 | não |  |
 | [public.audit_log](tables/public/audit_log.md) | table | sim | 2 | 13 | não |  |
 | [public.backup_logs](tables/public/backup_logs.md) | table | sim | 1 | 4 | não |  |
 | [public.bitrix24_field_mappings](tables/public/bitrix24_field_mappings.md) | table | sim | 2 | 8 | não |  |
@@ -28,10 +28,9 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.document_versions](tables/public/document_versions.md) | table | sim | 2 | 9 | não |  |
 | [public.edge_health_history](tables/public/edge_health_history.md) | table | sim | 1 | 7 | não |  |
 | [public.efficiency_alert_history](tables/public/efficiency_alert_history.md) | table | sim | 3 | 13 | não |  |
-| [public.energy_alerts](tables/public/energy_alerts.md) | table | sim | 5 | 11 | não |  |
-| [public.energy_consumption](tables/public/energy_consumption.md) | table | sim | 5 | 13 | não |  |
-| [public.energy_targets](tables/public/energy_targets.md) | table | sim | 5 | 11 | não |  |
-| [public.erp_api_keys](tables/public/erp_api_keys.md) | table | sim | 1 | 7 | não | Stores SHA-256 hashed API keys for ERP integration authentication. |
+| [public.energy_alerts](tables/public/energy_alerts.md) | table | sim | 2 | 11 | não |  |
+| [public.energy_consumption](tables/public/energy_consumption.md) | table | sim | 2 | 13 | não |  |
+| [public.energy_targets](tables/public/energy_targets.md) | table | sim | 2 | 11 | não |  |
 | [public.error_logs](tables/public/error_logs.md) | table | sim | 2 | 8 | não |  |
 | [public.feature_flags](tables/public/feature_flags.md) | table | sim | 2 | 7 | não |  |
 | [public.gamification_rewards](tables/public/gamification_rewards.md) | table | sim | 1 | 9 | não |  |
@@ -43,7 +42,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.ip_allowlist](tables/public/ip_allowlist.md) | table | sim | 2 | 9 | não |  |
 | [public.job_status_audit](tables/public/job_status_audit.md) | table | sim | 2 | 10 | não |  |
 | [public.job_status_history](tables/public/job_status_history.md) | table | sim | 1 | 6 | não |  |
-| [public.jobs](tables/public/jobs.md) | table | sim | 5 | 33 | não |  |
+| [public.jobs](tables/public/jobs.md) | table | sim | 5 | 32 | não |  |
 | [public.kpi_alerts](tables/public/kpi_alerts.md) | table | sim | 1 | 8 | não |  |
 | [public.login_audit](tables/public/login_audit.md) | table | sim | 3 | 8 | não |  |
 | [public.login_lockouts](tables/public/login_lockouts.md) | table | sim | 1 | 9 | não |  |
@@ -83,7 +82,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.production_losses](tables/public/production_losses.md) | table | sim | 2 | 8 | não |  |
 | [public.production_lots](tables/public/production_lots.md) | table | sim | 2 | 12 | não |  |
 | [public.profiles](tables/public/profiles.md) | table | sim | 7 | 6 | não |  |
-| [public.push_notifications](tables/public/push_notifications.md) | table | sim | 4 | 10 | sim |  |
+| [public.push_notifications](tables/public/push_notifications.md) | table | sim | 4 | 10 | não |  |
 | [public.push_subscriptions](tables/public/push_subscriptions.md) | table | sim | 1 | 7 | não |  |
 | [public.qr_scan_history](tables/public/qr_scan_history.md) | table | sim | 2 | 7 | não |  |
 | [public.query_telemetry](tables/public/query_telemetry.md) | table | sim | 3 | 13 | não |  |
@@ -117,7 +116,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.technical_sheet_tips](tables/public/technical_sheet_tips.md) | table | sim | 2 | 5 | não |  |
 | [public.technical_sheet_versions](tables/public/technical_sheet_versions.md) | table | sim | 2 | 6 | não |  |
 | [public.technical_sheets](tables/public/technical_sheets.md) | table | sim | 3 | 29 | não |  |
-| [public.techniques](tables/public/techniques.md) | table | sim | 2 | 9 | não | Dicionario de tecnicas de personalizacao. Ids em minusculas sem acento; o Promo Design mapeia o texto livre da OS para estes ids via integration_technique_map. |
+| [public.techniques](tables/public/techniques.md) | table | sim | 2 | 9 | não |  |
 | [public.telemetry_traces](tables/public/telemetry_traces.md) | table | sim | 2 | 10 | não |  |
 | [public.tpm_execution_alerts](tables/public/tpm_execution_alerts.md) | table | sim | 2 | 12 | não |  |
 | [public.tpm_execution_audit_logs](tables/public/tpm_execution_audit_logs.md) | table | sim | 1 | 7 | não |  |

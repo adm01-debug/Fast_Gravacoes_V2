@@ -6,12 +6,12 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 266,
+ "migrations": 249,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "30 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "27 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -39,11 +39,8 @@
  "views": [],
  "funcoes": [
   "app_private",
-  "apply_job_sequence",
   "approve_maintenance_record",
   "archive_finished_jobs",
-  "archive_jobs",
-  "assign_packaging_task",
   "audit_job_changes",
   "audit_job_status_change",
   "audit_log_immutable",
@@ -67,7 +64,6 @@
   "cron_expected_interval_minutes",
   "enforce_packaging_checklist_before_ship",
   "get_cron_health",
-  "get_finished_jobs_for_evolution",
   "get_packaging_leaderboard",
   "get_packaging_manifest",
   "get_public_tracking",
@@ -78,7 +74,6 @@
   "handle_parameter_alert_notification",
   "handle_tpm_updated_at",
   "has_any_active_role",
-  "has_permission",
   "has_role",
   "increment_job_lost_pieces",
   "increment_sheet_view_count",
@@ -96,13 +91,11 @@
   "on_packaging_defect_create_rework_job",
   "on_packaging_ready_create_shipment",
   "packaging_task_sla_status",
-  "preventDefault_hold_shipment_update",
   "process_audit_log_hashing",
   "process_tpm_notifications_cron",
   "purge_old_logs",
   "rate_limit_check_and_record",
   "rate_limit_check_and_record_pair",
-  "record_packaging_defect",
   "refresh_operator_rankings",
   "rollback_inventory_stock",
   "rollup_cron_p95_daily",
@@ -112,11 +105,9 @@
   "trigger_send_tpm_email",
   "update_audit_hash",
   "update_inventory_stock",
-  "update_shipment_status",
   "update_updated_at_column",
   "validate_inventory_stock",
   "validate_job_cancel_reason",
-  "validate_job_delete_allowed",
   "validate_job_rework_depth",
   "validate_packaging_loss_reason",
   "validate_stock_before_movement",
@@ -304,13 +295,6 @@
    "evento": "update",
    "tabela": "jobs",
    "funcao": "on_job_finished_create_packaging_task"
-  },
-  {
-   "nome": "trg_validate_job_delete_allowed",
-   "quando": "before",
-   "evento": "delete",
-   "tabela": "jobs",
-   "funcao": "validate_job_delete_allowed"
   },
   {
    "nome": "trg_validate_job_rework_depth",
@@ -628,13 +612,6 @@
    "funcao": "audit_logistics_changes"
   },
   {
-   "nome": "trg_prevent_hold_shipment_update",
-   "quando": "before",
-   "evento": "update",
-   "tabela": "shipments",
-   "funcao": "preventDefault_hold_shipment_update"
-  },
-  {
    "nome": "update_shipments_updated_at",
    "quando": "before",
    "evento": "update",
@@ -748,11 +725,6 @@
   }
  ],
  "cron_jobs": [
-  {
-   "nome": "archive-finished-jobs-daily",
-   "agenda": "7 4 * * *",
-   "migration": "20261128130000_f038_arquivar_os_concluida.sql"
-  },
   {
    "nome": "auto-promote-jobs-fallback",
    "agenda": "*/5 * * * *",
@@ -1270,13 +1242,6 @@
   },
   "archived_jobs": {
    "colunas": {
-    "CASE": {
-     "tipo": "when",
-     "nn": true,
-     "pk": false,
-     "default": "IS",
-     "ref": null
-    },
     "archived_at": {
      "tipo": "timestamptz",
      "nn": true,
@@ -1304,90 +1269,11 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261029001000_missing_internal_tables.sql",
-   "colunas_types": {
-    "actual_end_time": "string | null",
-    "actual_start_time": "string | null",
-    "archived_at": "string",
-    "cancel_reason": "string | null",
-    "children": "Json",
-    "client": "string",
-    "created_at": "string",
-    "delay_reason": "string | null",
-    "end_time": "string | null",
-    "estimated_duration": "number",
-    "external_ref": "string | null",
-    "gravure_color": "string | null",
-    "id": "string",
-    "loss_category": "string | null",
-    "lost_pieces": "number | null",
-    "machine_id": "string | null",
-    "notes": "string | null",
-    "operator_id": "string | null",
-    "order_number": "string",
-    "parent_job_id": "string | null",
-    "priority": "string",
-    "produced_quantity": "number | null",
-    "product": "string",
-    "product_category_id": "string | null",
-    "production_photos": "string[] | null",
-    "quantity": "number",
-    "rework_reason": "string | null",
-    "scheduled_date": "string | null",
-    "shipment_id": "string | null",
-    "shipping_status": "string | null",
-    "sort_order": "number | null",
-    "start_time": "string | null",
-    "status": "string",
-    "technique_id": "string",
-    "updated_at": "string"
-   },
-   "drift": {
-    "so_na_migration": [
-     "CASE"
-    ],
-    "so_no_types": [
-     "actual_end_time",
-     "actual_start_time",
-     "cancel_reason",
-     "client",
-     "created_at",
-     "delay_reason",
-     "end_time",
-     "estimated_duration",
-     "external_ref",
-     "gravure_color",
-     "id",
-     "loss_category",
-     "lost_pieces",
-     "machine_id",
-     "notes",
-     "operator_id",
-     "order_number",
-     "parent_job_id",
-     "priority",
-     "produced_quantity",
-     "product",
-     "product_category_id",
-     "production_photos",
-     "quantity",
-     "rework_reason",
-     "scheduled_date",
-     "shipment_id",
-     "shipping_status",
-     "sort_order",
-     "start_time",
-     "status",
-     "technique_id",
-     "updated_at"
-    ]
-   },
    "usada_no_front": 0,
-   "usada_em_edges": [
-    "erp-api"
-   ],
+   "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "audit_log": {
    "colunas": {
@@ -1599,16 +1485,6 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261029001000_missing_internal_tables.sql",
-   "colunas_types": {
-    "backup_id": "string",
-    "created_at": "string",
-    "id": "string",
-    "tables_backed_up": "Json"
-   },
-   "drift": {
-    "so_na_migration": [],
-    "so_no_types": []
-   },
    "usada_no_front": 0,
    "usada_em_edges": [
     "backup-scheduler"
@@ -1747,14 +1623,6 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261028223000_bitrix_oauth_states.sql",
-   "colunas_types": {
-    "created_at": "string",
-    "state": "string"
-   },
-   "drift": {
-    "so_na_migration": [],
-    "so_no_types": []
-   },
    "usada_no_front": 0,
    "usada_em_edges": [
     "bitrix24-sync"
@@ -2708,27 +2576,6 @@
    ],
    "fks": [],
    "criada_em": "20261001152000_csp_violation_reports.sql",
-   "colunas_types": {
-    "blocked_uri": "string | null",
-    "column_number": "number | null",
-    "created_at": "string",
-    "disposition": "string | null",
-    "document_uri": "string | null",
-    "effective_directive": "string | null",
-    "id": "string",
-    "line_number": "number | null",
-    "original_policy": "string | null",
-    "raw": "Json",
-    "referrer": "string | null",
-    "source_file": "string | null",
-    "status_code": "number | null",
-    "user_agent": "string | null",
-    "violated_directive": "string | null"
-   },
-   "drift": {
-    "so_na_migration": [],
-    "so_no_types": []
-   },
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -3478,25 +3325,13 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can create energy alerts",
-     "comando": "insert",
+     "nome": "Active roles can manage energy alerts",
+     "comando": "all",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Active roles can delete energy alerts",
-     "comando": "delete",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Active roles can update energy alerts",
-     "comando": "update",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Energy readers can view energy alerts",
+     "nome": "Active users can view energy alerts",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
@@ -3638,27 +3473,15 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Coordinators can create energy consumption",
-     "comando": "insert",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Coordinators can delete energy consumption",
-     "comando": "delete",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Coordinators can update energy consumption",
-     "comando": "update",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Energy readers can view energy consumption",
+     "nome": "Active users can view energy consumption",
      "comando": "select",
      "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Coordinators can manage energy consumption",
+     "comando": "all",
+     "para": "public",
      "tipo": "permissive"
     }
    ],
@@ -3786,27 +3609,15 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Coordinators can create energy targets",
-     "comando": "insert",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Coordinators can delete energy targets",
-     "comando": "delete",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Coordinators can update energy targets",
-     "comando": "update",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Energy readers can view energy targets",
+     "nome": "Active users can view energy targets",
      "comando": "select",
      "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Coordinators can manage energy targets",
+     "comando": "all",
+     "para": "public",
      "tipo": "permissive"
     }
    ],
@@ -3899,32 +3710,12 @@
     }
    },
    "rls": true,
-   "policies": [
-    {
-     "nome": "Managers can manage API keys",
-     "comando": "all",
-     "para": "public",
-     "tipo": "permissive"
-    }
-   ],
+   "policies": [],
    "indices": [],
    "fks": [
     "created_by->auth"
    ],
    "criada_em": "20260520000001_security_rls_indexes_fixes.sql",
-   "colunas_types": {
-    "created_at": "string",
-    "created_by": "string | null",
-    "id": "string",
-    "is_active": "boolean",
-    "key_hash": "string",
-    "last_used_at": "string | null",
-    "name": "string"
-   },
-   "drift": {
-    "so_na_migration": [],
-    "so_no_types": []
-   },
    "usada_no_front": 0,
    "usada_em_edges": [
     "erp-api"
@@ -5150,7 +4941,6 @@
    ],
    "fks": [
     "changed_by->auth",
-    "changed_by->profiles",
     "job_id->jobs"
    ],
    "criada_em": "20260512175348_b2547eed-9616-4252-b364-fac550a1d72b.sql",
@@ -5221,13 +5011,6 @@
      "nn": true,
      "pk": false,
      "default": "60",
-     "ref": null
-    },
-    "external_ref": {
-     "tipo": "text",
-     "nn": false,
-     "pk": false,
-     "default": null,
      "ref": null
     },
     "gravure_color": {
@@ -5429,11 +5212,6 @@
      "unico": false
     },
     {
-     "nome": "idx_jobs_external_ref",
-     "colunas": "external_ref",
-     "unico": true
-    },
-    {
      "nome": "idx_jobs_machine_id",
      "colunas": "machine_id",
      "unico": false
@@ -5520,13 +5298,11 @@
    "colunas_types": {
     "actual_end_time": "string | null",
     "actual_start_time": "string | null",
-    "cancel_reason": "string | null",
     "client": "string",
     "created_at": "string",
     "delay_reason": "string | null",
     "end_time": "string | null",
     "estimated_duration": "number",
-    "external_ref": "string | null",
     "gravure_color": "string | null",
     "id": "string",
     "loss_category": "string | null",
@@ -5553,7 +5329,9 @@
     "updated_at": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "cancel_reason"
+    ],
     "so_no_types": [
      "delay_reason",
      "loss_category",
@@ -5561,7 +5339,7 @@
      "rework_reason"
     ]
    },
-   "usada_no_front": 27,
+   "usada_no_front": 29,
    "usada_em_edges": [
     "auto-promote-jobs",
     "bitrix24-sync",
@@ -5578,7 +5356,6 @@
     "tr_audit_job_status",
     "trg_job_cancelled_hold_packaging",
     "trg_on_job_finished_create_packaging_task",
-    "trg_validate_job_delete_allowed",
     "trg_validate_job_rework_depth",
     "trigger_check_job_overlap",
     "trigger_log_job_status_change",
@@ -7979,7 +7756,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 4,
+   "usada_no_front": 3,
    "usada_em_edges": [
     "daily-maintenance-summary",
     "ml-predictions",
@@ -9190,13 +8967,6 @@
      "default": null,
      "ref": "auth"
     },
-    "request_id": {
-     "tipo": "uuid",
-     "nn": false,
-     "pk": false,
-     "default": null,
-     "ref": null
-    },
     "severity": {
      "tipo": "text",
      "nn": true,
@@ -9255,11 +9025,6 @@
      "nome": "idx_packaging_defects_task",
      "colunas": "packaging_task_id",
      "unico": false
-    },
-    {
-     "nome": "packaging_defects_request_id_key",
-     "colunas": "request_id",
-     "unico": true
     }
    ],
    "fks": [
@@ -9277,7 +9042,6 @@
     "photo_url": "string | null",
     "quantity": "number",
     "reported_by": "string | null",
-    "request_id": "string | null",
     "severity": "string",
     "updated_at": "string"
    },
@@ -9883,7 +9647,6 @@
     "delay_reason": "string | null",
     "id": "string",
     "job_id": "string",
-    "loss_reason": "string | null",
     "notes": "string | null",
     "package_type": "string | null",
     "packages_count": "number | null",
@@ -9896,7 +9659,9 @@
     "was_overdue_on_complete": "boolean"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "loss_reason"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 6,
@@ -12019,7 +11784,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 3,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "update_role_permissions_updated_at"
@@ -13115,7 +12880,6 @@
    "usada_em_edges": [],
    "triggers": [
     "audit_shipments_trigger",
-    "trg_prevent_hold_shipment_update",
     "update_shipments_updated_at"
    ],
    "sem_rls": false,
@@ -14088,15 +13852,6 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261029001000_missing_internal_tables.sql",
-   "colunas_types": {
-    "collected_at": "string",
-    "id": "string",
-    "metrics": "Json"
-   },
-   "drift": {
-    "so_na_migration": [],
-    "so_no_types": []
-   },
    "usada_no_front": 0,
    "usada_em_edges": [
     "metrics-collector"
@@ -17895,16 +17650,44 @@
    "nao_usada": false
   }
  },
- "tabelas_so_no_types": [],
+ "tabelas_so_no_types": [
+  {
+   "tabela": "email_verification_tokens",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "gamification_settings",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "packaging_equipment",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "packaging_waste",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "shipment_costs",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "tpm_execution_checklist",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "webauthn_challenges",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  },
+  {
+   "tabela": "webauthn_credentials",
+   "motivo": "dropada em 20261001150000_drop_dead_tables_and_functions.sql"
+  }
+ ],
  "tabelas_usadas_no_codigo_sem_definicao": [
   "backups"
  ],
  "rpcs_usadas_no_codigo": [
-  {
-   "nome": "apply_job_sequence",
-   "definida": true,
-   "usada_em": 1
-  },
   {
    "nome": "approve_maintenance_record",
    "definida": true,
@@ -17912,16 +17695,6 @@
   },
   {
    "nome": "archive_finished_jobs",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
-   "nome": "archive_jobs",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
-   "nome": "assign_packaging_task",
    "definida": true,
    "usada_em": 1
   },
@@ -17942,11 +17715,6 @@
   },
   {
    "nome": "count_running_machines",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
-   "nome": "get_finished_jobs_for_evolution",
    "definida": true,
    "usada_em": 1
   },
@@ -17982,16 +17750,6 @@
   },
   {
    "nome": "rate_limit_check_and_record_pair",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
-   "nome": "record_packaging_defect",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
-   "nome": "update_shipment_status",
    "definida": true,
    "usada_em": 1
   },

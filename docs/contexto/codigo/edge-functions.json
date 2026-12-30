@@ -16,8 +16,6 @@
   "supabase/functions/_shared/cors.ts",
   "supabase/functions/_shared/cronAuth.test.ts",
   "supabase/functions/_shared/cronAuth.ts",
-  "supabase/functions/_shared/emailDelivery.test.ts",
-  "supabase/functions/_shared/emailDelivery.ts",
   "supabase/functions/_shared/htmlEscape.ts",
   "supabase/functions/_shared/logger.test.ts",
   "supabase/functions/_shared/logger.ts",
@@ -372,7 +370,7 @@
    "nome": "cron-alert-email",
    "entrada": "supabase/functions/cron-alert-email/index.ts",
    "arquivos": 1,
-   "linhas": 362,
+   "linhas": 239,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -397,7 +395,6 @@
    "usa_shared": [
     "cors.ts",
     "cronAuth.ts",
-    "emailDelivery.ts",
     "htmlEscape.ts"
    ],
    "chamada_pelo_front": [],
@@ -473,7 +470,7 @@
    "nome": "daily-maintenance-summary",
    "entrada": "supabase/functions/daily-maintenance-summary/index.ts",
    "arquivos": 1,
-   "linhas": 253,
+   "linhas": 231,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -508,7 +505,7 @@
    "nome": "erp-api",
    "entrada": "supabase/functions/erp-api/index.ts",
    "arquivos": 1,
-   "linhas": 379,
+   "linhas": 317,
    "verify_jwt": true,
    "metodos": [
     "GET",
@@ -516,7 +513,6 @@
     "POST"
    ],
    "tabelas": [
-    "archived_jobs",
     "erp_api_keys",
     "jobs",
     "machines",
@@ -578,7 +574,7 @@
    "nome": "external-db-bridge",
    "entrada": "supabase/functions/external-db-bridge/index.ts",
    "arquivos": 2,
-   "linhas": 448,
+   "linhas": 422,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -770,7 +766,7 @@
    "nome": "new-device-alert",
    "entrada": "supabase/functions/new-device-alert/index.ts",
    "arquivos": 1,
-   "linhas": 336,
+   "linhas": 328,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -792,7 +788,6 @@
    "usa_shared": [
     "auth.ts",
     "cors.ts",
-    "emailDelivery.ts",
     "htmlEscape.ts",
     "logger.ts"
    ],
@@ -905,7 +900,7 @@
    "nome": "send-loss-risk-alert",
    "entrada": "supabase/functions/send-loss-risk-alert/index.ts",
    "arquivos": 1,
-   "linhas": 213,
+   "linhas": 207,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -985,7 +980,7 @@
    "nome": "send-tpm-email",
    "entrada": "supabase/functions/send-tpm-email/index.ts",
    "arquivos": 1,
-   "linhas": 160,
+   "linhas": 154,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
