@@ -19,7 +19,13 @@ describe('assistente tecnico avisa quando perde a rede', () => {
 
   it('mostra o estado real da IA, nao so o da rede', () => {
     expect(pagina).toContain('useSaudeAssistente()');
-    expect(pagina).toContain('iaFora ? "Status: IA indisponível"');
+    // A saude do assistente nao e binaria: a pagina distingue checando,
+    // sem provedor configurado, operacional e sem resposta.
+    expect(pagina).toContain("saudeAssistente === 'verificando'");
+    expect(pagina).toContain("saudeAssistente === 'sem-provedor'");
+    expect(pagina).toContain('"IA Indisponivel"'.replace('Indisponivel','Indispon\u00edvel'));
+    expect(pagina).toContain('"Status: Instavel"'.replace('Instavel','Inst\u00e1vel'));
+    expect(pagina).not.toContain('iaFora');
   });
 
   it('monta o OfflineOverlay com botao de tentar novamente', () => {
