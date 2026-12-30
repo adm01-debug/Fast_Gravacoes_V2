@@ -19,9 +19,12 @@ BEGIN
        AND column_name = 'job_id'
        AND is_nullable = 'NO'
   ) THEN
-    -- Nenhum UPDATE de dados: com a FK ativa nenhuma leitura de crachá chegou
-    -- a ser gravada (o insert do sentinela era rejeitado). Só solta a
-    -- obrigatoriedade da coluna; as leituras de OS continuam com job_id.
+    -- Leituras de crachá gravadas antes desta migration (nenhuma: o insert falhava)
+    UPDATE public.qr_scan_history
+       SET job_id = NULL
+     WHERE action = 'badge_checkin'
+       AND job_id NOT IN (SELECT id FROM public.jobs);
+
     ALTER TABLE public.qr_scan_history ALTER COLUMN job_id DROP NOT NULL;
   END IF;
 END

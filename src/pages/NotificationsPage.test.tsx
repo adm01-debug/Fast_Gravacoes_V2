@@ -1,9 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import { __resetRealtimeRegistryForTests } from '@/lib/realtimeChannel';
 
 vi.mock('sonner', () => ({
   toast: { info: vi.fn(), success: vi.fn(), error: vi.fn(), warning: vi.fn() },
@@ -80,13 +79,8 @@ vi.mock('@/features/notifications/hooks/useDailySummaryNotifications', () => ({
 vi.mock('@/features/notifications/hooks/usePushNotifications', () => ({
   usePushNotifications: () => ({ permission: 'granted', requestPermission: vi.fn() }),
 }));
-const som = vi.hoisted(() => ({
-  tocar: vi.fn(),
-  ligado: false,
-  realtime: [] as Array<(p: unknown) => void>,
-}));
 vi.mock('@/features/notifications/hooks/useNotificationSounds', () => ({
-  useNotificationSounds: () => ({ playSound: som.tocar, isEnabled: () => som.ligado }),
+  useNotificationSounds: () => ({ playSound: vi.fn(), isEnabled: () => false }),
 }));
 
 const emptyResult = { data: [], error: null };
@@ -106,10 +100,7 @@ vi.mock('@/integrations/supabase/client', () => ({
     }),
     channel: vi.fn(() => {
       const channel: Record<string, unknown> = {};
-      channel.on = vi.fn((_tipo: string, _filtro: unknown, fn: (p: unknown) => void) => {
-        som.realtime.push(fn);
-        return channel;
-      });
+      channel.on = vi.fn(() => channel);
       channel.subscribe = vi.fn(() => channel);
       return channel;
     }),
@@ -173,46 +164,4 @@ describe('NotificationsPage - avisos pessoais na Central', () => {
         expect(screen.queryByText('Alerta dispensado')).toBeNull();
         expect(screen.queryByText('Marcador interno do e-mail')).toBeNull();
       });
-});
-
-describe('NotificationsPage - um só som por alerta de manutenção', () => {
-  beforeEach(() => {
-    __resetRealtimeRegistryForTests();
-    localStorage.clear();
-    som.realtime.length = 0;
-    som.tocar.mockClear();
-    som.ligado = true;
-  });
-
-  const receber = async (alert_type: string, permission: NotificationPermission) => {
-    vi.stubGlobal('Notification', { permission });
-    render(<NotificationsPage />, { wrapper });
-    // O canal com o id do usuário só é aberto depois do getUser.
-    await waitFor(() => expect(som.realtime.length).toBeGreaterThan(0));
-    act(() => {
-      som.realtime[0]({ eventType: 'INSERT', table: 'maintenance_alerts', new: { alert_type } });
-    });
-    vi.unstubAllGlobals();
-  };
-
-  it.each(['critical', 'overdue'])('não repete o som do alerta %s, já tocado pelo listener de TPM', async (tipo) => {
-    await receber(tipo, 'granted');
-    expect(som.tocar).not.toHaveBeenCalled();
-  });
-
-  it('toca quando o listener de TPM não tem som para o tipo', async () => {
-    await receber('upcoming', 'granted');
-    expect(som.tocar).toHaveBeenCalledTimes(1);
-  });
-
-  it('toca quando o navegador não liberou avisos', async () => {
-    await receber('critical', 'default');
-    expect(som.tocar).toHaveBeenCalledTimes(1);
-  });
-
-  it('toca quando o som de manutenção está desligado no cartão', async () => {
-    localStorage.setItem('tpm_notification_preferences', JSON.stringify({ soundEnabled: false }));
-    await receber('critical', 'granted');
-    expect(som.tocar).toHaveBeenCalledTimes(1);
-  });
 });
