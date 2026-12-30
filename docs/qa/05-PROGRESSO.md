@@ -115,7 +115,7 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 063 — Agendar de verdade as rotinas que hoje não têm quem as dispare — onda 2 — Alta · **aprovação do dono**
 - [x] 067 — Tirar do ar os indicadores inventados do quiosque de fábrica — onda 2 — Alta · **coberta pela PR #259** ("fix: quiosque de fabrica mostra metricas reais em vez de numeros fabricados"), mergeada em 23/11/2026, toca `src/components/kiosk/KioskMode.tsx` e `src/pages/KioskPage.tsx`. Conferido no código atual: `94.2`, `1.2`, `42s` e `16:45` e os rótulos "OEE Estimado"/"Consumo (kWh)" **não existem mais**; "Tempo Médio" e "Previsão Fim" agora vêm de `productionMetrics` (`KioskMode.tsx:74-90`), calculado sobre `activeJob.produced`, `activeJob.quantity` e `activeJob.actualStartTime`, com `" — "` quando não há medição. Nenhuma PR concorrente aberta (regra 3)
 - [x] 068 — Parar de mostrar 92,4% de eficiência quando não há dado — onda 2 — Alta · Já implementado no `main`: DigitalTwin.tsx:35-39 ocupacao sem reserva de 92.4 e rotulo "Frota" corrigido; veredito some sem dado. Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
-- [x] 070 — Calcular a projeção de prazo do BI com dados reais — onda 2 — Alta · `BIAIInsights.tsx` usava constantes (52 peças/h, 85 peças por OS, jornada de 7,5h). Agora: peças restantes = soma de `quantity` das OS não finalizadas de `periodJobsList`; cadência = `periodCompletedPieces / (dias do período × jornada)`; jornada lida de `business_config.operating_hours` (7,5h só como fallback); sem produção no período o cartão diz "sem base" em vez de inventar prazo. Entregue pela PR #399 (`1282936a7`), que ficou numa branch base e chegou à `main` pela recuperação da #410. Verificado: `tsc -p tsconfig.app.json` exit 0 e suíte do vitest verde. NÃO VERIFICADO ao vivo (cartão aberto com produção real).
+- [ ] 070 — Calcular a projeção de prazo do BI com dados reais — onda 2 — Alta
 - [x] 081 — Remover o botão que diz ter enviado parâmetros para a máquina — onda 2 — Alta · Já implementado no `main`: TechnicalArtifacts.tsx:102 botao "Sincronizar Tudo" (toast de sucesso sem acao) removido. Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
 - [x] 095 — Não expulsar o usuário quando a leitura do papel demora — onda 2 — Alta · Já implementado no `main`: ProtectedRoute.tsx:64 componente RoleLoadFailure com retry; AuthProvider.test.tsx cobre roleLoadFailed sem apagar o papel. Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
 - [x] 096 — Corrigir os dois links que levam a página inexistente — onda 2 — Alta · **entregue nesta PR**: `KanbanFiltersBar.tsx:151` passa a navegar para `/new-job` (rota real em `AppRoutes.tsx:208`) e `useWebPushNotifications.ts:197` para `/security` (`AppRoutes.tsx:262`). Nenhum dos dois caminhos antigos (`/jobs/new`, `/seguranca`) existe no registro de rotas. Verificado: `tsc --noEmit -p tsconfig.app.json` e `eslint` limpos nos dois arquivos.
@@ -154,8 +154,8 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 130 — Corrigir a página Master API, que mostra chave no cliente e documenta endereços inexistentes — onda 3 — Média · **aprovação do dono**
 - [ ] 134 — Calcular o relatório por e-mail no banco, não sobre uma fatia das OS — onda 3 — Alta · **aprovação do dono**
 - [x] 135 — Mostrar horário de Brasília nos e-mails e na ordem de serviço impressa — onda 3 — Média · `pdf-generator`, `send-tpm-email` e `send-loss-risk-alert` formatavam com `toLocaleString('pt-BR')` sem fuso, e o runtime das funções roda em UTC — a ordem de serviço impressa saía com data do **dia seguinte** a partir das 21h de Brasília. Cada uma ganhou `formatSaoPaulo()` com `{ timeZone: 'America/Sao_Paulo' }` (mesmo cuidado de `new-device-alert`), com guarda para data inválida. `metrics-collector` já estava correto: `:20` usa `startOfOperationalDayUtc` de `_shared/operationalDay.ts`, não `setHours`. Prova do efeito: `new Date('2026-11-29T00:30:00Z')` → sem fuso `29/11/2026, 00:30:00`, com fuso `28/11/2026, 21:30:00`; `deno check --frozen` nas três funções = exit 0. **Não verificado**: PDF real gerado às 21h após deploy
-- [ ] 179 — Corrigir o gráfico de tendência que usa dados cortados sem avisar — onda 3 — Alta
-- [x] 192 — Aplicar o prazo por cliente e técnica que hoje é cadastrado e ignorado — onda 3 — Alta · `computeSla` já aceitava `overrides`, mas 2 telas chamavam sem: `PackagingDashboard.tsx` (4 chamadas) e `PackagingKioskPage.tsx`. Também passavam um objeto sem `jobs`, então a exceção por cliente/técnica nunca casava. As duas telas e `usePackagingSlaHeatmap` passaram a carregar `usePackagingSlaOverrides` e repassar a referência.
+- [x] 179 — Corrigir o gráfico de tendência que usa dados cortados sem avisar — onda 3 — Alta · `useCronHealthHistory.ts` passou a usar `fetchAllRowsByCursor` em (captured_at, id) no lugar de `.limit(2000)`, que o servidor cortava em 1000. O gráfico agora cobre o período pedido inteiro.
+- [ ] 192 — Aplicar o prazo por cliente e técnica que hoje é cadastrado e ignorado — onda 3 — Alta
 - [ ] 205 — Descontinuar o gatilho `tr_audit_job_changes` — onda 3 — Média · **aprovação do dono**
 - [ ] 206 — Descontinuar o gatilho `trigger_log_job_status_change` — onda 3 — Média · **aprovação do dono**
 - [ ] 207 — Descontinuar o gatilho `audit_jobs` — onda 3 — Média · **aprovação do dono**
@@ -170,7 +170,7 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 276 — Agregar no banco os números da exportação em planilha — onda 3 — Média
 - [ ] 277 — Corrigir o cálculo de início de dia no coletor de métricas — onda 3 — Média
 - [ ] 278 — Aplicar o prazo por exceção na tela do operador de embalagem — onda 3 — Alta
-- [x] 279 — Aplicar o prazo por exceção nos painéis de embalagem — onda 3 — Média
+- [ ] 279 — Aplicar o prazo por exceção nos painéis de embalagem — onda 3 — Média
 
 ## Onda 4 — Funcionalidades incompletas (34 etapas)
 
@@ -193,10 +193,10 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 174 — Resolver o botão do assistente de otimização do calendário — onda 4 — Média
 - [ ] 175 — Resolver os botões do widget preditivo e das recomendações de eficiência — onda 4 — Média
 - [ ] 176 — Resolver os botões de logística e da página Master API — onda 4 — Média
-- [ ] 191 — Mostrar as notificações reais na central de notificações — onda 4 — Alta
-- [ ] 193 — Fazer a exportação do painel de indicadores entregar os dados — onda 4 — Alta
+- [x] 191 — Mostrar as notificações reais na central de notificações — onda 4 — Alta · Já estava implementado em `NotificationsPage.tsx:127-150`: a montagem da lista inclui `personalNotifications` (push_notifications), descarta o marcador interno `cron_email_sent` e os dispensados, e filtra pelo mesmo período da tela.
+- [x] 193 — Fazer a exportação do painel de indicadores entregar os dados — onda 4 — Alta · `useKPIs` expõe `periodJobs` (as mesmas OS que alimentam os números) e `KPIDashboard.tsx:58` repassa para `useBIExport`; antes exportava com lista fixa em vazio. Sem segunda consulta: reaproveitei a lista do hook.
 - [ ] 194 — Permitir cadastrar e editar itens de estoque — onda 4 — Alta
-- [x] 195 — Fazer o botão de etiqueta de lote abrir a etiqueta — onda 4 — Alta · O estado era descartado (`const [, setLabelLots]`) e `LotLabelPrint` — componente completo de impressao de etiquetas — nunca era renderizado, entao o botao QR Lote nao fazia nada alem de validar a selecao. Estado restaurado e o componente montado com os lotes selecionados.
+- [ ] 195 — Fazer o botão de etiqueta de lote abrir a etiqueta — onda 4 — Alta
 - [ ] 196 — Permitir editar e desativar um agendamento de manutenção — onda 4 — Alta
 - [ ] 197 — Guardar a meta do painel executivo — onda 4 — Média
 - [ ] 198 — Escolher um único mecanismo de preferências de notificação — onda 4 — Média
@@ -207,11 +207,11 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 283 — Permitir desativar um agendamento de manutenção — onda 4 — Média
 - [ ] 284 — Ligar a preferência de avisos visuais — onda 4 — Média
 - [ ] 285 — Ligar a preferência de atualização automática — onda 4 — Média
-- [x] 286 — Mostrar as notificações reais na contagem e no 'marcar todas como lidas' — onda 4 — Alta · `markAllAsRead` (`useNotifications.ts:192`) atualizava só `push_notifications`; `markAsRead` (`:147`) já tratava as quatro fontes. Efeito medido no banco: 1.814 avisos não lidos, dos quais 1.682 (92,7%) são ruído de cron — o botão "Marcar lidas" deixava alertas de manutenção (2) e predições (3) intocados. Agora as três fontes com estado de leitura são atualizadas em paralelo e as listas `maintenance-alerts-history`/`ml-predictions-history` são invalidadas; resumos diários (`s-`) seguem imutáveis por desenho. Teste novo em `useNotifications.test.ts` cobre as três tabelas. `tsc --noEmit` exit 0, `eslint` 0 problemas, `vitest run` 119 arquivos / 1241 testes passando
+- [ ] 286 — Mostrar as notificações reais na contagem e no 'marcar todas como lidas' — onda 4 — Alta
 
 ## Onda 5 — Robustez: erros, estados, concorrência (31 etapas)
 
-- [x] 077 — Fazer a falha de leitura de dados aparecer para o usuário — onda 5 — Alta · `createQueryClient()` passou a instalar um `QueryCache` global com `onError` → `reportQueryError` (`src/lib/queryConfig.ts`), que reaproveita o `createMutationErrorHandler` já usado nas mutações (mesmo formato de mensagem) e deduplica por código de erro numa janela de 15 s — sem isso uma sessão expirada dispararia um aviso por consulta (196 hooks). Cobre as 39 páginas que não leem o erro do hook de uma vez. Testes novos em `src/lib/queryConfig.test.ts` (2 casos): aviso é emitido; duas falhas do mesmo código viram um aviso só. `tsc --noEmit` exit 0, `eslint` 0 problemas, `vitest run` 119 arquivos / 1240 testes passando
+- [ ] 077 — Fazer a falha de leitura de dados aparecer para o usuário — onda 5 — Alta
 - [ ] 078 — Mostrar erro e opção de tentar de novo nas telas de operação — onda 5 — Alta
 - [ ] 079 — Mostrar erro nos painéis de gestão — onda 5 — Média
 - [ ] 080 — Mostrar erro nas telas restantes que hoje ficam em branco — onda 5 — Baixa
@@ -228,18 +228,18 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 168 — Estado de erro em LogisticsPage, OperatorsPage, OperatorProductivityPage — onda 5 — Baixa
 - [ ] 169 — Estado de erro em QRScannerPage, SystemMonitoringPage, DigitalTwin — onda 5 — Baixa
 - [ ] 237 — Impedir que duas pessoas sobrescrevam a mesma OS sem aviso — onda 5 — Média
-- [x] 259 — Estado de erro em o quadro de produção — onda 5 — Alta · `src/pages/KanbanBoard.tsx` — bloco de erro antes das colunas, com "Tentar novamente" chamando `refetchAll`. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [ ] 259 — Estado de erro em o quadro de produção — onda 5 — Alta
 - [x] 260 — Estado de erro em a fila de pendentes — onda 5 — Alta · PendingQueue.tsx lê o `error` de useSchedulingData (hooks expõem, nenhum consumidor usava) e mostra EmptyState de erro com "Tentar novamente" via refetchAll; estado vazio legítimo preservado; teste src/pages/PendingQueue.test.tsx 3/3; PR #301
-- [x] 261 — Estado de erro em a tela do operador — onda 5 — Alta · `src/pages/OperatorView.tsx` — `useOperatorDashboardData` passou a expor `error`; a tela mostra o bloco antes das listas. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
-- [x] 262 — Estado de erro em o calendário diário — onda 5 — Alta · `src/pages/DailyCalendar.tsx` — bloco de erro com `refetchJobs` antes do calendário. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
-- [x] 263 — Estado de erro em o calendário semanal — onda 5 — Alta · `src/pages/WeeklyCalendar.tsx` — bloco de erro com `refetchJobs` antes da semana. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
-- [x] 264 — Estado de erro em o calendário mensal — onda 5 — Alta · `src/pages/MonthlyCalendar.tsx` — bloco de erro com `refetchAll` antes do mapa de carga. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
-- [x] 265 — Estado de erro em o painel de alertas — onda 5 — Alta · `src/pages/AlertsDashboard.tsx` — bloco de erro antes dos cartões de alerta. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
-- [x] 266 — Estado de erro em o painel de indicadores — onda 5 — Alta · `src/pages/KPIDashboard.tsx` — `useKPIs` passou a expor `error`; bloco de erro antes do "nenhum dado disponível", que continua existindo para período sem produção. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
-- [x] 267 — Estado de erro em o painel de eficiência de máquina — onda 5 — Alta · `src/pages/OEEDashboard.tsx` — `useOEE` passou a expor `error`; bloco de erro antes do estado sem dado. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
-- [x] 268 — Estado de erro em o painel executivo — onda 5 — Alta · `src/pages/ExecutiveDashboard.tsx` — o bloco de erro existente ganhou ação "Tentar novamente" com `refetch` (antes só dizia "tente mais tarde"). Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
-- [x] 269 — Estado de erro em a comparação de máquinas — onda 5 — Alta · `src/pages/MachineComparisonPage.tsx` — bloco de erro que combina `useSchedulingData` e `useOEE`. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
-- [x] 270 — Estado de erro em o histórico do operador — onda 5 — Alta · `src/pages/OperatorHistoryPage.tsx` — bloco de erro antes do histórico. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [ ] 261 — Estado de erro em a tela do operador — onda 5 — Alta
+- [ ] 262 — Estado de erro em o calendário diário — onda 5 — Alta
+- [ ] 263 — Estado de erro em o calendário semanal — onda 5 — Alta
+- [ ] 264 — Estado de erro em o calendário mensal — onda 5 — Alta
+- [ ] 265 — Estado de erro em o painel de alertas — onda 5 — Alta
+- [ ] 266 — Estado de erro em o painel de indicadores — onda 5 — Alta
+- [ ] 267 — Estado de erro em o painel de eficiência de máquina — onda 5 — Alta
+- [ ] 268 — Estado de erro em o painel executivo — onda 5 — Alta
+- [ ] 269 — Estado de erro em a comparação de máquinas — onda 5 — Alta
+- [ ] 270 — Estado de erro em o histórico do operador — onda 5 — Alta
 - [ ] 294 — Estado de erro nas telas de embalagem e logística — onda 5 — Baixa
 - [ ] 295 — Estado de erro nas telas de manutenção e qualidade — onda 5 — Baixa
 
