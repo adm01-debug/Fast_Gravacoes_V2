@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Json } from '@/integrations/supabase/types';
 
-import { ReportSourcePanel, type SavedTemplateWithOwner } from '@/components/reports/ReportSourcePanel';
+import { ReportSourcePanel } from '@/components/reports/ReportSourcePanel';
 import { ReportConfigPanel } from '@/components/reports/ReportConfigPanel';
 import { ReadyReportsPanel } from '@/components/reports/ReadyReportsPanel';
 import { TABLE_FILTER_FIELDS, STATUS_OPTIONS, TABLE_COLUMNS, type PublicTables } from '@/lib/reportBuilder';
@@ -59,7 +59,7 @@ export default function ReportBuilderPage() {
   const originLabel = ROTULO_ORIGEM[origem.split('?')[0]] ?? 'a tela anterior';
   const queryClient = useQueryClient();
 
-  const { data: reportData, isLoading, isError, refetch } = useQuery({
+  const { data: reportData, isLoading } = useQuery({
     queryKey: ['report-preview', selectedTable, selectedColumns, dateRange, selectedStatus],
     queryFn: async () => {
       let query = supabase
@@ -87,34 +87,16 @@ export default function ReportBuilderPage() {
     }
   });
 
-  const {
-    data: savedTemplates,
-    isLoading: isLoadingTemplates,
-    isError: isErrorTemplates,
-    refetch: refetchTemplates,
-  } = useQuery({
-    queryKey: ['saved-report-templates', user?.id],
-    queryFn: async (): Promise<SavedTemplateWithOwner[]> => {
+  const { data: savedTemplates } = useQuery({
+    queryKey: ['saved-report-templates'],
+    queryFn: async () => {
       const { data, error } = await supabase
         .from('report_templates')
         .select('*')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-
-      // A policy de SELECT ja devolve o template compartilhado de outra pessoa
-      // (`is_public = true`); busca o nome do autor para a lista dizer de quem
-      // e. Perfil de terceiro so e visivel para a coordenacao, entao o nome
-      // pode vir vazio.
-      const linhas = data ?? [];
-      const idsDeOutros = [...new Set(linhas.map((l) => l.user_id).filter((id) => id !== user?.id))];
-      const nomes = new Map<string, string | null>();
-      if (idsDeOutros.length > 0) {
-        const { data: perfis } = await supabase.from('profiles').select('id, full_name').in('id', idsDeOutros);
-        (perfis ?? []).forEach((perfil) => nomes.set(perfil.id, perfil.full_name));
-      }
-
-      return linhas.map((linha) => ({ ...linha, owner_name: nomes.get(linha.user_id) ?? null }));
+      return data;
     }
   });
 
@@ -165,28 +147,6 @@ export default function ReportBuilderPage() {
     },
     onError: (error) => {
       showErrorToast(error, 'Erro ao renomear template');
-    }
-  });
-
-  // Template salvo nunca podia ser liberado para a equipe, mesmo com
-  // `is_public` e policy prontos no banco. So o dono altera (policy de UPDATE
-  // exige `auth.uid() = user_id`).
-  const toggleShareTemplateMutation = useMutation({
-    mutationFn: async ({ id, isPublic }: { id: string; isPublic: boolean }) => {
-      const { error } = await supabase
-        .from('report_templates')
-        .update({ is_public: isPublic })
-        .eq('id', id);
-
-      if (error) throw error;
-      return isPublic;
-    },
-    onSuccess: (isPublic) => {
-      toast.success(isPublic ? 'Template compartilhado com a equipe' : 'Template voltou a ser privado');
-      queryClient.invalidateQueries({ queryKey: ['saved-report-templates'] });
-    },
-    onError: (error) => {
-      showErrorToast(error, 'Erro ao alterar o compartilhamento');
     }
   });
 
@@ -374,11 +334,6 @@ export default function ReportBuilderPage() {
             isSavingTemplate={saveTemplateMutation.isPending}
             onRenameTemplate={(id, name) => renameTemplateMutation.mutate({ id, name })}
             onDeleteTemplate={(id) => deleteTemplateMutation.mutate(id)}
-            onToggleShareTemplate={(id, isPublic) => toggleShareTemplateMutation.mutate({ id, isPublic })}
-            isLoadingTemplates={isLoadingTemplates}
-            isErrorTemplates={isErrorTemplates}
-            onRetryTemplates={() => void refetchTemplates()}
-            currentUserId={user?.id}
             userEmail={user?.email ?? undefined}
           />
           </div>
@@ -389,8 +344,6 @@ export default function ReportBuilderPage() {
             onToggleColumn={toggleColumn}
             reportData={reportData as Record<string, unknown>[] | undefined}
             isLoading={isLoading}
-            isError={isError}
-            onRetry={() => void refetch()}
           />
         </div>
 
