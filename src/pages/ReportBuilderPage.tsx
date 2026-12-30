@@ -35,7 +35,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/features/auth';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
@@ -51,13 +50,17 @@ import { useMutation } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import { downloadWorkbook, objectsToRows } from '@/lib/excel';
 
+interface ReportFilters {
+  status: string;
+  dateRange?: DateRange;
+}
+
 
 export default function ReportBuilderPage() {
   const [selectedTable, setSelectedTable] = useState<PublicTables>('jobs');
   const [selectedColumns, setSelectedColumns] = useState<string[]>(TABLE_COLUMNS.jobs);
   const [formatType, setFormatType] = useState<'csv' | 'pdf' | 'excel'>('csv');
   const [isGenerating, setIsGenerating] = useState(false);
-  const { user } = useAuth();
   const [dateRange, setDateRange] = useState<DateRange | undefined>({
     from: subDays(new Date(), 30),
     to: new Date()
@@ -294,7 +297,6 @@ export default function ReportBuilderPage() {
             savedTemplates={savedTemplates}
             onSaveTemplate={() => saveTemplateMutation.mutate()}
             isSavingTemplate={saveTemplateMutation.isPending}
-            userEmail={user?.email ?? undefined}
           />
 
           <ReportConfigPanel
