@@ -6,6 +6,8 @@ ser considerada "órfã" com segurança — algumas são chamadas por fora do c�
 (pg_cron, DB webhooks do painel, integrações externas) e não aparecem em grep.
 
 Complementa `README.md` (inventário da camada 2 de autenticação).
+`scripts/ci/check-edge-functions-contract.mjs` compara esta tabela com as pastas
+de `supabase/functions/` (function nova sem linha aqui reprova o CI).
 
 ## Legenda de gatilho
 
@@ -25,8 +27,12 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 
 | Function | Gatilho | Versionado onde | Validação de entrada |
 |---|---|---|---|
+<<<<<<< HEAD
+| admin-reset-mfa | frontend (`UserManagement`: botão "Resetar MFA") | `src/components/settings/UserManagement.tsx` invoke | `adminResetMfaSchema` (id OU e-mail); `requireRole` admin/coordinator/manager em AAL2 + rate limit 10/h |
+=======
 | admin-reset-mfa | frontend (`UserManagement`: botão "Resetar MFA") | `src/components/settings/UserManagement.tsx` | corpo `{userId}` ou `{email}`; `requireRole` admin/coordinator/manager em AAL2 + rate limit 10/h |
 | apply-signed-lot-status | frontend (`TraceabilityPage.tsx`, mudança de status de lote em massa) | `src/pages/TraceabilityPage.tsx` | zod própria + senha conferida no Auth e operação na RPC `apply_signed_lot_status_bulk` (papel ativo, transição válida, auditoria na mesma transação) |
+>>>>>>> origin/main
 | approve-password-reset | frontend (admin) | `src/` invoke | zod via `_shared` |
 | auth-hooks-password-verification | Auth Hook do Supabase (`password_verification_attempt`) — chamado pelo servidor de Auth, sem JWT | `config.toml` (`verify_jwt=false`); ligar o hook é configuração do painel de Auth | assinatura HMAC Standard Webhooks em `_shared/authHookSignature.ts` (fail-closed sem `AUTH_HOOK_SECRET`) + `authHookPasswordVerificationSchema` |
 | auto-promote-jobs | frontend + db-trigger (`on_job_finished_promote` → `trigger_auto_promotion`) + pg_cron (`auto-promote-jobs-fallback`, */5min) | migration `20260512110942` + `20261001143100` | `autoPromoteJobsSchema` (`.strict()`) |
@@ -50,7 +56,7 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | ml-predictions | frontend | `src/` | `_shared` |
 | new-device-alert | frontend (pós-login) | `src/` | `newDeviceAlertSchema` |
 | pdf-generator | frontend | `src/` | `pdfGeneratorSchema` |
-| query-telemetry | `src/lib/queryTelemetry.ts` (fire-and-forget do instrumentador) | sessão válida com vínculo ativo em `user_roles`; 60 linhas/min por usuário | `validarCorpoDeTelemetria` (sem zod: o arquivo entra no bundle do navegador); recusa v1 = 400 `{error}`, v2 = 422 do formato único |
+| query-telemetry | frontend (`src/lib/queryTelemetry.ts`) + interno (`external-db-bridge`, só consultas lentas ou com erro) | `src/lib/queryTelemetry.ts` | `validarCorpoDeTelemetria` (sem zod: o arquivo entra no bundle do navegador); sessão válida com vínculo ativo em `user_roles`; 60 linhas/min por usuário; ou `CRON_SECRET`; grava com service_role; recusa v1 = 400 `{error}`, v2 = 422 do formato único |
 | security-alert | pg_cron `security-alert-daily` (`20261207180000`, 07:15 UTC) | — | `securityAlertSchema` (enum de evento/severidade + campos de `notification_test` e `geo_blocked`) |
 | send-email-report | pg_cron `send-email-report-daily` 07:20 UTC, `-weekly` 07:30 de segunda e `-monthly` 07:40 do dia 1 (`20261208010000_a1415`); corpo leva so `report_type` e a função resolve período e destinatários | — | `sendEmailReportSchema` (tipo, e-mails, datas ISO e intervalo); teto de 25 destinatários segue no handler, só fora do cron |
 | send-loss-risk-alert | db-trigger versionado `on_tpm_execution_alert` (`20260508144832`) via pg_net + possível db-webhook no painel | — | `tpmExecutionAlertWebhookSchema` |
@@ -61,10 +67,10 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | tpm-notification-test | frontend (`useTpmNotificationTest` na aba de Notificações das Configurações) | `src/features/notifications/hooks/useTpmNotificationTest.ts` | papel admin/manager/coordinator/operator + `tpmNotificationTestSchema` (canal, máquina e `recipient_ids`); chama `tpm-notifications` com `CRON_SECRET` |
 | update-operator | frontend (admin) | `src/` | `updateOperatorSchema`; recusa em 422 no formato único (v1 por cabeçalho) |
 | validate-login-ip | **órfã** — rate-limit-by-IP fail-open, nunca ligada ao login | — | `validateIPRequestSchema` |
+| webhook-dispatch | db-trigger (enfileira em `webhook_deliveries`) + frontend (botão "Testar" de `WebhooksPanel`) + pg_cron | `20261205152000_int01_webhooks_com_entrega_real.sql`, `20261216133000_fast17_primeira_peca_e_eventos.sql` | `requireUserOrCronSecret`; assina o corpo com HMAC-SHA256 do segredo do endpoint (`X-Fast-Signature`) |
+| eventos-inbox | interno (barramento do ecossistema: Champions, Gifts, Design, Estoki, Fator X) | — (contrato em `_shared/promo-tarefas/eventos.ts`) | assinatura HMAC do emissor (`PROMO_EVENTOS_WEBHOOK_SECRETS`, modos estrito/transicao) + `PROMO_EVENTOS_CONTRATO` + `PROMO_EVENTOS_ENVELOPE` |
+| eventos-despachante | pg_cron (pg_net, a cada minuto) | `20261216133000_fast17_primeira_peca_e_eventos.sql` | `x-cron-secret` conferido por `eventos_cron_valido` contra o Vault (`promo_eventos_cron_secret`); segredo por destino em `evento_destinos.segredo_env` |
 | webhook-handler | frontend + externo (providers de webhook) | `src/` | `_shared/contracts` |
-| eventos-despachante | pg_cron `promo-eventos-despachante` (a cada minuto), com `x-cron-secret` | `verify_jwt=false`; segredo em `PROMO_EVENTOS_CRON_SECRET` ou Vault | `x-cron-secret` (mesma funcao `eventos_cron_valido` que o pg_cron usa); segredo do destino vem de `evento_destinos.segredo_env` |
-| eventos-inbox | externo - webhooks de entrada da malha (Champions, Gifts, Design, Estoki) | `verify_jwt=false`; segredo em `PROMO_EVENTOS_WEBHOOK_SECRETS` | HMAC-SHA256 com `x-timestamp` (modo `estrito` padrao; `transicao` aceita assinatura do corpo cru); envelope `v1`/`v2`; contrato `off`/`avisar`/`exigir` |
-| webhook-dispatch | pg_cron (fila de `jobs`) e frontend na tela "Testar" do cadastro | `verify_jwt=false`; `CRON_SECRET` no cron | `requireUserOrCronSecret` (cron ou sessao de usuario); entrega assinada em HMAC-SHA256 do corpo |
 
 ## Crons versionados vs. painel
 
