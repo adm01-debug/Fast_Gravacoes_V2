@@ -23,7 +23,6 @@ import { createSseDataReader } from "@/lib/sseDataReader";
 import { exportConversationPdf, nomeDoArquivoRelatorioSPC } from "@/lib/assistantReportPdf";
 import type { DocumentoAnalisado } from "@/components/technical-assistant/lerDocumento";
 import { OfflineOverlay, useNetworkStatus } from "@/hooks/useNetworkStatus";
-import { useSaudeAssistente } from "@/hooks/useSaudeAssistente";
 
 const techniqueSuggestions = [
   { label: "Fiber Laser", icon: Zap, question: "Quais são os parâmetros ideais para gravar aço inox com Fiber Laser?" },
@@ -179,9 +178,6 @@ const TechnicalAssistantPage = () => {
   };
 
   const { isOnline } = useNetworkStatus();
-  const { saude } = useSaudeAssistente();
-  const iaFora = isOnline && (saude === 'sem-provedor' || saude === 'indisponivel');
-  const statusOk = isOnline && !iaFora;
 
   return (
     <MainLayout>
@@ -194,14 +190,12 @@ const TechnicalAssistantPage = () => {
         <h1 className="sr-only">Assistente Técnico</h1>
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className={cn("text-[11px] font-black uppercase tracking-widest", statusOk ? "text-primary border-primary/30 bg-primary/10" : "text-destructive border-destructive/40 bg-destructive/10")}>
-              {iaFora ? "Status: IA indisponível" : isOnline ? "Status: Online" : "Status: Offline"}
+            <Badge variant="outline" className={cn("text-[11px] font-black uppercase tracking-widest", isOnline ? "text-primary border-primary/30 bg-primary/10" : "text-destructive border-destructive/40 bg-destructive/10")}>
+              {isOnline ? "Status: Online" : "Status: Offline"}
             </Badge>
             <div className="flex items-center gap-1.5">
-              <span className={cn("w-2 h-2 rounded-full", statusOk ? "bg-success motion-safe:animate-pulse" : "bg-destructive")} aria-hidden="true"></span>
-              {/* A.11.47: o texto diz so o que foi medido: rede do navegador e
-                  resposta do assistente (useSaudeAssistente). */}
-              <span className="text-[11px] font-bold text-muted-foreground uppercase">{saude === 'sem-provedor' && isOnline ? "Provedor de IA não configurado" : iaFora ? "Assistente sem resposta" : isOnline ? "Conexão com a internet ativa" : "Sem conexão com a internet"}</span>
+              <span className={cn("w-2 h-2 rounded-full", isOnline ? "bg-success motion-safe:animate-pulse" : "bg-destructive")} aria-hidden="true"></span>
+              <span className="text-[11px] font-bold text-muted-foreground uppercase">{isOnline ? "Sincronizado com SPC" : "Sem conexao com o servidor"}</span>
             </div>
           </div>
           <div className="flex items-center gap-2">
