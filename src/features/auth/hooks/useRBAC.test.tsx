@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
-import React from 'react';
 import { useRBAC } from './useRBAC';
 import { supabase } from '@/integrations/supabase/client';
 
