@@ -107,7 +107,7 @@ export function QuickJobDrawer({
       toast.success('Job agendado com sucesso!');
       onSuccess();
       onOpenChange(false);
-    } catch (error) {
+    } catch {
 
       toast.error('Erro ao agendar job');
     } finally {

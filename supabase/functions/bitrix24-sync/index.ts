@@ -56,7 +56,7 @@ interface OAuthTokens {
 // Get current valid tokens from database or environment
 async function getValidTokens(supabase: any): Promise<OAuthTokens | null> {
   // First, check database for stored tokens
-  const { data: storedTokens, error } = await supabase
+  const { data: storedTokens } = await supabase
     .from('bitrix24_oauth_tokens')
     .select('*')
     .order('created_at', { ascending: false })

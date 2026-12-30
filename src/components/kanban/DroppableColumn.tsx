@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { parseDateOnly } from '@/lib/dateUtils';
 import { DbJob, DbTechnique, DbMachine } from '@/features/jobs';
 import { JobStatus } from '@/types/scheduling';
+import { KANBAN_WIP_LIMITS } from '@/features/jobs/services/kanbanWipLimits';
 import { DraggableJobCard } from './DraggableJobCard';
 import { useMemo } from 'react';
 import { ChevronDown, ChevronRight, AlertTriangle, Clock, Activity } from 'lucide-react';
@@ -61,16 +62,7 @@ const statusOrder: Record<JobStatus, number> = {
   'packaging': 10,
 };
 
-const WIP_LIMITS: Record<string, number> = {
-  'queue': 25,
-  'ready': 12,
-  'scheduled': 15,
-  'production': 10,
-  'finished': 100,
-  'paused': 8,
-  'delayed': 8,
-  'rework': 5,
-};
+const WIP_LIMITS = KANBAN_WIP_LIMITS;
 
 export function DroppableColumn({
   status, label, icon: Icon, color, jobs,

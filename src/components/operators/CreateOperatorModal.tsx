@@ -94,7 +94,7 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
     setIsLoading(true);
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      await supabase.auth.getSession();
 
       const response = await supabase.functions.invoke('create-operator', {
         body: formData,

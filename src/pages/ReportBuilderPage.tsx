@@ -1,46 +1,17 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Database, Json } from '@/integrations/supabase/types';
+import { Json } from '@/integrations/supabase/types';
 
 import { ReportSourcePanel } from '@/components/reports/ReportSourcePanel';
 import { ReportConfigPanel } from '@/components/reports/ReportConfigPanel';
 import { ReadyReportsPanel } from '@/components/reports/ReadyReportsPanel';
-import { REPORT_TABLES, TABLE_FILTER_FIELDS, STATUS_OPTIONS, TABLE_COLUMNS, type PublicTables } from '@/lib/reportBuilder';
+import { TABLE_FILTER_FIELDS, STATUS_OPTIONS, TABLE_COLUMNS, type PublicTables } from '@/lib/reportBuilder';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import {
-  FileText,
-  Download,
-  Settings2,
-  Table2,
-  CheckCircle2,
-  ChevronRight,
-  Filter,
-  BarChart3,
-  LayoutDashboard,
-  FileDown,
-  Clock,
-  Search,
-  Calendar,
-  Save,
-  Trash2,
-  Share2,
-  FileCheck,
-  Zap,
-  Info,
-  Mail,
-  ListRestart,
-  ArrowLeft
-} from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Download, FileDown, Clock, ArrowLeft } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 
@@ -62,12 +33,8 @@ const ROTULO_ORIGEM: Record<string, string> = {
 import { format, subDays, startOfDay, endOfDay, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { DateRangePicker } from '@/components/ui/date-range-picker';
 import { DateRange } from 'react-day-picker';
-import { cn } from '@/lib/utils';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useMutation } from '@tanstack/react-query';
-import { Input } from '@/components/ui/input';
 import { downloadWorkbook, objectsToRows } from '@/lib/excel';
 
 
@@ -90,7 +57,6 @@ export default function ReportBuilderPage() {
   const origemBruta = searchParams.get('from') ?? '';
   const origem = origemBruta.startsWith('/') && !origemBruta.startsWith('//') ? origemBruta : '';
   const originLabel = ROTULO_ORIGEM[origem.split('?')[0]] ?? 'a tela anterior';
-  const [isSavingTemplate, setIsSavingTemplate] = useState(false);
   const queryClient = useQueryClient();
 
   const { data: reportData, isLoading } = useQuery({
@@ -310,7 +276,7 @@ export default function ReportBuilderPage() {
       }
 
       toast.success(`${data.length} registros exportados!`);
-    } catch (error) {
+    } catch {
 
       toast.error('Erro ao gerar relatório');
     } finally {

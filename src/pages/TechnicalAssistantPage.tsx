@@ -19,6 +19,7 @@ import { TechnicalTelemetryPanel } from "@/components/technical-assistant/Techni
 import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { edgeFunctionFetch } from "@/lib/edgeFunctionFetch";
+import { createSseDataReader } from "@/lib/sseDataReader";
 import { exportConversationPdf, nomeDoArquivoRelatorioSPC } from "@/lib/assistantReportPdf";
 import type { DocumentoAnalisado } from "@/components/technical-assistant/lerDocumento";
 import { OfflineOverlay, useNetworkStatus } from "@/hooks/useNetworkStatus";
@@ -91,14 +92,19 @@ const TechnicalAssistantPage = () => {
   const streamChat = async (
     userMessages: { role: string; content: string }[],
     documento?: DocumentoAnalisado | null,
+    diagnostico?: boolean,
   ) => {
     const resp = await edgeFunctionFetch("technical-assistant", {
       method: "POST",
-      body: JSON.stringify(
-        documento
-          ? { messages: userMessages, customKnowledge: `DOCUMENTO ANEXADO: ${documento.nome}\n\n${documento.conteudo}` }
-          : { messages: userMessages },
-      ),
+      body: JSON.stringify({
+        messages: userMessages,
+        ...(documento
+          ? { customKnowledge: `DOCUMENTO ANEXADO: ${documento.nome}\n\n${documento.conteudo}` }
+          : {}),
+        // A.11.31: o toggle "Diagnostic Mode" so trocava className. Agora ele
+        // chega a funcao e muda o roteiro da resposta.
+        ...(diagnostico ? { modo: 'diagnostico' } : {}),
+      }),
     });
     if (!resp.ok || !resp.body) throw new Error("Falha ao conectar com o assistente");
 
@@ -106,15 +112,8 @@ const TechnicalAssistantPage = () => {
     const decoder = new TextDecoder();
     let assistantContent = "";
 
-    // N44: o pedaco lido do stream nao respeita a fronteira do evento. Dividir
-    // cada pedaco em '\n' e tentar JSON.parse jogava fora a metade que veio
-    // cortada e a resposta do assistente aparecia com buracos. Agora o texto so
-    // e processado em eventos completos (separados por linha em branco).
-    let bufferSse = "";
-    const aplicarEvento = (line: string) => {
-      if (!line.startsWith('data: ')) return;
-      const jsonStr = line.slice(6).trim();
-      if (jsonStr === '[DONE]') return;
+    // N44: so eventos SSE completos chegam ao parse (ver sseDataReader).
+    const aplicarEvento = (jsonStr: string) => {
       try {
         const parsed = JSON.parse(jsonStr);
         const content = parsed.choices?.[0]?.delta?.content;
@@ -131,23 +130,18 @@ const TechnicalAssistantPage = () => {
         // Evento malformado do provedor: ignora so ele, sem derrubar o stream.
       }
     };
+    const leitorSse = createSseDataReader(aplicarEvento);
 
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      bufferSse += decoder.decode(value, { stream: true });
-      const eventos = bufferSse.split('\n\n');
-      bufferSse = eventos.pop() ?? '';
-      for (const evento of eventos) {
-        for (const line of evento.split('\n')) aplicarEvento(line);
-      }
+      leitorSse.push(decoder.decode(value, { stream: true }));
     }
-    // Sobra sem a linha em branco final (servidor que fecha sem '\n\n').
-    for (const line of bufferSse.split('\n')) aplicarEvento(line);
+    leitorSse.flush();
     return assistantContent;
   };
 
-  const sendMessage = async (text?: string, documento?: DocumentoAnalisado | null) => {
+  const sendMessage = async (text?: string, documento?: DocumentoAnalisado | null, diagnostico?: boolean) => {
     const messageText = text || input.trim() || (documento ? `Analise o documento anexado: ${documento.nome}` : '');
     if (!messageText || !selectedConversationId) return;
     
@@ -173,9 +167,10 @@ const TechnicalAssistantPage = () => {
       const assistantResponse = await streamChat(
         [...localMessages, userMsg].map(m => ({ role: m.role, content: m.content })),
         documento,
+        diagnostico,
       );
       await addMessage.mutateAsync({ role: "assistant", content: assistantResponse });
-    } catch (error) {
+    } catch {
       toast.error("Erro no processamento");
     } finally { 
       setIsStreaming(false); 

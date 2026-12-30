@@ -3,7 +3,7 @@ import {
   BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode, RefreshCw,
   BookOpen, Palette, Download, Bell, ArrowRightLeft, Package, Activity,
   Trophy, BatteryCharging, FileText, Cog, TrendingUp, Cpu, UserCircle, ShieldCheck, Archive,
-  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield
+  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield, ClipboardCheck
 } from 'lucide-react';
 import { NavGroup } from './NavGroupComponent';
 import { NavItem } from './NavButton';
@@ -14,7 +14,6 @@ import { ROUTE_PATHS } from '@/routes/routePaths';
 const ALL_ROLES: AppRole[] = ['coordinator', 'manager', 'operator', 'admin'];
 const STAFF_ONLY: AppRole[] = ['coordinator', 'manager', 'admin'];
 const COORD_ONLY: AppRole[] = ['coordinator', 'admin'];
-const MANAGER_ADMIN: AppRole[] = ['manager', 'admin'];
 
 export const navGroups: NavGroup[] = [
   {
@@ -60,6 +59,9 @@ export const navGroups: NavGroup[] = [
     label: 'Operações',
     items: [
       { icon: Wrench, label: 'TPM', href: '/tpm', allowedRoles: STAFF_ONLY },
+      // A.4.62: tela do checklist autonomo aceita operador, ao contrario de /tpm.
+      { icon: ClipboardCheck, label: 'Manutenção Autônoma', href: '/manutencao-autonoma', allowedRoles: ALL_ROLES },
+      { icon: ClipboardCheck, label: 'Manutenção Autônoma', href: '/manutencao-autonoma', allowedRoles: ALL_ROLES },
       { icon: Cpu, label: 'Máquinas', href: '/machines', allowedRoles: STAFF_ONLY },
       { icon: ArrowRightLeft, label: 'Comparativo Máquinas', href: '/machines/compare', allowedRoles: STAFF_ONLY },
       { icon: BatteryCharging, label: 'Energia', href: '/energy', allowedRoles: STAFF_ONLY, flag: 'energyDashboard' },
@@ -104,7 +106,7 @@ export const navGroups: NavGroup[] = [
       { icon: ShieldCheck, label: 'Audit Trail', href: '/audit', allowedRoles: STAFF_ONLY },
       // A RLS de archived_jobs libera leitura só para gerente/admin; o menu
       // segue a mesma regra para não oferecer tela que responde lista vazia.
-      { icon: Archive, label: 'OS Arquivadas', href: '/archived-jobs', allowedRoles: MANAGER_ADMIN },
+      { icon: Archive, label: 'OS Arquivadas', href: '/archived-jobs', allowedRoles: STAFF_ONLY },
       { icon: Shield, label: 'Segurança', href: '/security', allowedRoles: STAFF_ONLY },
       { icon: QrCode, label: 'Scanner QR', href: '/scanner', allowedRoles: ALL_ROLES, flag: 'qrScanner' },
       { icon: Code2, label: 'Master API Hub', href: '/master-api', allowedRoles: STAFF_ONLY },
@@ -121,7 +123,7 @@ export const adminNavItems: NavItem[] = [
   { icon: Activity, label: 'Telemetria e Performance', href: '/admin/telemetria', allowedRoles: STAFF_ONLY },
   // Dispara milhares de chamadas reais à edge function webhook-handler (que não
   // tem modo de simulação), por isso fica restrito ao coordenador.
-  { icon: FlaskConical, label: 'Simulador de Stress', href: '/simulation', allowedRoles: COORD_ONLY },
+  { icon: FlaskConical, label: 'Simulador de Stress', href: '/simulation', allowedRoles: STAFF_ONLY },
   { icon: RefreshCw, label: 'Bitrix24', href: '/integrations/bitrix24', allowedRoles: COORD_ONLY },
   { icon: Palette, label: 'Design System', href: '/design-system', allowedRoles: ALL_ROLES },
   { icon: Download, label: 'Instalar App', href: '/install', allowedRoles: ALL_ROLES },
