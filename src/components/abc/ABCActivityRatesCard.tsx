@@ -6,8 +6,6 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { ABCActivity, ABCCostPool, ABCActivityRate } from '@/hooks/useABCCosts';
-import { formatDateOnly } from '@/lib/dateUtils';
-import { formatarMoeda } from "@/lib/format";
 
 interface ABCActivityRatesCardProps {
   activities: ABCActivity[];
@@ -29,11 +27,11 @@ const costDriverLabels: Record<string, string> = {
   labor_hours: 'Hora Trabalho',
 };
 
-export function ABCActivityRatesCard({
-  activities,
-  costPools,
+export function ABCActivityRatesCard({ 
+  activities, 
+  costPools, 
   activityRates,
-  onUpdateRate
+  onUpdateRate 
 }: ABCActivityRatesCardProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editData, setEditData] = useState({
@@ -41,9 +39,9 @@ export function ABCActivityRatesCard({
     rate_per_unit: '',
   });
 
-  const currentMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`
+  const currentMonth = new Date().toISOString().slice(0, 7);
   const periodStart = `${currentMonth}-01`;
-  const periodEnd = formatDateOnly(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0));
+  const periodEnd = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split('T')[0];
 
   const handleEdit = (activity: ABCActivity) => {
     const currentRate = activityRates.find(
@@ -77,7 +75,7 @@ export function ABCActivityRatesCard({
   return (
     <Card className="card-glass">
       <CardHeader className="pb-4">
-        <CardTitle className="flex items-center gap-2 text-title">
+        <CardTitle className="flex items-center gap-2 text-lg font-display">
           <Activity className="h-5 w-5 text-primary" />
           Taxas por Atividade
         </CardTitle>
@@ -90,8 +88,8 @@ export function ABCActivityRatesCard({
           const pool = costPools.find(p => p.id === currentRate?.cost_pool_id);
 
           return (
-            <div
-              key={activity.id}
+            <div 
+              key={activity.id} 
               className="p-4 rounded-lg border border-border/50 bg-card/50 space-y-3"
             >
               <div className="flex items-start justify-between">
@@ -106,8 +104,8 @@ export function ABCActivityRatesCard({
 
               {editingId === activity.id ? (
                 <div className="flex items-center gap-2">
-                  <Select
-                    value={editData.cost_pool_id}
+                  <Select 
+                    value={editData.cost_pool_id} 
                     onValueChange={(v) => setEditData(prev => ({ ...prev, cost_pool_id: v }))}
                   >
                     <SelectTrigger className="w-[180px] h-9">
@@ -147,7 +145,7 @@ export function ABCActivityRatesCard({
                       <>
                         <Badge variant="outline">{pool.name}</Badge>
                         <span className="font-mono font-semibold text-primary">
-                          {formatarMoeda(Number(currentRate?.rate_per_unit || 0), { casasDecimais: 4 })}
+                          R$ {Number(currentRate?.rate_per_unit || 0).toFixed(4)}
                         </span>
                         <span className="text-sm text-muted-foreground">
                           /{costDriverLabels[activity.cost_driver]?.toLowerCase() || 'unidade'}
