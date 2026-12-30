@@ -3,14 +3,12 @@ import { CSS } from '@dnd-kit/utilities';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Calendar, GripVertical, AlertCircle, ArrowUp, ArrowDown, Minus, Play, Pause, CheckCircle2 } from 'lucide-react';
+import { Calendar, GripVertical, AlertCircle, ArrowUp, ArrowDown, Minus, Clock, Play, Pause, CheckCircle2, MessageSquare, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { parseDateOnly } from '@/lib/dateUtils';
-import { DbJob, DbTechnique, DbMachine } from '@/features/jobs';
+import { DbJob, DbTechnique, DbMachine } from '@/hooks/useJobs';
 import { format, differenceInHours, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ViewMode } from './KanbanFiltersBar';
-import { useJobInventoryCheck } from '@/features/jobs';
 
 interface DraggableJobCardProps {
   job: DbJob;
@@ -39,11 +37,10 @@ function getAgingIndicator(updatedAt: string): { color: string; label: string; d
 
 function getDeadlineInfo(job: DbJob): { label: string; isOverdue: boolean; color: string } | null {
   if (!job.scheduled_date) return null;
-  const scheduled = parseDateOnly(job.scheduled_date);
-  if (!scheduled) return null;
+  const scheduled = new Date(job.scheduled_date);
   const now = new Date();
   const diffDays = differenceInDays(scheduled, now);
-
+  
   if (diffDays < 0) return { label: `${Math.abs(diffDays)}d atrasado`, isOverdue: true, color: 'text-red-400 bg-red-400/10' };
   if (diffDays === 0) return { label: 'Hoje', isOverdue: false, color: 'text-orange-400 bg-orange-400/10' };
   if (diffDays <= 2) return { label: `${diffDays}d restante`, isOverdue: false, color: 'text-yellow-400 bg-yellow-400/10' };
@@ -51,8 +48,6 @@ function getDeadlineInfo(job: DbJob): { label: string; isOverdue: boolean; color
 }
 
 export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 'expanded', isSelected, onSelect, onQuickAction }: DraggableJobCardProps) {
-  const { lowStockItems, outOfStockItems } = useJobInventoryCheck(job.technique_id);
-
   const {
     attributes,
     listeners,
@@ -61,7 +56,7 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
     transition,
     isDragging,
     isSorting,
-  } = useSortable({
+  } = useSortable({ 
     id: job.id,
     data: { type: 'job', job }
   });
@@ -75,8 +70,8 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
   const PriorityIcon = priority.icon;
   const aging = getAgingIndicator(job.updated_at);
   const deadline = getDeadlineInfo(job);
-  const progress = job.produced_quantity && job.quantity
-    ? Math.min(100, Math.round((job.produced_quantity / job.quantity) * 100))
+  const progress = job.produced_quantity && job.quantity 
+    ? Math.min(100, Math.round((job.produced_quantity / job.quantity) * 100)) 
     : 0;
 
   // Compact view
@@ -84,40 +79,20 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
     return (
       <div
         ref={setNodeRef}
-        role="button"
-        tabIndex={0}
-        // Deep-link `?focus=<jobId>` (busca global) precisa deste atributo.
-        data-focus-id={job.id}
-        aria-label={`Abrir job ${job.order_number} - ${job.client}`}
         className={cn(
           "flex items-center gap-2 px-2 py-1.5 rounded-md border border-l-2 cursor-pointer transition-all",
           "bg-card/50 border-border/30 hover:bg-card hover:border-border",
-          "group touch-none text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+          "group touch-none text-xs",
           isDragging && "opacity-50 shadow-xl scale-105 z-50 ring-2 ring-primary",
           isSelected && "ring-2 ring-primary bg-primary/5"
         )}
-        style={{
+        style={{ 
           ...(style as React.CSSProperties),
           borderLeftColor: technique?.color || 'transparent',
         }}
         onClick={onClick}
-        onKeyDown={(e) => {
-          if ((e.key === 'Enter' || e.key === ' ') && onClick) {
-            e.preventDefault();
-            onClick();
-          }
-        }}
       >
-        <div
-          {...attributes}
-          {...listeners}
-          role="button"
-          tabIndex={-1}
-          aria-label="Arrastar job"
-          className="cursor-grab active:cursor-grabbing"
-          onClick={(e) => e.stopPropagation()}
-          onKeyDown={(e) => e.stopPropagation()}
-        >
+        <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing" onClick={(e) => e.stopPropagation()}>
           <GripVertical className="h-3 w-3 text-muted-foreground" />
         </div>
         {onSelect && (
@@ -152,37 +127,21 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
   return (
     <div
       ref={setNodeRef}
-      role="button"
-      tabIndex={0}
-      data-focus-id={job.id}
-      aria-label={`Abrir job ${job.order_number} - ${job.client}`}
       style={{
         ...style,
         borderLeftColor: technique?.color || undefined,
       }}
       className={cn(
-        "p-3 rounded-lg border border-l-[3px] cursor-pointer transition-all duration-300",
+        "p-3 rounded-lg border border-l-[3px] cursor-pointer transition-all duration-200",
         "bg-card/40 backdrop-blur-md border-border/40 shadow-sm",
-        "hover:bg-card/70 hover:border-primary/40 hover:shadow-2xl hover:-translate-y-1",
-        "active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-        "relative overflow-hidden group",
+        "hover:bg-card/70 hover:border-primary/30 hover:shadow-xl hover:-translate-y-0.5",
+        "active:scale-95 transition-all duration-300",
         isDragging && "opacity-50 shadow-2xl scale-105 z-50 ring-2 ring-primary",
         isSorting && "cursor-grabbing",
-        isSelected && "ring-2 ring-primary bg-primary/10"
+        isSelected && "ring-2 ring-primary bg-primary/5"
       )}
       onClick={onClick}
-      onKeyDown={(e) => {
-        if ((e.key === 'Enter' || e.key === ' ') && onClick) {
-          e.preventDefault();
-          onClick();
-        }
-      }}
     >
-      {/* Background Glow Effect */}
-      <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 pointer-events-none"
-        style={{ background: `radial-gradient(circle at 50% 0%, ${technique?.color || 'var(--primary)'}, transparent 70%)` }}
-      />
       {/* Top row: grip + priority + aging + technique */}
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="flex items-center gap-1.5">
@@ -195,20 +154,16 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
               className="h-3.5 w-3.5 rounded border-border accent-primary"
             />
           )}
-          <div
+          <div 
             {...attributes}
             {...listeners}
-            role="button"
-            tabIndex={-1}
-            aria-label="Arrastar job"
             className="flex items-center gap-1 cursor-grab active:cursor-grabbing"
             onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.stopPropagation()}
           >
             <GripVertical className="h-4 w-4 text-muted-foreground hover:text-foreground transition-colors" />
           </div>
-          <Badge variant="outline" className={cn("text-[9px] px-1.5 py-0 h-4 gap-0.5 font-black uppercase tracking-widest", priority.color)}>
-            <PriorityIcon className="h-2.5 w-2.5" />
+          <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0 h-5 gap-0.5", priority.color)}>
+            <PriorityIcon className="h-3 w-3" />
             <span className="hidden sm:inline">{priority.label}</span>
           </Badge>
           {/* Aging dot */}
@@ -217,49 +172,47 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
             <span className={`text-[10px] ${aging.color}`}>{aging.label}</span>
           </div>
         </div>
-        <Badge
-          variant="outline"
-          className="text-[10px] font-black tracking-tighter shrink-0 border-2"
-          style={{
+        <Badge 
+          variant="outline" 
+          className="text-xs shrink-0"
+          style={{ 
             borderColor: technique?.color,
             color: technique?.color,
-            backgroundColor: `${technique?.color}10`
+            backgroundColor: `${technique?.color}15`
           }}
         >
           {technique?.name || 'N/A'}
         </Badge>
       </div>
-
+      
       {/* Client + Product */}
-      <div className="flex-1 min-w-0 space-y-1">
-        <p className="font-black text-sm text-foreground truncate group-hover:text-primary transition-colors tracking-tight uppercase">{job.client}</p>
-        <p className="text-[10px] leading-relaxed font-medium text-muted-foreground line-clamp-2 h-7 italic opacity-80">{job.product}</p>
-      </div>
-
+      <p className="font-medium text-sm text-foreground truncate mb-0.5">{job.client}</p>
+      <p className="text-xs text-muted-foreground truncate mb-2">{job.product}</p>
+      
       {/* Progress bar */}
-      {job.produced_quantity != null && job.quantity > 0 && job.status !== 'finished' && (
-        <div className="mb-3 bg-white/5 p-2 rounded-lg border border-white/10 shadow-inner">
-          <div className="flex items-center justify-between text-[10px] mb-1.5">
-            <span className="font-black text-primary/80 tracking-widest uppercase">{job.produced_quantity?.toLocaleString()} / {job.quantity.toLocaleString()} PCS</span>
-            <Badge variant="outline" className="text-[9px] h-4 px-1.5 leading-none font-black border-primary/40 bg-primary/10 text-primary shadow-[0_0_8px_rgba(var(--primary-rgb),0.3)]">{progress}%</Badge>
+      {job.produced_quantity != null && job.quantity > 0 && (
+        <div className="mb-2">
+          <div className="flex items-center justify-between text-[10px] text-muted-foreground mb-1">
+            <span>{job.produced_quantity?.toLocaleString()} / {job.quantity.toLocaleString()} pçs</span>
+            <span className="font-medium">{progress}%</span>
           </div>
-          <Progress value={progress} className="h-1.5 bg-black/40 rounded-full overflow-hidden" />
+          <Progress value={progress} className="h-1.5" />
         </div>
       )}
-
+      
       {/* OS + qty */}
-      <div className="flex items-center justify-between text-[10px] font-bold text-muted-foreground bg-muted/20 px-2 py-1 rounded border border-border/10">
-        <span className="font-mono text-primary/80">OS {job.order_number}</span>
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <span className="font-mono">OS {job.order_number}</span>
         {!job.produced_quantity && <span>{job.quantity.toLocaleString()} pçs</span>}
       </div>
-
+      
       {/* Date + machine */}
       {(job.scheduled_date || machine) && (
         <div className="mt-2 pt-2 border-t border-border/30 flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
           {job.scheduled_date && (
             <span className="flex items-center gap-1">
               <Calendar className="h-3 w-3" />
-              {format(parseDateOnly(job.scheduled_date) ?? new Date(), "dd/MM", { locale: ptBR })}
+              {format(new Date(job.scheduled_date), "dd/MM", { locale: ptBR })}
               {job.start_time && <span>{job.start_time}</span>}
             </span>
           )}
@@ -269,19 +222,13 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         </div>
       )}
 
-      {/* Stock warning */}
-      {(outOfStockItems.length > 0 || lowStockItems.length > 0) && job.status !== 'finished' && (
-        <div className="mt-2 flex flex-wrap gap-1">
-          {outOfStockItems.map(item => (
-            <Badge key={item} variant="destructive" className="text-[8px] px-1 py-0 h-4 font-black uppercase">
-              SEM {item}
-            </Badge>
-          ))}
-          {outOfStockItems.length === 0 && lowStockItems.map(item => (
-            <Badge key={item} variant="outline" className="text-[8px] px-1 py-0 h-4 font-black uppercase bg-warning/10 text-warning border-warning/30">
-              BAIXO {item}
-            </Badge>
-          ))}
+      {/* Deadline warning */}
+      {deadline && (
+        <div className="mt-1.5">
+          <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0 h-5", deadline.color)}>
+            <Clock className="h-3 w-3 mr-0.5" />
+            {deadline.label}
+          </Badge>
         </div>
       )}
 
@@ -289,9 +236,9 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
       {onQuickAction && (
         <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-0.5">
           {job.status === 'scheduled' && (
-            <Button
-              size="icon" variant="ghost"
-              className="h-6 w-6"
+            <Button 
+              size="icon" variant="ghost" 
+              className="h-6 w-6" 
               title="Iniciar produção"
               onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'start'); }}
             >
@@ -300,17 +247,17 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           )}
           {job.status === 'production' && (
             <>
-              <Button
-                size="icon" variant="ghost"
-                className="h-6 w-6"
+              <Button 
+                size="icon" variant="ghost" 
+                className="h-6 w-6" 
                 title="Pausar"
                 onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'pause'); }}
               >
                 <Pause className="h-3 w-3 text-orange-400" />
               </Button>
-              <Button
-                size="icon" variant="ghost"
-                className="h-6 w-6"
+              <Button 
+                size="icon" variant="ghost" 
+                className="h-6 w-6" 
                 title="Finalizar"
                 onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'finish'); }}
               >
@@ -319,9 +266,9 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
             </>
           )}
           {job.status === 'paused' && (
-            <Button
-              size="icon" variant="ghost"
-              className="h-6 w-6"
+            <Button 
+              size="icon" variant="ghost" 
+              className="h-6 w-6" 
               title="Retomar"
               onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'resume'); }}
             >
