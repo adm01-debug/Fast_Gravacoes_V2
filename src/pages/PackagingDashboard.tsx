@@ -1,40 +1,20 @@
 import { useState, useMemo } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePackagingQueue } from '@/features/packaging/hooks/usePackagingQueue';
-import { usePackagingSettings, computeSla } from '@/features/packaging/hooks/usePackagingSettings';
 import { PackagingQueueList } from '@/features/packaging/components/PackagingQueueList';
 import { PackagingStatsCards } from '@/features/packaging/components/PackagingStatsCards';
 import { PackagingTaskDetail } from '@/features/packaging/components/PackagingTaskDetail';
 import { PackagingQualityDashboard } from '@/features/packaging/components/PackagingQualityDashboard';
-import { PackagingThroughputTable } from '@/features/packaging/components/PackagingThroughputTable';
 import { PackagingSlaAlerts } from '@/features/packaging/components/PackagingSlaAlerts';
-import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon } from 'lucide-react';
+import { Package as PackageIcon } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
-import { Button } from '@/components/ui/button';
-import { Toggle } from '@/components/ui/toggle';
-import { Badge } from '@/components/ui/badge';
-import { Link } from 'react-router-dom';
-import { toast } from 'sonner';
 
 export default function PackagingDashboard() {
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
-  const [overdueOnly, setOverdueOnly] = useState(false);
   const { data: allTasks, isLoading } = usePackagingQueue();
-  const { data: settings } = usePackagingSettings();
-
-  const overdueCount = useMemo(() => {
-    if (!settings || !allTasks) return 0;
-    return allTasks.filter(t => computeSla(t, settings).level === 'overdue').length;
-  }, [allTasks, settings]);
-
-  const filteredTasks = useMemo(() => {
-    const list = allTasks ?? [];
-    if (!overdueOnly || !settings) return list;
-    return list.filter(t => computeSla(t, settings).level === 'overdue');
-  }, [allTasks, overdueOnly, settings]);
 
   const grouped = useMemo(() => {
-    const list = filteredTasks;
+    const list = allTasks ?? [];
     const today = new Date().toISOString().slice(0, 10);
     return {
       pending: list.filter(t => t.status === 'pending'),
@@ -42,7 +22,7 @@ export default function PackagingDashboard() {
       triage: list.filter(t => t.status === 'in_triage'),
       completedToday: list.filter(t => t.status === 'ready_to_ship' && (t.completed_at ?? '').startsWith(today)),
     };
-  }, [filteredTasks]);
+  }, [allTasks]);
 
   return (
     <>
@@ -54,34 +34,12 @@ export default function PackagingDashboard() {
       <div className="container mx-auto px-4 py-6 space-y-6">
         <div className="flex items-center gap-3">
           <PackageIcon className="w-6 h-6 text-primary" />
-          <div className="flex-1">
+          <div>
             <h1 className="text-2xl font-bold">Manuseio e Embalagem</h1>
             <p className="text-sm text-muted-foreground">
               Triagem final, embalagem e liberação para expedição.
             </p>
           </div>
-          <Button asChild variant="outline">
-            <Link to="/packaging/kiosk">
-              <Monitor className="h-4 w-4 mr-2" />
-              Modo Kiosk
-            </Link>
-          </Button>
-        </div>
-
-        <div className="flex items-center justify-end">
-          <Toggle
-            pressed={overdueOnly}
-            onPressedChange={setOverdueOnly}
-            aria-label="Filtrar somente SLA vencido"
-            variant="outline"
-            size="sm"
-          >
-            <OverdueIcon className="h-4 w-4 mr-2" />
-            Somente SLA vencido
-            {overdueCount > 0 && (
-              <Badge variant="destructive" className="ml-2">{overdueCount}</Badge>
-            )}
-          </Toggle>
         </div>
 
         <PackagingStatsCards tasks={allTasks ?? []} />
@@ -128,9 +86,8 @@ export default function PackagingDashboard() {
               onOpen={setOpenTaskId}
             />
           </TabsContent>
-          <TabsContent value="quality" className="mt-4 space-y-4">
+          <TabsContent value="quality" className="mt-4">
             <PackagingQualityDashboard />
-            <PackagingThroughputTable days={30} />
           </TabsContent>
         </Tabs>
 
