@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Moon, Sun, Clock } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
@@ -12,6 +13,7 @@ interface AutoThemeToggleProps {
 }
 
 export function AutoThemeToggle({ className, compact = false }: AutoThemeToggleProps) {
+  const campoUid = useId();
   const { config, setConfig, isAutoThemeEnabled } = useAutoTheme();
 
   if (compact) {
@@ -53,20 +55,20 @@ export function AutoThemeToggle({ className, compact = false }: AutoThemeToggleP
           />
         </div>
       </CardHeader>
-      
+
       {isAutoThemeEnabled && (
         <CardContent className="pt-0 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-xs flex items-center gap-1.5">
+              <Label htmlFor={`${campoUid}-1`} className="text-xs flex items-center gap-1.5">
                 <Moon className="h-3 w-3" />
                 Escuro a partir de
               </Label>
               <Select
                 value={String(config.darkStartHour)}
-                onValueChange={(v) => setConfig({ darkStartHour: parseInt(v) })}
+                onValueChange={(v) => setConfig({ darkStartHour: parseInt(v, 10) })}
               >
-                <SelectTrigger className="h-9">
+                <SelectTrigger id={`${campoUid}-1`} className="h-9">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -80,15 +82,15 @@ export function AutoThemeToggle({ className, compact = false }: AutoThemeToggleP
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs flex items-center gap-1.5">
+              <Label htmlFor={`${campoUid}-2`} className="text-xs flex items-center gap-1.5">
                 <Sun className="h-3 w-3" />
                 Claro a partir de
               </Label>
               <Select
                 value={String(config.darkEndHour)}
-                onValueChange={(v) => setConfig({ darkEndHour: parseInt(v) })}
+                onValueChange={(v) => setConfig({ darkEndHour: parseInt(v, 10) })}
               >
-                <SelectTrigger className="h-9">
+                <SelectTrigger id={`${campoUid}-2`} className="h-9">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
