@@ -1,10 +1,6 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
-import { useMemo, useState, useEffect } from 'react';
-import { Check, X, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { useMemo, useState, useEffect, useCallback } from 'react';
+import { Progress } from '@/components/ui/progress';
+import { Check, X, AlertCircle, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useDebounce } from '@/hooks/useDebounce';
 
@@ -43,6 +39,7 @@ async function checkPasswordBreach(password: string): Promise<{ breached: boolea
     });
 
     if (!response.ok) {
+      if (import.meta.env.DEV) console.warn('HIBP API request failed:', response.status);
       return { breached: false, count: 0 };
     }
 
@@ -59,6 +56,7 @@ async function checkPasswordBreach(password: string): Promise<{ breached: boolea
 
     return { breached: false, count: 0 };
   } catch (error) {
+    if (import.meta.env.DEV) console.warn('Error checking password breach:', error);
     return { breached: false, count: 0 };
   }
 }
@@ -134,9 +132,9 @@ export function PasswordStrengthIndicator({
     const metCount = criteria.filter((c) => c.met).length;
     const strength = password.length === 0 ? 0 : Math.round((metCount / criteria.length) * 100);
 
-    let level: 'none' | 'weak' | 'fair' | 'good' | 'strong';
-    let label: string;
-    let colorClass: string;
+    let level: 'none' | 'weak' | 'fair' | 'good' | 'strong' = 'none';
+    let label = '';
+    let colorClass = '';
 
     if (password.length === 0) {
       level = 'none';
@@ -229,7 +227,7 @@ export function PasswordStrengthIndicator({
             <>
               <ShieldAlert className="h-4 w-4 flex-shrink-0" />
               <span>
-                <strong>Atenção:</strong> Esta senha apareceu em {formatBreachCount(breachStatus.count)} vazamentos de dados.
+                <strong>Atenção:</strong> Esta senha apareceu em {formatBreachCount(breachStatus.count)} vazamentos de dados. 
                 Escolha outra senha.
               </span>
             </>
