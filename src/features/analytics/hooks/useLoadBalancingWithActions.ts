@@ -7,6 +7,8 @@ import { toast } from 'sonner';
 import { format, isValid as isValidDate } from 'date-fns';
 import { showErrorToast, createAppError } from '@/lib/errorHandling';
 import { MachineLoad, LoadBalancingSuggestion, TechniqueLoadSummary } from '../types';
+import { useBusinessConfig } from '@/features/admin';
+import { operatingWindowMinutes } from '@/lib/businessHours';
 
 const LOAD_BALANCING_ERROR_CONTEXT = {
   applySuggestion: { entity: 'jobs', operation: 'apply_load_balancing' },
@@ -21,14 +23,19 @@ export interface ApplySuggestionResult {
   toMachine: string;
 }
 
-const DAILY_CAPACITY_MINUTES = 11 * 60; // 07:00 - 18:00 = 11 hours
-
-
 export function useLoadBalancingWithActions(targetDate?: Date) {
   const { data: jobs } = useJobs();
   const { data: machines } = useMachines();
   const { data: techniques } = useTechniques();
   const queryClient = useQueryClient();
+  const { getConfig, isLoading: configLoading } = useBusinessConfig();
+
+  // A.9.104: a capacidade era 11h fixas e divergia do Planejamento (que usa
+  // business_config.operating_hours). Agora as duas telas usam a mesma jornada.
+  const dailyCapacityMinutes = useMemo(() => {
+    const hours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
+    return operatingWindowMinutes(hours);
+  }, [getConfig]);
 
   // Mutation to apply a single suggestion
   const applySuggestionMutation = useMutation({
@@ -94,7 +101,7 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
   });
 
   const analysis = useMemo(() => {
-    if (!jobs || !machines || !techniques) {
+    if (!jobs || !machines || !techniques || configLoading) {
       return { byTechnique: [], suggestions: [], isLoading: true };
     }
 
@@ -111,7 +118,7 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
 
       // A.3.27: a capacidade do dia é uma duração (minutos), não um limite de
       // ocupação (%). `medium_threshold` guarda percentual desde 12/05/2026.
-      const dailyCapacity = DAILY_CAPACITY_MINUTES;
+      const dailyCapacity = dailyCapacityMinutes;
 
       machineLoads.set(machine.id, {
         machine,
@@ -142,7 +149,7 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
 
     // Calculate occupancy rates
     machineLoads.forEach(load => {
-      const dailyCapacity = DAILY_CAPACITY_MINUTES;
+      const dailyCapacity = dailyCapacityMinutes;
       load.occupancyRate = Math.min(100, (load.scheduledMinutes / dailyCapacity) * 100);
       load.availableMinutes = Math.max(0, dailyCapacity - load.scheduledMinutes);
     });
@@ -232,7 +239,7 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
       suggestions: allSuggestions,
       isLoading: false
     };
-  }, [jobs, machines, techniques, targetDate]);
+  }, [jobs, machines, techniques, targetDate, dailyCapacityMinutes, configLoading]);
 
   // Apply a single suggestion
   const applySuggestion = useCallback((suggestion: LoadBalancingSuggestion) => {
