@@ -18,17 +18,9 @@ import { AlertRiskPanel } from './execution/AlertRiskPanel';
 import { ChecklistSection } from '@/features/maintenance/components/execution/ChecklistSection';
 import { RegulagemSection } from '@/features/maintenance/components/execution/RegulagemSection';
 import { GeneralInfoSection } from '@/features/maintenance/components/execution/GeneralInfoSection';
+import type { ExecutionAlert } from '@/features/maintenance/types/execution';
 
-export interface ExecutionAlert {
-  alert_type: string;
-  parameter_name?: string;
-  expected_range?: string;
-  actual_value?: string;
-  severity: 'info' | 'warning' | 'critical';
-  description: string;
-  evidence_urls: string[];
-  is_critical_risk: boolean;
-}
+export type { ExecutionAlert };
 
 interface MaintenanceExecutionModalProps {
   isOpen: boolean;
@@ -271,9 +263,10 @@ export function MaintenanceExecutionModal({
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `execution-evidences/${fileName}`;
 
-      const signedUrl = await uploadOwnedFile('tpm-evidences', filePath, file);
+      // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
+      const upload = await uploadOwnedFile('tpm-evidences', filePath, file);
 
-      handleResponseUpdate(itemId, { photo_url: signedUrl });
+      handleResponseUpdate(itemId, { photo_url: upload.path });
       toast.success('Foto enviada com sucesso');
     } catch (error) {
       toast.error('Erro ao enviar foto');
@@ -289,10 +282,11 @@ export function MaintenanceExecutionModal({
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `execution-alerts/${fileName}`;
 
-      const signedUrl = await uploadOwnedFile('execution-evidence', filePath, file);
+      // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
+      const upload = await uploadOwnedFile('execution-evidence', filePath, file);
 
       const newAlerts = [...activeAlerts];
-      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, signedUrl];
+      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, upload.path];
       setActiveAlerts(newAlerts);
 
       toast.success('Evidência anexada com sucesso');
