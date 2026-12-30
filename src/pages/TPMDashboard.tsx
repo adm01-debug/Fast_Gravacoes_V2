@@ -1,35 +1,36 @@
 import { useState } from 'react';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
-import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, Zap, BrainCircuit, Activity } from 'lucide-react';
+import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, BrainCircuit, Activity } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { useTPM } from '@/hooks/useTPM';
-import { useTPMNotifications } from '@/hooks/useTPMNotifications';
-import { useAuth } from '@/contexts/AuthContext';
-import { TPMAlertsPanel } from '@/components/tpm/TPMAlertsPanel';
-import { TPMParameterAlerts } from '@/components/tpm/TPMParameterAlerts';
-import { TPMCalendar } from '@/components/tpm/TPMCalendar';
-import { TPMScheduleList } from '@/components/tpm/TPMScheduleList';
-import { CreateScheduleModal } from '@/components/tpm/CreateScheduleModal';
-import { TPMNotificationSettings } from '@/components/tpm/TPMNotificationSettings';
-import { ChecklistManager } from '@/components/tpm/ChecklistManager';
-import { MTBFMTTRWidget } from '@/components/reliability/MTBFMTTRWidget';
-import { MaintenanceExecutionModal } from '@/components/tpm/MaintenanceExecutionModal';
-import { TPMReports } from '@/components/tpm/TPMReports';
-import { TPMExecutionHistory } from '@/components/tpm/TPMExecutionHistory';
+import { useTPM } from '@/features/maintenance/hooks/useTPM';
+import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
+import { useTPMNotifications } from '@/features/notifications';
+import { useAuth, useRBAC } from '@/features/auth';
+import { TPMAlertsPanel } from '@/features/maintenance/components/TPMAlertsPanel';
+import { TPMParameterAlerts } from '@/features/maintenance/components/TPMParameterAlerts';
+import { TPMCalendar } from '@/features/maintenance/components/TPMCalendar';
+import { TPMScheduleList } from '@/features/maintenance/components/TPMScheduleList';
+import { CreateScheduleModal } from '@/features/maintenance/components/CreateScheduleModal';
+import { TPMNotificationSettings } from '@/features/maintenance/components/TPMNotificationSettings';
+import { ChecklistManager } from '@/features/maintenance/components/ChecklistManager';
+import { MTBFMTTRWidget } from '@/features/maintenance/components/MTBFMTTRWidget';
+import { MaintenanceExecutionModal } from '@/features/maintenance/components/MaintenanceExecutionModal';
+import { TPMReports } from '@/features/maintenance/components/TPMReports';
+import { TPMExecutionHistory } from '@/features/maintenance/components/TPMExecutionHistory';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
-import { PredictiveHealthCard } from '@/components/tpm/PredictiveHealthCard';
-import { VirtualSensorPanel } from '@/components/tpm/VirtualSensorPanel';
-import { HolographicReliabilityWidget } from '@/components/tpm/HolographicReliabilityWidget';
+import { PredictiveHealthCard } from '@/features/maintenance/components/PredictiveHealthCard';
+import { VirtualSensorPanel } from '@/features/maintenance/components/VirtualSensorPanel';
 
 export default function TPMDashboard() {
   const navigate = useNavigate();
@@ -41,17 +42,24 @@ export default function TPMDashboard() {
     machines,
     stats,
     isLoading,
+    isError,
     createSchedule,
+    updateSchedule,
+    deactivateSchedule,
     startMaintenance,
     completeMaintenance,
     checkAndGenerateAlerts,
     resolveAlert,
   } = useTPM();
-  
+
   const [executionModalOpen, setExecutionModalOpen] = useState(false);
-  const [selectedSchedule, setSelectedSchedule] = useState<any>(null);
+  const [selectedSchedule, setSelectedSchedule] = useState<MaintenanceSchedule | null>(null);
+  // Etapas 282/283: o mesmo modal de criacao abre em modo de edicao.
+  const [scheduleEmEdicao, setScheduleEmEdicao] = useState<MaintenanceSchedule | null>(null);
+  const { isAdmin, isManager, isCoordinator } = useRBAC();
+  const podeGerenciarAgendamentos = isAdmin || isManager || isCoordinator;
   const [currentRecordId, setCurrentRecordId] = useState<string | null>(null);
-  
+
   // Initialize TPM notifications listener
   useTPMNotifications();
 
@@ -61,8 +69,8 @@ export default function TPMDashboard() {
       return;
     }
 
-    const schedule = schedules.find(s => s.id === scheduleId);
-    setSelectedSchedule(schedule);
+    const schedule = schedules.find((s) => s.id === scheduleId);
+    setSelectedSchedule(schedule ?? null);
 
     startMaintenance.mutate({
       schedule_id: scheduleId,
@@ -76,9 +84,9 @@ export default function TPMDashboard() {
     });
   };
 
-  const handleCompleteMaintenance = (data: any) => {
+  const handleCompleteMaintenance: NonNullable<React.ComponentProps<typeof MaintenanceExecutionModal>['onComplete']> = (data) => {
     if (!currentRecordId) return;
-    
+
     completeMaintenance.mutate({
       record_id: currentRecordId,
       ...data
@@ -91,13 +99,28 @@ export default function TPMDashboard() {
     });
   };
 
+  if (isError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Nao foi possivel carregar a manutencao"
+            description="A leitura dos agendamentos, registros e alertas falhou, entao este painel nao mostra a situacao real das maquinas. Nada foi alterado: recarregue a pagina para tentar de novo."
+            action={{ label: 'Tentar novamente', onClick: () => { window.location.reload(); }, icon: <RefreshCw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
+
   if (isLoading) {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-pulse">
           <Skeleton className="h-10 w-64" />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-28" />)}
+            {[...Array(5)].map((_, i: number) => <Skeleton key={i} className="h-28" />)}
           </div>
           <Skeleton className="h-[400px]" />
         </div>
@@ -108,26 +131,26 @@ export default function TPMDashboard() {
   return (
     <MainLayout>
       <Helmet>
-        <title>TPM - Manutenção Preventiva | Sistema de Gravação</title>
+        <title>FAST GRAVAÇÕES | TPM - Manutenção</title>
       </Helmet>
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
         <Breadcrumbs />
-        
+
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-display font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">TPM 5.0 - Holographic Reliability 10/10</span>
+              <h1 className="text-3xl text-title font-black tracking-tighter uppercase">
+                <span className="gradient-text motion-safe:animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
               </h1>
-              <FavoriteButton 
-                path="/tpm" 
-                name="TPM" 
+              <FavoriteButton
+                path="/tpm"
+                name="TPM"
               />
             </div>
-            <p className="text-muted-foreground">
-              Total Productive Maintenance - Gestão de manutenções programadas
+            <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
+              QUALIDADE + VELOCIDADE
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -146,8 +169,8 @@ export default function TPMDashboard() {
                 <TPMNotificationSettings />
               </SheetContent>
             </Sheet>
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               onClick={() => checkAndGenerateAlerts.mutate()}
               disabled={checkAndGenerateAlerts.isPending}
               className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300"
@@ -174,7 +197,7 @@ export default function TPMDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Agendadas</p>
-                  <p className="text-2xl font-bold font-display gradient-text">{stats.totalScheduled}</p>
+                  <p className="text-2xl font-bold text-title gradient-text">{stats.totalScheduled}</p>
                 </div>
               </div>
             </CardContent>
@@ -188,21 +211,21 @@ export default function TPMDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Vence Hoje</p>
-                  <p className="text-2xl font-bold font-display text-blue-500">{stats.dueToday}</p>
+                  <p className="text-2xl font-bold text-title text-blue-500">{stats.dueToday}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="glass-card hover-lift stagger-3 hover:shadow-[0_0_20px_hsl(38_92%_50%/0.3)] hover:border-amber-500/30 transition-all duration-300 group">
+          <Card className="glass-card hover-lift stagger-3 hover:shadow-[0_0_20px_hsl(38_92%_50%/0.3)] hover:border-warning/30 transition-all duration-300 group">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-amber-500/10 group-hover:bg-amber-500/20 group-hover:shadow-[0_0_15px_hsl(38_92%_50%/0.4)] transition-all duration-300">
-                  <Clock className="h-6 w-6 text-amber-500" />
+                <div className="p-3 rounded-xl bg-warning/10 group-hover:bg-warning/20 group-hover:shadow-[0_0_15px_hsl(38_92%_50%/0.4)] transition-all duration-300">
+                  <Clock className="h-6 w-6 text-warning" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Próximos 7 dias</p>
-                  <p className="text-2xl font-bold font-display text-amber-500">{stats.upcoming7Days}</p>
+                  <p className="text-2xl font-bold text-title text-warning">{stats.upcoming7Days}</p>
                 </div>
               </div>
             </CardContent>
@@ -216,21 +239,21 @@ export default function TPMDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Atrasadas</p>
-                  <p className="text-2xl font-bold font-display text-primary">{stats.overdue}</p>
+                  <p className="text-2xl font-bold text-title text-primary">{stats.overdue}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="glass-card hover-lift stagger-5 hover:shadow-glow-success hover:border-emerald-500/30 transition-all duration-300 group">
+          <Card className="glass-card hover-lift stagger-5 hover:shadow-glow-success hover:border-success/30 transition-all duration-300 group">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-emerald-500/10 group-hover:bg-emerald-500/20 group-hover:shadow-glow-success transition-all duration-300">
-                  <CheckCircle className="h-6 w-6 text-emerald-500" />
+                <div className="p-3 rounded-xl bg-success/10 group-hover:bg-success/20 group-hover:shadow-glow-success transition-all duration-300">
+                  <CheckCircle className="h-6 w-6 text-success" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Concluídas/Mês</p>
-                  <p className="text-2xl font-bold font-display text-emerald-500">{stats.completedThisMonth}</p>
+                  <p className="text-2xl font-bold text-title text-success">{stats.completedThisMonth}</p>
                 </div>
               </div>
             </CardContent>
@@ -282,9 +305,9 @@ export default function TPMDashboard() {
           <TabsContent value="calendar" className="space-y-6 animate-fade-in">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2">
-                <TPMCalendar 
-                  schedules={schedules} 
-                  onSelectSchedule={(schedule) => handleStartMaintenance(schedule.id)} 
+                <TPMCalendar
+                  schedules={schedules}
+                  onSelectSchedule={(schedule: MaintenanceSchedule) => handleStartMaintenance(schedule.id)}
                 />
               </div>
               <div className="space-y-6">
@@ -301,7 +324,6 @@ export default function TPMDashboard() {
           <TabsContent value="predictive" className="space-y-6 animate-fade-in">
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
               <div className="lg:col-span-1 space-y-6">
-                <HolographicReliabilityWidget />
                 <PredictiveHealthCard machineId={machines[0]?.id} />
                 <Card className="glass-card">
                   <CardContent className="pt-6">
@@ -312,15 +334,15 @@ export default function TPMDashboard() {
                     <div className="space-y-2">
                       <div className="flex justify-between text-xs">
                         <span>Análise Vibracional</span>
-                        <span className="text-emerald-500">OK</span>
+                        <span className="text-success">OK</span>
                       </div>
                       <div className="flex justify-between text-xs">
                         <span>Perfil Térmico</span>
-                        <span className="text-emerald-500">OK</span>
+                        <span className="text-success">OK</span>
                       </div>
                       <div className="flex justify-between text-xs">
                         <span>Consumo Energético</span>
-                        <span className="text-amber-500">Nominal</span>
+                        <span className="text-warning">Nominal</span>
                       </div>
                     </div>
                   </CardContent>
@@ -336,6 +358,10 @@ export default function TPMDashboard() {
             <TPMScheduleList
               schedules={schedules}
               onStartMaintenance={handleStartMaintenance}
+              canManageSchedules={podeGerenciarAgendamentos}
+              onEditSchedule={setScheduleEmEdicao}
+              onDeactivateSchedule={(schedule) => deactivateSchedule.mutate(schedule.id)}
+              isDeactivating={deactivateSchedule.isPending}
             />
           </TabsContent>
 
@@ -363,12 +389,30 @@ export default function TPMDashboard() {
           </TabsContent>
         </Tabs>
 
+        {/* Etapas 282/283: edicao reaproveita o modal de criacao. Montado so
+            com um agendamento escolhido, para os campos virem preenchidos. */}
+        {scheduleEmEdicao && (
+          <CreateScheduleModal
+            machines={machines}
+            maintenanceTypes={maintenanceTypes}
+            schedule={scheduleEmEdicao}
+            isOpen
+            onOpenChange={(aberto) => { if (!aberto) setScheduleEmEdicao(null); }}
+            onSubmit={(data) => {
+              updateSchedule.mutate({ id: scheduleEmEdicao.id, ...data });
+              setScheduleEmEdicao(null);
+            }}
+            isSubmitting={updateSchedule.isPending}
+          />
+        )}
+
         <MaintenanceExecutionModal
           isOpen={executionModalOpen}
           onClose={() => setExecutionModalOpen(false)}
           schedule={selectedSchedule}
           recordId={currentRecordId}
           onComplete={handleCompleteMaintenance}
+          isSubmitting={completeMaintenance.isPending}
         />
       </div>
     </MainLayout>
