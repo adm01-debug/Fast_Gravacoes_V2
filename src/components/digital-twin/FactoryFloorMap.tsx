@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { useTPM } from '@/features/maintenance/hooks/useTPM';
+import { useTPM } from '@/hooks/useTPM';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import { Activity, Zap, Thermometer, Box, Layers, MousePointer2 } from 'lucide-react';
@@ -16,25 +16,12 @@ export function FactoryFloorMap() {
   const [heatmapType, setHeatmapType] = useState<'none' | 'load' | 'temp'>('none');
   const [selectedMachine, setSelectedMachine] = useState<string | null>(null);
 
-  // Refs let the interval callback always read the latest state without being
-  // included in effect deps (which would cause infinite re-fetch loops).
-  const machinesRef = useRef(machines);
-  const activeJobsRef = useRef(activeJobs);
-  useEffect(() => { machinesRef.current = machines; }, [machines]);
-  useEffect(() => { activeJobsRef.current = activeJobs; }, [activeJobs]);
-
-  // Fetch active jobs on mount and poll every 30 s so the map doesn't go stale
-  // when operators start/finish jobs without a full page reload.
   useEffect(() => {
-    let isMounted = true;
-
     const fetchActiveJobs = async () => {
       const { data } = await supabase
         .from('jobs')
         .select('*, machines(id, name)')
-        .eq('status', 'production');
-
-      if (!isMounted) return;
+        .eq('status', 'in_progress');
 
       const jobsByMachine: Record<string, any> = {};
       data?.forEach((job: any) => {
@@ -46,20 +33,11 @@ export function FactoryFloorMap() {
     };
 
     fetchActiveJobs();
-    const pollInterval = setInterval(fetchActiveJobs, 30_000);
 
-    return () => {
-      isMounted = false;
-      clearInterval(pollInterval);
-    };
-  }, [machines]);
-
-  // Simulated live telemetry tick (independent of fetch cycle).
-  useEffect(() => {
     const interval = setInterval(() => {
       const newData: Record<string, any> = {};
-      machinesRef.current.forEach((m: any) => {
-        const hasJob = !!activeJobsRef.current[m.id];
+      machines.forEach(m => {
+        const hasJob = !!activeJobs[m.id];
         newData[m.id] = {
           load: hasJob ? Math.floor(Math.random() * 20) + 80 : 0,
           temp: hasJob ? Math.floor(Math.random() * 20) + 45 : 30,
@@ -70,7 +48,7 @@ export function FactoryFloorMap() {
       setLiveData(newData);
     }, 3000);
     return () => clearInterval(interval);
-  }, []);
+  }, [machines, activeJobs]);
 
   return (
     <div className="space-y-4">
@@ -129,7 +107,7 @@ export function FactoryFloorMap() {
 
         {/* Machines Placement */}
         <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6 h-full overflow-y-auto pr-2 custom-scrollbar">
-          {machines.map((machine: any) => {
+          {machines.map((machine) => {
             const status = liveData[machine.id] || { load: 0, temp: 0, efficiency: 0, isWorking: false };
             const isWorking = status.isWorking;
 

@@ -44,9 +44,6 @@ export const JobQRCode = forwardRef<HTMLDivElement, JobQRCodeProps>(({
     img.src = "data:image/svg+xml;base64," + btoa(svgData);
   };
 
-  const escapeHtml = (str: string) =>
-    str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
   const handlePrint = () => {
     const printWindow = window.open("", "_blank");
     if (!printWindow) return;
@@ -60,7 +57,7 @@ export const JobQRCode = forwardRef<HTMLDivElement, JobQRCodeProps>(({
       <!DOCTYPE html>
       <html>
         <head>
-          <title>QR Code - ${escapeHtml(orderNumber)}</title>
+          <title>QR Code - ${orderNumber}</title>
           <style>
             body {
               display: flex;
@@ -85,9 +82,9 @@ export const JobQRCode = forwardRef<HTMLDivElement, JobQRCodeProps>(({
         </head>
         <body>
           <div class="qr-container">
-            <h2>OS: ${escapeHtml(orderNumber)}</h2>
-            <p>${escapeHtml(product)}</p>
-            <p>${escapeHtml(client)}</p>
+            <h2>OS: ${orderNumber}</h2>
+            <p>${product}</p>
+            <p>${client}</p>
             ${svgData}
             <p style="font-size: 12px; color: #999;">Escaneie para iniciar produção</p>
           </div>

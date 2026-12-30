@@ -1,64 +1,22 @@
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 
 const BUFFER_TARGET = 3
-
-const ALLOWED_ORIGINS = [
-  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
-  'https://xxroejpvloldkmqdydar.lovableproject.com',
-].filter(Boolean);
-
-function getCorsHeaders(req: Request): Record<string, string> {
-  const origin = req.headers.get('origin') || '';
-  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
-  return {
-    'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key, x-webhook-signature, x-forwarded-for, x-real-ip',
-    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
-    'Vary': 'Origin',
-  };
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: getCorsHeaders(req) })
+    return new Response('ok', { headers: corsHeaders })
   }
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-    const supabaseClient = createClient(supabaseUrl, supabaseServiceKey);
-
-    // Auth: accept CRON_API_KEY, service-role Bearer, or user JWT with operator/manager/admin role
-    const cronApiKey = Deno.env.get('CRON_API_KEY');
-    const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
-    const xApiKey = req.headers.get('x-api-key');
-    const bearerToken = req.headers.get('authorization')?.match(/^bearer\s+(.+)$/i)?.[1];
-
-    const isCronKey = cronApiKey && (xApiKey === cronApiKey || bearerToken === cronApiKey);
-    const isServiceRole = supabaseServiceKey && bearerToken === supabaseServiceKey;
-    let authorized = !!(isCronKey || isServiceRole);
-
-    if (!authorized && bearerToken && anonKey) {
-      const anonClient = createClient(supabaseUrl, anonKey);
-      const { data: { user } } = await anonClient.auth.getUser(bearerToken);
-      if (user) {
-        // Filter by eligible roles first so users with multiple role rows are handled correctly.
-        const { data: roleRows } = await supabaseClient
-          .from('user_roles').select('role')
-          .eq('user_id', user.id)
-          .in('role', ['admin', 'manager', 'operator', 'coordinator'])
-          .limit(1);
-        authorized = !!(roleRows && roleRows.length > 0);
-      }
-    }
-
-    if (!authorized) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    )
 
     console.log('Starting auto-promotion check...')
 
@@ -163,15 +121,14 @@ serve(async (req) => {
       promoted: results,
       stuckDetected: stuckJobs?.length || 0
     }), {
-      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,
     })
 
-  } catch (error: unknown) {
+  } catch (error) {
     console.error('Unexpected error:', error)
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    return new Response(JSON.stringify({ error: message }), {
-      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+    return new Response(JSON.stringify({ error: error.message }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 500,
     })
   }
