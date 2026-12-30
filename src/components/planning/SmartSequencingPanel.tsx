@@ -9,9 +9,9 @@ import {
 import { 
   BrainCircuit, ArrowRight, Zap, AlertTriangle, 
   CheckCircle2, Sparkles, ChevronRight, LayoutPanelTop,
-  Search, Filter, Clock, TrendingDown, TrendingUp, Info, Activity
+  Search, Filter, Clock, TrendingDown, TrendingUp, Info
 } from 'lucide-react';
-import { useSmartSequencingWithActions as useSmartSequencing, SequencingSuggestion } from '@/hooks/useSmartSequencingWithActions';
+import { useSmartSequencing, SequencingSuggestion } from '@/hooks/useSmartSequencing';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -19,9 +19,46 @@ import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 
 export function SmartSequencingPanel() {
-  const { suggestions, totalSavings, hasSuggestions, applySequencing, isApplying } = useSmartSequencing();
+  const { suggestions, totalSavings, hasSuggestions } = useSmartSequencing();
+  const [isApplying, setIsApplying] = useState(false);
+  const [selectedMachine, setSelectedMachine] = useState<string | null>(null);
   const [suggestionToDetail, setSuggestionToDetail] = useState<SequencingSuggestion | null>(null);
   const queryClient = useQueryClient();
+
+  const handleApplyOptimization = async (suggestion: SequencingSuggestion) => {
+    setIsApplying(true);
+    try {
+      // Update each job's start_time according to the optimized sequence
+      const updates = suggestion.optimizedSequence.map((job, index) => {
+        // Simple logic: maintain same dates but update start_time sequence
+        const hour = 7 + Math.floor(index / 2);
+        const minute = (index % 2) * 30;
+        const startTime = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+        
+        return supabase
+          .from('jobs')
+          .update({ 
+            start_time: startTime,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', job.id);
+      });
+
+      await Promise.all(updates);
+      
+      toast.success(`Sequenciamento otimizado para ${suggestion.machineName}`, {
+        description: `Economia estimada: ${suggestion.estimatedSavings} minutos de setup.`,
+        icon: <Zap className="h-4 w-4 text-yellow-400" />
+      });
+      
+      queryClient.invalidateQueries({ queryKey: ['jobs'] });
+    } catch (error) {
+      console.error('Error applying optimization:', error);
+      toast.error('Erro ao aplicar otimização');
+    } finally {
+      setIsApplying(false);
+    }
+  };
 
   if (!hasSuggestions) {
     return null;
@@ -73,46 +110,25 @@ export function SmartSequencingPanel() {
                   {suggestion.machineCode}
                 </Badge>
                 <div className="flex flex-col items-end gap-1">
-                  <div className="flex items-center gap-1.5">
-                    <Badge variant="outline" className={cn(
-                      "text-[9px] font-black uppercase px-1.5 h-4",
-                      suggestion.setupComplexity === 'high' ? "bg-red-500/10 text-red-500 border-red-500/20" : 
-                      suggestion.setupComplexity === 'medium' ? "bg-amber-500/10 text-amber-500 border-amber-500/20" : 
-                      "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
-                    )}>
-                      Setup {suggestion.setupComplexity === 'high' ? 'Complexo' : suggestion.setupComplexity === 'medium' ? 'Médio' : 'Simples'}
-                    </Badge>
+                  <div className="flex items-center gap-1 text-xs font-medium text-yellow-400">
+                    <Zap className="h-3 w-3" />
+                    {suggestion.estimatedSavings} min economizados
                   </div>
-                  <div className="flex items-center gap-1 text-xs font-bold text-yellow-500">
-                    <Zap className="h-3 w-3 fill-yellow-500/20" />
-                    -{suggestion.estimatedSavings}m setup
-                  </div>
-                  <div className={cn(
-                    "text-[10px] font-black flex items-center gap-1 uppercase tracking-tighter",
-                    suggestion.bottleneckRisk === 'high' ? "text-red-500" : suggestion.bottleneckRisk === 'medium' ? "text-amber-500" : "text-emerald-500"
-                  )}>
-                    <Activity className="h-2.5 w-2.5" />
-                    {suggestion.bottleneckRisk === 'high' ? 'Crítico' : suggestion.bottleneckRisk === 'medium' ? 'Alerta' : 'Estável'}
-                  </div>
+                  {suggestion.estimatedColumnTime && (
+                    <div className="text-[9px] text-muted-foreground font-mono flex items-center gap-1">
+                      <Clock className="h-2 w-2" />
+                      Carga: {suggestion.estimatedColumnTime}
+                    </div>
+                  )}
                 </div>
               </div>
 
-              <h3 className="font-bold text-sm mb-1 group-hover:text-primary transition-colors">{suggestion.machineName}</h3>
-              <div className="flex items-center gap-2 mb-4">
-                <p className="text-xs text-muted-foreground">{suggestion.techniqueName}</p>
-                <div className="h-1 w-1 rounded-full bg-muted-foreground/30" />
-                <div className="flex items-center gap-1">
-                   <Clock className="h-3 w-3 text-muted-foreground" />
-                   <span className="text-[10px] font-bold text-muted-foreground uppercase">{suggestion.totalMinutes}m carga</span>
-                </div>
-              </div>
+              <h3 className="font-bold text-sm mb-1">{suggestion.machineName}</h3>
+              <p className="text-xs text-muted-foreground mb-4">{suggestion.techniqueName}</p>
 
-              <div className="space-y-2 mb-4 bg-muted/20 p-2 rounded-lg border border-border/50">
-                <div className="flex items-center justify-between text-[9px] font-black text-muted-foreground uppercase tracking-wider">
-                  <div className="flex items-center gap-1">
-                    <LayoutPanelTop className="h-2.5 w-2.5" />
-                    Agrupamento AI
-                  </div>
+              <div className="space-y-2 mb-4">
+                <div className="flex items-center justify-between text-[10px] text-muted-foreground uppercase tracking-widest">
+                  <span>Agrupamento por Cor</span>
                   <span>{suggestion.optimizedSequence.length} jobs</span>
                 </div>
                 <div className="flex gap-1">
@@ -137,7 +153,7 @@ export function SmartSequencingPanel() {
                   className="flex-1 h-8 text-xs gap-2 bg-primary/10 hover:bg-primary/20 text-primary border-none"
                   onClick={(e) => {
                     e.stopPropagation();
-                    applySequencing(suggestion);
+                    handleApplyOptimization(suggestion);
                   }}
                   disabled={isApplying}
                 >
@@ -175,21 +191,7 @@ export function SmartSequencingPanel() {
           </DialogHeader>
 
           {suggestionToDetail && (
-            <div className="space-y-6 my-4 overflow-x-hidden">
-              <div className="flex items-center gap-2 p-3 rounded-lg bg-primary/5 border border-primary/20">
-                <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-black text-xs">
-                  {suggestionToDetail.aiPriorityScore}
-                </div>
-                <div>
-                  <p className="text-[10px] font-black text-primary uppercase tracking-widest leading-none">Score de Prioridade IA</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">Baseado em criticidade de jobs e otimização de setup</p>
-                </div>
-                <div className="ml-auto flex items-center gap-1">
-                   <div className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-                   <span className="text-[9px] font-bold text-primary uppercase">Alta Eficiência</span>
-                </div>
-              </div>
-
+            <div className="space-y-6 my-4">
               <div className="grid grid-cols-2 gap-4">
                 <Card className="bg-muted/30 border-none p-4">
                   <h4 className="text-[10px] font-bold text-muted-foreground uppercase mb-3">Status Atual</h4>
@@ -197,7 +199,7 @@ export function SmartSequencingPanel() {
                     {suggestionToDetail.currentSequence.slice(0, 5).map((job, i) => (
                       <div key={job.id} className="flex items-center gap-2 text-[11px] opacity-60">
                         <span className="w-4 h-4 flex items-center justify-center rounded-full bg-muted text-[9px]">{i + 1}</span>
-                        <span className="truncate flex-1">{job.order_number} - {job.client}</span>
+                        <span className="truncate flex-1">{job.client}</span>
                         <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: job.gravure_color || '#444' }} />
                       </div>
                     ))}
@@ -219,7 +221,7 @@ export function SmartSequencingPanel() {
                     {suggestionToDetail.optimizedSequence.slice(0, 5).map((job, i) => (
                       <div key={job.id} className="flex items-center gap-2 text-[11px] font-medium">
                         <span className="w-4 h-4 flex items-center justify-center rounded-full bg-primary/20 text-primary text-[9px] font-bold">{i + 1}</span>
-                        <span className="truncate flex-1">{job.order_number} - {job.client}</span>
+                        <span className="truncate flex-1">{job.client}</span>
                         <div className="w-1.5 h-1.5 rounded-full shadow-[0_0_5px_rgba(255,255,255,0.2)]" style={{ backgroundColor: job.gravure_color || '#444' }} />
                       </div>
                     ))}
@@ -230,29 +232,22 @@ export function SmartSequencingPanel() {
                 </Card>
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="grid grid-cols-3 gap-4">
                 <div className="p-3 rounded-lg bg-yellow-500/5 border border-yellow-500/10 text-center">
                   <p className="text-[9px] text-yellow-500/70 uppercase font-bold mb-1">Economia Setup</p>
                   <p className="text-xl font-bold text-yellow-500">{suggestionToDetail.estimatedSavings}m</p>
                 </div>
                 <div className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/10 text-center">
                   <p className="text-[9px] text-blue-500/70 uppercase font-bold mb-1">Carga Estimada</p>
-                  <p className="text-xl font-bold text-blue-500">{suggestionToDetail.totalMinutes}m</p>
-                </div>
-                <div className="p-3 rounded-lg bg-purple-500/5 border border-purple-500/10 text-center">
-                  <p className="text-[9px] text-purple-500/70 uppercase font-bold mb-1">Redução Trocas</p>
-                  <p className="text-xl font-bold text-purple-500">{suggestionToDetail.currentChanges} → {suggestionToDetail.optimizedChanges}</p>
+                  <p className="text-xl font-bold text-blue-500">{suggestionToDetail.estimatedColumnTime}</p>
                 </div>
                 <div className="p-3 rounded-lg bg-green-500/5 border border-green-500/10 text-center">
-                  <p className="text-[9px] text-green-500/70 uppercase font-bold mb-1">Total Peças</p>
-                  <p className="text-lg font-bold text-green-500">{suggestionToDetail.totalQuantity.toLocaleString()}</p>
+                  <p className="text-[9px] text-green-500/70 uppercase font-bold mb-1">Produtividade</p>
+                  <p className="text-xl font-bold text-green-500">+{Math.round((suggestionToDetail.estimatedSavings / (suggestionToDetail.totalMinutes || 1)) * 100)}%</p>
                 </div>
               </div>
 
-              <div className="p-4 rounded-lg bg-primary/5 border border-primary/20 relative overflow-hidden">
-                <div className="absolute -bottom-2 -right-2 opacity-5 rotate-12">
-                   <BrainCircuit className="h-16 w-16" />
-                </div>
+              <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
                 <h4 className="text-xs font-bold mb-2 flex items-center gap-2">
                   <Info className="h-3.5 w-3.5" />
                   Recomendações IA
@@ -269,13 +264,7 @@ export function SmartSequencingPanel() {
                   {suggestionToDetail.bottleneckRisk === 'high' && (
                     <li className="flex items-start gap-2 text-red-400 font-medium">
                       <AlertTriangle className="h-3 w-3 mt-0.5" />
-                      Carga de trabalho elevada detectada para este equipamento nas próximas 24h. Recomenda-se remanejamento de carga para evitar atrasos.
-                    </li>
-                  )}
-                  {suggestionToDetail.estimatedSavings > 30 && (
-                    <li className="flex items-start gap-2 text-green-400 font-medium">
-                      <Zap className="h-3 w-3 mt-0.5" />
-                      Economia significativa detectada. Esta otimização liberará mais de 30min de capacidade.
+                      Carga de trabalho elevada detectada para este equipamento nas próximas 24h.
                     </li>
                   )}
                 </ul>
@@ -289,7 +278,7 @@ export function SmartSequencingPanel() {
               size="sm" 
               className="gap-2 bg-primary hover:bg-primary/90"
               onClick={() => {
-                if (suggestionToDetail) applySequencing(suggestionToDetail);
+                if (suggestionToDetail) handleApplyOptimization(suggestionToDetail);
                 setSuggestionToDetail(null);
               }}
               disabled={isApplying}
