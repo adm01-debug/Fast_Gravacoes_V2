@@ -1,4 +1,5 @@
 import { MainLayout } from '@/components/layout/MainLayout';
+import { HooksExamplesSection } from '@/components/design-system/HooksExamplesSection';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -182,7 +183,8 @@ import {
   Building,
   Factory,
   Warehouse,
-  type LucideIcon
+  type LucideIcon,
+  Pause
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { 
@@ -207,16 +209,91 @@ import {
 
 export default function DesignSystemPage() {
   const [activeTab, setActiveTab] = useState("overview");
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [systemPrefersReducedMotion, setSystemPrefersReducedMotion] = useState(false);
+
+  // Detect system preference for reduced motion
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setSystemPrefersReducedMotion(mediaQuery.matches);
+    
+    const handler = (e: MediaQueryListEvent) => setSystemPrefersReducedMotion(e.matches);
+    mediaQuery.addEventListener('change', handler);
+    return () => mediaQuery.removeEventListener('change', handler);
+  }, []);
+
+  // Apply/remove reduced motion simulation class
+  useEffect(() => {
+    if (reducedMotion) {
+      document.documentElement.classList.add('simulate-reduced-motion');
+    } else {
+      document.documentElement.classList.remove('simulate-reduced-motion');
+    }
+    return () => {
+      document.documentElement.classList.remove('simulate-reduced-motion');
+    };
+  }, [reducedMotion]);
+
+  const isReducedMotionActive = reducedMotion || systemPrefersReducedMotion;
 
   return (
     <MainLayout>
       <div className="p-6 space-y-8 max-w-7xl mx-auto">
+        {/* Floating Reduced Motion Indicator */}
+        {isReducedMotionActive && (
+          <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2 px-3 py-2 rounded-full bg-warning/90 text-warning-foreground shadow-lg border border-warning/50 backdrop-blur-sm">
+            <Pause className="h-4 w-4" />
+            <span className="text-xs font-medium">
+              {systemPrefersReducedMotion && !reducedMotion 
+                ? 'Reduced Motion (Sistema)' 
+                : 'Reduced Motion (Simulado)'}
+            </span>
+            {reducedMotion && (
+              <button 
+                onClick={() => setReducedMotion(false)}
+                className="ml-1 p-0.5 rounded-full hover:bg-warning-foreground/20 transition-colors"
+                title="Desativar simulação"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Header */}
-        <div className="space-y-2">
-          <h1 className="text-4xl font-display font-bold gradient-text">Design System</h1>
-          <p className="text-muted-foreground">
-            Biblioteca completa de componentes, variantes e animações do sistema.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="space-y-2">
+            <h1 className="text-4xl font-display font-bold gradient-text">Design System</h1>
+            <p className="text-muted-foreground">
+              Biblioteca completa de componentes, variantes e animações do sistema.
+            </p>
+          </div>
+          
+          {/* Reduced Motion Toggle */}
+          <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border border-border">
+            <div className="flex items-center gap-2">
+              <Activity className={`h-4 w-4 ${isReducedMotionActive ? 'text-muted-foreground' : 'text-primary animate-pulse'}`} />
+              <Label htmlFor="reduced-motion-toggle" className="text-sm font-medium cursor-pointer">
+                Simular Reduced Motion
+              </Label>
+            </div>
+            <Switch 
+              id="reduced-motion-toggle"
+              checked={reducedMotion}
+              onCheckedChange={setReducedMotion}
+              disabled={systemPrefersReducedMotion}
+            />
+            {systemPrefersReducedMotion && (
+              <Badge variant="outline" className="text-xs border-warning text-warning">
+                Sistema
+              </Badge>
+            )}
+            {reducedMotion && !systemPrefersReducedMotion && (
+              <Badge variant="secondary" className="text-xs">
+                Ativo
+              </Badge>
+            )}
+          </div>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
@@ -287,6 +364,9 @@ export default function DesignSystemPage() {
             <TabsTrigger value="changelog" className="data-[state=active]:gradient-primary data-[state=active]:text-white">
               Changelog
             </TabsTrigger>
+            <TabsTrigger value="hooks" className="data-[state=active]:gradient-primary data-[state=active]:text-white">
+              Hooks
+            </TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
@@ -342,6 +422,8 @@ export default function DesignSystemPage() {
                   <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes Gaming/Gradiente</h4>
                   <div className="flex flex-wrap gap-3">
                     <Button variant="gradient">Gradient</Button>
+                    <Button variant="gradient-subtle">Gradient Subtle</Button>
+                    <Button variant="gradient-intense">Gradient Intense</Button>
                     <Button variant="gradient-secondary">Gradient Secondary</Button>
                     <Button variant="gradient-success">Gradient Success</Button>
                     <Button variant="glow">Glow</Button>
@@ -350,13 +432,49 @@ export default function DesignSystemPage() {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <CodeBlock code={'<Button variant="gradient">\n  Texto\n</Button>'} label="Gradient" />
-                    <CodeBlock code={'<Button variant="gradient-secondary">\n  Texto\n</Button>'} label="Gradient Secondary" />
-                    <CodeBlock code={'<Button variant="gradient-success">\n  Texto\n</Button>'} label="Gradient Success" />
+                    <CodeBlock code={'<Button variant="gradient-subtle">\n  Texto\n</Button>'} label="Gradient Subtle (Novo)" />
+                    <CodeBlock code={'<Button variant="gradient-intense">\n  Texto\n</Button>'} label="Gradient Intense (Novo)" />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <CodeBlock code={'<Button variant="gradient-secondary">\n  Texto\n</Button>'} label="Gradient Secondary" />
+                    <CodeBlock code={'<Button variant="gradient-success">\n  Texto\n</Button>'} label="Gradient Success" />
                     <CodeBlock code={'<Button variant="glow">\n  Texto\n</Button>'} label="Glow" />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <CodeBlock code={'<Button variant="glass">\n  Texto\n</Button>'} label="Glass" />
                     <CodeBlock code={'<Button variant="premium">\n  Texto\n</Button>'} label="Premium" />
+                  </div>
+                </div>
+
+                {/* Gradient States */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Estados de Gradiente</h4>
+                  <p className="text-sm text-muted-foreground">Os botões gradient agora possuem transições de cor para estados hover, active e disabled.</p>
+                  <div className="flex flex-wrap gap-3 items-center">
+                    <Button variant="gradient">Normal</Button>
+                    <span className="text-muted-foreground">→</span>
+                    <Button variant="gradient" className="gradient-primary-hover">Hover</Button>
+                    <span className="text-muted-foreground">→</span>
+                    <Button variant="gradient" className="gradient-primary-active">Active</Button>
+                    <span className="text-muted-foreground">→</span>
+                    <Button variant="gradient" disabled>Disabled</Button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <CodeBlock 
+                      code={`.gradient-primary { /* Normal state */ }
+.gradient-primary-hover { /* Hover: lighter tones */ }
+.gradient-primary-active { /* Active: darker tones */ }
+.gradient-primary-disabled { /* Disabled: desaturated */ }`} 
+                      label="Classes CSS de Estado" 
+                    />
+                    <CodeBlock 
+                      code={`// Aplicado automaticamente no Button
+variant="gradient" // Usa transições automáticas
+                      
+// Para uso manual em outros elementos:
+className="gradient-primary-subtle"`} 
+                      label="Uso" 
+                    />
                   </div>
                 </div>
 
@@ -1054,7 +1172,8 @@ export default function DesignSystemPage() {
 
                 {/* Status Badges */}
                 <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Status Badges</h4>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Status Badges (9 variantes)</h4>
+                  <p className="text-xs text-muted-foreground">Badges específicas para status de jobs no sistema de agendamento</p>
                   <div className="flex flex-wrap gap-3">
                     <StatusBadge status="queue" />
                     <StatusBadge status="ready" />
@@ -1065,6 +1184,65 @@ export default function DesignSystemPage() {
                     <StatusBadge status="cancelled" />
                     <StatusBadge status="delayed" />
                     <StatusBadge status="rework" />
+                  </div>
+                </div>
+
+                {/* StatusBadge Sizes */}
+                <div className="space-y-3">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tamanhos de StatusBadge</h4>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <div className="flex flex-col items-center gap-2">
+                      <StatusBadge status="production" size="sm" />
+                      <span className="text-xs text-muted-foreground">sm</span>
+                    </div>
+                    <div className="flex flex-col items-center gap-2">
+                      <StatusBadge status="production" size="md" />
+                      <span className="text-xs text-muted-foreground">md (default)</span>
+                    </div>
+                    <div className="flex flex-col items-center gap-2">
+                      <StatusBadge status="production" size="lg" />
+                      <span className="text-xs text-muted-foreground">lg</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* StatusBadge with Animation */}
+                <div className="space-y-3">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">StatusBadge Animadas</h4>
+                  <p className="text-xs text-muted-foreground">Prop <code className="text-primary">animated</code> ativa animações específicas por status</p>
+                  <div className="flex flex-wrap gap-3">
+                    <StatusBadge status="ready" animated />
+                    <StatusBadge status="production" animated />
+                    <StatusBadge status="delayed" animated />
+                  </div>
+                  <div className="p-3 rounded-lg bg-muted/50 border border-border">
+                    <p className="text-xs text-muted-foreground">
+                      <strong className="text-foreground">Animações por status:</strong><br />
+                      • <code className="text-primary">ready</code>: pulse suave (animate-pulse-soft)<br />
+                      • <code className="text-primary">production</code>: streak de fogo (streak-fire)<br />
+                      • <code className="text-primary">delayed</code>: streak de fogo (streak-fire)
+                    </p>
+                  </div>
+                </div>
+
+                {/* StatusBadge without Icon */}
+                <div className="space-y-3">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">StatusBadge sem Ícone</h4>
+                  <div className="flex flex-wrap gap-3">
+                    <StatusBadge status="production" showIcon={false} />
+                    <StatusBadge status="finished" showIcon={false} />
+                    <StatusBadge status="delayed" showIcon={false} />
+                  </div>
+                </div>
+
+                {/* StatusBadge Pop Animation */}
+                <div className="space-y-3">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Animação Pop Automática</h4>
+                  <p className="text-xs text-muted-foreground">StatusBadge detecta mudanças de status e aplica <code className="text-primary">animate-pop</code> automaticamente</p>
+                  <div className="p-3 rounded-lg bg-info/10 border border-info/30">
+                    <p className="text-xs text-info">
+                      Quando o status muda, a badge automaticamente executa uma animação pop para chamar atenção do usuário.
+                    </p>
                   </div>
                 </div>
 
@@ -1100,15 +1278,30 @@ export default function DesignSystemPage() {
                     />
                   </div>
                   
-                  {/* Status Badges */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {/* Status Badges - Expanded */}
+                  <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider pt-2">StatusBadge Props</h5>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                     <CodeBlock 
                       code={'<StatusBadge status="production" />'} 
-                      label="Status Badge"
+                      label="Básico"
                     />
                     <CodeBlock 
-                      code={'<StatusBadge status="finished" />'} 
-                      label="Status Finished"
+                      code={'<StatusBadge \n  status="production" \n  size="lg" \n/>'} 
+                      label="Com tamanho"
+                    />
+                    <CodeBlock 
+                      code={'<StatusBadge \n  status="production" \n  animated \n/>'} 
+                      label="Com animação"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <CodeBlock 
+                      code={'<StatusBadge \n  status="finished" \n  showIcon={false} \n/>'} 
+                      label="Sem ícone"
+                    />
+                    <CodeBlock 
+                      code={'// Status disponíveis:\n// queue, ready, scheduled,\n// production, finished, paused,\n// cancelled, delayed, rework'} 
+                      label="Lista de status"
                     />
                   </div>
                 </div>
@@ -1353,7 +1546,7 @@ export default function DesignSystemPage() {
 
                 {/* Gradients */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Gradientes</h4>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Gradientes Base</h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-2">
                       <div className="h-20 rounded-lg gradient-primary" />
@@ -1370,6 +1563,169 @@ export default function DesignSystemPage() {
                       <p className="text-sm font-medium">Gradient Success</p>
                       <p className="text-xs text-muted-foreground">.gradient-success</p>
                     </div>
+                  </div>
+                </div>
+
+                {/* New Gradient Variants */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Gradientes Primary - Variantes</h4>
+                  <p className="text-sm text-muted-foreground">Variantes de intensidade do gradiente primary para diferentes contextos de UI</p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="space-y-2">
+                      <div className="h-24 rounded-lg gradient-primary-subtle flex items-center justify-center">
+                        <span className="text-sm font-medium text-foreground">Subtle</span>
+                      </div>
+                      <p className="text-sm font-medium">Gradient Primary Subtle</p>
+                      <p className="text-xs text-muted-foreground">.gradient-primary-subtle</p>
+                      <p className="text-xs text-muted-foreground/70">Uso: backgrounds suaves, cards secundários</p>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="h-24 rounded-lg gradient-primary flex items-center justify-center">
+                        <span className="text-sm font-medium text-primary-foreground">Default</span>
+                      </div>
+                      <p className="text-sm font-medium">Gradient Primary</p>
+                      <p className="text-xs text-muted-foreground">.gradient-primary</p>
+                      <p className="text-xs text-muted-foreground/70">Uso: CTAs principais, destaques</p>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="h-24 rounded-lg gradient-primary-intense flex items-center justify-center">
+                        <span className="text-sm font-medium text-primary-foreground">Intense</span>
+                      </div>
+                      <p className="text-sm font-medium">Gradient Primary Intense</p>
+                      <p className="text-xs text-muted-foreground">.gradient-primary-intense</p>
+                      <p className="text-xs text-muted-foreground/70">Uso: botões premium, destaques fortes</p>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="h-24 rounded-lg gradient-primary-vivid flex items-center justify-center">
+                        <span className="text-sm font-medium text-primary-foreground">Vivid</span>
+                      </div>
+                      <p className="text-sm font-medium">Gradient Primary Vivid</p>
+                      <p className="text-xs text-muted-foreground">.gradient-primary-vivid</p>
+                      <p className="text-xs text-muted-foreground/70">Uso: badges especiais, animações</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Gradient Usage Examples */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Uso</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-3">
+                      <p className="text-sm font-medium">Cards com Gradientes</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="p-4 rounded-lg gradient-primary-subtle border border-border/50">
+                          <p className="text-sm font-medium">Card Subtle</p>
+                          <p className="text-xs text-muted-foreground mt-1">Background suave</p>
+                        </div>
+                        <div className="p-4 rounded-lg gradient-primary">
+                          <p className="text-sm font-medium text-primary-foreground">Card Primary</p>
+                          <p className="text-xs text-primary-foreground/80 mt-1">Destaque principal</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="space-y-3">
+                      <p className="text-sm font-medium">Botões com Gradientes</p>
+                      <div className="flex flex-wrap gap-3">
+                        <Button variant="gradient-subtle" size="sm">Subtle</Button>
+                        <Button variant="gradient" size="sm">Default</Button>
+                        <Button variant="gradient-intense" size="sm">Intense</Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Gradient Code Examples */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Código CSS</h4>
+                  <CodeBlock 
+                    label="index.css"
+                    showLineNumbers
+                    code={`/* Gradientes Primary - Definições em index.css */
+
+/* Subtle - Para backgrounds suaves */
+.gradient-primary-subtle {
+  background: linear-gradient(
+    135deg, 
+    hsl(var(--primary) / 0.1) 0%, 
+    hsl(var(--primary) / 0.2) 100%
+  );
+}
+
+/* Default - Gradiente padrão */
+.gradient-primary {
+  background: linear-gradient(
+    135deg, 
+    hsl(var(--primary)) 0%, 
+    hsl(var(--primary-glow)) 100%
+  );
+}
+
+/* Intense - Para destaques fortes */
+.gradient-primary-intense {
+  background: linear-gradient(
+    135deg, 
+    hsl(var(--primary)) 0%, 
+    hsl(calc(var(--primary-hue) + 15) 85% 55%) 100%
+  );
+}
+
+/* Vivid - Máxima saturação */
+.gradient-primary-vivid {
+  background: linear-gradient(
+    135deg, 
+    hsl(var(--primary)) 0%, 
+    hsl(calc(var(--primary-hue) + 30) 100% 50%) 50%,
+    hsl(var(--primary)) 100%
+  );
+}`}
+                  />
+                </div>
+
+                {/* Gradient Comparison Table */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Comparação de Variantes</h4>
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Variante</TableHead>
+                          <TableHead>Classe CSS</TableHead>
+                          <TableHead>Intensidade</TableHead>
+                          <TableHead>Caso de Uso</TableHead>
+                          <TableHead>Preview</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        <TableRow>
+                          <TableCell className="font-medium">Subtle</TableCell>
+                          <TableCell><code className="text-xs text-primary">.gradient-primary-subtle</code></TableCell>
+                          <TableCell>10-20%</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">Backgrounds, cards secundários</TableCell>
+                          <TableCell><div className="w-16 h-6 rounded gradient-primary-subtle" /></TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">Default</TableCell>
+                          <TableCell><code className="text-xs text-primary">.gradient-primary</code></TableCell>
+                          <TableCell>100%</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">CTAs, botões principais</TableCell>
+                          <TableCell><div className="w-16 h-6 rounded gradient-primary" /></TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">Intense</TableCell>
+                          <TableCell><code className="text-xs text-primary">.gradient-primary-intense</code></TableCell>
+                          <TableCell>120%</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">Botões premium, headers</TableCell>
+                          <TableCell><div className="w-16 h-6 rounded gradient-primary-intense" /></TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">Vivid</TableCell>
+                          <TableCell><code className="text-xs text-primary">.gradient-primary-vivid</code></TableCell>
+                          <TableCell>150%</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">Badges especiais, animações</TableCell>
+                          <TableCell><div className="w-16 h-6 rounded gradient-primary-vivid" /></TableCell>
+                        </TableRow>
+                      </TableBody>
+                    </Table>
                   </div>
                 </div>
               </CardContent>
@@ -2039,6 +2395,12 @@ export default function DesignSystemPage() {
           <TabsContent value="changelog" className="space-y-6">
             <BackToOverviewButton onNavigate={setActiveTab} />
             <ChangelogSection />
+          </TabsContent>
+
+          {/* Hooks Tab */}
+          <TabsContent value="hooks" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
+            <HooksExamplesSection />
           </TabsContent>
         </Tabs>
       </div>
@@ -6446,7 +6808,7 @@ function AnimationsSection() {
             Componentes com Bounce-In
             <Badge className="ml-2 bg-success/20 text-success border-success/30">Integrado</Badge>
           </CardTitle>
-          <CardDescription>10 componentes UI que usam animate-bounce-in por padrão para entrada dinâmica</CardDescription>
+          <CardDescription>16 componentes UI com bounce-in + 3 sub-menus + Collapsible com accordion</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <Alert className="border-info bg-info/10">
@@ -6690,48 +7052,113 @@ function AnimationsSection() {
                 Clique direito em elementos para ver o bounce-in no menu.
               </p>
             </div>
+
+            {/* Menubar */}
+            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-md bg-info/20 flex items-center justify-center">
+                  <Menu className="h-4 w-4 text-info" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold">Menubar</h4>
+                  <p className="text-xs text-muted-foreground">Barra de menu</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Menus e sub-menus com bounce-in.
+              </p>
+            </div>
+
+            {/* NavigationMenu */}
+            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-md bg-success/20 flex items-center justify-center">
+                  <Navigation className="h-4 w-4 text-success" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold">NavigationMenu</h4>
+                  <p className="text-xs text-muted-foreground">Menu de navegação</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Conteúdo de navegação com bounce-in.
+              </p>
+            </div>
+
+            {/* Select */}
+            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-md bg-warning/20 flex items-center justify-center">
+                  <ChevronDown className="h-4 w-4 text-warning" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold">Select</h4>
+                  <p className="text-xs text-muted-foreground">Dropdown de seleção</p>
+                </div>
+              </div>
+              <Select>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Testar Select" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">Opção 1</SelectItem>
+                  <SelectItem value="2">Opção 2</SelectItem>
+                  <SelectItem value="3">Opção 3</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Sub-menus section */}
+          <div className="space-y-3 pt-4 border-t border-border">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Sub-menus (também com bounce-in)</h4>
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="outline" className="text-xs">MenubarSubContent</Badge>
+              <Badge variant="outline" className="text-xs">DropdownMenuSubContent</Badge>
+              <Badge variant="outline" className="text-xs">ContextMenuSubContent</Badge>
+            </div>
+          </div>
+
+          {/* Collapsible section */}
+          <div className="space-y-3 pt-4 border-t border-border">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Animação de Expansão (Accordion)</h4>
+            <div className="flex items-center gap-4">
+              <Badge className="bg-secondary text-secondary-foreground">Collapsible</Badge>
+              <Badge className="bg-secondary text-secondary-foreground">Accordion</Badge>
+              <span className="text-xs text-muted-foreground">Usam animate-accordion-down/up</span>
+            </div>
           </div>
 
           {/* Code Example */}
           <div className="space-y-3 pt-4 border-t border-border">
             <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Como foi implementado</h4>
             <CodeBlock 
-              code={`// Dialog & AlertDialog - data-[state=open]:animate-bounce-in
+              code={`// Componentes flutuantes (16 total)
+// Dialog, AlertDialog, Popover, Tooltip, DropdownMenu,
+// HoverCard, Drawer, Alert, Sheet, ContextMenu,
+// Menubar, NavigationMenu, Select
+
+// Padrão: data-[state=open]:animate-bounce-in
 <DialogContent className={cn(
   "... data-[state=open]:animate-bounce-in ...",
   className
 )}>
 
-// Popover - data-[state=open]:animate-bounce-in
-<PopoverContent className={cn(
+// Sub-menus (3 total)
+// MenubarSubContent, DropdownMenuSubContent, ContextMenuSubContent
+<DropdownMenuSubContent className={cn(
   "... data-[state=open]:animate-bounce-in ...",
   className
 )}>
 
-// Sheet - data-[state=open]:animate-bounce-in
-const sheetVariants = cva(
-  "... data-[state=open]:animate-bounce-in ...",
-  { variants: { ... } }
-);
-
-// ContextMenu - data-[state=open]:animate-bounce-in
-<ContextMenuContent className={cn(
-  "... data-[state=open]:animate-bounce-in ...",
+// Componentes de expansão
+// Collapsible, Accordion
+<CollapsibleContent className={cn(
+  "... data-[state=open]:animate-accordion-down ...",
+  "... data-[state=closed]:animate-accordion-up ...",
   className
-)}>
-
-// Tooltip - animate-bounce-in direto
-<TooltipContent className={cn(
-  "... animate-bounce-in ...",
-  className
-)}>
-
-// Alert - animate-bounce-in no base
-const alertVariants = cva(
-  "... animate-bounce-in ...",
-  { variants: { ... } }
-);`} 
-              label="Implementação nos 10 componentes"
+)}>`} 
+              label="Implementação - 16 bounce-in + 3 sub-menus + 2 accordion"
             />
           </div>
 
@@ -6758,6 +7185,148 @@ const alertVariants = cva(
               </div>
               <p className="text-xs text-muted-foreground">Mesma animação em todos os componentes flutuantes</p>
             </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Accessibility - Reduced Motion */}
+      <Card className="card-interactive border-warning/30">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Pause className="h-5 w-5 text-warning" />
+            Acessibilidade - Reduced Motion
+            <Badge className="ml-2 bg-warning/20 text-warning border-warning/30">A11y</Badge>
+          </CardTitle>
+          <CardDescription>Suporte a usuários que preferem menos movimento nas animações</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <Alert className="border-warning bg-warning/10">
+            <AlertTriangle className="h-4 w-4 text-warning" />
+            <AlertTitle className="text-warning">Importante para Acessibilidade</AlertTitle>
+            <AlertDescription>
+              Algumas pessoas têm sensibilidade a animações e podem experienciar náuseas, tonturas ou desconforto. 
+              O sistema respeita automaticamente a preferência <code className="text-primary">prefers-reduced-motion</code>.
+            </AlertDescription>
+          </Alert>
+
+          {/* Como funciona */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Como Funciona</h4>
+            <div className="grid gap-3 md:grid-cols-2">
+              <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+                <h5 className="text-sm font-medium flex items-center gap-2">
+                  <Settings className="h-4 w-4 text-muted-foreground" />
+                  Preferência do Sistema
+                </h5>
+                <p className="text-xs text-muted-foreground">
+                  Quando o usuário ativa "Reduzir Movimento" nas configurações do sistema operacional, 
+                  todas as animações são automaticamente desabilitadas via CSS media query.
+                </p>
+              </div>
+              <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+                <h5 className="text-sm font-medium flex items-center gap-2">
+                  <Zap className="h-4 w-4 text-muted-foreground" />
+                  Toggle de Simulação
+                </h5>
+                <p className="text-xs text-muted-foreground">
+                  Use o toggle "Simular Reduced Motion" no topo desta página para testar 
+                  como a interface se comporta sem animações.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Classes Utilitárias */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Classes Utilitárias</h4>
+            <div className="grid gap-3">
+              <CodeBlock 
+                code={'/* Aplicar apenas quando motion é seguro */\n.motion-safe-only {\n  @media (prefers-reduced-motion: reduce) {\n    animation: none !important;\n    transition: none !important;\n  }\n}'} 
+                label=".motion-safe-only"
+              />
+              <CodeBlock 
+                code={'/* Forçar animação mesmo com reduced-motion */\n.motion-reduce-override {\n  animation-duration: inherit !important;\n  transition-duration: inherit !important;\n}'} 
+                label=".motion-reduce-override (usar com cuidado)"
+              />
+              <CodeBlock 
+                code={'/* Estilos alternativos quando motion é reduzido */\n.reduced-motion-visible {\n  /* Garante visibilidade sem animação */\n  opacity: 1 !important;\n  visibility: visible !important;\n}\n\n.reduced-motion-border {\n  /* Destaque via borda ao invés de animação */\n  border: 2px solid hsl(var(--primary)) !important;\n}'} 
+                label="Estilos Alternativos"
+              />
+            </div>
+          </div>
+
+          {/* O que é desabilitado */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">O que é Desabilitado</h4>
+            <div className="grid gap-2 md:grid-cols-3">
+              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
+                <h5 className="text-xs font-semibold text-destructive mb-2">Animações de Entrada</h5>
+                <ul className="text-xs text-muted-foreground space-y-1">
+                  <li>• animate-fade-in</li>
+                  <li>• animate-scale-in</li>
+                  <li>• animate-bounce-in</li>
+                  <li>• animate-slide-in-*</li>
+                </ul>
+              </div>
+              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
+                <h5 className="text-xs font-semibold text-destructive mb-2">Animações Contínuas</h5>
+                <ul className="text-xs text-muted-foreground space-y-1">
+                  <li>• animate-pulse</li>
+                  <li>• animate-float</li>
+                  <li>• pulse-ring</li>
+                  <li>• wiggle-infinite</li>
+                </ul>
+              </div>
+              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
+                <h5 className="text-xs font-semibold text-destructive mb-2">Efeitos Hover</h5>
+                <ul className="text-xs text-muted-foreground space-y-1">
+                  <li>• hover-lift</li>
+                  <li>• hover-scale</li>
+                  <li>• hover-glow</li>
+                  <li>• glow-* effects</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Boas Práticas */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Boas Práticas</h4>
+            <div className="grid gap-3 md:grid-cols-2">
+              <div className="p-3 rounded-lg bg-success/10 border border-success/20">
+                <div className="flex items-center gap-2 mb-2">
+                  <Check className="h-4 w-4 text-success" />
+                  <h5 className="text-sm font-medium text-success">Fazer</h5>
+                </div>
+                <ul className="text-xs text-muted-foreground space-y-1">
+                  <li>• Usar CSS transforms (performático)</li>
+                  <li>• Manter animações opcionais</li>
+                  <li>• Fornecer alternativas estáticas</li>
+                  <li>• Testar com reduced-motion ativo</li>
+                </ul>
+              </div>
+              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
+                <div className="flex items-center gap-2 mb-2">
+                  <X className="h-4 w-4 text-destructive" />
+                  <h5 className="text-sm font-medium text-destructive">Evitar</h5>
+                </div>
+                <ul className="text-xs text-muted-foreground space-y-1">
+                  <li>• Animações que obscurecem conteúdo</li>
+                  <li>• Flashings rápidos (&lt; 3 por segundo)</li>
+                  <li>• Movimento parallax intenso</li>
+                  <li>• Animações obrigatórias para funcionalidade</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Implementação */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Implementação no Código</h4>
+            <CodeBlock 
+              code={'// Detectar preferência do sistema em React\nconst [prefersReducedMotion, setPrefersReducedMotion] = useState(false);\n\nuseEffect(() => {\n  const mediaQuery = window.matchMedia(\'(prefers-reduced-motion: reduce)\');\n  setPrefersReducedMotion(mediaQuery.matches);\n  \n  const handler = (e) => setPrefersReducedMotion(e.matches);\n  mediaQuery.addEventListener(\'change\', handler);\n  return () => mediaQuery.removeEventListener(\'change\', handler);\n}, []);\n\n// Uso condicional\n<div className={prefersReducedMotion ? \'\' : \'animate-bounce-in\'}>\n  Conteúdo\n</div>'} 
+              label="Detecção em React"
+            />
           </div>
         </CardContent>
       </Card>
@@ -9523,7 +10092,11 @@ function OverviewSection({ onNavigate }: OverviewSectionProps) {
 
   const playConfettiSound = () => {
     try {
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const windowWithWebkit = window as Window & { webkitAudioContext?: typeof AudioContext };
+      const AudioContextClass = window.AudioContext || windowWithWebkit.webkitAudioContext;
+      if (!AudioContextClass) return;
+      
+      const audioContext = new AudioContextClass();
       const now = audioContext.currentTime;
       
       // Create multiple quick ascending notes for celebration effect
