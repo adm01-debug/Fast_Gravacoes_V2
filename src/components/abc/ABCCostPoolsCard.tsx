@@ -1,7 +1,7 @@
 import { Ban, DollarSign, Edit2, Plus, Save } from 'lucide-react';
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -142,16 +142,16 @@ export function ABCCostPoolsCard({
                         <Edit2 className="h-3 w-3" />
                       </Button>
                       {onDeactivatePool && (
-                        <Button
+                        <LoadingButton
                           size="icon"
                           variant="ghost"
                           className="h-7 w-7 text-destructive"
                           aria-label={`Desativar pool ${pool.name}`}
-                          disabled={isSaving}
+                          isLoading={isSaving}
                           onClick={() => setPoolParaDesativar(pool)}
                         >
                           <Ban className="h-3 w-3" />
-                        </Button>
+                        </LoadingButton>
                       )}
                     </div>
                   )}
