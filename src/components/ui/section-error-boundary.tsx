@@ -1,7 +1,6 @@
-import { Component, ErrorInfo, ReactNode } from 'react';
+import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { Button } from './button';
-import { reportarErroDeBoundary } from '@/components/error/boundaryTelemetry';
 
 interface Props {
   children: ReactNode;
@@ -24,7 +23,6 @@ interface State {
  * so the rest of the page remains functional.
  */
 export class SectionErrorBoundary extends Component<Props, State> {
-  public static readonly displayName = 'SectionErrorBoundary';
   constructor(props: Props) {
     super(props);
     this.state = { hasError: false, error: null };
@@ -35,12 +33,9 @@ export class SectionErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    reportarErroDeBoundary(
-      'section-error-boundary',
-      error,
-      errorInfo,
-      this.props.section ? `seção ${this.props.section}` : undefined,
-    );
+    if (import.meta.env.DEV) {
+      console.error(`[SectionErrorBoundary:${this.props.section ?? 'unknown'}]`, error, errorInfo);
+    }
   }
 
   handleRetry = (): void => {
@@ -65,7 +60,6 @@ export class SectionErrorBoundary extends Component<Props, State> {
             size="sm"
             variant="ghost"
             onClick={this.handleRetry}
-            aria-label={section ? `Tentar carregar ${section} novamente` : 'Tentar carregar novamente'}
             className="ml-auto shrink-0 h-7 px-2"
           >
             <RefreshCw className="h-3 w-3" />
