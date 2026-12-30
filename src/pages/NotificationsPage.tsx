@@ -11,15 +11,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Bell, Wrench, Brain, Calendar, Search, Filter, RefreshCw, Wifi, WifiOff, Trash2, CheckCircle2 } from 'lucide-react';
 import { format, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { useDailySummaryNotifications } from '@/hooks/useDailySummaryNotifications';
-import { usePushNotifications } from '@/hooks/usePushNotifications';
-import { useNotificationSounds } from '@/hooks/useNotificationSounds';
-import { useNotifications } from '@/hooks/useNotifications';
+import { useDailySummaryNotifications } from '@/features/notifications';
+import { usePushNotifications } from '@/features/notifications';
+import { useNotificationSounds } from '@/features/notifications';
+import { useNotifications } from '@/features/notifications';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { NotificationStatsCards } from '@/components/notifications/NotificationStatsCards';
-import { NotificationsList } from '@/components/notifications/NotificationsList';
+import { NotificationStatsCards } from '@/features/notifications/components/NotificationStatsCards';
+import { NotificationsList } from '@/features/notifications/components/NotificationsList';
 
 interface MaintenanceAlert {
   id: string; alert_type: string; message: string; is_resolved: boolean; is_read: boolean;
@@ -67,7 +67,7 @@ const NotificationsPage = () => {
   }, [queryClient, playSound, isSoundEnabled]);
 
   useEffect(() => {
-    const channel = supabase.channel('notifications-realtime')
+    const channel = supabase.channel('notifications-page-realtime')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'maintenance_alerts' }, () => handleNewNotification('maintenance'))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'machine_predictions' }, () => handleNewNotification('prediction'))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'daily_summaries' }, () => handleNewNotification('summary'))
@@ -79,17 +79,17 @@ const NotificationsPage = () => {
 
   const { data: maintenanceAlerts, isLoading: isLoadingAlerts, refetch: refetchAlerts } = useQuery({
     queryKey: ['maintenance-alerts-history', dateRange],
-    queryFn: async () => { const { data, error } = await supabase.from('maintenance_alerts').select('*, machines(name, code)').gte('created_at', subDays(new Date(), parseInt(dateRange)).toISOString()).order('created_at', { ascending: false }).limit(100); if (error) throw error; return data as MaintenanceAlert[]; },
+    queryFn: async () => { const { data, error } = await supabase.from('maintenance_alerts').select('*, machines(name, code)').gte('created_at', subDays(new Date(), parseInt(dateRange, 10)).toISOString()).order('created_at', { ascending: false }).limit(100); if (error) throw error; return data as MaintenanceAlert[]; },
   });
 
   const { data: predictions, isLoading: isLoadingPredictions, refetch: refetchPredictions } = useQuery({
     queryKey: ['ml-predictions-history', dateRange],
-    queryFn: async () => { const { data, error } = await supabase.from('machine_predictions').select('*, machines(name, code)').gte('created_at', subDays(new Date(), parseInt(dateRange)).toISOString()).order('created_at', { ascending: false }).limit(100); if (error) throw error; return data as MachinePrediction[]; },
+    queryFn: async () => { const { data, error } = await supabase.from('machine_predictions').select('*, machines(name, code)').gte('created_at', subDays(new Date(), parseInt(dateRange, 10)).toISOString()).order('created_at', { ascending: false }).limit(100); if (error) throw error; return data as MachinePrediction[]; },
   });
 
   const { data: summaries, isLoading: isLoadingSummaries, refetch: refetchSummaries } = useQuery({
     queryKey: ['daily-summaries-history', dateRange],
-    queryFn: async () => { const { data, error } = await supabase.from('daily_summaries').select('*').gte('created_at', subDays(new Date(), parseInt(dateRange)).toISOString()).order('created_at', { ascending: false }).limit(30); if (error) throw error; return data as DailySummaryRecord[]; },
+    queryFn: async () => { const { data, error } = await supabase.from('daily_summaries').select('*').gte('created_at', subDays(new Date(), parseInt(dateRange, 10)).toISOString()).order('created_at', { ascending: false }).limit(30); if (error) throw error; return data as DailySummaryRecord[]; },
   });
 
   const notifications = useMemo((): NotificationItem[] => {
