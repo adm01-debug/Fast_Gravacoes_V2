@@ -55,3 +55,12 @@ __pycache__/
 # Supabase CLI update marker is generated locally; linked project metadata is
 # tracked separately for the existing development workflow.
 supabase/.temp/cli-latest
+
+# Claude Code agent worktree checkouts (local scratch, never part of the repo).
+.claude/worktrees/
+
+# gerado pelo contexto.yml na branch contexto (nunca em main); manual/ é texto humano e fica em main
+docs/contexto/*
+!docs/contexto/regras/
+docs/contexto/regras/*
+!docs/contexto/regras/manual/
