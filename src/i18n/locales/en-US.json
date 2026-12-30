@@ -74,7 +74,9 @@
     "close": "Close",
     "finish": "Finish",
     "skip": "Skip",
-    "average": "average"
+    "average": "average",
+    "languageCoverageNote": "Brazilian Portuguese is the official language. English and Spanish are partially covered: some screens stay in Portuguese.",
+    "backToPreviousPage": "Go back to the previous page"
   },
   "intelligence": {
     "title": "Intelligence"
@@ -156,6 +158,7 @@
       "high": "High",
       "urgent": "Urgent"
     },
+    "statusUpdated": "Status updated to {{status}}",
     "statuses": {
       "queue": "Queue",
       "ready": "Ready",
@@ -163,7 +166,11 @@
       "production": "In Production",
       "paused": "Paused",
       "finished": "Finished",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "delayed": "Delayed",
+      "rework": "Rework",
+      "buffer": "Buffer",
+      "packaging": "Packaging"
     },
     "lostPieces": "Lost Pieces",
     "producedQuantity": "Produced Quantity",
@@ -181,7 +188,8 @@
     "deleteConfirmation": "Are you sure you want to delete job {{order}}? This action cannot be undone.",
     "detailsFor": "Details for job {{order}}",
     "instructions": "Instructions",
-    "noJobsFound": "No jobs found"
+    "noJobsFound": "No jobs found",
+    "viewDetailsAndManage": "View details and manage"
   },
   "operators": {
     "title": "Operators",
@@ -340,7 +348,6 @@
       "system": "System"
     },
     "integrations": "Integrations",
-    "bitrix24": "Bitrix24",
     "connected": "Connected",
     "disconnected": "Disconnected",
     "sync": "Sync",
@@ -353,7 +360,19 @@
     "forbidden": "You don't have permission for this action.",
     "notFound": "Resource not found.",
     "validation": "Invalid data. Check the fields.",
-    "serverError": "Server error. Please try again later."
+    "serverError": "Server error. Please try again later.",
+    "boundary": {
+      "titleGeneric": "We couldn't open this screen",
+      "titleInfra": "Infrastructure Failure",
+      "titleSync": "Synchronization Failure",
+      "descGeneric": "Try again. If the problem continues, send the support code to the technical team.",
+      "descInfra": "We detected instability in the telemetry services. The main system keeps operating; try again and, if it persists, send the support code to the technical team.",
+      "descSync": "The real-time connection was interrupted. Try again to restore the data flow. If it persists, send the support code to the technical team.",
+      "authTitle": "We couldn't load authentication",
+      "authDesc": "Try again. If the problem continues, send the support code to the technical team.",
+      "authHint": "If the problem persists, send the support code to the technical team.",
+      "supportCode": "Support code: {{code}}"
+    }
   },
   "validation": {
     "required": "Required field",
@@ -376,6 +395,9 @@
     "newShipment": "New Shipment",
     "editShipment": "Edit Shipment",
     "shipmentDetails": "Shipment Details",
+    "freightCost": "Freight Cost",
+    "insuranceCost": "Insurance Cost",
+    "taxCost": "Tax Cost",
     "trackingCode": "Tracking Code",
     "provider": "Carrier",
     "destination": "Destination",
@@ -399,8 +421,8 @@
   "tracking": {
     "title": "Track your Order",
     "portalName": "Official Tracking Portal",
-    "description": "Enter the OS number or tracking code to check the status in real time.",
-    "placeholder": "Ex: OS-123456",
+    "description": "Enter the order number and the verification code printed on it to follow the status in real time.",
+    "placeholder": "E.g. ORD-1791726972006",
     "trackButton": "Track",
     "trackingButton": "Searching...",
     "orderNotFound": "No order found with this code.",
@@ -416,7 +438,10 @@
       "received": "Received",
       "production": "Production",
       "finished": "Finished"
-    }
+    },
+    "codePlaceholder": "Verification code (4 characters)",
+    "codeHint": "The 4-character code is printed on the order/label next to the order number. If you have the carrier tracking code instead, that works too.",
+    "missingCode": "Also enter the verification code printed on the order."
   },
   "gamification": {
     "ranking": "Operator Ranking",
