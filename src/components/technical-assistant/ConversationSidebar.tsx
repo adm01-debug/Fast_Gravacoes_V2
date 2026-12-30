@@ -115,18 +115,14 @@ export function ConversationSidebar({
                   else groups['Anteriores'].push(conv);
                 });
 
-                return Object.entries(groups).map(([label, items]) => items.length > 0 ? (
+                return Object.entries(groups).map(([label, items]) => items.length > 0 && (
                   <div key={label} className="space-y-2">
                     <h4 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-2">{label}</h4>
                     {items.map((conv) => (
                       <div
                         key={conv.id}
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Abrir conversa ${conv.title}`}
                         onClick={() => onSelect(conv.id)}
-                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(conv.id); } }}
-                        className={`p-3 rounded-xl cursor-pointer transition-all group relative border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        className={`p-3 rounded-xl cursor-pointer transition-all group relative border ${
                           selectedId === conv.id 
                             ? "bg-primary/10 border-primary/30 shadow-sm" 
                             : "hover:bg-muted/50 border-transparent hover:border-border/50"
@@ -134,16 +130,10 @@ export function ConversationSidebar({
                       >
                         {editingId === conv.id ? (
                           <div className="flex items-center gap-2">
-                            {/* eslint-disable-next-line jsx-a11y/no-autofocus -- foco imediato no input de edição inline é UX esperada */}
                             <Input value={editTitle} onChange={(e) => onEditTitleChange(e.target.value)} className="h-7 text-sm" onClick={(e) => e.stopPropagation()} autoFocus />
-                            <div className="flex items-center gap-1">
-                              <Button size="icon" variant="ghost" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); onSaveEdit(conv.id); }}>
-                                <Check className="h-3 w-3" />
-                              </Button>
-                              <Button size="icon" variant="ghost" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); onCancelEdit(); }}>
-                                <X className="h-3 w-3" />
-                              </Button>
-                            </div>
+                            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); onSaveEdit(conv.id); }}>
+                              <Check className="h-3 w-3" />
+                            </Button>
                           </div>
                         ) : (
                           <div className="flex flex-col gap-1">
@@ -167,7 +157,7 @@ export function ConversationSidebar({
                       </div>
                     ))}
                   </div>
-                ) : null);
+                ));
               })()}
             </div>
           )}
