@@ -142,11 +142,11 @@ export function JobTraceabilityTab({ jobId }: JobTraceabilityTabProps) {
                     <div key={comp.id} className="p-3 rounded-lg bg-secondary/30 border border-border/50 space-y-1">
                       <div className="flex justify-between items-center">
                         <span className="text-xs font-bold">{comp.component_name}</span>
-                        <span className="text-xs font-mono bg-background px-1.5 py-0.5 rounded border">
+                        <span className="text-[10px] font-mono bg-background px-1.5 py-0.5 rounded border">
                           {comp.batch_number || 'Sem lote'}
                         </span>
                       </div>
-                      <div className="flex justify-between text-xs text-muted-foreground">
+                      <div className="flex justify-between text-[10px] text-muted-foreground">
                         <span>Qtd: {comp.quantity_used} {comp.unit}</span>
                         <span>Fornecedor: {comp.supplier || 'N/D'}</span>
                       </div>
@@ -178,18 +178,18 @@ export function JobTraceabilityTab({ jobId }: JobTraceabilityTabProps) {
                         <div className="flex-1 space-y-1">
                           <div className="flex justify-between items-center">
                             <span className="text-xs font-bold uppercase tracking-wider">{mov.movement_type}</span>
-                            <span className="text-xs text-muted-foreground">
+                            <span className="text-[10px] text-muted-foreground">
                               {format(new Date(mov.created_at), "dd/MM HH:mm")}
                             </span>
                           </div>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-[10px] text-muted-foreground">
                             {mov.from_location || 'Origem'} → {mov.to_location || 'Destino'}
                           </p>
-                          {mov.reason && <p className="text-xs italic">"{mov.reason}"</p>}
+                          {mov.reason && <p className="text-[10px] italic">"{mov.reason}"</p>}
                           {/* Autor da movimentacao: vem da #541, reaplicado sobre a
                               estrutura nova da #563 (ternario em vez de early return). */}
                           {mov.performed_by_name && (
-                            <p className="text-xs text-muted-foreground">por {mov.performed_by_name}</p>
+                            <p className="text-[10px] text-muted-foreground">por {mov.performed_by_name}</p>
                           )}
                         </div>
                       </div>
@@ -225,16 +225,16 @@ export function JobTraceabilityTab({ jobId }: JobTraceabilityTabProps) {
                       <div className="w-4 h-4 rounded-full bg-primary/20 border-2 border-primary shrink-0 z-10 mt-1" />
                       <div className="flex-1 space-y-1">
                         <div className="flex items-center gap-2">
-                          <Badge variant="outline" className="text-xs font-bold uppercase py-0 px-1.5 h-auto">
+                          <Badge variant="outline" className="text-[10px] font-bold uppercase py-0 px-1.5 h-auto">
                             {item.new_status}
                           </Badge>
                           {item.previous_status && (
-                            <span className="text-xs text-muted-foreground">
+                            <span className="text-[10px] text-muted-foreground">
                               anterior: {item.previous_status}
                             </span>
                           )}
                         </div>
-                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                        <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
                           <span className="flex items-center gap-1">
                             <Clock className="h-3 w-3" />
                             {item.created_at ? format(new Date(item.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR }) : '--/--'}
@@ -259,7 +259,7 @@ export function JobTraceabilityTab({ jobId }: JobTraceabilityTabProps) {
           <Info className="h-4 w-4 text-primary" />
           <h5 className="text-xs font-bold uppercase tracking-wider">Conformidade Regulatória</h5>
         </div>
-        <p className="text-xs text-muted-foreground leading-relaxed">
+        <p className="text-[10px] text-muted-foreground leading-relaxed">
           Dados de rastreabilidade completa gerados automaticamente. Este registro garante a conformidade com normas de qualidade e permite o rastreio reverso de insumos em caso de não-conformidade.
         </p>
       </div>

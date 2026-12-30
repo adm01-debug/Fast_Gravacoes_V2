@@ -34,6 +34,18 @@ export const BAN_DURATION = '876000h'
 /** RFC 2606: `.invalid` nunca resolve nem recebe e-mail. */
 export const DOMINIO_ANONIMIZADO = 'anonimizado.lgpd.invalid'
 
+/**
+ * Regra do dono (27/12/2026): nenhuma informacao se perde. Trocar nome e e-mail nao tem volta,
+ * entao a function recusa ate a regra de LGPD ser decidida. So a variavel abaixo a religa.
+ */
+export function eliminacaoSuspensa(ligada: string | undefined): { error: string; codigo: string } | null {
+  if (ligada === 'sim') return null
+  return {
+    error: 'Contas são desativadas, não excluídas. Use "Desativar" para tirar o acesso da pessoa.',
+    codigo: 'ELIMINACAO_SUSPENSA',
+  }
+}
+
 export type MotivoBloqueio =
   | { ok: true }
   | { ok: false; status: number; erro: string; codigo: string }
@@ -176,6 +188,12 @@ if (import.meta.main) {
       if (forbidden) {
         log.warn('role.rejected')
         return forbidden
+      }
+
+      const suspensa = eliminacaoSuspensa(Deno.env.get('LGPD_ELIMINACAO_LIGADA'))
+      if (suspensa) {
+        log.warn('eliminacao.suspensa')
+        return json(suspensa, 403, cors)
       }
 
       const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {

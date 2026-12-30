@@ -115,7 +115,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
               <div className="flex flex-col sm:flex-row gap-4">
                 {record.checklist_snapshot && (
                   <div className="flex-1 flex items-center gap-4 bg-secondary/10 px-3 py-2 rounded-lg border border-border/50">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground uppercase font-semibold">
+                    <div className="flex items-center gap-2 text-[10px] text-muted-foreground uppercase font-semibold">
                       <ClipboardList className="h-3.5 w-3.5 text-primary" />
                       Checklist v{record.checklist_version || record.checklist_snapshot.version || '1'}
                     </div>
@@ -123,7 +123,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                 )}
                 {record.technical_sheet_id && (
                   <div className="flex-1 flex items-center gap-4 bg-primary/5 px-3 py-2 rounded-lg border border-primary/10">
-                    <div className="flex items-center gap-2 text-xs text-primary uppercase font-semibold">
+                    <div className="flex items-center gap-2 text-[10px] text-primary uppercase font-semibold">
                       <Zap className="h-3.5 w-3.5" />
                       Ficha Técnica v{record.technical_sheet_version || '1'}
                     </div>
@@ -145,19 +145,19 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
 
                 <div className="grid grid-cols-2 gap-4 text-left border p-4 rounded-lg mb-4">
                   <div>
-                    <p className="text-xs text-muted-foreground uppercase font-bold">Operador/Técnico</p>
+                    <p className="text-[10px] text-muted-foreground uppercase font-bold">Operador/Técnico</p>
                     <p className="text-sm">{record.performed_by_name || 'N/A'}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground uppercase font-bold">Data de Execução</p>
+                    <p className="text-[10px] text-muted-foreground uppercase font-bold">Data de Execução</p>
                     <p className="text-sm">{record.completed_at ? format(new Date(record.completed_at), 'dd/MM/yyyy HH:mm') : 'N/A'}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground uppercase font-bold">Máquina / Equipamento</p>
+                    <p className="text-[10px] text-muted-foreground uppercase font-bold">Máquina / Equipamento</p>
                     <p className="text-sm font-bold">{record.machine?.name} ({record.machine?.code})</p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground uppercase font-bold">Produto / Técnica</p>
+                    <p className="text-[10px] text-muted-foreground uppercase font-bold">Produto / Técnica</p>
                     <p className="text-sm font-bold text-primary">{record.technical_sheet?.title || 'Não Vinculado'}</p>
                   </div>
                 </div>
@@ -193,19 +193,19 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
               {/* Stats Bar */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-secondary/20 rounded-xl border border-border/50">
                 <div className="text-center">
-                  <p className="text-xs text-muted-foreground uppercase">Downtime</p>
+                  <p className="text-[10px] text-muted-foreground uppercase">Downtime</p>
                   <p className="text-lg font-bold">{record.downtime_minutes} min</p>
                 </div>
                 <div className="text-center border-l border-border/50">
-                  <p className="text-xs text-muted-foreground uppercase">Custo Peças</p>
+                  <p className="text-[10px] text-muted-foreground uppercase">Custo Peças</p>
                   <p className="text-lg font-bold">{formatarMoeda(record.total_cost)}</p>
                 </div>
                 <div className="text-center border-l border-border/50">
-                  <p className="text-xs text-muted-foreground uppercase">Itens Checklist</p>
+                  <p className="text-[10px] text-muted-foreground uppercase">Itens Checklist</p>
                   <p className="text-lg font-bold">{record.responses?.length || 0}</p>
                 </div>
                 <div className="text-center border-l border-border/50">
-                  <p className="text-xs text-muted-foreground uppercase">Status</p>
+                  <p className="text-[10px] text-muted-foreground uppercase">Status</p>
                   <p className="text-sm font-semibold text-primary">{record.status.toUpperCase()}</p>
                 </div>
               </div>
@@ -250,7 +250,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                             <p className="text-sm font-bold text-destructive">{alert.description}</p>
                             <p className="text-xs text-muted-foreground">Parâmetro: {alert.parameter_name} | Range: {alert.expected_range} | Valor: {alert.actual_value}</p>
                           </div>
-                          <Badge variant="destructive" className="uppercase text-xs">{alert.severity}</Badge>
+                          <Badge variant="destructive" className="uppercase text-[10px]">{alert.severity}</Badge>
                         </div>
                         {alert.evidence_urls && alert.evidence_urls.length > 0 && (
                           <div className="flex flex-wrap gap-2 pt-2">
@@ -291,12 +291,12 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                               <AlertTriangle className="h-4 w-4 text-rose-600 flex-shrink-0" />
                             )}
                             <span className="text-sm font-medium">{crit?.description || 'Critério de Qualidade'}</span>
-                            <Badge variant={resp.confirmed ? 'outline' : 'destructive'} className="ml-auto text-xs">
+                            <Badge variant={resp.confirmed ? 'outline' : 'destructive'} className="ml-auto text-[10px]">
                               {resp.confirmed ? 'APROVADO' : 'REPROVADO'}
                             </Badge>
                           </div>
                           {resp.justification && (
-                            <p className="mt-2 text-xs italic text-muted-foreground pl-7 bg-muted/30 p-1.5 rounded">
+                            <p className="mt-2 text-[10px] italic text-muted-foreground pl-7 bg-muted/30 p-1.5 rounded">
                               Obs: {resp.justification}
                             </p>
                           )}
@@ -373,11 +373,11 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
 
                     <div className="grid grid-cols-2 gap-8 mt-12">
                       <div className="border-t pt-2 text-center">
-                        <p className="text-xs uppercase">Assinatura do Técnico</p>
+                        <p className="text-[10px] uppercase">Assinatura do Técnico</p>
                         <p className="text-sm font-serif italic mt-2">{record.signature_url}</p>
                       </div>
                       <div className="border-t pt-2 text-center">
-                        <p className="text-xs uppercase">Aprovação (Supervisor)</p>
+                        <p className="text-[10px] uppercase">Aprovação (Supervisor)</p>
                         <p className="text-sm mt-2">{record.approver_id ? '✓ Verificado Digitalmente' : '_______________________'}</p>
                       </div>
                     </div>
@@ -491,7 +491,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                     <div className="py-4 px-8 border-b border-border w-fit mx-auto md:mx-0">
                       <p className="font-serif italic text-xl text-primary">{record.signature_url || record.performed_by_name}</p>
                     </div>
-                    <p className="text-xs text-muted-foreground">Assinado em: {record.completed_at ? format(new Date(record.completed_at), "dd/MM/yyyy 'às' HH:mm") : '-'}</p>
+                    <p className="text-[10px] text-muted-foreground">Assinado em: {record.completed_at ? format(new Date(record.completed_at), "dd/MM/yyyy 'às' HH:mm") : '-'}</p>
                   </div>
 
                   {record.status === 'approved' ? (
@@ -502,7 +502,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                           <CheckCircle className="h-5 w-5" /> APROVADO
                         </p>
                       </div>
-                      <p className="text-xs text-muted-foreground">Em: {record.approved_at ? format(new Date(record.approved_at), "dd/MM/yyyy 'às' HH:mm") : '-'}</p>
+                      <p className="text-[10px] text-muted-foreground">Em: {record.approved_at ? format(new Date(record.approved_at), "dd/MM/yyyy 'às' HH:mm") : '-'}</p>
                     </div>
                   ) : record.status === 'completed' ? (
                     <div className="flex flex-col items-center md:items-end gap-3">

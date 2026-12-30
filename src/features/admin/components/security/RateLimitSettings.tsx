@@ -15,6 +15,16 @@ import {
   DialogTitle
 } from '@/components/ui/dialog';
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
   Gauge,
   Plus,
   Loader2,
@@ -22,7 +32,6 @@ import {
   Trash2,
   Settings2
 } from 'lucide-react';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 export function RateLimitSettings() {
   const { data: settings, isLoading } = useRateLimitSettings();
@@ -32,7 +41,7 @@ export function RateLimitSettings() {
 
   const [showDialog, setShowDialog] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const { confirm } = useConfirmation();
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
     endpoint_pattern: '',
@@ -63,14 +72,10 @@ export function RateLimitSettings() {
     handleCloseDialog();
   };
 
-  const handleDelete = async (id: string) => {
-    const confirmado = await confirm({
-      title: 'Excluir Regra?',
-      description: 'Esta ação não pode ser desfeita.',
-      confirmLabel: 'Excluir',
-      variant: 'destructive',
-    });
-    if (confirmado) await deleteSetting.mutateAsync(id);
+  const handleDelete = async () => {
+    if (!deleteId) return;
+    await deleteSetting.mutateAsync(deleteId);
+    setDeleteId(null);
   };
 
   const handleCloseDialog = () => {
@@ -161,7 +166,7 @@ export function RateLimitSettings() {
                         variant="ghost"
                         size="icon"
                         className="text-destructive"
-                        onClick={() => void handleDelete(setting.id)}
+                        onClick={() => setDeleteId(setting.id)}
                        aria-label="Excluir">
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -281,6 +286,26 @@ export function RateLimitSettings() {
         </DialogContent>
       </Dialog>
 
+      {/* Delete Confirmation */}
+      <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir Regra?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-destructive text-destructive-foreground"
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }

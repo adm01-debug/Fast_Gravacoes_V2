@@ -50,7 +50,7 @@ export function BIStatCard({ title, value, subtitle, icon: Icon, trend, trendVal
               <Icon className="h-6 w-6 text-primary group-hover:scale-110 transition-transform duration-300" />
             </div>
             {onClick && (
-              <span className="text-xs text-primary/40 uppercase tracking-tighter font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+              <span className="text-[10px] text-primary/40 uppercase tracking-tighter font-bold opacity-0 group-hover:opacity-100 transition-opacity">
                 Ver detalhes
               </span>
             )}

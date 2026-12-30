@@ -14,7 +14,9 @@ vi.mock('react-router-dom', async (importOriginal) => {
   return { ...actual, useNavigate: () => vi.fn() };
 });
 
-vi.mock('react-i18next', () => ({
+// importOriginal: o AuthErrorBoundary carrega @/i18n, que usa initReactI18next.
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-i18next')>()),
   useTranslation: () => ({ t: (key: string, fallback?: string) => fallback ?? key }),
 }));
 
