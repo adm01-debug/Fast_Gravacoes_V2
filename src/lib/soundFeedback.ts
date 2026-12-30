@@ -1,11 +1,12 @@
 // Sound feedback utility for operator interactions
 // Uses Web Audio API for lightweight, no-file-needed sounds
 
-const audioContext = typeof window !== 'undefined' ? new (window.AudioContext || (window as any).webkitAudioContext)() : null;
+const AudioContextClass = typeof window !== 'undefined' ? (window.AudioContext || (window as any).webkitAudioContext) : null;
+const audioContext = AudioContextClass ? new AudioContextClass() : null;
 
 function playTone(frequency: number, duration: number, type: OscillatorType = 'sine', volume = 0.15) {
   if (!audioContext) return;
-  
+
   try {
     // Resume context if suspended (browser autoplay policy)
     if (audioContext.state === 'suspended') {
@@ -14,16 +15,16 @@ function playTone(frequency: number, duration: number, type: OscillatorType = 's
 
     const oscillator = audioContext.createOscillator();
     const gainNode = audioContext.createGain();
-    
+
     oscillator.connect(gainNode);
     gainNode.connect(audioContext.destination);
-    
+
     oscillator.type = type;
     oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
-    
+
     gainNode.gain.setValueAtTime(volume, audioContext.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
-    
+
     oscillator.start(audioContext.currentTime);
     oscillator.stop(audioContext.currentTime + duration);
   } catch {
@@ -59,5 +60,17 @@ export const SoundFeedback = {
     setTimeout(() => playTone(659, 0.1, 'sine'), 100);
     setTimeout(() => playTone(784, 0.15, 'sine'), 200);
     setTimeout(() => playTone(1047, 0.3, 'sine'), 300);
+  },
+  
+  /** Navigation forward sound */
+  navForward() {
+    playTone(800, 0.1, 'sine', 0.05);
+    setTimeout(() => playTone(1200, 0.15, 'sine', 0.03), 50);
+  },
+
+  /** Navigation backward sound */
+  navBack() {
+    playTone(1200, 0.1, 'sine', 0.05);
+    setTimeout(() => playTone(800, 0.15, 'sine', 0.03), 50);
   },
 };
