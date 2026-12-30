@@ -87,6 +87,8 @@ export default function LogisticsPage() {
   const setShowArchived = (v: boolean) => setShowArchivedUrl(v ? 'true' : '');
   // F-169: gestao de transportadoras (antes a tabela so era lida).
   const [providerModalOpen, setProviderModalOpen] = useState(false);
+  // A.18.45: a aba vai para ?tab= (useTabParam), para o link abrir direto na
+  // aba certa e o Voltar devolver a aba anterior.
   const [editingProvider, setEditingProvider] = useState<DbShippingProvider | null>(null);
 
   const isLoading = shipments.isLoading;

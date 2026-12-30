@@ -61,8 +61,16 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
   return (
     <ConfirmationContext.Provider value={value}>
       {children}
-      <AlertDialog open={isOpen} onOpenChange={(open) => { if (!open) handleResolve(false); }}>
-        <AlertDialogContent>
+      <AlertDialog
+        open={isOpen}
+        onOpenChange={(aberto) => {
+          if (!aberto) handleResolve(false);
+        }}
+      >
+        <AlertDialogContent
+          onEscapeKeyDown={() => handleResolve(false)}
+          data-testid="confirmacao-app"
+        >
           <AlertDialogHeader>
             <AlertDialogTitle>{options?.title}</AlertDialogTitle>
             {options?.description && (
