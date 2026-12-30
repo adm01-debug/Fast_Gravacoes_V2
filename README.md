@@ -1,73 +1,52 @@
-# Welcome to your Lovable project
+# FAST Gravações - Sistema de Gestão Industrial
 
-## Project info
+Sistema de alta performance para gestão de produção, OEE, Kanban e automação industrial.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## 📖 Documentação Técnica
 
-## How can I edit this code?
+Para entender a arquitetura do sistema, fluxos de dados e contratos de API, consulte:
 
-There are several ways of editing your application.
+👉 **[Guia de Arquitetura (ARCHITECTURE.md)](docs/ARCHITECTURE.md)**
 
-**Use Lovable**
+### O que você encontrará na documentação:
+- **Diagrama de Sequência:** Como os dados fluem da UI para o banco.
+- **Mapa de Pastas:** Responsabilidades de cada camada (Frontend, Edge Functions, etc).
+- **Contratos de API:** Documentação da `external-db-bridge`.
+- **Padrões de Código:** Regras obrigatórias para novos desenvolvedores.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## 🚀 Desenvolvimento
 
-Changes made via Lovable will be committed automatically to this repo.
+### Requisitos
+- Bun ou Node.js
+- Supabase CLI
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+### Validação de Contratos
+Para validar se a Edge Function `external-db-bridge` está operando conforme documentado:
+```bash
+deno run --allow-net --allow-env supabase/functions/external-db-bridge/validate_contract.ts
 ```
 
-**Edit a file directly in GitHub**
+## Grafo de arquitetura (Graphify)
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+O Graphify mapeia código frontend, Edge Functions, migrations e testes por extração
+local. O grafo ajuda a localizar dependências e avaliar impacto; não comprova
+permissões, comportamento em produção ou conclusão dos checkpoints da auditoria.
 
-**Use GitHub Codespaces**
+```bash
+npm run graph:install
+npm run graph:build
+npm run graph:query -- "authenticate requireRole requireAal2" --budget 1500
+npm run graph:html
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+Abra `graphify-out/graph.html`. Há perfis `all`, `security`, `frontend` e `backend`:
+use o mesmo `--profile` na geração e na consulta. Veja o
+[guia operacional](docs/graphify/README.md) e o
+[plano detalhado de 50 etapas](docs/plano-graphify-50-etapas.md).
 
-## What technologies are used for this project?
+## 🛠️ Tecnologias utilizadas
 
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+- **Frontend:** React, Vite, Tailwind CSS, Shadcn UI.
+- **Backend:** Supabase, Edge Functions (Deno).
+- **Banco de Dados:** PostgreSQL.
+- **Monitoramento:** Telemetria customizada e logs de auditoria.
