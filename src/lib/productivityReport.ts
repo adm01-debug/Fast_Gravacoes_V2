@@ -2,8 +2,9 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { OperatorProductivityMetrics } from '@/hooks/useOperatorProductivity';
-import { OperatorGoal, calculateGoalProgress, GOAL_TYPE_LABELS, GoalType } from '@/hooks/useOperatorGoals';
+import { parseDateOnly } from '@/lib/dateUtils';
+import { OperatorProductivityMetrics } from '@/features/production';
+import { OperatorGoal, calculateGoalProgress, GOAL_TYPE_LABELS, GoalType } from '@/features/production';
 
 // Extend jsPDF type to include lastAutoTable from jspdf-autotable
 interface jsPDFWithAutoTable extends jsPDF {
@@ -179,7 +180,7 @@ export function generateProductivityReport(data: ProductivityReportData): void {
       doc.setFontSize(10);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(100, 100, 100);
-      doc.text(`Período: ${format(new Date(period.split(' - ')[0]), 'dd/MM/yyyy')} - ${format(new Date(period.split(' - ')[1]), 'dd/MM/yyyy')}`, margin, yPosition);
+      doc.text(`Período: ${format(parseDateOnly(period.split(' - ')[0]) ?? new Date(), 'dd/MM/yyyy')} - ${format(parseDateOnly(period.split(' - ')[1]) ?? new Date(), 'dd/MM/yyyy')}`, margin, yPosition);
       yPosition += 6;
 
       const goalsTableData = periodGoals.map(goal => {
@@ -294,7 +295,7 @@ export function generateProductivityReport(data: ProductivityReportData): void {
       { align: 'center' }
     );
     doc.text(
-      'Sistema de Gestão de Produtividade',
+      'FAST GRAVAÇÕES | Qualidade + Velocidade',
       margin,
       pageHeight - 10
     );
