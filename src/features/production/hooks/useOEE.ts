@@ -6,7 +6,6 @@ import { useBusinessConfig } from '@/features/admin';
 import { startOfDay, endOfDay, subDays, differenceInMinutes, parseISO, isWithinInterval, isValid } from 'date-fns';
 import { toZonedTime } from 'date-fns-tz';
 import { logger } from '@/lib/logger';
-import { downloadWorkbook, type Cell } from '@/lib/excel';
 import { calculateRealOEE } from '@/features/production/services/oeeCalculations';
 import { operatingWindowMinutes } from '@/lib/businessHours';
 import {
@@ -16,8 +15,7 @@ import {
   type StockItemLike,
 } from '@/features/production/lib/studioConsumables';
 import { STUDIOS } from '@/features/analytics/constants/oee';
-import { shiftOfHour } from '@/hooks/shift-handover/shiftSchedule';
-import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
+import { shiftTypeOfHour } from '@/hooks/shift-handover/shiftHandoverTypes';
 
 const SP_TIMEZONE = 'America/Sao_Paulo';
 
@@ -103,8 +101,6 @@ export interface StudioOEE {
 }
 
 export interface OEEData {
-  /** true quando há ao menos um job com status 'finished' no período; false = sem dados reais */
-  hasOEEData: boolean;
   overallOEE: number;
   overallAvailability: number;
   overallPerformance: number;
@@ -193,8 +189,6 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
   const effectiveDaysBack = Math.max(daysBack + comparisonDaysBack, 60);
   const { jobs, machines, techniques, isLoading: schedulingLoading, error } = useSchedulingData();
   const { getConfig, isLoading: configLoading } = useBusinessConfig();
-  // A.8.72: turnos vêm de business_config.shift_schedule (fallback 06/14/22).
-  const { schedule: scheduleTurnos } = useShiftSchedule();
   
   // A.4.21 — fonte real dos consumíveis por estúdio: a ficha técnica de cada
   // máquina diz o insumo recomendado e o estoque diz quanto resta. Antes daqui
@@ -346,7 +340,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         const hour = timeToUse.includes('T')
           ? toZonedTime(new Date(timeToUse), SP_TIMEZONE).getHours()
           : parseInt(timeToUse.split(':')[0], 10);
-        return shiftOfHour(hour, scheduleTurnos) === shiftKey;
+        return shiftTypeOfHour(hour) === shiftKey;
       });
       const sId = shiftLabels[shiftKey].id;
       const m = calculateMetrics(shiftJobs, 1, PLANNED_MINUTES_PER_DAY);
@@ -471,13 +465,10 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     // An arithmetic mean of per-machine OEE ratios is mathematically incorrect
     // (it weights idle machines equally with busy ones).
     const globalOEE = calculateRealOEE(periodJobs);
-    // hasData=false quando não há job finalizado no período: retorna 0 em vez de 100
-    // para não enganar o dashboard (100% OEE sem dados é falso positivo crítico).
-    const hasOEEData = globalOEE.hasData;
-    const overallOEE = hasOEEData ? globalOEE.oee : 0;
-    const overallAvailability = hasOEEData ? globalOEE.availability : 0;
-    const overallPerformance = hasOEEData ? globalOEE.performance : 0;
-    const overallQuality = hasOEEData ? globalOEE.quality : 0;
+    const overallOEE = globalOEE.oee;
+    const overallAvailability = globalOEE.availability;
+    const overallPerformance = globalOEE.performance;
+    const overallQuality = globalOEE.quality;
 
     const prevMetrics = calculateMetrics(prevPeriodJobs, Math.max(1, comparisonDaysBack), PLANNED_MINUTES_PER_DAY);
     const prevOEE = Math.round(prevMetrics.oee * 10) / 10;
@@ -541,7 +532,6 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     });
 
     return {
-      hasOEEData,
       overallOEE: Math.round(overallOEE * 10) / 10,
       overallAvailability: Math.round(overallAvailability * 10) / 10,
       overallPerformance: Math.round(overallPerformance * 10) / 10,
@@ -577,9 +567,9 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         })
         .slice(0, 5),
       worldClassBenchmark: WORLD_CLASS_OEE,
-      availabilityLosses: hasOEEData ? 100 - overallAvailability : 0,
-      performanceLosses: hasOEEData ? 100 - overallPerformance : 0,
-      qualityLosses: hasOEEData ? 100 - overallQuality : 0,
+      availabilityLosses: 100 - overallAvailability,
+      performanceLosses: 100 - overallPerformance,
+      qualityLosses: 100 - overallQuality,
       byShift,
       comparison: {
         currentOEE: overallOEE,
@@ -592,71 +582,11 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         previousQuality: prevQual,
       }
     };
-  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY, estoqueConsumiveis, scheduleTurnos]);
+  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY, estoqueConsumiveis]);
 
-  // A.14.22: a opcao "Excel" do botao de exportacao so escrevia no console e a
-  // tela exibia "Relatorio exportado com sucesso" sem baixar nada. Agora monta
-  // a planilha real (resumo, maquinas, tecnicas, materiais, estudios e
-  // tendencia diaria) com os mesmos dados que a tela mostra.
   const downloadReport = async (format: 'excel' | 'pdf' | 'csv') => {
-    if (!data) {
-      throw new Error('Sem dados de OEE para exportar no periodo.');
-    }
-    if (format !== 'excel') {
-      logger.debug(`Formato ${format} sem exportador no hook de OEE`, undefined, 'useOEE');
-      return;
-    }
-    const pct = (v: number) => Number(v.toFixed(1));
-    const resumo: Cell[][] = [
-      ['Indicador', 'Valor (%)'],
-      ['OEE global', pct(data.overallOEE)],
-      ['Disponibilidade', pct(data.overallAvailability)],
-      ['Performance', pct(data.overallPerformance)],
-      ['Qualidade', pct(data.overallQuality)],
-    ];
-    const maquinas: Cell[][] = [
-      ['Maquina', 'Codigo', 'Tecnica', 'Disponibilidade (%)', 'Performance (%)', 'Qualidade (%)', 'OEE (%)'],
-      ...data.byMachine.map(m => [
-        m.machineName, m.machineCode, m.techniqueName,
-        pct(m.availability), pct(m.performance), pct(m.quality), pct(m.oee),
-      ]),
-    ];
-    const tecnicas: Cell[][] = [
-      ['Tecnica', 'Disponibilidade (%)', 'Performance (%)', 'Qualidade (%)', 'OEE medio (%)'],
-      ...data.byTechnique.map(t => [
-        t.techniqueName, pct(t.averageAvailability), pct(t.averagePerformance),
-        pct(t.averageQuality), pct(t.averageOEE),
-      ]),
-    ];
-    const materiais: Cell[][] = [
-      ['Material', 'Pecas', 'Disponibilidade (%)', 'Performance (%)', 'Qualidade (%)', 'OEE (%)'],
-      ...data.byMaterial.map(m => [
-        m.material, m.totalPieces, pct(m.availability), pct(m.performance), pct(m.quality), pct(m.oee),
-      ]),
-    ];
-    const estudios: Cell[][] = [
-      ['Estudio', 'Disponibilidade (%)', 'Performance (%)', 'Qualidade (%)', 'OEE (%)', 'Saude (%)'],
-      ...data.byStudio.map(e => [
-        e.studioName, pct(e.availability), pct(e.performance), pct(e.quality), pct(e.oee), pct(e.healthScore),
-      ]),
-    ];
-    const tendencia: Cell[][] = [
-      ['Data', 'Disponibilidade (%)', 'Performance (%)', 'Qualidade (%)', 'OEE (%)'],
-      ...data.trendData.map(d => [
-        d.date, pct(d.availability), pct(d.performance), pct(d.quality), pct(d.oee),
-      ]),
-    ];
-    await downloadWorkbook(
-      [
-        { name: 'Resumo', rows: resumo },
-        { name: 'Maquinas', rows: maquinas },
-        { name: 'Tecnicas', rows: tecnicas },
-        { name: 'Materiais', rows: materiais },
-        { name: 'Estudios', rows: estudios },
-        { name: 'Tendencia diaria', rows: tendencia },
-      ],
-      `OEE_${new Date().toISOString().slice(0, 10)}.xlsx`,
-    );
+    // Basic implementation
+    logger.debug(`Downloading ${format} report`, undefined, 'useOEE');
   };
 
   return { data, isLoading, error, downloadReport };

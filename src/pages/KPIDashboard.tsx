@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { useTabParam } from '@/hooks/use-tab-param';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -49,12 +48,8 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
   ResponsiveContainer} from '@/lib/recharts';
 
-const KPI_TABS = ['overview', 'machines', 'operators', 'alerts'] as const;
-type KPITab = (typeof KPI_TABS)[number];
-
 export default function KPIDashboard() {
-  // A.18.45: a aba vive na URL (?tab=), para o link abrir direto na aba certa.
-  const [activeTab, setActiveTab] = useTabParam<KPITab>('overview', KPI_TABS);
+  const [, setActiveTab] = useState('overview');
   const [period, setPeriod] = useState<KPIPeriod>('all');
   // A.9.80: as metas ficavam só no estado do componente e voltavam ao padrão a
   // cada reload — agora são gravadas em business_config.
@@ -177,12 +172,7 @@ export default function KPIDashboard() {
     return (
       <MainLayout>
         <div className="p-8 flex items-center justify-center h-[50vh]">
-          {/* A.18.81: vazio precisa dizer o proximo passo */}
-          <EmptyState
-            title="Ainda não há dados de produção"
-            description="Conclua uma OS no Kanban e os indicadores aparecem aqui automaticamente."
-            action={{ label: "Abrir o Kanban", onClick: () => { window.location.href = '/kanban'; } }}
-          />
+          <p className="text-muted-foreground">Nenhum dado disponível</p>
         </div>
       </MainLayout>
     );
@@ -360,7 +350,7 @@ export default function KPIDashboard() {
 
         <div id="kpi-dashboard-content" className="space-y-6">
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <Tabs defaultValue="overview" className="w-full" onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4 mb-6">
             <TabsTrigger value="overview">Visão Geral</TabsTrigger>
             <TabsTrigger value="machines">Máquinas</TabsTrigger>
@@ -453,28 +443,6 @@ export default function KPIDashboard() {
               </AreaChart>
             </ResponsiveContainer>
           </div>
-{/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-          <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-            <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-              Ver dados em tabela
-            </summary>
-            <div className="overflow-x-auto px-3 pb-3">
-              <table className="w-full text-[10px]">
-                <caption className="sr-only">Eficiencia por data</caption>
-                <thead>
-                  <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Eficiência (%)</th></tr>
-                </thead>
-                <tbody>
-            {(kpis.performanceHistory.slice(-5) || []).map((d, i) => (
-              <tr key={`tab-${i}`} className="border-t border-white/5">
-                <th scope="row" className="py-1 text-left font-bold">{d.date}</th>
-              <td className="py-1 text-right">{Number(d.efficiency).toFixed(1)}</td>
-              </tr>
-            ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
           <div className="flex justify-end">
             <Button variant="outline" size="sm" onClick={() => setSelectedMachine(null)}>Fechar</Button>
           </div>
