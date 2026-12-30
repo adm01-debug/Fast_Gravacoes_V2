@@ -1,29 +1,25 @@
 import { supabase } from '@/integrations/supabase/client';
-import type { Database } from '@/integrations/supabase/types';
 
-export type Machine = Database['public']['Tables']['machines']['Row'];
-export type MachineHealthMetric = Database['public']['Tables']['machine_health_metrics']['Row'];
-
-export const machinesService = {
-  async getAll(): Promise<Machine[]> {
+export const MachinesService = {
+  async getAll() {
     const { data, error } = await supabase.from('machines').select('*').order('name');
     if (error) throw error;
-    return data || [];
+    return data;
   },
 
-  async getActive(): Promise<Machine[]> {
+  async getActive() {
     const { data, error } = await supabase.from('machines').select('*').eq('is_active', true).order('name');
     if (error) throw error;
-    return data || [];
+    return data;
   },
 
-  async getById(id: string): Promise<Machine> {
+  async getById(id: string) {
     const { data, error } = await supabase.from('machines').select('*').eq('id', id).single();
     if (error) throw error;
     return data;
   },
 
-  async getHealthMetrics(machineId: string): Promise<MachineHealthMetric | null> {
+  async getHealthMetrics(machineId: string) {
     const { data, error } = await supabase
       .from('machine_health_metrics')
       .select('*')
