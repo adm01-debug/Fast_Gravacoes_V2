@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   DndContext, DragOverlay, closestCorners,
   KeyboardSensor, PointerSensor, useSensor, useSensors,
@@ -30,9 +30,6 @@ import {
   Clock, Package, Calendar, Play, CheckCircle2,
   AlertTriangle, RotateCcw, Pause, Command, Trash2} from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
-// Etapa 180: a leitura em conjunto para em JOBS_LIST_LIMIT. Sem este aviso o
-// Kanban escondia OS excedentes como se fossem todas.
-import { JobsTruncationAlert } from '@/features/jobs/components/JobsTruncationAlert';
 import { DbJob } from '@/features/jobs';
 import { JobStatus, assertTransition, canTransition, jobsService } from '@/features/jobs';
 import { useQueryClient } from '@tanstack/react-query';
@@ -53,13 +50,6 @@ const exceptionStatuses: { status: JobStatus; label: string; icon: React.Element
   { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-accent-pink', wipLimit: 5 },
 ];
 
-// A.3.4: colunas de destino do menu "Mover para…" — cada cartão só oferece
-// o que a máquina de estados aceita (canTransition).
-const ALL_KANBAN_COLUMNS: { status: JobStatus; label: string }[] = [
-  ...statusColumns.map(c => ({ status: c.status, label: c.label })),
-  ...exceptionStatuses.map(c => ({ status: c.status, label: c.label })),
-];
-
 const quickActionMap: Record<string, { status: JobStatus; label: string }> = {
   'start': { status: 'production', label: 'Em Produção' },
   'pause': { status: 'paused', label: 'Pausado' },
@@ -71,22 +61,8 @@ export default function KanbanBoard() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  // Deep link: /kanban?os=OS-123 abre o quadro ja filtrado pela OS lida no
-  // QR. Sem isso o operador que escaneia a etiqueta tinha que redigitar o
-  // numero no campo de busca para achar a mesma OS.
-  const [searchParams] = useSearchParams();
-  const orderFromUrl = searchParams.get('os') ?? '';
-
   // Filters (initialized from localStorage)
-  const [searchTerm, setSearchTerm] = useState(orderFromUrl);
-
-  // O parametro pode chegar depois de o componente montar (navegacao interna):
-  // ajusta no render, sem efeito, para nao piscar a lista inteira antes.
-  const [orderAplicada, setOrderAplicada] = useState(orderFromUrl);
-  if (orderFromUrl && orderFromUrl !== orderAplicada) {
-    setOrderAplicada(orderFromUrl);
-    setSearchTerm(orderFromUrl);
-  }
+  const [searchTerm, setSearchTerm] = useState('');
   const safeGetItem = (key: string, fallback: string): string => {
     try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
   };
@@ -179,14 +155,7 @@ export default function KanbanBoard() {
 
   // Quick actions
   const handleQuickAction = useCallback(async (jobId: string, action: string) => {
-    // A.3.4: acao move:<status> vem do menu Mover para — teclado e acessibilidade,
-    // sem precisar arrastar o cartao entre colunas.
-    const mapping = action.startsWith('move:')
-      ? {
-          status: action.slice(5) as JobStatus,
-          label: ALL_KANBAN_COLUMNS.find(c => c.status === action.slice(5))?.label ?? action.slice(5),
-        }
-      : quickActionMap[action];
+    const mapping = quickActionMap[action];
     if (!mapping) return;
 
     const job = jobs.find(j => j.id === jobId);
@@ -380,7 +349,6 @@ export default function KanbanBoard() {
         <DroppableColumn
           key={column.status}
           {...column}
-          moveTargets={ALL_KANBAN_COLUMNS}
           jobs={getJobsByStatusFn(column.status)}
           getTechniqueById={getTechniqueById}
           getMachineById={getMachineById}
@@ -429,8 +397,6 @@ export default function KanbanBoard() {
               </Badge>
             </div>
           </div>
-
-          <JobsTruncationAlert filters={{ recentOnly: true }} />
 
           {/* Planning Efficiency Dashboard */}
           <motion.div
@@ -534,7 +500,6 @@ export default function KanbanBoard() {
                           <DroppableColumn
                             key={`${group.id}-${column.status}`}
                             {...column}
-                            moveTargets={ALL_KANBAN_COLUMNS}
                             jobs={columnJobs}
                             getTechniqueById={getTechniqueById}
                             getMachineById={getMachineById}
@@ -589,7 +554,6 @@ export default function KanbanBoard() {
                     <DroppableColumn
                       key={column.status}
                       {...column}
-                      moveTargets={ALL_KANBAN_COLUMNS}
                       jobs={getJobsByStatus(column.status)}
                       getTechniqueById={getTechniqueById}
                       getMachineById={getMachineById}

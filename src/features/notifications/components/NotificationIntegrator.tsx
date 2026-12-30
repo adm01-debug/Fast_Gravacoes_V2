@@ -30,7 +30,6 @@ export const NotificationIntegrator = () => {
   const { user } = useAuth();
   const {
     permission,
-    sendNotification,
     sendDelayedJobAlert,
     sendLowBufferAlert,
     sendBottleneckAlert,
@@ -61,7 +60,6 @@ export const NotificationIntegrator = () => {
   useRealtimeChannel('job-notifications', [{ table: 'jobs' }], async (payload) => {
     if (permissionRef.current !== 'granted' || !userIdRef.current) return;
         const newJob = payload.new as JobPayload;
-
     const oldJob = payload.old as JobPayload;
 
     if (isRealtimeAlertEnabled('statusChanges') && oldJob.status !== newJob.status) {
@@ -107,13 +105,9 @@ export const NotificationIntegrator = () => {
     if (permissionRef.current !== 'granted' || !userIdRef.current) return;
         const alert = payload.new as EfficiencyAlertPayload;
 
-
     const alertKey = `${alert.alert_type}-${alert.id}`;
     if (notifiedAlertsRef.current.has(alertKey)) return;
     notifiedAlertsRef.current.add(alertKey);
-
-    const loadMetadata = alert.metadata as { occupancy?: number } | null;
-    const occupancy = typeof loadMetadata?.occupancy === 'number' ? loadMetadata.occupancy : null;
 
     if (isRealtimeAlertEnabled('bottleneck') && alert.alert_type === 'bottleneck') {
       playBottleneckAlert();
@@ -126,15 +120,10 @@ export const NotificationIntegrator = () => {
 
     if (isRealtimeAlertEnabled('lowBuffer') && alert.alert_type === 'load_balancing') {
       playBufferAlert();
-      // A.3.29: o aviso do navegador traz a ocupacao real da maquina de origem.
-      void sendNotification({
-        title: '🔀 Carga Desbalanceada',
-        body: occupancy === null
-          ? alert.title.replace('Carga Desbalanceada: ', '')
-          : `${alert.title.replace('Carga Desbalanceada: ', '')}: máquina com ${occupancy.toFixed(0)}% de carga`,
-        tag: `load-balancing-${alert.id}`,
-        data: { route: '/alerts', type: 'load_balancing' }
-      });
+      sendLowBufferAlert(
+        alert.title.replace('Carga Desbalanceada: ', ''),
+        0
+      );
     }
   });
 

@@ -125,41 +125,6 @@ async function deleteJobsByIds(ids: string[]): Promise<JobDeleteResult> {
     else allowed.push(id);
   }
 
-  // As FKs production_losses.job_id e shipments.job_id sao ON DELETE RESTRICT
-  // (migrations 20261128110000 e 20261128120000): a OS com perda ou expedicao
-  // registrada nao sai. Sem esta checagem a tela prometia apagar junto e o
-  // banco recusava calado -- o usuario achava que tinha apagado.
-  if (allowed.length > 0) {
-    // Falha de leitura aqui nao pode travar exclusao legitima: o DELETE abaixo
-    // continua sujeito as FKs RESTRICT do banco, que recusam a OS com vinculo.
-    let perdas: { data: unknown } | null = null;
-    let envios: { data: unknown } | null = null;
-    try {
-      perdas = await supabase.from('production_losses').select('job_id').in('job_id', allowed);
-    } catch {
-      perdas = null;
-    }
-    try {
-      envios = await supabase.from('shipments').select('job_id').in('job_id', allowed);
-    } catch {
-      envios = null;
-    }
-    const comVinculo = new Map<string, string>();
-    for (const row of (perdas?.data ?? []) as { job_id: string }[]) {
-      comVinculo.set(row.job_id, 'tem perda de producao registrada (o banco recusa excluir)');
-    }
-    for (const row of (envios?.data ?? []) as { job_id: string }[]) {
-      comVinculo.set(row.job_id, 'tem expedicao registrada (o banco recusa excluir)');
-    }
-    for (let i = allowed.length - 1; i >= 0; i--) {
-      const motivo = comVinculo.get(allowed[i]);
-      if (motivo) {
-        refused.push({ id: allowed[i], reason: motivo });
-        allowed.splice(i, 1);
-      }
-    }
-  }
-
   const deleted: string[] = [];
   if (allowed.length > 0) {
     // Um unico DELETE para o lote inteiro: uma transacao, o que preserva a
@@ -256,11 +221,14 @@ export const jobsService = {
    * Kanban) e a promocao automatica do servidor NAO passam a marca — ali
    * conflito seria aviso indevido, como o plano da etapa pede.
    *
-   * O gatilho `update_jobs_updated_at` (`BEFORE UPDATE ON public.jobs`, criado
-   * em `20251212212803` e nunca removido) ja carimba `updated_at` a cada
-   * UPDATE. A guarda carimba de novo com o mesmo `now()` da transacao — é
-   * redundante de proposito: se algum dia o gatilho sumir, a comparacao de
-   * `updated_at` continua funcionando em vez de ficar silenciosamente cega.
+   * ATENCAO (divergencia do plano): o plano supoe um gatilho
+   * `update_jobs_updated_at` mantendo `updated_at` a cada UPDATE. Esse gatilho
+   * NAO existe em producao — `jobs` tem `now()` so como default de INSERT (os
+   * gatilhos da tabela sao de auditoria, promocao, embalagem e validacao de
+   * cancelamento). Por isso a guarda carimba `updated_at` ela mesma: sem isso a
+   * marca nunca mudaria e a comparacao nao protegeria nada. Consequencia: uma
+   * gravacao que NAO passe por aqui (ou pelo servidor) nao move a marca, e um
+   * conflito com ela nao e detectado.
    */
   async update(id: string, updates: JobUpdate, opts?: { expectedUpdatedAt?: string | null }): Promise<Job> {
     // Etapa 048 (RN-01): a guarda mora no servico, nao em cada tela. Todo update
@@ -339,13 +307,12 @@ export const jobsService = {
       // que executou o job.
       if (user && !current.operator_id) updateData.operator_id = user.id;
     } else if (status === 'finished') {
-      // N19: aqui havia uma guarda para a origem 'packaging' preservar o
-      // actual_end_time. Ela nunca podia disparar: a jobStateMachine removeu
-      // 'packaging' do mapa na etapa 109 (a embalagem e a tabela
-      // packaging_tasks), entao assertTransition ja recusa packaging -> finished
-      // na primeira linha deste metodo. Codigo morto que fingia cobrir um caso.
-      // Toda conclusao legitima (production/rework -> finished) carimba o fim.
-      updateData.actual_end_time = new Date().toISOString();
+      // Retorno direto packaging → finished preserva o fim real de produção
+      // (a embalagem não reabre o ciclo). Retrabalho (rework → production →
+      // finished) é conclusão nova: carimba o horário atual.
+      if (!(current.status === 'packaging' && current.actual_end_time)) {
+        updateData.actual_end_time = new Date().toISOString();
+      }
     }
 
     const job = await this.update(id, updateData, opts);
