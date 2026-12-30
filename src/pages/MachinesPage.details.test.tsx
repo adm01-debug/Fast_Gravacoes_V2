@@ -155,12 +155,6 @@ describe('MachinesPage → MachineDetailsModal', () => {
     };
     // A.18.66: o alvo de toque e 44px (h-11 w-11), mas a pastilha visivel dentro
     // dele continua w-7 (28px) — e o que encosta na faixa de controles do cartao.
-    const width = (el: Element) => {
-      const cls = [...el.classList].find(c => /^w-\d/.test(c));
-      if (!cls) throw new Error(`sem classe w-: ${el.className}`);
-      return Number(cls.slice('w-'.length)) * 0.25 * REM;
-    };
-
     const details = screen.getByRole('button', { name: 'Ver detalhes da máquina MQ-01' });
     const qr = screen.getByRole('button', { name: 'Gerar QR Code da máquina MQ-01' });
 
