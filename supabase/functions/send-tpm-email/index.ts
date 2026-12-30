@@ -2,11 +2,11 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
-import { parseOrError } from "../_shared/validate.ts";
+import { parseOrError } from "../_shared/validation.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { tpmAlertWebhookSchema } from "../_shared/validation.ts";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
 // mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
@@ -17,9 +17,8 @@ function formatSaoPaulo(value: string | null | undefined): string {
 }
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   // Triggered only by the Supabase DB webhook on maintenance_alerts INSERT —
   // requires the shared secret configured on that webhook's headers.
@@ -113,6 +112,34 @@ serve(async (req) => {
       return new Response(JSON.stringify({ message: 'No subscriber emails found' }), { status: 200 });
     }
 
+    // 3.5. Template publicado na aba "Notificações TPM" (severidade × canal).
+    // A tela grava em `tpm_notification_templates_published` e nada lia essa
+    // tabela: o e-mail saía sempre com o texto fixo abaixo, então editar e
+    // publicar um template não mudava nada no envio real.
+    const { data: publishedTemplate } = await supabase
+      .from('tpm_notification_templates_published')
+      .select('subject, template_body')
+      .eq('channel', 'email')
+      .eq('severity', alert.alert_type ?? '')
+      .order('published_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    const templateVars: Record<string, string> = {
+      machine_name: machine?.name ?? '',
+      machine_code: machine?.code ?? '',
+      due_date: formatSaoPaulo(alert.created_at),
+      days: String(alert.days ?? ''),
+      message: alert.message ?? '',
+    };
+
+    const renderTemplate = (texto: string): string =>
+      texto.replace(/\{\{\s*([a-z_]+)\s*\}\}/gi, (_m, chave: string) =>
+        escapeHtml(templateVars[chave.toLowerCase()] ?? ''));
+
+    const customBody = publishedTemplate?.template_body?.trim();
+    const customSubject = publishedTemplate?.subject?.trim();
+
     // 4. Send email via Resend
     if (resendApiKey) {
       const iconMap: Record<string, string> = { upcoming: '📅', due: '⚠️', overdue: '🔴', critical: '🚨' };
@@ -144,8 +171,12 @@ serve(async (req) => {
         body: JSON.stringify({
           from: '52 STÚDIOS DE GRAVAÇÃO TPM <notifications@resend.dev>',
           to: subscriberEmails,
-          subject: `${iconMap[alert.alert_type ?? ''] ?? '⚠️'} Alerta TPM: ${machine?.code}`,
-          html: htmlContent,
+          subject: customSubject
+            ? renderTemplate(customSubject)
+            : `${iconMap[alert.alert_type ?? ''] ?? '⚠️'} Alerta TPM: ${machine?.code}`,
+          html: customBody
+            ? `<div style="font-family: sans-serif; padding: 20px;">${renderTemplate(customBody).replace(/\r?\n/g, '<br />')}</div>`
+            : htmlContent,
         }),
       });
 

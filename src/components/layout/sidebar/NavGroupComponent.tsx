@@ -67,7 +67,7 @@ export const NavGroupComponent = memo(function NavGroupComponent({
         onClick={() => toggleGroup(group.id)}
         className={cn(
           "w-full justify-between gap-3 h-10 px-3 transition-all duration-500 group/btn",
-          "hover:bg-sidebar-accent hover:text-sidebar-foreground hover:pl-4 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
+          "hover:bg-sidebar-accent hover:text-sidebar-foreground hover:pl-4",
           "text-sidebar-foreground/70 font-black tracking-[0.2em] uppercase text-[10px] leading-none",
           hasActiveItem && "text-sidebar-foreground bg-sidebar-accent/50 shadow-sm border-l-2 border-primary/30"
         )}
