@@ -8,7 +8,6 @@ import { BookOpen, Plus, Lightbulb } from 'lucide-react';
 import { useTechnicalSheets, useTechnicalSheetMutations, TechnicalSheet } from '@/hooks/useTechnicalSheets';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useTechniques } from '@/features/jobs';
 import { TechnicalSheetViewer } from '@/components/knowledge/TechnicalSheetViewer';
 import { TechnicalSheetEditor } from '@/components/knowledge/TechnicalSheetEditor';
 import { KnowledgeBaseStats } from '@/components/knowledge/KnowledgeBaseStats';
@@ -31,7 +30,16 @@ const TechnicalKnowledgeBase = () => {
 
   const { sheets, isLoadingSheets, categories, materials } = useTechnicalSheets();
 
-  const { data: techniques = [] } = useTechniques();
+  const { data: techniques = [] } = useQuery({
+    queryKey: ['techniques'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('techniques').select('*').order('name');
+      if (error) throw error;
+      return data;
+    },
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
 
   const { data: machines = [] } = useQuery({
     queryKey: ['machines-active'],
@@ -137,7 +145,7 @@ const TechnicalKnowledgeBase = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-3">
           <div>
-            <h1 className="text-xl sm:text-2xl text-title font-black text-foreground flex items-center gap-2 sm:gap-3 tracking-tighter uppercase">
+            <h1 className="text-xl sm:text-2xl font-display font-black text-foreground flex items-center gap-2 sm:gap-3 tracking-tighter uppercase">
               <BookOpen className="h-5 w-5 sm:h-7 sm:w-7 text-primary" />
               <span className="text-base sm:text-2xl">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
             </h1>
@@ -228,7 +236,7 @@ const TechnicalKnowledgeBase = () => {
                   <h3 className="text-base sm:text-lg font-medium text-muted-foreground">
                     Selecione uma ficha técnica
                   </h3>
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                  <p className="text-xs sm:text-sm text-muted-foreground/70 mt-1">
                     Escolha uma ficha na lista para visualizar
                   </p>
                 </div>
