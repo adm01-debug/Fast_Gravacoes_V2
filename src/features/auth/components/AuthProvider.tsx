@@ -221,10 +221,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signIn,
     signUp,
     signOut,
-    isCoordinator: role === 'coordinator' || role === 'admin',
+    isCoordinator: role === 'coordinator',
     isOperator: role === 'operator',
     isManager: role === 'manager',
-    isAdmin: role === 'admin',
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

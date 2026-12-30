@@ -221,17 +221,21 @@ export const useTechnicalSheetAudit = (sheetId: string | null) => {
     queryKey: ['technical-sheet-audit', sheetId],
     queryFn: async () => {
       if (!sheetId) return [];
-      const { data, error } = await supabase
-        .from('technical_sheet_audit')
-        .select(`
-          *,
-          profiles:user_id (display_name, avatar_url)
-        `)
-        .eq('technical_sheet_id', sheetId)
-        .order('created_at', { ascending: false });
+      try {
+        const { data, error } = await supabase
+          .from('technical_sheet_audit')
+          .select(`
+            *,
+            profiles:user_id (display_name, avatar_url)
+          `)
+          .eq('technical_sheet_id', sheetId)
+          .order('created_at', { ascending: false });
 
-      if (error) throw error;
-      return data;
+        if (error) throw error;
+        return data;
+      } catch (error) {
+        throw error;
+      }
     },
     enabled: !!sheetId,
     staleTime: STALE_TIMES.DYNAMIC,
@@ -246,13 +250,17 @@ export const useTechnicalSheetFavorites = () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) return [];
 
-      const { data, error } = await supabase
-        .from('technical_sheet_favorites')
-        .select('technical_sheet_id')
-        .eq('user_id', userData.user.id);
+      try {
+        const { data, error } = await supabase
+          .from('technical_sheet_favorites')
+          .select('technical_sheet_id')
+          .eq('user_id', userData.user.id);
 
-      if (error) throw error;
-      return data.map(f => f.technical_sheet_id);
+        if (error) throw error;
+        return data.map(f => f.technical_sheet_id);
+      } catch (error) {
+        throw error;
+      }
     },
     staleTime: STALE_TIMES.DYNAMIC,
     ...defaultQueryOptions,
