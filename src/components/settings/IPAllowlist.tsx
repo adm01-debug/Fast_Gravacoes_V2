@@ -68,14 +68,12 @@ export function IPAllowlist() {
         throw new Error('Formato de IP inválido. Use: xxx.xxx.xxx.xxx ou xxx.xxx.xxx.xxx/xx');
       }
 
-      if (!user?.id) throw new Error('Sessão expirada. Entre novamente para adicionar o IP.');
-
       const { error } = await supabase.from('ip_allowlist').insert({
         ip_address: newIP,
         description: description || null,
         is_global: isGlobal,
         user_id: isGlobal ? null : (selectedUserId || null),
-        created_by: user.id,
+        created_by: user?.id,
       });
 
       if (error) throw error;
@@ -191,12 +189,13 @@ export function IPAllowlist() {
 
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <Label>IP Global</Label>
+                    <Label htmlFor="ip-global">IP Global</Label>
                     <p className="text-xs text-muted-foreground">
                       Aplicar para todos os usuários
                     </p>
                   </div>
                   <Switch
+                    id="ip-global"
                     checked={isGlobal}
                     onCheckedChange={setIsGlobal}
                   />
@@ -301,8 +300,8 @@ export function IPAllowlist() {
                         variant="ghost"
                         size="icon"
                         className="text-destructive hover:text-destructive"
-                        onClick={() => deleteIPMutation.mutate(entry.id)}
-                       aria-label="Excluir">
+                        onClick={() => deleteIPMutation.mutate(entry.id)} aria-label={'Remover IP da lista'}
+                      >
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </TableCell>

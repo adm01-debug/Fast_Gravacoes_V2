@@ -87,15 +87,14 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
   };
 
   const removerFoto = async (foto: string) => {
-    // A.18b.42/A.18b.43: mesma confirmacao da app usada no registro de producao.
-    const seguir = await confirm({
-      title: 'Excluir foto do servidor?',
-      description: 'A foto sera apagada permanentemente do servidor e desta primeira peca.',
-      confirmLabel: 'Excluir foto',
+    const ok = await confirm({
+      title: 'Excluir permanentemente esta foto do servidor?',
+      description: 'A foto sai do servidor e não pode ser recuperada.',
+      confirmLabel: 'Excluir',
       cancelLabel: 'Cancelar',
       variant: 'destructive',
     });
-    if (!seguir) return;
+    if (!ok) return;
     setRemovendo(foto);
     try {
       await removeStoredFile(foto, 'production-photos');
@@ -158,9 +157,10 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
         ) : (
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label>Fotos da peça (até {MAX_FOTOS})</Label>
+              <Label htmlFor="first-piece-photos">Fotos da peça (até {MAX_FOTOS})</Label>
               <input
                 ref={inputRef}
+                id="first-piece-photos"
                 type="file"
                 accept="image/*"
                 capture="environment"
@@ -189,7 +189,6 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
                         variant="ghost"
                         disabled={removendo === foto}
                         onClick={() => removerFoto(foto)}
-                        aria-label={`Remover foto ${indice + 1}`}
                       >
                         <Trash2 className="h-3.5 w-3.5 text-destructive" />
                       </Button>

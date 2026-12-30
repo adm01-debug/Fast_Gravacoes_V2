@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { useUrlState } from '@/hooks/useUrlState';
 import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -64,8 +63,6 @@ const getStatusConfig = (t: (key: string) => string) => ({
 }) as const;
 
 export default function LogisticsPage() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('list', ['list', 'costs', 'audit', 'providers']);
   const { t, i18n } = useTranslation();
   const statusMap = getStatusConfig(t);
   const dateLocale = i18n.language === 'en-US' ? enUS : i18n.language === 'es-ES' ? es : ptBR;
@@ -87,8 +84,6 @@ export default function LogisticsPage() {
   const setShowArchived = (v: boolean) => setShowArchivedUrl(v ? 'true' : '');
   // F-169: gestao de transportadoras (antes a tabela so era lida).
   const [providerModalOpen, setProviderModalOpen] = useState(false);
-  // A.18.45: a aba vai para ?tab= (useTabParam), para o link abrir direto na
-  // aba certa e o Voltar devolver a aba anterior.
   const [editingProvider, setEditingProvider] = useState<DbShippingProvider | null>(null);
 
   const isLoading = shipments.isLoading;
@@ -285,7 +280,7 @@ export default function LogisticsPage() {
           </Card>
         </div>
 
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="list" className="space-y-6">
           <TabsList className="bg-muted/50 p-1 border border-border/50">
             <TabsTrigger value="list" className="gap-2">
               <Activity className="h-4 w-4" />
@@ -394,13 +389,13 @@ export default function LogisticsPage() {
                               variant="ghost"
                               size="icon"
                               className="group-hover:text-primary"
-                              onClick={() => window.open(buildTrackingLink(shipment.job?.order_number, shipment.job_id ?? shipment.job?.id), '_blank', 'noopener,noreferrer')}
-                             aria-label="Abrir em nova aba">
+                              onClick={() => window.open(buildTrackingLink(shipment.job?.order_number, shipment.job_id ?? shipment.job?.id), '_blank', 'noopener,noreferrer')} aria-label={'Abrir rastreio da transportadora'}
+                            >
                               <ExternalLink className="h-4 w-4" />
                             </Button>
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" aria-label="Mais opções">
+                                <Button variant="ghost" size="icon" aria-label={'Mais ações do envio'}>
                                   <MoreVertical className="h-4 w-4" />
                                 </Button>
                               </DropdownMenuTrigger>

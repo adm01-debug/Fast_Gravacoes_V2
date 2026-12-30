@@ -9,7 +9,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { packagingRegisterFormSchema, type PackagingRegisterForm, type PackagingRegisterFormInput } from '../types/packaging.schema';
-import { useFormDraft } from '@/hooks/useFormDraft';
 
 interface Props {
   received: number;
@@ -27,28 +26,17 @@ export function PackagingRegisterForm({ received, defaultPackageTypes, onSubmit,
   // A lista oficial vem de packaging_settings.package_types; DEFAULT_TYPES so
   // cobre o banco sem a linha de configuracao (ou com a lista vazia).
   const tiposDeEmbalagem = defaultPackageTypes?.length ? defaultPackageTypes : DEFAULT_TYPES;
-  // A.18.122: a pesagem e feita com a balanca na mao; se a tela fechar antes de
-  // registrar, o que ja foi digitado volta no proximo aparelho do mesmo usuario.
-  const { draft, clearDraft, watchForDraft } = useFormDraft<PackagingRegisterFormInput>({ formId: 'packaging-register' });
   const form = useForm<PackagingRegisterFormInput, unknown, PackagingRegisterForm>({
     resolver: zodResolver(packagingRegisterFormSchema),
     defaultValues: {
-      package_type: tiposDeEmbalagem.includes(draft?.values.package_type as string)
-        ? (draft?.values.package_type as string)
-        : tiposDeEmbalagem[0],
-      packages_count: draft?.values.packages_count ?? 1,
-      total_weight_kg: draft?.values.total_weight_kg ?? undefined,
-      // O total aprovado vem do job aberto, nao do rascunho: reaproveitar o
-      // numero de outra OS aprovava quantidade errada.
+      package_type: tiposDeEmbalagem[0],
+      packages_count: 1,
+      total_weight_kg: undefined,
       approved_quantity: received,
-      notes: draft?.values.notes ?? '',
+      notes: '',
     },
   });
 
-  useEffect(() => {
-    const desligar = watchForDraft(form.watch);
-    return desligar;
-  }, [watchForDraft, form.watch]);
   // A lista do banco pode chegar depois do primeiro render: se o tipo escolhido
   // nao estiver mais nela, volta para o primeiro da lista.
   useEffect(() => {
@@ -62,7 +50,6 @@ export function PackagingRegisterForm({ received, defaultPackageTypes, onSubmit,
       onSubmit={form.handleSubmit(async (v) => {
         try {
           await onSubmit(v);
-          clearDraft();
           playSound('success');
         } catch (e) {
           playSound('error');
@@ -106,7 +93,7 @@ export function PackagingRegisterForm({ received, defaultPackageTypes, onSubmit,
                 onClick={async () => {
                   const weight = await onScaleWeight();
                   form.setValue('total_weight_kg', weight);
-                }}
+                }} aria-label={"Ler balança"}
               >
                 <Monitor className="h-4 w-4" />
               </Button>
