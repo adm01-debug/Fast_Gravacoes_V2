@@ -10,6 +10,7 @@ import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/hooks/use-toast';
 import { createAppError } from '@/lib/errorHandling';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 
 const FAVORITES_ERROR_CONTEXT = {
   fetch: { entity: 'user_favorites', operation: 'fetch' },
@@ -43,7 +44,7 @@ const AVAILABLE_SHORTCUTS: QuickFavorite[] = [
   { id: 'assistant', label: 'Assistente IA', href: '/assistant', icon: 'Bot' },
   { id: 'machines', label: 'Máquinas', href: '/machines', icon: 'Printer' },
   { id: 'operators', label: 'Operadores', href: '/operators', icon: 'Users' },
-  { id: 'new-job', label: 'Novo Agendamento', href: '/new-job', icon: 'Plus' },
+  { id: 'new-job', label: 'Novo Agendamento', href: ROUTE_PATHS.newJob, icon: 'Plus' },
 ];
 
 const MAX_FAVORITES = 6;

@@ -32,10 +32,12 @@ import { trackNavBack } from '@/lib/navTelemetry';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { NavButton } from './sidebar/NavButton';
-import { sidebarDeveRecolher } from './sidebar/sidebarNavConfig';
+import { sidebarDeveRecolher, itemDoMenuVisivel } from './sidebar/sidebarNavConfig';
 import { NavGroupComponent } from './sidebar/NavGroupComponent';
 import { navGroups, adminNavItems } from './sidebar/sidebarNavConfig';
 import { StaggeredList } from '../ui/micro-interactions';
+import { ROUTE_PATHS } from '@/routes/routePaths';
+import { useFeatureFlags } from '@/contexts/FeatureFlagsContext';
 
 export function AppSidebar() {
   const { t } = useTranslation();
@@ -55,6 +57,9 @@ export function AppSidebar() {
   const { data: packagingOverdueCount = 0, isError: packagingOverdueFailed } = usePackagingOverdueCount();
   const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
   const { confirmIfDirty } = useDirtyGuard();
+  // Telas controladas por feature flag: desligada no painel, some do menu
+  // (e continua acessivel por URL para quem ja tem o link).
+  const { isEnabled: flagLigada } = useFeatureFlags();
 
   const toggleGroup = useCallback((groupId: string) => {
     setOpenGroups(prev => prev.includes(groupId) ? prev.filter(id => id !== groupId) : [...prev, groupId]);
@@ -88,19 +93,19 @@ export function AppSidebar() {
       .map(group => ({
         ...group,
         items: group.items.filter(item => {
-          if (item.allowedRoles && !(role && item.allowedRoles.includes(role))) return false;
+          if (!itemDoMenuVisivel(item, role, flagLigada)) return false;
           return !isOperador || OPERADOR_TELAS.includes(item.href);
         })
       }))
       .filter(group => group.items.length > 0);
-  }, [role, isOperador]);
+  }, [role, isOperador, flagLigada]);
 
   const filteredAdminNavItems = useMemo(() => {
     return adminNavItems.filter(item => {
-      if (item.allowedRoles && !(role && item.allowedRoles.includes(role))) return false;
+      if (!itemDoMenuVisivel(item, role, flagLigada)) return false;
       return !isOperador || OPERADOR_TELAS.includes(item.href);
     });
-  }, [role, isOperador]);
+  }, [role, isOperador, flagLigada]);
   const isActive = useCallback((href: string) => {
     if (href === '/') return location.pathname === '/';
     return location.pathname === href || location.pathname.startsWith(href + '/');
@@ -110,7 +115,7 @@ export function AppSidebar() {
     return navGroups.find(g => g.items.some(i => isActive(i.href)));
   }, [isActive]);
 
-  const handleNewJobPrefetch = useCallback(() => { prefetchRoute('/new-job'); }, []);
+  const handleNewJobPrefetch = useCallback(() => { prefetchRoute(ROUTE_PATHS.newJob); }, []);
 
   const { ref: swipeRef } = useSwipeGesture<HTMLDivElement>({ onSwipeRight: () => { if (isMobile && !mobileOpen) setMobileOpen(true); }, onSwipeLeft: () => { if (isMobile && mobileOpen) setMobileOpen(false); }, threshold: 50, disabled: !isMobile });
   const focusTrapRef = useFocusTrap<HTMLElement>({ enabled: isMobile && mobileOpen, autoFocus: true, restoreFocus: true });
@@ -119,7 +124,7 @@ export function AppSidebar() {
     <>
       {/* Mobile Top Bar */}
       {isMobile && !mobileOpen && (
-        <div className="fixed top-0 left-0 right-0 h-14 z-[45] bg-sidebar/80 backdrop-blur-md border-b border-sidebar-border flex items-center px-4 justify-between md:hidden">
+        <div className="print-hidden fixed top-0 left-0 right-0 h-14 z-[45] bg-sidebar/80 backdrop-blur-md border-b border-sidebar-border flex items-center px-4 justify-between md:hidden">
           <Button
             variant="ghost"
             size="icon"
@@ -143,7 +148,7 @@ export function AppSidebar() {
       <aside
         ref={isMobile ? focusTrapRef : undefined}
         className={cn(
-          'flex flex-col h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300',
+          'print-hidden flex flex-col h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300',
           'dark:bg-gradient-to-b dark:from-sidebar dark:via-sidebar dark:to-background',
           'shadow-[2px_0_12px_-4px_hsl(220_10%_12%/0.08)] dark:shadow-[2px_0_20px_-4px_hsl(0_0%_0%/0.3)]',
           'hidden md:flex', compacto ? 'w-16' : 'w-64',
@@ -217,7 +222,7 @@ export function AppSidebar() {
               <Tooltip delayDuration={0}>
                 <TooltipTrigger asChild>
                   <Button asChild className="w-full h-11 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary rounded-xl shadow-lg p-0 flex items-center justify-center">
-                    <Link to="/new-job" aria-label="Novo Agendamento" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
+                    <Link to={ROUTE_PATHS.newJob} aria-label="Novo Agendamento" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
                       <Plus className="h-5 w-5" />
                     </Link>
                   </Button>
@@ -228,7 +233,7 @@ export function AppSidebar() {
               </Tooltip>
             ) : (
               <Button asChild className="w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg">
-                <Link to="/new-job" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
+                <Link to={ROUTE_PATHS.newJob} onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
                   <Plus className="h-5 w-5" />
                   {!compacto && <span className="font-black uppercase tracking-[0.2em] text-[10px] leading-none">Novo Agendamento</span>}
                 </Link>
@@ -237,7 +242,9 @@ export function AppSidebar() {
           </div>
         )}
 
-        <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1 relative focus:outline-none">
+        {/* A.18.100: o <aside> ja e o landmark "Menu principal"; o <nav> aqui dentro
+            repetiria o mesmo landmark sem nome, entao a lista usa <div>. */}
+        <div className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1 relative focus:outline-none">
           <StaggeredList staggerDelay={0.03} animateOnMount={false}>
             {filteredNavGroups.map((group) => {
               const isGroupActive = activeGroup?.id === group.id;
@@ -276,7 +283,7 @@ export function AppSidebar() {
               {filteredAdminNavItems.map(item => <NavButton key={item.href} item={item} collapsed={compacto} isMobile={isMobile} isActive={isActive(item.href)} />)}
             </>
           )}
-        </nav>
+        </div>
 
         <div className={cn('p-4 border-t border-sidebar-border/50 bg-sidebar-accent/5 mt-auto', compacto && 'p-2')}>
           {!compacto && <div className="mb-4 px-1"><LanguageSwitcher /></div>}

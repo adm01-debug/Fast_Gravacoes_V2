@@ -10,6 +10,7 @@ import type { TransitionPreset } from "@/lib/transitions";
 import { useRoutePrefetch } from "@/hooks/useRoutePrefetch";
 import { ScrollRestoration } from "@/components/navigation/ScrollRestoration";
 import { recordLocation, popDirectionFor } from "@/lib/navHistory";
+import { ROUTE_PATHS } from '@/routes/routePaths';
 import {
   DashboardPageSkeleton,
   CalendarPageSkeleton,
@@ -52,6 +53,7 @@ const OperatorProductivityPage = lazyWithRetry(() => import("@/pages/OperatorPro
 const OEEDashboard = lazyWithRetry(() => import("@/pages/OEEDashboard"));
 const ABCCostingDashboard = lazyWithRetry(() => import("@/pages/ABCCostingDashboard"));
 const TPMDashboard = lazyWithRetry(() => import("@/pages/TPMDashboard"));
+const ManutencaoAutonomaPage = lazyWithRetry(() => import("@/pages/ManutencaoAutonomaPage"));
 const MLPredictionsDashboard = lazyWithRetry(() => import("@/pages/MLPredictionsDashboard"));
 const BIDashboard = lazyWithRetry(() => import("@/pages/BIDashboard"));
 const NotificationsPage = lazyWithRetry(() => import("@/pages/NotificationsPage"));
@@ -169,8 +171,8 @@ export function AnimatedRoutes() {
 
   // Registra a profundidade de histórico interno (usado pelo useSmartBack)
   useEffect(() => {
-    recordLocation(navType, location.key);
-  }, [navType, location.key]);
+    recordLocation(navType, location.key, location.pathname);
+  }, [navType, location.key, location.pathname]);
 
   // Derived state pattern: compute during render when input changes (React docs recommended)
   if (location.pathname !== prevPath) {
@@ -213,7 +215,7 @@ export function AnimatedRoutes() {
         <Route path="/pending" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator']}><PendingQueue /></ProtectedPage>} />
         <Route path="/alerts" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />} requiredPermission="alerts:read"><AlertsDashboard /></ProtectedPage>} />
         <Route path="/kanban" element={<ProtectedPage direction={direction} fallback={<KanbanPageSkeleton />} allowedRoles={['coordinator', 'manager', 'operator']}><KanbanBoard /></ProtectedPage>} />
-        <Route path="/new-job" element={<ProtectedPage direction={direction} fallback={<FormPageSkeleton />} allowedRoles={['coordinator', 'manager']}><NewJobPage /></ProtectedPage>} />
+        <Route path={ROUTE_PATHS.newJob} element={<ProtectedPage direction={direction} fallback={<FormPageSkeleton />} allowedRoles={['coordinator', 'manager']}><NewJobPage /></ProtectedPage>} />
         <Route path="/packaging" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager', 'operator']}><PackagingDashboard /></ProtectedPage>} />
         <Route path="/packaging/kiosk" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager', 'operator']}><PackagingKioskPage /></ProtectedPage>} />
 
@@ -232,6 +234,9 @@ export function AnimatedRoutes() {
 
         {/* TPM & ML */}
         <Route path="/tpm" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><TPMDashboard /></ProtectedPage>} />
+        {/* A.4.62: o checklist de manutencao autonoma e a rotina do OPERADOR, entao
+            esta rota aceita o papel que /tpm nao aceita. */}
+        <Route path="/manutencao-autonoma" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager', 'operator', 'admin']}><ManutencaoAutonomaPage /></ProtectedPage>} />
         <Route path="/ml-predictions" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MLPredictionsDashboard /></ProtectedPage>} />
         <Route path="/digital-twin" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><DigitalTwin /></ProtectedPage>} />
 

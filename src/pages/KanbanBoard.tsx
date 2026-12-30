@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
+import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   DndContext, DragOverlay, closestCorners,
@@ -7,6 +8,7 @@ import {
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -41,18 +43,18 @@ import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { motion } from 'framer-motion';
 import { useJobDeepLink } from '@/hooks/useJobDeepLink';
 
-const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string; wipLimit?: number }[] = [
-  { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-indicator-info', wipLimit: 25 },
-  { status: 'ready', label: 'No Jeito', icon: Package, color: 'text-indicator-warning', wipLimit: 12 },
-  { status: 'scheduled', label: 'Agendado', icon: Calendar, color: 'text-accent-purple', wipLimit: 15 },
-  { status: 'production', label: 'Em Produção', icon: Play, color: 'text-accent-cyan', wipLimit: 10 },
-  { status: 'finished', label: 'Finalizado', icon: CheckCircle2, color: 'text-indicator-success', wipLimit: 100 },
+const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
+  { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-indicator-info' },
+  { status: 'ready', label: 'No Jeito', icon: Package, color: 'text-indicator-warning' },
+  { status: 'scheduled', label: 'Agendado', icon: Calendar, color: 'text-accent-purple' },
+  { status: 'production', label: 'Em Produção', icon: Play, color: 'text-accent-cyan' },
+  { status: 'finished', label: 'Finalizado', icon: CheckCircle2, color: 'text-indicator-success' },
 ];
 
-const exceptionStatuses: { status: JobStatus; label: string; icon: React.ElementType; color: string; wipLimit?: number }[] = [
-  { status: 'paused', label: 'Pausado', icon: Pause, color: 'text-indicator-warning', wipLimit: 8 },
-  { status: 'delayed', label: 'Atrasado', icon: AlertTriangle, color: 'text-indicator-danger', wipLimit: 8 },
-  { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-accent-pink', wipLimit: 5 },
+const exceptionStatuses: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
+  { status: 'paused', label: 'Pausado', icon: Pause, color: 'text-indicator-warning' },
+  { status: 'delayed', label: 'Atrasado', icon: AlertTriangle, color: 'text-indicator-danger' },
+  { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-accent-pink' },
 ];
 
 // A.3.4: colunas de destino do menu "Mover para…" — cada cartão só oferece
@@ -80,6 +82,14 @@ export default function KanbanBoard() {
   // QR. Sem isso o operador que escaneia a etiqueta tinha que redigitar o
   // numero no campo de busca para achar a mesma OS.
   const [searchParams] = useSearchParams();
+  // A.18b.16: "Recolher Todas as Colunas" na paleta so fechava o menu. O
+  // endereco /kanban?editar=1 liga o modo de edicao, que recolhe tudo de uma
+  // vez (e expande quando o usuario desliga).
+  const modoEdicaoKanban = useDeepLinkFlag('editar');
+  const [colunasRecolhidas, setColunasRecolhidas] = useState<Record<string, boolean>>({});
+  const colunaRecolhida = (status: string) => colunasRecolhidas[status] ?? modoEdicaoKanban;
+  const alternarColuna = (status: string, collapsed: boolean) =>
+    setColunasRecolhidas((prev) => ({ ...prev, [status]: collapsed }));
   const orderFromUrl = searchParams.get('os') ?? '';
   // N63: a paleta de comandos ("Abrir Filtros") aplica filtros pela URL, para
   // valer tambem quando o Kanban ja esta montado em outra aba.
@@ -484,35 +494,31 @@ export default function KanbanBoard() {
         <div className="p-4 sm:p-6 lg:p-8 space-y-4 animate-fade-in-up">
           {/* Breadcrumbs removed - handled by MainLayout */}
 
-          {/* Header */}
           {/* A.18.71: a acao primaria fica sempre no mesmo lugar do titulo
-              (a direita), em vez de espalhada pelo corpo da pagina. */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-3">
-                <h1 className="text-xl sm:text-2xl lg:text-3xl text-title font-bold">
-                  <span className="gradient-text">Kanban</span>
-                </h1>
+              (a direita), em vez de espalhada pelo corpo da pagina.
+              A.18.36: titulo e acoes no PageHeader. A barra de acoes em massa
+              (selecao de cards) continua sendo barra contextual abaixo. */}
+          <PageHeader
+            showBreadcrumbs={false}
+            title="Kanban"
+            description={`Arraste cards para alterar status${isUpdating ? ' • Atualizando...' : ''}`}
+            actions={
+              <>
                 <FavoriteButton path="/kanban" name="Kanban" />
-              </div>
-              <p className="text-muted-foreground text-sm">
-                Arraste cards para alterar status {isUpdating && '• Atualizando...'}
-                {/* A.18.82: operador precisa saber se esta vendo dado velho */}
-                {jobsUpdatedAt ? (
-                  <span className="ml-2 text-xs text-muted-foreground/80">
-                    • Atualizado às {new Date(jobsUpdatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
-                    {isFetchingJobs ? ' (atualizando...)' : ''}
-                  </span>
-                ) : null}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <FavoritesDropdown onNavigate={(path) => navigate(path)} />
-              <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-muted transition-colors">
-                <Command className="h-3 w-3" /><span className="text-xs">⌘K</span>
-              </Badge>
-            </div>
-          </div>
+                <FavoritesDropdown onNavigate={(path) => navigate(path)} />
+                <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-muted transition-colors">
+                  <Command className="h-3 w-3" /><span className="text-xs">⌘K</span>
+                </Badge>
+              </>
+            }
+          />
+          {/* A.18.82: operador precisa saber se esta vendo dado velho */}
+          {jobsUpdatedAt ? (
+            <p className="-mt-2 text-xs text-muted-foreground/80">
+              • Atualizado às {new Date(jobsUpdatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+              {isFetchingJobs ? ' (atualizando...)' : ''}
+            </p>
+          ) : null}
 
           <JobsTruncationAlert filters={{ recentOnly: true }} />
 
@@ -643,6 +649,8 @@ export default function KanbanBoard() {
                             selectedJobs={selectedJobs}
                             onSelectJob={handleSelectJob}
                             onQuickAction={handleQuickAction}
+                            isCollapsed={colunaRecolhida(column.status)}
+                            onCollapsedChange={(c) => alternarColuna(column.status, c)}
                           />
                         );
                       })}
@@ -695,10 +703,11 @@ export default function KanbanBoard() {
                       getMachineById={getMachineById}
                       onJobClick={handleJobClick}
                       viewMode={viewMode}
-                      wipLimit={column.wipLimit}
                       selectedJobs={selectedJobs}
                       onSelectJob={handleSelectJob}
                       onQuickAction={handleQuickAction}
+                      isCollapsed={colunaRecolhida(column.status)}
+                      onCollapsedChange={(c) => alternarColuna(column.status, c)}
                     />
                   ))}
                 </div>
