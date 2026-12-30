@@ -160,6 +160,7 @@ export function JobLossesTab({ jobId }: JobLossesTabProps) {
                   <p className="text-[10px] text-muted-foreground">
                     {format(new Date(loss.created_at), 'dd/MM/yyyy HH:mm')}
                     {loss.shift ? ` | Turno ${loss.shift}` : ''}
+                    {` | ${loss.operator_name ?? 'Operador não identificado'}`}
                   </p>
                   {loss.notes && <p className="text-xs break-words">{loss.notes}</p>}
                 </li>
