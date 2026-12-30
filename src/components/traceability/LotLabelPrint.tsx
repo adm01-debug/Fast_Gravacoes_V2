@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Download, Printer, Tag, Copy } from 'lucide-react';
-import { ProductionLot } from '@/hooks/useTraceability';
+import { ProductionLot } from '@/features/inventory';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 
@@ -100,7 +100,7 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
       <html>
         <head>
           <title>Etiquetas - ${lots.length} lote(s)</title>
-          <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"><\/script>
+          <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
           <style>
             @page { size: auto; margin: 5mm; }
             body {
@@ -118,14 +118,14 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
           <script>
             document.querySelectorAll('[id^="qr-placeholder-"]').forEach(el => {
               const value = el.dataset.value;
-              const size = parseInt(el.dataset.size);
+              const size = parseInt(el.dataset.size, 10);
               const canvas = document.createElement('canvas');
               QRCode.toCanvas(canvas, value, { width: size, margin: 1, errorCorrectionLevel: 'H' }, () => {
                 el.appendChild(canvas);
               });
             });
             setTimeout(() => { window.print(); }, 800);
-          <\/script>
+          </script>
         </body>
       </html>
     `);
@@ -186,17 +186,17 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
                 min={1}
                 max={50}
                 value={copies}
-                onChange={(e) => setCopies(Math.max(1, parseInt(e.target.value) || 1))}
+                onChange={(e) => setCopies(Math.max(1, parseInt(e.target.value, 10) || 1))}
               />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs">Zoom Visualizador</Label>
               <div className="flex items-center gap-2 pt-1">
-                <Slider 
-                  value={[zoom]} 
-                  min={0.3} 
-                  max={1.5} 
-                  step={0.1} 
+                <Slider
+                  value={[zoom]}
+                  min={0.3}
+                  max={1.5}
+                  step={0.1}
                   onValueChange={([v]) => setZoom(v)}
                   className="w-full"
                 />

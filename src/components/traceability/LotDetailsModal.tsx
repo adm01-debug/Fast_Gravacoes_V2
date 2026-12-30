@@ -7,14 +7,14 @@ import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Layers, ClipboardCheck } from 'lucide-react';
-import { ProductionLot, useLotComponents, useLotMovements, useLotInspections, useTraceabilityMutations } from '@/hooks/useTraceability';
+import { ProductionLot, useLotComponents, useLotMovements, useLotInspections, useTraceabilityMutations } from '@/features/inventory';
 import { QualityDashboardCards } from './QualityDashboardCards';
 import { LotComponentsTab } from './LotComponentsTab';
 import { LotMovementsTab } from './LotMovementsTab';
 import { LotInspectionsTab } from './LotInspectionsTab';
 import { toast } from 'sonner';
 import { ProductionPhotos } from '@/components/production/ProductionPhotos';
-import { useJobs } from '@/hooks/useJobs';
+import { useJobs } from '@/features/jobs';
 
 interface LotDetailsModalProps {
   lot: ProductionLot;
@@ -55,10 +55,10 @@ export default function LotDetailsModal({ lot, open, onClose }: LotDetailsModalP
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto" aria-describedby="lot-details-description">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><Package className="h-5 w-5" />Lote: {lot.lot_number}</DialogTitle>
-          <DialogDescription>{lot.product_name} — {lot.produced_quantity}/{lot.quantity} unidades</DialogDescription>
+          <DialogDescription id="lot-details-description">{lot.product_name} — {lot.produced_quantity}/{lot.quantity} unidades</DialogDescription>
         </DialogHeader>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
