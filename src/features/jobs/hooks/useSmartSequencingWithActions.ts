@@ -1,9 +1,7 @@
 import { useMemo, useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useJobs } from './useJobs';
-import { useTechniques } from './useTechniques';
-import type { Job as DbJob } from '../services/jobsService';
+import { useJobs, useTechniques, DbJob } from '../index';
 import type { SequencingSuggestion, ColorGroup } from '../types/sequencing';
 import { useMachines } from '@/features/production';
 import { parseDateOnly, formatDateOnly } from '@/lib/dateUtils';
@@ -70,7 +68,7 @@ export function useSmartSequencingWithActions() {
   const { data: techniques } = useTechniques();
   const queryClient = useQueryClient();
 
-  // Mutation to apply sequencing for a machine — one transactional RPC for the batch
+  // Mutation to apply sequencing for a machine — single upsert instead of N individual updates
   const applySequencingMutation = useMutation({
     mutationFn: async (suggestion: SequencingSuggestion): Promise<ApplySequencingResult> => {
       const timeSlots = generateTimeSlots(7, suggestion.optimizedSequence); // Start at 07:00
