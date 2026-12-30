@@ -950,8 +950,6 @@ export type Database = {
           category: string
           created_at: string | null
           current_stock: number
-          daily_usage_avg: number | null
-          days_of_supply: number | null
           id: string
           location: string | null
           min_stock_level: number
@@ -965,8 +963,6 @@ export type Database = {
           category: string
           created_at?: string | null
           current_stock?: number
-          daily_usage_avg?: number | null
-          days_of_supply?: number | null
           id?: string
           location?: string | null
           min_stock_level?: number
@@ -980,8 +976,6 @@ export type Database = {
           category?: string
           created_at?: string | null
           current_stock?: number
-          daily_usage_avg?: number | null
-          days_of_supply?: number | null
           id?: string
           location?: string | null
           min_stock_level?: number
@@ -1082,41 +1076,6 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
-      }
-      job_status_history: {
-        Row: {
-          changed_by: string | null
-          created_at: string | null
-          id: string
-          job_id: string
-          new_status: string
-          previous_status: string | null
-        }
-        Insert: {
-          changed_by?: string | null
-          created_at?: string | null
-          id?: string
-          job_id: string
-          new_status: string
-          previous_status?: string | null
-        }
-        Update: {
-          changed_by?: string | null
-          created_at?: string | null
-          id?: string
-          job_id?: string
-          new_status?: string
-          previous_status?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "job_status_history_job_id_fkey"
-            columns: ["job_id"]
-            isOneToOne: false
-            referencedRelation: "jobs"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       jobs: {
         Row: {
@@ -1485,57 +1444,6 @@ export type Database = {
             columns: ["lot_id"]
             isOneToOne: false
             referencedRelation: "production_lots"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      machine_downtime: {
-        Row: {
-          created_at: string | null
-          downtime_type: string
-          end_time: string | null
-          id: string
-          job_id: string | null
-          machine_id: string
-          operator_id: string | null
-          reason: string | null
-          start_time: string
-        }
-        Insert: {
-          created_at?: string | null
-          downtime_type: string
-          end_time?: string | null
-          id?: string
-          job_id?: string | null
-          machine_id: string
-          operator_id?: string | null
-          reason?: string | null
-          start_time?: string
-        }
-        Update: {
-          created_at?: string | null
-          downtime_type?: string
-          end_time?: string | null
-          id?: string
-          job_id?: string | null
-          machine_id?: string
-          operator_id?: string | null
-          reason?: string | null
-          start_time?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "machine_downtime_job_id_fkey"
-            columns: ["job_id"]
-            isOneToOne: false
-            referencedRelation: "jobs"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "machine_downtime_machine_id_fkey"
-            columns: ["machine_id"]
-            isOneToOne: false
-            referencedRelation: "machines"
             referencedColumns: ["id"]
           },
         ]
@@ -2590,41 +2498,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
-      }
-      production_losses: {
-        Row: {
-          created_at: string | null
-          id: string
-          job_id: string
-          notes: string | null
-          operator_id: string | null
-          quantity: number
-        }
-        Insert: {
-          created_at?: string | null
-          id?: string
-          job_id: string
-          notes?: string | null
-          operator_id?: string | null
-          quantity?: number
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          job_id?: string
-          notes?: string | null
-          operator_id?: string | null
-          quantity?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "production_losses_job_id_fkey"
-            columns: ["job_id"]
-            isOneToOne: false
-            referencedRelation: "jobs"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       production_lots: {
         Row: {
@@ -5102,10 +4975,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      calculate_audit_hash: {
-        Args: { rec: Database["public"]["Tables"]["audit_log"]["Row"] }
-        Returns: string
-      }
       check_tpm_schedules_notifications: { Args: never; Returns: undefined }
       compute_audit_hash: {
         Args: {
@@ -5136,29 +5005,15 @@ export type Database = {
         Returns: undefined
       }
       process_tpm_notifications_cron: { Args: never; Returns: undefined }
-      refresh_operator_rankings: {
-        Args: { p_type: string }
-        Returns: undefined
+      verify_audit_chain: {
+        Args: { _limit?: number }
+        Returns: {
+          broken: number
+          first_broken_id: string
+          total_records: number
+          verified: number
+        }[]
       }
-      verify_audit_chain:
-        | {
-            Args: never
-            Returns: {
-              broken_count: number
-              is_integral: boolean
-              total_records: number
-              verified_count: number
-            }[]
-          }
-        | {
-            Args: { _limit?: number }
-            Returns: {
-              broken: number
-              first_broken_id: string
-              total_records: number
-              verified: number
-            }[]
-          }
     }
     Enums: {
       app_role: "coordinator" | "operator" | "manager" | "admin"
