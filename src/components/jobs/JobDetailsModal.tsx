@@ -3,7 +3,6 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useTabParam } from "@/hooks/use-tab-param";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -78,9 +77,6 @@ const jobEditSchema = jobEditFieldsSchema.pick({
   quantity: true,
 });
 
-const JOB_DETAIL_TABS = ['details', 'instructions', 'quality', 'losses', 'photos', 'costs', 'traceability', 'history'] as const;
-type JobDetailTab = (typeof JOB_DETAIL_TABS)[number];
-
 interface JobDetailsModalProps {
   job: DbJob | null;
   open: boolean;
@@ -126,9 +122,6 @@ export function JobDetailsModal({
   const deleteJobMutation = useDeleteJob();
   const archiveJobMutation = useArchiveJob();
   const updateStatusMutation = useUpdateJobStatus();
-  // A.18.45: a aba do detalhe da OS vai para a URL (jobTab), para o link abrir direto
-  // em Fotos ou Perdas sem brigar com o ?tab= da pagina que abriu o modal.
-  const [abaDetalhe, setAbaDetalhe] = useTabParam<JobDetailTab>('details', JOB_DETAIL_TABS, 'jobTab');
   const [isEditing, setIsEditing] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
   // R1.5: iniciar produção passa pelo checklist pré-produção (só inicia ao completar); retomar OS pausada não repete o checklist.
@@ -502,7 +495,7 @@ export function JobDetailsModal({
                   </div>
                 )}
 
-        <Tabs value={abaDetalhe} onValueChange={setAbaDetalhe} className="mt-4">
+        <Tabs defaultValue="details" className="mt-4">
           <TabsList className="grid w-full grid-cols-4 sm:grid-cols-8 h-auto">
             <TabsTrigger value="details" className="text-[10px] sm:text-xs">{t('common.details')}</TabsTrigger>
             <TabsTrigger value="instructions" className="flex items-center gap-1 text-[10px] sm:text-xs">
