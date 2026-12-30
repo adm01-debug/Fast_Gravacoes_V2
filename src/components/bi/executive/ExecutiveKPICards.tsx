@@ -1,28 +1,27 @@
 import { Card, CardContent } from '@/components/ui/card';
-import { TrendingUp, TrendingDown, LucideIcon } from 'lucide-react';
+import { TrendingUp, TrendingDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { ElementType } from 'react';
 
 interface KPICardProps {
   title: string;
   value: string;
   subtitle: string;
-  icon: LucideIcon | ElementType;
+  icon: any;
   trend: 'up' | 'down';
   trendValue: number;
   color: string;
   bgColor: string;
 }
 
-export function ExecutiveKPICard({
-  title,
-  value,
-  subtitle,
-  icon: Icon,
-  trend,
-  trendValue,
-  color,
-  bgColor
+export function ExecutiveKPICard({ 
+  title, 
+  value, 
+  subtitle, 
+  icon: Icon, 
+  trend, 
+  trendValue, 
+  color, 
+  bgColor 
 }: KPICardProps) {
   return (
     <Card className="glass-card hover:shadow-glow-primary transition-all duration-300 group">
