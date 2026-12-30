@@ -1,5 +1,6 @@
+ 
 import { useMemo } from 'react';
-import { useJobs, useTechniques, DbJob, DbMachine, DbTechnique } from '@/features/jobs';
+import { useJobs, useTechniques, DbJob, DbMachine } from '@/features/jobs';
 import { useMachines } from '@/features/production';
 import { useBusinessConfig } from '@/features/admin';
 import { format } from 'date-fns';
@@ -59,9 +60,6 @@ export function useLoadBalancing(targetDate?: Date) {
     const validTechniques = techniques.filter(t =>
       typeof t.id === 'string' && typeof t.name === 'string'
     );
-
-    if (validJobs.length === 0 && jobs.length > 0) {
-    }
 
     const date = targetDate || new Date();
     const dateStr = format(date, 'yyyy-MM-dd');
@@ -187,7 +185,7 @@ export function useLoadBalancing(targetDate?: Date) {
       suggestions: allSuggestions,
       isLoading: false
     };
-  }, [jobs, machines, techniques, targetDate]);
+  }, [jobs, machines, techniques, targetDate, DAILY_CAPACITY_MINUTES, configLoading]);
 
   return analysis;
 }
