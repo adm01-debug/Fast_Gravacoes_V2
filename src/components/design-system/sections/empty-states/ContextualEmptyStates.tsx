@@ -27,7 +27,7 @@ export function ContextualEmptyStates() {
             </div>
           </div>
           <div className="border rounded-lg p-4 space-y-3">
-            <div className="flex items-center justify-between"><h4 className="text-sm font-medium">Alertas Recentes</h4><Badge variant="secondary">0</Badge></div>
+            <div className="flex items-center justify-between"><h3 className="text-sm font-medium">Alertas Recentes</h3><Badge variant="secondary">0</Badge></div>
             <div className="py-8 flex flex-col items-center justify-center text-center space-y-2">
               <CheckCircle className="h-10 w-10 text-success/50" />
               <div><p className="text-sm font-medium">Nenhum alerta</p><p className="text-xs text-muted-foreground">Sistema funcionando normalmente</p></div>
@@ -45,7 +45,7 @@ export function ContextualEmptyStates() {
           </div>
         </div>
         <div className="space-y-3 pt-4 border-t border-border">
-          <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
+          <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <CodeBlock code={`<div className="border rounded-lg overflow-hidden">
   <div className="bg-muted/30 p-3 border-b">...</div>
