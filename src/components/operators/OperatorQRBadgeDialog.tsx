@@ -40,7 +40,7 @@ export function OperatorQRBadgeDialog({ operator, onClose }: OperatorQRBadgeDial
 
               <div className="space-y-1">
                 <p className="text-lg font-black uppercase leading-tight">{operator?.full_name}</p>
-                <p className="text-xs text-muted-foreground uppercase font-black tracking-[0.2em]">{operator?.role || 'OPERADOR INDUSTRIAL'}</p>
+                <p className="text-[10px] text-muted-foreground uppercase font-black tracking-[0.2em]">{operator?.role || 'OPERADOR INDUSTRIAL'}</p>
               </div>
             </div>
             <div className="grid grid-cols-1 gap-2 pt-2">

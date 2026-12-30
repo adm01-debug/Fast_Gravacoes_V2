@@ -4,7 +4,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePackagingSettings } from '../hooks/usePackagingSettings';
 import { usePackagingSlaHeatmap, HEATMAP_WEEKDAYS } from '../hooks/usePackagingSlaHeatmap';
-import { usePackagingSlaOverrides } from '../hooks/usePackagingSlaOverrides';
 
 const PERIODS = [
   { value: '7', label: 'Últimos 7 dias' },
@@ -15,8 +14,7 @@ const PERIODS = [
 export function PackagingSlaHeatmap() {
   const [days, setDays] = useState('30');
   const { data: settings } = usePackagingSettings();
-  const { data: slaOverrides } = usePackagingSlaOverrides();
-  const { data, isLoading } = usePackagingSlaHeatmap(settings, Number(days), slaOverrides);
+  const { data, isLoading } = usePackagingSlaHeatmap(settings, Number(days));
 
   const grid = useMemo(() => {
     if (!data) return null;
@@ -59,7 +57,7 @@ export function PackagingSlaHeatmap() {
               <div className="grid" style={{ gridTemplateColumns: '40px repeat(24, minmax(22px, 1fr))' }}>
                 <div />
                 {Array.from({ length: 24 }, (_, h) => (
-                  <div key={h} className="text-xs text-muted-foreground text-center py-1">
+                  <div key={h} className="text-[10px] text-muted-foreground text-center py-1">
                     {h % 2 === 0 ? String(h).padStart(2, '0') : ''}
                   </div>
                 ))}

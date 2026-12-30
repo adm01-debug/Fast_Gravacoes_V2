@@ -1,7 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { Package } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { formatarNumero } from '@/lib/format';
 
 interface Material {
   name: string;
@@ -37,14 +36,14 @@ export function MaterialCalculator({
           Insumos Necessários
         </div>
         <div className="flex items-center gap-2 bg-primary/10 px-3 py-1.5 rounded-full border border-primary/20">
-          <span className="text-xs font-bold text-primary">CALCULAR PARA:</span>
+          <span className="text-[10px] font-bold text-primary">CALCULAR PARA:</span>
           <input
             type="number"
             value={productionQuantity}
             onChange={(e) => setProductionQuantity(Number(e.target.value))}
-            className="w-16 bg-transparent border-none text-xs font-bold text-primary focus:ring-2 focus:ring-ring p-0 text-center"
+            className="w-16 bg-transparent border-none text-[10px] font-bold text-primary focus:ring-0 p-0 text-center"
           />
-          <span className="text-xs font-bold text-primary">UNIDADES</span>
+          <span className="text-[10px] font-bold text-primary">UNIDADES</span>
         </div>
       </div>
 
@@ -56,7 +55,7 @@ export function MaterialCalculator({
           if (baseQuantityMatch) {
             const num = parseFloat(baseQuantityMatch[1]);
             const unit = baseQuantityMatch[2];
-            scaledQuantity = `${formatarNumero((num * productionQuantity) / 100, 2)}${unit}`;
+            scaledQuantity = `${((num * productionQuantity) / 100).toFixed(2)}${unit}`;
           }
 
           const inventoryItem = inventoryItems.find(i => i.name.toLowerCase().includes(mat.name.toLowerCase()));
@@ -73,10 +72,10 @@ export function MaterialCalculator({
                 <div className="flex flex-col">
                   <span className="text-sm font-bold">{mat.name}</span>
                   {mat.notes && (
-                    <span className="text-xs text-muted-foreground">{mat.notes}</span>
+                    <span className="text-[10px] text-muted-foreground">{mat.notes}</span>
                   )}
                 </div>
-                <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 font-mono text-xs">
+                <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 font-mono text-[10px]">
                   {scaledQuantity}
                 </Badge>
               </div>
@@ -84,12 +83,12 @@ export function MaterialCalculator({
               {inventoryItem && (
                 <div className="mt-2 pt-2 border-t border-border/30 flex items-center justify-between">
                   <span className={cn(
-                    "text-[11px] font-black uppercase tracking-tighter",
+                    "text-[9px] font-black uppercase tracking-tighter",
                     isOutOfStock ? "text-red-500" : isLowStock ? "text-warning" : "text-success"
                   )}>
                     {isOutOfStock ? "SEM ESTOQUE" : isLowStock ? "ESTOQUE CRÍTICO" : "DISPONÍVEL"}
                   </span>
-                  <span className="text-xs font-bold text-muted-foreground">
+                  <span className="text-[10px] font-bold text-muted-foreground">
                     Saldo: {inventoryItem.current_stock} {inventoryItem.unit}
                   </span>
                 </div>
