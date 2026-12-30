@@ -71,14 +71,8 @@ export function SwipeIndicator({
   useEffect(() => {
     if (swiping && direction === 'right' && fromEdge && !isRoot) {
       setIsVisible(true);
-      return;
-    }
-    if (!swiping || !fromEdge) {
-      // O timer precisa morrer com o componente: sem o clearTimeout ele
-      // dispara depois do desmonte (e, nos testes, depois do jsdom sumir),
-      // gerando setState em componente desmontado e erro nao capturado.
-      const id = setTimeout(() => setIsVisible(false), 200);
-      return () => clearTimeout(id);
+    } else if (!swiping || !fromEdge) {
+      setTimeout(() => setIsVisible(false), 200);
     }
   }, [swiping, direction, fromEdge, isRoot]);
 

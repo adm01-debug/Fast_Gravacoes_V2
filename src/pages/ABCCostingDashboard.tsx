@@ -24,7 +24,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 
 
 export default function ABCCostingDashboard() {
-  usePageTitle("FAST GRAVAÇÕES | Financial Intelligence");
+  usePageTitle("Custeio ABC");
   const {
     activities,
     costPools,
@@ -102,11 +102,11 @@ export default function ABCCostingDashboard() {
           <div>
             <div className="flex items-center gap-3">
                 <h1 className="text-3xl text-title font-black tracking-tighter uppercase">
-                  <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
+                  <span className="gradient-text animate-pulse-glow">Custeio ABC</span>
                 </h1>
             </div>
             <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
-              QUALIDADE + VELOCIDADE
+              Custo por atividade de cada OS
             </p>
           </div>
         </div>
