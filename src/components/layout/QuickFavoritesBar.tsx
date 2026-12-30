@@ -1,8 +1,8 @@
 import { memo, useState, useCallback, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import {
-  Home, Calendar, CalendarDays, LayoutGrid, List, Zap, BarChart3,
-  AlertTriangle, BookOpen, UserCircle, QrCode, Bot, Printer, Users,
+import { 
+  Home, Calendar, CalendarDays, LayoutGrid, List, Zap, BarChart3, 
+  AlertTriangle, BookOpen, UserCircle, QrCode, Bot, Printer, Users, 
   Plus, Star, Settings2, X, RotateCcw, RefreshCw, GripVertical, Volume2, VolumeX
 } from 'lucide-react';
 import { arrayMove } from '@dnd-kit/sortable';
@@ -62,10 +62,10 @@ interface SortableFavoriteProps {
   isTriggered: boolean;
 }
 
-const SortableFavorite = memo(function SortableFavorite({
-  fav,
-  isActive,
-  showBadge,
+const SortableFavorite = memo(function SortableFavorite({ 
+  fav, 
+  isActive, 
+  showBadge, 
   alertCount,
   index,
   isTriggered
@@ -112,10 +112,9 @@ const SortableFavorite = memo(function SortableFavorite({
               variant="ghost"
               size="icon"
               className={cn(
-                'h-9 w-9 rounded-lg relative transition-all duration-500 cursor-grab active:cursor-grabbing',
-                'hover:scale-110 active:scale-90',
-                isActive && 'bg-primary/20 text-primary shadow-lg shadow-primary/10 border border-primary/20',
-                !isActive && 'hover:bg-muted text-muted-foreground hover:text-foreground'
+                'h-8 w-8 relative transition-all cursor-grab active:cursor-grabbing',
+                isActive && 'bg-primary/20 text-primary',
+                !isActive && 'hover:bg-muted'
               )}
               {...attributes}
               {...listeners}
@@ -149,7 +148,7 @@ interface DragOverlayItemProps {
 
 const DragOverlayItem = memo(function DragOverlayItem({ fav }: DragOverlayItemProps) {
   const Icon = iconMap[fav.icon] || Star;
-
+  
   return (
     <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/20 border-2 border-primary shadow-lg shadow-primary/20 backdrop-blur-sm animate-scale-in">
       <GripVertical className="h-3 w-3 text-primary/60" />
@@ -169,11 +168,11 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
     const stored = localStorage.getItem('quick_favorites_sound_enabled');
     return stored !== null ? stored === 'true' : true;
   });
-  const {
-    favorites,
-    availableShortcuts,
-    addFavorite,
-    removeFavorite,
+  const { 
+    favorites, 
+    availableShortcuts, 
+    addFavorite, 
+    removeFavorite, 
     resetToDefault,
     isFavorite,
     reorderFavorites,
@@ -189,7 +188,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
   // Play subtle click sound for keyboard shortcut
   const playShortcutSound = useCallback(() => {
     if (!soundEnabled) return;
-
+    
     try {
       if (!audioContextRef.current) {
         audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -197,18 +196,18 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
       const ctx = audioContextRef.current;
       const oscillator = ctx.createOscillator();
       const gainNode = ctx.createGain();
-
+      
       oscillator.connect(gainNode);
       gainNode.connect(ctx.destination);
-
+      
       // Soft, pleasant click sound
       oscillator.type = 'sine';
       oscillator.frequency.setValueAtTime(880, ctx.currentTime);
       oscillator.frequency.exponentialRampToValueAtTime(1100, ctx.currentTime + 0.05);
-
+      
       gainNode.gain.setValueAtTime(0.1, ctx.currentTime);
       gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
-
+      
       oscillator.start(ctx.currentTime);
       oscillator.stop(ctx.currentTime + 0.08);
     } catch (error) {
@@ -221,14 +220,14 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Only trigger with Alt key held
       if (!e.altKey) return;
-
+      
       // Check if user is typing in an input
       const target = e.target as HTMLElement;
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) {
         return;
       }
-
-      const keyNum = parseInt(e.key, 10);
+      
+      const keyNum = parseInt(e.key);
       if (keyNum >= 1 && keyNum <= 6) {
         const favIndex = keyNum - 1;
         if (favorites[favIndex]) {
@@ -289,7 +288,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveDragId(null);
-
+    
     if (over && active.id !== over.id) {
       const oldIndex = favorites.findIndex(f => f.id === active.id);
       const newIndex = favorites.findIndex(f => f.id === over.id);
@@ -308,7 +307,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
   };
 
   return (
-    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted/40 backdrop-blur-md border border-border/30 shadow-inner">
+    <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-muted/30 border border-border/50">
       {isSyncing && (
         <Tooltip>
           <TooltipTrigger asChild>
@@ -350,9 +349,9 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
           {activeDragFav ? <DragOverlayItem fav={activeDragFav} /> : null}
         </DragOverlay>
       </DndContext>
-
+      
       <div className="w-px h-5 bg-border/50 mx-1" />
-
+      
       <Popover open={isEditing} onOpenChange={setIsEditing}>
         <PopoverTrigger asChild>
           <Button
@@ -394,11 +393,11 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
                 </AlertDialogContent>
               </AlertDialog>
             </div>
-
+            
             <div className="text-xs text-muted-foreground">
               Seus favoritos ({favorites.length}/{maxFavorites})
             </div>
-
+            
             {favorites.length > 0 && (
               <div className="flex flex-wrap gap-1">
                 {favorites.map((fav) => {
@@ -418,7 +417,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
                 })}
               </div>
             )}
-
+            
             <div className="border-t border-border pt-3">
               <div className="flex items-center justify-between mb-2">
                 <div className="text-xs text-muted-foreground">
@@ -448,7 +447,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
                 </Button>
               </div>
             </div>
-
+            
             <div className="border-t border-border pt-3">
               <div className="text-xs text-muted-foreground mb-2">
                 Adicionar atalho
@@ -459,7 +458,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
                   .map((shortcut) => {
                     const Icon = iconMap[shortcut.icon] || Star;
                     const disabled = favorites.length >= maxFavorites;
-
+                    
                     return (
                       <Button
                         key={shortcut.id}
