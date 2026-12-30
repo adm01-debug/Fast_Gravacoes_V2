@@ -198,9 +198,12 @@ export function TechnicalTelemetryPanel() {
       </CardContent>
 
       <div className="p-4 border-t border-border/50 bg-muted/20 shrink-0">
-        {/* Etapa 084: o botao nao tinha acao. Os logs completos existem em
-            /admin/telemetria, entao ele passa a ser o link para la. */}
-        <Button asChild variant="outline" size="sm" className="w-full text-[9px] font-black uppercase tracking-widest h-8 border-primary/20 hover:bg-primary/10">
+        <Button
+          variant="outline"
+          size="sm"
+          asChild
+          className="w-full text-[9px] font-black uppercase tracking-widest h-8 border-primary/20 hover:bg-primary/10"
+        >
           <Link to="/admin/telemetria">Visualizar Logs Completos</Link>
         </Button>
       </div>
