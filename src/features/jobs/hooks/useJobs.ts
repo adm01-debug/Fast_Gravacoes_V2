@@ -122,14 +122,9 @@ export function useUpdateJobStatus() {
         throw createAppError(error, JOBS_ERROR_CONTEXT.hooks.updateStatus);
       }
     },
-    onSuccess: (_job, { jobId }) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PAGINATED_JOBS });
-      // O detalhe da OS (JobDetailsModal) guarda a chave
-      // [QUERY_KEYS.JOBS, 'byId', id] - que e' um array aninhado, nao um
-      // prefixo de ['jobs']. Invalida-la explicitamente evita reabrir a OS com
-      // o status anterior depois de pausar, cancelar ou concluir.
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.JOBS, 'byId', jobId] });
     },
     onError: createMutationErrorHandler('Erro ao atualizar status do job'),
   });
