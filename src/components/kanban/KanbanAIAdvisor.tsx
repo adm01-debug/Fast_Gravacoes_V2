@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import * as React from 'react';
 import { useMemo, useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -360,10 +355,10 @@ export function KanbanAIAdvisor() {
           <DialogFooter>
             <Button variant="ghost" onClick={() => setShowSettings(false)}>Cancelar</Button>
             <Button onClick={() => {
-              try { localStorage.setItem('alert-thresholds', JSON.stringify({
+              localStorage.setItem('alert-thresholds', JSON.stringify({
                 bottleneckHigh: thresholds.bottleneckHigh,
                 bottleneckRiskMinutes: thresholds.bottleneckMedium // Sync with DroppableColumn key
-              })); } catch { /* quota exceeded */ }
+              }));
               toast.success("Configurações de alerta salvas!");
               setShowSettings(false);
               window.location.reload();
