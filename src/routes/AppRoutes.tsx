@@ -1,11 +1,9 @@
-import React, { Suspense, useState, useEffect, useRef, useMemo } from "react";
-import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import React, { Suspense, lazy, useState, useEffect } from "react";
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import { type AppRole } from "@/features/auth";
+import { type AppRole } from "@/contexts/AuthContext";
 import { PageTransition } from "@/components/layout/PageTransition";
-import type { TransitionPreset } from "@/lib/transitions";
 import { useRoutePrefetch } from "@/hooks/useRoutePrefetch";
 import {
   DashboardPageSkeleton,
@@ -19,62 +17,56 @@ import {
 } from "@/components/loading";
 
 // Lazy load all pages
-const Index = lazyWithRetry(() => import("@/pages/Index"));
-const DailyCalendar = lazyWithRetry(() => import("@/pages/DailyCalendar"));
-const WeeklyCalendar = lazyWithRetry(() => import("@/pages/WeeklyCalendar"));
-const MonthlyCalendar = lazyWithRetry(() => import("@/pages/MonthlyCalendar"));
-const PendingQueue = lazyWithRetry(() => import("@/pages/PendingQueue"));
-const PackagingDashboard = lazyWithRetry(() => import("@/pages/PackagingDashboard"));
-const PackagingKioskPage = lazyWithRetry(() => import("@/pages/PackagingKioskPage"));
-const AlertsDashboard = lazyWithRetry(() => import("@/pages/AlertsDashboard"));
-const KanbanBoard = lazyWithRetry(() => import("@/pages/KanbanBoard"));
-const KPIDashboard = lazyWithRetry(() => import("@/pages/KPIDashboard"));
-const OperatorView = lazyWithRetry(() => import("@/pages/OperatorView"));
-const EfficiencyDashboard = lazyWithRetry(() => import("@/pages/EfficiencyDashboard"));
-const TechnicalAssistantPage = lazyWithRetry(() => import("@/pages/TechnicalAssistantPage"));
-const QRScannerPage = lazyWithRetry(() => import("@/pages/QRScannerPage"));
-const Bitrix24ConfigPage = lazyWithRetry(() => import("@/pages/Bitrix24ConfigPage"));
-const TechnicalKnowledgeBase = lazyWithRetry(() => import("@/pages/TechnicalKnowledgeBase"));
-const DesignSystemPage = lazyWithRetry(() => import("@/pages/DesignSystemPage"));
-const NewJobPage = lazyWithRetry(() => import("@/pages/NewJobPage"));
-const MachinesPage = lazyWithRetry(() => import("@/pages/MachinesPage"));
-const InventoryPage = lazyWithRetry(() => import("@/pages/InventoryPage"));
-const ReportBuilderPage = lazyWithRetry(() => import("@/pages/ReportBuilderPage"));
-const MasterAPIPage = lazyWithRetry(() => import("@/pages/MasterAPIPage"));
-const OperatorsPage = lazyWithRetry(() => import("@/pages/OperatorsPage"));
-const OperatorProductivityPage = lazyWithRetry(() => import("@/pages/OperatorProductivityPage"));
-const OEEDashboard = lazyWithRetry(() => import("@/pages/OEEDashboard"));
-const ABCCostingDashboard = lazyWithRetry(() => import("@/pages/ABCCostingDashboard"));
-const TPMDashboard = lazyWithRetry(() => import("@/pages/TPMDashboard"));
-const MLPredictionsDashboard = lazyWithRetry(() => import("@/pages/MLPredictionsDashboard"));
-const BIDashboard = lazyWithRetry(() => import("@/pages/BIDashboard"));
-const CodeQualityDashboard = lazyWithRetry(() => import("@/pages/CodeQualityDashboard"));
-const NotificationsPage = lazyWithRetry(() => import("@/pages/NotificationsPage"));
-const TraceabilityPage = lazyWithRetry(() => import("@/pages/TraceabilityPage"));
-const SPCDashboard = lazyWithRetry(() => import("@/pages/SPCDashboard"));
-const ShiftHandoverPage = lazyWithRetry(() => import("@/pages/ShiftHandoverPage"));
-const ExecutiveDashboard = lazyWithRetry(() => import("@/pages/ExecutiveDashboard"));
-const GamificationPage = lazyWithRetry(() => import("@/pages/GamificationPage"));
-const EnergyDashboard = lazyWithRetry(() => import("@/pages/EnergyDashboard"));
-const DocumentsPage = lazyWithRetry(() => import("@/pages/DocumentsPage"));
-const SettingsPage = lazyWithRetry(() => import("@/pages/SettingsPage"));
-const MfaEnrollmentPage = lazyWithRetry(() => import("@/pages/MfaEnrollmentPage"));
-const SecurityDashboard = lazyWithRetry(() => import("@/pages/SecurityDashboard"));
-const AuthPage = lazyWithRetry(() => import("@/pages/AuthPage"));
-const ResetPasswordPage = lazyWithRetry(() => import("@/pages/ResetPasswordPage"));
-const InstallAppPage = lazyWithRetry(() => import("@/pages/InstallAppPage"));
-const KioskPage = lazyWithRetry(() => import("@/pages/KioskPage"));
-const MachineComparisonPage = lazyWithRetry(() => import("@/pages/MachineComparisonPage"));
-const OperatorHistoryPage = lazyWithRetry(() => import("@/pages/OperatorHistoryPage"));
-const AdminTelemetriaPage = lazyWithRetry(() => import("@/pages/AdminTelemetriaPage"));
-const SystemMonitoringPage = lazyWithRetry(() => import("@/pages/SystemMonitoringPage"));
-const SystemStatusPage = lazyWithRetry(() => import("@/pages/SystemStatusPage"));
-const AuditTrailPage = lazyWithRetry(() => import("@/pages/AuditTrailPage"));
-const DigitalTwin = lazyWithRetry(() => import("@/pages/DigitalTwin"));
-const LogisticsPage = lazyWithRetry(() => import("@/pages/LogisticsPage"));
-const PublicTrackingPage = lazyWithRetry(() => import("@/pages/PublicTrackingPage"));
-const SimulationDashboard = lazyWithRetry(() => import("@/pages/SimulationDashboard"));
-const NotFound = lazyWithRetry(() => import("@/pages/NotFound"));
+const Index = lazy(() => import("@/pages/Index"));
+const DailyCalendar = lazy(() => import("@/pages/DailyCalendar"));
+const WeeklyCalendar = lazy(() => import("@/pages/WeeklyCalendar"));
+const MonthlyCalendar = lazy(() => import("@/pages/MonthlyCalendar"));
+const PendingQueue = lazy(() => import("@/pages/PendingQueue"));
+const AlertsDashboard = lazy(() => import("@/pages/AlertsDashboard"));
+const KanbanBoard = lazy(() => import("@/pages/KanbanBoard"));
+const KPIDashboard = lazy(() => import("@/pages/KPIDashboard"));
+const OperatorView = lazy(() => import("@/pages/OperatorView"));
+const EfficiencyDashboard = lazy(() => import("@/pages/EfficiencyDashboard"));
+const TechnicalAssistantPage = lazy(() => import("@/pages/TechnicalAssistantPage"));
+const QRScannerPage = lazy(() => import("@/pages/QRScannerPage"));
+const Bitrix24ConfigPage = lazy(() => import("@/pages/Bitrix24ConfigPage"));
+const TechnicalKnowledgeBase = lazy(() => import("@/pages/TechnicalKnowledgeBase"));
+const DesignSystemPage = lazy(() => import("@/pages/DesignSystemPage"));
+const NewJobPage = lazy(() => import("@/pages/NewJobPage"));
+const MachinesPage = lazy(() => import("@/pages/MachinesPage"));
+const InventoryPage = lazy(() => import("@/pages/InventoryPage"));
+const ReportBuilderPage = lazy(() => import("@/pages/ReportBuilderPage"));
+const MasterAPIPage = lazy(() => import("@/pages/MasterAPIPage"));
+const OperatorsPage = lazy(() => import("@/pages/OperatorsPage"));
+const OperatorProductivityPage = lazy(() => import("@/pages/OperatorProductivityPage"));
+const OEEDashboard = lazy(() => import("@/pages/OEEDashboard"));
+const ABCCostingDashboard = lazy(() => import("@/pages/ABCCostingDashboard"));
+const TPMDashboard = lazy(() => import("@/pages/TPMDashboard"));
+const MLPredictionsDashboard = lazy(() => import("@/pages/MLPredictionsDashboard"));
+const BIDashboard = lazy(() => import("@/pages/BIDashboard"));
+const CodeQualityDashboard = lazy(() => import("@/pages/CodeQualityDashboard"));
+const NotificationsPage = lazy(() => import("@/pages/NotificationsPage"));
+const TraceabilityPage = lazy(() => import("@/pages/TraceabilityPage"));
+const SPCDashboard = lazy(() => import("@/pages/SPCDashboard"));
+const ShiftHandoverPage = lazy(() => import("@/pages/ShiftHandoverPage"));
+const ExecutiveDashboard = lazy(() => import("@/pages/ExecutiveDashboard"));
+const GamificationPage = lazy(() => import("@/pages/GamificationPage"));
+const EnergyDashboard = lazy(() => import("@/pages/EnergyDashboard"));
+const DocumentsPage = lazy(() => import("@/pages/DocumentsPage"));
+const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
+const SecurityDashboard = lazy(() => import("@/pages/SecurityDashboard"));
+const AuthPage = lazy(() => import("@/pages/AuthPage"));
+const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage"));
+const InstallAppPage = lazy(() => import("@/pages/InstallAppPage"));
+const KioskPage = lazy(() => import("@/pages/KioskPage"));
+const MachineComparisonPage = lazy(() => import("@/pages/MachineComparisonPage"));
+const OperatorHistoryPage = lazy(() => import("@/pages/OperatorHistoryPage"));
+const AdminTelemetriaPage = lazy(() => import("@/pages/AdminTelemetriaPage"));
+const AuditTrailPage = lazy(() => import("@/pages/AuditTrailPage"));
+const DigitalTwin = lazy(() => import("@/pages/DigitalTwin"));
+const LogisticsPage = lazy(() => import("@/pages/LogisticsPage"));
+const PublicTrackingPage = lazy(() => import("@/pages/PublicTrackingPage"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
 
 // Helper to determine transition direction based on path depth
 function getNavigationDirection(prevPath: string, currentPath: string): 'forward' | 'backward' {
@@ -90,58 +82,38 @@ function getNavigationDirection(prevPath: string, currentPath: string): 'forward
   return currentPath.length >= prevPath.length ? 'forward' : 'backward';
 }
 
-// Route-specific transition overrides (path → preset)
-const ROUTE_TRANSITIONS: Record<string, TransitionPreset> = {
-  '/kiosk': 'fade',
-  '/track': 'fade',
-  '/auth': 'fade',
-  '/reset-password': 'fade',
-};
-
-function resolveRoutePreset(pathname: string): TransitionPreset | undefined {
-  return ROUTE_TRANSITIONS[pathname];
-}
-
 // Helper para rotas protegidas com Suspense
 function ProtectedPage({
   children,
   fallback,
   allowedRoles,
   direction = 'forward',
-  transitionPreset,
 }: {
   children: React.ReactNode;
   fallback: React.ReactNode;
   allowedRoles?: AppRole[];
   direction?: 'forward' | 'backward';
-  transitionPreset?: TransitionPreset;
 }) {
-  const { pathname } = useLocation();
-  const preset = transitionPreset ?? resolveRoutePreset(pathname);
   return (
     <ProtectedRoute allowedRoles={allowedRoles}>
-      <PageTransition direction={direction} preset={preset}>
+      <PageTransition direction={direction}>
         <Suspense fallback={fallback}>{children}</Suspense>
       </PageTransition>
     </ProtectedRoute>
   );
 }
 
-function PublicPage({
-  children,
-  fallback,
-  direction = 'forward',
-  transitionPreset,
-}: {
-  children: React.ReactNode;
+function PublicPage({ 
+  children, 
+  fallback, 
+  direction = 'forward' 
+}: { 
+  children: React.ReactNode; 
   fallback: React.ReactNode;
   direction?: 'forward' | 'backward';
-  transitionPreset?: TransitionPreset;
 }) {
-  const { pathname } = useLocation();
-  const preset = transitionPreset ?? resolveRoutePreset(pathname);
   return (
-    <PageTransition direction={direction} preset={preset}>
+    <PageTransition direction={direction}>
       <Suspense fallback={fallback}>{children}</Suspense>
     </PageTransition>
   );
@@ -151,18 +123,16 @@ export function AnimatedRoutes() {
   const location = useLocation();
   const [prevPath, setPrevPath] = useState(location.pathname);
   const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
-
+  
   useRoutePrefetch();
 
-  // Derived state pattern: compute during render when input changes (React docs recommended)
-  if (location.pathname !== prevPath) {
-    setDirection(getNavigationDirection(prevPath, location.pathname));
-    setPrevPath(location.pathname);
-  }
-
-
-
-
+  useEffect(() => {
+    if (location.pathname !== prevPath) {
+      const newDirection = getNavigationDirection(prevPath, location.pathname);
+      setDirection(newDirection);
+      setPrevPath(location.pathname);
+    }
+  }, [location.pathname, prevPath]);
 
 
   return (
@@ -188,8 +158,6 @@ export function AnimatedRoutes() {
         <Route path="/alerts" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><AlertsDashboard /></ProtectedPage>} />
         <Route path="/kanban" element={<ProtectedPage direction={direction} fallback={<KanbanPageSkeleton />} allowedRoles={['coordinator', 'manager', 'operator']}><KanbanBoard /></ProtectedPage>} />
         <Route path="/new-job" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']}><NewJobPage /></ProtectedPage>} />
-        <Route path="/packaging" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager', 'operator']}><PackagingDashboard /></ProtectedPage>} />
-        <Route path="/packaging/kiosk" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager', 'operator']}><PackagingKioskPage /></ProtectedPage>} />
 
         {/* KPIs & Analytics */}
         <Route path="/kpis" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><KPIDashboard /></ProtectedPage>} />
@@ -238,7 +206,6 @@ export function AnimatedRoutes() {
         <Route path="/notifications" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><NotificationsPage /></ProtectedPage>} />
 
         {/* Admin */}
-        <Route path="/mfa-enrollment" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><MfaEnrollmentPage /></ProtectedPage>} />
         <Route path="/integrations/bitrix24" element={<ProtectedPage direction={direction} fallback={<TablePageSkeleton />} allowedRoles={['coordinator']}><Bitrix24ConfigPage /></ProtectedPage>} />
         <Route path="/settings" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SettingsPage /></ProtectedPage>} />
         <Route path="/security" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SecurityDashboard /></ProtectedPage>} />
@@ -246,9 +213,6 @@ export function AnimatedRoutes() {
         <Route path="/master-api" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MasterAPIPage /></ProtectedPage>} />
         <Route path="/code-quality" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><CodeQualityDashboard /></ProtectedPage>} />
         <Route path="/admin/telemetria" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><AdminTelemetriaPage /></ProtectedPage>} />
-        <Route path="/admin/monitoring" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SystemMonitoringPage /></ProtectedPage>} />
-        <Route path="/status" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />}><SystemStatusPage /></ProtectedPage>} />
-        <Route path="/simulation" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SimulationDashboard /></ProtectedPage>} />
 
         {/* Kiosk */}
         <Route path="/kiosk" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><KioskPage /></ProtectedPage>} />
