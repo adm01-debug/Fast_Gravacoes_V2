@@ -17,7 +17,7 @@ Para entender a arquitetura do sistema, fluxos de dados e contratos de API, cons
 ## 🚀 Desenvolvimento
 
 ### Requisitos
-- Node.js 24 (o projeto não usa Bun; `package-lock.json` é a fonte de dependências)
+- Bun ou Node.js
 - Supabase CLI
 
 ### Validação de Contratos
