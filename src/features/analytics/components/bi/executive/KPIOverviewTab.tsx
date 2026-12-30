@@ -20,6 +20,7 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
 import { SlidersHorizontal } from 'lucide-react';
+import { formatarNumero } from '@/lib/format';
 
 interface KPIOverviewTabProps {
   kpis: KPIData;
@@ -226,7 +227,7 @@ const KPIOverviewTabComponent = ({
                       "text-2xl sm:text-3xl font-bold",
                       kpis.lossRate > 5 ? "text-primary" : kpis.lossRate > 2 ? "text-warning" : "text-green-400"
                     )}>
-                      {kpis.lossRate.toFixed(2)}%
+                      {formatarNumero(kpis.lossRate, 2)}%
                     </p>
                     <div className="flex items-center gap-1.5 mt-0.5">
                       <Badge variant="outline" className={cn(
@@ -234,7 +235,7 @@ const KPIOverviewTabComponent = ({
                         kpis.comparison.lossRateDiff <= 0 ? "text-green-400" : "text-primary"
                       )}>
                         {kpis.comparison.lossRateDiff <= 0 ? <TrendingDown className="h-3 w-3" /> : <TrendingUp className="h-3 w-3" />}
-                        {Math.abs(kpis.comparison.lossRateDiff).toFixed(2)}%
+                        {formatarNumero(Math.abs(kpis.comparison.lossRateDiff), 2)}%
                       </Badge>
                       <span className="text-[10px] text-muted-foreground truncate">vs anterior</span>
                     </div>
@@ -462,20 +463,20 @@ const KPIOverviewTabComponent = ({
         </Card>
       </div>
 
-      {/* Predictive Insights */}
+      {/* Media historica diaria: nao ha modelo de tendencia por tras (A.9.82). */}
       <Card className="glass-card border-primary/30 bg-primary/5 overflow-hidden">
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg flex items-center gap-2">
               <BrainCircuit className="h-5 w-5 text-primary animate-pulse" />
-              Projeção de Performance (AI Insights)
+              Média histórica diária
             </CardTitle>
             <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 gap-1">
               <Sparkles className="h-3 w-3" />
-              PREDICTIVE
+              HISTÓRICO
             </Badge>
           </div>
-          <CardDescription>Tendências baseadas no histórico recente e volume atual</CardDescription>
+          <CardDescription>Média de peças por dia no histórico recente, repetida para os próximos 7 dias</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -488,7 +489,7 @@ const KPIOverviewTabComponent = ({
                   <RechartsTooltip
                     contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }}
                   />
-                  <Bar dataKey="estimatedVolume" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Volume Estimado" />
+                  <Bar dataKey="estimatedVolume" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Média diária" />
                 </BarChart>
               </ResponsiveContainer>
               <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
@@ -497,11 +498,11 @@ const KPIOverviewTabComponent = ({
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
                   <table className="w-full text-[10px]">
-                    <caption className="sr-only">Volume estimado por data</caption>
+                    <caption className="sr-only">Média histórica diária por data</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase">
                         <th scope="col" className="py-1">Data</th>
-                        <th scope="col" className="py-1 text-right">Volume estimado</th>
+                        <th scope="col" className="py-1 text-right">Média diária</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -520,15 +521,14 @@ const KPIOverviewTabComponent = ({
               <div className="p-3 rounded-xl bg-muted/20 border border-border/50">
                 <div className="flex items-center gap-2 mb-2">
                   <Zap className="h-4 w-4 text-warning" />
-                  <span className="text-xs font-bold uppercase tracking-wider">Insight da Semana</span>
+                  <span className="text-xs font-bold uppercase tracking-wider">Volume no período</span>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Projeção indica um aumento de {Math.abs(kpis.comparison.volumeDiff).toFixed(1)}% na demanda.
-                  Recomendado revisar manutenção preventiva para evitar gargalos em {kpis.predictions[2]?.date || 'breve'}.
+                  Variação de {kpis.comparison.volumeDiff > 0 ? '+' : ''}{kpis.comparison.volumeDiff.toFixed(1)}% em relação ao período anterior.
                 </p>
               </div>
               <div className="flex items-center justify-between p-2">
-                <span className="text-xs text-muted-foreground">Confiança do Modelo</span>
+                <span className="text-xs text-muted-foreground">Regularidade do histórico</span>
                 {/* A.9.79: sem histórico de produção a confiança é 0 e a tela diz
                     isso, em vez de reservar 90% de confiança fictícia. */}
                 <span className="text-xs font-bold">{((kpis.predictions[0]?.confidence ?? 0) * 100).toFixed(0)}%</span>
@@ -536,7 +536,7 @@ const KPIOverviewTabComponent = ({
               <Progress value={(kpis.predictions[0]?.confidence ?? 0) * 100} className="h-1" />
               {(!kpis.predictions[0]?.confidence) && (
                 <p className="text-[10px] text-muted-foreground">
-                  Sem histórico concluído suficiente no período — a projeção repete a média e não tem confiança estatística.
+                  Sem histórico concluído suficiente no período — a média não é confiável.
                 </p>
               )}
             </div>

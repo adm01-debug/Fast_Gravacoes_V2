@@ -49,16 +49,18 @@ describe('ChecklistTemplatesManager — editar/excluir só confirmam se gravou',
     renderManager();
 
     expect(await screen.findByText('Checklist Turno A')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Editar template')).toBeNull();
-    expect(screen.queryByLabelText('Excluir template')).toBeNull();
+    expect(screen.queryByLabelText(/^Editar template/)).toBeNull();
+    expect(screen.queryByLabelText(/^Excluir template/)).toBeNull();
   });
 
   it('coordenador vê editar e excluir', async () => {
     papel = { isCoordinator: true };
     renderManager();
 
-    expect(await screen.findByLabelText('Editar template')).toBeInTheDocument();
-    expect(screen.getByLabelText('Excluir template')).toBeInTheDocument();
+    // A.18.120: controles repetidos precisam do nome do item no rotulo acessivel.
+    expect(await screen.findByLabelText('Editar template: Checklist Turno A')).toBeInTheDocument();
+    expect(screen.getByLabelText('Excluir template: Checklist Turno A')).toBeInTheDocument();
+    expect(screen.getByLabelText('Duplicar template: Checklist Turno A')).toBeInTheDocument();
   });
 
   it('update que a RLS barrou (0 linhas) não diz "Template atualizado"', async () => {
@@ -66,7 +68,7 @@ describe('ChecklistTemplatesManager — editar/excluir só confirmam se gravou',
     updateResult = { data: [], error: null };
     renderManager();
 
-    fireEvent.click(await screen.findByLabelText('Editar template'));
+    fireEvent.click(await screen.findByLabelText(/^Editar template/));
     fireEvent.click(await screen.findByRole('button', { name: /Atualizar Template/i }));
 
     await waitFor(() => expect(showErrorToast).toHaveBeenCalled());
@@ -84,7 +86,7 @@ describe('ChecklistTemplatesManager — editar/excluir só confirmam se gravou',
     deleteResult = { data: [], error: null };
     renderManager();
 
-    fireEvent.click(await screen.findByLabelText('Excluir template'));
+    fireEvent.click(await screen.findByLabelText(/^Excluir template/));
     fireEvent.click(await screen.findByRole('button', { name: 'Excluir' }));
 
     await waitFor(() => expect(showErrorToast).toHaveBeenCalled());
