@@ -1,5 +1,5 @@
 import { Card } from '@/components/ui/card';
-import { BookOpen, CheckCircle2, Clock, Layers, ListChecks } from 'lucide-react';
+import { BookOpen, CheckCircle2, Clock, Layers } from 'lucide-react';
 import { TechnicalSheet } from '@/hooks/useTechnicalSheets';
 
 interface KnowledgeBaseStatsProps {
@@ -7,7 +7,7 @@ interface KnowledgeBaseStatsProps {
   techniques: Array<{ id: string; name: string; color: string }>;
 }
 
-export const KnowledgeBaseStats = ({ sheets }: KnowledgeBaseStatsProps) => {
+export const KnowledgeBaseStats = ({ sheets, techniques }: KnowledgeBaseStatsProps) => {
   const totalSheets = sheets.length;
   const avgTime = sheets.reduce((sum, s) => sum + (s.estimated_time_minutes || 0), 0) / (totalSheets || 1);
   const techniquesUsed = new Set(sheets.map(s => s.technique_id)).size;
@@ -40,21 +40,13 @@ export const KnowledgeBaseStats = ({ sheets }: KnowledgeBaseStatsProps) => {
       label: 'Total de Acessos',
       value: totalViews,
       icon: CheckCircle2,
-      color: 'text-success',
-      bg: 'bg-success/10',
+      color: 'text-emerald-500',
+      bg: 'bg-emerald-500/10',
     },
   ];
 
-  stats.push({
-    label: 'Fichas com Passos',
-    value: withSteps,
-    icon: ListChecks,
-    color: 'text-primary',
-    bg: 'bg-primary/10',
-  });
-
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
       {stats.map((stat) => (
         <Card key={stat.label} className="glass-card border-border/50 p-3 flex items-center gap-3">
           <div className={`p-2 rounded-lg ${stat.bg}`}>
