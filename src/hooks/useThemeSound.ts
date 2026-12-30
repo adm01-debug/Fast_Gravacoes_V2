@@ -2,22 +2,6 @@ import { useCallback, useRef, useState, useEffect } from 'react';
 
 const SOUND_ENABLED_KEY = 'theme-sound-enabled';
 
-type BrowserAudioWindow = Window & {
-  AudioContext?: typeof AudioContext;
-  webkitAudioContext?: typeof AudioContext;
-};
-
-const createBrowserAudioContext = (): AudioContext => {
-  const audioWindow = window as BrowserAudioWindow;
-  const AudioContextConstructor = audioWindow.AudioContext ?? audioWindow.webkitAudioContext;
-
-  if (!AudioContextConstructor) {
-    throw new Error('AudioContext não suportado neste navegador.');
-  }
-
-  return new AudioContextConstructor();
-};
-
 export function useThemeSound() {
   const audioContextRef = useRef<AudioContext | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -40,14 +24,14 @@ export function useThemeSound() {
 
   const getAudioContext = useCallback(() => {
     if (!audioContextRef.current) {
-      audioContextRef.current = createBrowserAudioContext();
+      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
     }
     return audioContextRef.current;
   }, []);
 
   const playLightModeSound = useCallback(() => {
     if (!soundEnabled) return;
-
+    
     try {
       const ctx = getAudioContext();
       const now = ctx.currentTime;
@@ -73,10 +57,10 @@ export function useThemeSound() {
       // Add a subtle shimmer
       const shimmer = ctx.createOscillator();
       const shimmerGain = ctx.createGain();
-
+      
       shimmer.type = 'sine';
       shimmer.frequency.setValueAtTime(1600, now + 0.05);
-
+      
       shimmerGain.gain.setValueAtTime(0, now + 0.05);
       shimmerGain.gain.linearRampToValueAtTime(0.03, now + 0.08);
       shimmerGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
@@ -93,7 +77,7 @@ export function useThemeSound() {
 
   const playDarkModeSound = useCallback(() => {
     if (!soundEnabled) return;
-
+    
     try {
       const ctx = getAudioContext();
       const now = ctx.currentTime;
@@ -119,10 +103,10 @@ export function useThemeSound() {
       // Add a subtle low hum
       const hum = ctx.createOscillator();
       const humGain = ctx.createGain();
-
+      
       hum.type = 'sine';
       hum.frequency.setValueAtTime(200, now + 0.1);
-
+      
       humGain.gain.setValueAtTime(0, now + 0.1);
       humGain.gain.linearRampToValueAtTime(0.02, now + 0.15);
       humGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
