@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -47,10 +47,10 @@ export function ConversationSidebar({
             <MessageSquare className="h-5 w-5 text-primary" />
             Conversas
           </CardTitle>
-          <Button size="sm" onClick={onNew} disabled={isCreating}>
+          <LoadingButton size="sm" onClick={onNew} isLoading={isCreating}>
             <Plus className="h-4 w-4 mr-1" />
             Nova
-          </Button>
+          </LoadingButton>
         </div>
       </CardHeader>
       <CardContent className="flex-1 p-0 overflow-hidden flex flex-col">
