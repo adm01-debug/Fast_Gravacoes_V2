@@ -5,18 +5,11 @@ import { TargetArrowIcon } from '@/components/icons/TargetArrowIcon';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 
-export interface MachineCardData {
-  id: string;
-  code: string;
-  name: string;
-  is_active: boolean;
-}
-
-interface MachineCardProps<M extends MachineCardData = MachineCardData> {
-  machine: M;
+interface MachineCardProps {
+  machine: any;
   isSelected: boolean;
   onSelect: (id: string) => void;
-  onOpenSettings: (machine: M) => void;
+  onOpenSettings: (machine: any) => void;
   index: number;
   metrics?: {
     oee: number;
@@ -26,7 +19,7 @@ interface MachineCardProps<M extends MachineCardData = MachineCardData> {
   };
 }
 
-export function MachineCard<M extends MachineCardData>({ machine, isSelected, onSelect, onOpenSettings, index, metrics }: MachineCardProps<M>) {
+export function MachineCard({ machine, isSelected, onSelect, onOpenSettings, index, metrics }: MachineCardProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -72,7 +65,7 @@ export function MachineCard<M extends MachineCardData>({ machine, isSelected, on
               <span>OEE {metrics?.oee ? `${metrics.oee}%` : '--'}</span>
             </div>
             <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
-              <Zap className={cn("h-3 w-3", (metrics?.availability || 0) < 80 ? "text-warning" : "text-success")} />
+              <Zap className={cn("h-3 w-3", (metrics?.availability || 0) < 80 ? "text-amber-500" : "text-success")} />
               <span>{metrics?.availability ? `${metrics.availability}%` : '--'} Disponib.</span>
             </div>
           </div>
