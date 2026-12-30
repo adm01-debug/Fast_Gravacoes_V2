@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -28,7 +28,6 @@ const LABEL_CONFIGS: Record<LabelSize, { w: number; h: number; qrSize: number; n
 };
 
 export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
-  const campoUid = useId();
   const [labelSize, setLabelSize] = useState<LabelSize>('10x15');
   const [copies, setCopies] = useState(1);
   const [zoom, setZoom] = useState(0.7);
@@ -168,9 +167,9 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
           {/* Settings */}
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor={`${campoUid}-1`} className="text-xs">Tamanho da Etiqueta</Label>
+              <Label className="text-xs">Tamanho da Etiqueta</Label>
               <Select value={labelSize} onValueChange={(v) => setLabelSize(v as LabelSize)}>
-                <SelectTrigger id={`${campoUid}-1`}>
+                <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -181,8 +180,8 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor={`${campoUid}-2`} className="text-xs">Cópias por lote</Label>
-              <Input id={`${campoUid}-2`}
+              <Label className="text-xs">Cópias por lote</Label>
+              <Input
                 type="number"
                 min={1}
                 max={50}
