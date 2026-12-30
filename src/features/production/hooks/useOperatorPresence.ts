@@ -9,6 +9,42 @@ const PRESENCE_ERROR_CONTEXT = {
   sync: { entity: 'operator_presence', operation: 'sync' },
 };
 
+// A.8.56: `lastSeen` vivia so na memoria do componente. Ao recarregar a
+// pagina (ou abrir outro dispositivo) o operador que tinha acabado de sair
+// aparecia como "nunca visto", e a tela de Operadores perdia a informacao
+// mais util do plantao: quem saiu e quando. Nao existe coluna no banco para
+// isso e presencar e' dado de sessao — fica no navegador, que ja guarda os
+// filtros da mesma tela.
+const LAST_SEEN_STORAGE_KEY = 'operator-last-seen-v1';
+const LAST_SEEN_LIMIT = 200;
+
+function lerLastSeenSalvo(): Map<string, Date> {
+  try {
+    const bruto = localStorage.getItem(LAST_SEEN_STORAGE_KEY);
+    if (!bruto) return new Map();
+    const parsed = JSON.parse(bruto) as Record<string, string>;
+    const mapa = new Map<string, Date>();
+    for (const [usuario, iso] of Object.entries(parsed)) {
+      const data = new Date(iso);
+      if (!Number.isNaN(data.getTime())) mapa.set(usuario, data);
+    }
+    return mapa;
+  } catch {
+    return new Map();
+  }
+}
+
+function salvarLastSeen(mapa: Map<string, Date>) {
+  try {
+    const entradas = [...mapa.entries()]
+      .sort((a, b) => b[1].getTime() - a[1].getTime())
+      .slice(0, LAST_SEEN_LIMIT);
+    localStorage.setItem(LAST_SEEN_STORAGE_KEY, JSON.stringify(Object.fromEntries(entradas)));
+  } catch {
+    // modo privado / quota cheia: a tela continua funcionando com o que tem em memoria
+  }
+}
+
 interface PresenceState {
   [key: string]: {
     user_id: string;
@@ -19,7 +55,7 @@ interface PresenceState {
 export function useOperatorPresence() {
   const { user } = useAuth();
   const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
-  const [lastSeen, setLastSeen] = useState<Map<string, Date>>(new Map());
+  const [lastSeen, setLastSeen] = useState<Map<string, Date>>(lerLastSeenSalvo);
   const [isTracking, setIsTracking] = useState(false);
 
   // Sync handler: updates the online set from the current presence state.
@@ -53,6 +89,7 @@ export function useOperatorPresence() {
           setLastSeen((prevLastSeen) => {
             const newMap = new Map(prevLastSeen);
             newMap.set(presence.user_id ?? '', now);
+            salvarLastSeen(newMap);
             return newMap;
           });
         }
