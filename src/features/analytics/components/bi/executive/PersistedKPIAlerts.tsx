@@ -8,7 +8,6 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useKPIAlerts } from '@/features/analytics/hooks/useKPIAlerts';
-import { useAuth } from '@/features/auth';
 
 /**
  * Lista os alertas de limiar persistidos por `public.check_and_notify_kpi_alert`.
@@ -17,11 +16,6 @@ import { useAuth } from '@/features/auth';
  */
 const PersistedKPIAlertsComponent = () => {
   const { alertas, total, isLoading, error, resolveAlert } = useKPIAlerts();
-  // A.9.78: a policy de SELECT em kpi_alerts só libera admin/manager. Para o
-  // coordinator a lista vem vazia por RLS, então avisamos em vez de mostrar
-  // "nenhum alerta" e passar a impressão de que está tudo em ordem.
-  const { role } = useAuth();
-  const semPermissao = role === 'coordinator' || role === 'operator';
 
   return (
     <Card className="glass-card">
@@ -38,12 +32,6 @@ const PersistedKPIAlertsComponent = () => {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        {semPermissao && !isLoading && (
-          <p className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
-            Os alertas do motor de KPI são visíveis para gestores e administradores. Peça a um gestor para
-            acompanhar ou resolver estes alertas.
-          </p>
-        )}
         {isLoading && (
           <div className="space-y-2">
             <Skeleton className="h-14 w-full" />
@@ -65,9 +53,7 @@ const PersistedKPIAlertsComponent = () => {
         )}
 
         {alertas.map((alerta) => {
-          // A constraint kpi_alerts_severity_check so aceita 'WARNING' e 'CRITICAL';
-          // comparar sem normalizar a caixa pintava todo alerta critico como aviso leve.
-          const critico = (alerta.severity ?? '').toUpperCase() === 'CRITICAL';
+          const critico = (alerta.severity ?? '') === 'critical';
           return (
             <div
               key={alerta.id}

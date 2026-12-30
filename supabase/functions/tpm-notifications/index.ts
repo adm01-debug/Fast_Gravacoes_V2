@@ -1,11 +1,8 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
-import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
+import { createClient } from 'npm:@supabase/supabase-js'
 import { requireCronSecret } from '../_shared/cronAuth.ts'
-import { processarItemDaFila } from './queueProcessor.ts'
-import { planejarItemTpm, type TemplatePublicado } from './agendamento.ts'
-import { destinatariosDoEmail, usuariosComEmail, type PreferenciaDeNotificacao } from '../_shared/destinatariosDeEmail.ts'
 
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 
 // Teto de tentativas da fila: parametro de negocio, nao numero fixo no meio da
 // consulta (etapa 133). Precedencia: business_config.tpm_notification_max_retries
@@ -64,236 +61,183 @@ export function estadoAposFalha(
   }
 }
 
-/**
- * E-mails de quem recebe os avisos de manutencao: opt-out (sem linha em
- * user_notification_settings = recebe), respeitando o filtro de maquina —
- * lista de maquinas vazia significa "todas as maquinas". Antes exigia linha
- * salva com email_enabled=true; como a tabela e' criada so quando alguem abre
- * as preferencias, ela estava vazia e nenhum e-mail de manutencao saia (A.10.29).
- */
-export async function destinatariosDaManutencao(
-  supabase: SupabaseClient,
-  machineId: string | null,
-): Promise<string[]> {
-  const { data: preferencias, error } = await supabase
-    .from('user_notification_settings')
-    .select('user_id, email_enabled, notification_types, machine_filters')
-  if (error) throw error
+serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: getCorsHeaders(req) })
+  }
 
-  const usuarios = await usuariosComEmail(supabase)
-  const destinatarios = new Set(
-    destinatariosDoEmail(
-      usuarios.map((u) => u.id),
-      preferencias as PreferenciaDeNotificacao[] | null,
-      { machineId, tipoDesligado: 'tpm_off' },
-    ),
-  )
-  return usuarios.filter((u) => destinatarios.has(u.id)).map((u) => u.email)
-}
+  // Internal/cron-only — no frontend caller. Fail closed.
+  const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
+  if (unauthorized) return unauthorized
 
-/** Janela do dedupe: o cron roda de hora em hora, o aviso nao. */
-export const JANELA_DEDUPE_MS = 24 * 60 * 60 * 1000
+  try {
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    )
 
-// Deno Deploy chama `serve` no topo do módulo; sob `deno test` o import
-// do módulo não pode abrir socket (etapa 208), por isso o guarda.
-if (import.meta.main) {
-  serve(async (req) => {
-    const preflight = handleCorsPreflight(req)
-    if (preflight) return preflight
+    console.log('Iniciando processamento de notificações TPM...')
 
-    // Internal/cron-only — no frontend caller. Fail closed.
-    const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
-    if (unauthorized) return unauthorized
+    // 1. Verificar manutenções que precisam ser notificadas (Regras atuais)
+    // Buscamos manutenções pendentes/atrasadas
+    const { data: schedules, error: scheduleError } = await supabase
+      .from('maintenance_schedules')
+      .select(`
+        *,
+        machine:machines(id, name, code)
+      `)
+      .eq('is_active', true)
 
-    try {
-      const supabase = createClient(
-        Deno.env.get('SUPABASE_URL') ?? '',
-        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-      )
+    if (scheduleError) throw scheduleError
 
-      const corpo = req.method === 'POST' ? await req.json().catch(() => ({})) : {}
-      const action = typeof corpo?.action === 'string' ? corpo.action : 'run'
-      const testRecipient = typeof corpo?.recipient === 'string' ? corpo.recipient : null
-      const testMachineId = typeof corpo?.machine_id === 'string' ? corpo.machine_id : null
+    // 2. Processar cada agendamento e verificar regras de severidade
+    for (const schedule of schedules || []) {
+      // Verificar se existe execução em andamento ou aguardando aprovação
+      const { data: ongoingRecords } = await supabase
+        .from('maintenance_records')
+        .select('id, status')
+        .eq('schedule_id', schedule.id)
+        .in('status', ['in_progress', 'completed'])
+        .limit(1)
 
-      console.log('Iniciando processamento de notificações TPM...')
+      if (ongoingRecords && ongoingRecords.length > 0) {
+        console.log(`Pulando notificações para ${schedule.machine?.code ?? schedule.machine_id}: Manutenção em execução ou aguardando revisão.`)
+        continue
+      }
 
-      // 1. Verificar manutenções que precisam ser notificadas (Regras atuais)
-      // Buscamos manutenções pendentes/atrasadas
-      const { data: schedules, error: scheduleError } = await supabase
-        .from('maintenance_schedules')
-        .select(`
-          *,
-          machine:machines(id, name, code)
-        `)
-        .eq('is_active', true)
+      // Lógica de severidade e throttling aqui...
+      console.log(`Verificando máquina: ${schedule.machine?.code ?? schedule.machine_id}`)
+    }
 
-      if (scheduleError) throw scheduleError
+    // 3. Processar Fila (Retentativas)
+    // Teto de tentativas lido do banco (uma leitura por execucao); linha ausente
+    // mantem o teto da propria fila (coluna max_retries) ou TETO_TENTATIVAS_PADRAO.
+    let tetoConfigurado: number | null = null
+    const { data: tetoConfig, error: tetoConfigError } = await supabase
+      .from('business_config')
+      .select('value')
+      .eq('key', 'tpm_notification_max_retries')
+      .maybeSingle()
 
-      // 2. Enfileirar as notificacoes de prazo (N41).
-      // Antes este laco so fazia console.log: nenhum alerta de manutencao
-      // preventiva chegava a fila, portanto nunca era entregue por e-mail.
-      const { data: templatesPublicados, error: templatesError } = await supabase
-        .from('tpm_notification_templates_published')
-        .select('id, channel, severity, subject, template_body')
-      if (templatesError) throw templatesError
+    if (tetoConfigError) {
+      console.error('Erro ao ler business_config.tpm_notification_max_retries:', tetoConfigError.message)
+    } else {
+      const lido = parseInt(String(tetoConfig?.value ?? ''), 10)
+      if (Number.isFinite(lido) && lido >= 1) tetoConfigurado = lido
+    }
 
-      const inicioDaJanela = new Date(Date.now() - JANELA_DEDUPE_MS)
-      let enfileirados = 0
+    const { data: queueItems, error: queueError } = await supabase
+      .from('tpm_notification_queue')
+      .select('*')
+      // Inclui 'failed': o item que falhou volta a ser tentado ate o teto. O
+      // processed_at separa o que ja foi encerrado (enviado ou sem tentativa
+      // restante) do que ainda esta na fila.
+      .in('status', STATUS_REPROCESSAVEIS)
+      .is('processed_at', null)
+      .lte('next_retry_at', new Date().toISOString())
+      .order('next_retry_at', { ascending: true })
+      .limit(10)
 
-      for (const schedule of schedules || []) {
-        // Verificar se existe execução em andamento ou aguardando aprovação
-        const { data: ongoingRecords } = await supabase
-          .from('maintenance_records')
-          .select('id, status')
-          .eq('schedule_id', schedule.id)
-          .in('status', ['in_progress', 'completed'])
-          .limit(1)
+    if (queueError) throw queueError
 
-        if (ongoingRecords && ongoingRecords.length > 0) {
-          console.log(`Pulando notificações para ${schedule.machine?.code ?? schedule.machine_id}: Manutenção em execução ou aguardando revisão.`)
-          continue
-        }
+    const resendApiKey = Deno.env.get('RESEND_API_KEY')
 
-        const destinatarios = await destinatariosDaManutencao(supabase, schedule.machine_id ?? null)
-        const plano = planejarItemTpm(
-          schedule,
-          (templatesPublicados ?? []) as TemplatePublicado[],
-          destinatarios,
-          new Date(),
-          { codigoMaquina: schedule.machine?.code ?? null, nomeMaquina: schedule.machine?.name ?? null },
-        )
-
-        if (plano.tipo === 'ignorar') {
-          if (plano.motivo === 'sem_template' || plano.motivo === 'sem_destinatario') {
-            console.warn(`Agendamento ${schedule.id} sem notificacao (${plano.motivo}, severidade ${plano.severity}).`)
-          }
-          continue
-        }
-
-        // O cron roda de hora em hora: sem dedupe, o mesmo aviso seria
-        // enfileirado a cada execucao ate o prazo ser cumprido.
-        const { data: jaNaFila } = await supabase
+    for (const item of queueItems || []) {
+      if (tentativasEsgotadas(item, tetoConfigurado)) {
+        // Encerra em vez de deixar o item ocupando o lote a cada execucao.
+        await supabase
           .from('tpm_notification_queue')
-          .select('id')
-          .eq('machine_id', plano.item.machine_id)
-          .eq('severity', plano.item.severity)
-          .in('status', ['pending', 'sent'])
-          .gte('created_at', inicioDaJanela.toISOString())
-          .limit(1)
-        if (jaNaFila && jaNaFila.length > 0) continue
-
-        const { error: enqueueError } = await supabase.from('tpm_notification_queue').insert(plano.item)
-        if (enqueueError) {
-          console.error(`Falha ao enfileirar notificacao do agendamento ${schedule.id}:`, enqueueError.message)
-          continue
-        }
-        enfileirados += 1
+          .update({ status: 'failed', processed_at: new Date().toISOString() })
+          .eq('id', item.id)
+        console.log(`Item da fila encerrado sem tentativa restante: ${item.id} (${item.retry_count ?? 0} tentativas)`)
+        continue
       }
 
-      console.log(`Notificacoes TPM enfileiradas: ${enfileirados}`)
+      console.log(`Processando item da fila: ${item.id} (${item.channel})`)
 
-      // 3. Teste manual do painel (F-011): entrega de verdade pelo provedor.
-      // O botao "Testar" do painel TPM chamava so uma notificacao local e nunca
-      // entregava email/WhatsApp — o teste precisa exercitar o mesmo caminho do
-      // envio real, senao aprova um canal que nao entrega nada.
-      if (action === 'test') {
-        if (!testRecipient) {
-          return new Response(
-            JSON.stringify({ success: false, reason: 'missing_recipient', error: 'Informe o e-mail de destino do teste.' }),
-            { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
-          )
-        }
-        const resultado = await processarItemDaFila(
-          supabase,
-          {
-            channel: 'email',
-            severity: 'low',
-            recipient: testRecipient,
-            machine_id: testMachineId,
-            payload: {
-              subject: 'Teste de notificacao TPM',
-              html: `Teste manual do painel TPM${testMachineId ? ` para a maquina ${testMachineId}` : ''}.`,
+      // Estado registrado no log quando a tentativa nao entrega. Canal sem
+      // provedor e configuracao, nao falha de entrega (etapa 016 do plano de QA).
+      let logStatus = 'failure'
+
+      try {
+        if (item.channel === 'email' && resendApiKey) {
+          // Envio real via Resend — mesmo padrão já usado e validado em send-tpm-email.
+          const subject = item.payload?.subject ?? `Alerta TPM (${item.severity})`
+          const html = item.payload?.html ?? item.payload?.message ?? 'Notificação de manutenção TPM.'
+          const response = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            signal: AbortSignal.timeout(10_000),
+            headers: {
+              'Authorization': `Bearer ${resendApiKey}`,
+              'Content-Type': 'application/json',
             },
-          },
-          { resendApiKey: Deno.env.get('RESEND_API_KEY'), tetoConfigurado: null },
-        )
-        return new Response(
-          JSON.stringify(
-            resultado.ok
-              ? { success: true, channel: 'email', recipient: testRecipient }
-              : { success: false, channel: 'email', recipient: testRecipient, reason: resultado.motivo, error: resultado.erro },
-          ),
-          { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
-        )
-      }
-
-      // 3. Processar Fila (Retentativas)
-      // Teto de tentativas lido do banco (uma leitura por execucao); linha ausente
-      // mantem o teto da propria fila (coluna max_retries) ou TETO_TENTATIVAS_PADRAO.
-      let tetoConfigurado: number | null = null
-      const { data: tetoConfig, error: tetoConfigError } = await supabase
-        .from('business_config')
-        .select('value')
-        .eq('key', 'tpm_notification_max_retries')
-        .maybeSingle()
-
-      if (tetoConfigError) {
-        console.error('Erro ao ler business_config.tpm_notification_max_retries:', tetoConfigError.message)
-      } else {
-        const lido = parseInt(String(tetoConfig?.value ?? ''), 10)
-        if (Number.isFinite(lido) && lido >= 1) tetoConfigurado = lido
-      }
-
-      const { data: queueItems, error: queueError } = await supabase
-        .from('tpm_notification_queue')
-        .select('*')
-        // Inclui 'failed': o item que falhou volta a ser tentado ate o teto. O
-        // processed_at separa o que ja foi encerrado (enviado ou sem tentativa
-        // restante) do que ainda esta na fila.
-        .in('status', STATUS_REPROCESSAVEIS)
-        .is('processed_at', null)
-        .lte('next_retry_at', new Date().toISOString())
-        .order('next_retry_at', { ascending: true })
-        .limit(10)
-
-      if (queueError) throw queueError
-
-      const resendApiKey = Deno.env.get('RESEND_API_KEY')
-
-      for (const item of queueItems || []) {
-        if (tentativasEsgotadas(item, tetoConfigurado)) {
-          // Encerra em vez de deixar o item ocupando o lote a cada execucao.
-          await supabase
-            .from('tpm_notification_queue')
-            .update({ status: 'failed', processed_at: new Date().toISOString() })
-            .eq('id', item.id)
-          console.log(`Item da fila encerrado sem tentativa restante: ${item.id} (${item.retry_count ?? 0} tentativas)`)
-          continue
+            body: JSON.stringify({
+              from: '52 STÚDIOS DE GRAVAÇÃO TPM <notifications@resend.dev>',
+              to: [item.recipient],
+              subject,
+              html,
+            }),
+          })
+          if (!response.ok) throw new Error(`Falha ao enviar e-mail: ${await response.text()}`)
+        } else {
+          // Sem provedor real de envio para este canal (ex.: whatsapp/push sem
+          // integração implementada, ou email sem RESEND_API_KEY configurada) —
+          // nunca marcar como enviado sem ter tentado enviar de verdade.
+          logStatus = 'provider_not_configured'
+          throw new Error(`Canal '${item.channel}' sem provedor de envio configurado`)
         }
 
-        console.log(`Processando item da fila: ${item.id} (${item.channel})`)
+        await supabase
+          .from('tpm_notification_queue')
+          .update({
+            status: 'sent',
+            processed_at: new Date().toISOString()
+          })
+          .eq('id', item.id)
 
-        const resultado = await processarItemDaFila(supabase, {
-          ...item,
+        // Registrar no log
+        await supabase.from('tpm_notification_logs').insert({
+          machine_id: item.machine_id,
           channel: item.channel,
           severity: item.severity,
           recipient: item.recipient,
-          payload: item.payload,
-        }, { resendApiKey, tetoConfigurado })
-        if (!resultado.ok) console.error('Item da fila nao entregue:', item.id, resultado.erro)
-      }
+          status: 'success',
+          sent_at: new Date().toISOString()
+        })
+      } catch (e: unknown) {
+        console.error('Error processing TPM notification item:', item.id, e)
 
-      return new Response(
-        JSON.stringify({ success: true, processed: queueItems?.length || 0 }),
-        { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
-      )
-    } catch (error: unknown) {
-      console.error('Erro no processamento TPM:', error instanceof Error ? error.message : String(error))
-      return new Response(
-        JSON.stringify({ error: 'Internal server error' }),
-        { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
-      )
+        // Toda tentativa que nao entrega fica registrada com o motivo: antes so
+        // o envio bem-sucedido gerava linha, entao falha de entrega do provedor
+        // e canal sem provedor ficavam invisiveis no log (etapa 016).
+        const { error: logError } = await supabase.from('tpm_notification_logs').insert({
+          machine_id: item.machine_id,
+          channel: item.channel,
+          severity: item.severity,
+          recipient: item.recipient,
+          status: logStatus,
+          error_message: e instanceof Error ? e.message : String(e)
+        })
+        // Sem esta checagem, um insert recusado pelo banco (ex.: CHECK de status)
+        // deixava o log vazio sem nenhum rastro de que a gravacao falhou.
+        if (logError) console.error('Falha ao gravar o log de notificacao TPM:', item.id, logError.message)
+
+        await supabase
+          .from('tpm_notification_queue')
+          .update(estadoAposFalha(item, tetoConfigurado, new Date(), e instanceof Error ? e.message : String(e)))
+          .eq('id', item.id)
+      }
     }
-  })
-}
+
+    return new Response(
+      JSON.stringify({ success: true, processed: queueItems?.length || 0 }),
+      { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+    )
+  } catch (error: unknown) {
+    console.error('Erro no processamento TPM:', error instanceof Error ? error.message : String(error))
+    return new Response(
+      JSON.stringify({ error: 'Internal server error' }),
+      { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+    )
+  }
+})
