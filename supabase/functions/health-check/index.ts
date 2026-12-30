@@ -45,6 +45,9 @@ const CRITICAL_SECRETS = [
   "SUPABASE_URL",
   "SUPABASE_SERVICE_ROLE_KEY",
   "SUPABASE_ANON_KEY",
+  // Sem esse segredo toda entrega de e-mail de alerta vira 'provider_not_configured'
+  // na fila e a notificacao de manutencao/risco nunca chega (A.4.108).
+  "RESEND_API_KEY",
 ];
 
 async function timed<T>(fn: () => Promise<T>): Promise<{ result: T | null; ms: number; error: string | null }> {
@@ -173,20 +176,6 @@ Deno.serve(async (req) => {
       observedUnit: "missing",
       time: new Date().toISOString(),
       output: missing.length > 0 ? `Missing: ${missing.join(", ")}` : undefined,
-    };
-  }
-
-  // 6. Canal de e-mail. Sem a chave, alerta e relatorio por e-mail nao saem (A.4.108), mas o app
-  // funciona: e aviso, nao queda. Como falha, ele deixava o monitor vermelho o tempo todo e
-  // escondia um problema de verdade. A chave so entra depois de definida a lista de quem recebe.
-  {
-    const semChave = !Deno.env.get("RESEND_API_KEY");
-    checks["config:email"] = {
-      status: semChave ? "warn" : "pass",
-      observedValue: semChave ? 1 : 0,
-      observedUnit: "missing",
-      time: new Date().toISOString(),
-      output: semChave ? "E-mail desligado: falta RESEND_API_KEY" : undefined,
     };
   }
 

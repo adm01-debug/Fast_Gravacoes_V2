@@ -211,7 +211,7 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
                         </div>
                       </div>
                       <Button
-                        size="icon-sm"
+                        size="icon"
                         variant="ghost"
                         className="opacity-0 group-hover:opacity-100 transition-opacity"
                         asChild
