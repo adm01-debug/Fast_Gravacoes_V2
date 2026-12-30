@@ -1,9 +1,8 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { 
   Shield, 
   ShieldCheck, 
@@ -17,8 +16,7 @@ import {
   Key,
   Bell,
   LayoutDashboard,
-  Globe,
-  Command
+  Globe
 } from 'lucide-react';
 import { useBlockedIPs, useRateLimitLogs, useSecurityEvents } from '@/hooks/useRateLimitLogs';
 import { BlockedIPsPanel } from '@/components/security/BlockedIPsPanel';
@@ -37,11 +35,8 @@ import { PushNotificationSettings } from '@/components/security/PushNotification
 import { PasskeySettings } from '@/components/security/PasskeySettings';
 import { useMFA } from '@/hooks/useMFA';
 import { useUserDevices } from '@/hooks/useUserDevices';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { VoiceButton } from '@/components/voice/VoiceCommands';
 
 export default function SecurityDashboard() {
-  const navigate = useNavigate();
   const { isCoordinator, isManager } = useAuth();
   const { data: blockedIPs } = useBlockedIPs();
   const { data: rateLimitLogs } = useRateLimitLogs(100);
@@ -63,32 +58,15 @@ export default function SecurityDashboard() {
 
   return (
     <div className="container mx-auto py-6 space-y-6">
-      <Breadcrumbs />
-      
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-              <Shield className="h-8 w-8" />
-              Painel de Segurança Unificado
-            </h1>
-            <FavoriteButton 
-              path="/security" 
-              name="Segurança" 
-            />
-          </div>
-          <p className="text-muted-foreground">
-            Visão completa de todas as configurações de segurança do sistema
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <VoiceButton />
-          <FavoritesDropdown onNavigate={(url) => navigate(url)} />
-          <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
-            <Command className="h-3 w-3" />K para buscar
-          </Badge>
-        </div>
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+          <Shield className="h-8 w-8" />
+          Painel de Segurança Unificado
+        </h1>
+        <p className="text-muted-foreground">
+          Visão completa de todas as configurações de segurança do sistema
+        </p>
       </div>
 
       {/* Stats */}
