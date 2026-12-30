@@ -95,7 +95,7 @@ describe('LotInspectionsTab — corrigir e excluir inspeção', () => {
   });
 });
 
-describe('A.1.11 - fotos da inspecao comprimidas e em paralelo', () => {
+describe('A.1.11 ? fotos da inspe??o comprimidas e em paralelo', () => {
   it('recomprime cada foto antes de enviar e grava as duas', async () => {
     render(<LotInspectionsTab lot={lot} inspections={[]} />);
 
