@@ -45,7 +45,7 @@ import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useMutation } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
-import { downloadWorkbook, objectsToRows } from '@/lib/excel';
+import * as XLSX from 'xlsx';
 
 interface ReportFilters {
   status: string;
@@ -229,9 +229,9 @@ export default function ReportBuilderPage() {
         doc.rect(0, 0, 210, 40, 'F');
         doc.setFontSize(22);
         doc.setTextColor(255, 255, 255);
-        doc.text('FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO', 105, 20, { align: 'center' });
+        doc.text('FAST GRAVAÇÕES - RELATÓRIO OFICIAL', 105, 20, { align: 'center' });
         doc.setFontSize(10);
-        doc.text(`QUALIDADE + VELOCIDADE | MÓDULO: ${selectedTable.replace(/_/g, ' ').toUpperCase()}`, 105, 30, { align: 'center' });
+        doc.text(`MÓDULO: ${selectedTable.replace(/_/g, ' ').toUpperCase()}`, 105, 30, { align: 'center' });
 
         doc.setFontSize(18);
         doc.setTextColor(14, 165, 233); // Primary color
@@ -270,10 +270,10 @@ export default function ReportBuilderPage() {
 
         doc.save(`relatorio_${selectedTable}_${format(new Date(), 'yyyy-MM-dd')}.pdf`);
       } else if (formatType === 'excel') {
-        await downloadWorkbook(
-          [{ name: 'Relatório', rows: objectsToRows(data as unknown as Array<Record<string, unknown>>) }],
-          `relatorio_${selectedTable}_${format(new Date(), 'yyyy-MM-dd')}.xlsx`,
-        );
+        const worksheet = XLSX.utils.json_to_sheet(data);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Relatório");
+        XLSX.writeFile(workbook, `relatorio_${selectedTable}_${format(new Date(), 'yyyy-MM-dd')}.xlsx`);
       }
 
       toast.success(`${data.length} registros exportados!`);
@@ -292,11 +292,11 @@ export default function ReportBuilderPage() {
         <Breadcrumbs />
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl text-title font-black flex items-center gap-3 tracking-tighter uppercase">
+            <h1 className="text-2xl sm:text-3xl font-display font-bold flex items-center gap-3">
               <FileDown className="h-8 w-8 text-primary" />
-              FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
+              Construtor de Relatórios
             </h1>
-            <p className="text-muted-foreground mt-1 font-black uppercase tracking-widest text-xs opacity-70">QUALIDADE + VELOCIDADE</p>
+            <p className="text-muted-foreground mt-1">Geração dinâmica de dados e exportação personalizada</p>
           </div>
           <Button
             className="gap-2 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20"
@@ -519,13 +519,13 @@ export default function ReportBuilderPage() {
                 </CardContent>
              </Card>
 
-             <Card className="glass-card border-warning/20 bg-warning/5">
+             <Card className="glass-card border-amber-500/20 bg-amber-500/5">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-[10px] font-black uppercase tracking-widest text-warning">Formato de Saída</CardTitle>
+                  <CardTitle className="text-[10px] font-black uppercase tracking-widest text-amber-600">Formato de Saída</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <Select value={formatType} onValueChange={(v: 'csv' | 'pdf' | 'excel') => setFormatType(v)}>
-                    <SelectTrigger className="bg-background/50 border-warning/20 text-warning font-bold h-9">
+                    <SelectTrigger className="bg-background/50 border-amber-500/20 text-amber-900 font-bold h-9">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
