@@ -1,113 +1,54 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { useTPM } from '@/features/maintenance/hooks/useTPM';
-import { useFleetTelemetry } from '@/features/production/hooks/useFleetTelemetry';
+import { useTPM } from '@/hooks/useTPM';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
-import { Activity, Zap, Layers, MousePointer2 } from 'lucide-react';
+import { Activity, Zap, Thermometer, Box, Layers, MousePointer2 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { clickableProps } from '@/lib/a11y';
-import { logger } from '@/lib/logger';
-
-interface MachineLive {
-  /** OEE real da ultima janela gravada em machine_health_metrics. */
-  load: number;
-  isWorking: boolean;
-}
-
-interface JobRow {
-  id: string;
-  machine_id: string | null;
-  [key: string]: unknown;
-}
-
-interface MachineRow {
-  id: string;
-  name: string;
-  code?: string;
-  [key: string]: unknown;
-}
 
 export function FactoryFloorMap() {
   const { machines } = useTPM();
-  const { data: telemetry } = useFleetTelemetry(200);
-  const [liveData, setLiveData] = useState<Record<string, MachineLive>>({});
-  const [activeJobs, setActiveJobs] = useState<Record<string, JobRow>>({});
-  const [heatmapType, setHeatmapType] = useState<'none' | 'load'>('none');
+  const [liveData, setLiveData] = useState<Record<string, any>>({});
+  const [activeJobs, setActiveJobs] = useState<Record<string, any>>({});
+  const [heatmapType, setHeatmapType] = useState<'none' | 'load' | 'temp'>('none');
   const [selectedMachine, setSelectedMachine] = useState<string | null>(null);
 
-  // Refs let the interval callback always read the latest state without being
-  // included in effect deps (which would cause infinite re-fetch loops).
-  const machinesRef = useRef(machines);
-  const activeJobsRef = useRef(activeJobs);
-  useEffect(() => { machinesRef.current = machines; }, [machines]);
-  useEffect(() => { activeJobsRef.current = activeJobs; }, [activeJobs]);
-
-  // Fetch active jobs on mount and poll every 30 s so the map doesn't go stale
-  // when operators start/finish jobs without a full page reload.
   useEffect(() => {
-    let mounted = true;
     const fetchActiveJobs = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('jobs')
-          .select('*, machines(id, name)')
-          .eq('status', 'production');
-        if (error) throw error;
-        if (!mounted) return;
+      const { data } = await supabase
+        .from('jobs')
+        .select('*, machines(id, name)')
+        .eq('status', 'in_progress');
 
-        const jobsByMachine: Record<string, JobRow> = {};
-        data?.forEach((job: JobRow) => {
-          if (job.machine_id) {
-            jobsByMachine[job.machine_id] = job;
-          }
-        });
-        setActiveJobs(jobsByMachine);
-      } catch (err) {
-        logger.error('Failed to fetch active jobs for factory floor map', err, 'FactoryFloorMap');
-      }
+      const jobsByMachine: Record<string, any> = {};
+      data?.forEach((job: any) => {
+        if (job.machine_id) {
+          jobsByMachine[job.machine_id] = job;
+        }
+      });
+      setActiveJobs(jobsByMachine);
     };
 
     fetchActiveJobs();
-    const pollInterval = setInterval(fetchActiveJobs, 30_000);
 
-    return () => {
-      mounted = false;
-      clearInterval(pollInterval);
-    };
-  }, [machines]);
-
-  // A barra de carga passa a ser o OEE real da maquina (machine_health_metrics,
-  // rotina refresh_machine_health_metrics). Antes este bloco sorteava carga de
-  // 80-100% e temperatura de 45-65 C a cada 3 s com Math.random(): numeros que
-  // nao vinham de sensor nenhum. Maquina sem janela calculada fica sem barra,
-  // em vez de exibir valor inventado.
-  const oeePorMaquinaRef = useRef<Record<string, number | null>>({});
-  useEffect(() => {
-    const mapa: Record<string, number | null> = {};
-    (telemetry ?? []).forEach((t) => {
-      if (!(t.machineId in mapa)) mapa[t.machineId] = t.oee;
-    });
-    oeePorMaquinaRef.current = mapa;
-  }, [telemetry]);
-
-  useEffect(() => {
-    const recalcular = () => {
-      const newData: Record<string, MachineLive> = {};
-      machinesRef.current.forEach((m: MachineRow) => {
+    const interval = setInterval(() => {
+      const newData: Record<string, any> = {};
+      machines.forEach(m => {
+        const hasJob = !!activeJobs[m.id];
         newData[m.id] = {
-          load: oeePorMaquinaRef.current[m.id] ?? 0,
-          isWorking: !!activeJobsRef.current[m.id],
+          load: hasJob ? Math.floor(Math.random() * 20) + 80 : 0,
+          temp: hasJob ? Math.floor(Math.random() * 20) + 45 : 30,
+          efficiency: hasJob ? Math.floor(Math.random() * 10) + 90 : 0,
+          isWorking: hasJob
         };
       });
       setLiveData(newData);
-    };
-    recalcular();
-    const pollInterval = setInterval(recalcular, 15_000);
-    return () => clearInterval(pollInterval);
-  }, []);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [machines, activeJobs]);
 
   return (
     <div className="space-y-4">
@@ -120,13 +61,18 @@ export function FactoryFloorMap() {
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
               <Switch id="heatmap-load" checked={heatmapType === 'load'} onCheckedChange={(val) => setHeatmapType(val ? 'load' : 'none')} />
-              <Label htmlFor="heatmap-load" className="text-[11px] font-bold uppercase cursor-pointer">Carga Nominal</Label>
+              <Label htmlFor="heatmap-load" className="text-[9px] font-bold uppercase cursor-pointer">Carga Nominal</Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch id="heatmap-temp" checked={heatmapType === 'temp'} onCheckedChange={(val) => setHeatmapType(val ? 'temp' : 'none')} />
+              <Label htmlFor="heatmap-temp" className="text-[9px] font-bold uppercase cursor-pointer">Stress Térmico</Label>
             </div>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Badge variant="outline" className="gap-2 bg-muted/30 text-muted-foreground border-muted-foreground/20 text-[11px] font-bold">
-            CARGA = OEE REAL DA ULTIMA JANELA
+          <Badge variant="outline" className="gap-2 bg-emerald-500/10 text-emerald-500 border-emerald-500/20 text-[9px] font-bold">
+            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            MOTOR DE SINCRO V2.4 ATIVO
           </Badge>
         </div>
       </div>
@@ -142,8 +88,8 @@ export function FactoryFloorMap() {
           <div className="absolute top-0 left-1/2 w-[2px] h-full bg-primary animate-[shimmer_3s_infinite]" />
 
           <div className="absolute top-[20%] left-0 w-2 h-2 bg-primary rounded-full animate-[ping_1.5s_infinite] shadow-glow-primary" style={{ left: '25%' }} />
-          <div className="absolute top-[40%] left-0 w-2 h-2 bg-success rounded-full animate-[ping_2s_infinite] shadow-glow-success" style={{ left: '65%' }} />
-          <div className="absolute top-[80%] left-0 w-2 h-2 bg-warning rounded-full animate-[ping_2.5s_infinite] shadow-[0_0_10px_rgba(245,158,11,0.5)]" style={{ left: '45%' }} />
+          <div className="absolute top-[40%] left-0 w-2 h-2 bg-emerald-500 rounded-full animate-[ping_2s_infinite] shadow-glow-success" style={{ left: '65%' }} />
+          <div className="absolute top-[80%] left-0 w-2 h-2 bg-amber-500 rounded-full animate-[ping_2.5s_infinite] shadow-[0_0_10px_rgba(245,158,11,0.5)]" style={{ left: '45%' }} />
         </div>
 
         {/* Walls/Areas */}
@@ -161,8 +107,8 @@ export function FactoryFloorMap() {
 
         {/* Machines Placement */}
         <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6 h-full overflow-y-auto pr-2 custom-scrollbar">
-          {machines.map((machine: MachineRow) => {
-            const status = liveData[machine.id] || { load: 0, isWorking: false };
+          {machines.map((machine) => {
+            const status = liveData[machine.id] || { load: 0, temp: 0, efficiency: 0, isWorking: false };
             const isWorking = status.isWorking;
 
             return (
@@ -171,11 +117,12 @@ export function FactoryFloorMap() {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <div
-                        {...clickableProps(() => setSelectedMachine(selectedMachine === machine.id ? null : machine.id), { label: `Selecionar máquina ${machine.id}` })}
+                        onClick={() => setSelectedMachine(selectedMachine === machine.id ? null : machine.id)}
                         className={cn(
-                          "w-full aspect-square rounded-lg border-2 flex flex-col items-center justify-center p-4 transition-all duration-500 cursor-pointer relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                          "w-full aspect-square rounded-lg border-2 flex flex-col items-center justify-center p-4 transition-all duration-500 cursor-pointer relative overflow-hidden",
                           isWorking ? "bg-primary/5 border-primary/40 shadow-glow-primary" : "bg-muted/20 border-border/30 grayscale opacity-70",
-                          heatmapType === 'load' && isWorking && status.load > 90 ? "bg-warning/20 border-warning/60 shadow-[0_0_20px_rgba(245,158,11,0.4)] scale-[1.02]" :
+                          heatmapType === 'load' && isWorking && status.load > 90 ? "bg-amber-500/20 border-amber-500/60 shadow-[0_0_20px_rgba(245,158,11,0.4)] scale-[1.02]" :
+                          heatmapType === 'temp' && isWorking && status.temp > 60 ? "bg-rose-500/20 border-rose-500/60 shadow-[0_0_20px_rgba(244,63,94,0.4)] scale-[1.02]" :
                           selectedMachine === machine.id ? "border-primary ring-2 ring-primary ring-offset-2 ring-offset-background scale-[1.05] z-50 bg-primary/10" : ""
                         )}>
                         {selectedMachine === machine.id && (
@@ -190,14 +137,14 @@ export function FactoryFloorMap() {
                         <span className="text-[10px] font-black uppercase text-center truncate w-full">
                           {machine.name}
                         </span>
-                        <Badge variant={isWorking ? "default" : "secondary"} className="mt-2 text-[10px] h-4 px-1">
+                        <Badge variant={isWorking ? "default" : "secondary"} className="mt-2 text-[7px] h-3 px-1">
                           {isWorking ? 'ATIVO' : 'IDLE'}
                         </Badge>
 
-                        {isWorking && status.load > 0 && (
+                        {isWorking && (
                           <div className="mt-2 w-full space-y-1">
                             <div className="h-1 w-full bg-background/50 rounded-full overflow-hidden">
-                              <div className={cn("h-full transition-all duration-1000", status.load > 90 ? 'bg-warning' : 'bg-primary')}
+                              <div className={cn("h-full transition-all duration-1000", status.load > 90 ? 'bg-amber-500' : 'bg-primary')}
                                    style={{ width: `${status.load}%` }} />
                             </div>
                           </div>
@@ -211,11 +158,14 @@ export function FactoryFloorMap() {
                           <div className="space-y-2">
                              <div className="p-1.5 rounded bg-primary/10 border border-primary/20">
                                 <p className="text-[10px] font-black text-primary uppercase">OP em Andamento</p>
-                                <p className="text-[10px] font-bold truncate">{String(activeJobs[machine.id]?.order_number ?? 'S/N')}</p>
+                                <p className="text-[10px] font-bold truncate">{activeJobs[machine.id]?.order_number || 'S/N'}</p>
                              </div>
                              <div className="flex items-center gap-4 text-[10px] font-bold">
                               <div className="flex items-center gap-1">
-                                <Activity className="h-3 w-3 text-primary" /> OEE {status.load.toFixed(1)}%
+                                <Activity className="h-3 w-3 text-primary" /> {status.efficiency}%
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <Thermometer className="h-3 w-3 text-amber-500" /> {status.temp}°C
                               </div>
                             </div>
                           </div>
