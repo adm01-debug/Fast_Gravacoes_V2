@@ -32,7 +32,11 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.bitrix24-sync]
-verify_jwt = true
+# verify_jwt = false: o callback OAuth do Bitrix chega do navegador sem Bearer
+# e seria rejeitado pelo gateway com 401 antes do handler. A function se
+# protege por action: webhook exige BITRIX24_WEBHOOK_SECRET + TOKEN,
+# oauth-* exige credenciais próprias, push/sync exigem auth interna.
+verify_jwt = false
 
 [functions.calculate-inventory-intelligence]
 verify_jwt = true
@@ -88,9 +92,6 @@ verify_jwt = true
 [functions.pdf-generator]
 verify_jwt = true
 
-[functions.rate-limit-check]
-verify_jwt = true
-
 [functions.security-alert]
 verify_jwt = true
 
@@ -120,3 +121,10 @@ verify_jwt = true
 
 [functions.webhook-handler]
 verify_jwt = true
+
+# CSP reports chegam do browser sem Authorization — a camada de defesa fica no
+# código: schema zod + rate limit por IP + insert service-role em tabela sem
+# policy de INSERT. Única function sem JWT; qualquer outra adição precisa de
+# justificativa equivalente documentada aqui.
+[functions.csp-report]
+verify_jwt = false
