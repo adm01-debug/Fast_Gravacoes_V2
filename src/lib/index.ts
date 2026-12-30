@@ -1,24 +1,18 @@
-/**
- * Barrel export for core lib utilities.
- * Import from '@/lib' for convenience.
- */
+// Barrel exports for lib utilities
+// Core utilities used across the app
 
-// Error handling
-export { ErrorCodes, categorizeError, createAppError } from './errorHandling';
+export * from '@/lib/utils';
+export * from '@/lib/errorHandling';
 
-// Validation
-export { safeParse, safeParseArray, uuidSchema, paginationSchema, dateRangeSchema } from './validation';
-
-// Resilience
-export { CircuitBreaker, CircuitOpenError } from './circuitBreaker';
-export { retryWithBackoff, isNetworkRetryable } from './retryWithBackoff';
-export { RateLimiter, apiLimiter, authLimiter, trackingLimiter } from './rateLimiter';
-
-// Security
-export { escapeHtml, stripTags, sanitizeText, sanitizeUrl, sanitizeInput } from './sanitize';
-
-// Logging
-export { logger } from './logger';
-
-// Utilities
-export { cn } from './utils';
+// Export utils - use the dedicated component
+export {
+  exportToCSV,
+  exportToJSON,
+  exportToPDF,
+  exportToExcel,
+  printData,
+  formatters,
+  ExportDropdown,
+  type ExportColumn,
+  type ExportOptions,
+} from '@/lib/export-utils.tsx';
