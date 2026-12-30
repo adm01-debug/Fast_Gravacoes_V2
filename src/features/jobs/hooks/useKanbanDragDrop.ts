@@ -2,14 +2,13 @@
 import { useState, useCallback } from 'react';
 import { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
-import { type Job as DbJob, JobConflictError, jobsService } from '@/features/jobs/services/jobsService';
-import { assertTransition } from '@/features/jobs/services/jobStateMachine';
-import { checkWipCapacity } from '@/features/jobs/services/kanbanWipLimits';
-import { JobStatus } from '@/features/jobs/types/job.schema';
+import { DbJob } from '@/features/jobs';
+import { JobStatus, assertTransition } from '@/features/jobs';
 import { supabase } from '@/integrations/supabase/client';
+import { Database } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
-import { logger } from '@/lib/logger';
-import { toast as undoToast } from '@/features/notifications/components/ToastWithUndo';
+
+type JobUpdate = Database['public']['Tables']['jobs']['Update'];
 
 interface UseKanbanDragDropProps {
   jobs: DbJob[];
@@ -81,20 +80,20 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
 
     setIsUpdating(true);
     try {
-      // Upsert vira INSERT ... ON CONFLICT e o banco avalia as colunas NOT NULL
-      // de jobs antes de resolver o conflito. A RPC atualiza so as linhas do
-      // lote, numa transacao, e recusa se alguma OS do lote saiu do alcance.
-      const { error } = await supabase.rpc('apply_job_sort_order', {
-        p_order: newOrder.map((job, index) => ({ job_id: job.id, sort_order: index })),
-      });
+      const updates: JobUpdate[] = newOrder.map((job, index) => ({
+        id: job.id,
+        sort_order: index,
+        updated_at: new Date().toISOString(),
+      }));
+
+      const { error } = await supabase
+        .from('jobs')
+        .upsert(updates as Database['public']['Tables']['jobs']['Insert'][], { onConflict: 'id' });
 
       if (error) throw error;
       toast.success('Ordem atualizada');
       onJobsUpdate();
     } catch (error) {
-      // A.2.43: a causa era descartada — o usuario via "Erro ao reordenar" sem
-      // que nada chegasse ao log. RLS negando e rede caindo ficavam iguais.
-      logger.error('Falha ao reordenar OS no Kanban', error, 'useKanbanDragDrop');
       toast.error('Erro ao reordenar');
     } finally {
       setIsUpdating(false);
@@ -113,65 +112,30 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       return;
     }
 
-    // O limite de WIP era só decorativo: a coluna desenhava "10/10" e o drop
-    // acima da capacidade era aceito. A regra vive em kanbanWipLimits para que
-    // a barra e o bloqueio leiam o mesmo número.
-    const capacity = checkWipCapacity(targetStatus, jobs, draggedJob.id);
-    if (!capacity.allowed) {
-      toast.error('Limite de WIP atingido', {
-        description: `${capacity.current}/${capacity.limit} em ${targetStatus}. Conclua uma OS desta coluna antes de mover outra para cá.`,
-      });
-      return;
-    }
-
     setIsUpdating(true);
     try {
-      // Passa pelo jobsService.updateStatus (não por update direto):
-      // ele revalida a transição, carimba actual_start/end_time e
-      // dispara a atualização de status — tudo em um só lugar.
-      // A.18.75: guardamos o retorno para o desfazer usar o updated_at novo.
-      const movido = await jobsService.updateStatus(draggedJob.id, targetStatus, undefined, {
-        expectedUpdatedAt: draggedJob.updated_at,
-      });
-      // N61: o sistema tinha um toast "Desfazer" completo (toast.undo em
-      // features/notifications/components/ToastWithUndo) sem nenhum emissor.
-      // Arrastar a OS entre colunas e a acao mais destrutiva por engano no
-      // Kanban: aqui o desfazer volta pelo mesmo jobsService.updateStatus da
-      // ida, entao revalida a transicao reversa, reescreve as carimbacoes de
-      // tempo e revalida as telas - nao e um update cru.
-      undoToast.undo(`Job movido para "${getStatusLabel(targetStatus)}"`, () => {
-        jobsService
-          .updateStatus(draggedJob.id, currentStatus, undefined, {
-            // A.18.75: a marca de versao do desfazer e a que o banco devolveu
-            // no movimento (updated_at novo). Antes ia um update cru sem
-            // carimbos e com expectedUpdatedAt nulo, que nada protegia.
-            expectedUpdatedAt: movido?.updated_at ?? null,
-            restore: {
-              actual_start_time: draggedJob.actual_start_time ?? null,
-              actual_end_time: draggedJob.actual_end_time ?? null,
-              operator_id: draggedJob.operator_id ?? null,
-            },
-          })
-          .then(() => {
-            toast.success(`Job devolvido para "${getStatusLabel(currentStatus)}"`);
-            onJobsUpdate();
-          })
-          .catch(() => {
-            toast.error('Nao foi possivel desfazer a mudanca de status');
-            onJobsUpdate();
-          });
-      });
+      const updateData: JobUpdate = {
+        status: targetStatus,
+        updated_at: new Date().toISOString(),
+      };
+
+      if (targetStatus === 'production' && !draggedJob.actual_start_time) {
+        updateData.actual_start_time = new Date().toISOString();
+      }
+      if (targetStatus === 'finished' && !draggedJob.actual_end_time) {
+        updateData.actual_end_time = new Date().toISOString();
+      }
+
+      const { error } = await supabase
+        .from('jobs')
+        .update(updateData)
+        .eq('id', draggedJob.id);
+
+      if (error) throw error;
+      toast.success(`Job movido para "${getStatusLabel(targetStatus)}"`);
       onJobsUpdate();
     } catch (error) {
-      // JobConflictError: outra pessoa salvou a OS entre o carregamento da
-      // tela e o arrasto. Mostrar o motivo real e recarregar evita que o
-      // cartao fique num estado que o banco nao tem.
-      if (error instanceof JobConflictError) {
-        toast.error('OS alterada por outra pessoa', { description: error.message });
-        onJobsUpdate();
-      } else {
-        toast.error('Erro ao atualizar status');
-      }
+      toast.error('Erro ao atualizar status');
     } finally {
       setIsUpdating(false);
     }
