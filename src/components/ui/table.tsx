@@ -1,13 +1,29 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useOverflowing } from "@/hooks/use-overflowing";
 
-const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
-  ({ className, ...props }, ref) => (
-    <div className="relative w-full overflow-auto">
-      <table ref={ref} className={cn("w-full caption-bottom text-sm table-zebra", className)} {...props} />
-    </div>
-  ),
+interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> {
+  /** A.18.106: legenda da tabela. Vai como <caption> só para leitores de tela. */
+  caption?: React.ReactNode;
+}
+
+const Table = React.forwardRef<HTMLTableElement, TableProps>(
+  ({ className, caption, children, ...props }, ref) => {
+    // O wrapper rola horizontalmente quando a tabela transborda. Sem descendente
+    // focavel isso viola scrollable-region-focusable (axe/WCAG 2.2). Mesma
+    // solucao do ScrollArea: vira parada de tab apenas quando ha transbordo.
+    const { ref: wrapperRef, overflowing } = useOverflowing<HTMLDivElement>();
+    return (
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- regiao rolavel precisa ser alcancavel por teclado (axe scrollable-region-focusable)
+      <div ref={wrapperRef} tabIndex={overflowing ? 0 : undefined} className="relative w-full overflow-auto">
+        <table ref={ref} className={cn("w-full caption-bottom text-sm table-zebra", className)} {...props}>
+          {caption ? <caption className="sr-only">{caption}</caption> : null}
+          {children}
+        </table>
+      </div>
+    );
+  },
 );
 Table.displayName = "Table";
 
@@ -45,9 +61,12 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
 TableRow.displayName = "TableRow";
 
 const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<HTMLTableCellElement>>(
-  ({ className, ...props }, ref) => (
+  // A.18.106: scope="col" é o caso de 100% das tabelas do sistema; quem precisar
+  // de "row" passa explicitamente e sobrescreve.
+  ({ className, scope = "col", ...props }, ref) => (
     <th
       ref={ref}
+      scope={scope}
       className={cn(
         "h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
         className,
