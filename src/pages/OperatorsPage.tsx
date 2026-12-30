@@ -1,68 +1,30 @@
-/* eslint-disable react-hooks/exhaustive-deps --
-   Dependências intencionalmente omitidas: incluí-las causaria loops
-   infinitos, invalidação excessiva de cache ou recomputação em cada
-   render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
-import { Helmet } from 'react-helmet-async';
-import { useFuseSearch } from '@/hooks/useFuseSearch';
-import { useDebounce } from '@/hooks/useDebounce';
-import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { OperatorConfirmDialogs } from '@/components/operators/OperatorConfirmDialogs';
-import { OperatorsStats } from '@/components/operators/OperatorsStats';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Users, Search, X, UserPlus, Command, RotateCcw } from 'lucide-react';
-import { useOperators, OperatorWithProfile } from '@/features/production';
-import { useOperatorPresence } from '@/features/production';
-import { useOperatorMachines } from '@/features/production';
-import { useSchedulingData } from '@/features/jobs';
+import { Users, UserCheck, Phone, Calendar, Settings2, Search, X } from 'lucide-react';
+import { useOperators, OperatorWithProfile } from '@/hooks/useOperators';
+import { useOperatorMachines } from '@/hooks/useOperatorMachines';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { MachineAssignmentModal } from '@/components/operators/MachineAssignmentModal';
-import { CreateOperatorModal } from '@/components/operators/CreateOperatorModal';
-import { EditOperatorModal } from '@/components/operators/EditOperatorModal';
-import { OperatorAuditHistory } from '@/components/operators/OperatorAuditHistory';
 import { Skeleton } from '@/components/ui/skeleton';
-import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { SkillsMatrix } from '@/components/operators/SkillsMatrix';
-import { OperatorSkillsModal } from '@/components/operators/OperatorSkillsModal';
-import { OperatorCard } from '@/components/operators/OperatorCard';
-import { OperatorQRBadgeDialog } from '@/components/operators/OperatorQRBadgeDialog';
-import { OperatorDetailsDialog } from '@/components/operators/OperatorDetailsDialog';
-import { OperatorLeaderboard } from '@/components/operators/OperatorLeaderboard';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 export default function OperatorsPage() {
-  const navigate = useNavigate();
-  const { data: operators = [], isLoading, error: operatorsError, refetch: refetchOperators, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
+  const { data: operators = [], isLoading } = useOperators();
   const { assignments } = useOperatorMachines();
-  const { machines, error: schedulingError, refetchAll: refetchScheduling } = useSchedulingData();
-  const { isOnline, getLastSeen } = useOperatorPresence();
+  const { machines } = useSchedulingData();
   const [selectedOperator, setSelectedOperator] = useState<OperatorWithProfile | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [editOperator, setEditOperator] = useState<OperatorWithProfile | null>(null);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [machineFilter, setMachineFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [operatorToRemove, setOperatorToRemove] = useState<OperatorWithProfile | null>(null);
-  const [operatorToToggle, setOperatorToToggle] = useState<OperatorWithProfile | null>(null);
-  const [operatorToShowDetails, setOperatorToShowDetails] = useState<OperatorWithProfile | null>(null);
-  const [detailsModalOpen, setDetailsModalOpen] = useState(false);
-  const [operatorForQR, setOperatorForQR] = useState<OperatorWithProfile | null>(null);
-  const [operatorForSkills, setOperatorForSkills] = useState<OperatorWithProfile | null>(null);
-  const [isSkillsModalOpen, setIsSkillsModalOpen] = useState(false);
-  const debouncedSearch = useDebounce(searchQuery, 300);
 
-  const activeOperators = operators.filter(op => op.is_active);
-  const inactiveOperators = operators.filter(op => !op.is_active);
-
-
+  const activeOperators = operators.length;
 
   const getAssignedMachineIds = (operatorId: string) => {
     return (assignments || []).filter(a => a.operator_id === operatorId).map(a => a.machine_id);
@@ -73,124 +35,85 @@ export default function OperatorsPage() {
     return machines.filter(m => machineIds.includes(m.id));
   };
 
-  // Apply Fuse.js fuzzy search for operators
-  const fuseSearchedOperators = useFuseSearch(operators, debouncedSearch, {
-    keys: ['full_name'],
-    threshold: 0.3,
-  });
-
   const filteredOperators = useMemo(() => {
-    return fuseSearchedOperators.filter((operator) => {
+    return operators.filter((operator) => {
+      // Filter by name
+      const nameMatch = !searchQuery || 
+        (operator.full_name?.toLowerCase().includes(searchQuery.toLowerCase()));
+      
       // Filter by assigned machine
-      const machineMatch = machineFilter === 'all' ||
+      const machineMatch = machineFilter === 'all' || 
         getAssignedMachineIds(operator.user_id).includes(machineFilter);
-
-      // Filter by active status
-      const statusMatch = statusFilter === 'all' ||
-        (statusFilter === 'active' && operator.is_active) ||
-        (statusFilter === 'inactive' && !operator.is_active);
-
-      return machineMatch && statusMatch;
+      
+      return nameMatch && machineMatch;
     });
-  }, [fuseSearchedOperators, machineFilter, statusFilter, assignments, isOnline]);
+  }, [operators, searchQuery, machineFilter, assignments]);
 
   const handleOpenAssignment = (operator: OperatorWithProfile) => {
     setSelectedOperator(operator);
     setIsModalOpen(true);
   };
 
-  const handleOpenEdit = (operator: OperatorWithProfile) => {
-    setEditOperator(operator);
-    setIsEditModalOpen(true);
-  };
-
   const clearFilters = () => {
     setSearchQuery('');
     setMachineFilter('all');
-    setStatusFilter('all');
   };
 
-  const hasActiveFilters = searchQuery || machineFilter !== 'all' || statusFilter !== 'all';
-
-  // Etapa 168: falha de leitura deixava a lista vazia, igual a "nenhum operador cadastrado".
-  if (operatorsError || schedulingError) {
-    return (
-      <MainLayout>
-        <div className="space-y-6">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar os operadores"
-            description="A leitura dos operadores ou das máquinas falhou, então a lista e a matriz de polivalência ficariam vazias sem representar o quadro real. Nada foi alterado: tente novamente para recarregar."
-            action={{
-              label: "Tentar novamente",
-              onClick: () => { void refetchOperators(); void refetchScheduling(); },
-              icon: <RotateCcw className="h-4 w-4" />,
-            }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
+  const hasActiveFilters = searchQuery || machineFilter !== 'all';
 
   return (
     <MainLayout>
       <div className="space-y-6">
-        <Helmet>
-          <title>FAST GRAVAÇÕES | Gestão de Operadores</title>
-          <meta name="description" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Workforce Excellence 10/10" />
-        </Helmet>
-        <Breadcrumbs />
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl text-title font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
-              </h1>
-              <FavoriteButton path="/operators" name="Operadores" />
-            </div>
-            <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">QUALIDADE + VELOCIDADE</p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            {/* Favorites Dropdown */}
-            <FavoritesDropdown onNavigate={(path) => navigate(path)} />
-
-            {/* Command Palette Hint */}
-            <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-muted transition-colors">
-              <Command className="h-3 w-3" />
-              <span className="text-xs">⌘K</span>
-            </Badge>
-
-            <Button onClick={() => setIsCreateModalOpen(true)}>
-              <UserPlus className="h-4 w-4 mr-2" />
-              Novo Operador
-            </Button>
-          </div>
+        <div>
+          <h1 className="text-2xl font-display font-bold gradient-text">Operadores</h1>
+          <p className="text-muted-foreground">Gerencie os operadores e suas permissões de máquinas</p>
         </div>
 
-        <OperatorsStats
-          total={operators.length}
-          active={activeOperators.length}
-          inactive={inactiveOperators.length}
-          isLoading={isLoading}
-        />
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card className="glass-card">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center">
+                  <Users className="h-6 w-6 text-primary-foreground" />
+                </div>
+                <div>
+                  {isLoading ? (
+                    <Skeleton className="h-9 w-16" />
+                  ) : (
+                    <p className="text-3xl font-bold">{operators.length}</p>
+                  )}
+                  <p className="text-sm text-muted-foreground">Total de Operadores</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card className="glass-card">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-success/20 flex items-center justify-center">
+                  <UserCheck className="h-6 w-6 text-success" />
+                </div>
+                <div>
+                  {isLoading ? (
+                    <Skeleton className="h-9 w-16" />
+                  ) : (
+                    <p className="text-3xl font-bold">{activeOperators}</p>
+                  )}
+                  <p className="text-sm text-muted-foreground">Operadores Ativos</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
-        <Tabs defaultValue="list" className="space-y-6">
-          <TabsList className="glass-card p-1">
-            <TabsTrigger value="list">Lista de Operadores</TabsTrigger>
-            <TabsTrigger value="matrix">Matrix de Polivalência</TabsTrigger>
-            <TabsTrigger value="ranking">Ranking Global</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="list" className="space-y-6 outline-none">
-            <Card className="glass-card">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="h-5 w-5" />
-                  Orquestração de Equipe
-                </CardTitle>
-              </CardHeader>
+        <Card className="glass-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="h-5 w-5" />
+              Lista de Operadores
+            </CardTitle>
+          </CardHeader>
           <CardContent className="space-y-4">
             {/* Search and Filters */}
             <div className="flex flex-col sm:flex-row gap-3">
@@ -216,28 +139,8 @@ export default function OperatorsPage() {
                   ))}
                 </SelectContent>
               </Select>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-[160px]">
-                  <SelectValue placeholder="Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos os status</SelectItem>
-                  <SelectItem value="active">
-                    <span className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-success" />
-                      Ativos
-                    </span>
-                  </SelectItem>
-                  <SelectItem value="inactive">
-                    <span className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-warning" />
-                      Inativos
-                    </span>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
               {hasActiveFilters && (
-                <Button variant="outline" size="icon" onClick={clearFilters} aria-label="Limpar filtros">
+                <Button variant="outline" size="icon" onClick={clearFilters}>
                   <X className="h-4 w-4" />
                 </Button>
               )}
@@ -277,107 +180,77 @@ export default function OperatorsPage() {
             ) : (
               <div className="space-y-3">
                 {filteredOperators.map((operator, index) => (
-                  <OperatorCard
+                  <div
                     key={operator.id}
-                    operator={operator}
-                    index={index}
-                    assignedMachines={getAssignedMachines(operator.user_id)}
-                    isOnline={isOnline(operator.user_id)}
-                    lastSeen={getLastSeen(operator.user_id)}
-                    onOpenDetails={() => { setOperatorToShowDetails(operator); setDetailsModalOpen(true); }}
-                    onOpenSkills={() => { setOperatorForSkills(operator); setIsSkillsModalOpen(true); }}
-                    onOpenEdit={() => handleOpenEdit(operator)}
-                    onOpenAssignment={() => handleOpenAssignment(operator)}
-                    onShowQR={() => setOperatorForQR(operator)}
-                    onToggle={() => setOperatorToToggle(operator)}
-                    onRemove={() => setOperatorToRemove(operator)}
-                  />
+                    className="flex items-center gap-4 p-4 rounded-lg border border-border/50 bg-card/50 hover:bg-accent/5 transition-colors animate-fade-in"
+                    style={{ animationDelay: `${index * 50}ms` }}
+                  >
+                    <Avatar className="h-12 w-12">
+                      <AvatarImage src={operator.avatar_url || undefined} />
+                      <AvatarFallback className="bg-primary/10 text-primary">
+                        {operator.full_name
+                          ? operator.full_name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
+                          : 'OP'}
+                      </AvatarFallback>
+                    </Avatar>
+                    
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium truncate">
+                        {operator.full_name || 'Nome não informado'}
+                      </p>
+                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                        {operator.phone && (
+                          <span className="flex items-center gap-1">
+                            <Phone className="h-3 w-3" />
+                            {operator.phone}
+                          </span>
+                        )}
+                        <span className="flex items-center gap-1">
+                          <Calendar className="h-3 w-3" />
+                          Desde {format(new Date(operator.created_at), "MMM yyyy", { locale: ptBR })}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+                      {getAssignedMachines(operator.user_id).length > 0 ? (
+                        <div className="flex flex-wrap gap-1 max-w-xs">
+                          {getAssignedMachines(operator.user_id).slice(0, 3).map((machine) => (
+                            <Badge key={machine.id} variant="secondary" className="text-xs">
+                              {machine.code}
+                            </Badge>
+                          ))}
+                          {getAssignedMachines(operator.user_id).length > 3 && (
+                            <Badge variant="outline" className="text-xs">
+                              +{getAssignedMachines(operator.user_id).length - 3}
+                            </Badge>
+                          )}
+                        </div>
+                      ) : (
+                        <Badge variant="outline" className="text-muted-foreground">
+                          Sem máquinas
+                        </Badge>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleOpenAssignment(operator)}
+                      >
+                        <Settings2 className="h-4 w-4 mr-1" />
+                        Atribuir
+                      </Button>
+                    </div>
+                  </div>
                 ))}
               </div>
             )}
           </CardContent>
         </Card>
-      </TabsContent>
-
-      <TabsContent value="matrix" className="outline-none animate-fade-in">
-        <SkillsMatrix />
-      </TabsContent>
-
-      <TabsContent value="ranking" className="outline-none animate-fade-in">
-        <OperatorLeaderboard />
-      </TabsContent>
-    </Tabs>
-
-        <OperatorQRBadgeDialog
-          operator={operatorForQR}
-          onClose={() => setOperatorForQR(null)}
-        />
-
-
-        {/* Operator Details Modal */}
-        <OperatorDetailsDialog
-          open={detailsModalOpen}
-          onOpenChange={setDetailsModalOpen}
-          operator={operatorToShowDetails}
-          isOnline={operatorToShowDetails ? isOnline(operatorToShowDetails.user_id) : false}
-          lastSeen={operatorToShowDetails ? getLastSeen(operatorToShowDetails.user_id) : undefined}
-          assignedMachines={operatorToShowDetails ? getAssignedMachines(operatorToShowDetails.user_id) : []}
-          onOpenAssignment={() => { if (operatorToShowDetails) handleOpenAssignment(operatorToShowDetails); }}
-        />
-
-        <OperatorAuditHistory />
 
         <MachineAssignmentModal
           operator={selectedOperator}
           open={isModalOpen}
           onOpenChange={setIsModalOpen}
-        />
-
-        <CreateOperatorModal
-          open={isCreateModalOpen}
-          onOpenChange={setIsCreateModalOpen}
-        />
-
-        <EditOperatorModal
-          operator={editOperator}
-          open={isEditModalOpen}
-          onOpenChange={setIsEditModalOpen}
-        />
-
-        <OperatorSkillsModal
-          operator={operatorForSkills}
-          open={isSkillsModalOpen}
-          onOpenChange={setIsSkillsModalOpen}
-        />
-
-        <OperatorConfirmDialogs
-          operatorToRemove={operatorToRemove}
-          operatorToToggle={operatorToToggle}
-          isRemoving={isRemoving}
-          isToggling={isToggling}
-          onRemoveClose={() => setOperatorToRemove(null)}
-          onToggleClose={() => setOperatorToToggle(null)}
-          onRemoveConfirm={(reason) => {
-            if (operatorToRemove) {
-              removeOperator({
-                operatorId: operatorToRemove.user_id,
-                operatorName: operatorToRemove.full_name,
-                reason
-              });
-              setOperatorToRemove(null);
-            }
-          }}
-          onToggleConfirm={(reason) => {
-            if (operatorToToggle) {
-              toggleActive({
-                operatorId: operatorToToggle.user_id,
-                operatorName: operatorToToggle.full_name,
-                isActive: !operatorToToggle.is_active,
-                reason
-              });
-              setOperatorToToggle(null);
-            }
-          }}
         />
       </div>
     </MainLayout>
