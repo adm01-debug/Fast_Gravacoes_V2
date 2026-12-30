@@ -1,7 +1,8 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import { ErrorInfo, ReactNode } from 'react';
+import { AlertTriangle, RefreshCw, Home, Activity } from 'lucide-react';
 import { Button } from './button';
-import { supabase } from '@/integrations/supabase/client';
+import { registrarErroNoBanco, reportarErroDeBoundary } from '@/components/error/boundaryTelemetry';
+import { ErrorBoundaryBase } from '@/components/error/boundaryBase';
 
 interface Props {
   children: ReactNode;
@@ -9,48 +10,52 @@ interface Props {
   componentName?: string;
 }
 
-interface State {
-  hasError: boolean;
-  error: Error | null;
-  errorInfo: ErrorInfo | null;
-}
-
-export class ErrorBoundary extends Component<Props, State> {
-  constructor(props: Props) {
-    super(props);
-    this.state = { hasError: false, error: null, errorInfo: null };
-  }
-
-  static getDerivedStateFromError(error: Error): Partial<State> {
-    return { hasError: true, error };
-  }
+export class ErrorBoundary extends ErrorBoundaryBase<Props> {
+  public static readonly displayName = 'ErrorBoundary';
+  protected readonly defaultNome = 'Unknown Component';
 
   async componentDidCatch(error: Error, errorInfo: ErrorInfo): Promise<void> {
-    this.setState({ errorInfo });
-    
-    // Always log so we can diagnose production issues
-    console.error('[ErrorBoundary] caught error in', this.props.componentName || 'Unknown', error);
-    console.error('[ErrorBoundary] componentStack:', errorInfo.componentStack);
+    this.guardarInfo(errorInfo);
 
-    // Automatically log error to database
+    // Log síncrono primeiro: o insert em error_logs abaixo é best-effort e
+    // falha silenciosamente offline, então sem isso o erro real nunca chega
+    // a lugar nenhum (nem console, nem trace do Playwright, nem o DOM do
+    // fallback, que só mostra uma mensagem genérica).
+    // eslint-disable-next-line no-console -- canal de emergencia: o insert em error_logs abaixo e best-effort e falha silenciosamente offline; sem esse log sincrono o erro real nunca chega a lugar nenhum.
+    console.error(
+      `[ErrorBoundary${this.props.componentName ? `:${this.props.componentName}` : ''}]`,
+      error,
+      errorInfo.componentStack
+    );
+
+    // Segundo canal, síncrono e que funciona offline (ao contrário do insert
+    // abaixo): grava em localStorage pra diagnóstico via E2E/DevTools quando
+    // nem console nem o insert no Supabase estão disponíveis no momento do
+    // crash.
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      
-      await supabase.from('error_logs').insert({
+      localStorage.setItem('__last_error_boundary_crash__', JSON.stringify({
         message: error.message,
         stack: error.stack,
-        component_name: this.props.componentName || 'Unknown Component',
-        url: window.location.href,
-        user_id: user?.id,
-        metadata: {
-          componentStack: errorInfo.componentStack,
-          userAgent: navigator.userAgent,
-          timestamp: new Date().toISOString()
-        }
-      });
-    } catch (logError) {
-      console.error('Failed to log error to database:', logError);
+        componentStack: errorInfo.componentStack,
+        componentName: this.props.componentName ?? null,
+        timestamp: new Date().toISOString(),
+      }));
+    } catch {
+      // best-effort; nunca deve mascarar o erro original.
     }
+
+    // A.18b.38 — este limite é o que envolve o app no AppProviders; passa a
+    // reportar ao monitoramento externo igual aos demais (antes só gravava no
+    // console/localStorage/error_logs e nada saía para o Sentry).
+    reportarErroDeBoundary(
+      'component-error-boundary',
+      error,
+      errorInfo,
+      this.props.componentName ? `componente ${this.props.componentName}` : undefined,
+    );
+
+    // Automatically log error to database
+    await registrarErroNoBanco(this.nome, error, errorInfo);
   }
 
   handleReload = (): void => {
@@ -62,11 +67,10 @@ export class ErrorBoundary extends Component<Props, State> {
   };
 
   handleRetry = (): void => {
-    this.setState({ hasError: false, error: null, errorInfo: null });
+    this.resetar();
   };
 
-  render(): ReactNode {
-    if (this.state.hasError) {
+  protected renderErro(error: Error | null): ReactNode {
       if (this.props.fallback) {
         return this.props.fallback;
       }
@@ -77,9 +81,9 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="mx-auto w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center">
               <AlertTriangle className="h-8 w-8 text-destructive" />
             </div>
-            
+
             <div className="space-y-2">
-              <h1 className="text-2xl font-display font-bold text-foreground">
+              <h1 className="text-2xl text-title font-bold text-foreground">
                 Algo deu errado
               </h1>
               <p className="text-muted-foreground">
@@ -87,20 +91,15 @@ export class ErrorBoundary extends Component<Props, State> {
               </p>
             </div>
 
-            {this.state.error && (
-              <div className="bg-destructive/5 border border-destructive/20 rounded-lg p-4 text-left space-y-2 max-h-64 overflow-auto">
-                <p className="text-sm font-mono text-destructive break-all font-semibold">
-                  {this.state.error.message}
+            {error && (
+              <div className="bg-destructive/5 border border-destructive/20 rounded-lg p-4 text-left space-y-2">
+                <p className="text-sm text-destructive font-semibold">
+                  Ocorreu um erro interno. Os detalhes foram registrados para análise.
                 </p>
-                {this.state.error.stack && (
-                  <pre className="text-[10px] font-mono text-muted-foreground whitespace-pre-wrap break-all">
-                    {this.state.error.stack.split('\n').slice(0, 6).join('\n')}
-                  </pre>
-                )}
-                {this.state.errorInfo?.componentStack && (
-                  <pre className="text-[10px] font-mono text-muted-foreground/70 whitespace-pre-wrap break-all">
-                    {this.state.errorInfo.componentStack.split('\n').slice(0, 6).join('\n')}
-                  </pre>
+                {this.props.componentName && (
+                  <p className="text-[11px] text-muted-foreground font-mono">
+                    Módulo: {this.props.componentName}
+                  </p>
                 )}
               </div>
             )}
@@ -115,11 +114,18 @@ export class ErrorBoundary extends Component<Props, State> {
                 Página inicial
               </Button>
             </div>
+
+            {/* A.18.152: numa queda geral o usuario precisa saber se o problema
+                e do sistema inteiro antes de tentar de novo as cegas. */}
+            <a
+              href="/status"
+              className="inline-flex items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              <Activity className="h-4 w-4" aria-hidden />
+              Ver status do sistema
+            </a>
           </div>
         </div>
       );
-    }
-
-    return this.props.children;
   }
 }
