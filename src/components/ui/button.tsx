@@ -1,11 +1,10 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { motion } from "framer-motion";
+import { motion, type HTMLMotionProps } from "framer-motion";
 import { useRipple } from "./micro-interactions";
 
 import { cn } from "@/lib/utils";
-import { isHapticEnabled } from "@/lib/hapticFeedback";
 
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[0.97]",
@@ -119,17 +118,10 @@ const buttonVariants = cva(
         sm: "h-9 rounded-md px-3",
         lg: "h-11 rounded-lg px-8",
         xl: "h-12 rounded-lg px-10 text-base",
-        // A.18.66: alvo de toque mínimo 44px — é a variante usada em tablet
-        // no chão de fábrica, onde a pessoa opera de luva.
-        icon: "h-11 w-11",
-        // A.18b.56: abaixo de tablet o alvo de toque sobe para 44px (dedo/ luva);
-        // no desktop continua compacto.
-        "icon-xs": "h-6 w-6 rounded-md [&_svg]:size-3 max-md:min-h-11 max-md:min-w-11",
-        "icon-sm": "h-8 w-8 rounded-md [&_svg]:size-3.5 max-md:min-h-11 max-md:min-w-11",
+        icon: "h-10 w-10",
+        "icon-xs": "h-6 w-6 rounded-md [&_svg]:size-3",
+        "icon-sm": "h-8 w-8 rounded-md [&_svg]:size-3.5",
         "icon-lg": "h-12 w-12 rounded-lg [&_svg]:size-5",
-        // A.18.103: alvo de 56px para o quiosque no chao de fabrica, operado em
-        // pe e de luva (44px da variante icon e pequeno para toque rapido).
-        kiosk: "h-14 w-14 rounded-xl [&_svg]:size-6",
       },
       shimmer: {
         true: "relative overflow-hidden",
@@ -181,10 +173,6 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(buttonVariants({ variant, size, shimmer, className }), "relative overflow-hidden")}
         ref={ref}
         onMouseDown={handleMouseDown}
-        // A.18.72/A.18.74: botao desabilitado durante uma acao assincrona e
-        // "ocupado", nao "travado". Sem isso o leitor de tela anuncia apenas
-        // indisponivel e o usuario acha que a tela quebrou.
-        aria-busy={props.disabled ? true : props['aria-busy']}
         {...props}
       >
         <span className="relative z-10 flex items-center justify-center gap-2">
@@ -219,8 +207,8 @@ interface MotionButtonProps {
 const MotionButton = React.forwardRef<HTMLButtonElement, MotionButtonProps>(
   ({ className, variant, size, shimmer, haptic = true, children, onClick, disabled, type = "button" }, ref) => {
     const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-      // Trigger haptic feedback on supported devices (respeitando o opt-out — A.18.111)
-      if (haptic && "vibrate" in navigator && isHapticEnabled()) {
+      // Trigger haptic feedback on supported devices
+      if (haptic && "vibrate" in navigator) {
         navigator.vibrate(10);
       }
       onClick?.(e);
@@ -328,10 +316,6 @@ const LoadingButton = React.forwardRef<HTMLButtonElement, LoadingButtonProps>(
       <Button
         ref={ref}
         disabled={disabled || isLoading}
-        // A.18.72/A.18.74: leitor de tela precisa saber que o botao esta
-        // processando e nao travado; aria-busy + rotulo de carregando.
-        aria-busy={isLoading || undefined}
-        aria-label={isLoading ? (loadingText ?? (typeof children === 'string' ? children : undefined)) : undefined}
         className={cn("relative", className)}
         {...props}
       >
