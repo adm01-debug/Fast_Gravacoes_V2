@@ -5,7 +5,6 @@ import { fetchAllRows } from '@/lib/fetchAllRows';
 import { jobSchema, JobStatus, JobPriority } from '../types/job.schema';
 import { assertTransition } from './jobStateMachine';
 import { bulkDeleteBlocker, DELETE_ALLOWED_STATUSES, DELETE_QUANTITY_FILTERS } from '../lib/pending-queue';
-import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
 import { retryWithBackoff, isNetworkRetryable } from '@/lib/retryWithBackoff';
 import { safeParseArray } from '@/lib/validation';
 
@@ -76,6 +75,9 @@ export interface JobListResult {
   /** true quando o resultado bateu no teto — a tela avisa que há mais OS. */
   truncated: boolean;
 }
+
+/** SQLSTATE de violacao de chave estrangeira. */
+const PG_FOREIGN_KEY_VIOLATION = '23503';
 
 export interface JobDeleteRefusal {
   id: string;
@@ -164,27 +166,54 @@ async function deleteJobsByIds(ids: string[]): Promise<JobDeleteResult> {
   if (allowed.length > 0) {
     // Um unico DELETE para o lote inteiro: uma transacao, o que preserva a
     // cadeia de auditoria (entradas concorrentes gravariam o mesmo antecessor).
-    const { data: deletedRows, error: deleteError } = await supabase
-      .from('jobs')
-      .delete()
-      .in('id', allowed)
-      .in('status', [...DELETE_ALLOWED_STATUSES])
-      .or(DELETE_QUANTITY_FILTERS.produced)
-      .or(DELETE_QUANTITY_FILTERS.lost)
-      .select('id');
-    if (deleteError) throw deleteError;
+    const apagaLote = (lote: string[]) =>
+      supabase
+        .from('jobs')
+        .delete()
+        .in('id', lote)
+        .in('status', [...DELETE_ALLOWED_STATUSES])
+        .or(DELETE_QUANTITY_FILTERS.produced)
+        .or(DELETE_QUANTITY_FILTERS.lost)
+        .select('id');
 
-    deleted.push(...(deletedRows ?? []).map(row => row.id));
+    const { data: deletedRows, error: deleteError } = await apagaLote(allowed);
+    if (deleteError && deleteError.code !== PG_FOREIGN_KEY_VIOLATION) throw deleteError;
+
+    if (deleteError) {
+      // 23503: alguma OS do lote tem filho que a checagem antecipada nao cobre
+      // (machine_downtime, shift_occurrences, shift_pending_tasks: FKs NO ACTION).
+      // O Postgres desfez o lote inteiro; repete OS por OS para recusar so a que
+      // tem vinculo, com o motivo, em vez de perder o lote com erro generico.
+      for (const id of allowed) {
+        const { data: unitRows, error: unitError } = await apagaLote([id]);
+        if (unitError) {
+          if (unitError.code !== PG_FOREIGN_KEY_VIOLATION) throw unitError;
+          refused.push({ id, reason: 'tem registro vinculado (parada de maquina, ocorrencia ou pendencia de turno) e o banco recusa excluir' });
+        } else {
+          deleted.push(...(unitRows ?? []).map(row => row.id));
+        }
+      }
+    } else {
+      deleted.push(...(deletedRows ?? []).map(row => row.id));
+    }
 
     const deletedIds = new Set(deleted);
+    const jaRecusadas = new Set(refused.map(r => r.id));
     for (const id of allowed) {
-      if (!deletedIds.has(id)) {
+      if (!deletedIds.has(id) && !jaRecusadas.has(id)) {
         refused.push({ id, reason: 'a OS mudou de situação ou o usuário não tem permissão de exclusão' });
       }
     }
   }
 
   return { deleted, refused };
+}
+
+/** A.18.75: estado anterior do job para o botao Desfazer voltar fielmente. */
+export interface JobStatusRestore {
+  actual_start_time: string | null;
+  actual_end_time: string | null;
+  operator_id: string | null;
 }
 
 export const jobsService = {
@@ -256,21 +285,24 @@ export const jobsService = {
    * Kanban) e a promocao automatica do servidor NAO passam a marca — ali
    * conflito seria aviso indevido, como o plano da etapa pede.
    *
-   * ATENCAO (divergencia do plano): o plano supoe um gatilho
-   * `update_jobs_updated_at` mantendo `updated_at` a cada UPDATE. Esse gatilho
-   * NAO existe em producao — `jobs` tem `now()` so como default de INSERT (os
-   * gatilhos da tabela sao de auditoria, promocao, embalagem e validacao de
-   * cancelamento). Por isso a guarda carimba `updated_at` ela mesma: sem isso a
-   * marca nunca mudaria e a comparacao nao protegeria nada. Consequencia: uma
-   * gravacao que NAO passe por aqui (ou pelo servidor) nao move a marca, e um
-   * conflito com ela nao e detectado.
+   * O gatilho `update_jobs_updated_at` (`BEFORE UPDATE ON public.jobs`, criado
+   * em `20251212212803` e nunca removido) ja carimba `updated_at` a cada
+   * UPDATE. A guarda carimba de novo com o mesmo `now()` da transacao — é
+   * redundante de proposito: se algum dia o gatilho sumir, a comparacao de
+   * `updated_at` continua funcionando em vez de ficar silenciosamente cega.
    */
-  async update(id: string, updates: JobUpdate, opts?: { expectedUpdatedAt?: string | null }): Promise<Job> {
+  async update(
+    id: string,
+    updates: JobUpdate,
+    opts?: { expectedUpdatedAt?: string | null; skipTransitionCheck?: boolean },
+  ): Promise<Job> {
     // Etapa 048 (RN-01): a guarda mora no servico, nao em cada tela. Todo update
     // que carrega status passa por assertTransition contra o status real do banco;
     // os chamadores (Kanban, acoes em massa, agendamento, registro de producao)
     // deixam de precisar repetir a validacao e nenhum deles fura a regra.
-    if (updates.status) {
+    // A.18.75: a unica excecao e o Desfazer do Kanban (skipTransitionCheck), que
+    // desfaz a propria acao e ja vem protegido pela marca de versao.
+    if (updates.status && !opts?.skipTransitionCheck) {
       const { data: current, error: fetchErr } = await supabase
         .from('jobs')
         .select('status')
@@ -310,12 +342,37 @@ export const jobsService = {
     return data as unknown as Job;
   },
 
-  async updateStatus(id: string, status: JobStatus, cancelReason?: string, opts?: { expectedUpdatedAt?: string | null }): Promise<Job> {
+  async updateStatus(
+    id: string,
+    status: JobStatus,
+    cancelReason?: string,
+    opts?: { expectedUpdatedAt?: string | null; restore?: JobStatusRestore },
+  ): Promise<Job> {
     const [{ data: { user } }, { data: current, error: fetchErr }] = await Promise.all([
       supabase.auth.getUser(),
       supabase.from('jobs').select('status, actual_start_time, actual_end_time, operator_id').eq('id', id).single(),
     ]);
     if (fetchErr) throw fetchErr;
+
+    // A.18.75: Desfazer do Kanban. Reenviar o status antigo nao bastava: o job
+    // voltava da "Producao" carregando actual_start_time (e o operador que o
+    // iniciou), entao o tempo de producao continuava correndo no tempo real.
+    // O chamador manda de volta o que existia antes e a transicao e barrada se
+    // o job ja tiver avancado (expectedUpdatedAt).
+    if (opts?.restore) {
+      const restaurado = await this.update(
+        id,
+        {
+          status,
+          updated_at: new Date().toISOString(),
+          actual_start_time: opts.restore.actual_start_time ?? null,
+          actual_end_time: opts.restore.actual_end_time ?? null,
+          operator_id: opts.restore.operator_id ?? null,
+        },
+        { ...opts, skipTransitionCheck: true },
+      );
+      return restaurado;
+    }
 
     assertTransition(current.status as JobStatus, status);
 
@@ -353,19 +410,7 @@ export const jobsService = {
 
     const job = await this.update(id, updateData, opts);
 
-    // Push status update to Bitrix24 (fire and forget)
-    this.syncToBitrix24(id, status);
-
     return job;
-  },
-
-  async syncToBitrix24(jobId: string, status: JobStatus) {
-    edgeFunctionFetch('bitrix24-sync?action=push', {
-      method: 'POST',
-      body: JSON.stringify({ jobId, status }),
-    }).catch((err: unknown) => {
-      logger.warn('Bitrix24 sync failed (non-critical)', { jobId, status, error: String(err) }, 'jobsService');
-    });
   },
 
   async delete(id: string): Promise<void> {

@@ -65,10 +65,21 @@ serve(async (req) => {
     metrics.machines = { total: totalMachines, running: runningMachines };
 
     // Store metrics
-    await supabase.from("system_metrics").insert({
+    // A.9.85: o insert nao checava erro e a funcao respondia success:true mesmo
+    // sem gravar nada -- o painel dizia "coletado" com a serie vazia. Agora a
+    // falha de gravacao sobe como 500 com o motivo.
+    const { error: insertError } = await supabase.from("system_metrics").insert({
       collected_at: new Date().toISOString(),
       metrics,
     });
+
+    if (insertError) {
+      console.error("metrics-collector: system_metrics insert failed:", insertError.message);
+      return new Response(
+        JSON.stringify({ success: false, error: "Falha ao gravar a coleta", detail: insertError.message }),
+        { status: 500, headers: { "Content-Type": "application/json" } },
+      );
+    }
 
     return new Response(JSON.stringify({ success: true, metrics }), {
       headers: { "Content-Type": "application/json" },
