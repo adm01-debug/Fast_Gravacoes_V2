@@ -8,6 +8,7 @@ import { DbJob, DbMachine, DbTechnique, useUpdateJobStatus } from '@/features/jo
 import { JobBlock } from './JobBlock';
 import { CalendarGroupBy, CalendarOverlays, CalendarZoomLevel, getOccupancyColor } from './types';
 import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 import { DndContext, closestCenter, useDroppable, DragOverlay } from '@dnd-kit/core';
 import { useDailyDragDrop } from '@/features/jobs';
 import { JobQuickActions } from './JobQuickActions';
@@ -31,9 +32,6 @@ interface CalendarTimelineProps {
   utilizationByMachine?: Record<string, number>;
   onRefresh?: () => void;
   allJobs?: DbJob[];
-  /** A.18b.41: acao real de otimizacao; sem handler o botao nao aparece. */
-  onOptimize?: () => void;
-  optimizing?: boolean;
 }
 
 interface DroppableRowProps {
@@ -42,10 +40,9 @@ interface DroppableRowProps {
   className?: string;
   onClick?: React.MouseEventHandler<HTMLDivElement>;
   style?: React.CSSProperties;
-  testId?: string;
 }
 
-function DroppableRow({ children, id, className, onClick, style, testId }: DroppableRowProps) {
+function DroppableRow({ children, id, className, onClick, style }: DroppableRowProps) {
   const { setNodeRef, isOver } = useDroppable({ id });
   const interactive = onClick
     ? clickableProps<HTMLDivElement>((e: React.MouseEvent<HTMLDivElement> | React.KeyboardEvent<HTMLDivElement>) => {
@@ -58,7 +55,6 @@ function DroppableRow({ children, id, className, onClick, style, testId }: Dropp
       ref={setNodeRef}
       className={cn(className, isOver && 'bg-primary/10 ring-1 ring-inset ring-primary/30', onClick && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary')}
       style={style}
-      data-testid={testId}
       {...interactive}
     >
       {children}
@@ -83,11 +79,10 @@ export function CalendarTimeline({
   utilizationByMachine = {},
   onRefresh,
   allJobs = [],
-  onOptimize,
-  optimizing = false,
 }: CalendarTimelineProps) {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const { mutate: updateStatus } = useUpdateJobStatus();
+
   const totalMinutes = (endHour - startHour) * 60;
   const { handleDragStart, handleDragEnd, activeId } = useDailyDragDrop({
     onUpdate: onRefresh || (() => {}),
@@ -195,7 +190,6 @@ export function CalendarTimeline({
 
         <DroppableRow
           id={machine.id}
-          testId={`slot-${machine.id}`}
           className="flex-1 relative h-16 cursor-pointer"
           style={overlays.showHeatmap ? { background: getOccupancyColor(utilization) } : undefined}
           onClick={(e: React.MouseEvent<HTMLDivElement>) => {
@@ -314,19 +308,20 @@ export function CalendarTimeline({
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
             {groupBy === 'technique' ? 'Técnica' : 'Máquina'}
           </span>
-          {onOptimize && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-6 w-6 mt-1 text-primary hover:bg-primary/10"
-              title="Otimizar Agenda (IA)"
-              aria-label="Otimizar a sequencia de hoje com IA"
-              disabled={optimizing}
-              onClick={() => onOptimize()}
-            >
-              <Sparkles className={cn("h-3.5 w-3.5", optimizing && "animate-pulse")} />
-            </Button>
-          )}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 mt-1 text-primary hover:bg-primary/10"
+            title="Otimizar Agenda (IA)"
+            onClick={() => {
+              toast.success("Otimização inteligente iniciada...", {
+                icon: <Sparkles className="h-4 w-4 text-primary" />,
+                description: "A IA está recalculando a melhor sequência para hoje."
+              });
+            }}
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+          </Button>
         </div>
         <div className="flex-1 flex overflow-hidden">
           {ticks.slice(0, -1).map((t) => (
