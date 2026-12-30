@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { StoredEvidenceLink } from '@/components/common/StoredEvidenceLink';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -228,9 +227,9 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
                       <Eye className="h-4 w-4" />
                     </Button>
                     <Button variant="ghost" size="icon" asChild>
-                      <StoredEvidenceLink stored={doc.file_url} bucket="technical-documents" download={doc.file_name}>
+                      <a href={doc.file_url} download={doc.file_name}>
                         <Download className="h-4 w-4" />
-                      </StoredEvidenceLink>
+                      </a>
                     </Button>
                     {canManage && (
                       <Button
