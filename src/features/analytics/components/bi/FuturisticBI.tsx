@@ -30,7 +30,6 @@ import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
 import { BIJob, BIMetrics, BIProps } from './types';
 import { BIMetrics as BIPredictiveROIMetrics } from '@/features/analytics/types';
 import { Job } from '@/types/job';
-import { formatarNumero } from '@/lib/format';
 
 type MachineUtil = NonNullable<BIMetrics['machineUtilization']>[number];
 type StatusSlice = BIMetrics['statusDistribution'][number];
@@ -227,7 +226,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
         />
         <FuturisticStatCard
           title="Taxa de Perda"
-          value={`${formatarNumero(biMetrics.periodLossRate, 2)}%`}
+          value={`${(biMetrics.periodLossRate || 0).toFixed(2)}%`}
           subtitle="Quality Yield"
           icon={TrendingUp}
           gradient={GRADIENTS.primary}
@@ -422,7 +421,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
         <Suspense fallback={<div className="h-full bg-black/20 animate-pulse rounded-2xl" />}>
           <BIAIInsights biMetrics={biMetrics} oeeData={oeeData} />
         </Suspense>
-        <BIPredictiveROI biMetrics={biMetrics as unknown as BIPredictiveROIMetrics} oeeMedido={oeeData?.overallOEE} />
+        <BIPredictiveROI biMetrics={biMetrics as unknown as BIPredictiveROIMetrics} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
