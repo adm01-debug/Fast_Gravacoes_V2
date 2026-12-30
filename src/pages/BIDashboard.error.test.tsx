@@ -50,11 +50,13 @@ import BIDashboard from './BIDashboard';
 
 const renderizar = () =>
   render(
+    <>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <MemoryRouter>
           <BIDashboard />
         </MemoryRouter>
       </QueryClientProvider>
+    </>
   );
 
 describe('BIDashboard — falha de leitura (etapa 166)', () => {
