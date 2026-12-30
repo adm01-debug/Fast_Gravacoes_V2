@@ -57,8 +57,8 @@ export function KanbanAIAdvisor() {
           bottleneckHigh: parsed.bottleneckHigh || 480,
           bottleneckMedium: parsed.bottleneckRiskMinutes || 300,
         };
-      } catch {
-        // Configuração corrompida no localStorage: usa os valores padrão abaixo.
+      } catch (e) {
+
       }
     }
     return {
@@ -331,7 +331,7 @@ export function KanbanAIAdvisor() {
                   id="high"
                   type="number"
                   value={thresholds.bottleneckHigh}
-                  onChange={(e) => setThresholds(prev => ({ ...prev, bottleneckHigh: parseInt(e.target.value, 10) }))}
+                  onChange={(e) => setThresholds(prev => ({ ...prev, bottleneckHigh: parseInt(e.target.value) }))}
                 />
                 <span className="text-xs text-muted-foreground font-mono w-16">minutos</span>
               </div>
@@ -344,7 +344,7 @@ export function KanbanAIAdvisor() {
                   id="medium"
                   type="number"
                   value={thresholds.bottleneckMedium}
-                  onChange={(e) => setThresholds(prev => ({ ...prev, bottleneckMedium: parseInt(e.target.value, 10) }))}
+                  onChange={(e) => setThresholds(prev => ({ ...prev, bottleneckMedium: parseInt(e.target.value) }))}
                 />
                 <span className="text-xs text-muted-foreground font-mono w-16">minutos</span>
               </div>

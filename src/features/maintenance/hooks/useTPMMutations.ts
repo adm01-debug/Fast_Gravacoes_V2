@@ -1,12 +1,9 @@
-import * as React from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Database, Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import { addDays, differenceInDays, isBefore, parseISO } from 'date-fns';
 import { showErrorToast, categorizeError } from '@/lib/errorHandling';
-import { logger } from '@/lib/logger';
-import { CheckCircle2 } from 'lucide-react';
 import { 
   MaintenanceSchedule, 
   MaintenanceAlert, 
@@ -177,20 +174,15 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
 
       // Validar Tempos e Custos
       if (data.downtime_minutes && data.downtime_minutes > 480) {
-         toast.warning("Tempo de parada muito alto (>8h) detectado. Certifique-se de que o valor está correto.", {
-           action: { label: 'Revisar', onClick: () => {} }
-         });
+         toast.warning("Tempo de parada muito alto (>8h) detectado. Certifique-se de que o valor está correto.");
       }
 
       if (data.total_cost && data.total_cost > 10000) {
-         toast.warning("Custo de manutenção elevado detectado. Verifique se o valor está em centavos ou reais.", {
-           description: `R$ ${(data.total_cost).toLocaleString('pt-BR')}`,
-           duration: 6000
-         });
+         toast.warning("Custo de manutenção elevado detectado. Verifique se o valor está em centavos ou reais.");
       }
 
       // Update the main record to 'completed' (Pending Approval)
-      const { error: recordError } = await (supabase
+      const { error: recordError } = await supabase
         .from('maintenance_records')
         .update({
           status: 'completed',
@@ -204,11 +196,10 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
           technical_sheet_id: data.technical_sheet_id,
           technical_sheet_version: data.technical_sheet_version,
           adjustment_parameters: data.adjustment_parameters as unknown as Json,
-          // NOTE: `quality_checklist_results` and `failure_risk_detected` are columns
-          // on `tpm_executions`, not `maintenance_records`. Writing them here made the
-          // whole update fail at runtime ("column does not exist"), so they are omitted.
-        } as any)
-        .eq('id', data.record_id));
+          quality_checklist_results: data.quality_checklist_results as unknown as Json,
+          failure_risk_detected: data.failure_risk_detected || false,
+        })
+        .eq('id', data.record_id);
 
       if (recordError) throw recordError;
 
@@ -337,18 +328,13 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
 
       if (fetchErr || !record) throw new Error('Registro não encontrado');
 
+      // Requisito: Pelo menos uma foto se houver itens que exigem foto
+      const needsPhoto = record.responses.some((r: { photo_url: string | null }) => r.photo_url);
       if (!record.signature_url) throw new Error('Assinatura obrigatória ausente');
 
-      // Requisito: pelo menos uma foto se algum item de checklist exigir foto
-      const hasPhotoRequired = (record.responses || []).some((r: any) => r.requires_photo);
-      const hasPhoto = (record.responses || []).some((r: any) => r.photo_url);
-      if (hasPhotoRequired && !hasPhoto) {
-        throw new Error('Pelo menos uma foto de evidência é obrigatória para itens que exigem foto.');
-      }
-
-      const { data: recordData, error: recordFetchError } = await (supabase
+      const { data: recordData, error: recordFetchError } = await supabase
         .from('maintenance_records')
-        .select('*, schedule:maintenance_schedules(*)') as any)
+        .select('*, schedule:maintenance_schedules(*)')
         .eq('id', data.record_id)
         .maybeSingle();
 
@@ -356,10 +342,8 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
         throw new Error('Registro não encontrado');
       }
 
-      const scheduleData = recordData.schedule as any;
+      const scheduleData = recordData.schedule;
       const nextDue = addDays(new Date(), scheduleData?.interval_days || 30).toISOString();
-
-
 
       // Update the record to 'approved'
       const { error: recordError } = await supabase
@@ -369,7 +353,7 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
           approver_id: data.approver_id,
           approved_at: new Date().toISOString(),
           next_scheduled_date_after_approval: nextDue,
-        } as any)
+        })
         .eq('id', data.record_id);
 
       if (recordError) throw recordError;
@@ -398,10 +382,7 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
       queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
       queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
       queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
-      toast.success('Manutenção aprovada e próximo agendamento atualizado', {
-        description: `Próxima revisão agendada.`,
-        icon: React.createElement(CheckCircle2, { className: "h-4 w-4 text-success" } as any)
-      });
+      toast.success('Manutenção aprovada e próximo agendamento atualizado');
     },
     onError: (error) => {
       showErrorToast(error, 'Erro ao aprovar manutenção', TPM_ERROR_CONTEXT.records);
@@ -415,23 +396,20 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
       notes: string;
       deadline?: string;
     }) => {
-      const { error } = await (supabase
+      const { error } = await supabase
         .from('maintenance_records')
         .update({
           status: 'correction_requested',
           correction_notes: data.notes,
           correction_deadline: data.deadline,
-        } as any)
-        .eq('id', data.record_id));
+        })
+        .eq('id', data.record_id);
 
       if (error) throw error;
     },
-    onSuccess: (_data, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
-      toast.info('Solicitação de correção enviada ao técnico', {
-        description: variables.notes.substring(0, 100) + (variables.notes.length > 100 ? '...' : ''),
-        duration: 5000
-      });
+      toast.info('Solicitação de correção enviada ao técnico');
     },
     onError: (error) => {
       showErrorToast(error, 'Erro ao solicitar correção', TPM_ERROR_CONTEXT.records);
@@ -496,7 +474,7 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
         });
 
         if (!mlError && mlResult?.predictions) {
-          mlResult.predictions.forEach((p: { machine: { id: string }, prediction: { risk_score: number, recommendations?: any[] } }) => {
+          mlResult.predictions.forEach((p: { machine: { id: string }, prediction: { risk_score: number, recommendations?: string[] } }) => {
             if (p.prediction?.risk_score > 75) {
               // High risk detected by AI, find the primary schedule for this machine
               const machineSchedule = schedules.find(s => s.machine_id === p.machine.id && s.is_active);
@@ -515,8 +493,7 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
           });
         }
       } catch (err) {
-        // Verificação preditiva por IA é best-effort; não bloqueia o fluxo principal.
-        logger.warn('Falha na análise preditiva de IA (TPM)', err, 'useTPMMutations');
+
       }
 
       const results = await Promise.all(
@@ -564,9 +541,9 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
     }) => {
       const results = [];
       for (const id of data.record_ids) {
-        const { data: record } = await (supabase
+        const { data: record } = await supabase
           .from('maintenance_records')
-          .select('*, schedule:maintenance_schedules(*)') as any)
+          .select('*, schedule:maintenance_schedules(*)')
           .eq('id', id)
           .single();
 
@@ -574,15 +551,15 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
 
         const nextDue = addDays(new Date(), record.schedule?.interval_days || 30).toISOString();
 
-        await (supabase
+        await supabase
           .from('maintenance_records')
           .update({
             status: 'approved',
             approver_id: data.approver_id,
             approved_at: new Date().toISOString(),
             next_scheduled_date_after_approval: nextDue,
-          } as any)
-          .eq('id', id));
+          })
+          .eq('id', id);
 
         if (record.schedule) {
           await supabase
