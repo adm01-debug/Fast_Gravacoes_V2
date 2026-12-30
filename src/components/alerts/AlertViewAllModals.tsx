@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Calendar, ChevronRight } from "lucide-react";
@@ -6,7 +7,6 @@ import { DbJob, StuckJob } from "@/features/jobs";
 import { parseDateOnly } from "@/lib/dateUtils";
 import { BottleneckAlert, LoadBalancingSuggestion } from "@/features/analytics";
 import { priorityColors, priorityLabels } from "./AlertJobCard";
-import { clickableProps } from "@/lib/a11y";
 
 
 interface JobsViewAllProps {
