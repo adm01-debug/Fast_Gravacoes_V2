@@ -1,8 +1,0 @@
-{
- "gerado": "2026-12-07T23:55:02.010Z",
- "total": 2,
- "fps": [
-  "segredo-exposto|.env.production.example|66860608",
-  "segredo-exposto|.env.staging.example|e776df4f"
- ]
-}
