@@ -18,9 +18,9 @@ Vale registrar para não voltar como "problema" em auditoria futura:
   arquivos de `src/`.
 - **`<img>` sem `alt`: nenhum.** Contraste tem teste próprio que quebra `npm test`
   (`docs/agentes/acessibilidade.md`).
-- **Validação de entrada das Edge Functions.** Os 29 endpoints que leem corpo ou query
-  têm schema Zod; os 10 crons e o `webhook-dispatch` não têm superfície de entrada. Toda
-  falha de validação sai em `422` no mesmo formato, com a v1 sob `x-contract-version: 1`.
+- **Validação de entrada das Edge Functions.** 29 dos 29 endpoints que leem corpo ou
+  query têm schema; os 10 crons e o `webhook-dispatch` não têm superfície de entrada.
+  Único vazio: `technical-assistant` (abaixo).
 
 ## Problemas críticos
 
@@ -63,21 +63,15 @@ desenvolvimento servido em produção.
 **Correção:** condicionar a rota a `import.meta.env.DEV`, ou movê-la para um app
 separado. Diff de 3 linhas.
 
-### 4. Sem título por rota em 79 das 97 páginas
+### 4. `technical-assistant` é a única Edge Function que lê corpo sem validar
 
-`usePageTitle` existe (`src/hooks/usePageTitle.ts`) mas só 18 dos 97 arquivos de
-`src/pages/` o chamam. Nas outras o `<title>` fica no texto estático do `index.html:33`
-("FAST GRAVAÇÕES | Qualidade + Velocidade") — então aba, histórico do navegador e
-anúncio do leitor de tela dizem a mesma coisa em qualquer tela. Para quem navega por
-teclado e leitor de tela, trocar de página não anuncia onde chegou.
+`supabase/functions/technical-assistant/index.ts` lê `req.json()` e não tem schema —
+é o único vazio do inventário de 40 functions. **Não corrigido nesta sessão de
+propósito:** a PR [#1199](https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/1199), de outro
+agente, está aberta e toca exatamente esse arquivo (conferido via `github_graphql` em
+26/12), e a regra 3 do Fluxo Git manda parar e avisar.
 
-**Correção:** `usePageTitle` nas páginas que faltam, com o nome que já está no menu
-(`src/components/layout/sidebar/sidebarNavConfig.ts`) — é uma linha por página, e o
-anúncio para leitor de tela já tem teste (`src/test/anuncioLeitorDeTela.test.tsx`).
-
-**Risco se não mexer:** acessibilidade de navegação, não estética. Não é SEO: o
-`robots.txt` bloqueia tudo fora de Googlebot/Bingbot/Twitterbot/facebookexternalhit, e o
-sistema é interno — página indexada não é o objetivo aqui.
+**Correção:** depois que a #1199 fechar, schema Zod + `parseOrError`, como os outros 28.
 
 ## Melhorias
 
@@ -111,237 +105,6 @@ tratado na A.16.56) e `src/features/inventory/components/inventory-page/BatchQRL
 usuário — por isso não estão em "críticos". **NÃO VERIFICADO:** se o SVG do mermaid
 pode conter texto vindo da resposta do modelo sem passar por sanitização.
 
-### 8. Aviso (toast) cortado 16px em toda tela de celular — MEDIDO
-
-`src/components/ui/sonner.tsx:54` monta o Toaster com `position="top-right"`, e o sonner
-usa `--width: 356px` com deslocamento de 24px. Medido no Chromium em `/auth`:
-
-| Viewport | `ol[data-sonner-toaster]` | Tela | Cortado |
-| --- | --- | --- | --- |
-| 320px | `x: 16`, `right: 336` | 320 | **16px** |
-| 390px | `x: 16`, `right: 406` | 390 | **16px** |
-| 768px | dentro da tela | 768 | 0 |
-
-O corte é à direita, que é exatamente onde fica o botão "Close toast" (`closeButton` está
-ligado, `sonner.tsx:56`). Em celular o operador vê o aviso sem conseguir fechá-lo, e o
-final da mensagem fica fora da tela. Como o toast é o canal de erro de boa parte dos
-fluxos ("falha ao registrar produção", "sem conexão"), a mensagem que mais importa é a que
-chega cortada.
-
-**Correção:** `mobileOffset` e largura por media query no próprio `<Sonner>`; uma linha.
-
-### 8b. Caixas de seleção abaixo do mínimo de toque — MEDIDO
-
-WCAG 2.2 AA, critério 2.5.8, exige alvo de 24×24 px. Medido no navegador, na tela de
-login, com `getBoundingClientRect`:
-
-| Elemento | Medido | Origem | Alcance |
-| --- | --- | --- | --- |
-| `Checkbox` | **16×16** | `src/components/ui/checkbox.tsx:14` (`h-4 w-4`) | 24 arquivos |
-| `RadioGroupItem` | **16×16** | `src/components/ui/radio-group.tsx:23` (`h-4 w-4`) | toda a aplicação |
-| Botão de fechar aviso | **20×20** | sonner | todo aviso |
-| `Switch` | 24×44 | `src/components/ui/switch.tsx:12` (`h-6 w-11`) | **passa** |
-
-Medi também as primitivas isoladas (ver 8e): 5 dos 21 alvos ficam abaixo de 24px — a caixa,
-os dois rádios e os dois links de trilha (`Breadcrumb`, 20px de altura) — e **16 dos 21**
-ficam abaixo de 44px.
-
-O repositório **já tem essa régua**: `src/components/ui/alvoDeToque.test.ts` trava o tamanho
-`icon` do `Button` em 44×44, com a justificativa escrita no próprio teste ("usado em tablet
-no chão de fábrica, com luva"). Ou seja, o time conhece o problema e resolveu para os ~160
-botões; a caixa de seleção, o rádio e a trilha ficaram de fora da guarda. O `Switch`
-(24×44) passa.
-
-**Correção:** `h-5 w-5` no componente base (ou área de toque de 24px com `before:`
-mantendo o desenho de 16px) e **estender `alvoDeToque.test.ts`** para cobrir `checkbox.tsx`
-e `radio-group.tsx` — a guarda já existe, só não alcança esses dois.
-
-### 8c. Larguras fixas: alarme falso meu, corrigido
-
-A versão anterior deste relatório dizia "171 larguras fixas em pixels, NÃO VERIFICADO se
-quebram em 320px". **Verifiquei, e não quebram.** O número vinha de um `grep` ingênuo, que
-contava `max-w-`, `min-w-` e classes com prefixo responsivo como se fossem largura fixa.
-
-Das 33 ocorrências de 360px para cima, conferidas uma a uma:
-
-- as de `min-w-` estão todas dentro de contêiner com rolagem — `CalendarTimeline.tsx:347`
-  (`overflow-auto`), `WeeklyCalendar.tsx:487` (`ScrollArea`), `OEEMachineTable.tsx:193`
-  (`overflow-auto` + `role="region"` + `sm:min-w-full`), `RecentJobsTable.tsx:142`
-  (`overflow-x-auto`), `FactoryHeatmap.tsx:91` (`overflow-auto` e `tabIndex` quando
-  transborda, para rolar pelo teclado);
-- as dos diálogos são `sm:max-w-[...]`, ou seja, **máximo** a partir de `sm`; abaixo disso
-  herdam `w-full max-w-lg` do `DialogContent` (`src/components/ui/dialog.tsx:56`);
-- as duas de `AuthPage.tsx` são `w-[600px]` dentro de `hidden lg:flex` (desenho decorativo)
-  e `lg:w-[540px]`.
-
-Medição que fecha o assunto, no Chromium: em 320, 390 e 768px, `/auth` tem
-`scrollWidth == clientWidth` e **zero** elementos de layout fora da tela (os dois únicos
-achados são o toaster do item 8, que é `fixed` e não gera rolagem). Quem escreveu essas
-telas cuidou de tela pequena.
-
-### 8d. Segundo alarme falso meu: testes de responsividade existem
-
-Eu também escrevi "nenhum teste de responsividade em `src/test/`". **Errado**: olhei só uma
-pasta. Há 11 arquivos de teste que tratam de tela pequena, ao lado dos componentes —
-`responsive-table.test.tsx` (coluna escondida no celular, cartão no lugar da tabela),
-`src/test/apoioCelular.test.tsx`, `useMediaQuery.test.tsx`,
-`OperatorView.pullToRefresh.test.tsx`, `scroll-area.test.tsx`,
-`ScrollableRegionFocusGuard.test.tsx`, `VisualToasters.test.tsx`.
-
-O que de fato não existe é medição de **geometria**: esses testes rodam em jsdom, que não
-calcula layout, então verificam classe e estrutura, nunca `getBoundingClientRect`. A
-medição em navegador deste relatório é a primeira do repositório.
-
-### 8e. Primitivas medidas no navegador: nenhum conteúdo inalcançável
-
-Montei um harness descartável (rota temporária, já removida — não está em nenhum commit)
-com as primitivas que as 97 telas usam: `Button` nas 6 variantes e 4 tamanhos, `Input`,
-`Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Badge`, `Card`, `Alert`,
-`Progress`, `Tabs`, `Breadcrumb` e uma `Table` de 8 colunas. Medido em 320, 390 e 768px:
-
-| Viewport | Fora da viewport, mas com ancestral que rola | **Inalcançável** |
-| --- | --- | --- |
-| 320px | 15 | **0** |
-| 390px | 13 | **0** |
-| 768px | 1 | **0** |
-
-A `Table` de 8 colunas mede 657px e fica 353px fora da tela em 320px — e isso **está
-certo**: `src/components/ui/table.tsx:19` embrulha em `relative w-full overflow-auto` e,
-via `use-overflowing`, acrescenta `tabIndex={0}` quando transborda, então rola também pelo
-teclado. Verifiquei cada elemento fora da tela subindo a árvore atrás de um ancestral com
-`overflow-x: auto|scroll` que de fato role; **nenhum** caiu em `overflow: hidden` ou ficou
-sem ancestral rolável.
-
-**Conclusão medida: não há perda de conteúdo em celular.** O que há é o item 8 (aviso
-cortado, que escapa dessa lógica por ser `position: fixed`) e o 8b (alvo de toque).
-
-**NÃO VERIFICADO:** as 97 telas montadas com dados reais. Medi `/auth` e as primitivas de
-que todas são feitas; as telas em si exigem sessão no Supabase de produção, que é só
-leitura para mim, e o host nem está liberado na rede deste contêiner.
-
-### 8f. CRÍTICO — 10 abas inalcançáveis no celular, em 8 telas
-
-Montei as 56 páginas de rota, uma a uma, num harness descartável (rota temporária e
-`AuthContext` falso com papel `admin`; tudo removido, fora de qualquer commit) e medi em
-320px. 53 montaram.
-
-**A `TabsList` não rola e o `<main>` corta.** `src/components/ui/tabs.tsx:15` é
-`inline-flex` sem `overflow-x` e sem quebra de linha; `src/components/layout/MainLayout.tsx:173`
-é `overflow-y-auto overflow-x-hidden`. Resultado: quando os rótulos somam mais que a tela,
-as abas da direita ficam **fora, sem rolagem e sem gesto que as alcance**. São 53
-`<TabsList>` no projeto e **nenhuma** com `overflow` na linha.
-
-Medido em 320px — 8 das 15 telas com abas:
-
-| Tela | Largura da barra | Abas **inalcançáveis** | Cortadas |
-| --- | --- | --- | --- |
-| `ShiftHandoverPage` | 632px | **Histórico, Templates** | Ocorrências (104px) |
-| `LogisticsPage` | 622px | **Auditoria, Transportadoras** | Análise de Custos (50px) |
-| `AuditTrailPage` | 540px | **Arquivadas** | Importação (118px) |
-| `InventoryPage` | 522px | **Histórico** | Curva ABC (116px) |
-| `OperatorsPage` | 513px | **Ranking Global** | Matrix de Polivalência (55px) |
-| `AdminTelemetriaPage` | 458px | **Logs de Erro** | Frontend Perf (10px) |
-| `MasterAPIPage` | 449px | — | API Health & Logs (156px) |
-| `SystemMonitoringPage` | 441px | **Logins falhos** | Queries lentas (41px) |
-
-Não é estética: a passagem de turno no celular **não chega em "Histórico" nem "Templates"**,
-e a logística não chega em "Transportadoras". A aba existe, responde a teclado, e o dedo
-nunca a alcança.
-
-**Correção — uma linha, vale para as 53 barras:** em `tabs.tsx:15`, trocar `inline-flex` por
-`inline-flex max-w-full overflow-x-auto` (com `scrollbar-none` se quiser esconder a barra),
-ou `flex-wrap` para quebrar em duas linhas. O projeto já tem o padrão pronto: o
-`use-overflowing` acrescenta `tabIndex` quando transborda, como em `table.tsx:19`, e
-resolveria o teclado junto.
-
-### 8g. Outras telas com conteúdo cortado em 320px
-
-Da mesma medição, 21 das 53 têm algum elemento-folha totalmente invisível. Separando o que é
-**chrome** (não depende de dado) do que é **esqueleto de carregamento**:
-
-- **Chrome, defeito real:** `NewJobPage` — o passo a passo perde "Nova OS · Etapa 1/3" (208px)
-  e "Revisar e confirmar" (365px); `SystemMonitoringPage` — botão "Queries lentas" fora da
-  tela; `DigitalTwin` — rótulos "Progresso da OP" e "Stress Térmico"; `ReportBuilderPage` —
-  o contador "9 SELECIONADAS"; `MfaEnrollmentPage` — o estado "Desativado"; `OperatorView` —
-  o título "Painel de …".
-- **Esqueleto, NÃO CONCLUSIVO:** `ExecutiveDashboard`, `ABCCostingDashboard`,
-  `OperatorProductivityPage` — os elementos largos eram `animate-pulse`, porque neste
-  contêiner o host do Supabase nem está liberado na rede e nenhum dado carrega. Com dado real
-  o layout pode ser outro; não afirmo.
-
-**Ressalvas honestas desta medição:** rodou com as consultas falhando (sem sessão e sem rede
-para o Supabase), então mede o layout do esqueleto e do estado de erro, não o da tela cheia
-de dados; 3 das 56 não montaram (exigem parâmetro de rota); e o papel foi fixado em `admin`,
-então telas que mudam por papel não foram vistas nas outras variações.
-
-### 8h. CRÍTICO — 4 widgets globais sem fronteira de erro derrubam a aplicação inteira
-
-Em `src/components/layout/MainLayout.tsx` a convenção existe e está aplicada pela metade:
-
-| Widget | Linha | `SectionErrorBoundary` |
-| --- | --- | --- |
-| `RealtimeIndicator` | 325-329 | sim (`section="Realtime"`) |
-| `MobileNavigation` | 343-347 | sim |
-| `MobileQuickActions` | 350-354 | sim |
-| `AssistantButton` | 357-361 | sim (`section="Assistente"`) |
-| `NetworkStatusIndicator` | 303-305 | **não** |
-| `OfflineReadyIndicator` | 306-308 | **não** |
-| `NotificationIntegrator` | 362-364 | **não** |
-| `SystemOnboarding` | 366-368 | **não** |
-
-Os quatro de baixo têm `<Suspense>`, que cobre carregamento, **não erro**. Qualquer `throw`
-dentro deles sobe até o `GlobalErrorBoundary` e troca a aplicação inteira pela tela "Algo deu
-errado" — enquanto o `AssistantButton`, três linhas acima, degrada sozinho.
-
-**Observei isso acontecer**, não deduzi: ao medir as telas com dados sintetizados, um campo de
-data que o `NotificationIntegrator` não esperava gerou `TypeError: Cannot read properties of
-undefined (reading 'split')` em `splitDateString` (`date-fns/parseISO`), e **a tela inteira
-virou "Algo deu errado"**, com o painel, a navegação e o conteúdo junto.
-
-**Correção:** envolver os quatro em `SectionErrorBoundary` como os vizinhos — o componente já
-existe e já é usado no mesmo arquivo, com `compact`. Quatro blocos de duas linhas.
-
-**NÃO VERIFICADO:** se esse `throw` acontece com os dados reais de produção. O gatilho que
-usei veio das minhas linhas sintéticas. O que está provado é o **raio de alcance**: quando
-acontece, leva tudo, e o vizinho de cima não levaria.
-
-### 8i. O que não consegui medir, e por quê
-
-Tentei medir as 97 telas **com dados**, interceptando o REST do Supabase no navegador e
-sintetizando linhas a partir do próprio `select=` que o `supabase-js` manda. Não se sustenta,
-e registro o fracasso em vez de apresentar o número:
-
-| Resultado | Telas |
-| --- | --- |
-| Montaram com dados sintéticos | 4 de 56 |
-| `Too many re-renders` (laço de renderização) | 25 |
-| `Cannot read properties of undefined (reading 'split')` (data) | 23 |
-| `Invalid time value` | 1 |
-
-A causa é minha, não do produto: linhas genéricas não têm como casar com os esquemas de 90+
-tabelas, e cada coluna ausente ou com tipo trocado quebra um `parseISO`, um `reduce` ou um
-`useEffect`. **Não afirmo nada sobre esses 49 erros** — não são defeito comprovado, são
-fixture errada. O único aproveitamento legítimo é o 8h: todos eles terminaram na tela "Algo
-deu errado", o que expõe o raio de alcance das fronteiras que faltam.
-
-Para medir de verdade com dados seria preciso um banco de teste com os esquemas reais. O
-Supabase de produção (`uoujzvpecohinketylud`) é só leitura para mim e o host nem está
-liberado na rede deste contêiner — então a medição com dados fica **em aberto**, e o que o
-relatório afirma sobre as telas vale para o esqueleto e o estado de erro, como diz o 8g.
-
-### 9. Estado de erro tratado em 14 das 97 páginas
-
-Em `src/pages/*.tsx`: 71 arquivos tratam `isLoading`, 57 têm estado vazio ("Nenhum…"),
-mas só **14** tratam erro (`isError` ou `error &&`). O TanStack Query devolve erro em
-toda query; onde ninguém o lê, a tela fica no skeleton ou mostra lista vazia como se não
-houvesse dados — o operador não distingue "não há nada" de "falhou ao carregar".
-
-**Correção:** o mesmo componente de erro usado nas 14, aplicado às telas de dado crítico
-primeiro (fila, calendário, OEE).
-
-**Risco:** operador conclui que não há OS pendente quando na verdade a consulta falhou.
-É o pior dos três estados para errar nesse sistema.
-
 ## Riscos
 
 - **315 chunks em `dist/assets` (15 MB no total).** Nenhum budget de performance no CI:
@@ -353,11 +116,3 @@ primeiro (fila, calendário, OEE).
   rodam lá — mais de 100 testes existentes que ninguém verifica a cada PR.
 - **Falha herdada na `main`:** 3 casos de `scripts/autofix.test.mjs` reprovam no runner
   e passam 33/33 localmente, travando a CI de toda PR nova.
-- **SPA sem renderização no servidor.** Não há `ssr` nem `prerender` no `vite.config.ts`
-  nem nos scripts. Para este sistema isso é escolha coerente (acesso autenticado, nada a
-  indexar), mas significa que o primeiro paint depende do JS baixar — o que torna os itens
-  1 a 3 desta lista mais caros do que pareceriam num site renderizado no servidor.
-- **`dangerouslySetInnerHTML` no SVG do mermaid.** `TechnicalArtifacts.tsx:70` injeta SVG
-  que o mermaid gerou a partir de texto vindo da resposta do modelo. A A.16.56 tratou o
-  caminho, mas **NÃO VERIFICADO** se o texto do modelo pode chegar ao SVG sem sanitização
-  — é o único dos três `dangerouslySetInnerHTML` cuja entrada não é 100% local.
