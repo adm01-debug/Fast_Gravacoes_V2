@@ -17,7 +17,6 @@ const STATIC_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('[SW] Caching static assets');
       return cache.addAll(STATIC_ASSETS);
     })
   );
@@ -110,8 +109,6 @@ async function syncData() {
 
 // Push Notifications
 self.addEventListener('push', (event) => {
-  console.log('[SW] Push notification received');
-  
   let data = {
     title: 'Fast Grava',
     body: 'Nova notificação',
@@ -163,8 +160,6 @@ self.addEventListener('push', (event) => {
 
 // Notification click handler
 self.addEventListener('notificationclick', (event) => {
-  console.log('[SW] Notification clicked:', event.action);
-  
   event.notification.close();
 
   if (event.action === 'dismiss') {
@@ -189,8 +184,10 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
+<<<<<<< HEAD
 
 // Notification close handler
 self.addEventListener('notificationclose', (event) => {
-  console.log('[SW] Notification closed');
 });
+=======
+>>>>>>> origin/main

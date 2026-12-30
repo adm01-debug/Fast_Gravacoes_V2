@@ -258,7 +258,7 @@ export function IPAllowlist() {
               </div>
             </div>
 
-            <Table>
+            <Table caption="IPs da lista de permissao">
               <TableHeader>
                 <TableRow>
                   <TableHead>IP</TableHead>
@@ -300,7 +300,7 @@ export function IPAllowlist() {
                         size="icon"
                         className="text-destructive hover:text-destructive"
                         onClick={() => deleteIPMutation.mutate(entry.id)}
-                      >
+                       aria-label="Excluir">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </TableCell>
