@@ -166,20 +166,6 @@ export default function ExecutiveDashboard() {
       </MainLayout>
     );
   }
-  if (error || !kpis) {
-    return (
-      <MainLayout>
-        <div className="p-6">
-          <Card className="p-12 text-center">
-            <AlertTriangle className="h-12 w-12 mx-auto text-destructive mb-4" />
-            <p className="text-lg font-medium">Erro ao carregar dashboard</p>
-            <p className="text-muted-foreground">Tente novamente mais tarde</p>
-          </Card>
-        </div>
-      </MainLayout>
-    );
-  }
-
   const kpiCards = [
     {
       title: 'Produção Total',

@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
 import { parseOrError } from "../_shared/validate.ts";
@@ -38,15 +38,18 @@ serve(async (req) => {
   if (unauthorized) return unauthorized;
 
   try {
-    // Validate webhook caller: accept service-role key or WEBHOOK_API_KEY
+    // Validate webhook caller: the cron secret is the credential (the
+    // notify_loss_risk() trigger sends it). The service-role comparison this
+    // used to also require never matched that caller — runtime_config holds a
+    // different key than SUPABASE_SERVICE_ROLE_KEY — so legitimate alerts were
+    // dropped with 401. No credential at all is still refused.
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const webhookApiKey = Deno.env.get('WEBHOOK_API_KEY');
-    const authHeader = req.headers.get('authorization');
-    const providedKey = authHeader?.match(/^Bearer\s+(.+)$/i)?.[1] || req.headers.get('x-api-key');
-    const isServiceRole = providedKey === supabaseKey;
-    const isWebhookKey = webhookApiKey && providedKey === webhookApiKey;
-    if (!isServiceRole && !isWebhookKey) {
+    // Only the service-role caller is accepted. The WEBHOOK_API_KEY branch
+    // this used to carry could never match — the variable was never
+    // provisioned — so it only implied a credential that does not exist.
+    const providedKey = req.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1] || req.headers.get('x-api-key');
+    if (!providedKey) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },

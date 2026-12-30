@@ -17,6 +17,8 @@ export interface DbShipment {
   provider_id: string | null;
   tracking_code: string | null;
   status: 'pending' | 'in_transit' | 'delivered' | 'returned' | 'cancelled';
+  // F-159: envio arquivado sai da lista operacional sem apagar historico.
+  archived_at?: string | null;
   origin: string | null;
   destination: string | null;
   estimated_delivery: string | null;
@@ -40,8 +42,9 @@ export function useLogistics() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('shipping_providers')
+        // F-169: a lista completa alimenta a aba de gestao; o seletor de
+        // envio filtra por is_active na UI.
         .select('*')
-        .eq('is_active', true)
         .order('name');
 
       if (error) throw error;
@@ -55,7 +58,10 @@ export function useLogistics() {
       const { data, error } = await supabase
         .from('shipments')
         .select('*, provider:shipping_providers(*), job:jobs(id, order_number, client, product)')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        // F-123: a tela soma custos e monta cartoes com a lista inteira. Sem
+        // teto, cada envio novo engorda a resposta ate a tela travar.
+        .limit(500);
 
       if (error) throw error;
       return data as DbShipment[];
@@ -114,7 +120,7 @@ export function useLogistics() {
   });
 
   const updateShipment = useMutation({
-    mutationFn: async ({ id, data: input }: { id: string; data: Partial<DbShipment> }) => {
+    mutationFn: async ({ id, data: input, reason }: { id: string; data: Partial<DbShipment>; reason?: string }) => {
       // Strip joined relation fields — they are not columns on `shipments`.
       const { provider, job, ...data } = input;
       void provider;
@@ -125,10 +131,13 @@ export function useLogistics() {
       // on_hold (defeito crítico/cancelamento) e retorna 'blocked' sem
       // alterar nada. Retorna flag para o chamador decidir como informar.
       const blocked = false;
+      const shipment = shipments.data?.find((s) => s.id === id);
       if (data.status) {
         const { data: result, error } = await supabase.rpc('update_shipment_status', {
           p_shipment_id: id,
           p_status: data.status,
+          // F-123: cancelar/devolver exige motivo; a RPC recusa sem ele.
+          p_reason: reason ?? null,
         });
         if (error) throw error;
         if (result === 'blocked') {
@@ -136,6 +145,23 @@ export function useLogistics() {
           // metadados não podem ser persistidos "por cima" de um despacho
           // barrado (o usuário veria a edição parcialmente aplicada).
           return { blocked: true };
+        }
+        // Reabrir uma expedição cancelada esbarra na unicidade parcial
+        // `shipments_job_id_ativa_key` (etapa 106): a OS já tem outra
+        // expedição ativa. Melhor recusar com mensagem do que deixar o
+        // Postgres devolver violação de índice única ao operador.
+        if (data.status !== 'cancelled' && shipment?.status === 'cancelled' && shipment.job_id) {
+          const { data: ativas, error: erroAtivas } = await supabase
+            .from('shipments')
+            .select('id')
+            .eq('job_id', shipment.job_id)
+            .neq('status', 'cancelled');
+          if (erroAtivas) throw erroAtivas;
+          if (ativas && ativas.length > 0) {
+            throw new Error(
+              'Esta OS já tem uma expedição ativa. Cancele a outra antes de reabrir esta.',
+            );
+          }
         }
       }
 
@@ -183,10 +209,48 @@ export function useLogistics() {
     }
   });
 
+  // F-159: tira o envio da lista operacional sem apagar historico (o DELETE
+  // levava junto tracking events por CASCADE e a trilha de auditoria).
+  const archiveShipment = useMutation({
+    mutationFn: async ({ id, archived }: { id: string; archived: boolean }) => {
+      const { error } = await supabase.rpc('archive_shipment', {
+        p_shipment_id: id,
+        p_archived: archived,
+      });
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      toast.success(vars.archived ? 'Envio arquivado' : 'Envio restaurado');
+    },
+    onError: (error) => {
+      showErrorToast(error, 'Erro ao arquivar envio');
+    }
+  });
+
+  // F-169: cadastro de transportadoras era somente leitura na UI.
+  const saveProvider = useMutation({
+    mutationFn: async ({ id, name, contact_info, is_active }: { id?: string; name: string; contact_info?: string | null; is_active?: boolean }) => {
+      const payload = { name: name.trim(), contact_info: contact_info?.trim() || null, ...(is_active === undefined ? {} : { is_active }) };
+      const query = id
+        ? supabase.from('shipping_providers').update(payload).eq('id', id)
+        : supabase.from('shipping_providers').insert(payload);
+      const { error } = await query;
+      if (error) throw error;
+    },
+    onSuccess: (_d, v) => {
+      queryClient.invalidateQueries({ queryKey: ['shipping-providers'] });
+      toast.success(v.id ? 'Transportadora atualizada' : 'Transportadora cadastrada');
+    },
+    onError: (e: Error) => showErrorToast(e, 'Erro ao salvar transportadora'),
+  });
+
   return {
     providers,
     shipments,
     createShipment,
-    updateShipment
+    updateShipment,
+    archiveShipment,
+    saveProvider
   };
 }
