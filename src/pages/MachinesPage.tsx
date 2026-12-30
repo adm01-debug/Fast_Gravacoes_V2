@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Printer, CheckCircle2, XCircle, Info, Settings, History, Activity, AlertTriangle } from 'lucide-react';
+import { Printer, CheckCircle2, XCircle, Info, Settings, History, Activity } from 'lucide-react';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -20,7 +20,6 @@ import { CreateScheduleModal } from '@/components/tpm/CreateScheduleModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { MachineReliabilityTab } from '@/components/machines/MachineReliabilityTab';
-import { useMTBFMTTR } from '@/hooks/useMTBFMTTR';
 
 export default function MachinesPage() {
   const { machines, techniques, isLoadingMachines, getTechniqueById } = useSchedulingData();
@@ -114,7 +113,7 @@ export default function MachinesPage() {
           <VoiceButton />
         </div>
 
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-2">
           <Card className="glass-card">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
@@ -138,38 +137,6 @@ export default function MachinesPage() {
                 <div>
                   <p className="text-3xl font-bold">{machines.filter(m => m.is_active).length}</p>
                   <p className="text-sm text-muted-foreground">Máquinas Ativas</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="glass-card">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center">
-                  <Activity className="h-6 w-6 text-blue-500" />
-                </div>
-                <div>
-                  <p className="text-3xl font-bold">
-                    {isLoadingReliability ? <Skeleton className="h-8 w-12" /> : `${Math.round(reliabilitySummary.averageAvailability)}%`}
-                  </p>
-                  <p className="text-sm text-muted-foreground">Disponibilidade Média</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="glass-card">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-destructive/20 flex items-center justify-center">
-                  <AlertTriangle className="h-6 w-6 text-destructive" />
-                </div>
-                <div>
-                  <p className="text-3xl font-bold">
-                    {isLoadingReliability ? <Skeleton className="h-8 w-12" /> : reliabilitySummary.criticalMachines.length}
-                  </p>
-                  <p className="text-sm text-muted-foreground">Máquinas Críticas</p>
                 </div>
               </div>
             </CardContent>
