@@ -1,13 +1,10 @@
-/* eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useEffect, useState, ReactNode, useCallback, useRef, useMemo } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
-import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useDeviceDetection } from '@/hooks/useDeviceDetection';
 import { toast } from 'sonner';
 import { AuthService } from '../services/authService';
 import { logger } from '@/lib/logger';
-import { offlineStorage } from '@/lib/offlineStorage';
 import {
   AuthContext,
   type AuthContextType,
@@ -20,18 +17,6 @@ const USER_DATA_TIMEOUT_MS = 6000;
 
 function isAppRole(value: unknown): value is AppRole {
   return value === 'coordinator' || value === 'operator' || value === 'manager' || value === 'admin';
-}
-
-class LockoutError extends Error {
-  isLockout = true as const;
-  remainingMinutes?: number;
-  lockoutMinutes?: number;
-  constructor(message: string, opts?: { remainingMinutes?: number; lockoutMinutes?: number }) {
-    super(message);
-    this.name = 'LockoutError';
-    this.remainingMinutes = opts?.remainingMinutes;
-    this.lockoutMinutes = opts?.lockoutMinutes;
-  }
 }
 
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
@@ -53,16 +38,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [role, setRole] = useState<AppRole | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const queryClient = useQueryClient();
   const { checkDevice } = useDeviceDetection();
   
   const lastActivityRef = useRef<Date>(new Date());
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const authRequestSeqRef = useRef(0);
   const ACTIVITY_TIMEOUT_MINUTES = 60;
   const REFRESH_INTERVAL_MINUTES = 30;
 
-  const fetchUserData = async (userId: string, requestSeq: number) => {
+  const fetchUserData = async (userId: string) => {
     try {
       const [profileResult, roleResult] = await withTimeout(
         Promise.allSettled([
@@ -85,12 +68,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const profileData = profileResult.status === 'fulfilled' ? profileResult.value?.data : null;
       const roleData = roleResult.status === 'fulfilled' ? roleResult.value?.data?.[0]?.role : null;
 
-      if (authRequestSeqRef.current !== requestSeq) return;
-
       if (profileData) {
         setProfile(profileData as Profile);
-      } else {
-        setProfile(null);
       }
 
       if (isAppRole(roleData)) {
@@ -100,7 +79,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setRole(null);
       }
     } catch (error) {
-      if (authRequestSeqRef.current !== requestSeq) return;
       setRole(null);
       logger.warn('Não foi possível carregar todos os dados do usuário', error, 'AuthProvider');
     }
@@ -184,13 +162,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
-      const requestSeq = ++authRequestSeqRef.current;
 
       if (nextSession?.user) {
         setIsLoading(true);
         // Fire-and-forget: nunca await dentro de onAuthStateChange
-        fetchUserData(nextSession.user.id, requestSeq).finally(() => {
-          if (!cancelled && authRequestSeqRef.current === requestSeq) setIsLoading(false);
+        fetchUserData(nextSession.user.id).finally(() => {
+          if (!cancelled) setIsLoading(false);
         });
       } else {
         setProfile(null);
@@ -212,19 +189,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    const lockoutStatus = await AuthService.checkLockout(email);
-
+    const ipAddress = await AuthService.getClientIP();
+    const lockoutStatus = await AuthService.checkLockout(email, ipAddress);
+    
     if (lockoutStatus.locked) {
-      const lockoutError = new LockoutError(
-        lockoutStatus.message || 'Conta temporariamente bloqueada',
-        { remainingMinutes: lockoutStatus.remaining_minutes || 0 }
-      );
+      const lockoutError = new Error(lockoutStatus.message || 'Conta temporariamente bloqueada') as any;
+      lockoutError.isLockout = true;
+      lockoutError.remainingMinutes = lockoutStatus.remaining_minutes || 0;
       return { error: lockoutError };
     }
 
     try {
       const data = await AuthService.signIn(email, password);
-      await AuthService.recordLoginAttempt(email, true);
+      await AuthService.recordLoginAttempt(email, true, ipAddress);
 
       if (data.user) {
         // NÃO chamamos setSession/setUser/fetchUserData aqui — onAuthStateChange
@@ -260,13 +237,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       return { error: null };
     } catch (error: unknown) {
-      const result = await AuthService.recordLoginAttempt(email, false);
+      const result = await AuthService.recordLoginAttempt(email, false, ipAddress);
 
       if (result.locked) {
-        const lockoutError = new LockoutError(
-          result.message || `Conta bloqueada por ${result.lockout_minutes} minuto(s)`,
-          { lockoutMinutes: result.lockout_minutes || 0 }
-        );
+        const lockoutError = new Error(result.message || `Conta bloqueada por ${result.lockout_minutes} minuto(s)`) as any;
+        lockoutError.isLockout = true;
+        lockoutError.lockoutMinutes = result.lockout_minutes || 0;
         return { error: lockoutError };
       }
 
@@ -286,18 +262,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
-    authRequestSeqRef.current += 1;
     await AuthService.signOut();
     setUser(null);
     setSession(null);
     setProfile(null);
     setRole(null);
-    // Wipe React Query cache so a subsequent login never sees another user's data.
-    queryClient.clear();
-    // Best-effort: clear offline IndexedDB data (user-specific jobs, pending actions, etc.)
-    offlineStorage.clearAll().catch((err) => {
-      logger.warn('Failed to clear offline storage on sign out', err, 'AuthProvider');
-    });
   };
 
   // Memoizado: evita re-render em cascata de todos os consumidores quando

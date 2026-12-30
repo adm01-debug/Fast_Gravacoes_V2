@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useMemo, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -66,7 +61,7 @@ export const ScanHistory = ({ jobId, limit = 200 }: ScanHistoryProps) => {
 
   // Real-time subscription
   useEffect(() => {
-    let highlightTimeoutId: number | null = null;
+    let highlightTimeoutId: ReturnType<typeof window.setTimeout> | null = null;
 
     const channel = supabase.channel(`scan-history-realtime-${jobId ?? 'all'}`).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'qr_scan_history' }, async (payload: { new: Record<string, unknown> }) => {
       const newScan = payload.new as { id: string; job_id: string; operator_id: string; action: string };
