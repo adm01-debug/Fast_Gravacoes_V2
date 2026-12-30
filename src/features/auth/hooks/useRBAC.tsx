@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from 'react';
-import { useAuth } from './useAuth';
+import { useAuth } from '../index';
 import { supabase } from '@/integrations/supabase/client';
-import type { AppRole } from '../types/auth.types';
+import type { AppRole } from '../index';
 import { ROLE_PERMISSIONS } from '../permissions';
 
 // Route permissions mapping
