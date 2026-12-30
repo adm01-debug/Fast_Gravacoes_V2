@@ -35,7 +35,7 @@ está marcado com **[PAINEL]** — o resto é feito pelo repositório.
 | Frontend (SPA Vite) | Vercel (`juca1/fast-gravacoes-v2`) | push na `main` → deploy automático |
 | Postgres + Auth + PostgREST | Supabase produção canônica `uoujzvpecohinketylud` (`supabase/ENVIRONMENTS.md`, confirmado pelo owner) | job `apply-migrations` do `deploy.yml` (`supabase db push --include-all`, push na `main`, environment `production`); `supabase db push` manual só como contingência |
 | Edge Functions (37 pastas em `supabase/functions/` em 09/12/2026; a contagem muda a cada função nova, confira com `ls supabase/functions`) | mesmo projeto Supabase `uoujzvpecohinketylud` | job `deploy-edge-functions` do `deploy.yml` (push na `main`); `supabase functions deploy` só como contingência |
-| Crons | **10 agendamentos, todos ativos** (conferido em `cron.job` em 02/12/2026): `snapshot-cron-health-15min`, `purge-old-logs-daily`, `rollup-cron-p95-daily`, `auto-reassign-packaging-30min`, `auto-promote-jobs-fallback`, `archive-finished-jobs-daily`, `refresh-machine-health-metrics`, `cron-alert-email-every-30min`, `health-monitor-every-5min`, `metrics-collector-every-5min`. A divisão "3 versionados + ~11 no painel" que este documento trazia **não corresponde mais à realidade**: 10 arquivos de migration do repositório chamam `cron.schedule`. | migrations (`cron.schedule`) |
+| Crons | **Versionados no repositório: 28 migrations chamam `cron.schedule`, agendando 16 jobs distintos** (conferido em `git grep -l cron.schedule origin/main -- supabase/migrations`): `archive-finished-jobs-daily`, `auto-promote-jobs-fallback`, `auto-reassign-packaging-30min`, `backup-retention-weekly`, `backup-scheduler-daily`, `cron-cleanup-daily`, `dispatch-pending-push-every-minute`, `manutencao-poda-leituras-simuladas`, `operator-achievements-daily`, `purge-cron-run-details-daily`, `purge-old-logs-daily`, `refresh-machine-health-metrics`, `refresh-operator-rankings-*`, `rollup-cron-p95-daily`, `tpm-maintenance-notifications-daily`, `tpm-notifications-every-hour`. A lista anterior ("10 agendamentos", conferida em 02/12/2026) ficou desatualizada: `snapshot-cron-health-15min`, `cron-alert-email-every-30min`, `health-monitor-every-5min` e `metrics-collector-every-5min` ainda aparecem naquele texto mas não são agendados por nenhuma migration atual. O estado real em produção (nomes, `schedule` e `active` de `cron.job`) deve ser conferido no painel; o repositório é a fonte do que é versionado. | migrations (`cron.schedule`) |
 | DB Webhooks | painel **[PAINEL]** | Supabase Dashboard → Database → Webhooks |
 
 Os gatilhos de cada function estão em `supabase/functions/REGISTRY.md` (introduzido no PR #80).
@@ -121,6 +121,36 @@ recente num Postgres novo + redeploy do front/functions).
 **Fora do escopo deste workflow:** PITR do Supabase e os schemas internos
 da plataforma (`auth`, `storage`, `extensions`) — decisão de custo do
 dono, não dado de negócio que este repo controla.
+
+## Admin perdeu o segundo fator (MFA) ? break-glass
+
+`user_roles` e as demais tabelas de escrita exigem `aal2` no token
+(migration `20260910120000_user_roles_writes_require_aal2`). Quem perde o
+celular autentica com a senha, fica em `aal1` e **nao consegue escrever em
+lugar nenhum** ? inclusive em `user_roles`, que daria o papel a outra pessoa.
+Por isso nao existe saida pelo proprio usuario: a recuperacao e feita por
+outro admin ja verificado.
+
+**Pelo sistema (caminho normal):** outro `admin`, `coordinator` ou `manager`,
+autenticado com o proprio segundo fator, abre **Configuracoes > Usuarios**,
+clica no escudo cortado do usuario travado e digita `REDEFINIR`. A senha dele
+e conferida de novo (reautenticacao) e a edge function `admin-reset-mfa`
+remove os fatores TOTP. A pessoa entra so com a senha e cadastra o autenticador
+novo em **Configuracoes > Seguranca**.
+
+**Recusas que a funcao aplica** (todas verificadas no servidor, nao no front):
+
+| Situacao | Resposta |
+|---|---|
+| Chamador sem papel admin/coordinator/manager | 403 `PAPEL_INSUFICIENTE` |
+| Chamador em `aal1` (nao verificou o proprio MFA) | 403 `AAL2_NECESSARIO` |
+| Chamador tentando limpar o proprio MFA | 400 `ALVO_E_CHAMADOR` |
+| E-mail sem usuario | 404 `ALVO_INEXISTENTE` |
+
+**Ultimo recurso ? nao ha nenhum admin com MFA ativo.** Nesse caso a
+recuperacao e manual, pelo painel do Supabase (projeto `uoujzvpecohinketylud`):
+Authentication > Users > usuario > campo MFA. Depois de recuperar, um admin
+deve entrar em Configuracoes > Seguranca e recadastrar o fator.
 
 ## Incidentes comuns
 

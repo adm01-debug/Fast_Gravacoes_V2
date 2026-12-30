@@ -126,7 +126,8 @@ export function MobileQuickActions() {
       </AnimatePresence>
 
       {/* FAB Container - positioned above bottom nav */}
-      <div className="fixed bottom-20 right-4 z-50 pb-safe">
+      {/* A.14.8: o botao flutuante de acoes nao pode sair na impressao. */}
+      <div className="print-hidden fixed bottom-20 right-4 z-50 pb-safe">
         {/* Action buttons */}
         <AnimatePresence>
           {isOpen && (
