@@ -24,11 +24,16 @@ const DEFAULTS: PackagingSettings = {
   warning_threshold_pct: 75,
 };
 
+type UntypedSupabase = {
+  from: (t: string) => { select: (cols?: string) => { limit: (n: number) => { maybeSingle: () => Promise<{ data: unknown; error: unknown }> } } };
+};
+
 export function usePackagingSettings() {
   return useQuery<PackagingSettings>({
     queryKey: ['packaging-settings'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('packaging_settings').select('*').limit(1).maybeSingle();
+      const db = supabase as unknown as UntypedSupabase;
+      const { data, error } = await db.from('packaging_settings').select('*').limit(1).maybeSingle();
       if (error) throw error;
       return { ...DEFAULTS, ...(data as Partial<PackagingSettings> | null ?? {}) } as PackagingSettings;
     },

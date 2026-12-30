@@ -22,7 +22,6 @@ import {
 } from 'lucide-react';
 import { SoundFeedback } from '@/lib/soundFeedback';
 import { cn } from '@/lib/utils';
-import { useTranslation } from 'react-i18next';
 import { useDevice } from '@/hooks/use-device';
 import { useAuth } from '@/features/auth';
 import { useAlertCount } from '@/hooks/useAlertCount';
@@ -338,9 +337,6 @@ export function MobileNavigation() {
     setSheetOpen(false);
   }, [navigate, confirmIfDirty]);
 
-  // A.18.114: o rotulo "Voltar" da barra mobile vinha em portugues fixo.
-  const { t } = useTranslation();
-
   const handleMoreClick = useCallback(() => {
     trigger('light');
     setSheetOpen(true);
@@ -395,7 +391,7 @@ export function MobileNavigation() {
                   abaixo (history/fallback). O href mentia: para o leitor de tela
                   e para qualquer leitura do codigo, "Voltar" apontava para a home. */}
               <MobileNavButton
-                item={{ id: 'back', icon: ArrowLeft, label: t('common.back', 'Voltar'), href: '#' }}
+                item={{ id: 'back', icon: ArrowLeft, label: 'Voltar', href: '#' }}
                 isActive={false}
                 onClick={voltar}
                 onHaptic={() => trigger('light')}
