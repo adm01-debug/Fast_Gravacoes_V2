@@ -217,14 +217,19 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
               {progress.progress_percentage}%
             </Badge>
           )}
-          <Button type="button" variant="ghost" size="icon" aria-label={`Editar meta de ${GOAL_TYPE_LABELS[goal.goal_type as GoalType]} de ${getOperatorName(goal.operator_id)}`} onClick={() => setGoalEmEdicao(goal)}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={`Editar meta de ${GOAL_TYPE_LABELS[goal.goal_type as GoalType]} de ${getOperatorName(goal.operator_id)}`}
+            onClick={() => setGoalEmEdicao(goal)}
+          >
             <Pencil className="h-3.5 w-3.5" />
           </Button>
           <Button
             type="button"
             variant="ghost"
-            size="icon"
-            className="text-destructive hover:text-destructive"
+            size="icon" className="text-destructive hover:text-destructive"
             aria-label={`Excluir meta de ${GOAL_TYPE_LABELS[goal.goal_type as GoalType]} de ${getOperatorName(goal.operator_id)}`}
             disabled={isDeleting}
             onClick={() => setGoalParaExcluir(goal)}
