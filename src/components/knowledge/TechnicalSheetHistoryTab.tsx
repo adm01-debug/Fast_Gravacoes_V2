@@ -34,15 +34,11 @@ const diffCampos = (previousData: unknown, newData: unknown) => {
 
 interface TechnicalSheetHistoryTabProps {
   auditLogs: AuditLogs;
-  isLoading: boolean;
   isError?: boolean;
+  isLoading: boolean;
 }
 
-export function TechnicalSheetHistoryTab({
-  auditLogs,
-  isLoading: isLoadingAudit,
-  isError: isAuditError = false,
-}: TechnicalSheetHistoryTabProps) {
+export function TechnicalSheetHistoryTab({ auditLogs, isLoading: isLoadingAudit, isError: isAuditError = false }: TechnicalSheetHistoryTabProps) {
   return (
                   <ScrollArea className="h-full">
                 <div className="p-6">

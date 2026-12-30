@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
@@ -48,18 +48,17 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
 
   // Check if checklist already exists
   useEffect(() => {
-    let cancelado = false;
     async function check() {
       const { data } = await supabase
         .from('pre_production_checklists')
         .select('id, completed_at, material_verified, color_verified, machine_clean, tools_ready, notes')
         .eq('job_id', jobId)
         .maybeSingle();
-      if (cancelado) return;
       if (data) {
         setExistingChecklist(true);
         setChecklistComplete(Boolean(data.completed_at));
-        // Rascunho interrompido volta com o que ja estava marcado.
+        // A.2.15: o rascunho gravado voltava sem os itens marcados -- o operador
+        // reabria a OS e perdia de vista o que ja tinha verificado.
         setState({
           material_verified: Boolean(data.material_verified),
           color_verified: Boolean(data.color_verified),
@@ -70,9 +69,6 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
       }
     }
     check();
-    return () => {
-      cancelado = true;
-    };
   }, [jobId]);
 
   const allChecked = checklistItems.every(item => state[item.key]);
@@ -106,7 +102,7 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
       }
       toast.success('Checklist concluido. Producao liberada.');
       onComplete?.();
-    } catch (err) {
+    } catch {
       toast.error('Erro ao salvar checklist');
     } finally {
       setIsSubmitting(false);
@@ -179,16 +175,17 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
         />
 
         <div className="flex gap-2">
-          <Button
+          <LoadingButton
             onClick={handleSubmit}
-            disabled={isSubmitting}
+            isLoading={isSubmitting}
+            aria-busy={isSubmitting || undefined}
             className="flex-1 gradient-primary"
           >
             <ClipboardCheck className="h-4 w-4 mr-2" />
             {/* A.2.15: o rotulo dizia 'Salvar Parcial' mas o rascunho nao libera
                 a OS - o botao agora deixa claro que e so guardar o progresso. */}
             {allChecked ? 'Confirmar Checklist' : 'Salvar Rascunho'}
-          </Button>
+          </LoadingButton>
           {onSkip && (
             <Button variant="ghost" onClick={onSkip} className="text-muted-foreground">
               Pular
