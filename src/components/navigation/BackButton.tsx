@@ -6,7 +6,12 @@ import { cn } from "@/lib/utils";
 import { useCallback } from "react";
 import { useBackNavigation } from "@/hooks/use-back-navigation";
 import { useNavFeedback } from "@/hooks/useNavFeedback";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 /** Rotas de utilidade onde nao existe "voltar" (login, kiosk, portal publico). */
 const ROTAS_SEM_VOLTAR = ["/", "/auth", "/reset-password", "/install", "/track"];
@@ -58,7 +63,8 @@ export function BackButton({
   if (!visivel) return null;
 
   return (
-    <Tooltip delayDuration={400}>
+    <TooltipProvider delayDuration={400}>
+      <Tooltip>
         <TooltipTrigger asChild>
           <Button
             variant="ghost"
@@ -88,5 +94,6 @@ export function BackButton({
           </kbd>
         </TooltipContent>
       </Tooltip>
+    </TooltipProvider>
   );
 }

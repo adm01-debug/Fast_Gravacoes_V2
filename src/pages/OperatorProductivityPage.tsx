@@ -212,7 +212,7 @@ export default function OperatorProductivityPage() {
           <Card className="card-elevated">
             <CardContent className="py-12 text-center">
               <Users className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
-              <h2 className="text-lg font-medium mb-2">Nenhum operador encontrado</h2>
+              <h3 className="text-lg font-medium mb-2">Nenhum operador encontrado</h3>
               <p className="text-muted-foreground">{searchQuery || statusFilter !== 'all' ? 'Tente ajustar os filtros de busca' : 'Cadastre operadores para visualizar métricas de produtividade'}</p>
             </CardContent>
           </Card>
