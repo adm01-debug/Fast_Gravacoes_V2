@@ -3,7 +3,7 @@ tipo: pendencia
 id: F-011
 titulo: Canais TPM de teste falsos (WhatsApp/Email)
 prioridade: P1
-status: parcial (teste real entregue; credenciais de provedor pendentes)
+status: parcial (so falta credencial externa de provedor; codigo completo)
 fonte: BALANCO-DOCS-2026-10-28.md (secao C)
 ---
 
@@ -35,7 +35,7 @@ useTPMNotifications.ts só envia real para push; demais canais fake
 
 ## Pendente (não é push)
 - **Envio real por email**: a edge function de email exige `RESEND_API_KEY` (conta Resend), que não existe — bloqueado por credencial externa. O falso sucesso foi removido (PR #278); resta prover a credencial.
-- **Teste manual por email/WhatsApp no painel**: fluxo separado do envio real. `sendTestNotification` no front não chama provedor nenhum, então o botão de teste nunca entrega email/WhatsApp — nem depois de configurar `RESEND_API_KEY`. Para o teste manual funcionar seria preciso o painel invocar `send-tpm-email` (e criar o provedor de WhatsApp); hoje ele falha explícito, sem fingir envio.
+- ~~**Teste manual por email/WhatsApp no painel**~~ — **RESOLVIDO na etapa 223.** `sendTestNotification` invoca `tpm-notification-test` (`supabase/functions/tpm-notification-test/index.ts`), que valida sessao/papel e exercita o mesmo caminho do envio real; sem provedor devolve `provider_not_configured` e nada e enviado. Coberto por `useTPMNotifications.test.ts` (7 casos). A revisao de 05/12 que manteve esta linha estava desatualizada.
 - **WhatsApp**: canal não existe (sem integração/credencial de provedor de WhatsApp Business API) — tratar como requisito novo, fora do escopo de "teste falso". Hoje o teste falha explícito em vez de fingir envio.
 
 ## Criterio de aceite
