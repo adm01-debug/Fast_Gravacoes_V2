@@ -1,17 +1,6 @@
 {
   "common": {
-    "efficiency": "Efficiency",
-    "product": "Product",
-    "reportExported": "Report exported!",
-    "report": "Report",
-    "period": "Period",
-    "last7Days": "Last 7 days",
-    "last14Days": "Last 14 days",
-    "last30Days": "Last 30 days",
-    "last90Days": "Last 90 days",
-    "performance": "Performance",
-    "viewDetails": "View Details",
-    "appName": "FAST GRAVAÇÕES",
+    "appName": "Fast Grava ES",
     "loading": "Loading...",
     "error": "Error",
     "success": "Success",
@@ -19,10 +8,7 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "edit": "Edit",
-    "duplicate": "Duplicate",
     "add": "Add",
-    "saving": "Saving...",
-    "chat": "Chat",
     "search": "Search",
     "filter": "Filter",
     "clear": "Clear",
@@ -34,16 +20,10 @@
     "no": "No",
     "all": "All",
     "none": "None",
-    "or": "or",
     "actions": "Actions",
     "status": "Status",
     "date": "Date",
     "time": "Time",
-    "quality": "Quality",
-    "photos": "Photos",
-    "costs": "Costs",
-    "tracking": "Tracking",
-    "history": "History",
     "name": "Name",
     "description": "Description",
     "notes": "Notes",
@@ -52,44 +32,17 @@
     "logout": "Logout",
     "noResults": "No results found",
     "required": "Required",
-    "language": "Language",
-    "changeLanguage": "Change language",
     "optional": "Optional",
     "today": "Today",
     "yesterday": "Yesterday",
     "tomorrow": "Tomorrow",
     "week": "Week",
     "month": "Month",
-    "year": "Year",
-    "pieces": "pieces",
-    "minutes": "minutes",
-    "notDefined": "Not defined",
-    "notScheduled": "Not scheduled",
-    "notAssigned": "Not assigned",
-    "order": "Order",
-    "delay": "Delay",
-    "responsible": "Responsible",
-    "items": "items",
-    "piecesShort": "PCS",
-    "close": "Close",
-    "finish": "Finish",
-    "skip": "Skip",
-    "average": "average",
-    "languageCoverageNote": "Brazilian Portuguese is the official language. English and Spanish are partially covered: some screens stay in Portuguese.",
-    "backToPreviousPage": "Go back to the previous page"
-  },
-  "intelligence": {
-    "title": "Intelligence"
-  },
-  "team": {
-    "title": "Team"
+    "year": "Year"
   },
   "auth": {
     "login": "Login",
-    "loginWithGoogle": "Login with Google",
-    "rememberMe": "Remember my email",
     "register": "Register",
-    "systemSlogan": "Quality + Velocity",
     "email": "Email",
     "password": "Password",
     "confirmPassword": "Confirm password",
@@ -103,17 +56,14 @@
     "backToLogin": "Back to login",
     "invalidResetLink": "Invalid or expired reset link",
     "resetEmailSent": "Reset email sent! Check your inbox.",
-    "passwordRequirements": "At least 8 characters, 1 uppercase, 1 lowercase and 1 number",
+    "passwordRequirements": "At least 6 characters, 1 uppercase and 1 number",
     "invalidEmail": "Invalid email",
     "passwordMinLength": "Password must be at least {{min}} characters",
     "passwordMismatch": "Passwords do not match",
     "loginSuccess": "Login successful!",
     "loginError": "Login error",
     "logoutSuccess": "Logout successful!",
-    "resetRequestSent": "Request sent! Awaiting manager approval.",
-    "resetNeedsApproval": "Enter your email. The request will be sent for manager approval.",
-    "resetApprovalNote": "Your request will be reviewed by a manager before the reset email is sent.",
-    "sendRequest": "Send Request"
+    "resetRequestSent": "Request sent! Awaiting manager approval."
   },
   "dashboard": {
     "title": "Dashboard",
@@ -130,12 +80,7 @@
     "weeklyOverview": "Weekly Overview",
     "recentJobs": "Recent Jobs",
     "topOperators": "Top Operators",
-    "machineStatus": "Machine Status",
-    "machineOccupancy": "Machine Occupancy",
-    "noOccupancyData": "No machines with occupancy data",
-    "smartLogistics": "Smart Logistics",
-    "overview": "Overview",
-    "timeline": "Timeline"
+    "machineStatus": "Machine Status"
   },
   "jobs": {
     "title": "Jobs",
@@ -158,7 +103,6 @@
       "high": "High",
       "urgent": "Urgent"
     },
-    "statusUpdated": "Status updated to {{status}}",
     "statuses": {
       "queue": "Queue",
       "ready": "Ready",
@@ -166,13 +110,7 @@
       "production": "In Production",
       "paused": "Paused",
       "finished": "Finished",
-      "cancelled": "Cancelled",
-      "delayed": "Delayed",
-      "rework": "Rework",
-      "buffer": "Buffer",
-      "packaging": "Packaging",
-      "waiting_art": "Waiting for artwork",
-      "waiting_material": "Waiting for material"
+      "cancelled": "Cancelled"
     },
     "lostPieces": "Lost Pieces",
     "producedQuantity": "Produced Quantity",
@@ -185,13 +123,7 @@
     "startProduction": "Start Production",
     "pauseProduction": "Pause Production",
     "finishProduction": "Finish Production",
-    "cancelJob": "Cancel Job",
-    "deleteJob": "Delete Job",
-    "deleteConfirmation": "Are you sure you want to delete job {{order}}? This action cannot be undone.",
-    "detailsFor": "Details for job {{order}}",
-    "instructions": "Instructions",
-    "noJobsFound": "No jobs found",
-    "viewDetailsAndManage": "View details and manage"
+    "cancelJob": "Cancel Job"
   },
   "operators": {
     "title": "Operators",
@@ -206,13 +138,7 @@
     "lossRate": "Loss Rate",
     "averageTime": "Average Time",
     "goals": "Goals",
-    "evolution": "Evolution",
-    "operatorRemoved": "Operator removed",
-    "operatorRemovedDesc": "The operator was successfully removed from the system.",
-    "operatorActivated": "Operator activated",
-    "operatorActivatedDesc": "The operator has been reactivated and can access the system.",
-    "operatorDeactivated": "Operator deactivated",
-    "operatorDeactivatedDesc": "The operator has been temporarily deactivated."
+    "evolution": "Evolution"
   },
   "machines": {
     "title": "Machines",
@@ -298,44 +224,7 @@
     "productivity": "Productivity",
     "efficiency": "Efficiency",
     "losses": "Losses",
-    "oee": {
-      "description": "Overall Equipment Effectiveness",
-      "loadingError": "Unable to load OEE data.",
-      "consolidated": "Consolidated OEE",
-      "aiPerformanceInsight": "Your plant is operating <span class='text-primary font-bold'>{{val}} above</span> the benchmark of the last quarter. The <span class='font-bold text-foreground'>{{tech}}</span> technique is the highlight with <span class='text-indicator-success font-bold'>{{avg}}%</span> overall efficiency.",
-      "losses": "Losses",
-      "loss": "LOSS",
-      "estCost": "Est. Cost",
-      "highImpact": "High Impact",
-      "materialCost": "Material Cost",
-      "machineHour": "Machine Hour",
-      "noLosses": "No losses recorded in the period",
-      "availability": "Availability",
-      "availabilityShort": "Avail.",
-      "performanceBottleneck": "Performance Bottleneck",
-      "simulator": "OEE Simulator",
-      "simulatorDescription": "Simulate the impact of operational improvements on your final OEE.",
-      "openSimulator": "Open Simulator",
-      "closeSimulator": "Close Simulator",
-      "currentOEE": "Current OEE",
-      "projectedOEE": "Projected OEE",
-      "gain": "gain",
-      "drilldownTitle": "Performance Drill-down (OEE Formula)",
-      "generalOEE": "General OEE",
-      "generalOEEDesc": "Overall efficiency of all machines",
-      "availabilityDesc": "Operating Time / Planned Time",
-      "performanceDesc": "Actual Production / Estimated Production",
-      "qualityDesc": "Good Pieces / Total Produced",
-      "availabilityCalculation": "Availability Calculation",
-      "performanceCalculation": "Performance Calculation"
-    },
-    "bi": {
-      "delaysAndCauses": "Delays & Root Causes",
-      "delayList": "Delay List",
-      "rootCauses": "Root Causes",
-      "lossMetrics": "Loss Metrics per Order",
-      "anomallyIdentification": "Critical anomaly identification"
-    }
+    "oee": "OEE"
   },
   "settings": {
     "title": "Settings",
@@ -350,6 +239,7 @@
       "system": "System"
     },
     "integrations": "Integrations",
+    "bitrix24": "Bitrix24",
     "connected": "Connected",
     "disconnected": "Disconnected",
     "sync": "Sync",
@@ -362,19 +252,7 @@
     "forbidden": "You don't have permission for this action.",
     "notFound": "Resource not found.",
     "validation": "Invalid data. Check the fields.",
-    "serverError": "Server error. Please try again later.",
-    "boundary": {
-      "titleGeneric": "We couldn't open this screen",
-      "titleInfra": "Infrastructure Failure",
-      "titleSync": "Synchronization Failure",
-      "descGeneric": "Try again. If the problem continues, send the support code to the technical team.",
-      "descInfra": "We detected instability in the telemetry services. The main system keeps operating; try again and, if it persists, send the support code to the technical team.",
-      "descSync": "The real-time connection was interrupted. Try again to restore the data flow. If it persists, send the support code to the technical team.",
-      "authTitle": "We couldn't load authentication",
-      "authDesc": "Try again. If the problem continues, send the support code to the technical team.",
-      "authHint": "If the problem persists, send the support code to the technical team.",
-      "supportCode": "Support code: {{code}}"
-    }
+    "serverError": "Server error. Please try again later."
   },
   "validation": {
     "required": "Required field",
@@ -387,106 +265,7 @@
     "integer": "Must be an integer",
     "date": "Invalid date",
     "url": "Invalid URL",
-    "passwordLowercase": "Must contain at least one lowercase letter",
     "passwordUppercase": "Must contain at least one uppercase letter",
     "passwordNumber": "Must contain at least one number"
-  },
-  "logistics": {
-    "title": "Logistics Management",
-    "description": "Track and manage all shipments and freight.",
-    "newShipment": "New Shipment",
-    "editShipment": "Edit Shipment",
-    "shipmentDetails": "Shipment Details",
-    "freightCost": "Freight Cost",
-    "insuranceCost": "Insurance Cost",
-    "taxCost": "Tax Cost",
-    "trackingCode": "Tracking Code",
-    "provider": "Carrier",
-    "destination": "Destination",
-    "estimatedDelivery": "Estimated Delivery",
-    "actualDelivery": "Delivery Date",
-    "status": {
-      "pending": "Pending",
-      "in_transit": "In Transit",
-      "delivered": "Delivered",
-      "returned": "Returned",
-      "cancelled": "Cancelled"
-    },
-    "copyLink": "Copy Tracking Link",
-    "markAsDelivered": "Mark as Delivered",
-    "cancelShipment": "Cancel Shipment",
-    "noShipments": "No shipments found",
-    "viewPublicPortal": "View Public Portal",
-    "shipmentCreated": "Shipment created successfully",
-    "shipmentUpdated": "Shipment updated successfully"
-  },
-  "tracking": {
-    "title": "Track your Order",
-    "portalName": "Official Tracking Portal",
-    "description": "Enter the order number and the verification code printed on it to follow the status in real time.",
-    "placeholder": "E.g. ORD-1791726972006",
-    "trackButton": "Track",
-    "trackingButton": "Searching...",
-    "orderNotFound": "No order found with this code.",
-    "errorFetching": "Error fetching order. Try again.",
-    "tooManyRequests": "Too many searches in a row. Wait a few seconds and try again.",
-    "orderNumber": "Order OS",
-    "client": "Client",
-    "product": "Product",
-    "deliveryForecast": "Delivery Forecast",
-    "shippingStatus": "Shipping Status",
-    "supportMessage": "Any questions about your order? Contact your commercial consultant mentioning OS {{order}}.",
-    "steps": {
-      "received": "Received",
-      "production": "Production",
-      "finished": "Finished"
-    },
-    "codePlaceholder": "Verification code (4 characters)",
-    "codeHint": "The 4-character code is printed on the order/label next to the order number. If you have the carrier tracking code instead, that works too.",
-    "missingCode": "Also enter the verification code printed on the order."
-  },
-  "gamification": {
-    "ranking": "Operator Ranking",
-    "shop": "Reward Shop",
-    "history": "Redemption History",
-    "balance": "Your Balance",
-    "level": "LEVEL {{level}}",
-    "xpProgress": "XP PROGRESS",
-    "redeem": "Redeem Now",
-    "redeeming": "Processing...",
-    "insufficientBalance": "Insufficient points balance",
-    "pointsNeeded": "{{points}} pts needed",
-    "sufficientBalance": "Sufficient Balance",
-    "recalculate": "Recalculate",
-    "recalculateHint": "Recalculates this period ranking from the current work orders",
-    "stock": "Stock: {{stock}}",
-    "infiniteStock": "Stock: ∞",
-    "noRanking": "No ranking data for this period",
-    "noAchievements": "No achievements yet",
-    "noRedemptions": "No redemptions made yet",
-    "redemptionSuccess": "Redemption requested successfully! Awaiting approval.",
-    "recentAchievements": "Recent Achievements"
-  },
-  "onboarding": {
-    "welcome": {
-      "title": "Welcome to FAST GRAVAÇÕES!",
-      "content": "Let's take a quick tour to show you the main features of your new Autonomous Factory."
-    },
-    "navigation": {
-      "title": "Main Menu",
-      "content": "Here you access all system modules: Production, Inventory, OEE and much more."
-    },
-    "dashboard": {
-      "title": "Dashboard",
-      "content": "In this area you can see the main performance indicators in real time."
-    },
-    "toolbar": {
-      "title": "Quick Actions",
-      "content": "Shortcuts for favorites, network status, notifications and theme switching."
-    },
-    "newJob": {
-      "title": "Scheduling",
-      "content": "Create new jobs and schedule productions directly from here."
-    }
   }
 }
