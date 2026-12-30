@@ -25,6 +25,12 @@ export function usePagination<T>(items: T[], options: UsePaginationOptions = {})
     pageSizeAtStart: initialPageSize,
   });
 
+  // Esquece a página antiga assim que o filtro muda: só ignorá-la no cálculo
+  // fazia a volta ao filtro anterior restaurá-la.
+  if (!Object.is(state.resetKey, resetKey)) {
+    setState((prev) => ({ ...prev, page: 1, resetKey }));
+  }
+
   const totalPages = Math.max(1, Math.ceil(items.length / state.pageSize));
   const page =
     state.resetKey === resetKey && state.pageSizeAtStart === state.pageSize

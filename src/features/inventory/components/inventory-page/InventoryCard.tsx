@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { QRLabelModal } from '@/components/inventory/QRLabelModal';
 import { InventoryItem, InventoryMovement } from '@/features/inventory/hooks/useInventory';
+import { diasDeCobertura } from '@/features/inventory/utils/diasDeEstoque';
 
 export function InventoryCard({
   item,
@@ -98,10 +99,15 @@ export function InventoryCard({
   };
 
 
+  // 999 é o sentinela que o gatilho grava quando não há consumo medido: exibi-lo
+  // como "999 dias" (em verde) e projetar esgotamento ~2,7 anos à frente era
+  // previsão inventada.
+  const diasDeEstoque = diasDeCobertura(item.days_of_supply);
+
   const depletionDate = useMemo(() => {
-    if (!item.days_of_supply) return null;
-    return addDays(new Date(), item.days_of_supply);
-  }, [item.days_of_supply]);
+    if (!diasDeEstoque) return null;
+    return addDays(new Date(), diasDeEstoque);
+  }, [diasDeEstoque]);
 
   return (
     <Card className={cn(
@@ -142,8 +148,8 @@ export function InventoryCard({
             {onEdit && (
               <Button
                 variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
+                size="icon-sm"
+                className="text-muted-foreground hover:text-primary"
                 aria-label={`Editar ${item.name}`}
                 onClick={() => onEdit(item)}
               >
@@ -153,8 +159,8 @@ export function InventoryCard({
             {onToggleActive && (
               <Button
                 variant="ghost"
-                size="icon"
-                className={`h-8 w-8 ${item.is_active ? 'text-muted-foreground hover:text-destructive' : 'text-muted-foreground hover:text-success'}`}
+                size="icon-sm"
+                className={`${item.is_active ? 'text-muted-foreground hover:text-destructive' : 'text-muted-foreground hover:text-success'}`}
                 aria-label={item.is_active ? `Desativar ${item.name}` : `Reativar ${item.name}`}
                 title={item.is_active
                   ? 'Desativar: some das listas de reposi\u00e7\u00e3o e mant\u00e9m o hist\u00f3rico de movimenta\u00e7\u00f5es'
@@ -164,7 +170,7 @@ export function InventoryCard({
                 <Power className="h-4 w-4" />
               </Button>
             )}
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary" aria-label={`Etiqueta de ${item.name}`} onClick={() => setIsQRModalOpen(true)}>
+            <Button variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-primary" aria-label={`Etiqueta de ${item.name}`} onClick={() => setIsQRModalOpen(true)}>
               <QrCode className="h-4 w-4" />
             </Button>
           </div>
@@ -181,15 +187,15 @@ export function InventoryCard({
           </div>
           <div className="text-right">
             <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Previsão AI</p>
-            {item.days_of_supply !== undefined ? (
+            {diasDeEstoque !== null ? (
               <Tooltip>
                 <TooltipTrigger asChild>
                   <div className={cn(
                     "flex items-center gap-1 text-xs font-bold",
-                    item.days_of_supply < 7 ? "text-primary" : "text-success"
+                    diasDeEstoque < 7 ? "text-primary" : "text-success"
                   )}>
                     <Timer className="h-3 w-3" />
-                    {item.days_of_supply} dias
+                    {diasDeEstoque} dias
                   </div>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -198,7 +204,9 @@ export function InventoryCard({
                 </TooltipContent>
               </Tooltip>
             ) : (
-              <p className="text-xs font-bold text-muted-foreground">Calculando...</p>
+              <p className="text-xs font-bold text-muted-foreground">
+                {item.days_of_supply === undefined ? 'Calculando...' : 'Sem consumo medido'}
+              </p>
             )}
           </div>
         </div>
