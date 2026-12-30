@@ -404,10 +404,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    // A.16.20: o `AuthService.signIn` so consulta o balde DEPOIS do
-    // `checkLockout` — a rajada ja saiu do navegador antes do balde ver nada.
-    // Aqui o balde segura a sexta tentativa seguida sem gerar requisicao.
-    // A borda real continua sendo o lockout do servidor logo abaixo.
+    // A.16.20: o balde de autenticacao existia na lib e nunca era consultado.
+    // Segura a rajada no proprio navegador antes de gerar requisicao; a borda
+    // real continua sendo o lockout do servidor logo abaixo.
     if (!authLimiter.tryAcquire()) {
       const esperaSegundos = Math.max(1, Math.ceil(authLimiter.getWaitTime() / 1000));
       return {
