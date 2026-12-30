@@ -122,7 +122,7 @@ export function MachineAssignmentModal({ operator, open, onOpenChange }: Machine
                         className="w-3 h-3 rounded-full"
                         style={{ backgroundColor: getTechniqueColor(techniqueId) }}
                       />
-                      <h3 className="font-medium text-sm">{getTechniqueName(techniqueId)}</h3>
+                      <h4 className="font-medium text-sm">{getTechniqueName(techniqueId)}</h4>
                       <Badge variant="secondary" className="text-xs">
                         {techMachines?.filter(m => selectedMachines.has(m.id)).length || 0}/{techMachines?.length || 0}
                       </Badge>
