@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useId } from 'react';
+import { useState, useMemo } from 'react';
 import { subDays, isAfter, parseISO, format } from 'date-fns';
 import { AlertTriangle, FileDown, History } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -9,23 +9,13 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { useInventory, useInventoryMovements } from '@/features/inventory/hooks/useInventory';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useRBAC } from '@/features/auth/hooks/useRBAC';
 
 export function InventoryHistoryTable() {
-  const campoUid = useId();
   const [dateFilter, setDateFilter] = useState<'all' | '24h' | '7d' | '30d'>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const { data: movements, isLoading } = useInventoryMovements();
   const { deleteMovement } = useInventory();
   const [rollbackId, setRollbackId] = useState<string | null>(null);
-  // A0545: o rollback nao tinha gate de permissao. A policy de DELETE em
-  // inventory_movements exige role ativa E user_id = auth.uid() — por isso o
-  // botao so aparece para quem tem inventory:delete e para a propria
-  // movimentacao; nas demais linhas o clique sempre terminava em erro.
-  const { user } = useAuth();
-  const { hasPermission } = useRBAC();
-  const podeDesfazer = hasPermission('inventory:delete');
 
   const filteredMovements = useMemo(() => {
     if (!movements) return [];
@@ -46,42 +36,6 @@ export function InventoryHistoryTable() {
 
     return result;
   }, [movements, typeFilter, dateFilter]);
-
-  // O historico cresce sem limite (uma linha por movimentacao). Renderizar tudo
-  // de uma vez trava a aba. A paginacao e local porque o filtro de data/tipo
-  // tambem e local: paginar no servidor quebraria os filtros.
-  const PAGE_SIZE = 50;
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  // Trocar o filtro recomeca a paginacao sem efeito: o estado guarda a chave
-  // do filtro que o gerou e e zerado no render em que a chave muda.
-  const filterKey = `${dateFilter}|${typeFilter}`;
-  const [pageKey, setPageKey] = useState(filterKey);
-  if (pageKey !== filterKey) {
-    setPageKey(filterKey);
-    setVisibleCount(PAGE_SIZE);
-  }
-  const visibleMovements = useMemo(
-    () => filteredMovements.slice(0, visibleCount),
-    [filteredMovements, visibleCount]
-  );
-  const hasMore = visibleCount < filteredMovements.length;
-
-  const sentinelCallback = useCallback(
-    (node: HTMLDivElement | null) => {
-      if (!node) return;
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) {
-            setVisibleCount((c) => c + PAGE_SIZE);
-            observer.disconnect();
-          }
-        },
-        { rootMargin: '200px' }
-      );
-      observer.observe(node);
-    },
-    []
-  );
 
   const handleExportCSV = () => {
     import('@/hooks/utils/inventoryExport').then(module => {
@@ -105,9 +59,9 @@ export function InventoryHistoryTable() {
     <div className="space-y-4">
       <div className="p-4 border-b border-border/50 flex flex-col sm:flex-row gap-4 items-end bg-muted/20">
         <div className="space-y-1 flex-1">
-          <Label htmlFor={`${campoUid}-1`} className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Período</Label>
+          <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Período</Label>
           <Select value={dateFilter} onValueChange={(v) => setDateFilter(v as typeof dateFilter)}>
-            <SelectTrigger id={`${campoUid}-1`} className="bg-background">
+            <SelectTrigger className="bg-background">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -119,9 +73,9 @@ export function InventoryHistoryTable() {
           </Select>
         </div>
         <div className="space-y-1 flex-1">
-          <Label htmlFor={`${campoUid}-2`} className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Operação</Label>
+          <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Operação</Label>
           <Select value={typeFilter} onValueChange={setTypeFilter}>
-            <SelectTrigger id={`${campoUid}-2`} className="bg-background">
+            <SelectTrigger className="bg-background">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -152,7 +106,7 @@ export function InventoryHistoryTable() {
             </tr>
           </thead>
           <tbody className="divide-y divide-border/30">
-            {visibleMovements.map((m) => (
+            {filteredMovements.map((m) => (
               <tr key={m.id} className="hover:bg-muted/10 transition-colors group">
                 <td className="p-4 font-mono text-muted-foreground">
                   {m.created_at ? format(parseISO(m.created_at), 'dd/MM/yy HH:mm') : '-'}
@@ -162,7 +116,7 @@ export function InventoryHistoryTable() {
                 </td>
                 <td className="p-4">
                   <Badge variant="outline" className={cn(
-                    "text-[11px] font-black uppercase tracking-tighter",
+                    "text-[9px] font-black uppercase tracking-tighter",
                     m.type === 'IN' ? "text-success border-success/20 bg-success/5" :
                     m.type === 'OUT' ? "text-red-500 border-red-500/20 bg-red-500/5" :
                     m.type === 'TRANSFER' ? "text-blue-500 border-blue-500/20 bg-blue-500/5" :
@@ -181,26 +135,19 @@ export function InventoryHistoryTable() {
                   {m.profiles?.full_name || 'Sistema'}
                 </td>
                 <td className="p-4 text-right">
-                  {podeDesfazer && m.user_id === user?.id && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={() => setRollbackId(m.id)}
-                    >
-                      <History className="h-4 w-4" />
-                    </Button>
-                  )}
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={() => setRollbackId(m.id)}
+                  >
+                    <History className="h-4 w-4" />
+                  </Button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-        {hasMore && (
-          <div ref={sentinelCallback} className="p-4 text-center text-xs text-muted-foreground">
-            Carregando mais movimentações...
-          </div>
-        )}
       </div>
 
       <Dialog open={!!rollbackId} onOpenChange={(o) => !o && setRollbackId(null)}>
