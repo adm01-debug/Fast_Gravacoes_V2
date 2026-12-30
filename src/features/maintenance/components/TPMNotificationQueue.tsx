@@ -4,11 +4,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { CheckCircle2, XCircle, Clock, Search, RefreshCw, AlertCircle, PlayCircle, BarChart3 } from 'lucide-react';
+import { Clock, Search, RefreshCw, AlertCircle, PlayCircle, BarChart3 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
@@ -25,11 +26,12 @@ export function TPMNotificationQueue() {
           *,
           machine:machines(name, code)
         `)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(50);
       if (error) throw error;
       return data;
     },
-    refetchInterval: 5000
+    refetchInterval: 30000
   });
 
   const retryMutation = useMutation({
@@ -47,6 +49,9 @@ export function TPMNotificationQueue() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tpm-notification-queue'] });
       toast.success('Notificação reenfileirada para tentativa');
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao retentar notificação');
     }
   });
 
