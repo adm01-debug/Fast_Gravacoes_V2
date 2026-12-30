@@ -1,6 +1,8 @@
+ 
 import { useState, useRef, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
@@ -17,14 +19,13 @@ import {
   Scissors,
   X
 } from "lucide-react";
-import { toast } from "sonner";
+import { showErrorToast } from "@/lib/errorHandling";
+import { edgeFunctionFetch } from "@/lib/edgeFunctionFetch";
 
 interface Message {
   role: "user" | "assistant";
   content: string;
 }
-
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/technical-assistant`;
 
 const techniqueSuggestions = [
   { label: "Fiber Laser", icon: Zap, question: "Quais são os parâmetros ideais para gravar aço inox com Fiber Laser?" },
@@ -53,12 +54,8 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
   }, [messages]);
 
   const streamChat = async (userMessages: Message[]) => {
-    const resp = await fetch(CHAT_URL, {
+    const resp = await edgeFunctionFetch("technical-assistant", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-      },
       body: JSON.stringify({ messages: userMessages }),
     });
 
@@ -75,7 +72,10 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();
     let textBuffer = "";
-    let assistantContent = "";
+    // Use an array accumulator to avoid mutating a `let` variable inside a
+    // closure — the React Compiler requires local variables used in closures to
+    // be treated as immutable values.
+    const contentChunks: string[] = [];
 
     while (true) {
       const { done, value } = await reader.read();
@@ -98,7 +98,8 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
           const parsed = JSON.parse(jsonStr);
           const content = parsed.choices?.[0]?.delta?.content as string | undefined;
           if (content) {
-            assistantContent += content;
+            contentChunks.push(content);
+            const assistantContent = contentChunks.join("");
             setMessages(prev => {
               const last = prev[prev.length - 1];
               if (last?.role === "assistant") {
@@ -130,7 +131,7 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
     try {
       await streamChat(updatedMessages);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Erro ao processar mensagem");
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao processar mensagem');
       // Remove the failed assistant message if any
       setMessages(prev => {
         if (prev[prev.length - 1]?.role === "assistant" && !prev[prev.length - 1].content) {
