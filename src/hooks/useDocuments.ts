@@ -17,7 +17,7 @@ async function recusaPorConteudo(file: File): Promise<string | null> {
   if (validacao.isValid) return null;
   return `O conteudo do arquivo nao corresponde ao formato: ${validacao.error}`;
 }
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { createAppError } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
@@ -55,7 +55,6 @@ export interface DocumentVersion {
 }
 
 export const useDocuments = (technicalSheetId?: string) => {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   // Fetch documents
@@ -134,14 +133,10 @@ export const useDocuments = (technicalSheetId?: string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
-      toast({ title: 'Documento enviado com sucesso!' });
+      toast('Documento enviado com sucesso!');
     },
     onError: (error: Error) => {
-      toast({
-        title: 'Erro ao enviar documento',
-        description: createAppError(error).message,
-        variant: 'destructive'
-      });
+      toast.error('Erro ao enviar documento', { description: createAppError(error).message });
     },
   });
 
@@ -168,10 +163,10 @@ export const useDocuments = (technicalSheetId?: string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
-      toast({ title: 'Documento aprovado!' });
+      toast('Documento aprovado!');
     },
     onError: (error: Error) => {
-      toast({ title: 'Erro ao aprovar documento', description: createAppError(error).message, variant: 'destructive' });
+      toast.error('Erro ao aprovar documento', { description: createAppError(error).message });
     },
   });
 
@@ -196,10 +191,10 @@ export const useDocuments = (technicalSheetId?: string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
-      toast({ title: 'Documento rejeitado' });
+      toast('Documento rejeitado');
     },
     onError: (error: Error) => {
-      toast({ title: 'Erro ao rejeitar documento', description: createAppError(error).message, variant: 'destructive' });
+      toast.error('Erro ao rejeitar documento', { description: createAppError(error).message });
     },
   });
 
@@ -234,10 +229,10 @@ export const useDocuments = (technicalSheetId?: string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
-      toast({ title: 'Documento removido!' });
+      toast('Documento removido!');
     },
     onError: (error: Error) => {
-      toast({ title: 'Erro ao remover documento', description: createAppError(error).message, variant: 'destructive' });
+      toast.error('Erro ao remover documento', { description: createAppError(error).message });
     },
   });
 
@@ -262,7 +257,6 @@ export const useDocuments = (technicalSheetId?: string) => {
  * novo, voltando para "pendente" de aprovacao.
  */
 export const useCreateDocumentVersion = () => {
-  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -336,14 +330,10 @@ export const useCreateDocumentVersion = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
       queryClient.invalidateQueries({ queryKey: ['document-versions'] });
-      toast({ title: 'Nova versão criada!' });
+      toast('Nova versão criada!');
     },
     onError: (error: Error) => {
-      toast({
-        title: 'Erro ao criar versão',
-        description: createAppError(error).message,
-        variant: 'destructive'
-      });
+      toast.error('Erro ao criar versão', { description: createAppError(error).message });
     },
   });
 };
