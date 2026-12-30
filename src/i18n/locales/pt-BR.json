@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Fast Gravações",
+    "appName": "Fast Grava ES",
     "loading": "Carregando...",
     "error": "Erro",
     "success": "Sucesso",
@@ -62,8 +62,7 @@
     "passwordMismatch": "As senhas não coincidem",
     "loginSuccess": "Login realizado com sucesso!",
     "loginError": "Erro ao fazer login",
-    "logoutSuccess": "Logout realizado com sucesso!",
-    "resetRequestSent": "Solicitação enviada! Aguarde aprovação do gestor."
+    "logoutSuccess": "Logout realizado com sucesso!"
   },
   "dashboard": {
     "title": "Dashboard Principal",
