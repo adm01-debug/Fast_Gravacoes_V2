@@ -9,11 +9,14 @@ import { AlertTriangle, Save, RotateCcw, Settings2 } from 'lucide-react';
 import { useTechniques } from '@/features/jobs';
 import { useMachines } from '@/features/production';
 import { useState, useId } from 'react';
+import { BUFFER_PERCENT_KEY } from '@/lib/bufferCritico';
 
-interface AlertThresholds {
+export interface AlertThresholds {
   lowBuffer: number; criticalBuffer: number; delayedJobMinutes: number;
   oeeWarning: number; oeeCritical: number; energyPeakKw: number;
   bottleneckRiskMinutes: number; estimatedLoadLimitPercentage: number;
+  /** A.9.108: ocupacao (%) a partir da qual o alerta de buffer e critico. */
+  [BUFFER_PERCENT_KEY]: number;
 }
 
 interface SettingsAlertsTabProps {
@@ -39,6 +42,7 @@ export function SettingsAlertsTab({ thresholds, onThresholdChange, onEntityThres
     { key: 'oeeCritical', label: 'OEE Crítico (%)', desc: 'OEE abaixo deste valor é crítico' },
     { key: 'energyPeakKw', label: 'Pico de Energia (kW)', desc: 'Alerta quando consumo ultrapassar' },
     { key: 'bottleneckRiskMinutes', label: 'Risco de Gargalo (min)', desc: 'Carga total na coluna para considerar gargalo' },
+    { key: BUFFER_PERCENT_KEY, label: 'Buffer Crítico (%)', desc: 'Ocupação do equipamento a partir da qual o buffer é crítico' },
     { key: 'estimatedLoadLimitPercentage', label: 'Limite de Carga Máquina (%)', desc: 'Ocupação máxima recomendada por equipamento' },
   ];
 
@@ -64,7 +68,7 @@ export function SettingsAlertsTab({ thresholds, onThresholdChange, onEntityThres
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <Settings2 className="h-4 w-4 text-primary" />
-            <h4 className="text-sm font-bold">Configuração por Máquina ou Técnica</h4>
+            <h3 className="text-sm font-bold">Configuração por Máquina ou Técnica</h3>
           </div>
           <p className="text-xs text-muted-foreground">Define limites de gargalo específicos para equipamentos ou processos específicos.</p>
 

@@ -103,7 +103,6 @@ describe('ERP Job Create — valid payloads', () => {
 
 // ── Job Create — invalid payloads ─────────────────────────────────────────
 describe('ERP Job Create — invalid payloads', () => {
-  const VALID_UUID = '123e4567-e89b-12d3-a456-426614174000';
   const base = {
     order_number: 'ORD-001',
     client: 'Cliente',
@@ -135,7 +134,7 @@ describe('ERP Job Create — invalid payloads', () => {
 
 // ── Job PATCH — all valid status transitions ──────────────────────────────
 describe('ERP Job PATCH — valid status transitions', () => {
-  const STATUSES = ['queue','ready','scheduled','production','finished','paused','cancelled','delayed','rework'] as const;
+  const STATUSES = ['queue','ready','scheduled','production','finished','paused','cancelled','delayed','rework','waiting_art','waiting_material'] as const;
 
   it.each(STATUSES)('status=%s → valid', (status) => {
     expect(ERPJobPatchSchema.safeParse({ status }).success).toBe(true);
@@ -143,6 +142,16 @@ describe('ERP Job PATCH — valid status transitions', () => {
 
   it('empty patch (all optional) → valid', () => {
     expect(ERPJobPatchSchema.safeParse({}).success).toBe(true);
+  });
+
+  it('dispatch_deadline: aceita AAAA-MM-DD na criacao e no patch, recusa data que nao existe', () => {
+    expect(ERPJobPatchSchema.safeParse({ dispatch_deadline: '2026-12-30' }).success).toBe(true);
+    expect(ERPJobPatchSchema.safeParse({ dispatch_deadline: '2026-02-30' }).success).toBe(false);
+    expect(ERPJobPatchSchema.safeParse({ dispatch_deadline: '30/12/2026' }).success).toBe(false);
+    const criacao = { order_number: 'OS-1', client: 'ACME', product: 'Caneca', quantity: 10, technique_id: 'laser-co2' };
+    const comPrazo = ERPJobRequestSchema.safeParse({ ...criacao, dispatch_deadline: '2026-12-30' });
+    expect(comPrazo.success && comPrazo.data.dispatch_deadline).toBe('2026-12-30');
+    expect(ERPJobRequestSchema.safeParse({ ...criacao, dispatch_deadline: '2026-13-01' }).success).toBe(false);
   });
 
   it('cancelamento com cancel_reason (R1.2) → valid e o motivo e preservado aparado', () => {
@@ -259,7 +268,6 @@ describe('ERP List Response — schema compliance', () => {
 // ── High-volume: 200 random valid job creates ─────────────────────────────
 describe('ERP — 200 random valid job create payloads', () => {
   const PRIORITIES = ['low', 'medium', 'high', 'urgent'] as const;
-  const UUID = '123e4567-e89b-12d3-a456-426614174000';
 
   function randomJob() {
     return {
