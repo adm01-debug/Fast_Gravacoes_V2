@@ -403,6 +403,7 @@ export default function AdminTelemetriaPage() {
                 <TableScroll>
                   <div ref={queryScrollRef} className="h-[400px] overflow-auto">
                   <table className="w-full text-xs">
+                    <caption className="sr-only">Operacoes registradas por hora</caption>
                     <thead className="bg-muted sticky top-0 z-10">
                       <tr>
                         <th className="p-3 text-left">Hora</th>

@@ -9,6 +9,7 @@ import React from 'react';
 const mutateAsync = vi.fn();
 const uploadOwnedFile = vi.fn();
 const validateFileMagicBytes = vi.fn();
+const compressImage = vi.fn();
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() } }));
 // Mock acrescentado na integracao: a #515 passou a amarrar a ocorrencia a
@@ -17,6 +18,13 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: v
 vi.mock('@/features/auth', () => ({ useAuth: () => ({ user: { id: 'user-1' } }) }));
 vi.mock('@/lib/storage', () => ({ uploadOwnedFile: (...a: unknown[]) => uploadOwnedFile(...a) }));
 vi.mock('@/lib/file-validation', () => ({ validateFileMagicBytes: (...a: unknown[]) => validateFileMagicBytes(...a) }));
+// A.1.11: a tela recomprime antes de subir e envia em paralelo; aqui a compressao
+// e identidade e o limite roda com Promise.all para o teste nao depender de canvas.
+vi.mock('@/lib/imageCompression', () => ({
+  compressImage: (...a: unknown[]) => compressImage(...a),
+  mapComLimite: async (itens: readonly unknown[], _l: number, tarefa: (i: unknown, n: number) => Promise<unknown>) =>
+    Promise.all(itens.map(tarefa)),
+}));
 
 // A imagem real pede URL assinada ao Supabase; aqui so o caminho gravado importa.
 vi.mock('@/components/common/StoredEvidenceImage', () => ({
@@ -82,6 +90,7 @@ describe('fotos na ocorrência de turno', () => {
     mutateAsync.mockReset().mockResolvedValue(undefined);
     uploadOwnedFile.mockReset().mockResolvedValue({ path: 'uid-1/occurrences/evidencia.jpg', signedUrl: 'https://exemplo/evidencia.jpg' });
     validateFileMagicBytes.mockReset().mockResolvedValue({ isValid: true });
+    compressImage.mockReset().mockImplementation(async (f: File) => f);
   });
 
   it('anexa a foto e grava o caminho em photos no insert', async () => {
@@ -131,5 +140,30 @@ describe('fotos na ocorrência de turno', () => {
     const caminhos = imagens.map((img) => img.getAttribute('src'));
     expect(caminhos).toContain('uid-1/occurrences/guarda-1.jpg');
     expect(caminhos).toContain('uid-1/occurrences/guarda-2.jpg');
+  });
+});
+
+describe('A.1.11 ? fotos da ocorr?ncia comprimidas e enviadas em paralelo', () => {
+  beforeEach(() => {
+    mutateAsync.mockReset().mockResolvedValue(undefined);
+    validateFileMagicBytes.mockReset().mockResolvedValue({ isValid: true });
+    compressImage.mockReset().mockImplementation(async (f: File) => f);
+    uploadOwnedFile.mockReset().mockImplementation(async (_b: string, path: string) => ({ path, signedUrl: 'https://exemplo/x.jpg' }));
+  });
+
+  it('recomprime cada foto e envia todas de uma vez', async () => {
+    const { container } = render(<OccurrencesPanel />);
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const fotos = [
+      new File(['a'], 'guarda.jpg', { type: 'image/jpeg' }),
+      new File(['b'], 'bancada.png', { type: 'image/png' }),
+    ];
+
+    fireEvent.change(fileInput, { target: { files: fotos } });
+
+    await waitFor(() => expect(uploadOwnedFile).toHaveBeenCalledTimes(2));
+    expect(compressImage).toHaveBeenCalledTimes(2);
+    expect(compressImage.mock.calls.map((c) => (c[0] as File).name)).toEqual(['guarda.jpg', 'bancada.png']);
+    expect(uploadOwnedFile.mock.calls.every((c) => c[0] === 'production-photos')).toBe(true);
   });
 });

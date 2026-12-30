@@ -10,7 +10,7 @@ import { useTechniques } from '@/features/jobs';
 import { useMachines } from '@/features/production';
 import { useState, useId } from 'react';
 
-interface AlertThresholds {
+export interface AlertThresholds {
   lowBuffer: number; criticalBuffer: number; delayedJobMinutes: number;
   oeeWarning: number; oeeCritical: number; energyPeakKw: number;
   bottleneckRiskMinutes: number; estimatedLoadLimitPercentage: number;
