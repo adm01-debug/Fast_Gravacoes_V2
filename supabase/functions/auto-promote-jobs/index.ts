@@ -4,6 +4,8 @@ import { requireCronSecret } from "../_shared/cronAuth.ts"
 
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { authenticate } from "../_shared/auth.ts"
+import { getOrCreateRequestId } from "../_shared/logger.ts"
 
 export const PRIORITY_RANK: Record<string, number> = { urgent: 0, high: 1, medium: 2, low: 3 }
 
@@ -130,26 +132,25 @@ if (import.meta.main) {
         const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
         if (unauthorized) return unauthorized
       } else if (authHeader) {
-        const userClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
-          global: { headers: { Authorization: authHeader } },
+        // A0164: sessao e papeis vem do authenticate() comum.
+        const requestId = getOrCreateRequestId(req)
+        const cors = getCorsHeaders(req)
+        const auth = await authenticate(req, {
+          supabaseUrl,
+          supabaseAnonKey: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+          requestId,
+          corsHeaders: cors,
         })
-        const { data: { user } } = await userClient.auth.getUser()
-        if (!user) {
-          return new Response(JSON.stringify({ error: 'Não autorizado' }), {
+        if (!auth.ok) {
+          return new Response(JSON.stringify({ error: 'Nao autorizado' }), {
             status: 401,
-            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+            headers: { ...cors, 'Content-Type': 'application/json' },
           })
         }
-        const { data: roleRows } = await supabaseClient
-          .from('user_roles')
-          .select('role')
-          .eq('user_id', user.id)
-          .eq('is_active', true)
-        const roles = (roleRows ?? []).map((r: { role: string }) => r.role)
-        if (!roles.some((role) => ['coordinator', 'manager', 'admin'].includes(role))) {
-          return new Response(JSON.stringify({ error: 'Sem permissão' }), {
+        if (!auth.ctx.roles.some((role) => ['coordinator', 'manager', 'admin'].includes(role))) {
+          return new Response(JSON.stringify({ error: 'Sem permissao' }), {
             status: 403,
-            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+            headers: { ...cors, 'Content-Type': 'application/json' },
           })
         }
       } else {
