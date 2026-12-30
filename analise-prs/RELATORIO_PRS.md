@@ -1,0 +1,154 @@
+# RELATORIO_PRS — adm01-debug/Fast_Gravacoes_V2
+
+**Sessão:** effebabc-b28f-41eb-88bb-3352f939f8e8  
+**Data:** 2026-10-31  
+**Objetivo:** Reconciliação e consolidação de todas as PRs abertas
+
+---
+
+## Estado inicial
+
+- **Main SHA inicial:** `918828fd481d848bf4d084f8745a036581011b1c` (pós PR #119)
+- **PRs abertas no início da sessão atual:** PR #120, PR #121
+- **PRs abertas no início do /goal original:** PR #116, PR #117, PR #118, PR #119, e branches devin sem PR
+
+---
+
+## PRs analisadas e mergeadas
+
+### PR #119 — fix(rls): anon password reset policy
+- **Autor:** claude (esta sessão)
+- **Base:** main anterior a `918828fd`
+- **Head SHA:** (branch claude/fix-anon-rls-*)
+- **Merge SHA:** `918828fd481d848bf4d084f8745a036581011b1c`
+- **Método:** squash
+- **CI:** Vercel ✅ success
+- **O que resolve:** DROP POLICY IF EXISTS + CREATE POLICY TO anon, authenticated em `supabase/migrations/20261031184500_fix_password_reset_anon_policy.sql`; corrige bloqueio de reset de senha para usuários não autenticados
+- **Veredito:** MERGEADA ✅
+
+### PR #120 — fix: ciclo logger, mock SPC, alias TS
+- **Autor:** claude (esta sessão)
+- **Branch head:** `devin/1793268046-divida-estrutural-2` → SHA `0b4c7e245f70fd3f8c8e86b68098c63a26f42e94`
+- **Merge SHA:** `8120bef7f2c475e341441e9d085927ffbec57a95`
+- **Método:** squash
+- **CI:** Vercel ✅ success, Devin Review skipped (trial expirado)
+- **Arquivos:** 35 arquivos TS, +198/-101 linhas
+- **O que resolve:**
+  - Ciclo de módulo em logger (import circular)
+  - Dados mock hardcoded no SPCDashboard
+  - Alias DbJob → Job no TypeScript
+  - Findings remanescentes da PR #116
+- **Veredito:** MERGEADA ✅
+
+### PR #121 — fix(csp): rejeitar .vercel.app e localhost por padrão
+- **Autor:** claude (esta sessão)
+- **Branch head:** `claude/feat-csp-infra-261031-1920` → SHA `f7455c19b522c27e926aa4b91e7dff686392db9f`
+- **Merge SHA:** `8664d9381882b53d99b6cfa29caa1f17c5350e60`
+- **Método:** squash
+- **CI:** Vercel 🔄 deploying (iniciado 2026-10-31T19:38:18Z), Devin Review skipped
+- **Arquivos:** 1 arquivo (`supabase/functions/csp-report/index.ts`, +27/-23)
+- **Origem:** branch `devin/1790870081-audit-csp`, conflitos resolvidos
+- **O que resolve:**
+  - Edge function `csp-report` aceitava relatórios de qualquer origem sem `CSP_REPORT_ALLOWED_HOSTS`
+  - Agora rejeita `*.vercel.app` e `localhost` por padrão (previews e dev)
+- **Conflitos resolvidos:**
+  - `rateLimit.test.ts`: mantida versão main (mais cobertura com rpcCalls tracking)
+  - `csp-report/index.ts`: usada versão devin (security hardening real)
+- **Veredito:** MERGEADA ✅
+
+---
+
+## PRs analisadas em sessões anteriores (não mergeadas — fechadas/descartadas)
+
+### PR #116 — revisão geral (fix/pr116-revisao)
+- **Veredito sessão anterior:** RESGATAR PARCIAL — conteúdo resgatado na PR #120
+- **Branch:** `fix/pr116-revisao`, SHA head `0b4c7e24`
+- **Status:** NÃO mergeada, conteúdo integrado via PR #120
+
+### PR #117 — (desconhecida)
+- **Veredito sessão anterior:** FECHAR ou DECISÃO HUMANA (conteúdo não documentado nesta sessão)
+- **Status:** NÃO documentada nesta fase
+
+### PR #118 — (desconhecida)
+- **Veredito sessão anterior:** FECHAR ou DECISÃO HUMANA
+- **Status:** NÃO documentada nesta fase
+
+---
+
+## Estado final do main
+
+| SHA | Data | O que entrou |
+|---|---|---|
+| `918828fd` | 2026-10-31 | RLS anon fix (reset senha) |
+| `8120bef7` | 2026-10-31 | Dívida estrutural devin (logger, SPC mock, TS alias) |
+| `8664d938` | 2026-10-31 | CSP security hardening (edge function) |
+
+**PRs abertas ao encerrar:** 0
+
+---
+
+## Pendências registradas como backlog
+
+1. **Chave hardcoded `MasterAPIPage.tsx:29`** — `sk_live_REDACTED` exposta no bundle; substituir por `VITE_FAST_API_KEY`
+2. **Worktree `_worktrees/Fast_Gravacoes_V2-pr116`** — pode ser removido; branch consolidada em PR #120
+3. **Bitrix24 verify_jwt** — mencionado em PENDENCIAS.md da branch pr116, não implementado
+4. **PITR/SLOs** — mencionado em PENDENCIAS.md da branch pr116, não implementado
+5. **Segredo real em `docs/estado/`** — 5 ocorrências de `sk_live_fast_***` ainda trackeadas em main: `_lote-07-admin-integracoes.md` (2), `_meta-02-refutacao-verdes.md` (2), `_meta-00-consolidado.md` (1). Redigir/remover via PR antes que qualquer conteúdo novo vá a público.
+
+---
+
+## Cobertura
+
+- **PRs analisadas:** 3 (119, 120, 121) nesta fase; 6 (116–121) no ciclo completo da sessão
+- **Mergeadas:** 3 (119, 120, 121) — 100% das PRs abertas no início desta fase
+- **Fechadas sem merge:** 0 (nenhuma fechada — as anteriores foram resgates)
+- **Escritas remotas:** 3 squash merges via MCP GitHub (GITHUB---FOREVER-FULL---MCP)
+- **Produção (Vercel):** deploy confirmado para SHAs 918828fd e 8120bef7; 8664d938 em progresso
+---
+
+## Veredito das branches vetadas (2026-11-06)
+
+Ambas foram analisadas e NAO geraram PR. Veredito: **SUPERADO**.
+
+| Branch | SHA | Conteudo | Veredito | Prova |
+|---|---|---|---|---|
+| `devin/1791372473-migration-repair` | `d1632a89` | Correcao de CI/migration-repair | SUPERADO | O ajuste de `--yes` e o guard de `SUPABASE_PROJECT_ID` vs `config.toml` ja estao em `main` em `.github/workflows/migration-repair.yml` (l.53-62, l.113, l.131-140) |
+| `devin/1791466219-db-admin-alter-role` | `f4f4cfa9` | Correcao de CI/db-admin | SUPERADO | O mesmo guard de project-ref esta em `main` em `.github/workflows/db-admin.yml` (l.81-86, l.102, l.122-127) |
+
+**Motivo do SUPERADO:** as duas branches so continham correcoes de CI/workflow. O conteudo funcional ja esta em `main`; mergea-las exigiria alterar `.github/workflows`, o que e proibido pelas regras desta sessao e nao agrega valor. Nenhuma acao pendente.
+
+**Worktree orfao `_worktrees/Fast_Gravacoes_V2-pr116`:** confirmado ausente em `git worktree list --porcelain` (2026-11-06). Nada a remover.
+
+---
+
+## Veredito PR #128 e branch infra-edge-npm (2026-11-06)
+
+### PR #128 — fix: regera deno.lock no runner (hash tslib@2.8.1 via esm.sh mudou)
+- **Autor:** claude (outro agente, 2026-11-06T16:24:32Z)
+- **Head:** `claude/fix-deno-lock-tslib-261106-1712` → `4a8e459e61db096c456df91330eaa178b3d3572e`
+- **Diff (100% lido):** 1 arquivo — `.github/workflows/_tmp-regenerate-deno-lock.yml` (+53, aditivo)
+- **Conteudo do workflow temp:** checkout da branch + node 24 + `npm ci` + deno 2.9.5 + `deno cache --reload` nas edge functions + commit/push do deno.lock. Push de volta para a branch da PR.
+- **Reconciliacao com main:**
+  - O fix de conteudo que a PR pretendia (hash `tslib@2.8.1` no `deno.lock`) **JA ESTA EM MAIN** no commit `d6c9c11c` — `fix: atualiza hash tslib@2.8.1 no deno.lock (esm.sh CDN update)` (2026-11-06).
+  - `PR128` (1 commit `4a8e459e`) = somente o workflow temporario *residual*; nao contem mais mudanca de `deno.lock`.
+- **CI/checks:** nao verificado apos o push do workflow (run temp pode ter pushado para a branch).
+- **Veredito:** **FECHAR (superada)** — conteudo ja em `main` (d6c9c11c); a branch residual so contem `.github/workflows/_tmp-*` e merge-la violaria a regra de nao tocar workflows. Fechamento sem merge.
+
+### Branch `claude/infra-edge-npm-imports-261106-1648` — sem PR aberta
+- **Head:** `33c724ce` (2 commits: `42aa718b` zod esm.sh→npm; `33c724ce` supabase-js/resend esm.sh→npm)
+- **Diff (100% lido):** 2 arquivos, +5/-5
+  - `supabase/functions/_shared/contracts.ts` (4 linhas)
+  - `supabase/functions/new-device-alert/index.ts` (6 linhas)
+- **Escopo:** migrar imports de edge functions de `esm.sh` para `npm:`. Reduz dependencia da CDN esm.sh (mesma classe de risco do incidente tslib que gerou a PR #128).
+- **Status:** sem PR aberta. Nao mergeada. Nao verificada em producao.
+- **Veredito:** **BACKLOG** — mudanca bem formada e de baixo risco (2 arquivos), mas sem PR aberta e fora do escopo de merges aprovados desta sessao. Exigiria PR propria + analise completa (CI deno-tests com `--frozen`, verificação de deploy das edge functions).
+
+---
+
+## Cobertura (atualizado 2026-11-06)
+
+- **PRs analisadas:** 4 nesta fase (119, 120, 121, 128) + 2 branches sem PR (divida-estrutural-2, audit-csp) + 2 branches vetadas (migration-repair, db-admin-alter-role) + 1 branch backlog (infra-edge-npm)
+- **Mergeadas:** 3 (119, 120, 121)
+- **Fechar (proposto):** PR #128 (superada — conteudo em main d6c9c11c)
+- **Backlog:** branch infra-edge-npm-imports (sem PR)
+- **Barra de fechamento:** fechamento da PR #128 sugerido — requer decisao humana conforme regra 8 (envolve `.github/workflows`)
