@@ -1,1 +1,0 @@
-{"nodes": [{"id": "$graphify-root$_supabase_migrations_20260924174928_fix_packaging_waste_insert_check_sql", "label": "20260924174928_fix_packaging_waste_insert_check.sql", "file_type": "code", "source_file": "supabase/migrations/20260924174928_fix_packaging_waste_insert_check.sql", "source_location": null}], "edges": []}
