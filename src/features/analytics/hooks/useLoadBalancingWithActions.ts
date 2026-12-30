@@ -109,7 +109,9 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
       const technique = techniques.find(t => t.id === machine.technique_id);
       if (!technique) return;
 
-      const dailyCapacity = technique.medium_threshold || DAILY_CAPACITY_MINUTES;
+      // A.3.27: a capacidade do dia é uma duração (minutos), não um limite de
+      // ocupação (%). `medium_threshold` guarda percentual desde 12/05/2026.
+      const dailyCapacity = DAILY_CAPACITY_MINUTES;
 
       machineLoads.set(machine.id, {
         machine,
@@ -140,7 +142,7 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
 
     // Calculate occupancy rates
     machineLoads.forEach(load => {
-      const dailyCapacity = load.technique.medium_threshold || DAILY_CAPACITY_MINUTES;
+      const dailyCapacity = DAILY_CAPACITY_MINUTES;
       load.occupancyRate = Math.min(100, (load.scheduledMinutes / dailyCapacity) * 100);
       load.availableMinutes = Math.max(0, dailyCapacity - load.scheduledMinutes);
     });
@@ -262,5 +264,7 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
     applyAllForTechnique,
     applyAllSuggestions,
     isApplying: applySuggestionMutation.isPending || applyMultipleSuggestionsMutation.isPending,
+    // indice da sugestao sendo aplicada (para o spinner da linha certa)
+    applyingSuggestion: applySuggestionMutation.isPending ? applySuggestionMutation.variables : undefined,
   };
 }
