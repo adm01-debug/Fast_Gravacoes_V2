@@ -1,21 +1,31 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { useCallback, useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useForm, Controller } from 'react-hook-form';
-import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
 import { DbMachine, DbTechnique } from '@/features/jobs';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/features/auth';
-import { useFormDraft } from '@/hooks/useFormDraft';
 import { toast } from 'sonner';
 import { format, addMinutes, parse } from 'date-fns';
 import { Loader2, Plus, Zap } from 'lucide-react';
-import { quickJobSchema, type QuickJobFormValues } from './quickJobSchema';
+
+const quickJobSchema = z.object({
+  order_number: z.string().min(1, 'OS obrigatória'),
+  client: z.string().min(1, 'Cliente obrigatório'),
+  product: z.string().min(1, 'Produto obrigatório'),
+  quantity: z.string().min(1, 'Qtd obrigatória'),
+  technique_id: z.string().min(1, 'Técnica obrigatória'),
+  machine_id: z.string().min(1, 'Máquina obrigatória'),
+  start_time: z.string().min(1, 'Início obrigatório'),
+  end_time: z.string().min(1, 'Fim obrigatório'),
+});
+
+type QuickJobFormValues = z.infer<typeof quickJobSchema>;
 
 interface QuickJobDrawerProps {
   open: boolean;
@@ -40,17 +50,9 @@ export function QuickJobDrawer({
 }: QuickJobDrawerProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // A.18.122: o agendamento rapido tem 8 campos e fecha sem aviso ao trocar de
-  // dia; a aba fechada no meio perdia OS, cliente, produto e horario.
-  const { user } = useAuth();
-  const { draft: rascunho, saveDraft: salvarRascunho, clearDraft: limparRascunho } =
-    useFormDraft<QuickJobFormValues>({ formId: 'quick-job', userId: user?.id });
-  const rascunhoAvisado = useRef(false);
-  const enviando = useRef(false);
-
-  const { control, handleSubmit, setValue, watch, reset, getValues, formState: { errors } } = useForm<QuickJobFormValues>({
+  const { control, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<QuickJobFormValues>({
     resolver: zodResolver(quickJobSchema),
-    defaultValues: rascunho?.values ?? {
+    defaultValues: {
       order_number: '',
       client: '',
       product: '',
@@ -64,52 +66,6 @@ export function QuickJobDrawer({
 
   const techniqueId = watch('technique_id');
   const availableMachines = machines.filter(m => m.technique_id === techniqueId);
-
-  // A.18.43: agendamento rapido digitado pela metade era descartado ao sair.
-  const sujo = Boolean(watch('order_number') || watch('client') || watch('product') || watch('quantity'));
-  const descartar = useCallback(() => {
-    limparRascunho();
-    reset();
-    if (selectedMachineId) {
-      const machine = machines.find(m => m.id === selectedMachineId);
-      if (machine) {
-        setValue('technique_id', machine.technique_id);
-        setValue('machine_id', machine.id);
-      }
-    }
-    if (selectedTime) {
-      const inicio = `${selectedTime.hour.toString().padStart(2, '0')}:${selectedTime.minute.toString().padStart(2, '0')}`;
-      setValue('start_time', inicio);
-      setValue('end_time', format(addMinutes(parse(inicio, 'HH:mm', new Date()), 60), 'HH:mm'));
-    }
-  }, [reset, setValue, selectedMachineId, selectedTime, machines, limparRascunho]);
-  useDirtyForm(open && sujo, descartar);
-
-  // A.18.122: grava a cada alteracao e apaga quando nada foi digitado. O
-  // agendamento rapido abre pelo calendario (modal), entao o rascunho vale
-  // entre aberturas — quem sai para conferir a OS e volta nao redigita.
-  useEffect(() => {
-    const subscription = watch((values) => {
-      if (enviando.current) return;
-      const util = Boolean(values.order_number || values.client || values.product || values.quantity);
-      if (util) salvarRascunho(values as QuickJobFormValues);
-      else limparRascunho();
-    });
-    return () => subscription.unsubscribe();
-  }, [watch, salvarRascunho, limparRascunho]);
-
-  useEffect(() => {
-    if (!open || !rascunho || rascunhoAvisado.current) return;
-    rascunhoAvisado.current = true;
-    toast.info('Rascunho do agendamento restaurado: continue de onde parou.');
-  }, [open, rascunho]);
-
-  // Cancelar tem de passar pelo descarte: sem isso o reset do efeito de
-  // abertura nao roda e o texto digitado volta na proxima abertura.
-  const cancelar = useCallback(() => {
-    descartar();
-    onOpenChange(false);
-  }, [descartar, onOpenChange]);
 
   useEffect(() => {
     if (open) {
@@ -135,20 +91,9 @@ export function QuickJobDrawer({
     }
   }, [open, selectedMachineId, selectedTime, machines, setValue, reset]);
 
-  // Com rascunho salvo, fechar o painel nao apaga o que foi digitado: so o
-  // primeiro render apos a restauracao e que nao pode zerar os campos.
-  const restauradoRef = useRef(Boolean(rascunho));
-  useEffect(() => {
-    if (open || !restauradoRef.current) return;
-    restauradoRef.current = false;
-    reset(getValues());
-  }, [open, getValues, reset]);
-
   const onSubmit = async (data: QuickJobFormValues) => {
     setIsSubmitting(true);
-    enviando.current = true;
     try {
-      // O rascunho so cai depois do insert: falha de agenda mantem os dados.
       const { error } = await supabase.from('jobs').insert({
         order_number: data.order_number,
         client: data.client,
@@ -166,17 +111,16 @@ export function QuickJobDrawer({
 
       if (error) {
         if (error.message?.includes('Conflito de agendamento')) {
-          toast.error('Conflito de agendamento: máquina já possui job neste horário.');
+          toast.error(error.message);
           return;
         }
         throw error;
       }
 
       toast.success('Job agendado com sucesso!');
-      limparRascunho();
       onSuccess();
       onOpenChange(false);
-    } catch {
+    } catch (error) {
 
       toast.error('Erro ao agendar job');
     } finally {
@@ -308,9 +252,9 @@ export function QuickJobDrawer({
           </div>
 
           <SheetFooter className="pt-6">
-            <LoadingButton type="button" variant="outline" onClick={cancelar} isLoading={isSubmitting}>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
               Cancelar
-            </LoadingButton>
+            </Button>
             <Button type="submit" className="gradient-primary" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
