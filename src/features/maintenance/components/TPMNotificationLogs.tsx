@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { CheckCircle2, XCircle, Clock, Search, Filter, Download, FileJson, FileSpreadsheet } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, XCircle, Search, FileSpreadsheet } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -114,12 +114,12 @@ export function TPMNotificationLogs() {
                     <div className="flex flex-col">
                       <span className="capitalize">{log.channel}</span>
                       {log.severity === 'correction' && (
-                        <Badge variant="outline" className="text-[9px] h-4 px-1 w-fit bg-amber-500/10 text-amber-600 border-amber-200 uppercase">
+                        <Badge variant="outline" className="text-[9px] h-4 px-1 w-fit bg-warning/10 text-warning border-warning uppercase">
                           Correção
                         </Badge>
                       )}
                       {log.severity === 'critical_approved' && (
-                        <Badge variant="outline" className="text-[9px] h-4 px-1 w-fit bg-emerald-500/10 text-emerald-600 border-emerald-200 uppercase">
+                        <Badge variant="outline" className="text-[9px] h-4 px-1 w-fit bg-success/10 text-success border-success uppercase">
                           Crítico Aprovado
                         </Badge>
                       )}
@@ -136,9 +136,14 @@ export function TPMNotificationLogs() {
                   </TableCell>
                   <TableCell>
                     {log.status === 'success' ? (
-                      <div className="flex items-center text-emerald-500 gap-1">
+                      <div className="flex items-center text-success gap-1">
                         <CheckCircle2 className="h-4 w-4" />
                         <span>Sucesso</span>
+                      </div>
+                    ) : log.status === 'provider_not_configured' ? (
+                      <div className="flex items-center text-warning gap-1" title={log.error_message || undefined}>
+                        <AlertTriangle className="h-4 w-4" />
+                        <span>Sem provedor</span>
                       </div>
                     ) : (
                       <div className="flex items-center text-destructive gap-1" title={log.error_message || undefined}>
