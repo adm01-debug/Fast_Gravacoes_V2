@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { trackingLimiter } from '@/lib/rateLimiter';
@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
-  ArrowLeft,
   Search,
   KeyRound,
   Package,
@@ -25,7 +24,6 @@ import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
 import { Skeleton } from '@/components/ui/skeleton';
-import { SkipLinks } from '@/components/accessibility';
 
 interface TrackingJob {
   id: string;
@@ -150,20 +148,7 @@ export default function PublicTrackingPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-primary/30">
-      {/* A.18b.53: portal aberto por QR/link de fora do app nao tinha atalho
-          nem landmark principal. */}
-      <SkipLinks links={[{ id: "skip-main", label: "Ir para o conteúdo do rastreio", target: "#main-content" }]} />
-      <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-4 py-8 sm:py-16 focus:outline-none">
-        {/* A.18.30: o portal abre por QR/link de fora do app; sem uma saida
-            visivel o visitante ficava preso na tela de rastreio. */}
-        <div className="flex justify-start mb-6">
-          <Button asChild variant="ghost" size="sm" className="h-11 gap-2">
-            <Link to="/">
-              <ArrowLeft className="h-4 w-4" />
-              Ir para o sistema
-            </Link>
-          </Button>
-        </div>
+      <div className="max-w-4xl mx-auto px-4 py-8 sm:py-16">
         {/* Header */}
         <div className="text-center mb-12 animate-fade-in">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-black uppercase tracking-widest mb-4">
@@ -187,7 +172,7 @@ export default function PublicTrackingPage() {
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input
                   placeholder={t('tracking.placeholder')}
-                  className="w-full bg-transparent border-none shadow-none focus-visible:ring-2 focus-visible:ring-ring pl-12 h-12 text-lg font-medium"
+                  className="w-full bg-transparent border-none shadow-none focus-visible:ring-0 pl-12 h-12 text-lg font-medium"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
@@ -203,7 +188,7 @@ export default function PublicTrackingPage() {
               <Input
                 placeholder={t('tracking.codePlaceholder')}
                 aria-label={t('tracking.codePlaceholder')}
-                className="w-full bg-transparent border-none shadow-none focus-visible:ring-2 focus-visible:ring-ring pl-12 h-12 text-lg font-medium tracking-widest"
+                className="w-full bg-transparent border-none shadow-none focus-visible:ring-0 pl-12 h-12 text-lg font-medium tracking-widest"
                 value={code}
                 onChange={(ev) => setCode(ev.target.value)}
                 maxLength={40}
@@ -278,7 +263,7 @@ export default function PublicTrackingPage() {
                       <div key={step.key} className="relative z-10 flex flex-col items-center gap-2">
                         <div className={cn(
                           "h-10 w-10 rounded-full flex items-center justify-center transition-all duration-500 border-2",
-                          isCompleted ? "bg-primary border-primary text-primary-foreground shadow-lg shadow-primary/30 scale-110" : "bg-card border-border text-muted-foreground"
+                          isCompleted ? "bg-primary border-primary text-white shadow-lg shadow-primary/30 scale-110" : "bg-card border-border text-muted-foreground"
                         )}>
                           <Icon className="h-5 w-5" />
                         </div>
@@ -333,7 +318,7 @@ export default function PublicTrackingPage() {
             </div>
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

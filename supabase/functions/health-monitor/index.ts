@@ -8,29 +8,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId } from "../_shared/logger.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
-import type { SupabaseClient } from "npm:@supabase/supabase-js@2.119.0";
 import { toCheckStatus } from "../_shared/checkStatus.ts";
 import { eventoDoMonitor } from "./persistencia.ts";
-
-/**
- * Etapa 213: grava a degradacao em `security_events` com o contrato real da
- * tabela (`event_type`, `severity`, `details`). Devolve o erro em vez de
- * descarta-lo: o monitor precisa saber que a auditoria nao foi gravada.
- */
-export async function auditDegradation(
-  client: { from: (t: string) => { insert: (r: unknown) => Promise<{ error: { message: string } | null }> } },
-  input: { status: string; health: HealthResponse | null; latencyMs: number; requestId: string },
-): Promise<{ error: { message: string } | null }> {
-  const { error } = await client.from("security_events").insert(
-    eventoDoMonitor({
-      status: input.status,
-      latencyMs: input.latencyMs,
-      checks: input.health?.checks ?? {},
-      requestId: input.requestId,
-    }),
-  );
-  return { error: error ?? null };
-}
 
 interface HealthResponse {
   // O health-check responde healthy/degraded/unhealthy; chamadas antigas
@@ -67,17 +46,13 @@ async function forwardToSentry(dsn: string, payload: HealthResponse, requestId: 
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Sentry-Auth": auth },
       body: JSON.stringify(event),
-      signal: AbortSignal.timeout(5_000),
     });
   } catch {
     // Swallow — Sentry outages must never fail the monitor.
   }
 }
 
-// `import.meta.main` evita abrir o listener quando o modulo e importado
-// pelo teste (etapa 213). A guarda foi perdida num merge e o step de teste da
-// cadeia de alerta voltou a morrer em NotCapable: Requires net access.
-if (import.meta.main) Deno.serve(async (req) => {
+Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
@@ -104,8 +79,6 @@ if (import.meta.main) Deno.serve(async (req) => {
   try {
     const res = await fetch(`${supabaseUrl}/functions/v1/health-check`, {
       headers: { Authorization: `Bearer ${serviceRoleKey}` },
-      // O monitor mede latencia: sem teto, ele mesmo trava sem reportar.
-      signal: AbortSignal.timeout(15_000),
     });
     health = (await res.json()) as HealthResponse;
     latencyMs = Date.now() - startedAt;
@@ -135,13 +108,14 @@ if (import.meta.main) Deno.serve(async (req) => {
     // severity (NOT NULL) e details. O insert anterior passava colunas
     // inexistentes e a degradacao nunca era auditada. O payload fica em
     // persistencia.ts para o teste travar o formato (etapa 213).
-    const { error: auditError } = await auditDegradation(
-      supabase as unknown as Parameters<typeof auditDegradation>[0],
-      { status, health, latencyMs, requestId },
+    await supabase.from("security_events").insert(
+      eventoDoMonitor({
+        status,
+        latencyMs,
+        checks: health?.checks ?? {},
+        requestId,
+      }),
     );
-    if (auditError) {
-      log.warn("health_audit_failed", { error: auditError.message });
-    }
 
     // Forward to Sentry if DSN configured
     const dsn = Deno.env.get("SENTRY_DSN");
