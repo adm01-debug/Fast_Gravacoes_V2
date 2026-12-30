@@ -12,23 +12,6 @@ dist
 dist-ssr
 *.local
 
-# Test & coverage artifacts
-coverage/
-test-results.json
-
-# Code review artifacts (npm audit / lint dumps)
-audit.json
-lint.txt
-
-# Environment files with secrets
-.env
-.env.local
-.env.*.local
-# Production/staging env files may contain real secrets — never commit them.
-# Use .env.production.example / .env.staging.example for templates.
-.env.production
-.env.staging
-
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
