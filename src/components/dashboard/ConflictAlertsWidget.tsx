@@ -1,4 +1,3 @@
-import { memo } from 'react';
 import { AlertTriangle, Clock, AlertOctagon } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -7,7 +6,7 @@ import { useSchedulingConflicts, SchedulingConflict } from '@/hooks/useSchedulin
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-const ConflictCard = memo(function ConflictCard({ conflict }: { conflict: SchedulingConflict }) {
+const ConflictCard = ({ conflict }: { conflict: SchedulingConflict }) => {
   const isError = conflict.severity === 'error';
   
   return (
@@ -53,10 +52,9 @@ const ConflictCard = memo(function ConflictCard({ conflict }: { conflict: Schedu
       </div>
     </div>
   );
-});
-ConflictCard.displayName = 'ConflictCard';
+};
 
-function ConflictAlertsWidgetComponent() {
+export const ConflictAlertsWidget = () => {
   const { conflicts, hasConflicts, errorCount, warningCount } = useSchedulingConflicts();
 
   return (
@@ -102,7 +100,4 @@ function ConflictAlertsWidgetComponent() {
       </CardContent>
     </Card>
   );
-}
-
-export const ConflictAlertsWidget = memo(ConflictAlertsWidgetComponent);
-ConflictAlertsWidget.displayName = 'ConflictAlertsWidget';
+};
