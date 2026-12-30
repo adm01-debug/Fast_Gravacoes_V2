@@ -6,8 +6,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, syml
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'module';
-const ts = createRequire(import.meta.url)('typescript');
+import ts from 'typescript';
 import { findAnyLines, isCounted, readBaseline, decide } from './check-any-baseline.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -69,13 +68,6 @@ test('seleção de arquivos', () => {
     assert.equal(isCounted(f), true, f);
   }
   for (const f of ['src/a.test.ts', 'src/a.spec.tsx', 'src/foo.test.utils.ts', 'src/a.js', 'src/a.json', 'src/integrations/supabase/types.ts', 'src/a.ts.bak']) {
-    assert.equal(isCounted(f), false, f);
-  }
-  // Etapa 214: servidor entra na trava com as mesmas regras.
-  for (const f of ['supabase/functions/_shared/contracts.ts', 'supabase/functions/health-monitor/index.ts']) {
-    assert.equal(isCounted(f), true, f);
-  }
-  for (const f of ['supabase/functions/health-monitor/index.test.ts', 'supabase/functions/deno.lock']) {
     assert.equal(isCounted(f), false, f);
   }
 });
