@@ -206,8 +206,8 @@ export function AnimatedRoutes() {
 
   // Registra a profundidade de histórico interno (usado pelo useSmartBack)
   useEffect(() => {
-    recordLocation(navType, location.key, location.pathname);
-  }, [navType, location.key, location.pathname]);
+    recordLocation(navType, location.key);
+  }, [navType, location.key]);
 
   // Derived state pattern: compute during render when input changes (React docs recommended)
   if (location.pathname !== prevPath) {
