@@ -11,6 +11,10 @@ export function AIFinancialAdvisor() {
   const insights = useMemo(() => {
     const list = [];
     const techniqueSummaries = getTechniqueCostSummary();
+    // A.9.62: orcamento zerado (base de custo ainda nao cadastrada) renderizava NaN e Infinity.
+    const pct = (parte: number, total: number) =>
+      total > 0 && Number.isFinite(parte) ? `${((parte / total) * 100).toFixed(1)}%` : null;
+
 
     // Profit Insight
     if (techniqueSummaries.length > 0) {
@@ -18,7 +22,7 @@ export function AIFinancialAdvisor() {
       list.push({
         type: 'profit',
         title: `Carga Financeira: ${bestTech.technique_name}`,
-        description: `A técnica ${bestTech.technique_name} representa o maior volume de custos alocados (${((bestTech.total_cost / totalAllocatedCost) * 100).toFixed(1)}%). Sugerimos análise de margem de contribuição.`,
+        description: `A técnica ${bestTech.technique_name} representa o maior volume de custos alocados (${pct(bestTech.total_cost, totalAllocatedCost) ?? 'sem base de rateio'}). Sugerimos análise de margem de contribuição.`,
         icon: <TrendingUp className="h-4 w-4 text-success" />
       });
     }
@@ -30,7 +34,7 @@ export function AIFinancialAdvisor() {
         list.push({
           type: 'cost',
           title: 'Gestão de Utilidades',
-          description: `O pool de ${energyPool.name} está em ${((energyPool.monthly_budget / totalBudget) * 100).toFixed(1)}% do orçamento total. IA sugere monitoramento de pico de demanda.`,
+          description: `O pool de ${energyPool.name} está em ${pct(energyPool.monthly_budget, totalBudget) ?? 'sem orçamento cadastrado'} do orçamento total. IA sugere monitoramento de pico de demanda.`,
           icon: <Wallet className="h-4 w-4 text-warning" />
         });
       }
@@ -50,7 +54,7 @@ export function AIFinancialAdvisor() {
     list.push({
       type: 'forecast',
       title: 'Eficiência de Alocação',
-      description: `Taxa de ocupação financeira em ${((totalAllocatedCost / totalBudget) * 100).toFixed(1)}%. Espaço otimizado para novos contratos de alta complexidade.`,
+      description: `Taxa de ocupação financeira em ${pct(totalAllocatedCost, totalBudget) ?? 'sem orçamento cadastrado'}. Espaço otimizado para novos contratos de alta complexidade.`,
       icon: <LineChart className="h-4 w-4 text-purple-500" />
     });
 
@@ -102,7 +106,7 @@ export function AIFinancialAdvisor() {
           <div className="p-3 rounded-xl bg-gradient-to-r from-primary/20 via-primary/10 to-transparent flex items-center justify-between">
             <div className="flex items-center gap-2">
               <PieChart className="h-4 w-4 text-primary" />
-              <span className="text-xs font-bold uppercase tracking-tighter">Budget Utilization: {((totalAllocatedCost / totalBudget) * 100).toFixed(1)}%</span>
+              <span className="text-xs font-bold uppercase tracking-tighter">Budget Utilization: {totalBudget > 0 ? ((totalAllocatedCost / totalBudget) * 100).toFixed(1) + '%' : '—'}</span>
             </div>
           </div>
         </div>
