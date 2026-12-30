@@ -1,7 +1,7 @@
 import { Ban, DollarSign, Edit2, Plus, Save } from 'lucide-react';
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -77,10 +77,10 @@ export function ABCCostPoolsCard({
             Pools de Custo
           </CardTitle>
           {onNewPool && (
-            <Button size="sm" variant="outline" onClick={onNewPool}>
+            <LoadingButton size="sm" variant="outline" onClick={onNewPool}>
               <Plus className="h-4 w-4 mr-1" />
               Novo pool
-            </Button>
+            </LoadingButton>
           )}
         </div>
       </CardHeader>
@@ -129,18 +129,18 @@ export function ABCCostPoolsCard({
                         onChange={(e) => setEditValue(e.target.value)}
                         className="w-32 h-8 text-sm"
                       />
-                      <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleSave(pool.id)}>
+                      <LoadingButton size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleSave(pool.id)}>
                         <Save className="h-4 w-4" />
-                      </Button>
+                      </LoadingButton>
                     </div>
                   ) : (
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-sm">
                         {Number(pool.monthly_budget).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                       </span>
-                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => handleEdit(pool)}>
+                      <LoadingButton size="icon" variant="ghost" className="h-7 w-7" onClick={() => handleEdit(pool)}>
                         <Edit2 className="h-3 w-3" />
-                      </Button>
+                      </LoadingButton>
                       {onDeactivatePool && (
                         <LoadingButton
                           size="icon"

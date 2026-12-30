@@ -7,7 +7,7 @@ import { ptBR } from 'date-fns/locale';
 import { Clock, Search, RefreshCw, AlertCircle, PlayCircle, BarChart3, BellRing } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useState } from 'react';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -148,16 +148,16 @@ export function TPMNotificationQueue() {
         <Button variant="outline" size="sm" onClick={() => queryClient.invalidateQueries({ queryKey: ['tpm-notification-queue'] })}>
           <RefreshCw className="h-4 w-4 mr-2" /> Atualizar
         </Button>
-        <LoadingButton
+        <Button
           variant="default"
           size="sm"
           onClick={() => checkNowMutation.mutate()}
-          isLoading={checkNowMutation.isPending}
+          disabled={checkNowMutation.isPending}
           title="Verifica agora os prazos de manutenção e enfileira os avisos (o agendador faz isso de hora em hora)"
         >
           <BellRing className="h-4 w-4 mr-2" />
           {checkNowMutation.isPending ? 'Verificando...' : 'Verificar prazos agora'}
-        </LoadingButton>
+        </Button>
       </div>
 
       <div className="rounded-md border bg-card">

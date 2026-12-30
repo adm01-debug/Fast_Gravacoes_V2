@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -196,9 +196,9 @@ export function PasswordResetRequests() {
             <div className="text-center py-8 text-muted-foreground">
               <AlertCircle className="h-12 w-12 mx-auto mb-3 opacity-50" />
               <p>{t('settings.resetRequestsError', 'Não foi possível carregar as solicitações')}</p>
-              <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
+              <LoadingButton variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
                 {t('common.retry', 'Tentar de novo')}
-              </Button>
+              </LoadingButton>
             </div>
           ) : !requests || requests.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
@@ -259,7 +259,7 @@ export function PasswordResetRequests() {
                                 size="sm"
                                 variant="default"
                                 onClick={() => handleApprove(request)}
-                                isLoading={approveMutation.isPending}
+                                disabled={approveMutation.isPending}
                                 className="gap-1"
                               >
                                 {approveMutation.isPending ? (
@@ -273,7 +273,7 @@ export function PasswordResetRequests() {
                                 size="sm"
                                 variant="destructive"
                                 onClick={() => handleRejectClick(request)}
-                                isLoading={rejectMutation.isPending}
+                                disabled={rejectMutation.isPending}
                                 className="gap-1"
                               >
                                 <X className="h-3 w-3" />
@@ -321,13 +321,14 @@ export function PasswordResetRequests() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setRejectDialogOpen(false)}>
+            <LoadingButton variant="outline" onClick={() => setRejectDialogOpen(false)}>
               {t('common.cancel', 'Cancelar')}
-            </Button>
+            </LoadingButton>
             <LoadingButton
               variant="destructive"
               onClick={handleRejectConfirm}
-              isLoading={rejectMutation.isPending}
+              disabled={rejectMutation.isPending}
+              isLoading
             >
               {rejectMutation.isPending ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
