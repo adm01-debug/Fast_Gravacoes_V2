@@ -148,7 +148,7 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.graphify
         continue-on-error: true # grafo é extra: se falhar, o inventário sai sem ele
         env:
-          GRAPHIFY_VERSION: '0.9.48' # mesma versão de graphify.config.json
+          GRAPHIFY_VERSION: '0.9.115' # mesma versão de graphify.config.json
         run: |
           if ! command -v uvx >/dev/null 2>&1; then pip install --quiet --user uv && export PATH="$HOME/.local/bin:$PATH"; fi
           uvx --from "graphifyy[sql]==${GRAPHIFY_VERSION}" graphify update . --force
@@ -509,3 +509,66 @@ jobs:
           git commit --quiet -m "chore(contexto): $novos fonte(s) regerada(s) @ main ${HEAD_MAIN:0:7} [skip ci]"
           git push --quiet "$REMOTE" "HEAD:refs/heads/$CONTEXTO_BRANCH"
           echo "Publicado em $CONTEXTO_BRANCH: $(git rev-parse --short HEAD) (fontes novas: $novos)"
+
+  notify-failure:
+    name: Avisar falha (issue)
+    needs: [gate, codigo, banco, regras, publicar]
+    # Sem isto a falha é silenciosa: ninguém olha a aba Actions todo dia.
+    if: failure()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          ROTULO_WORKFLOW: falha-ci:contexto
+        with:
+          script: |
+            // Uma issue por workflow: enquanto a do rótulo estiver aberta, cada
+            // falha nova vira comentário — não uma issue nova por dia.
+            const rotulos = ['falha-ci', process.env.ROTULO_WORKFLOW];
+            const marcador = `<!-- ${process.env.ROTULO_WORKFLOW} -->`;
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const corpo = [
+              marcador,
+              `\`${context.workflow}\` falhou em ${new Date().toISOString()}.`,
+              '',
+              `- run: ${run}`,
+              `- commit: \`${context.sha.slice(0, 7)}\``,
+              `- evento: \`${context.eventName}\``,
+            ].join('\n');
+            for (const name of rotulos) {
+              await github.rest.issues.createLabel({ ...context.repo, name, color: 'e11d48' }).catch(() => {});
+            }
+            const { data: abertas } = await github.rest.issues.listForRepo({
+              ...context.repo,
+              state: 'open',
+              labels: rotulos.join(','),
+              per_page: 1,
+            });
+            if (abertas.length > 0) {
+              // Janela de 6 h: o contexto.yml roda a cada 30 min e inundaria a
+              // issue com um comentário por execução enquanto a falha durasse.
+              const desde = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
+              const { data: recentes } = await github.rest.issues.listComments({
+                ...context.repo,
+                issue_number: abertas[0].number,
+                since: desde,
+                per_page: 100,
+              });
+              if (recentes.some((c) => (c.body ?? '').includes(marcador))) {
+                core.notice(`Falha já registrada na issue #${abertas[0].number} nas últimas 6 h.`);
+                return;
+              }
+              await github.rest.issues.createComment({ ...context.repo, issue_number: abertas[0].number, body: corpo });
+              core.notice(`Falha registrada na issue #${abertas[0].number}.`);
+            } else {
+              const { data: issue } = await github.rest.issues.create({
+                ...context.repo,
+                title: `[falha-ci] ${context.workflow}`,
+                body: corpo,
+                labels: rotulos,
+              });
+              core.notice(`Issue #${issue.number} aberta para a falha.`);
+            }
