@@ -136,14 +136,14 @@ export function useBlockIP() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ 
-      ipAddress, 
-      reason, 
+    mutationFn: async ({
+      ipAddress,
+      reason,
       isPermanent = false,
-      expiresAt 
-    }: { 
-      ipAddress: string; 
-      reason: string; 
+      expiresAt
+    }: {
+      ipAddress: string;
+      reason: string;
       isPermanent?: boolean;
       expiresAt?: string;
     }) => {
@@ -165,7 +165,7 @@ export function useBlockIP() {
       queryClient.invalidateQueries({ queryKey: ['blocked-ips'] });
       toast.success('IP bloqueado com sucesso');
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Erro ao bloquear IP');
     },
   });
@@ -177,7 +177,7 @@ export function useUnblockIP() {
   return useMutation({
     mutationFn: async (id: string) => {
       const { data: { user } } = await supabase.auth.getUser();
-      
+
       const { error } = await supabase
         .from('blocked_ips')
         .update({
@@ -192,7 +192,7 @@ export function useUnblockIP() {
       queryClient.invalidateQueries({ queryKey: ['blocked-ips'] });
       toast.success('IP desbloqueado com sucesso');
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Erro ao desbloquear IP');
     },
   });
@@ -202,9 +202,9 @@ export function useUpdateRateLimitSetting() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ 
-      id, 
-      ...updates 
+    mutationFn: async ({
+      id,
+      ...updates
     }: Partial<RateLimitSetting> & { id: string }) => {
       const { error } = await supabase
         .from('rate_limit_settings')
@@ -220,7 +220,7 @@ export function useUpdateRateLimitSetting() {
       queryClient.invalidateQueries({ queryKey: ['rate-limit-settings'] });
       toast.success('Configuração atualizada');
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Erro ao atualizar configuração');
     },
   });
@@ -232,7 +232,7 @@ export function useCreateRateLimitSetting() {
   return useMutation({
     mutationFn: async (setting: Omit<RateLimitSetting, 'id' | 'created_at' | 'updated_at' | 'created_by'>) => {
       const { data: { user } } = await supabase.auth.getUser();
-      
+
       const { data, error } = await supabase
         .from('rate_limit_settings')
         .insert({
@@ -249,7 +249,7 @@ export function useCreateRateLimitSetting() {
       queryClient.invalidateQueries({ queryKey: ['rate-limit-settings'] });
       toast.success('Configuração criada');
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Erro ao criar configuração');
     },
   });
@@ -271,7 +271,7 @@ export function useDeleteRateLimitSetting() {
       queryClient.invalidateQueries({ queryKey: ['rate-limit-settings'] });
       toast.success('Configuração removida');
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || 'Erro ao remover configuração');
     },
   });
