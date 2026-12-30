@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { addDays, subDays, addWeeks, subWeeks } from 'date-fns';
+import { useRegisterShortcutList } from '@/components/shortcuts/KeyboardShortcuts';
 
 interface CalendarHotkeysOptions {
   selectedDate: Date;
@@ -29,75 +30,90 @@ export function useCalendarHotkeys({
 }: CalendarHotkeysOptions) {
   const navigate = useNavigate();
 
+  // Ate esta versao o hook instalava um `keydown` proprio. Alem de duplicar o
+  // sistema central de atalhos (`KeyboardShortcuts`), ele nao aparecia lista de
+  // ajuda nem passava pelo `confirmIfDirty`. Agora cada tecla vira um atalho
+  // registrado — o listener e o help ficam com o provider.
+  const selectedDateRef = useRef(selectedDate);
+  const callbacksRef = useRef({ onDateChange, onFocusSearch, onOpenFilters, onNewJob, onEscape });
+
   useEffect(() => {
-    if (!enabled) return;
+    selectedDateRef.current = selectedDate;
+  }, [selectedDate]);
 
-    const handler = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      const tag = target?.tagName;
-      const isTyping =
-        tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable;
+  useEffect(() => {
+    callbacksRef.current = { onDateChange, onFocusSearch, onOpenFilters, onNewJob, onEscape };
+  }, [onDateChange, onFocusSearch, onOpenFilters, onNewJob, onEscape]);
 
-      if (e.key === 'Escape') {
-        onEscape?.();
-        return;
-      }
+  const current = () => selectedDateRef.current;
+  const cbs = () => callbacksRef.current;
 
-      // Allow "/" focus even when not typing
-      if (e.key === '/' && !isTyping) {
-        e.preventDefault();
-        onFocusSearch?.();
-        return;
-      }
+  // Um atalho por tecla; o array e recriado a cada render, mas o hook so
+  // re-registra quando keys/description/category mudam (strings estaveis).
+  const shortcuts = enabled
+    ? [
+        {
+          keys: ['ArrowLeft'],
+          description: 'Dia anterior (Shift = semana anterior)',
+          category: 'navigation' as const,
+          action: () => cbs().onDateChange(subDays(current(), 1)),
+        },
+        {
+          keys: ['Shift+ArrowLeft'],
+          description: 'Semana anterior',
+          category: 'navigation' as const,
+          action: () => cbs().onDateChange(subWeeks(current(), 1)),
+        },
+        {
+          keys: ['ArrowRight'],
+          description: 'Dia seguinte (Shift = semana seguinte)',
+          category: 'navigation' as const,
+          action: () => cbs().onDateChange(addDays(current(), 1)),
+        },
+        {
+          keys: ['Shift+ArrowRight'],
+          description: 'Semana seguinte',
+          category: 'navigation' as const,
+          action: () => cbs().onDateChange(addWeeks(current(), 1)),
+        },
+        {
+          keys: ['t'],
+          description: 'Ir para hoje',
+          category: 'navigation' as const,
+          action: () => cbs().onDateChange(new Date()),
+        },
+        {
+          keys: ['f'],
+          description: 'Abrir filtros do calendario',
+          category: 'view' as const,
+          action: () => cbs().onOpenFilters?.(),
+        },
+        {
+          keys: ['n'],
+          description: 'Nova ordem de servico',
+          category: 'actions' as const,
+          action: () => cbs().onNewJob?.() ?? navigate('/new-job'),
+        },
+        {
+          keys: ['1'],
+          description: 'Visao diaria',
+          category: 'view' as const,
+          action: () => scope !== 'daily' && navigate('/calendar/daily'),
+        },
+        {
+          keys: ['2'],
+          description: 'Visao semanal',
+          category: 'view' as const,
+          action: () => scope !== 'weekly' && navigate('/calendar/weekly'),
+        },
+        {
+          keys: ['3'],
+          description: 'Visao mensal',
+          category: 'view' as const,
+          action: () => scope !== 'monthly' && navigate('/calendar/monthly'),
+        },
+      ]
+    : [];
 
-      if (isTyping) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-
-      switch (e.key) {
-        case 'ArrowLeft':
-          e.preventDefault();
-          onDateChange(e.shiftKey ? subWeeks(selectedDate, 1) : subDays(selectedDate, 1));
-          break;
-        case 'ArrowRight':
-          e.preventDefault();
-          onDateChange(e.shiftKey ? addWeeks(selectedDate, 1) : addDays(selectedDate, 1));
-          break;
-        case 't':
-        case 'T':
-          e.preventDefault();
-          onDateChange(new Date());
-          break;
-        case 'f':
-        case 'F':
-          e.preventDefault();
-          onOpenFilters?.();
-          break;
-        case 'n':
-        case 'N':
-          if (onNewJob) {
-            e.preventDefault();
-            onNewJob();
-          } else {
-            e.preventDefault();
-            navigate('/new-job');
-          }
-          break;
-        case '1':
-          e.preventDefault();
-          if (scope !== 'daily') navigate('/calendar/daily');
-          break;
-        case '2':
-          e.preventDefault();
-          if (scope !== 'weekly') navigate('/calendar/weekly');
-          break;
-        case '3':
-          e.preventDefault();
-          if (scope !== 'monthly') navigate('/calendar/monthly');
-          break;
-      }
-    };
-
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [enabled, selectedDate, onDateChange, onFocusSearch, onOpenFilters, onNewJob, onEscape, scope, navigate]);
+  useRegisterShortcutList(shortcuts);
 }
