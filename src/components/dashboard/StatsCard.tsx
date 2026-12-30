@@ -89,7 +89,7 @@ function StatsCardComponent({
 
   if (compact) {
     return (
-      <Card
+      <Card 
         tabIndex={0}
         role="region"
         aria-label={`${title}: ${value}${subtitle ? `, ${subtitle}` : ''}`}
@@ -113,11 +113,11 @@ function StatsCardComponent({
               {title}
             </h3>
             <div className="flex items-baseline gap-2">
-              <p className="text-display text-foreground group-hover:scale-105 transition-transform duration-500 origin-left">
+              <p className="text-3xl font-bold tracking-tight text-foreground font-display group-hover:scale-105 transition-transform duration-500 origin-left">
                 {value}
               </p>
               {subtitle && (
-                <p className="text-[11px] font-semibold text-foreground/80 truncate bg-muted/30 px-2 py-0.5 rounded-full">
+                <p className="text-[11px] font-semibold text-muted-foreground/80 truncate bg-muted/30 px-2 py-0.5 rounded-full">
                   {subtitle}
                 </p>
               )}
@@ -129,7 +129,7 @@ function StatsCardComponent({
   }
 
   return (
-    <Card
+    <Card 
       tabIndex={0}
       role="region"
       aria-label={`${title}: ${value}${subtitle ? `, ${subtitle}` : ''}${trend ? `, tendência de ${trend.value}%` : ''}`}
@@ -146,11 +146,11 @@ function StatsCardComponent({
           <h3 className="text-xs font-bold text-muted-foreground truncate uppercase tracking-widest opacity-80">
             {title}
           </h3>
-          <p className="text-display-lg text-foreground group-hover:scale-105 transition-transform duration-500 origin-left">
+          <p className="text-4xl font-bold tracking-tight text-foreground font-display group-hover:scale-105 transition-transform duration-500 origin-left">
             {value}
           </p>
           {subtitle && (
-            <p className="text-sm font-medium text-foreground/80 mt-1 truncate inline-flex bg-muted/30 px-2.5 py-0.5 rounded-full">
+            <p className="text-sm font-medium text-muted-foreground/80 mt-1 truncate inline-flex bg-muted/30 px-2.5 py-0.5 rounded-full">
               {subtitle}
             </p>
           )}

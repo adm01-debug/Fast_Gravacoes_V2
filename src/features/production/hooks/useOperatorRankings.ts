@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useMemo } from 'react';
-import { useAuth } from '@/features/auth';
 
 export interface OperatorRanking {
   operatorId: string;
@@ -17,36 +16,18 @@ export interface OperatorRanking {
 }
 
 export function useOperatorRankings(rankingType: string = 'weekly') {
-  const { user } = useAuth();
-  const isAuthenticated = Boolean(user?.id);
-
   const { data: rankings, isLoading } = useQuery({
     queryKey: ['operator-rankings', rankingType],
     queryFn: async () => {
-      // As linhas historicas de cada periodo ficam gravadas na mesma tabela;
-      // sem filtrar period_end o placar somava/exibia rodizio antigo junto do atual.
-      const { data: latest, error: latestError } = await supabase
-        .from('operator_rankings')
-        .select('period_end')
-        .eq('ranking_type', rankingType)
-        .order('period_end', { ascending: false })
-        .limit(1);
-
-      if (latestError) throw latestError;
-      const periodEnd = latest?.[0]?.period_end;
-      if (!periodEnd) return [];
-
       const { data, error } = await supabase
         .from('operator_rankings')
         .select('*')
         .eq('ranking_type', rankingType)
-        .eq('period_end', periodEnd)
         .order('position', { ascending: true });
 
       if (error) throw error;
       return data ?? [];
     },
-    enabled: isAuthenticated,
   });
 
   const { data: profiles } = useQuery({
@@ -59,7 +40,6 @@ export function useOperatorRankings(rankingType: string = 'weekly') {
       if (error) throw error;
       return data ?? [];
     },
-    enabled: isAuthenticated,
   });
 
   const enrichedRankings = useMemo((): OperatorRanking[] => {
