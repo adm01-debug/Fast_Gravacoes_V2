@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Copy, Paperclip, Activity, ShieldCheck } from "lucide-react";
+import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Mic, MicOff, Download, Copy, Paperclip, Activity, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { FileAnalyzer } from "./FileAnalyzer";
@@ -48,6 +48,106 @@ export function ChatArea({
   const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
   const [diagnosticMode, setDiagnosticMode] = useState(false);
   const [copiedAll, setCopiedAll] = useState(false);
+
+  const [isListening, setIsListening] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const recognitionRef = useRef<{ stop: () => void } | null>(null);
+
+  // O microfone nao pode seguir gravando depois que a tela sai.
+  useEffect(() => () => { recognitionRef.current?.stop(); }, []);
+
+  /**
+   * Entrada por voz no campo de mensagem. A Web Speech API nao existe em todo
+   * navegador e exige HTTPS ou localhost — sem suporte o botao avisa em vez de
+   * ficar inerte.
+   */
+  const toggleDictation = () => {
+    if (isListening) {
+      recognitionRef.current?.stop();
+      return;
+    }
+    interface SpeechCtor {
+      new (): {
+        lang: string;
+        interimResults: boolean;
+        continuous: boolean;
+        onresult: (e: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void;
+        onerror: (e: { error: string }) => void;
+        onend: () => void;
+        start: () => void;
+        stop: () => void;
+      };
+    }
+    const janela = window as unknown as { SpeechRecognition?: SpeechCtor; webkitSpeechRecognition?: SpeechCtor };
+    const Ctor = janela.SpeechRecognition ?? janela.webkitSpeechRecognition;
+    if (!Ctor) {
+      toast.error('Este navegador não tem reconhecimento de voz. Use Chrome ou Edge.');
+      return;
+    }
+    const recognition = new Ctor();
+    recognition.lang = 'pt-BR';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.onresult = (event) => {
+      let texto = '';
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        texto += event.results[i][0].transcript;
+      }
+      const limpo = texto.trim();
+      if (!limpo) return;
+      onInputChange(`${input}${input && !input.endsWith(' ') ? ' ' : ''}${limpo}`);
+    };
+    recognition.onerror = (event) => {
+      if (event.error === 'not-allowed') toast.error('Permissão de microfone negada.');
+      else if (event.error !== 'aborted') toast.error('Não foi possível ouvir o microfone.');
+      setIsListening(false);
+    };
+    recognition.onend = () => setIsListening(false);
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+      setIsListening(true);
+      toast.info('Fale o pedido — o texto aparece no campo abaixo.');
+    } catch {
+      toast.error('Não foi possível iniciar o microfone.');
+    }
+  };
+
+  /** PDF técnico da conversa: histórico numerado, com data e papel de cada fala. */
+  const handleExportPdf = async () => {
+    if (messages.length === 0) {
+      toast.info('Não há conversa para exportar.');
+      return;
+    }
+    setIsExportingPdf(true);
+    try {
+      const { default: jsPDF } = await import('jspdf');
+      const { default: autoTable } = await import('jspdf-autotable');
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      doc.setFontSize(14);
+      doc.text('Relatório Técnico — Assistente IA', 14, 16);
+      doc.setFontSize(9);
+      doc.text(`Gerado em ${new Date().toLocaleString('pt-BR')}`, 14, 22);
+      autoTable(doc, {
+        startY: 28,
+        head: [['#', 'Quando', 'Papel', 'Conteúdo']],
+        body: messages.map((m, i) => [
+          String(i + 1),
+          new Date(m.created_at).toLocaleString('pt-BR'),
+          m.role === 'user' ? 'Usuário' : 'Assistente',
+          m.content,
+        ]),
+        styles: { fontSize: 8, cellPadding: 2 },
+        columnStyles: { 0: { cellWidth: 8 }, 1: { cellWidth: 26 }, 2: { cellWidth: 20 } },
+      });
+      doc.save(`diagnostico-tecnico-${new Date().toISOString().slice(0, 10)}.pdf`);
+      toast.success('PDF técnico gerado');
+    } catch {
+      toast.error('Não foi possível gerar o PDF.');
+    } finally {
+      setIsExportingPdf(false);
+    }
+  };
 
   // Etapa 084: copia a conversa inteira, com quem falou cada parte.
   const handleCopyAll = useCallback(async () => {
@@ -294,8 +394,22 @@ export function ChatArea({
                         }} />
                       </PopoverContent>
                     </Popover>
-                    {/* Etapa 084: o botao de microfone nao tinha acao — nao ha
-                        captura de voz neste chat. Removido em vez de prometer. */}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={toggleDictation}
+                      aria-pressed={isListening}
+                      aria-label={isListening ? 'Parar entrada por voz' : 'Entrada por Voz'}
+                      className={cn(
+                        "h-8 w-8 rounded-xl transition-all",
+                        isListening
+                          ? "text-destructive bg-destructive/10 hover:bg-destructive/20 animate-pulse"
+                          : "text-muted-foreground hover:text-primary hover:bg-primary/10"
+                      )}
+                      title={isListening ? 'Ouvindo — clique para parar' : 'Entrada por Voz'}
+                    >
+                      {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                    </Button>
                   </div>
                 </div>
                 <Button
@@ -333,8 +447,6 @@ export function ChatArea({
                     </span>
                   </div>
                 </div>
-                {/* Etapa 084: "Copiar Tudo" agora copia de verdade.
-                    "Gerar PDF Tecnico" saiu: nao existe gerador de PDF de conversa. */}
                 <div className="flex items-center gap-3">
                   <Button
                     variant="ghost"
@@ -344,6 +456,15 @@ export function ChatArea({
                     onClick={handleCopyAll}
                   >
                     <Copy className="h-3 w-3" /> {copiedAll ? 'Copiado' : 'Copiar Tudo'}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors"
+                    disabled={messages.length === 0 || isExportingPdf}
+                    onClick={() => { void handleExportPdf(); }}
+                  >
+                    {isExportingPdf ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />} Gerar PDF Técnico
                   </Button>
                 </div>
               </div>
