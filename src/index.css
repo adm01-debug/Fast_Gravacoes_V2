@@ -194,6 +194,9 @@
     --shadow-2xs: 0 1px 1px 0 hsl(20 25% 12% / 0.03);
 
     --spacing: 0.25rem;
+    
+    /* ===== FOCUS VISIBLE ===== */
+    --ring-offset: 2px;
   }
 
   .dark {
@@ -435,6 +438,20 @@
     @apply border-border;
     /* Disable tap highlight on touch devices */
     -webkit-tap-highlight-color: transparent;
+  }
+
+  *:focus-visible {
+    outline: 3px solid hsl(var(--primary));
+    outline-offset: 3px;
+    box-shadow: 0 0 0 4px hsl(var(--primary) / 0.2);
+  }
+
+  /* Zebra Striping for Tables */
+  .table-zebra tr:nth-child(even) {
+    background-color: hsl(var(--muted) / 0.4);
+  }
+  .dark .table-zebra tr:nth-child(even) {
+    background-color: hsl(var(--muted) / 0.1);
   }
 
   html {
@@ -1380,10 +1397,8 @@
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--primary) / 0.4);
-}
-
-*:focus-visible {
-  outline: 2px solid hsl(var(--primary)) !important;
-  outline-offset: 2px !important;
-  box-shadow: 0 0 0 4px hsl(var(--primary) / 0.2) !important;
+  .mask-fade-right {
+    mask-image: linear-gradient(to right, black 85%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black 85%, transparent 100%);
+  }
 }
