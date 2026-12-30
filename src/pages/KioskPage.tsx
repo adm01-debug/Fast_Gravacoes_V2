@@ -51,7 +51,6 @@ export default function KioskPage() {
           id: job.id,
           client: job.client,
           product: job.product,
-          orderNumber: job.order_number,
           quantity: job.quantity,
           produced: job.produced_quantity || undefined,
           status: job.status as "ready" | "production" | "paused" | "completed",
@@ -75,7 +74,7 @@ export default function KioskPage() {
       await updateStatus.mutateAsync({ jobId, status: "production" });
       notifyStatusChange(job.client, job.status, "production");
     } catch (error) {
-      if (import.meta.env.DEV) console.error("Error starting production:", error);
+      console.error("Error starting production:", error);
     }
   };
 
@@ -87,7 +86,7 @@ export default function KioskPage() {
       await updateStatus.mutateAsync({ jobId, status: "paused" });
       notifyStatusChange(job.client, job.status, "paused");
     } catch (error) {
-      if (import.meta.env.DEV) console.error("Error pausing production:", error);
+      console.error("Error pausing production:", error);
     }
   };
 
