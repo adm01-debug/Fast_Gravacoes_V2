@@ -37,6 +37,7 @@ import { TraceabilityStatsCards } from '@/components/traceability/TraceabilitySt
 import { LotQRCode } from '@/components/traceability/LotQRCode';
 import { LotLabelPrint } from '@/components/traceability/LotLabelPrint';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
+import { BlockchainIntegrityCard } from '@/components/traceability/BlockchainIntegrityCard';
 import { toast } from 'sonner';
 
 const STATUS_CONFIG: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
@@ -318,8 +319,15 @@ export default function TraceabilityPage() {
           </div>
         </div>
 
-        {/* Stats Cards */}
-        <TraceabilityStatsCards lots={lots || []} />
+        {/* Stats & Integrity */}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          <div className="lg:col-span-3">
+             <TraceabilityStatsCards lots={lots || []} />
+          </div>
+          <div className="lg:col-span-1">
+             <BlockchainIntegrityCard />
+          </div>
+        </div>
 
         {/* Bulk Actions Bar */}
         {selectedIds.size > 0 && (
