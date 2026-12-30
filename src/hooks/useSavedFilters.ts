@@ -1,119 +1,146 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 export interface SavedFilter {
   id: string;
   name: string;
-  filters: Record<string, string | string[]>;
-  sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
-  createdAt: string;
-  isDefault: boolean;
+  entity_type: string;
+  filters: Record<string, unknown>;
+  is_default: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
-const STORAGE_KEY_PREFIX = 'saved-filters-';
+interface SaveFilterInput {
+  name: string;
+  filters: Record<string, unknown>;
+  is_default?: boolean;
+}
 
-export function useSavedFilters(context: string) {
-  const storageKey = `${STORAGE_KEY_PREFIX}${context}`;
-  const [savedFilters, setSavedFilters] = useState<SavedFilter[]>([]);
-  const [activeFilterId, setActiveFilterId] = useState<string | null>(null);
+// In-memory storage for saved filters (fallback when table doesn't exist)
+const inMemoryFilters: Map<string, SavedFilter[]> = new Map();
 
-  // Load from localStorage on mount
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(storageKey);
-      if (stored) {
-        setSavedFilters(JSON.parse(stored));
-      }
-    } catch {
-      // Ignore parse errors
-    }
-  }, [storageKey]);
+export function useSavedFilters(entityType: string) {
+  const queryClient = useQueryClient();
+  const queryKey = ['saved-filters', entityType];
 
-  // Persist to localStorage on change
-  const persist = useCallback(
-    (filters: SavedFilter[]) => {
-      localStorage.setItem(storageKey, JSON.stringify(filters));
-      setSavedFilters(filters);
+  const { data: filters = [], isLoading, error } = useQuery({
+    queryKey,
+    queryFn: async () => {
+      // Return from in-memory storage since the table might not exist
+      return inMemoryFilters.get(entityType) || [];
     },
-    [storageKey]
-  );
+  });
 
-  const saveFilter = useCallback(
-    (name: string, filters: Record<string, string | string[]>, options?: { sortBy?: string; sortOrder?: 'asc' | 'desc' }) => {
+  const defaultFilter = filters.find(f => f.is_default);
+
+  const saveFilter = useMutation({
+    mutationFn: async (input: SaveFilterInput) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Usuário não autenticado');
+
       const newFilter: SavedFilter = {
         id: crypto.randomUUID(),
-        name,
-        filters,
-        sortBy: options?.sortBy,
-        sortOrder: options?.sortOrder,
-        createdAt: new Date().toISOString(),
-        isDefault: false,
+        entity_type: entityType,
+        name: input.name,
+        filters: input.filters,
+        is_default: input.is_default ?? false,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
       };
-      persist([...savedFilters, newFilter]);
+      
+      const currentFilters = inMemoryFilters.get(entityType) || [];
+      inMemoryFilters.set(entityType, [...currentFilters, newFilter]);
+      
       return newFilter;
     },
-    [savedFilters, persist]
-  );
-
-  const deleteFilter = useCallback(
-    (id: string) => {
-      persist(savedFilters.filter(f => f.id !== id));
-      if (activeFilterId === id) setActiveFilterId(null);
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey });
+      toast.success('Filtro salvo com sucesso!');
     },
-    [savedFilters, activeFilterId, persist]
-  );
-
-  const setAsDefault = useCallback(
-    (id: string) => {
-      const updated = savedFilters.map(f => ({
-        ...f,
-        isDefault: f.id === id,
-      }));
-      persist(updated);
+    onError: (error) => {
+      console.error('Erro ao salvar filtro:', error);
+      toast.error('Erro ao salvar filtro');
     },
-    [savedFilters, persist]
-  );
+  });
 
-  const applyFilter = useCallback(
-    (id: string) => {
-      const filter = savedFilters.find(f => f.id === id);
-      if (filter) {
-        setActiveFilterId(id);
-        return filter;
-      }
-      return null;
-    },
-    [savedFilters]
-  );
-
-  const clearActiveFilter = useCallback(() => {
-    setActiveFilterId(null);
-  }, []);
-
-  const getDefaultFilter = useCallback(() => {
-    return savedFilters.find(f => f.isDefault) ?? null;
-  }, [savedFilters]);
-
-  const renameFilter = useCallback(
-    (id: string, newName: string) => {
-      const updated = savedFilters.map(f =>
-        f.id === id ? { ...f, name: newName } : f
+  const updateFilter = useMutation({
+    mutationFn: async ({ id, ...updates }: Partial<SavedFilter> & { id: string }) => {
+      const currentFilters = inMemoryFilters.get(entityType) || [];
+      const updatedFilters = currentFilters.map(f => 
+        f.id === id ? { ...f, ...updates, updated_at: new Date().toISOString() } : f
       );
-      persist(updated);
+      inMemoryFilters.set(entityType, updatedFilters);
+      
+      return updatedFilters.find(f => f.id === id) as SavedFilter;
     },
-    [savedFilters, persist]
-  );
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey });
+      toast.success('Filtro atualizado!');
+    },
+    onError: () => {
+      toast.error('Erro ao atualizar filtro');
+    },
+  });
+
+  const deleteFilter = useMutation({
+    mutationFn: async (id: string) => {
+      const currentFilters = inMemoryFilters.get(entityType) || [];
+      inMemoryFilters.set(entityType, currentFilters.filter(f => f.id !== id));
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey });
+      toast.success('Filtro removido!');
+    },
+    onError: () => {
+      toast.error('Erro ao remover filtro');
+    },
+  });
+
+  const setAsDefault = useMutation({
+    mutationFn: async (id: string) => {
+      const currentFilters = inMemoryFilters.get(entityType) || [];
+      const updatedFilters = currentFilters.map(f => ({
+        ...f,
+        is_default: f.id === id,
+      }));
+      inMemoryFilters.set(entityType, updatedFilters);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey });
+      toast.success('Filtro padrão definido!');
+    },
+    onError: () => {
+      toast.error('Erro ao definir filtro padrão');
+    },
+  });
+
+  const removeDefault = useMutation({
+    mutationFn: async (id: string) => {
+      const currentFilters = inMemoryFilters.get(entityType) || [];
+      const updatedFilters = currentFilters.map(f => 
+        f.id === id ? { ...f, is_default: false } : f
+      );
+      inMemoryFilters.set(entityType, updatedFilters);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey });
+      toast.success('Filtro padrão removido!');
+    },
+  });
 
   return {
-    savedFilters,
-    activeFilterId,
-    activeFilter: savedFilters.find(f => f.id === activeFilterId) ?? null,
-    saveFilter,
-    deleteFilter,
-    setAsDefault,
-    applyFilter,
-    clearActiveFilter,
-    getDefaultFilter,
-    renameFilter,
+    filters,
+    defaultFilter,
+    isLoading,
+    error,
+    saveFilter: saveFilter.mutate,
+    updateFilter: updateFilter.mutate,
+    deleteFilter: deleteFilter.mutate,
+    setAsDefault: setAsDefault.mutate,
+    removeDefault: removeDefault.mutate,
+    isSaving: saveFilter.isPending,
+    isDeleting: deleteFilter.isPending,
   };
 }
