@@ -79,10 +79,27 @@ import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 import { useDashboardPresets, DashboardPreset } from '@/features/admin';
+import { useDashboardSettings } from '@/features/admin/hooks/useDashboardSettings';
+
+/**
+ * A.9.20: traduz as metas salvas em `business_config.kpi_thresholds` para a
+ * referência de ramo que o painel usa. Sem `industry_benchmark` salvo, a
+ * referência é a meta da empresa (oee_target) ou, na falta dela, World Class.
+ */
+function benchmarkFromThresholds(thresholds: Record<string, string | number> | undefined): string {
+  const salvo = thresholds?.industry_benchmark;
+  if (salvo && INDUSTRY_BENCHMARKS[String(salvo)]) return String(salvo);
+  const meta = Number(thresholds?.oee_target);
+  if (!Number.isFinite(meta) || meta <= 0) return 'world_class';
+  const maisProxima = Object.entries(INDUSTRY_BENCHMARKS)
+    .sort(([, a], [, b]) => Math.abs(a.target - meta) - Math.abs(b.target - meta))[0];
+  return maisProxima?.[0] ?? 'world_class';
+}
 
 import { KPIPageSkeleton, ChartSkeleton, TableSkeleton } from '@/components/loading';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { CreateScheduleModal } from '@/features/maintenance/components/CreateScheduleModal';
+import { MachineDowntimeTab } from '@/components/machines/MachineDowntimeTab';
 
 // Lazy load heavy dashboard components
 const OEEMachineTable = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEMachineTable').then(m => ({ default: m.OEEMachineTable })));
@@ -110,6 +127,7 @@ interface OEEPreset {
     machineId?: string;
     techniqueId?: string;
     shift?: string;
+    simValues?: { availability: number; performance: number; quality: number };
   };
 }
 
@@ -169,7 +187,15 @@ const OEEDashboard = memo(function OEEDashboard() {
   const { presets, savePreset, deletePreset } = useDashboardPresets('oee');
   const [showConfig, setShowSimulatorLocal] = useState(false);
   const [showAudit, setShowAudit] = useState(false);
-  const [industryBenchmark, setIndustryBenchmark] = useState('world_class');
+  // A.9.11: o registro de parada da máquina só existia dentro do perfil da
+  // máquina; no painel de OEE não havia como apontar uma parada não planejada.
+  const [downtimeMachineId, setDowntimeMachineId] = useState<string>('');
+  // A.9.20: um hook exportado sem consumidor — `useDashboardSettings` lê as
+  // metas de OEE de `business_config` (chaves com "threshold"). A escolha de
+  // referência do ramo vivia só no estado da tela e voltava a "world_class" a
+  // cada visita, então a meta salva em `/executive` nunca valia aqui.
+  const { thresholds } = useDashboardSettings();
+  const [industryBenchmark, setIndustryBenchmark] = useState(benchmarkFromThresholds(thresholds));
   // Etapa 082: os botões "Agendar Manutenção" e "Ignorar" dos alertas
   // preditivos existiam habilitados e sem ação. Agora abrem o agendamento
   // com a máquina pré-selecionada e dispensam o alerta em manutenção.
@@ -184,6 +210,12 @@ const OEEDashboard = memo(function OEEDashboard() {
   const { trigger: haptic } = useHapticFeedback();
 
   const currentBenchmark = INDUSTRY_BENCHMARKS[industryBenchmark];
+  // Meta da empresa (business_config.kpi_thresholds.oee_target, gravada em
+  // /executive) tem precedência sobre a referência do ramo na comparação de gap.
+  const metaDaEmpresa = Number(thresholds?.oee_target);
+  const metaEfetiva = Number.isFinite(metaDaEmpresa) && metaDaEmpresa > 0
+    ? { ...currentBenchmark, target: metaDaEmpresa, label: 'Meta da empresa' }
+    : currentBenchmark;
 
   const { data, isLoading, error: oeeError, downloadReport } = useOEE(parseInt(period, 10), 30, oeeFilters);
   const { losses, isLoading: lossesLoading } = useProductionLosses(undefined, lossFilters);
@@ -194,12 +226,23 @@ const OEEDashboard = memo(function OEEDashboard() {
     if (p.filters.machineId) setMachineId(p.filters.machineId);
     if (p.filters.techniqueId) setTechniqueId(p.filters.techniqueId);
     if (p.filters.shift) setShift(p.filters.shift);
+    // A.9.98: o simulador era só estado da tela — fechava e o cenário sumia.
+    if (p.filters.simValues) {
+      setSimValues(p.filters.simValues);
+      setShowSimulator(true);
+    }
     toast.success(`Filtro "${p.name}" aplicado`);
   };
 
   const handleSavePreset = () => {
     if (!presetName) return;
-    savePreset({ name: presetName, filters: { period, machineId, techniqueId, shift } });
+    savePreset({
+      name: presetName,
+      // O cenário do simulador só acompanha o preset se o simulador estiver aberto.
+      filters: showSimulator
+        ? { period, machineId, techniqueId, shift, simValues }
+        : { period, machineId, techniqueId, shift },
+    });
     setPresetName('');
     toast.success('Preset salvo com sucesso');
   };
@@ -207,14 +250,21 @@ const OEEDashboard = memo(function OEEDashboard() {
   const handleDownloadReport = useCallback(async (reportFormat: 'excel' | 'pdf' | 'csv') => {
     if (!data) return;
 
-    if (reportFormat === 'csv') {
-      exportOeeCsv(data);
-    } else if (reportFormat === 'pdf') {
-      await exportOeePdf(data, { period, machineId, techniqueId, shift });
-    } else {
-      downloadReport(reportFormat);
+    try {
+      if (reportFormat === 'csv') {
+        exportOeeCsv(data);
+      } else if (reportFormat === 'pdf') {
+        await exportOeePdf(data, { period, machineId, techniqueId, shift });
+      } else {
+        await downloadReport(reportFormat);
+      }
+      toast.success(t('common.reportExported', 'Relatório exportado com sucesso!'));
+    } catch (err) {
+      // A.14.22: antes o sucesso era anunciado mesmo quando nada era gerado.
+      toast.error(t('common.reportExportFailed', 'Não foi possível gerar o relatório.'), {
+        description: err instanceof Error ? err.message : undefined,
+      });
     }
-    toast.success(t('common.reportExported', 'Relatório exportado com sucesso!'));
   }, [data, downloadReport, t, period, machineId, techniqueId, shift]);
 
   // Activate OEE alerts - and optimize rendering
@@ -433,7 +483,7 @@ const OEEDashboard = memo(function OEEDashboard() {
           <CardContent className="py-6 flex flex-col md:flex-row items-center gap-6">
             <div className="flex-1 space-y-2">
               <div className="flex items-center gap-2">
-                 <Badge className="bg-primary/20 text-primary border-primary/30 animate-pulse uppercase text-[10px] font-black">Studio Intelligence 10/10</Badge>
+                 <Badge className="bg-primary/20 text-primary border-primary/30 animate-pulse uppercase text-[10px] font-black">Studio Intelligence</Badge>
                  <h2 className="text-xl font-bold tracking-tight">Análise Preditiva FAST - {data.overallOEE.toFixed(1)}%</h2>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
@@ -493,7 +543,7 @@ const OEEDashboard = memo(function OEEDashboard() {
           <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
             <Card className="border-l-4 border-l-indicator-info bg-indicator-info/10">
               <CardHeader className="p-4 pb-0">
-                <Badge variant="outline" className="text-[9px] font-black uppercase border-indicator-info/30 text-indicator-info">Hyper 10/10</Badge>
+                <Badge variant="outline" className="text-[9px] font-black uppercase border-indicator-info/30 text-indicator-info">Hyper</Badge>
               </CardHeader>
               <CardContent className="p-4 pt-2 flex gap-4">
                 <div className="h-10 w-10 rounded-full bg-indicator-info/20 flex items-center justify-center shrink-0">
@@ -557,7 +607,7 @@ const OEEDashboard = memo(function OEEDashboard() {
         )}
 
         <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
-          <HyperInsights />
+          <HyperInsights data={data} />
         </Suspense></SectionErrorBoundary>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
@@ -577,6 +627,9 @@ const OEEDashboard = memo(function OEEDashboard() {
             <TabsTrigger value="heatmap" className="gap-2 text-xs font-bold uppercase tracking-tight">
               <BarChart3 className="h-4 w-4" /> Produtividade
             </TabsTrigger>
+            <TabsTrigger value="downtime" className="gap-2 text-xs font-bold uppercase tracking-tight">
+              Paradas
+            </TabsTrigger>
             <TabsTrigger value="shifts" className="gap-2 text-xs font-bold uppercase tracking-tight">
               <Clock className="h-4 w-4" /> Comparativo de Turnos
             </TabsTrigger>
@@ -595,7 +648,7 @@ const OEEDashboard = memo(function OEEDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 space-y-6">
                 <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEELossDrilldown filters={lossFilters} /></Suspense></SectionErrorBoundary>
-                <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEELossesChart availabilityLosses={data.availabilityLosses} performanceLosses={data.performanceLosses} qualityLosses={data.qualityLosses} overallOEE={data.overallOEE} /></Suspense></SectionErrorBoundary>
+                <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEELossesChart availabilityLosses={data.availabilityLosses} performanceLosses={data.performanceLosses} qualityLosses={data.qualityLosses} overallOEE={data.overallOEE} filters={lossFilters} /></Suspense></SectionErrorBoundary>
               </div>
               <div className="space-y-6">
                 <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><ParetoLossesChart losses={losses || []} /></Suspense></SectionErrorBoundary>
@@ -605,7 +658,7 @@ const OEEDashboard = memo(function OEEDashboard() {
 
           <TabsContent value="machines" className="space-y-6">
             <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
-              <OEERankingGap machines={data.byMachine} techniques={data.byTechnique} targetOEE={currentBenchmark.target} />
+              <OEERankingGap machines={data.byMachine} techniques={data.byTechnique} targetOEE={metaEfetiva.target} />
             </Suspense></SectionErrorBoundary>
             <SectionErrorBoundary compact><Suspense fallback={<TableSkeleton />}><OEEMachineTable machines={data.byMachine} /></Suspense></SectionErrorBoundary>
             <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEETechniqueComparison techniques={data.byTechnique} worldClassBenchmark={data.worldClassBenchmark} /></Suspense></SectionErrorBoundary>
@@ -621,6 +674,36 @@ const OEEDashboard = memo(function OEEDashboard() {
             </div>
           </TabsContent>
           
+          <TabsContent value="downtime" className="space-y-6">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-bold uppercase tracking-tight">Registro de parada de máquina</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
+                  <span className="text-xs text-muted-foreground">Máquina:</span>
+                  <Select value={downtimeMachineId} onValueChange={setDowntimeMachineId}>
+                    <SelectTrigger className="h-9 max-w-xs">
+                      <SelectValue placeholder="Escolha a máquina" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {data.byMachine.map((m) => (
+                        <SelectItem key={m.machineId} value={m.machineId}>{m.machineName}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                {downtimeMachineId ? (
+                  <MachineDowntimeTab machineId={downtimeMachineId} />
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Escolha a máquina para registrar uma parada (setup, quebra, manutenção) ou encerrar a que está aberta.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           <TabsContent value="shifts" className="space-y-6">
             <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
               <OEEShiftComparison shifts={data.byShift || []} />

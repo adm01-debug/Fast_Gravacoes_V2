@@ -16,7 +16,7 @@ import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { useGamification } from '@/hooks/useGamification';
 import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
-import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Loader2, History, RefreshCw } from 'lucide-react';
+import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Loader2, History, RefreshCw, ClipboardCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
@@ -51,6 +51,8 @@ export default function GamificationPage() {
     periodEnd,
     redeemReward,
     redemptionsQuery,
+    pendingRedemptionsQuery,
+    reviewRedemption,
     calculateRankings,
     isCalculating
   } = useGamification(period);
@@ -235,6 +237,69 @@ export default function GamificationPage() {
               );
             })}
           </div>
+        )}
+
+        {activeTab === 'history' && canRecalculateRankings && (
+          <Card className="glass-card animate-fade-in-up">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <ClipboardCheck className="h-5 w-5 text-primary" />
+                Resgates aguardando aprovação
+                {(pendingRedemptionsQuery.data?.length ?? 0) > 0 && (
+                  <Badge variant="secondary">{pendingRedemptionsQuery.data?.length}</Badge>
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {pendingRedemptionsQuery.data?.map((redemption) => (
+                  <div
+                    key={redemption.id}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-muted/30 border border-border/50"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className={cn('p-2 rounded-lg bg-primary/10', redemption.reward?.color_class)}>
+                        {(() => {
+                          const Icon = getRewardIcon(redemption.reward?.icon || 'trophy');
+                          return <Icon className="h-5 w-5" />;
+                        })()}
+                      </div>
+                      <div>
+                        <p className="font-bold">{redemption.reward?.name || '---'}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {redemption.operator_name || 'Operador'} ·{' '}
+                          {format(new Date(redemption.created_at || new Date()), "dd 'de' MMMM 'às' HH:mm", {
+                            locale: dateLocale,
+                          })}{' '}
+                          · {redemption.points_spent} PTS
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        onClick={() => reviewRedemption.mutate({ id: redemption.id, status: 'approved' })}
+                        disabled={reviewRedemption.isPending}
+                      >
+                        Aprovar
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => reviewRedemption.mutate({ id: redemption.id, status: 'cancelled' })}
+                        disabled={reviewRedemption.isPending}
+                      >
+                        Recusar
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+                {(pendingRedemptionsQuery.data?.length ?? 0) === 0 && (
+                  <p className="text-muted-foreground text-sm">Nenhum resgate pendente de aprovação.</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
         )}
 
         {activeTab === 'history' && (

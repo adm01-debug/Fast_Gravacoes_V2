@@ -16,9 +16,14 @@ vi.mock('@/hooks/useDocuments', () => ({
     error: estado.comErro ? new Error('Failed to fetch') : null,
     refetch,
     deleteDocument: { mutate: vi.fn(), isPending: false },
+    approveDocument: { mutate: vi.fn(), isPending: false },
+    rejectDocument: { mutate: vi.fn(), isPending: false },
   }),
 }));
-vi.mock('@/features/auth', () => ({ useAuth: () => ({ role: 'coordinator', user: { id: 'u1' } }) }));
+vi.mock('@/features/auth', () => ({
+  useAuth: () => ({ role: 'coordinator', user: { id: 'u1' } }),
+  RoleGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
 vi.mock('@/components/documents/DocumentUploadModal', () => ({ DocumentUploadModal: () => null }));
 vi.mock('@/components/documents/DocumentViewer', () => ({ DocumentViewer: () => null }));
 

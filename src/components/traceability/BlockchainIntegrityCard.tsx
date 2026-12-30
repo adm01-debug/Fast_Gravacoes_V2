@@ -1,68 +1,86 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { DemoDataBadge } from '@/components/ui/demo-data-badge';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ShieldCheck, Database, Fingerprint, Lock, Zap, Search } from 'lucide-react';
+import { ShieldCheck, ShieldAlert, Fingerprint, RefreshCw, Loader2 } from 'lucide-react';
+import { useAuditChainVerification } from '@/features/admin/hooks/useAuditTrail';
 
+/**
+ * A.6.16/A.6.17/A.6.18: este card mostrava tres "blocos" com hash escrito no
+ * codigo (0x3f2a...9b1e), "Sync Speed 12 ms" e "Audit Ready SLA 100%" — numeros
+ * inventados sobre integridade, que e justamente a informacao que o auditor
+ * confere. Agora ele chama `verify_audit_chain`, que recalcula o hash de cada
+ * registro e confere o encadeamento previous_hash -> hash no proprio banco.
+ * Sem verificacao feita, o card diz que nao foi conferido.
+ */
 export function BlockchainIntegrityCard() {
+  const { data, isFetching, isError, refetch } = useAuditChainVerification();
+
+  const conferido = data !== undefined;
+  const semHash = data ? Math.max(0, data.total_records - data.verified - data.broken) : 0;
+  const integral = data ? data.broken === 0 : null;
+
   return (
-    <Card className="glass-card border-primary/20 bg-primary/5 relative overflow-hidden group">
-      <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
-        <Database className="h-32 w-32 text-primary" />
-      </div>
+    <Card className="glass-card border-primary/20 bg-primary/5">
       <CardHeader>
         <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
-          <Fingerprint className="h-4 w-4 text-primary animate-pulse" />
-          Blockchain Integrity Monitor (Evo 13/10)
-          <DemoDataBadge />
+          <Fingerprint className="h-4 w-4 text-primary" />
+          Integridade da trilha de auditoria
         </CardTitle>
-        <CardDescription>Validação imutável de genealogia e registros</CardDescription>
+        <CardDescription>Hash de cada registro recalculado e encadeamento conferido no banco</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex flex-col gap-2">
-           {[
-             { label: 'Genesis Block', hash: '0x3f2a...9b1e', status: 'verified' },
-             { label: 'Job Trace #492', hash: '0x7c1d...f4a2', status: 'verified' },
-             { label: 'Material Input', hash: '0x9e8b...2c1d', status: 'syncing' }
-           ].map((block, i) => (
-             <div key={i} className="flex items-center justify-between p-2 rounded-lg bg-background/40 border border-border/50 group/item hover:border-primary/30 transition-all">
-                <div className="flex items-center gap-3">
-                   <div className="p-1.5 rounded bg-primary/10 text-primary">
-                      <Lock className="h-3 w-3" />
-                   </div>
-                   <div className="flex flex-col">
-                      <span className="text-[10px] font-black uppercase tracking-tighter">{block.label}</span>
-                      <span className="text-[9px] font-mono text-muted-foreground">{block.hash}</span>
-                   </div>
-                </div>
-                <Badge variant={block.status === 'verified' ? 'outline' : 'secondary'} className={block.status === 'verified' ? 'text-success border-success/20' : 'animate-pulse'}>
-                   {block.status === 'verified' ? 'VALID' : 'SYNC...'}
-                </Badge>
-             </div>
-           ))}
-        </div>
+        {isError ? (
+          <div className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3">
+            <ShieldAlert className="h-4 w-4 text-destructive mt-0.5" />
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
+              Não foi possível verificar a cadeia agora. O resultado anterior não é exibido para não passar
+              segurança que não foi conferida.
+            </p>
+          </div>
+        ) : !conferido ? (
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            A cadeia ainda não foi conferida nesta sessão. Clique em verificar para recalcular os hashes.
+          </p>
+        ) : (
+          <>
+            <div
+              className={
+                integral
+                  ? 'rounded-xl border border-success/20 bg-success/10 p-3'
+                  : 'rounded-xl border border-destructive/30 bg-destructive/10 p-3'
+              }
+            >
+              <div className="flex items-center gap-2 mb-1">
+                {integral ? (
+                  <ShieldCheck className="h-3.5 w-3.5 text-success" />
+                ) : (
+                  <ShieldAlert className="h-3.5 w-3.5 text-destructive" />
+                )}
+                <span className={integral ? 'text-[10px] font-black text-success uppercase' : 'text-[10px] font-black text-destructive uppercase'}>
+                  {integral ? 'Cadeia íntegra' : `${data.broken} registro(s) fora da cadeia`}
+                </span>
+              </div>
+              <p className="text-[10px] text-muted-foreground">
+                {data.verified} de {data.total_records} registros conferidos
+                {data.first_broken_id ? ` · primeiro problema: ${data.first_broken_id}` : ''}
+              </p>
+            </div>
+            {semHash > 0 && (
+              <Badge variant="outline" className="text-[9px]">
+                {semHash} registro(s) do lote sem hash — anteriores à trilha encadeada
+              </Badge>
+            )}
+          </>
+        )}
 
-        <div className="p-3 rounded-xl bg-success/10 border border-success/20">
-           <div className="flex items-center gap-2 mb-1">
-              <ShieldCheck className="h-3.5 w-3.5 text-success" />
-              <span className="text-[10px] font-black text-success uppercase">Integridade Garantida</span>
-           </div>
-           <p className="text-[9px] text-muted-foreground leading-relaxed">
-             Toda a genealogia de lotes está criptografada e vinculada à Master API industrial, garantindo zero-falsificação em auditorias.
-           </p>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-           <div className="flex flex-col p-2 rounded-lg bg-primary/5 border border-primary/10 text-center">
-              <Zap className="h-3 w-3 mx-auto mb-1 text-primary" />
-              <span className="text-[8px] font-bold text-muted-foreground uppercase">Sync Speed</span>
-              <span className="text-xs font-black text-foreground">12 ms</span>
-           </div>
-           <div className="flex flex-col p-2 rounded-lg bg-primary/5 border border-primary/10 text-center">
-              <Search className="h-3 w-3 mx-auto mb-1 text-primary" />
-              <span className="text-[8px] font-bold text-muted-foreground uppercase">Audit Ready</span>
-              <span className="text-xs font-black text-foreground">SLA 100%</span>
-           </div>
-        </div>
+        <Button size="sm" variant="outline" className="w-full" onClick={() => refetch()} disabled={isFetching}>
+          {isFetching ? (
+            <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" />
+          ) : (
+            <RefreshCw className="h-3.5 w-3.5 mr-2" />
+          )}
+          {conferido ? 'Verificar de novo' : 'Verificar cadeia'}
+        </Button>
       </CardContent>
     </Card>
   );
