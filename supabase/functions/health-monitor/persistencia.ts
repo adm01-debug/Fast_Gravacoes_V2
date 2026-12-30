@@ -45,3 +45,21 @@ export function eventoDoMonitor(input: {
     },
   };
 }
+
+/** Uma coleta, como fica em `edge_health_history`. */
+export interface Coleta {
+  status: string;
+  checks: Record<string, { status?: string }> | null;
+}
+
+/**
+ * Mudou o que esta errado? O monitor roda a cada 5 minutos: auditar toda coleta ruim gravava 288
+ * eventos iguais por dia. So vale registrar quando o veredito ou a lista de problemas muda. Sem a
+ * coleta anterior (primeira vez, ou leitura que falhou), registra: calar seria pior.
+ */
+export function mudouDeEstado(anterior: Coleta | null, atual: Coleta): boolean {
+  if (!anterior) return true;
+  const problemas = (c: Coleta) =>
+    [c.status, ...Object.entries(c.checks ?? {}).filter(([, v]) => v?.status !== "pass").map(([k, v]) => `${k}=${v?.status}`).sort()].join("|");
+  return problemas(anterior) !== problemas(atual);
+}
