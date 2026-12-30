@@ -57,8 +57,6 @@ export default function TPMDashboard() {
     createSchedule,
     updateSchedule,
     deactivateSchedule,
-    cancelSchedule,
-    reactivateSchedule,
     startMaintenance,
     completeMaintenance,
     cancelExecution,
@@ -470,10 +468,6 @@ export default function TPMDashboard() {
               onEditSchedule={setScheduleEmEdicao}
               onDeactivateSchedule={(schedule) => deactivateSchedule.mutate(schedule.id)}
               isDeactivating={deactivateSchedule.isPending}
-              onCancelSchedule={(schedule, motivo) => cancelSchedule.mutate({ id: schedule.id, motivo })}
-              isCancelling={cancelSchedule.isPending}
-              onReactivateSchedule={(schedule) => reactivateSchedule.mutate(schedule.id)}
-              isReactivating={reactivateSchedule.isPending}
             />
           </TabsContent>
 
