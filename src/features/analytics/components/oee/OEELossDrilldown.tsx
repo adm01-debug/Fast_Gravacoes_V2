@@ -2,6 +2,7 @@ import { memo, useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { 
   ChevronRight, 
+  ChevronDown, 
   ArrowLeft, 
   Target, 
   AlertTriangle, 
@@ -34,36 +35,18 @@ interface PathItem {
   type: 'category' | 'reason' | 'job';
 }
 
-interface LossRecord {
-  id: string;
-  quantity: number;
-  loss_type?: string | null;
-  notes?: string | null;
-  job_id: string;
-  job?: { order_number?: string | null; client?: string | null } | null;
-}
-
-interface DrilldownItem {
-  id: string;
-  label: string;
-  sublabel?: string;
-  value: number;
-  type: 'category' | 'reason' | 'job';
-  color: string;
-  icon: React.ComponentType<{ className?: string }>;
-}
-
 export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEELossDrilldownProps) {
   const [path, setPath] = useState<PathItem[]>([]);
   const { losses, isLoading } = useProductionLosses(undefined, filters);
 
+  const currentLevel = path.length > 0 ? path[path.length - 1] : { id: 'root', type: 'root', label: 'Início' };
 
   const drilldownData = useMemo(() => {
     if (!losses) return [];
 
     if (path.length === 0) {
       // Level 0: Categories
-      const categories = losses.reduce((acc: Record<string, number>, loss: LossRecord) => {
+      const categories = losses.reduce((acc: any, loss: any) => {
         const cat = loss.loss_type || (loss.notes?.includes('Qualidade') ? 'quality' : 
                      loss.notes?.includes('Performance') ? 'performance' : 
                      'availability');
@@ -74,7 +57,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
       return Object.entries(categories).map(([id, value]) => ({
         id,
         label: id === 'quality' ? 'Qualidade' : id === 'performance' ? 'Performance' : 'Disponibilidade',
-        value: value as number,
+        value,
         type: 'category' as const,
         color: id === 'quality' ? 'text-warning' : id === 'performance' ? 'text-blue-500' : 'text-red-500',
         icon: id === 'quality' ? Target : id === 'performance' ? Gauge : Clock
@@ -84,14 +67,14 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
     if (path.length === 1 && path[0].type === 'category') {
       // Level 1: Reasons within category
       const category = path[0].id;
-      const filteredLosses = losses.filter((l: LossRecord) => {
+      const filteredLosses = losses.filter((l: any) => {
         const cat = l.loss_type || (l.notes?.includes('Qualidade') ? 'quality' : 
                      l.notes?.includes('Performance') ? 'performance' : 
                      'availability');
         return cat === category;
       });
 
-      const reasons = filteredLosses.reduce((acc: Record<string, number>, loss: LossRecord) => {
+      const reasons = filteredLosses.reduce((acc: any, loss: any) => {
         const reason = loss.notes || 'Causa não especificada';
         acc[reason] = (acc[reason] || 0) + loss.quantity;
         return acc;
@@ -100,19 +83,19 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
       return Object.entries(reasons).map(([id, value]) => ({
         id,
         label: id,
-        value: value as number,
+        value,
         type: 'reason' as const,
         color: 'text-muted-foreground',
         icon: AlertTriangle
-      })).sort((a, b) => (b.value as number) - (a.value as number));
+      })).sort((a: any, b: any) => b.value - a.value);
     }
 
     if (path.length === 2 && path[1].type === 'reason') {
       // Level 2: Jobs for a specific reason
       const reason = path[1].id;
-      const filteredLosses = losses.filter((l: LossRecord) => l.notes === reason);
+      const filteredLosses = losses.filter((l: any) => l.notes === reason);
 
-      return filteredLosses.map((l: LossRecord) => ({
+      return filteredLosses.map((l: any) => ({
         id: l.id,
         label: `Job #${l.job?.order_number || l.job_id.slice(0, 8)}`,
         sublabel: l.job?.client || 'Cliente não informado',
@@ -126,7 +109,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
     return [];
   }, [losses, path]);
 
-  const navigateTo = (item: DrilldownItem) => {
+  const navigateTo = (item: any) => {
     setPath([...path, { id: item.id, label: item.label, type: item.type }]);
   };
 
@@ -231,7 +214,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
               </div>
             ) : drilldownData.length > 0 ? (
               <div className="space-y-2">
-                {drilldownData.map((item: DrilldownItem) => (
+                {drilldownData.map((item: any) => (
                   <button
                     key={item.id}
                     onClick={() => item.type !== 'job' && navigateTo(item)}
