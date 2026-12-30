@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 
 export interface DbShippingProvider {
   id: string;
@@ -34,6 +35,17 @@ export interface DbShipment {
 
 export function useLogistics() {
   const queryClient = useQueryClient();
+
+  // Etapa 298: despacho/status e cadastro de transportadora feitos por outra
+  // pessoa aparecem sem recarregar a tela. As duas tabelas sao publicadas em
+  // `supabase_realtime` pela migration 20261208040000_a298.
+  useRealtimeChannel('shipments-changes', [{ table: 'shipments' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['shipments'] });
+    queryClient.invalidateQueries({ queryKey: ['jobs'] });
+  });
+  useRealtimeChannel('shipping-providers-changes', [{ table: 'shipping_providers' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['shipping-providers'] });
+  });
 
   const providers = useQuery({
     queryKey: ['shipping-providers'],
@@ -125,7 +137,6 @@ export function useLogistics() {
       // on_hold (defeito crítico/cancelamento) e retorna 'blocked' sem
       // alterar nada. Retorna flag para o chamador decidir como informar.
       const blocked = false;
-      const shipment = shipments.data?.find((s) => s.id === id);
       if (data.status) {
         const { data: result, error } = await supabase.rpc('update_shipment_status', {
           p_shipment_id: id,
@@ -137,23 +148,6 @@ export function useLogistics() {
           // metadados não podem ser persistidos "por cima" de um despacho
           // barrado (o usuário veria a edição parcialmente aplicada).
           return { blocked: true };
-        }
-        // Reabrir uma expedição cancelada esbarra na unicidade parcial
-        // `shipments_job_id_ativa_key` (etapa 106): a OS já tem outra
-        // expedição ativa. Melhor recusar com mensagem do que deixar o
-        // Postgres devolver violação de índice única ao operador.
-        if (data.status !== 'cancelled' && shipment?.status === 'cancelled' && shipment.job_id) {
-          const { data: ativas, error: erroAtivas } = await supabase
-            .from('shipments')
-            .select('id')
-            .eq('job_id', shipment.job_id)
-            .neq('status', 'cancelled');
-          if (erroAtivas) throw erroAtivas;
-          if (ativas && ativas.length > 0) {
-            throw new Error(
-              'Esta OS já tem uma expedição ativa. Cancele a outra antes de reabrir esta.',
-            );
-          }
         }
       }
 
