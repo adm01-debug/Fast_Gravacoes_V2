@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { autoRefreshInterval } from "@/lib/queryConfig";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
 import { fetchAllRowsByCursor } from "@/lib/fetchAllRows";
@@ -64,7 +65,7 @@ export function percentile(values: number[], p: number): number | null {
 export function useCronHealthHistory(days = 7) {
   return useQuery<CronHealthTrend[]>({
     queryKey: ["cron-health-history", days],
-    refetchInterval: 300_000,
+    refetchInterval: autoRefreshInterval(300_000),
     retry: false,
     queryFn: async () => {
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();

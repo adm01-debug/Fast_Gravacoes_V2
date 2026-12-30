@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { autoRefreshInterval } from "@/lib/queryConfig";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
 
@@ -33,7 +34,7 @@ export function useCronHealth() {
     // ~8,5 s de banco por minuto — insustentavel num painel de parede. 5 min e
     // o mesmo intervalo que `useCronHealthHistory` ja usa. Enquanto a funcao
     // nao ficar barata (etapa 104), o intervalo longo e a unica protecao.
-    refetchInterval: 300_000,
+    refetchInterval: autoRefreshInterval(300_000),
     queryFn: async () => {
       // `get_cron_health` é uma função customizada; o client tipado ainda não a
       // conhece, por isso a chamada é feita de forma não tipada + validada com Zod.
