@@ -1,18 +1,6 @@
-import { useState, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Database } from '@/integrations/supabase/types';
-import { jobSchema } from '../types/job.schema';
-import { PAGINATION } from '@/constants';
-import type { JobListRow } from '../services/jobsService';
-
-// O corte vai para `filteredJobs`, que e' o que as telas renderizam: precisa
-// carregar as relacoes que a linha lista mostra (`machines(name, code)`), senao
-// o nome da maquina some e a linha validada pelo schema perde campos.
-type Job = JobListRow;
-// Filtro/ordenacao so aceita colunas reais: `machines` vem do join, nao e'
-// coluna, e nao pode virar `.eq('machines', ...)`.
-type JobKey = keyof Database['public']['Tables']['jobs']['Row'];
 
 export interface PaginationOptions {
   page: number;
@@ -35,9 +23,7 @@ export interface PaginatedResult<T> {
 
 const DEFAULT_OPTIONS: PaginationOptions = {
   page: 1,
-  // A.2.60: o 20 estava escrito aqui e outra vez em constants.PAGINATION, que
-  // nenhuma tela lia. Agora o tamanho de pagina da listagem sai da constante.
-  pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
+  pageSize: 20,
   sortBy: 'created_at',
   sortOrder: 'desc',
   search: '',
@@ -57,57 +43,42 @@ export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
       const from = (page - 1) * pageSize;
       const to = from + pageSize - 1;
 
-      let query = supabase
-        .from('jobs')
-        .select('*, machines(name, code)', { count: 'exact' });
+      let query = (supabase
+        .from('jobs') as any)
+        .select('*', { count: 'exact' });
 
-      // Apply search — quote values containing PostgREST structural chars (, ( ) ")
-      // so that e.g. "ACME, Inc" is treated as a literal value, not a filter separator.
-      const term = search.trim();
-      if (term) {
-        const ilikePat = `%${term}%`;
-        const needsQuote = /[,"().:]/.test(term);
-        const v = needsQuote ? `"${ilikePat.replace(/"/g, '""')}"` : ilikePat;
-        query = query.or(`client.ilike.${v},product.ilike.${v},order_number.ilike.${v}`);
+      // Apply search
+      if (search.trim()) {
+        query = query.or(
+          `client.ilike.%${search}%,product.ilike.%${search}%,order_number.ilike.%${search}%`
+        );
       }
 
       // Apply filters
       Object.entries(filters).forEach(([key, value]) => {
         if (value && value.length > 0) {
           if (Array.isArray(value)) {
-            query = query.in(key as JobKey, value);
+            query = query.in(key as any, value);
           } else {
-            query = query.eq(key as JobKey, value);
+            query = query.eq(key as any, value);
           }
         }
       });
 
       // Apply sorting and pagination
       query = query
-        .order(sortBy as JobKey, { ascending: sortOrder === 'asc' })
+        .order(sortBy as any, { ascending: sortOrder === 'asc' })
         .range(from, to);
 
       const { data: jobs, error, count } = await query;
 
       if (error) throw error;
 
-      // Runtime validation
-      const validatedJobs = (jobs || []).map(job => {
-        const result = jobSchema.safeParse(job);
-        if (!result.success) {
-          import('@/lib/logger').then(({ logger }) => {
-            logger.warn('Job validation failed (Paginated)', { error: result.error, jobId: job.id }, 'usePaginatedJobs');
-          });
-          return job as Job;
-        }
-        return result.data as Job;
-      });
-
       const totalCount = count ?? 0;
       const totalPages = Math.ceil(totalCount / pageSize);
 
       return {
-        data: validatedJobs,
+        data: jobs ?? [],
         totalCount,
         totalPages,
         currentPage: page,
