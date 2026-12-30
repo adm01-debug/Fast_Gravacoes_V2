@@ -4,20 +4,6 @@ import { useBottleneckPrediction } from '@/features/analytics/hooks/useBottlenec
 import { useLoadBalancing } from '@/features/analytics/hooks/useLoadBalancing';
 import { useEfficiencyAlertHistory } from '@/features/analytics/hooks/useEfficiencyAlertHistory';
 import { navigateTo } from '@/lib/navigation';
-import { useBusinessConfig } from '@/features/admin';
-
-/** Lê `alert-thresholds` da tela de Configurações (A.3.29). */
-function readThreshold(key: string, fallback: number): number {
-  try {
-    const stored = localStorage.getItem('alert-thresholds');
-    if (!stored) return fallback;
-    const parsed = JSON.parse(stored) as Record<string, unknown>;
-    const value = Number(parsed?.[key]);
-    return Number.isFinite(value) ? value : fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 interface EfficiencyNotificationConfig {
   enableBottleneckAlerts: boolean;
@@ -37,12 +23,6 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
   const { alerts: bottleneckAlerts, criticalCount, warningCount } = useBottleneckPrediction();
   const { suggestions: loadBalancingSuggestions } = useLoadBalancing();
   const { activeAlerts, recordAlert, resolveAlert } = useEfficiencyAlertHistory();
-  // A.3.29: o limite de carga por máquina configurado era gravado e nunca lido.
-  const { getConfig } = useBusinessConfig();
-  const loadLimitPercentage = Number(getConfig(
-    'estimated_load_limit_percentage',
-    readThreshold('estimatedLoadLimitPercentage', 90),
-  ));
 
   // Track previous state to detect changes
   const prevBottleneckCount = useRef<number>(0);
@@ -170,10 +150,6 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
     if (hasInitialized.current) {
       loadBalancingSuggestions.forEach(suggestion => {
         const suggestionId = `${suggestion.jobId}-${suggestion.currentMachineId}-${suggestion.suggestedMachineId}`;
-        // A.3.29: so alerta quando a maquina de origem realmente passa do limite
-        // de carga configurado, e grava a ocupacao para o alerta explicar o numero.
-        const currentOccupancy = Number(suggestion.currentLoad);
-        if (Number.isFinite(currentOccupancy) && currentOccupancy <= loadLimitPercentage) return;
         if (!prevSuggestionIds.current.has(suggestionId)) {
           // Record new suggestion to history
           recordAlert.mutate({
@@ -188,8 +164,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
               client: suggestion.client,
               currentMachineId: suggestion.currentMachineId,
               suggestedMachineId: suggestion.suggestedMachineId,
-              loadDifference: suggestion.loadDifference,
-              occupancy: Number.isFinite(currentOccupancy) ? currentOccupancy : null
+              loadDifference: suggestion.loadDifference
             }
           });
         }
@@ -215,25 +190,17 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
 
     prevLoadBalancingCount.current = currentCount;
     prevSuggestionIds.current = currentIds;
-  }, [loadBalancingSuggestions, settings.enableLoadBalancingAlerts, recordAlert, loadLimitPercentage]);
-
-  // Keep the latest dataset in a ref so the baseline can be seeded from the
-  // data present when initialization completes (not the empty data at mount).
-  const latestDataRef = useRef({ criticalCount, warningCount, bottleneckAlerts, loadBalancingSuggestions });
-  useEffect(() => {
-    latestDataRef.current = { criticalCount, warningCount, bottleneckAlerts, loadBalancingSuggestions };
-  }, [criticalCount, warningCount, bottleneckAlerts, loadBalancingSuggestions]);
+  }, [loadBalancingSuggestions, settings.enableLoadBalancingAlerts, recordAlert]);
 
   // Initialize and run first check after a delay
   useEffect(() => {
+    // Set initial values without triggering notifications
+    prevBottleneckCount.current = (criticalCount ?? 0) + (warningCount ?? 0);
+    prevLoadBalancingCount.current = loadBalancingSuggestions.length;
+    prevBottleneckIds.current = new Set(bottleneckAlerts.map(a => `${a.techniqueId}-${a.date.toISOString().split('T')[0]}`));
+    prevSuggestionIds.current = new Set(loadBalancingSuggestions.map(s => `${s.jobId}-${s.currentMachineId}-${s.suggestedMachineId}`));
+
     const initTimeout = setTimeout(() => {
-      // Seed baselines from the data available at init time, so the first real
-      // dataset that arrives during loading is not flagged as entirely "new".
-      const data = latestDataRef.current;
-      prevBottleneckCount.current = (data.criticalCount ?? 0) + (data.warningCount ?? 0);
-      prevLoadBalancingCount.current = data.loadBalancingSuggestions.length;
-      prevBottleneckIds.current = new Set(data.bottleneckAlerts.map(a => `${a.techniqueId}-${a.date.toISOString().split('T')[0]}`));
-      prevSuggestionIds.current = new Set(data.loadBalancingSuggestions.map(s => `${s.jobId}-${s.currentMachineId}-${s.suggestedMachineId}`));
       hasInitialized.current = true;
     }, 3000);
 
