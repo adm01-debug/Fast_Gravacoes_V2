@@ -3,10 +3,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-
-  FileDown,
-  Layers,
-  History } from 'lucide-react';
+  
+  FileDown, 
+  
+  History} from 'lucide-react';
 import {
   useTechnicalSheetDetails,
   useTechnicalSheetAudit,
@@ -19,7 +19,6 @@ import { toast } from 'sonner';
 import { TechnicalSheetHeader } from '@/components/knowledge/TechnicalSheetHeader';
 import { TechnicalSheetTab } from '@/components/knowledge/TechnicalSheetTab';
 import { TechnicalSheetHistoryTab } from '@/components/knowledge/TechnicalSheetHistoryTab';
-import { TechnicalSheetVersionsTab } from '@/components/knowledge/TechnicalSheetVersionsTab';
 
 interface TechnicalSheetViewerProps {
   sheetId: string;
@@ -194,7 +193,7 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
         <CardContent className="flex-1 overflow-hidden p-0">
           <Tabs defaultValue="sheet" className="h-full flex flex-col">
             <div className="px-6 pt-2">
-              <TabsList className="grid w-full grid-cols-3">
+              <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="sheet" className="gap-2">
                   <FileDown className="h-4 w-4" />
                   Ficha Técnica
@@ -202,10 +201,6 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
                 <TabsTrigger value="history" className="gap-2">
                   <History className="h-4 w-4" />
                   Histórico de Auditoria
-                </TabsTrigger>
-                <TabsTrigger value="versions" className="gap-2">
-                  <Layers className="h-4 w-4" />
-                  Versões
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -230,13 +225,6 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
               <TechnicalSheetHistoryTab
                 auditLogs={auditLogs}
                 isLoading={isLoadingAudit}
-              />
-            </TabsContent>
-
-            <TabsContent value="versions" className="flex-1 overflow-hidden m-0 border-none p-0">
-              <TechnicalSheetVersionsTab
-                sheetId={sheetId}
-                currentSheet={sheet as unknown as Record<string, unknown>}
               />
             </TabsContent>
           </Tabs>
