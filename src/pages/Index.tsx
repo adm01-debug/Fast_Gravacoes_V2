@@ -1,5 +1,6 @@
-import { Suspense, lazy, useMemo, ComponentType, useState, useEffect, useCallback } from 'react';
-import { Helmet } from 'react-helmet';
+import { Suspense, useMemo, ComponentType, useState, useCallback } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
@@ -15,32 +16,33 @@ import { StatsCardSkeleton, ContentTransition } from '@/components/loading';
 import { DraggableWidget } from '@/components/dashboard/DraggableWidget';
 import { DashboardEditControls } from '@/components/dashboard/DashboardEditControls';
 import { SortableWidgetSection } from '@/components/dashboard/SortableWidgetSection';
+import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 // ... DailySummaryCard lazy loaded below
 import { Badge } from '@/components/ui/badge';
 import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/FavoritesManager';
 import { ActivityLog, useActivityLog } from '@/components/activity/ActivityLog';
-import { OfflineBanner, ConnectionStatus } from '@/hooks/useLocalStorage';
+import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineBanner';
 import { GamificationBanner } from '@/components/dashboard/GamificationBanner';
 import { useSmartDelayAlerts } from '@/hooks/useSmartDelayAlerts';
 import { usePerformanceMetrics } from '@/features/production';
 
 import { VoiceButton } from '@/components/voice/VoiceCommands';
-const ActivityFeedWidget = lazy(() => import('@/components/dashboard/ActivityFeedWidget').then(m => ({ default: m.ActivityFeedWidget })));
-const InventoryAlertsWidget = lazy(() => import('@/components/dashboard/InventoryAlertsWidget').then(m => ({ default: m.InventoryAlertsWidget })));
-const BufferPromotionStatus = lazy(() => import('@/components/dashboard/BufferPromotionStatus').then(m => ({ default: m.BufferPromotionStatus })));
-const LiveMachineStatusPanel = lazy(() => import('@/components/dashboard/LiveMachineStatusPanel').then(m => ({ default: m.LiveMachineStatusPanel })));
-const AutoShiftSummary = lazy(() => import('@/components/shift/AutoShiftSummary').then(m => ({ default: m.AutoShiftSummary })));
-const QuickChat = lazy(() => import('@/components/chat/QuickChat').then(m => ({ default: m.QuickChat })));
-const MaintenanceAlertsWidget = lazy(() => import('@/components/dashboard/MaintenanceAlertsWidget').then(m => ({ default: m.MaintenanceAlertsWidget })));
-const EnergyWidget = lazy(() => import('@/components/dashboard/EnergyWidget').then(m => ({ default: m.EnergyWidget })));
-const PredictiveAnalyticsWidget = lazy(() => import('@/components/dashboard/PredictiveAnalyticsWidget').then(m => ({ default: m.PredictiveAnalyticsWidget })));
-const ShiftHandoverWidget = lazy(() => import('@/components/dashboard/ShiftHandoverWidget').then(m => ({ default: m.ShiftHandoverWidget })));
-const LeaderboardWidget = lazy(() => import('@/components/dashboard/LeaderboardWidget').then(m => ({ default: m.LeaderboardWidget })));
-const OperatorGoalsWidget = lazy(() => import('@/components/dashboard/OperatorGoalsWidget').then(m => ({ default: m.OperatorGoalsWidget })));
-const DailySummaryCard = lazy(() => import('@/features/notifications/components/DailySummaryCard').then(m => ({ default: m.DailySummaryCard })));
+const ActivityFeedWidget = lazyWithRetry(() => import('@/components/dashboard/ActivityFeedWidget').then(m => ({ default: m.ActivityFeedWidget })));
+const InventoryAlertsWidget = lazyWithRetry(() => import('@/components/dashboard/InventoryAlertsWidget').then(m => ({ default: m.InventoryAlertsWidget })));
+const BufferPromotionStatus = lazyWithRetry(() => import('@/components/dashboard/BufferPromotionStatus').then(m => ({ default: m.BufferPromotionStatus })));
+const LiveMachineStatusPanel = lazyWithRetry(() => import('@/components/dashboard/LiveMachineStatusPanel').then(m => ({ default: m.LiveMachineStatusPanel })));
+const AutoShiftSummary = lazyWithRetry(() => import('@/components/shift/AutoShiftSummary').then(m => ({ default: m.AutoShiftSummary })));
+const QuickChat = lazyWithRetry(() => import('@/components/chat/QuickChat').then(m => ({ default: m.QuickChat })));
+const MaintenanceAlertsWidget = lazyWithRetry(() => import('@/components/dashboard/MaintenanceAlertsWidget').then(m => ({ default: m.MaintenanceAlertsWidget })));
+const EnergyWidget = lazyWithRetry(() => import('@/components/dashboard/EnergyWidget').then(m => ({ default: m.EnergyWidget })));
+const PredictiveAnalyticsWidget = lazyWithRetry(() => import('@/components/dashboard/PredictiveAnalyticsWidget').then(m => ({ default: m.PredictiveAnalyticsWidget })));
+const ShiftHandoverWidget = lazyWithRetry(() => import('@/components/dashboard/ShiftHandoverWidget').then(m => ({ default: m.ShiftHandoverWidget })));
+const LeaderboardWidget = lazyWithRetry(() => import('@/components/dashboard/LeaderboardWidget').then(m => ({ default: m.LeaderboardWidget })));
+const OperatorGoalsWidget = lazyWithRetry(() => import('@/components/dashboard/OperatorGoalsWidget').then(m => ({ default: m.OperatorGoalsWidget })));
+const DailySummaryCard = lazyWithRetry(() => import('@/features/notifications/components/DailySummaryCard').then(m => ({ default: m.DailySummaryCard })));
+const DashboardExport = lazyWithRetry(() => import('@/components/dashboard/DashboardExport').then(m => ({ default: m.DashboardExport })));
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { DashboardExport } from '@/components/dashboard/DashboardExport';
 
 import {
   Calendar,
@@ -55,7 +57,6 @@ import {
   Clock,
   Cpu,
   MessageCircle,
-  FileText,
   Brain,
   Users,
   ShieldCheck,
@@ -70,16 +71,16 @@ interface WidgetComponentConfig {
 }
 
 // Lazy load heavy dashboard widgets
-const OccupancyChart = lazy(() => import('@/components/dashboard/OccupancyChart').then(m => ({ default: m.OccupancyChart })));
-const RecentJobsTable = lazy(() => import('@/components/dashboard/RecentJobsTable').then(m => ({ default: m.RecentJobsTable })));
-const CompactTimeline = lazy(() => import('@/components/dashboard/CompactTimeline').then(m => ({ default: m.CompactTimeline })));
-const AlertsWidget = lazy(() => import('@/components/dashboard/AlertsWidget').then(m => ({ default: m.AlertsWidget })));
-const BufferStatusWidget = lazy(() => import('@/components/dashboard/BufferStatusWidget').then(m => ({ default: m.BufferStatusWidget })));
-const ConflictAlertsWidget = lazy(() => import('@/components/dashboard/ConflictAlertsWidget').then(m => ({ default: m.ConflictAlertsWidget })));
-const SmartSequencingWidget = lazy(() => import('@/components/dashboard/SmartSequencingWidget').then(m => ({ default: m.SmartSequencingWidget })));
-const LoadBalancingWidget = lazy(() => import('@/components/dashboard/LoadBalancingWidget').then(m => ({ default: m.LoadBalancingWidget })));
-const BottleneckWidget = lazy(() => import('@/components/dashboard/BottleneckWidget').then(m => ({ default: m.BottleneckWidget })));
-const OEELoadTrendWidget = lazy(() => import('@/components/dashboard/OEELoadTrendWidget').then(m => ({ default: m.OEELoadTrendWidget })));
+const OccupancyChart = lazyWithRetry(() => import('@/components/dashboard/OccupancyChart').then(m => ({ default: m.OccupancyChart })));
+const RecentJobsTable = lazyWithRetry(() => import('@/components/dashboard/RecentJobsTable').then(m => ({ default: m.RecentJobsTable })));
+const CompactTimeline = lazyWithRetry(() => import('@/components/dashboard/CompactTimeline').then(m => ({ default: m.CompactTimeline })));
+const AlertsWidget = lazyWithRetry(() => import('@/components/dashboard/AlertsWidget').then(m => ({ default: m.AlertsWidget })));
+const BufferStatusWidget = lazyWithRetry(() => import('@/components/dashboard/BufferStatusWidget').then(m => ({ default: m.BufferStatusWidget })));
+const ConflictAlertsWidget = lazyWithRetry(() => import('@/components/dashboard/ConflictAlertsWidget').then(m => ({ default: m.ConflictAlertsWidget })));
+const SmartSequencingWidget = lazyWithRetry(() => import('@/components/dashboard/SmartSequencingWidget').then(m => ({ default: m.SmartSequencingWidget })));
+const LoadBalancingWidget = lazyWithRetry(() => import('@/components/dashboard/LoadBalancingWidget').then(m => ({ default: m.LoadBalancingWidget })));
+const BottleneckWidget = lazyWithRetry(() => import('@/components/dashboard/BottleneckWidget').then(m => ({ default: m.BottleneckWidget })));
+const OEELoadTrendWidget = lazyWithRetry(() => import('@/components/dashboard/OEELoadTrendWidget').then(m => ({ default: m.OEELoadTrendWidget })));
 
 // Widget skeleton fallback with shimmer
 function WidgetSkeleton({ className = "h-64" }: { className?: string }) {
@@ -176,9 +177,9 @@ const Index = () => {
         isEditMode={isEditMode}
         onToggleVisibility={() => handleToggleWidgetVisibility(widgetId)}
       >
-        <Suspense fallback={<WidgetSkeleton className={config.skeletonHeight} />}>
+        <SectionErrorBoundary compact><Suspense fallback={<WidgetSkeleton className={config.skeletonHeight} />}>
           <Component />
-        </Suspense>
+        </Suspense></SectionErrorBoundary>
       </DraggableWidget>
     );
   }, [isEditMode, handleToggleWidgetVisibility]);
@@ -188,7 +189,7 @@ const Index = () => {
   }, [reorderWidgets]);
 
   // Activity log for tracking
-  const { entries: activityEntries, addEntry: addActivityEntry } = useActivityLog();
+  const { entries: activityEntries } = useActivityLog();
   const navigate = useNavigate();
 
   // State for active tab
@@ -228,7 +229,24 @@ const Index = () => {
 
           <div className="flex items-center gap-2">
             <DateRangePicker date={dateRange} setDate={setDateRange} className="mr-1" />
-            <DashboardExport />
+            {/* Reserva a caixa do botao real de exportacao em vez de uma largura
+                fixa: mesma borda, padding, icone, espacamento e rotulo (visivel
+                so a partir de `sm`), com o texto transparente. Assim o browser
+                calcula a largura e a Badge e o VoiceButton ao lado nao se
+                deslocam quando o chunk preguicoso resolve. */}
+            <Suspense
+              fallback={
+                <div
+                  aria-hidden
+                  className="inline-flex h-8 items-center gap-2 rounded-md border-2 border-transparent bg-muted/40 px-3 text-sm font-medium text-transparent animate-pulse no-export"
+                >
+                  <span className="h-4 w-4" />
+                  <span className="hidden sm:inline">Exportar</span>
+                </div>
+              }
+            >
+              <DashboardExport />
+            </Suspense>
             {/* Added visual indicator for password reset requests to ensure visibility even if Realtime fails */}
             {isCoordinator && stats.delayed > 0 && (
               <Badge 
@@ -263,9 +281,9 @@ const Index = () => {
         </div>
 
         <GamificationBanner />
-        <Suspense fallback={<div className="h-10 bg-muted animate-pulse rounded-lg mb-4" />}>
+        <SectionErrorBoundary compact><Suspense fallback={<div className="h-10 bg-muted animate-pulse rounded-lg mb-4" />}>
           <BufferPromotionStatus />
-        </Suspense>
+        </Suspense></SectionErrorBoundary>
 
         {/* Edit Mode Indicator */}
         {isEditMode && (
@@ -381,10 +399,10 @@ const Index = () => {
 
                   {/* Right Column: Alerts & Side Widgets */}
                   <div className="lg:col-span-4 space-y-6">
-                    <Suspense fallback={<WidgetSkeleton className="h-40" />}>
+                    <SectionErrorBoundary compact><Suspense fallback={<WidgetSkeleton className="h-40" />}>
                       <AutoShiftSummary />
                       <InventoryAlertsWidget />
-                    </Suspense>
+                    </Suspense></SectionErrorBoundary>
 
                     <SortableWidgetSection
                       section="sidebar"
@@ -395,9 +413,9 @@ const Index = () => {
                       {sidebarWidgets.map(w => renderWidget(w.id))}
                     </SortableWidgetSection>
 
-                    <Suspense fallback={<WidgetSkeleton className="h-40" />}>
+                    <SectionErrorBoundary compact><Suspense fallback={<WidgetSkeleton className="h-40" />}>
                       <ActivityFeedWidget />
-                    </Suspense>
+                    </Suspense></SectionErrorBoundary>
                   </div>
                 </div>
 
@@ -474,9 +492,9 @@ const Index = () => {
           <TabsContent value="timeline" className="flex-1 mt-4 min-h-0">
             <ScrollArea className="h-full">
               <div className="pr-2">
-                <Suspense fallback={<WidgetSkeleton className="h-[600px]" />}>
+                <SectionErrorBoundary compact><Suspense fallback={<WidgetSkeleton className="h-[600px]" />}>
                   <CompactTimeline />
-                </Suspense>
+                </Suspense></SectionErrorBoundary>
               </div>
             </ScrollArea>
           </TabsContent>
@@ -516,9 +534,9 @@ const Index = () => {
           {/* Chat Tab */}
           <TabsContent value="chat" className="flex-1 mt-4 min-h-0">
             <div className="h-full">
-              <Suspense fallback={<div className="h-full bg-muted animate-pulse rounded-lg" />}>
+              <SectionErrorBoundary compact><Suspense fallback={<div className="h-full bg-muted animate-pulse rounded-lg" />}>
                 <QuickChat />
-              </Suspense>
+              </Suspense></SectionErrorBoundary>
             </div>
           </TabsContent>
 
