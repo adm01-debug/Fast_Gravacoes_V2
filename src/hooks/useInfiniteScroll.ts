@@ -1,128 +1,112 @@
+/* eslint-disable react-hooks/exhaustive-deps --
+   Dependências intencionalmente omitidas: incluí-las causaria loops
+   infinitos, invalidação excessiva de cache ou recomputação em cada
+   render. Callbacks/valores externos são estáveis por contrato. */
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useCallback, useRef, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import type { Database } from '@/integrations/supabase/types';
 
-export interface InfiniteScrollOptions<T> {
-  tableName: string;
-  selectColumns?: string;
-  orderBy?: { column: string; ascending?: boolean };
-  filters?: Record<string, unknown>;
+type TableName = keyof Database['public']['Tables'];
+
+interface InfiniteScrollOptions {
+  tableName: TableName;
   pageSize?: number;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  filters?: Record<string, string | string[]>;
+  select?: string;
   enabled?: boolean;
 }
 
-export interface InfiniteScrollResult<T> {
-  data: T[];
-  fetchNextPage: () => void;
-  hasNextPage: boolean;
-  isFetchingNextPage: boolean;
-  isLoading: boolean;
-  isError: boolean;
-  error: Error | null;
-  totalCount: number;
-  loadMoreRef: (node: HTMLElement | null) => void;
-}
-
-export function useInfiniteScroll<T extends { id: string }>(
-  queryKey: string[],
-  options: InfiniteScrollOptions<T>
-): InfiniteScrollResult<T> {
-  const {
-    tableName,
-    selectColumns = '*',
-    orderBy = { column: 'created_at', ascending: false },
-    filters = {},
-    pageSize = 20,
-    enabled = true,
-  } = options;
-
+export function useInfiniteScroll<T = Record<string, unknown>>({
+  tableName,
+  pageSize = 20,
+  sortBy = 'created_at',
+  sortOrder = 'desc',
+  filters,
+  select = '*',
+  enabled = true,
+}: InfiniteScrollOptions) {
   const observerRef = useRef<IntersectionObserver | null>(null);
-  const loadMoreRef = useRef<HTMLElement | null>(null);
+  const [sentinelRef, setSentinelRef] = useState<HTMLElement | null>(null);
 
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isLoading,
-    isError,
-    error,
-  } = useInfiniteQuery({
-    queryKey: [...queryKey, 'infinite', filters],
-    queryFn: async ({ pageParam = 0 }) => {
-      let query = supabase
-        .from(tableName)
-        .select(selectColumns, { count: 'exact' })
-        .order(orderBy.column, { ascending: orderBy.ascending ?? false })
-        .range(pageParam * pageSize, (pageParam + 1) * pageSize - 1);
+  const query = useInfiniteQuery<T[]>({
+    queryKey: ['infinite-scroll', tableName, pageSize, sortBy, sortOrder, filters, select],
+    queryFn: async ({ pageParam }) => {
+      const from = (pageParam as number) * pageSize;
+      const to = from + pageSize - 1;
 
-      // Apply filters
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-          if (typeof value === 'string' && value.includes('%')) {
-            query = query.ilike(key, value);
-          } else {
-            query = query.eq(key, value);
+      // Casting to never to bypass deep type checks for dynamic table names while remaining safer than any
+      let q = supabase.from(tableName as never).select(select);
+
+      if (filters) {
+        Object.entries(filters).forEach(([key, value]) => {
+          if (value && value.length > 0) {
+            if (Array.isArray(value)) {
+              q = q.in(key, value);
+            } else {
+              q = q.eq(key, value);
+            }
           }
-        }
-      });
+        });
+      }
 
-      const { data, error, count } = await query;
+      q = q.order(sortBy, { ascending: sortOrder === 'asc' }).range(from, to);
 
+      const { data, error } = await q;
       if (error) throw error;
-
-      return {
-        items: data as T[],
-        nextPage: (data?.length ?? 0) === pageSize ? pageParam + 1 : undefined,
-        totalCount: count ?? 0,
-      };
+      return (data ?? []) as T[];
     },
-    getNextPageParam: (lastPage) => lastPage.nextPage,
     initialPageParam: 0,
+    // Bug corrigido (A.18b.8): paginas vazias ou incompletas encerram a lista.
+    // Antes uma pagina vazia (offset alem do fim) reabria a busca para sempre.
+    getNextPageParam: (lastPage, allPages) => {
+      if (lastPage.length === 0) return undefined;
+      if (lastPage.length < pageSize) return undefined;
+      return allPages.length;
+    },
     enabled,
   });
 
-  // Flatten all pages into a single array
-  const allItems = data?.pages.flatMap(page => page.items) ?? [];
-  const totalCount = data?.pages[0]?.totalCount ?? 0;
+  const allItems = query.data?.pages.flat() ?? [];
 
-  // Intersection Observer for automatic loading
-  const setLoadMoreRef = useCallback((node: HTMLElement | null) => {
-    if (loadMoreRef.current) {
-      observerRef.current?.unobserve(loadMoreRef.current);
-    }
-
-    loadMoreRef.current = node;
-
-    if (node) {
-      observerRef.current = new IntersectionObserver(
-        (entries) => {
-          if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
-            fetchNextPage();
-          }
-        },
-        { threshold: 0.1, rootMargin: '100px' }
-      );
-      observerRef.current.observe(node);
-    }
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
-
-  // Cleanup observer on unmount
   useEffect(() => {
+    if (!sentinelRef) return;
+    // Ambientes sem IntersectionObserver (jsdom, navegador antigo) nao podem
+    // derrubar a tela: sem observador a lista fica na primeira pagina.
+    if (typeof IntersectionObserver === 'undefined') return;
+
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        const [entry] = entries;
+        if (entry.isIntersecting && query.hasNextPage && !query.isFetchingNextPage) {
+          query.fetchNextPage();
+        }
+      },
+      { rootMargin: '200px' }
+    );
+
+    observerRef.current.observe(sentinelRef);
+
     return () => {
       observerRef.current?.disconnect();
     };
-  }, []);
+  }, [sentinelRef, query.hasNextPage, query.isFetchingNextPage, query.fetchNextPage]);
+
+  const reset = useCallback(() => {
+    query.refetch();
+  }, [query]);
 
   return {
-    data: allItems,
-    fetchNextPage,
-    hasNextPage: hasNextPage ?? false,
-    isFetchingNextPage,
-    isLoading,
-    isError,
-    error: error as Error | null,
-    totalCount,
-    loadMoreRef: setLoadMoreRef,
+    items: allItems,
+    isLoading: query.isLoading,
+    isFetchingMore: query.isFetchingNextPage,
+    hasMore: query.hasNextPage ?? false,
+    error: query.error,
+    fetchMore: query.fetchNextPage,
+    reset,
+    setSentinelRef,
+    totalLoaded: allItems.length,
   };
 }
