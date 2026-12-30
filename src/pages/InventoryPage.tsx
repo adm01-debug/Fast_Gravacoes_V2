@@ -3,7 +3,6 @@
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useRBAC } from '@/features/auth';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -11,9 +10,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
-import { EmptyState } from '@/components/ui/empty-state';
 import {
   Package,
+  Plus,
   History,
   Search,
   Filter,
@@ -21,7 +20,6 @@ import {
   Boxes,
   QrCode,
   BrainCircuit,
-  Plus,
 } from 'lucide-react';
 
 import { useInventory, useInventoryMovements, InventoryItem } from '@/features/inventory';
@@ -34,81 +32,20 @@ import {
   BatchQRLabelModal,
   InventoryCard,
   InventoryHistoryTable,
-  InventoryItemFormModal,
 } from '@/features/inventory';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useModalParam } from '@/hooks/use-modal-param';
-import { useSchedulingData } from '@/features/jobs';
+import { toast } from 'sonner';
 
 export default function InventoryPage() {
-  const {
-    items, isLoading, recordMovement, stats, canManageItems,
-    createItem, isCreatingItem, updateItem, isUpdatingItem, setItemActive,
-  } = useInventory();
+  const { items, isLoading, recordMovement, stats, transferItems, deleteMovement, calculateAI, isCalculatingAI } = useInventory();
   const { data: movements } = useInventoryMovements();
-  // OS em producao: opcoes para vincular a saida de material ao lote que a
-  // consumiu (inventory_movements.job_id).
-  const { jobs } = useSchedulingData();
-  const activeJobs = useMemo(
-    () => jobs
-      .filter((job) => job.status === 'production')
-      .map((job) => ({ id: job.id, order_number: job.order_number, client: job.client ?? null })),
-    [jobs],
-  );
   const { hasPermission } = useRBAC();
-  const canAdjustStock = hasPermission('inventory:adjust');
-  // Filtros persistidos na URL: sobrevivem a voltar/recarregar/compartilhar.
-  const [searchParams, setSearchParams] = useSearchParams();
-  const searchTerm = searchParams.get('q') ?? '';
-  const selectedCategory = searchParams.get('categoria') ?? 'all';
-  const setSearchTerm = (value: string) => {
-    setSearchParams(prev => {
-      const next = new URLSearchParams(prev);
-      if (value) next.set('q', value); else next.delete('q');
-      return next;
-    }, { replace: true });
-  };
-  const setSelectedCategory = (value: string) => {
-    setSearchParams(prev => {
-      const next = new URLSearchParams(prev);
-      if (value && value !== 'all') next.set('categoria', value); else next.delete('categoria');
-      return next;
-    }, { replace: true });
-  };
-  // `?items=id1,id2` compartilha a seleção junto com ?modal=batch-qr.
-  const itemsParam = searchParams.get('items');
-  const [selectedItems, setSelectedItems] = useState<Set<string>>(() => {
-    return new Set(itemsParam ? itemsParam.split(',').filter(Boolean) : []);
-  });
-  // Voltar/Avançar do browser reabrindo a entrada com ?items=... precisa
-  // ressincronizar a seleção — sem isso o modal mostraria etiquetas de
-  // itens diferentes dos compartilhados na URL. Ajuste durante o render
-  // (padrão React) em vez de effect.
-  // Só ressincroniza quando a entrada é a do modal compartilhado
-  // (?modal=...&items=...). A base normalizada do deep-link guarda o
-  // items antigo SEM modal — voltar até ela não pode restaurar a
-  // seleção velha por cima da seleção atual do usuário. E ao fechar o
-  // modal (param some) a seleção local é preservada.
-  const modalParam = searchParams.get('modal');
-  // Acompanha o par (items, modal): revisitar a entrada do modal por
-  // Avançar muda só o `modal` (o items na base é igual) — e ainda assim
-  // precisa ressincronizar com a seleção codificada na URL.
-  const [prevNavEntry, setPrevNavEntry] = useState({ items: itemsParam, modal: modalParam });
-  if (itemsParam !== prevNavEntry.items || modalParam !== prevNavEntry.modal) {
-    setPrevNavEntry({ items: itemsParam, modal: modalParam });
-    if (itemsParam && modalParam) setSelectedItems(new Set(itemsParam.split(',').filter(Boolean)));
-  }
-  // Modais compartilháveis via URL (?modal=batch-qr | ai-prediction).
-  const [isBatchQRModalOpen, setIsBatchQRModalOpen] = useModalParam('batch-qr');
-  const [isAIPredictionModalOpen, setIsAIPredictionModalOpen] = useModalParam('ai-prediction');
-  const [isNewItemModalOpen, setIsNewItemModalOpen] = useModalParam('novo-item');
-  // Mesmo modal para cadastrar e corrigir: com item preenchido entra em edicao
-  // (etapa 281). O item nao vai para a URL porque o link compartilhado deve
-  // abrir o cadastro, nao a edicao de um id que o outro usuario pode nao ver.
-  const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
-  const abrirCadastro = () => { setEditingItem(null); setIsNewItemModalOpen(true); };
-  const abrirEdicao = (item: InventoryItem) => { setEditingItem(item); setIsNewItemModalOpen(true); };
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
+  const [isBatchQRModalOpen, setIsBatchQRModalOpen] = useState(false);
+  const [isAIPredictionModalOpen, setIsAIPredictionModalOpen] = useState(false);
   const debouncedSearch = useDebounce(searchTerm, 300);
   const isSearching = searchTerm !== debouncedSearch;
 
@@ -123,8 +60,7 @@ export default function InventoryPage() {
     });
   }, [items, searchTerm, selectedCategory]);
 
-  // Etapa 281: item desativado saiu de linha -- nao gera alerta de reposicao.
-  const lowStockItems = items.filter(item => item.is_active !== false && item.current_stock <= item.min_stock_level);
+  const lowStockItems = items.filter(item => item.current_stock <= item.min_stock_level);
 
   return (
     <MainLayout>
@@ -146,19 +82,14 @@ export default function InventoryPage() {
                <BrainCircuit className="h-4 w-4 text-primary" />
                Acurácia IA
              </Button>
-             <Button variant="outline" className="gap-2" disabled={selectedItems.size === 0} onClick={() => setIsBatchQRModalOpen(true, { items: Array.from(selectedItems).join(',') })}>
+             <Button variant="outline" className="gap-2" disabled={selectedItems.size === 0} onClick={() => setIsBatchQRModalOpen(true)}>
                <QrCode className="h-4 w-4" />
                Etiquetas em Lote ({selectedItems.size})
              </Button>
-             {/* Etapa 280: o botão volta agora que o formulário existe. Só
-                 aparece para quem a policy deixa escrever (admin, gestor ou
-                 coordenador) — oferecê-lo aos outros daria erro no envio. */}
-             {canManageItems && (
-               <Button className="gap-2" onClick={abrirCadastro}>
-                 <Plus className="h-4 w-4" />
-                 Novo Item
-               </Button>
-             )}
+             <Button className="gap-2">
+               <Plus className="h-4 w-4" />
+               Novo Item
+             </Button>
           </div>
         </div>
 
@@ -221,25 +152,18 @@ export default function InventoryPage() {
                   <ProductGridSkeleton />
                 </div>
               ) : filteredItems.length === 0 ? (
-                <div className="col-span-full">
-                  <EmptyState
-                    variant="search"
-                    title="Nenhum material encontrado"
-                    description="Tente ajustar sua busca ou categoria."
-                    size="sm"
-                  />
+                <div className="col-span-full py-12 flex flex-col items-center justify-center text-muted-foreground bg-muted/10 rounded-xl border border-dashed border-border/50">
+                  <Package className="h-12 w-12 mb-4 opacity-20" />
+                  <p className="text-lg font-medium">Nenhum material encontrado</p>
+                  <p className="text-sm">Tente ajustar sua busca ou categoria</p>
                 </div>
               ) : (
                 filteredItems.map((item) => (
                   <InventoryCard
+                    key={item.id}
                     item={item as InventoryItem}
                     onMovement={recordMovement}
                     isSelected={selectedItems.has(item.id)}
-                    canAdjustStock={canAdjustStock}
-                    activeJobs={activeJobs}
-                    onEdit={canManageItems ? abrirEdicao : undefined}
-                    onToggleActive={canManageItems ? (alvo: InventoryItem) =>
-                      void setItemActive({ id: alvo.id, active: alvo.is_active === false }) : undefined}
                     onSelect={(id: string, checked: boolean) => {
                       const next = new Set(selectedItems);
                       if (checked) next.add(id);
@@ -272,14 +196,12 @@ export default function InventoryPage() {
                        <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
                           <p className="text-xs font-bold uppercase mb-1">Otimização de Fluxo</p>
                           <p className="text-[11px] text-muted-foreground">
-                            Exemplo do criterio aplicado (giro alto + posicao distante da expedicao):
-                            mover um material de B4 para A1 encurta o picking.
+                            O material "Tinta Azul" tem alto giro. Sugere-se mover de B4 para A1 para facilitar o picking.
                           </p>
                        </div>
-                       <p className="text-[10px] text-muted-foreground border-t border-border/40 pt-2">
-                          Sugestao calculada pela ocupacao real do mapa acima. Nao ha historico de
-                          consumo por endereco registrado, entao a tela nao gera lista automatica.
-                       </p>
+                       <Button variant="outline" size="sm" className="w-full text-[10px] font-bold uppercase" onClick={() => toast.success("AI analisando padrões de consumo...")}>
+                          Ver Todas Sugestões (AI)
+                       </Button>
                     </CardContent>
                   </Card>
                </div>
@@ -302,19 +224,6 @@ export default function InventoryPage() {
         open={isBatchQRModalOpen}
         onOpenChange={setIsBatchQRModalOpen}
         items={items.filter(i => selectedItems.has(i.id)) as InventoryItem[]}
-      />
-
-      <InventoryItemFormModal
-        open={isNewItemModalOpen}
-        onOpenChange={(proximo) => {
-          if (!proximo) setEditingItem(null);
-          setIsNewItemModalOpen(proximo);
-        }}
-        item={editingItem}
-        onSubmit={(form) => editingItem
-          ? updateItem({ id: editingItem.id, form })
-          : createItem(form)}
-        isSubmitting={isCreatingItem || isUpdatingItem}
       />
 
       <AIPredictionValidationModal
