@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -40,7 +39,6 @@ interface ChecklistItemProps {
 }
 
 export function ChecklistItem({ item, response, onUpdate, onFileUpload, isUploading, photoPreviewUrl, photoBucket = 'tpm-evidences' }: ChecklistItemProps) {
-  const campoUid = useId();
   const storedPhotoUrl = useStoredFileUrl(response?.photo_url, photoBucket);
   const photoUrl = photoPreviewUrl ?? storedPhotoUrl;
   return (
@@ -66,8 +64,8 @@ export function ChecklistItem({ item, response, onUpdate, onFileUpload, isUpload
       <div className="flex flex-wrap gap-4 pl-8">
         {item.requires_measurement && (
           <div className="flex items-center gap-2">
-            <Label htmlFor={`${campoUid}-1`} className="text-xs whitespace-nowrap">Medição ({item.measurement_unit}):</Label>
-            <Input id={`${campoUid}-1`}
+            <Label className="text-xs whitespace-nowrap">Medição ({item.measurement_unit}):</Label>
+            <Input
               type="number"
               size={1}
               className="h-8 w-24"
