@@ -1,9 +1,14 @@
-/* eslint-disable react-hooks/immutability -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { useState, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { createAppError } from '@/lib/errorHandling';
-import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
+
+const BITRIX_ERROR_CONTEXT = {
+  call: { entity: 'bitrix24', operation: 'api_call' },
+  oauth: { entity: 'bitrix24', operation: 'oauth_status' },
+  pull: { entity: 'bitrix24', operation: 'pull' },
+  push: { entity: 'bitrix24', operation: 'push' },
+  test: { entity: 'bitrix24', operation: 'test_connection' },
+};
 
 interface SyncResult {
   synced?: string[];
@@ -21,10 +26,6 @@ interface OAuthStatus {
   needsReauthorization: boolean;
   reauthorizationReason: string;
   hasClientCredentials: boolean;
-  // Opcional: entre o deploy do front (Vercel, no merge) e o da Edge Function
-  // (deploy.yml) a versão antiga responde sem o campo. Por isso a tela só age
-  // em `=== false`, nunca em falsy — ausente significa "não sei".
-  providerConfigured?: boolean;
   authorizationUrl: string;
 }
 
@@ -42,10 +43,16 @@ export const useBitrix24Sync = () => {
   const callBitrixSync = useCallback(async <T = SyncResult>(action: string, body?: Record<string, unknown>, retryCount = 0): Promise<T> => {
     const MAX_RETRIES = 3;
     const RETRY_DELAY_MS = 1000;
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+    const url = `${supabaseUrl}/functions/v1/bitrix24-sync?action=${action}`;
 
     try {
-      const response = await edgeFunctionFetch(`bitrix24-sync?action=${action}`, {
+      const response = await fetch(url, {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+        },
         body: body ? JSON.stringify(body) : undefined
       });
 
@@ -57,6 +64,8 @@ export const useBitrix24Sync = () => {
 
       return result;
     } catch (error: unknown) {
+      const appError = createAppError(error, { ...BITRIX_ERROR_CONTEXT.call, action });
+
       // Retry on network errors or 5xx server errors
       const errorMessage = error instanceof Error ? error.message : String(error);
       const isRetryable = errorMessage.includes('fetch') ||
@@ -83,9 +92,10 @@ export const useBitrix24Sync = () => {
       setOAuthStatus(result);
       return result;
     } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       toast({
         title: 'Erro ao verificar OAuth',
-        description: createAppError(error instanceof Error ? error : new Error(String(error))).message,
+        description: errorMessage,
         variant: 'destructive'
       });
       throw error;
@@ -105,9 +115,10 @@ export const useBitrix24Sync = () => {
       await checkOAuthStatus();
       return result;
     } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       toast({
         title: 'Erro ao limpar tokens',
-        description: createAppError(error instanceof Error ? error : new Error(String(error))).message,
+        description: errorMessage,
         variant: 'destructive'
       });
       throw error;
@@ -126,9 +137,9 @@ export const useBitrix24Sync = () => {
       });
       return result;
     } catch (error: unknown) {
-      const rawMsg = error instanceof Error ? error.message : String(error);
+      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       // Check if it's an auth error
-      if (rawMsg.includes('invalid_token') || rawMsg.includes('expired')) {
+      if (errorMessage.includes('invalid_token') || errorMessage.includes('expired')) {
         await checkOAuthStatus();
         toast({
           title: 'Token expirado',
@@ -138,7 +149,7 @@ export const useBitrix24Sync = () => {
       } else {
         toast({
           title: 'Erro de conexão',
-          description: createAppError(error instanceof Error ? error : new Error(rawMsg)).message,
+          description: errorMessage,
           variant: 'destructive'
         });
       }
@@ -163,9 +174,9 @@ export const useBitrix24Sync = () => {
 
       return result;
     } catch (error: unknown) {
-      const rawMsg = error instanceof Error ? error.message : String(error);
+      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       // Check if it's an auth error
-      if (rawMsg.includes('invalid_token') || rawMsg.includes('expired') || rawMsg.includes('authentication')) {
+      if (errorMessage.includes('invalid_token') || errorMessage.includes('expired') || errorMessage.includes('authentication')) {
         await checkOAuthStatus();
         toast({
           title: 'Token expirado',
@@ -175,7 +186,7 @@ export const useBitrix24Sync = () => {
       } else {
         toast({
           title: 'Erro na sincronização',
-          description: createAppError(error instanceof Error ? error : new Error(rawMsg)).message,
+          description: errorMessage,
           variant: 'destructive'
         });
       }
@@ -198,8 +209,9 @@ export const useBitrix24Sync = () => {
 
       return result;
     } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       // Don't show error toast for non-Bitrix jobs
-      return { error: createAppError(error instanceof Error ? error : new Error(String(error))).message };
+      return { error: errorMessage };
     }
   }, [callBitrixSync, toast]);
 

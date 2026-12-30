@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { Loader2, ShieldCheck } from 'lucide-react';
 
 interface MFALoginVerificationProps {
@@ -43,7 +42,8 @@ export function MFALoginVerification({ factorId, onSuccess, onCancel }: MFALogin
       toast.success('Autenticação confirmada!');
       onSuccess();
     } catch (error) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Código de verificação inválido');
+      const message = error instanceof Error ? error.message : 'Código inválido';
+      toast.error(message);
     } finally {
       setIsVerifying(false);
     }
