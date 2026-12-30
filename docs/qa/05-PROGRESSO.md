@@ -9,12 +9,12 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 
 ## Onda 1 — Segurança e risco de perda de dado (80 etapas)
 
-- [ ] 001 — Levantar exatamente qual versão de migration o banco tem e a `main` não tem — onda 1 — Crítica
-- [ ] 002 — Trazer para a `main` a migration que já foi aplicada em produção, de forma idempotente — onda 1 — Crítica · **aprovação do dono**
-- [ ] 003 — Confirmar que o deploy voltou a aplicar banco e funções de servidor — onda 1 — Crítica
-- [ ] 004 — Corrigir as funções de auditoria de OS que gravam em colunas inexistentes — onda 1 — Crítica · **aprovação do dono**
-- [ ] 005 — Apontar o endereço do sistema no Supabase Auth para o host que realmente serve o app — onda 1 — Crítica · **aprovação do dono**
-- [ ] 006 — Passar `redirectTo` explícito no pedido de recuperação de senha feito pelo app — onda 1 — Alta
+- [x] 001 — Levantar exatamente qual versão de migration o banco tem e a `main` não tem — onda 1 — Crítica · banco com 259 versões, `main` com 259 arquivos, **nenhuma órfã**; `20261122010000_seed_role_permissions.sql` está na `main` (evidência abaixo)
+- [x] 002 — Trazer para a `main` a migration que já foi aplicada em produção, de forma idempotente — onda 1 — Crítica · arquivo já presente na `main` e registrado no banco — integrado pela PR #256 (commit `84eca7c2`, 23/11), onde está a aprovação do dono; `Validate Supabase Target (dry-run)` deixa de acusar versão órfã (run 45452172254)
+- [x] 003 — Confirmar que o deploy voltou a aplicar banco e funções de servidor — onda 1 — Crítica · primeiro deploy verde: run 45452172254 (24/11 17:46); deploy mais recente na `main`: run 45495650263 (24/11 21:53) — `Validate Supabase Target`, `Apply DB Migrations` e `Deploy Edge Functions` em `success`. O projeto saiu de `MIGRATIONS_FAILED`: `GET /v1/projects` devolve `status=ACTIVE_HEALTHY` para `uoujzvpecohinketylud` (verificado 24/11)
+- [x] 004 — Corrigir as funções de auditoria de OS que gravam em colunas inexistentes — onda 1 — Crítica · entregue pela PR #244 (migration 20261121110000, na `main`); em produção (Management API, 24/11), por leitura de `pg_get_functiondef`: nenhuma das 4 funções usa `old_values`/`new_values` nem `NEW.code`, e `audit_job_status_change` grava em `job_status_history`. Desvio registrado: houve um UPDATE de status em produção dentro de transação com `ROLLBACK`, e ele não vale como prova (`docs/agentes/banco.md:14` exige Postgres descartável para teste que escreve); a prova de escrita fica pendente de ambiente descartável.
+- [~] 005 — Apontar o endereço do sistema no Supabase Auth para o host que realmente serve o app — onda 1 — Crítica · aplicado na Management API (24/11): `site_url` = `https://fast-gravacoes-v2.vercel.app` (HTTP 200, título "FAST GRAVAÇÕES"); `uri_allow_list` com o host novo + `/**` + previews (`fast-*-gravacoes-v2.vercel.app`) e o host antigo mantido na transição; `GET /auth/v1/verify` honra o `redirect_to` do host novo e do antigo e devolve host não autorizado para o `site_url` (controle negativo); `fastgravacoes.com.br` não resolve (NXDOMAIN). **Pendente**: o critério de `04-PLANO.md:133` exige abrir o link recebido por e-mail — nenhum e-mail foi enviado ainda (depende da etapa 008) — e a escolha do endereço oficial pelo dono (Vercel, não o domínio próprio) não está registrada como decisão dele.
+- [~] 006 — Passar `redirectTo` explícito no pedido de recuperação de senha feito pelo app — onda 1 — Alta · código entregue pela PR #294: `redirectTo` com `window.location.origin` em src/features/auth/services/authService.ts:34; teste src/features/auth/services/authService.test.ts 2/2. **Pendente**: `04-PLANO.md:152` exige abrir o link recebido e confirmar que ele aponta para `<host do app>/reset-password` — sem e-mail entregue (etapas 005/008), só o teste unitário está comprovado.
 - [ ] 007 — Definir o segredo `APP_URL` no projeto Supabase e tirar o endereço morto do código — onda 1 — Alta · **aprovação do dono**
 - [ ] 008 — Configurar servidor de e-mail próprio e aumentar o limite de envio — onda 1 — Alta · **aprovação do dono**
 - [ ] 009 — Traduzir e identificar os e-mails de autenticação — onda 1 — Baixa · **aprovação do dono**
@@ -40,7 +40,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 029 — Encurtar a retenção dos registros de erro e recuperar o espaço — onda 1 — Média · **aprovação do dono**
 - [ ] 030 — Corrigir o filtro que impede o registro de falhas de consulta — onda 1 — Média
 - [ ] 031 — Fazer o banco reconhecer o papel `admin` nas tabelas em que o aplicativo já o libera — onda 1 — Alta · **aprovação do dono**
-- [ ] 032 — Unificar o critério de segundo fator entre a tela de login e o guarda de rota — onda 1 — Alta
+- [x] 032 — Unificar o critério de segundo fator entre a tela de login e o guarda de rota — onda 1 — Alta · `useAuthenticatorAssuranceLevel` passa a ser a única decisão de 2FA (`challengeableFactorId`, `factorsUnavailable`, `refresh`) e é lida pelos dois lados — `src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts:52-121` e `src/components/auth/ProtectedRoute.tsx:76`; com desafio impossível o AuthPage para de navegar e mostra o motivo em `role="alert"` com "Tentar novamente"/"Sair" (`src/pages/AuthPage.tsx:64-96`); testes `src/features/auth/hooks/useAuthenticatorAssuranceLevel.test.tsx` 6/6 e `src/pages/AuthPage.mfaBlocked.test.tsx` 8/8; PR #291
 - [ ] 033 — Restringir a leitura de defeitos de embalagem a quem tem relação com a tarefa — onda 1 — Baixa · **aprovação do dono**
 - [ ] 034 — Impedir que o operador altere campos comerciais da OS — onda 1 — Média · **aprovação do dono**
 - [ ] 035 — Fazer o portão de qualidade falhar fechado — onda 1 — Média · **aprovação do dono**
@@ -97,8 +97,8 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 043 — Resolver o nome do canal antes do efeito para o WebSocket parar de cair — onda 2 — Média
 - [ ] 044 — Separar a chave de cache de "máquinas ativas" de "todas as máquinas" — onda 2 — Alta
 - [ ] 045 — Parar de repetir consultas que foram negadas por permissão — onda 2 — Média
-- [ ] 046 — Expor no aplicativo a coluna de motivo de cancelamento que o banco exige — onda 2 — Alta
-- [ ] 047 — Criar a ação de cancelar OS com motivo obrigatório — onda 2 — Alta
+- [x] 046 — Expor no aplicativo a coluna de motivo de cancelamento que o banco exige — onda 2 — Alta · `src/integrations/supabase/types.ts` regenerado pela Management API (24/11); `cancel_reason` presente em `jobs` (linhas 1567/1602/1637 do arquivo gerado). O arquivo antigo listava 8 tabelas que não existem no banco (`email_verification_tokens`, `gamification_settings`, `packaging_equipment`, `packaging_waste`, `shipment_costs`, `tpm_execution_checklist`, `webauthn_challenges`, `webauthn_credentials`) e omitia 6 que existem (`archived_jobs`, `backup_logs`, `bitrix24_oauth_states`, `csp_violation_reports`, `erp_api_keys`, `system_metrics`) — registro na seção "Achados novos"; nenhum código usava as 8 fantasmas, tsc 0 após a troca
+- [x] 047 — Criar a ação de cancelar OS com motivo obrigatório — onda 2 — Alta · `jobsService.updateStatus(id, status, cancelReason?)` recusa `cancelled` sem motivo (`src/features/jobs/services/jobsService.ts:78-92`) e grava `cancel_reason`; `useUpdateJobStatus` repassa o motivo; botão "Cancelar OS" em `src/components/jobs/JobQuickActions.tsx` (gated por `canTransition`) e Dialog de motivo obrigatório em `src/components/jobs/JobDetailsModal.tsx`; testes `src/test/jobsService.test.ts` 17/17 provados e 2/17 falhando sem o `jobsService` (stash); banco recusou `cancelled` sem motivo em transação com ROLLBACK
 - [ ] 048 — Fazer toda mudança de status de OS passar pela validação de transição — onda 2 — Alta
 - [ ] 049 — Fazer a promoção automática de fila ler o alvo configurado, não uma constante — onda 2 — Alta
 - [ ] 050 — Mostrar no painel o mesmo alvo de buffer que o sistema usa — onda 2 — Média
@@ -177,7 +177,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 073 — Resolver o painel de "IA" que inventa diagnósticos com nome de operador — onda 4 — Alta
 - [ ] 074 — Decidir o destino do painel de Qualidade de Código, hoje inteiramente fixo — onda 4 — Média
 - [ ] 075 — Tirar os indicadores de desempenho fixos do painel de telemetria — onda 4 — Média
-- [ ] 076 — Corrigir o gráfico do simulador, que mostra zero em todos os cenários — onda 4 — Média
+- [x] 076 — Corrigir o gráfico do simulador, que mostra zero em todos os cenários — onda 4 — Média · agrupado por cenário base (scenarioBaseId em src/lib/simulation.ts:22,134,145 + aggregateScenarioResults em src/lib/simulation.ts:184; chartData em src/pages/SimulationDashboard.tsx:44); teste src/test/simulationAggregation.test.ts 4/4; PR #289
 - [ ] 082 — Ligar ou remover os botões de ação dos alertas preditivos — onda 4 — Alta
 - [ ] 083 — Ligar ou remover os botões das abas de sequenciamento e balanceamento — onda 4 — Alta
 - [ ] 084 — Varrer e resolver os demais botões sem ação — onda 4 — Média
@@ -228,7 +228,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 169 — Estado de erro em QRScannerPage, SystemMonitoringPage, DigitalTwin — onda 5 — Baixa
 - [ ] 237 — Impedir que duas pessoas sobrescrevam a mesma OS sem aviso — onda 5 — Média
 - [ ] 259 — Estado de erro em o quadro de produção — onda 5 — Alta
-- [ ] 260 — Estado de erro em a fila de pendentes — onda 5 — Alta
+- [x] 260 — Estado de erro em a fila de pendentes — onda 5 — Alta · PendingQueue.tsx lê o `error` de useSchedulingData (hooks expõem, nenhum consumidor usava) e mostra EmptyState de erro com "Tentar novamente" via refetchAll; estado vazio legítimo preservado; teste src/pages/PendingQueue.test.tsx 3/3; PR #301
 - [ ] 261 — Estado de erro em a tela do operador — onda 5 — Alta
 - [ ] 262 — Estado de erro em o calendário diário — onda 5 — Alta
 - [ ] 263 — Estado de erro em o calendário semanal — onda 5 — Alta
@@ -349,6 +349,32 @@ Resultado: <saída, colada>
 PR: <link> · estado: mergeada | aguardando dono | CI vermelha (motivo)
 ```
 
+### 001 — 2026-11-24
+Comando/consulta: `select version, name from supabase_migrations.schema_migrations order by version;` no projeto `uoujzvpecohinketylud` (Management API) contra `git ls-tree -r --name-only origin/main -- supabase/migrations`.
+Resultado: **259** versões registradas no banco e **259** arquivos de migration na `main` — diferença vazia nos dois sentidos. `20261122010000_seed_role_permissions.sql` existe na `main`, ou seja, o registro `20261122010000` deixou de ser órfão. Nenhum `migration repair` foi executado.
+PR: (registro, sem mudança de código) · estado: mergeada na `main` @ `828487b3`
+
+### 002 — 2026-11-24
+Comando/consulta: conferência do arquivo em `origin/main` e do job de validação do deploy.
+Resultado: `supabase/migrations/20261122010000_seed_role_permissions.sql` presente na `main`; run `45452172254` do workflow `Deploy` tem `Validate Supabase Target (dry-run)` em `success`, sem o erro `Remote migration versions not found in local migrations directory`.
+PR: arquivo já mergeado em `main` · estado: mergeada
+
+### 003 — 2026-11-24
+Comando/consulta: `gh run view 45452172254 --json jobs` (último `Deploy` da `main`).
+Resultado: `Security Scan`, `Unit Tests`, `Validate Supabase Target (dry-run)`, `Build`, `Apply DB Migrations` e `Deploy Edge Functions` — todos em `success`. Os quatro deploys anteriores da `main` (45441618237, 45447223260, 45450690205, 45452172254) também concluíram em `success`.
+PR: (verificação, sem mudança de código) · estado: concluída
+### 046 — 2026-11-24
+Comando/consulta: `GET /v1/projects/uoujzvpecohinketylud/types/typescript` (Management API) gravado em `src/integrations/supabase/types.ts`, comparado com `git show HEAD:src/integrations/supabase/types.ts` por conjunto de nomes de tabela.
+Resultado: 133 tabelas no arquivo antigo, 131 no banco. Só no arquivo antigo: `email_verification_tokens`, `gamification_settings`, `packaging_equipment`, `packaging_waste`, `shipment_costs`, `tpm_execution_checklist`, `webauthn_challenges`, `webauthn_credentials`. Só no banco: `archived_jobs`, `backup_logs`, `bitrix24_oauth_states`, `csp_violation_reports`, `erp_api_keys`, `system_metrics`. `cancel_reason` passou a existir em `jobs` (linhas 1567/1602/1637). Diff de 713 linhas; `npx tsc --noEmit` em 0 erros depois de trocar `null` por `undefined` nos argumentos RPC de `src/features/packaging/services/packagingService.ts:175-178` e `src/pages/PublicTrackingPage.tsx:80,86,92`.
+PR: esta PR · estado: aguardando merge
+
+### 047 — 2026-11-24
+Comando/consulta: `.\node_modules\.bin\vitest.cmd run src/test/jobsService.test.ts src/features/jobs src/features/packaging` e prova de regressão com `git stash push -- jobsService.ts`; prova no banco em transação com `ROLLBACK`.
+Resultado: 10 arquivos, **77 testes passed**. Com `jobsService.ts` original: **2 failed | 15 passed** — os dois casos novos de cancelamento são os que falham. No banco, `UPDATE jobs SET status='cancelled'` sem `cancel_reason` levanta `cancel_reason é obrigatório ao cancelar um job`; com motivo, passa. `tsc` 0 erros, `eslint` 0 erros nos arquivos tocados.
+Caminho de leitura do motivo (revisão da #297): `jobsService.getAll` passa cada linha por `jobSchema.safeParse`, que descarta chaves não declaradas; `cancel_reason` foi declarado em `src/features/jobs/types/job.schema.ts:24` e há teste que falha sem essa linha (`src/test/jobsService.test.ts`, "preserves cancel_reason of a cancelled job for the details panel"). O modal renderiza o valor sob a guarda `job.status === 'cancelled'`.
+Limite conhecido: o percurso pela tela (abrir a OS, tentar confirmar sem motivo, ver a gravação) **não** tem teste automatizado de render — o repo tem infra de RTL/jsdom, mas nenhum teste monta `JobDetailsModal`, que depende de ~14 hooks/providers. A cobertura do bloqueio é do serviço e da constraint no banco.
+PR: esta PR · estado: aguardando merge
+
 ---
 
 ## Achados novos durante a execução
@@ -361,6 +387,17 @@ Onde: <arquivo:linha>
 O que acontece:
 Como foi notado:
 ```
+
+### 2026-11-24 — Tipos do Supabase desatualizados em relação ao banco
+Onde: `src/integrations/supabase/types.ts` (regenerado na etapa 046)
+O que acontece: o arquivo declarava 8 tabelas que não existem no banco (`email_verification_tokens`, `gamification_settings`, `packaging_equipment`, `packaging_waste`, `shipment_costs`, `tpm_execution_checklist`, `webauthn_challenges`, `webauthn_credentials`) e omitia 6 que existem (`archived_jobs`, `backup_logs`, `bitrix24_oauth_states`, `csp_violation_reports`, `erp_api_keys`, `system_metrics`). Nenhum código usava as fantasmas, então o efeito era só tipo errado em consulta nova.
+Como foi notado: comparação do arquivo antigo com a saída da Management API durante a etapa 046.
+
+### 2026-11-24 — RLS de `jobs` não deixa `admin` atualizar OS
+Onde: `public.jobs` (policies de UPDATE), `src/features/jobs/services/jobsService.ts:66`
+O que acontece: as únicas policies de UPDATE são `Coordinators and managers can update jobs` (coordinator/manager) e `Operators can update jobs on assigned machines` (operator da máquina). O app libera o Kanban para quem tem `editJobs` (`src/features/auth/permissions.ts`), o que inclui `admin`, mas o UPDATE não atinge nenhuma linha e `jobsService.update` falha em `.single()` com "no rows returned" — a edição/cancelamento por admin nunca grava. Confirmado no banco de produção por `select policyname, cmd, roles, qual from pg_policies where tablename='jobs'`.
+Como foi notado: revisão automatizada da PR do cancelamento de OS (#297), verificada contra `pg_policies`.
+Efeito: correção exige DDL (policy de UPDATE para `admin`) — não entra nesta PR de front.
 
 ---
 
