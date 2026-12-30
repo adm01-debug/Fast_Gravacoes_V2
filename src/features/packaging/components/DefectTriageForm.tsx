@@ -11,6 +11,7 @@ import {
   SEVERITY_LABELS,
   DECISION_LABELS,
   type DefectTriageForm,
+  type DefectTriageFormInput,
   type PackagingDefectType,
   type PackagingDefectSeverity,
   type PackagingDefectDecision,
@@ -27,7 +28,7 @@ interface Props {
 
 export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
   const [uploading, setUploading] = useState(false);
-  const form = useForm<DefectTriageForm>({
+  const form = useForm<DefectTriageFormInput, unknown, DefectTriageForm>({
     resolver: zodResolver(defectTriageFormSchema),
     defaultValues: {
       quantity: 1,
@@ -78,7 +79,7 @@ export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
         <div>
           <Label>Tipo de defeito</Label>
           <Select
-            value={form.watch('defect_type')}
+            value={form.watch('defect_type')} /* eslint-disable-line react-hooks/incompatible-library -- RHF watch() nao memoizavel por design */
             onValueChange={(v) => form.setValue('defect_type', v as PackagingDefectType)}
           >
             <SelectTrigger><SelectValue /></SelectTrigger>
