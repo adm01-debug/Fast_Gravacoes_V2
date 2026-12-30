@@ -182,8 +182,7 @@ import {
   Building,
   Factory,
   Warehouse,
-  type LucideIcon,
-  Pause
+  type LucideIcon
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { 
@@ -208,91 +207,16 @@ import {
 
 export default function DesignSystemPage() {
   const [activeTab, setActiveTab] = useState("overview");
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [systemPrefersReducedMotion, setSystemPrefersReducedMotion] = useState(false);
-
-  // Detect system preference for reduced motion
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setSystemPrefersReducedMotion(mediaQuery.matches);
-    
-    const handler = (e: MediaQueryListEvent) => setSystemPrefersReducedMotion(e.matches);
-    mediaQuery.addEventListener('change', handler);
-    return () => mediaQuery.removeEventListener('change', handler);
-  }, []);
-
-  // Apply/remove reduced motion simulation class
-  useEffect(() => {
-    if (reducedMotion) {
-      document.documentElement.classList.add('simulate-reduced-motion');
-    } else {
-      document.documentElement.classList.remove('simulate-reduced-motion');
-    }
-    return () => {
-      document.documentElement.classList.remove('simulate-reduced-motion');
-    };
-  }, [reducedMotion]);
-
-  const isReducedMotionActive = reducedMotion || systemPrefersReducedMotion;
 
   return (
     <MainLayout>
       <div className="p-6 space-y-8 max-w-7xl mx-auto">
-        {/* Floating Reduced Motion Indicator */}
-        {isReducedMotionActive && (
-          <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2 px-3 py-2 rounded-full bg-warning/90 text-warning-foreground shadow-lg border border-warning/50 backdrop-blur-sm">
-            <Pause className="h-4 w-4" />
-            <span className="text-xs font-medium">
-              {systemPrefersReducedMotion && !reducedMotion 
-                ? 'Reduced Motion (Sistema)' 
-                : 'Reduced Motion (Simulado)'}
-            </span>
-            {reducedMotion && (
-              <button 
-                onClick={() => setReducedMotion(false)}
-                className="ml-1 p-0.5 rounded-full hover:bg-warning-foreground/20 transition-colors"
-                title="Desativar simulação"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            )}
-          </div>
-        )}
-
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="space-y-2">
-            <h1 className="text-4xl font-display font-bold gradient-text">Design System</h1>
-            <p className="text-muted-foreground">
-              Biblioteca completa de componentes, variantes e animações do sistema.
-            </p>
-          </div>
-          
-          {/* Reduced Motion Toggle */}
-          <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border border-border">
-            <div className="flex items-center gap-2">
-              <Activity className={`h-4 w-4 ${isReducedMotionActive ? 'text-muted-foreground' : 'text-primary animate-pulse'}`} />
-              <Label htmlFor="reduced-motion-toggle" className="text-sm font-medium cursor-pointer">
-                Simular Reduced Motion
-              </Label>
-            </div>
-            <Switch 
-              id="reduced-motion-toggle"
-              checked={reducedMotion}
-              onCheckedChange={setReducedMotion}
-              disabled={systemPrefersReducedMotion}
-            />
-            {systemPrefersReducedMotion && (
-              <Badge variant="outline" className="text-xs border-warning text-warning">
-                Sistema
-              </Badge>
-            )}
-            {reducedMotion && !systemPrefersReducedMotion && (
-              <Badge variant="secondary" className="text-xs">
-                Ativo
-              </Badge>
-            )}
-          </div>
+        <div className="space-y-2">
+          <h1 className="text-4xl font-display font-bold gradient-text">Design System</h1>
+          <p className="text-muted-foreground">
+            Biblioteca completa de componentes, variantes e animações do sistema.
+          </p>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
@@ -1130,8 +1054,7 @@ export default function DesignSystemPage() {
 
                 {/* Status Badges */}
                 <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Status Badges (9 variantes)</h4>
-                  <p className="text-xs text-muted-foreground">Badges específicas para status de jobs no sistema de agendamento</p>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Status Badges</h4>
                   <div className="flex flex-wrap gap-3">
                     <StatusBadge status="queue" />
                     <StatusBadge status="ready" />
@@ -1142,65 +1065,6 @@ export default function DesignSystemPage() {
                     <StatusBadge status="cancelled" />
                     <StatusBadge status="delayed" />
                     <StatusBadge status="rework" />
-                  </div>
-                </div>
-
-                {/* StatusBadge Sizes */}
-                <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tamanhos de StatusBadge</h4>
-                  <div className="flex flex-wrap items-center gap-4">
-                    <div className="flex flex-col items-center gap-2">
-                      <StatusBadge status="production" size="sm" />
-                      <span className="text-xs text-muted-foreground">sm</span>
-                    </div>
-                    <div className="flex flex-col items-center gap-2">
-                      <StatusBadge status="production" size="md" />
-                      <span className="text-xs text-muted-foreground">md (default)</span>
-                    </div>
-                    <div className="flex flex-col items-center gap-2">
-                      <StatusBadge status="production" size="lg" />
-                      <span className="text-xs text-muted-foreground">lg</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* StatusBadge with Animation */}
-                <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">StatusBadge Animadas</h4>
-                  <p className="text-xs text-muted-foreground">Prop <code className="text-primary">animated</code> ativa animações específicas por status</p>
-                  <div className="flex flex-wrap gap-3">
-                    <StatusBadge status="ready" animated />
-                    <StatusBadge status="production" animated />
-                    <StatusBadge status="delayed" animated />
-                  </div>
-                  <div className="p-3 rounded-lg bg-muted/50 border border-border">
-                    <p className="text-xs text-muted-foreground">
-                      <strong className="text-foreground">Animações por status:</strong><br />
-                      • <code className="text-primary">ready</code>: pulse suave (animate-pulse-soft)<br />
-                      • <code className="text-primary">production</code>: streak de fogo (streak-fire)<br />
-                      • <code className="text-primary">delayed</code>: streak de fogo (streak-fire)
-                    </p>
-                  </div>
-                </div>
-
-                {/* StatusBadge without Icon */}
-                <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">StatusBadge sem Ícone</h4>
-                  <div className="flex flex-wrap gap-3">
-                    <StatusBadge status="production" showIcon={false} />
-                    <StatusBadge status="finished" showIcon={false} />
-                    <StatusBadge status="delayed" showIcon={false} />
-                  </div>
-                </div>
-
-                {/* StatusBadge Pop Animation */}
-                <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Animação Pop Automática</h4>
-                  <p className="text-xs text-muted-foreground">StatusBadge detecta mudanças de status e aplica <code className="text-primary">animate-pop</code> automaticamente</p>
-                  <div className="p-3 rounded-lg bg-info/10 border border-info/30">
-                    <p className="text-xs text-info">
-                      Quando o status muda, a badge automaticamente executa uma animação pop para chamar atenção do usuário.
-                    </p>
                   </div>
                 </div>
 
@@ -1236,30 +1100,15 @@ export default function DesignSystemPage() {
                     />
                   </div>
                   
-                  {/* Status Badges - Expanded */}
-                  <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider pt-2">StatusBadge Props</h5>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <CodeBlock 
-                      code={'<StatusBadge status="production" />'} 
-                      label="Básico"
-                    />
-                    <CodeBlock 
-                      code={'<StatusBadge \n  status="production" \n  size="lg" \n/>'} 
-                      label="Com tamanho"
-                    />
-                    <CodeBlock 
-                      code={'<StatusBadge \n  status="production" \n  animated \n/>'} 
-                      label="Com animação"
-                    />
-                  </div>
+                  {/* Status Badges */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <CodeBlock 
-                      code={'<StatusBadge \n  status="finished" \n  showIcon={false} \n/>'} 
-                      label="Sem ícone"
+                      code={'<StatusBadge status="production" />'} 
+                      label="Status Badge"
                     />
                     <CodeBlock 
-                      code={'// Status disponíveis:\n// queue, ready, scheduled,\n// production, finished, paused,\n// cancelled, delayed, rework'} 
-                      label="Lista de status"
+                      code={'<StatusBadge status="finished" />'} 
+                      label="Status Finished"
                     />
                   </div>
                 </div>
@@ -6426,699 +6275,6 @@ function AnimationsSection() {
           </div>
         </CardContent>
       </Card>
-
-      {/* New Interactive Animations */}
-      <Card className="card-interactive">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" />
-            Novas Animações Interativas
-            <Badge className="ml-2 bg-primary/20 text-primary border-primary/30">Novo</Badge>
-          </CardTitle>
-          <CardDescription>Animações importadas do projeto TASK GIFTS - clique para testar</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-8">
-          {/* Bounce In */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Bounce In</h4>
-            <div className="flex items-center gap-6">
-              <div key={animationKey + 10} className="h-20 w-20 rounded-xl bg-primary flex items-center justify-center animate-bounce-in text-primary-foreground font-bold">
-                Bounce
-              </div>
-              <div className="space-y-1">
-                <p className="text-sm font-medium">Entrada com efeito elástico</p>
-                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.animate-bounce-in</code></p>
-                <p className="text-xs text-muted-foreground">Ideal para cards e modais aparecendo</p>
-              </div>
-            </div>
-            <CodeBlock 
-              code={'<div className="animate-bounce-in">\n  Conteúdo com bounce\n</div>'} 
-              label="Bounce In"
-            />
-          </div>
-
-          {/* Wiggle */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Wiggle</h4>
-            <div className="flex items-center gap-6">
-              <Button 
-                variant="outline" 
-                className="wiggle-infinite border-warning text-warning hover:bg-warning/10"
-              >
-                <AlertTriangle className="h-4 w-4 mr-2" />
-                Atenção!
-              </Button>
-              <div className="space-y-1">
-                <p className="text-sm font-medium">Balanço para chamar atenção</p>
-                <p className="text-xs text-muted-foreground">Classes: <code className="text-primary">.wiggle</code> (único) ou <code className="text-primary">.wiggle-infinite</code></p>
-                <p className="text-xs text-muted-foreground">Ideal para alertas e badges urgentes</p>
-              </div>
-            </div>
-            <CodeBlock 
-              code={'<Badge className="wiggle-infinite">\n  Urgente\n</Badge>'} 
-              label="Wiggle Infinite"
-            />
-          </div>
-
-          {/* Pulse Ring */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Pulse Ring</h4>
-            <div className="flex items-center gap-6">
-              <div className="relative flex items-center gap-3">
-                <span className="h-3 w-3 rounded-full bg-success pulse-ring" />
-                <span className="text-sm font-medium text-success">Online</span>
-              </div>
-              <div className="space-y-1">
-                <p className="text-sm font-medium">Anel pulsante com ondas</p>
-                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.pulse-ring</code></p>
-                <p className="text-xs text-muted-foreground">Ideal para indicadores de status online/conectado</p>
-              </div>
-            </div>
-            <CodeBlock 
-              code={'<span className="h-3 w-3 rounded-full bg-success pulse-ring" />'} 
-              label="Pulse Ring"
-            />
-          </div>
-
-          {/* Bounce Attention */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Bounce Attention</h4>
-            <div className="flex items-center gap-6">
-              <div className="p-3 rounded-xl bg-destructive/20 animate-bounce-attention">
-                <AlertCircle className="h-6 w-6 text-destructive" />
-              </div>
-              <div className="space-y-1">
-                <p className="text-sm font-medium">Pulo suave para atenção</p>
-                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.animate-bounce-attention</code></p>
-                <p className="text-xs text-muted-foreground">Ideal para ícones de alertas críticos</p>
-              </div>
-            </div>
-            <CodeBlock 
-              code={'<div className="animate-bounce-attention">\n  <AlertIcon />\n</div>'} 
-              label="Bounce Attention"
-            />
-          </div>
-
-          {/* Pop */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Pop</h4>
-            <div className="flex items-center gap-6">
-              <div key={animationKey + 11} className="animate-pop">
-                <Badge className="bg-success text-success-foreground">
-                  <CheckCircle className="h-3 w-3 mr-1" />
-                  Sucesso
-                </Badge>
-              </div>
-              <div className="space-y-1">
-                <p className="text-sm font-medium">Entrada com elasticidade rápida</p>
-                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.animate-pop</code></p>
-                <p className="text-xs text-muted-foreground">Ideal para badges e notificações que mudam</p>
-              </div>
-            </div>
-            <CodeBlock 
-              code={'<Badge className="animate-pop">\n  Novo!\n</Badge>'} 
-              label="Pop"
-            />
-          </div>
-
-          {/* Press Scale */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Press Scale (Feedback Tátil)</h4>
-            <div className="flex items-center gap-6">
-              <Button className="press-scale">
-                Clique e segure
-              </Button>
-              <div className="space-y-1">
-                <p className="text-sm font-medium">Escala ao pressionar</p>
-                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.press-scale</code></p>
-                <p className="text-xs text-muted-foreground">Já aplicado em todos os botões por padrão</p>
-              </div>
-            </div>
-            <CodeBlock 
-              code={'<button className="press-scale">\n  Botão com feedback\n</button>'} 
-              label="Press Scale"
-            />
-          </div>
-
-          {/* Interactive Demo */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Demo Interativo</h4>
-            <p className="text-xs text-muted-foreground mb-4">Clique no botão "Replay Animações" acima para ver todas as animações novamente</p>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-              <div key={animationKey + 20} className="h-16 rounded-lg bg-primary/20 flex items-center justify-center animate-bounce-in text-xs font-medium" style={{ animationDelay: '0s' }}>
-                bounce-in
-              </div>
-              <div className="h-16 rounded-lg bg-warning/20 flex items-center justify-center text-xs font-medium wiggle-infinite">
-                wiggle
-              </div>
-              <div className="h-16 rounded-lg bg-success/20 flex items-center justify-center text-xs font-medium">
-                <span className="h-2 w-2 rounded-full bg-success pulse-ring mr-2" />
-                pulse-ring
-              </div>
-              <div className="h-16 rounded-lg bg-destructive/20 flex items-center justify-center text-xs font-medium animate-bounce-attention">
-                bounce-att
-              </div>
-              <div key={animationKey + 21} className="h-16 rounded-lg bg-info/20 flex items-center justify-center text-xs font-medium animate-pop" style={{ animationDelay: '0.2s' }}>
-                pop
-              </div>
-              <div className="h-16 rounded-lg bg-muted flex items-center justify-center text-xs font-medium press-scale cursor-pointer hover:bg-muted/80 active:scale-95">
-                press-scale
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Componentes com animate-bounce-in */}
-      <Card className="card-interactive">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Layers className="h-5 w-5 text-primary" />
-            Componentes com Bounce-In
-            <Badge className="ml-2 bg-success/20 text-success border-success/30">Integrado</Badge>
-          </CardTitle>
-          <CardDescription>16 componentes UI com bounce-in + 3 sub-menus + Collapsible com accordion</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <Alert className="border-info bg-info/10">
-            <Info className="h-4 w-4 text-info" />
-            <AlertTitle className="text-info">Animação Automática</AlertTitle>
-            <AlertDescription>
-              Os componentes abaixo já possuem <code className="text-primary">.animate-bounce-in</code> aplicado automaticamente ao abrir.
-            </AlertDescription>
-          </Alert>
-
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {/* Dialog */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-primary/20 flex items-center justify-center">
-                  <Square className="h-4 w-4 text-primary" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Dialog</h4>
-                  <p className="text-xs text-muted-foreground">Modais e diálogos</p>
-                </div>
-              </div>
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button variant="outline" size="sm" className="w-full">
-                    <Eye className="h-3 w-3 mr-2" />
-                    Testar Dialog
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Dialog com Bounce-In</DialogTitle>
-                    <DialogDescription>
-                      Este modal aparece com animação elástica suave.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <p className="text-sm text-muted-foreground">
-                    A animação <code className="text-primary">animate-bounce-in</code> é aplicada automaticamente.
-                  </p>
-                </DialogContent>
-              </Dialog>
-            </div>
-
-            {/* Popover */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-info/20 flex items-center justify-center">
-                  <MessageSquare className="h-4 w-4 text-info" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Popover</h4>
-                  <p className="text-xs text-muted-foreground">Painéis flutuantes</p>
-                </div>
-              </div>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" size="sm" className="w-full">
-                    <Eye className="h-3 w-3 mr-2" />
-                    Testar Popover
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent>
-                  <p className="text-sm">Popover com bounce-in!</p>
-                </PopoverContent>
-              </Popover>
-            </div>
-
-            {/* Tooltip */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-warning/20 flex items-center justify-center">
-                  <HelpCircle className="h-4 w-4 text-warning" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Tooltip</h4>
-                  <p className="text-xs text-muted-foreground">Dicas de contexto</p>
-                </div>
-              </div>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button variant="outline" size="sm" className="w-full">
-                      <Eye className="h-3 w-3 mr-2" />
-                      Passe o mouse
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Tooltip com bounce-in!</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </div>
-
-            {/* Dropdown Menu */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-success/20 flex items-center justify-center">
-                  <Menu className="h-4 w-4 text-success" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Dropdown Menu</h4>
-                  <p className="text-xs text-muted-foreground">Menus suspensos</p>
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Abra qualquer dropdown para ver a animação bounce-in.
-              </p>
-            </div>
-
-            {/* Hover Card */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-destructive/20 flex items-center justify-center">
-                  <MousePointer2 className="h-4 w-4 text-destructive" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Hover Card</h4>
-                  <p className="text-xs text-muted-foreground">Cards ao passar o mouse</p>
-                </div>
-              </div>
-              <HoverCard>
-                <HoverCardTrigger asChild>
-                  <Button variant="outline" size="sm" className="w-full">
-                    <Eye className="h-3 w-3 mr-2" />
-                    Hover aqui
-                  </Button>
-                </HoverCardTrigger>
-                <HoverCardContent>
-                  <p className="text-sm font-medium">Hover Card</p>
-                  <p className="text-xs text-muted-foreground">Com bounce-in suave!</p>
-                </HoverCardContent>
-              </HoverCard>
-            </div>
-
-            {/* Drawer */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-muted flex items-center justify-center">
-                  <ChevronUp className="h-4 w-4 text-foreground" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Drawer</h4>
-                  <p className="text-xs text-muted-foreground">Painéis deslizantes</p>
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Drawer bottom sheet também usa bounce-in.
-              </p>
-            </div>
-
-            {/* Alert */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-warning/20 flex items-center justify-center">
-                  <AlertCircle className="h-4 w-4 text-warning" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Alert</h4>
-                  <p className="text-xs text-muted-foreground">Mensagens de alerta</p>
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Alertas aparecem com bounce-in para chamar atenção.
-              </p>
-            </div>
-
-            {/* Alert Dialog */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-destructive/20 flex items-center justify-center">
-                  <AlertTriangle className="h-4 w-4 text-destructive" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Alert Dialog</h4>
-                  <p className="text-xs text-muted-foreground">Confirmações críticas</p>
-                </div>
-              </div>
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="outline" size="sm" className="w-full">
-                    <Eye className="h-3 w-3 mr-2" />
-                    Testar AlertDialog
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>AlertDialog com Bounce-In</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Este diálogo de confirmação aparece com animação elástica.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction>Confirmar</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </div>
-
-            {/* Sheet */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-info/20 flex items-center justify-center">
-                  <Layers className="h-4 w-4 text-info" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Sheet</h4>
-                  <p className="text-xs text-muted-foreground">Painéis laterais</p>
-                </div>
-              </div>
-              <Sheet>
-                <SheetTrigger asChild>
-                  <Button variant="outline" size="sm" className="w-full">
-                    <Eye className="h-3 w-3 mr-2" />
-                    Testar Sheet
-                  </Button>
-                </SheetTrigger>
-                <SheetContent>
-                  <SheetHeader>
-                    <SheetTitle>Sheet com Bounce-In</SheetTitle>
-                    <SheetDescription>
-                      Painel lateral com animação elástica ao abrir.
-                    </SheetDescription>
-                  </SheetHeader>
-                </SheetContent>
-              </Sheet>
-            </div>
-
-            {/* Context Menu */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-primary/20 flex items-center justify-center">
-                  <MoreHorizontal className="h-4 w-4 text-primary" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Context Menu</h4>
-                  <p className="text-xs text-muted-foreground">Menu de contexto</p>
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Clique direito em elementos para ver o bounce-in no menu.
-              </p>
-            </div>
-
-            {/* Menubar */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-info/20 flex items-center justify-center">
-                  <Menu className="h-4 w-4 text-info" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Menubar</h4>
-                  <p className="text-xs text-muted-foreground">Barra de menu</p>
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Menus e sub-menus com bounce-in.
-              </p>
-            </div>
-
-            {/* NavigationMenu */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-success/20 flex items-center justify-center">
-                  <Navigation className="h-4 w-4 text-success" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">NavigationMenu</h4>
-                  <p className="text-xs text-muted-foreground">Menu de navegação</p>
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Conteúdo de navegação com bounce-in.
-              </p>
-            </div>
-
-            {/* Select */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-warning/20 flex items-center justify-center">
-                  <ChevronDown className="h-4 w-4 text-warning" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Select</h4>
-                  <p className="text-xs text-muted-foreground">Dropdown de seleção</p>
-                </div>
-              </div>
-              <Select>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Testar Select" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1">Opção 1</SelectItem>
-                  <SelectItem value="2">Opção 2</SelectItem>
-                  <SelectItem value="3">Opção 3</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          {/* Sub-menus section */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Sub-menus (também com bounce-in)</h4>
-            <div className="flex flex-wrap gap-2">
-              <Badge variant="outline" className="text-xs">MenubarSubContent</Badge>
-              <Badge variant="outline" className="text-xs">DropdownMenuSubContent</Badge>
-              <Badge variant="outline" className="text-xs">ContextMenuSubContent</Badge>
-            </div>
-          </div>
-
-          {/* Collapsible section */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Animação de Expansão (Accordion)</h4>
-            <div className="flex items-center gap-4">
-              <Badge className="bg-secondary text-secondary-foreground">Collapsible</Badge>
-              <Badge className="bg-secondary text-secondary-foreground">Accordion</Badge>
-              <span className="text-xs text-muted-foreground">Usam animate-accordion-down/up</span>
-            </div>
-          </div>
-
-          {/* Code Example */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Como foi implementado</h4>
-            <CodeBlock 
-              code={`// Componentes flutuantes (16 total)
-// Dialog, AlertDialog, Popover, Tooltip, DropdownMenu,
-// HoverCard, Drawer, Alert, Sheet, ContextMenu,
-// Menubar, NavigationMenu, Select
-
-// Padrão: data-[state=open]:animate-bounce-in
-<DialogContent className={cn(
-  "... data-[state=open]:animate-bounce-in ...",
-  className
-)}>
-
-// Sub-menus (3 total)
-// MenubarSubContent, DropdownMenuSubContent, ContextMenuSubContent
-<DropdownMenuSubContent className={cn(
-  "... data-[state=open]:animate-bounce-in ...",
-  className
-)}>
-
-// Componentes de expansão
-// Collapsible, Accordion
-<CollapsibleContent className={cn(
-  "... data-[state=open]:animate-accordion-down ...",
-  "... data-[state=closed]:animate-accordion-up ...",
-  className
-)}>`} 
-              label="Implementação - 16 bounce-in + 3 sub-menus + 2 accordion"
-            />
-          </div>
-
-          {/* Benefits */}
-          <div className="grid gap-3 md:grid-cols-3 pt-4 border-t border-border">
-            <div className="p-3 rounded-lg bg-success/10 border border-success/20">
-              <div className="flex items-center gap-2 mb-1">
-                <CheckCircle className="h-4 w-4 text-success" />
-                <h5 className="text-sm font-medium text-success">Feedback Visual</h5>
-              </div>
-              <p className="text-xs text-muted-foreground">Entradas dinâmicas criam sensação de responsividade</p>
-            </div>
-            <div className="p-3 rounded-lg bg-info/10 border border-info/20">
-              <div className="flex items-center gap-2 mb-1">
-                <Zap className="h-4 w-4 text-info" />
-                <h5 className="text-sm font-medium text-info">Performance</h5>
-              </div>
-              <p className="text-xs text-muted-foreground">Animação leve usando transforms e opacity</p>
-            </div>
-            <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
-              <div className="flex items-center gap-2 mb-1">
-                <Sparkles className="h-4 w-4 text-primary" />
-                <h5 className="text-sm font-medium text-primary">Consistência</h5>
-              </div>
-              <p className="text-xs text-muted-foreground">Mesma animação em todos os componentes flutuantes</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Accessibility - Reduced Motion */}
-      <Card className="card-interactive border-warning/30">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Pause className="h-5 w-5 text-warning" />
-            Acessibilidade - Reduced Motion
-            <Badge className="ml-2 bg-warning/20 text-warning border-warning/30">A11y</Badge>
-          </CardTitle>
-          <CardDescription>Suporte a usuários que preferem menos movimento nas animações</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <Alert className="border-warning bg-warning/10">
-            <AlertTriangle className="h-4 w-4 text-warning" />
-            <AlertTitle className="text-warning">Importante para Acessibilidade</AlertTitle>
-            <AlertDescription>
-              Algumas pessoas têm sensibilidade a animações e podem experienciar náuseas, tonturas ou desconforto. 
-              O sistema respeita automaticamente a preferência <code className="text-primary">prefers-reduced-motion</code>.
-            </AlertDescription>
-          </Alert>
-
-          {/* Como funciona */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Como Funciona</h4>
-            <div className="grid gap-3 md:grid-cols-2">
-              <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-                <h5 className="text-sm font-medium flex items-center gap-2">
-                  <Settings className="h-4 w-4 text-muted-foreground" />
-                  Preferência do Sistema
-                </h5>
-                <p className="text-xs text-muted-foreground">
-                  Quando o usuário ativa "Reduzir Movimento" nas configurações do sistema operacional, 
-                  todas as animações são automaticamente desabilitadas via CSS media query.
-                </p>
-              </div>
-              <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-                <h5 className="text-sm font-medium flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-muted-foreground" />
-                  Toggle de Simulação
-                </h5>
-                <p className="text-xs text-muted-foreground">
-                  Use o toggle "Simular Reduced Motion" no topo desta página para testar 
-                  como a interface se comporta sem animações.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Classes Utilitárias */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Classes Utilitárias</h4>
-            <div className="grid gap-3">
-              <CodeBlock 
-                code={'/* Aplicar apenas quando motion é seguro */\n.motion-safe-only {\n  @media (prefers-reduced-motion: reduce) {\n    animation: none !important;\n    transition: none !important;\n  }\n}'} 
-                label=".motion-safe-only"
-              />
-              <CodeBlock 
-                code={'/* Forçar animação mesmo com reduced-motion */\n.motion-reduce-override {\n  animation-duration: inherit !important;\n  transition-duration: inherit !important;\n}'} 
-                label=".motion-reduce-override (usar com cuidado)"
-              />
-              <CodeBlock 
-                code={'/* Estilos alternativos quando motion é reduzido */\n.reduced-motion-visible {\n  /* Garante visibilidade sem animação */\n  opacity: 1 !important;\n  visibility: visible !important;\n}\n\n.reduced-motion-border {\n  /* Destaque via borda ao invés de animação */\n  border: 2px solid hsl(var(--primary)) !important;\n}'} 
-                label="Estilos Alternativos"
-              />
-            </div>
-          </div>
-
-          {/* O que é desabilitado */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">O que é Desabilitado</h4>
-            <div className="grid gap-2 md:grid-cols-3">
-              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
-                <h5 className="text-xs font-semibold text-destructive mb-2">Animações de Entrada</h5>
-                <ul className="text-xs text-muted-foreground space-y-1">
-                  <li>• animate-fade-in</li>
-                  <li>• animate-scale-in</li>
-                  <li>• animate-bounce-in</li>
-                  <li>• animate-slide-in-*</li>
-                </ul>
-              </div>
-              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
-                <h5 className="text-xs font-semibold text-destructive mb-2">Animações Contínuas</h5>
-                <ul className="text-xs text-muted-foreground space-y-1">
-                  <li>• animate-pulse</li>
-                  <li>• animate-float</li>
-                  <li>• pulse-ring</li>
-                  <li>• wiggle-infinite</li>
-                </ul>
-              </div>
-              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
-                <h5 className="text-xs font-semibold text-destructive mb-2">Efeitos Hover</h5>
-                <ul className="text-xs text-muted-foreground space-y-1">
-                  <li>• hover-lift</li>
-                  <li>• hover-scale</li>
-                  <li>• hover-glow</li>
-                  <li>• glow-* effects</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          {/* Boas Práticas */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Boas Práticas</h4>
-            <div className="grid gap-3 md:grid-cols-2">
-              <div className="p-3 rounded-lg bg-success/10 border border-success/20">
-                <div className="flex items-center gap-2 mb-2">
-                  <Check className="h-4 w-4 text-success" />
-                  <h5 className="text-sm font-medium text-success">Fazer</h5>
-                </div>
-                <ul className="text-xs text-muted-foreground space-y-1">
-                  <li>• Usar CSS transforms (performático)</li>
-                  <li>• Manter animações opcionais</li>
-                  <li>• Fornecer alternativas estáticas</li>
-                  <li>• Testar com reduced-motion ativo</li>
-                </ul>
-              </div>
-              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
-                <div className="flex items-center gap-2 mb-2">
-                  <X className="h-4 w-4 text-destructive" />
-                  <h5 className="text-sm font-medium text-destructive">Evitar</h5>
-                </div>
-                <ul className="text-xs text-muted-foreground space-y-1">
-                  <li>• Animações que obscurecem conteúdo</li>
-                  <li>• Flashings rápidos (&lt; 3 por segundo)</li>
-                  <li>• Movimento parallax intenso</li>
-                  <li>• Animações obrigatórias para funcionalidade</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          {/* Implementação */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Implementação no Código</h4>
-            <CodeBlock 
-              code={'// Detectar preferência do sistema em React\nconst [prefersReducedMotion, setPrefersReducedMotion] = useState(false);\n\nuseEffect(() => {\n  const mediaQuery = window.matchMedia(\'(prefers-reduced-motion: reduce)\');\n  setPrefersReducedMotion(mediaQuery.matches);\n  \n  const handler = (e) => setPrefersReducedMotion(e.matches);\n  mediaQuery.addEventListener(\'change\', handler);\n  return () => mediaQuery.removeEventListener(\'change\', handler);\n}, []);\n\n// Uso condicional\n<div className={prefersReducedMotion ? \'\' : \'animate-bounce-in\'}>\n  Conteúdo\n</div>'} 
-              label="Detecção em React"
-            />
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }
@@ -9394,15 +8550,9 @@ function ChangelogSection() {
         'Redesign completo do tema claro com tons de cinza suaves',
         'Refinamento do tema escuro com bordas e glows aprimorados',
         'Transições cinematográficas de tema com overlay e som',
-        'Novas animações interativas importadas do TASK GIFTS'
+        'Novo Design System Overview com navegação interativa'
       ],
       changes: [
-        { type: 'new', category: 'Animations', description: 'bounce-in - Entrada com efeito elástico para cards' },
-        { type: 'new', category: 'Animations', description: 'wiggle / wiggle-infinite - Balanço para chamar atenção' },
-        { type: 'new', category: 'Animations', description: 'pulse-ring - Anel pulsante para indicadores de status' },
-        { type: 'new', category: 'Animations', description: 'bounce-attention - Pulo suave para alertas críticos' },
-        { type: 'new', category: 'Animations', description: 'pop - Entrada rápida com elasticidade para badges' },
-        { type: 'new', category: 'Animations', description: 'press-scale - Feedback tátil em todos os botões' },
         { type: 'new', category: 'Cards', description: 'Variantes stat e premium adicionadas' },
         { type: 'new', category: 'Buttons', description: 'Variantes warning, subtle e tamanho icon-xs' },
         { type: 'new', category: 'Utilities', description: 'Classes hover-lift-sm, hover-scale, gradient-text-success' },
@@ -9412,10 +8562,6 @@ function ChangelogSection() {
         { type: 'improved', category: 'ThemeToggle', description: 'Animações cinematográficas com overlay radial' },
         { type: 'improved', category: 'ThemeToggle', description: 'Feedback sonoro integrado (Web Audio API)' },
         { type: 'improved', category: 'Overview', description: 'Cards interativos com ripple, confetti e explosões' },
-        { type: 'improved', category: 'StatusBadge', description: 'Animação pop automática ao mudar status' },
-        { type: 'improved', category: 'StatsCard', description: 'Animação bounce-in na entrada' },
-        { type: 'improved', category: 'RealtimeIndicator', description: 'Pulse-ring quando conectado' },
-        { type: 'improved', category: 'AlertsDashboard', description: 'Bounce-attention em alertas críticos' },
         { type: 'improved', category: 'Documentation', description: 'CodeBlocks copiáveis em todas as seções' },
         { type: 'fixed', category: 'Colors', description: 'Contraste de texto secundário no modo claro' },
         { type: 'fixed', category: 'Focus', description: 'Estados de foco mais elegantes e consistentes' },
@@ -9978,7 +9124,7 @@ function OverviewSection({ onNavigate }: OverviewSectionProps) {
     { id: 'typography', icon: Type, title: 'Tipografia', description: 'Hierarquia tipográfica e fontes', count: 6 },
     { id: 'spacing', icon: Ruler, title: 'Spacing', description: 'Escala de espaçamentos e gaps', count: 12 },
     { id: 'shadows', icon: Layers, title: 'Sombras', description: 'Sombras e elevações para cards', count: 5 },
-    { id: 'animations', icon: Play, title: 'Animações', description: 'Entry, hover, stagger, glow e interativas', count: 26 },
+    { id: 'animations', icon: Play, title: 'Animações', description: 'Entry, hover, stagger e glow effects', count: 20 },
     { id: 'colors', icon: Palette, title: 'Cores', description: 'Paleta de cores semânticas do sistema', count: 16 },
     { id: 'feedback', icon: Bell, title: 'Feedback', description: 'Alerts, Toasts e Skeletons', count: 6 },
     { id: 'loading', icon: Loader2, title: 'Loading', description: 'Spinners, progress e estados de loading', count: 5 },
@@ -10320,35 +9466,6 @@ function OverviewSection({ onNavigate }: OverviewSectionProps) {
                 </div>
               </div>
             </div>
-            
-            {/* Animation Variants */}
-            <div className="p-3 rounded-lg bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/30 space-y-2 animate-fade-in hover-lift-sm transition-all" style={{ animationDelay: '500ms' }}>
-              <div className="flex items-center gap-2">
-                <Play className="h-4 w-4 text-primary animate-bounce-attention" />
-                <span className="text-sm font-medium">Novas Animações</span>
-                <Badge className="text-xs bg-primary/20 text-primary border-primary/30 wiggle-infinite">TASK GIFTS</Badge>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '600ms' }}>
-                  <code>bounce-in</code>
-                </Badge>
-                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '650ms' }}>
-                  <code>wiggle</code>
-                </Badge>
-                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '700ms' }}>
-                  <code>pulse-ring</code>
-                </Badge>
-                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '750ms' }}>
-                  <code>bounce-attention</code>
-                </Badge>
-                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '800ms' }}>
-                  <code>pop</code>
-                </Badge>
-                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '850ms' }}>
-                  <code>press-scale</code>
-                </Badge>
-              </div>
-            </div>
           </div>
 
           {/* Design Improvements */}
@@ -10386,15 +9503,13 @@ function OverviewSection({ onNavigate }: OverviewSectionProps) {
             </h4>
             <div className="flex flex-wrap gap-2">
               {[
-                '.animate-bounce-in',
-                '.wiggle-infinite',
-                '.pulse-ring',
-                '.animate-bounce-attention',
-                '.animate-pop',
-                '.press-scale',
                 '.hover-lift-sm',
                 '.hover-scale',
+                '.hover-scale-sm',
                 '.gradient-text-success',
+                '.text-display',
+                '.text-display-lg',
+                '.text-display-xl',
               ].map((utility, index) => (
                 <code 
                   key={utility}
@@ -10411,21 +9526,17 @@ function OverviewSection({ onNavigate }: OverviewSectionProps) {
           <div className="pt-3 border-t border-border/50 animate-fade-in" style={{ animationDelay: '1100ms' }}>
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-xs text-muted-foreground">Preview:</span>
-              <Card variant="stat" className="p-2 inline-flex items-center gap-2 animate-bounce-in hover-lift-sm" style={{ animationDelay: '1200ms' }}>
+              <Card variant="stat" className="p-2 inline-flex items-center gap-2 animate-scale-in hover-lift-sm" style={{ animationDelay: '1200ms' }}>
                 <TrendingUp className="h-3 w-3 text-success" />
                 <span className="text-xs font-medium">Stat Card</span>
               </Card>
-              <Card variant="premium" className="p-2 inline-flex items-center gap-2 animate-bounce-in hover-lift-sm" style={{ animationDelay: '1250ms' }}>
+              <Card variant="premium" className="p-2 inline-flex items-center gap-2 animate-scale-in hover-lift-sm" style={{ animationDelay: '1250ms' }}>
                 <Coins className="h-3 w-3 text-amber-500" />
                 <span className="text-xs font-medium">Premium</span>
               </Card>
-              <div className="flex items-center gap-1.5 animate-fade-in" style={{ animationDelay: '1300ms' }}>
-                <span className="h-2 w-2 rounded-full bg-success pulse-ring" />
-                <span className="text-xs text-success">Online</span>
-              </div>
-              <Badge className="animate-pop wiggle-infinite bg-warning/20 text-warning border-warning/30" style={{ animationDelay: '1350ms' }}>Urgente</Badge>
-              <Button variant="warning" size="sm" className="animate-scale-in" style={{ animationDelay: '1400ms' }}>Warning</Button>
-              <Button size="icon-xs" variant="outline" className="animate-scale-in" style={{ animationDelay: '1450ms' }}><Star className="h-3 w-3" /></Button>
+              <Button variant="warning" size="sm" className="animate-scale-in" style={{ animationDelay: '1300ms' }}>Warning</Button>
+              <Button variant="subtle" size="sm" className="animate-scale-in" style={{ animationDelay: '1350ms' }}>Subtle</Button>
+              <Button size="icon-xs" variant="outline" className="animate-scale-in" style={{ animationDelay: '1400ms' }}><Star className="h-3 w-3" /></Button>
             </div>
           </div>
         </CardContent>

@@ -1154,7 +1154,6 @@
    ============================================ */
 
 @media (prefers-reduced-motion: reduce) {
-  /* Disable all animations and transitions globally */
   *,
   *::before,
   *::after {
@@ -1164,137 +1163,13 @@
     scroll-behavior: auto !important;
   }
   
-  /* Disable specific animation classes */
   .animate-float,
   .animate-pulse,
   .animate-pulse-soft,
-  .animate-bounce-in,
-  .animate-fade-in,
-  .animate-scale-in,
-  .animate-slide-in-right,
-  .animate-slide-in-up,
-  .animate-accordion-down,
-  .animate-accordion-up,
   .pulse-glow,
-  .pulse-ring,
-  .bounce-attention,
-  .wiggle,
-  .wiggle-infinite,
-  .xp-bar,
-  .coin-shine,
-  .streak-fire {
+  .xp-bar {
     animation: none !important;
   }
-
-  /* Disable hover transforms */
-  .hover-lift:hover,
-  .hover-lift-sm:hover,
-  .hover-scale:hover,
-  .hover-scale-sm:hover {
-    transform: none !important;
-  }
-
-  /* Keep content visible but without animation */
-  [class*="stagger-"] {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
-  /* Disable glow effects */
-  .hover-glow:hover,
-  .glow-primary,
-  .glow-success,
-  .glow-warning,
-  .glow-info {
-    box-shadow: none !important;
-  }
-
-  /* StatusBadge - disable animated prop effects */
-  .status-badge-animated {
-    animation: none !important;
-  }
-}
-
-/* Utility class to force animations even with reduced-motion preference */
-.motion-safe-only {
-  @media (prefers-reduced-motion: reduce) {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-/* Utility class to enable animations regardless of preference */
-.motion-reduce-override {
-  animation-duration: inherit !important;
-  transition-duration: inherit !important;
-}
-
-/* Utility class to apply alternative static styles when motion is reduced */
-@media (prefers-reduced-motion: reduce) {
-  .reduced-motion-visible {
-    opacity: 1 !important;
-    visibility: visible !important;
-  }
-  
-  .reduced-motion-border {
-    border: 2px solid hsl(var(--primary)) !important;
-  }
-}
-
-/* ============================================
-   SIMULATE REDUCED MOTION (for testing)
-   ============================================ */
-
-/* This class simulates prefers-reduced-motion for testing purposes */
-html.simulate-reduced-motion,
-html.simulate-reduced-motion *,
-html.simulate-reduced-motion *::before,
-html.simulate-reduced-motion *::after {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
-  scroll-behavior: auto !important;
-}
-
-html.simulate-reduced-motion .animate-float,
-html.simulate-reduced-motion .animate-pulse,
-html.simulate-reduced-motion .animate-pulse-soft,
-html.simulate-reduced-motion .animate-bounce-in,
-html.simulate-reduced-motion .animate-fade-in,
-html.simulate-reduced-motion .animate-scale-in,
-html.simulate-reduced-motion .animate-slide-in-right,
-html.simulate-reduced-motion .animate-slide-in-up,
-html.simulate-reduced-motion .animate-accordion-down,
-html.simulate-reduced-motion .animate-accordion-up,
-html.simulate-reduced-motion .pulse-glow,
-html.simulate-reduced-motion .pulse-ring,
-html.simulate-reduced-motion .bounce-attention,
-html.simulate-reduced-motion .wiggle,
-html.simulate-reduced-motion .wiggle-infinite,
-html.simulate-reduced-motion .xp-bar,
-html.simulate-reduced-motion .coin-shine,
-html.simulate-reduced-motion .streak-fire {
-  animation: none !important;
-}
-
-html.simulate-reduced-motion .hover-lift:hover,
-html.simulate-reduced-motion .hover-lift-sm:hover,
-html.simulate-reduced-motion .hover-scale:hover,
-html.simulate-reduced-motion .hover-scale-sm:hover {
-  transform: none !important;
-}
-
-html.simulate-reduced-motion [class*="stagger-"] {
-  opacity: 1 !important;
-  transform: none !important;
-}
-
-html.simulate-reduced-motion .hover-glow:hover,
-html.simulate-reduced-motion .glow-primary,
-html.simulate-reduced-motion .glow-success,
-html.simulate-reduced-motion .glow-warning,
-html.simulate-reduced-motion .glow-info {
-  box-shadow: none !important;
 }
 
 /* ============================================
