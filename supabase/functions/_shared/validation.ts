@@ -1,24 +1,12 @@
 import { z, ZodTypeAny } from "npm:zod@4.6.7";
-
-/**
- * @deprecated Envelope de webhook — o contrato em uso é `WebhookPayloadSchema`
- * em `_shared/contracts.ts` (fonte de `source`/`event`/`data` no
- * `webhook-handler`). Mantido só para não perder o histórico de quem importe
- * daqui; use o de `contracts.ts`.
- */
-export const webhookPayloadSchema = z.object({
-  source: z.string().min(1, "Source is required"),
-  event: z.string().min(1, "Event is required"),
-  data: z.record(z.string(), z.any()).optional().default({}),
-});
-
-export type WebhookPayload = z.infer<typeof webhookPayloadSchema>;
-
-export const bitrix24DataSchema = z.object({
-  id: z.union([z.string(), z.number()]),
-  title: z.string().optional(),
-  status: z.string().optional(),
-});
+import {
+  camposDeZod,
+  type ContractVersion,
+  resolverVersaoDeContrato,
+  respostaDeContratoInvalido,
+  respostaDeJsonInvalido,
+  respostaDeVersaoNaoSuportada,
+} from "./contractError.ts";
 
 export const stripeDataSchema = z.object({
   id: z.string(),
@@ -26,7 +14,7 @@ export const stripeDataSchema = z.object({
 });
 
 /**
- * A.13.66 — `bitrix24DataSchema` e `stripeDataSchema` existiam aqui sem
+ * A.13.66 — `stripeDataSchema` existia aqui sem
  * consumidor: `webhook-handler` aceitava qualquer `data` e só registrava. Agora
  * o handler valida o conteúdo conforme a `source` antes de processar.
  */
@@ -45,10 +33,6 @@ function falhaNoDados(erro: ZodIssueLike): WebhookDataValidation {
 }
 
 export function validateWebhookData(source: string, data: unknown): WebhookDataValidation {
-  if (source === "bitrix24") {
-    const parsed = bitrix24DataSchema.safeParse(data);
-    return parsed.success ? { success: true } : falhaNoDados(parsed.error);
-  }
   if (source === "stripe") {
     const parsed = stripeDataSchema.safeParse(data);
     return parsed.success ? { success: true } : falhaNoDados(parsed.error);
@@ -130,6 +114,8 @@ export const tpmExecutionAlertWebhookSchema = z.object({
   schema: z.string().optional(),
   table: z.string().optional(),
   record: z.object({
+    // `id` da linha em tpm_execution_alerts: chave de idempotencia do aviso.
+    id: z.string().optional().nullable(),
     execution_id: z.string().optional().nullable(),
     parameter_name: z.string().optional().nullable(),
     actual_value: z.string().optional().nullable(),
@@ -229,6 +215,12 @@ export type PushNotificationPayload = z.infer<typeof pushNotificationPayloadSche
 export interface ParseContext {
   corsHeaders: Record<string, string>;
   requestId?: string;
+  /**
+   * Versão do contrato de erro. Ausente com um `Request` na entrada: lida do
+   * `x-contract-version`/`?contract_version` do próprio pedido. Ausente sem
+   * `Request`: v1, o legado (400 + `{error, details, requestId}`).
+   */
+  contractVersion?: ContractVersion;
 }
 
 export type ParseResult<T> =
@@ -245,35 +237,28 @@ async function readJson(req: Request): Promise<unknown | { __parseError: true }>
   }
 }
 
-function badRequest(
-  message: string,
-  details: unknown,
-  ctx: ParseContext,
-): Response {
-  return new Response(
-    JSON.stringify({ error: message, details, requestId: ctx.requestId }),
-    {
-      status: 400,
-      headers: {
-        ...ctx.corsHeaders,
-        "Content-Type": "application/json",
-        ...(ctx.requestId ? { "x-request-id": ctx.requestId } : {}),
-      },
-    },
-  );
-}
-
 export async function parseOrError<S extends ZodTypeAny>(
   schema: S,
   input: Request | unknown,
   ctx: ParseContext,
 ): Promise<ParseResult<z.infer<S>>> {
   let raw: unknown = input;
+  let contractVersion: ContractVersion | undefined = ctx.contractVersion;
 
   if (input instanceof Request) {
+    if (contractVersion === undefined) {
+      const resolucao = resolverVersaoDeContrato(input);
+      if (resolucao.versao === null) {
+        return {
+          data: null,
+          response: respostaDeVersaoNaoSuportada(resolucao.valorRecebido, ctx),
+        };
+      }
+      contractVersion = resolucao.versao;
+    }
     raw = await readJson(input);
     if (raw && typeof raw === "object" && "__parseError" in (raw as Record<string, unknown>)) {
-      return { data: null, response: badRequest("Invalid JSON payload", null, ctx) };
+      return { data: null, response: respostaDeJsonInvalido({ ...ctx, contractVersion }) };
     }
   }
 
@@ -281,7 +266,14 @@ export async function parseOrError<S extends ZodTypeAny>(
   if (!result.success) {
     return {
       data: null,
-      response: badRequest("Validation failed", result.error.format(), ctx),
+      response: respostaDeContratoInvalido({
+        campos: camposDeZod(result.error, raw),
+        ctx: { ...ctx, contractVersion },
+        // v1 continua devolvendo exatamente o que devolvia: "Validation failed"
+        // e o `format()` do zod em `details`.
+        mensagemLegada: "Validation failed",
+        detailsLegado: result.error.format(),
+      }),
     };
   }
   return { data: result.data, response: null };
