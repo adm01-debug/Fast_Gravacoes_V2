@@ -14,7 +14,6 @@ import {
   useTechnicalSheetMutations
 } from '@/hooks/useTechnicalSheets';
 import { useInventory } from '@/features/inventory';
-import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { KnowledgeSheetQRCode } from './KnowledgeSheetQRCode';
 import { toast } from 'sonner';
 import { TechnicalSheetHeader } from '@/components/knowledge/TechnicalSheetHeader';
@@ -33,24 +32,19 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
   const { data: auditLogs = [], isLoading: isLoadingAudit, isError: isAuditError } = useTechnicalSheetAudit(sheetId);
   const { data: favorites = [] } = useTechnicalSheetFavorites();
   const { items: inventoryItems } = useInventory();
-  const { toggleFavorite, updateSheet } = useTechnicalSheetMutations();
+  const { toggleFavorite } = useTechnicalSheetMutations();
   const [checklistMode, setChecklistMode] = useState(false);
-  // A.12.3: o progresso do checklist vivia so em useState — recarregar a tela
-  // zerava o que o operador ja tinha conferido no meio da producao. Persistir
-  // por ficha no navegador mantem o progresso entre recargas e entre abas do
-  // mesmo posto de trabalho, sem inventar linha por usuario no banco.
-  const [passosConcluidos, setPassosConcluidos] = useLocalStorage<string[]>(
-    `ficha-tecnica:checklist:${sheetId}`,
-    [],
-  );
-  const completedSteps = new Set(passosConcluidos);
+  const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
   const [showQR, setShowQR] = useState(false);
   const [productionQuantity, setProductionQuantity] = useState(100);
 
   const toggleStep = (stepId: string) => {
-    setPassosConcluidos((prev) =>
-      prev.includes(stepId) ? prev.filter((id) => id !== stepId) : [...prev, stepId],
-    );
+    setCompletedSteps(prev => {
+      const next = new Set(prev);
+      if (next.has(stepId)) next.delete(stepId);
+      else next.add(stepId);
+      return next;
+    });
   };
 
   const handleExportPDF = async () => {
@@ -187,22 +181,13 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
           isFavorite={favorites.includes(sheetId)}
           onToggleFavorite={() => toggleFavorite.mutate({ sheetId, isFavorite: favorites.includes(sheetId) })}
           checklistMode={checklistMode}
-          onChecklistModeChange={(v) => { setChecklistMode(v); if (!v) setPassosConcluidos([]); }}
+          onChecklistModeChange={(v) => { setChecklistMode(v); if (!v) setCompletedSteps(new Set()); }}
           progress={progress}
           completedCount={completedSteps.size}
           onShowQR={() => setShowQR(!showQR)}
           onExportPDF={handleExportPDF}
           onEdit={onEdit}
           onDuplicate={onDuplicate}
-          onStatusChange={(status) => {
-            if (status === 'published' && sheet.status !== 'published') {
-              toast('Publicando deixa esta ficha disponível para toda a equipe.', {
-                description: 'Rascunhos ficam restritos ao editor.',
-              });
-            }
-            updateSheet.mutate({ id: sheetId, status });
-          }}
-          isUpdatingStatus={updateSheet.isPending}
         />
         <Separator />
 
