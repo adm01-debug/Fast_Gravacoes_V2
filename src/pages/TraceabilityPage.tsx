@@ -34,6 +34,7 @@ import {
 import { Progress } from '@/components/ui/progress';
 import { useProductionLots, useTraceabilityMutations, ProductionLot } from '@/features/inventory';
 import { useJobs } from '@/features/jobs';
+import { lotFormSchema } from '@/features/jobs/types/lot.schema';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import LotDetailsModal from '@/components/traceability/LotDetailsModal';
@@ -44,7 +45,7 @@ import { LotLabelPrint } from '@/components/traceability/LotLabelPrint';
 import { CreateLotModal, type NewLotState } from '@/components/traceability/CreateLotModal';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { BlockchainIntegrityCard } from '@/components/traceability/BlockchainIntegrityCard';
-import { ElectronicSignatureDialog, type SignatureConfirmParams } from '@/components/traceability/ElectronicSignatureDialog';
+import { ElectronicSignatureDialog } from '@/components/traceability/ElectronicSignatureDialog';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
 import { useFormDraft } from '@/hooks/useFormDraft';
@@ -184,8 +185,18 @@ export default function TraceabilityPage() {
 
 
   const handleCreateLot = () => {
-    if (!newLot.lot_number || !newLot.product_name || newLot.quantity <= 0) {
-      toast.error('Preencha todos os campos obrigatórios');
+    // A checagem manual so via campo vazio e quantidade <= 0: deixava passar
+    // quantidade fracionada, numero de lote/produto acima do limite da coluna e
+    // job_id que nao e uuid — o erro so aparecia como falha do banco.
+    const validacao = lotFormSchema.safeParse({
+      lot_number: newLot.lot_number,
+      product_name: newLot.product_name,
+      quantity: newLot.quantity,
+      job_id: newLot.job_id || null,
+      notes: newLot.notes || null,
+    });
+    if (!validacao.success) {
+      toast.error(validacao.error.issues[0].message);
       return;
     }
     // Mesmo padrao do embarque: o rascunho so cai quando o lote e criado; se a
@@ -209,64 +220,54 @@ export default function TraceabilityPage() {
     });
   };
 
-  const processBulkStatusUpdate = useCallback(async (
-    validLots: ProductionLot[],
-    newStatus: string,
-    params: SignatureConfirmParams,
-  ): Promise<{ applied: boolean; appliedIds: string[]; abortedIds: string[]; message?: string }> => {
-      // AT.28: sem a assinatura confirmada nao existe operacao. Antes deste
-      // conserto o fluxo sem assinatura (status que nao esta na lista dos tres
-      // criticos) caia aqui com `params` indefinido e so quebrava no
-      // `params.password`; agora a recusa e explicita e vira erro na tela.
-      if (!params?.password) {
-        throw new Error('Assinatura obrigatoria para alterar o status de lotes.');
-      }
+  const processBulkStatusUpdate = useCallback(async (validLots: ProductionLot[], newStatus: string, reason?: string): Promise<{ applied: boolean; appliedIds: string[]; abortedIds: string[]; message?: string }> => {
       const lotIds = validLots.map(l => l.id);
       if (lotIds.length === 0) return { applied: false, appliedIds: [], abortedIds: [], message: 'Nenhum lote selecionado.' };
 
-      // AT.28: a assinatura eletronica e validada e aplicada no servidor
-      // (edge apply-signed-lot-status -> RPC apply_signed_lot_status_bulk).
-      // Antes o navegador validava a senha e alterava os lotes pelo client, entao
-      // a operacao critica podia ser aplicada sem assinatura nenhuma chamando o
-      // banco direto. Agora a RPC so o service_role executa e ela mesma revalida
-      // as transicoes e grava a trilha de auditoria na mesma transacao.
-      const resposta = await supabase.functions.invoke('apply-signed-lot-status', {
-        body: {
-          password: params.password,
-          reason: params.reason,
-          new_status: newStatus,
-          lot_ids: lotIds,
-        },
-      });
+      // Revalida contra o estado ATUAL no banco (nao usa a lista filtrada da tela,
+      // que pode esconder lotes que mudaram de status e pode estar desatualizada).
+      const { data: freshLots, error: fetchError } = await supabase
+        .from('production_lots')
+        .select('id, status, notes')
+        .in('id', lotIds);
+      if (fetchError) throw fetchError;
 
-      if (resposta.error) {
-        const contexto = (resposta.error as { context?: { json?: () => Promise<{ error?: { message?: string } | string }> } }).context;
-        const corpo = contexto?.json ? await contexto.json().catch(() => null) : null;
-        const mensagem = typeof corpo?.error === 'string' ? corpo.error : corpo?.error?.message;
-        throw new Error(mensagem ?? resposta.error.message);
+      const freshById = new Map((freshLots || []).map(l => [l.id, l]));
+      const appliedIds: string[] = [];
+      const abortedIds: string[] = [];
+
+      for (const lot of validLots) {
+        const current = freshById.get(lot.id);
+        // Lote sumiu ou mudou para status que nao permite mais a transicao: aborta so esse.
+        if (!current || !VALID_TRANSITIONS[current.status]?.includes(newStatus)) {
+          abortedIds.push(lot.id);
+          continue;
+      }
+        const { error: updateError } = await supabase
+          .from('production_lots')
+          .update({
+            status: newStatus,
+            notes: reason ? `${current.notes || ''}\n[Assinado]: ${reason}` : (current.notes ?? null),
+          })
+          .eq('id', lot.id)
+          .eq('status', current.status); // guard: nao sobscreve se mudou entre a leitura e o update
+        if (updateError) throw updateError;
+        appliedIds.push(lot.id);
       }
 
-      const envelope = resposta.data as
-        | { ok?: boolean; data?: { applied_ids?: string[]; aborted_ids?: string[] }; error?: { message?: string } }
-        | null;
-      if (envelope?.ok === false) {
-        throw new Error(envelope.error?.message ?? 'Nao foi possivel aplicar a operacao assinada.');
-      }
-
-      const appliedIds = envelope?.data?.applied_ids ?? [];
-      const abortedIds = envelope?.data?.aborted_ids ?? [];
-
-      // Abortou ao menos um lote? Nada foi aplicado a ele e a assinatura so cobre
-      // o que de fato mudou (o servidor grava a trilha apenas do que aplicou).
-      if (appliedIds.length === 0) {
+      // Abortou ao menos um lote? Operacao parcial ou total: nao registra assinatura
+      // de sucesso (o dialogo so audita o que foi aplicado), e informa o conflito.
+      if (abortedIds.length > 0 && appliedIds.length === 0) {
         return { applied: false, appliedIds: [], abortedIds, message: `${abortedIds.length} lote(s) deixaram de ser elegíveis para "${STATUS_CONFIG[newStatus]?.label || newStatus}". Reabra a assinatura para reconfirmar.` };
       }
 
-      toast.success(`${appliedIds.length} lote(s) atualizados para ${STATUS_CONFIG[newStatus]?.label || newStatus}`);
-      setSelectedIds(new Set());
-      await queryClient.invalidateQueries({ queryKey: ['production-lots'] });
-      return { applied: true, appliedIds, abortedIds };
-  }, [queryClient]);
+      if (appliedIds.length > 0) {
+        toast.success(`${appliedIds.length} lote(s) atualizados para ${STATUS_CONFIG[newStatus]?.label || newStatus}`);
+        setSelectedIds(new Set());
+              await queryClient.invalidateQueries({ queryKey: ['production-lots'] });
+      }
+      return { applied: appliedIds.length > 0, appliedIds, abortedIds };
+          }, [queryClient]);
 
   const handleBulkStatusChange = useCallback((newStatus: string) => {
     const validLots = filteredAndSortedLots.filter(l =>
@@ -277,10 +278,12 @@ export default function TraceabilityPage() {
       return;
     }
 
-    // Toda alteracao de status de lote exige assinatura: a RPC no servidor
-    // recusa sem senha e motivo, entao o navegador nao tem caminho alternativo.
-    setSignatureModal({ open: true, status: newStatus, validLots });
-  }, [filteredAndSortedLots, selectedIds]);
+    if (['blocked', 'quarantine', 'active'].includes(newStatus)) {
+        setSignatureModal({ open: true, status: newStatus, validLots });
+    } else {
+        void processBulkStatusUpdate(validLots, newStatus);
+    }
+  }, [filteredAndSortedLots, selectedIds, processBulkStatusUpdate]);
 
 
   const handleExportCSV = () => {
@@ -364,11 +367,16 @@ export default function TraceabilityPage() {
         <ElectronicSignatureDialog
           open={signatureModal.open}
           onOpenChange={(open) => setSignatureModal(prev => ({ ...prev, open }))}
-          onConfirm={(params) =>
-            processBulkStatusUpdate(signatureModal.validLots, signatureModal.status, params)
+          onConfirm={(reason) =>
+            processBulkStatusUpdate(signatureModal.validLots, signatureModal.status, reason)
           }
           title={`Assinar Alteração: ${STATUS_CONFIG[signatureModal.status]?.label}`}
                   description={`Você está orquestrando a alteração de status de ${signatureModal.validLots.length} lote(s) elegível(is). Confirmar identidade para compliance.`}
+          operationMetadata={{
+                    lotes: signatureModal.validLots.map(l => l.id),
+            status_destino: signatureModal.status,
+                    quantidade_lotes: signatureModal.validLots.length,
+          }}
         />
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -525,10 +533,10 @@ export default function TraceabilityPage() {
                         </TableCell>
                         <TableCell className="text-right pr-6">
                            <div className="flex justify-end gap-1">
-                             <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Ver detalhes do lote ${lot.lot_number}`} onClick={() => setSelectedLot(lot)}><Eye className="h-4 w-4" /></Button>
-                             <Button variant="ghost" size="icon" className="h-8 w-8 text-primary" aria-label={`Ver genealogia do lote ${lot.lot_number}`} onClick={() => { setSelectedLot(lot); setShowGenealogyView(true); }}><GitBranch className="h-4 w-4" /></Button>
-                             <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Abrir QR code do lote ${lot.lot_number}`} onClick={() => setQrLot(lot)}><QrCode className="h-4 w-4" /></Button>
-                             <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Imprimir etiqueta do lote ${lot.lot_number}`} onClick={() => setLabelLots([lot])}><Tag className="h-4 w-4" /></Button>
+                             <Button variant="ghost" size="icon" aria-label={`Ver detalhes do lote ${lot.lot_number}`} onClick={() => setSelectedLot(lot)}><Eye className="h-4 w-4" /></Button>
+                             <Button variant="ghost" size="icon" className="text-primary" aria-label={`Ver genealogia do lote ${lot.lot_number}`} onClick={() => { setSelectedLot(lot); setShowGenealogyView(true); }}><GitBranch className="h-4 w-4" /></Button>
+                             <Button variant="ghost" size="icon" aria-label={`Abrir QR code do lote ${lot.lot_number}`} onClick={() => setQrLot(lot)}><QrCode className="h-4 w-4" /></Button>
+                             <Button variant="ghost" size="icon" aria-label={`Imprimir etiqueta do lote ${lot.lot_number}`} onClick={() => setLabelLots([lot])}><Tag className="h-4 w-4" /></Button>
                            </div>
                         </TableCell>
                       </TableRow>
