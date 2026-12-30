@@ -7,7 +7,17 @@ import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { useGoalAlerts } from '@/features/notifications/hooks/useGoalAlerts';
 import { useOEEAlerts } from "@/features/production";
 import { useTPMNotifications } from '@/features/notifications/hooks/useTPMNotifications';
-import { isRealtimeAlertEnabled } from '@/features/notifications/lib/notificationPreferencesStore';
+
+interface NotificationPreferences {
+  delayedJobs: boolean;
+  lowBuffer: boolean;
+  bottleneck: boolean;
+  statusChanges: boolean;
+  productionComplete: boolean;
+  oeeAlerts: boolean;
+  goalAlerts: boolean;
+  maintenanceAlerts: boolean;
+}
 
 interface JobPayload {
   id: string;
@@ -25,6 +35,20 @@ interface EfficiencyAlertPayload {
   severity: string;
   metadata?: Record<string, unknown>;
 }
+
+const getPreferences = (): NotificationPreferences => {
+  const saved = localStorage.getItem('notification-preferences');
+  return saved ? JSON.parse(saved) : {
+    delayedJobs: true,
+    lowBuffer: true,
+    bottleneck: true,
+    statusChanges: false,
+    productionComplete: false,
+    oeeAlerts: true,
+    goalAlerts: true,
+    maintenanceAlerts: true
+  };
+};
 
 export const NotificationIntegrator = () => {
   const { user } = useAuth();
@@ -59,10 +83,11 @@ export const NotificationIntegrator = () => {
   // Listen to job status changes
   useRealtimeChannel('job-notifications', [{ table: 'jobs' }], async (payload) => {
     if (permissionRef.current !== 'granted' || !userIdRef.current) return;
-        const newJob = payload.new as JobPayload;
+    const prefs = getPreferences();
+    const newJob = payload.new as JobPayload;
     const oldJob = payload.old as JobPayload;
 
-    if (isRealtimeAlertEnabled('statusChanges') && oldJob.status !== newJob.status) {
+    if (prefs.statusChanges && oldJob.status !== newJob.status) {
       playStatusChangeAlert();
       sendStatusChangeAlert({
         orderNumber: newJob.order_number,
@@ -71,7 +96,7 @@ export const NotificationIntegrator = () => {
       });
     }
 
-    if (isRealtimeAlertEnabled('productionComplete') && newJob.status === 'finished' && oldJob.status !== 'finished') {
+    if (prefs.productionComplete && newJob.status === 'finished' && oldJob.status !== 'finished') {
       playCompleteAlert();
       const { data: profile } = await supabase
         .from('profiles')
@@ -86,7 +111,7 @@ export const NotificationIntegrator = () => {
       });
     }
 
-    if (isRealtimeAlertEnabled('delayedJobs') && newJob.status === 'delayed' && oldJob.status !== 'delayed') {
+    if (prefs.delayedJobs && newJob.status === 'delayed' && oldJob.status !== 'delayed') {
       const alertKey = `delayed-${newJob.id}`;
       if (!notifiedAlertsRef.current.has(alertKey)) {
         notifiedAlertsRef.current.add(alertKey);
@@ -103,13 +128,14 @@ export const NotificationIntegrator = () => {
   // Listen to efficiency alerts
   useRealtimeChannel('efficiency-notifications', [{ table: 'efficiency_alert_history' }], (payload) => {
     if (permissionRef.current !== 'granted' || !userIdRef.current) return;
-        const alert = payload.new as EfficiencyAlertPayload;
+    const prefs = getPreferences();
+    const alert = payload.new as EfficiencyAlertPayload;
 
     const alertKey = `${alert.alert_type}-${alert.id}`;
     if (notifiedAlertsRef.current.has(alertKey)) return;
     notifiedAlertsRef.current.add(alertKey);
 
-    if (isRealtimeAlertEnabled('bottleneck') && alert.alert_type === 'bottleneck') {
+    if (prefs.bottleneck && alert.alert_type === 'bottleneck') {
       playBottleneckAlert();
       const metadata = alert.metadata as { occupancy?: number } || {};
       sendBottleneckAlert(
@@ -118,7 +144,7 @@ export const NotificationIntegrator = () => {
       );
     }
 
-    if (isRealtimeAlertEnabled('lowBuffer') && alert.alert_type === 'load_balancing') {
+    if (prefs.lowBuffer && alert.alert_type === 'load_balancing') {
       playBufferAlert();
       sendLowBufferAlert(
         alert.title.replace('Carga Desbalanceada: ', ''),
@@ -128,7 +154,7 @@ export const NotificationIntegrator = () => {
   });
 
   // Goal, OEE and TPM Alerts Hooks (Self-contained)
-  useGoalAlerts({ enableNotifications: isRealtimeAlertEnabled('goalAlerts') });
+  useGoalAlerts({ enableNotifications: getPreferences().goalAlerts });
   useOEEAlerts(); // Internal OEEAlerts already handles throttling and dispatch
   useTPMNotifications(); // Already listens to maintenance alerts via realtime
 
