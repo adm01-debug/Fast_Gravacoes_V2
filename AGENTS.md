@@ -4,6 +4,18 @@ Regras do dono para qualquer agente de IA; vencem `docs/` (relatórios, auditori
 histórico). Detalhe em `docs/agentes/<tema>.md`, citado aqui como "ler quando"; divergiu da realidade →
 corrija no mesmo PR do fix. Sempre em PT-BR.
 
+## Onde fica o código nesta máquina (regra do dono)
+
+- Clone oficial: `~/projetos/Fast_Gravacoes_V2`. **Não trabalhe nele**: pode ser espelho da `main`, sobrescrito por rotina automática.
+- Trabalho local: **worktree em `~/projetos/_worktrees/Fast_Gravacoes_V2/<nome-curto>`**:
+  `git -C ~/projetos/Fast_Gravacoes_V2 worktree add ~/projetos/_worktrees/Fast_Gravacoes_V2/<nome> -b <branch> origin/main`
+- **Proibido** criar clone ou worktree em `/tmp` (some no reboot), `~/` solto, `~/work`, `~/tmp`,
+  `~/hermes-workspaces`, `C:\`, `C:\Temp`, `D:\` ou dentro de pastas de app (`.copilot`, `.codex`).
+  Pasta fora do lugar se perde ou faz outro agente refazer o trabalho. No Claude Code um hook recusa
+  esses comandos; um vigia diário resgata para o repo oficial o que ficar fora do lugar.
+- Ao terminar: push da branch, PR e `git worktree remove <pasta>`. Não deixe commit só local.
+- Sessão de nuvem (cada sessão com o próprio clone) não usa esta máquina: branch nova basta.
+
 ## Postura
 
 Sistema ~80% pronto, em manutenção. O dono não é dev: decide negócio, o agente executa a engenharia
@@ -28,7 +40,7 @@ decide ferramenta, leitura, diff e resposta.
    token, chave de API ou service_role.
 8. **Antes de qualquer tarefa**: `git fetch origin contexto && git show
    origin/contexto:docs/contexto/00-INDEX.md` — estado real de código, banco e regras, regerado a cada
-   10 min; a branch `contexto` é gerada: nunca edite nem abra PR dela (`docs/agentes/contexto.md`).
+   30 min; a branch `contexto` é gerada: nunca edite nem abra PR dela (`docs/agentes/contexto.md`).
 
 ## Bugs e funcionalidades
 
@@ -108,8 +120,8 @@ Escrita em repos `adm01-debug`: MCP **`GITHUB - MCP - FOREVER`** (o padrão dá 
   `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`; `VITE_*` é público no bundle — chave de API só
   em secret de Edge Function.
 - **GitHub/CI** — ler `docs/agentes/github-ci.md` ao mexer em workflow, settings ou branch protection, e
-  quando merge ou workflow falhar de forma estranha. Único check obrigatório na `main`:
-  `Quality Gate ✅` (nele, o job `e2e` é advisory). `db-admin.yml`, `migration-repair.yml` e
+  quando merge ou workflow falhar de forma estranha. Checks obrigatórios na `main`:
+  `Quality Gate ✅` (nele, o job `e2e` é advisory) e `Contratos da automação local`. `db-admin.yml`, `migration-repair.yml` e
   `visual-baselines.yml` são `workflow_dispatch`.
 - **Edge Functions** — Deno em `supabase/functions/<nome>/`, helpers em `_shared`, deploy pelo
   `deploy.yml`; segredo por `supabase secrets set`/painel, nunca no código.
@@ -124,6 +136,8 @@ Escrita em repos `adm01-debug`: MCP **`GITHUB - MCP - FOREVER`** (o padrão dá 
   `quality:any` · `quality:gate`; typecheck é
   `npx tsc --noEmit -p tsconfig.app.json && npx tsc --noEmit -p tsconfig.node.json` (sem `-p` não
   verifica nada).
+- Rota, menu, "voltar" e busca: `docs/agentes/navegacao.md`. Skip link, contraste, foco e movimento:
+  `docs/agentes/acessibilidade.md` (contraste reprovado quebra `npm test`).
 - Husky: `pre-commit` = lint-staged + `scripts/check-any-baseline.mjs`; `commit-msg` = commitlint.
 - Ler quando precisar: `docs/operacoes/RUNBOOK.md` (deploy, rollback, restore), `docs/adr/` e
   `ANALISE_TECNICA_SISTEMA.md` (RLS permissiva, CORS wildcard e outras dívidas conhecidas — leia antes de
