@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -16,31 +17,31 @@ interface AlertCardProps {
   alert: BottleneckAlert;
 }
 
-function AlertCard({ alert }: AlertCardProps) {
-  const severityConfig = {
-    critical: {
-      icon: AlertTriangle,
-      bg: 'bg-red-500/20',
-      border: 'border-red-500/30',
-      text: 'text-red-400',
-      label: 'Crítico'
-    },
-    warning: {
-      icon: AlertCircle,
-      bg: 'bg-orange-500/20',
-      border: 'border-orange-500/30',
-      text: 'text-orange-400',
-      label: 'Atenção'
-    },
-    info: {
-      icon: Info,
-      bg: 'bg-blue-500/20',
-      border: 'border-blue-500/30',
-      text: 'text-blue-400',
-      label: 'Informativo'
-    }
-  };
+const severityConfig = {
+  critical: {
+    icon: AlertTriangle,
+    bg: 'bg-primary/20',
+    border: 'border-primary/30',
+    text: 'text-primary',
+    label: 'Crítico'
+  },
+  warning: {
+    icon: AlertCircle,
+    bg: 'bg-orange-500/20',
+    border: 'border-orange-500/30',
+    text: 'text-orange-400',
+    label: 'Atenção'
+  },
+  info: {
+    icon: Info,
+    bg: 'bg-blue-500/20',
+    border: 'border-blue-500/30',
+    text: 'text-blue-400',
+    label: 'Informativo'
+  }
+};
 
+const AlertCard = memo(function AlertCard({ alert }: AlertCardProps) {
   const config = severityConfig[alert.severity];
   const Icon = config.icon;
 
@@ -97,8 +98,8 @@ function AlertCard({ alert }: AlertCardProps) {
         <div className="h-2 bg-background/50 rounded-full overflow-hidden">
           <div 
             className={`h-full transition-all ${
-              alert.currentCapacity >= 90 ? 'bg-red-500' :
-              alert.currentCapacity >= 75 ? 'bg-orange-500' :
+              alert.currentCapacity >= 90 ? 'bg-primary' :
+              alert.currentCapacity >= 75 ? 'bg-primary/70' :
               'bg-green-500'
             }`}
             style={{ width: `${Math.min(100, alert.currentCapacity)}%` }}
@@ -122,14 +123,17 @@ function AlertCard({ alert }: AlertCardProps) {
       </div>
     </div>
   );
-}
+});
+AlertCard.displayName = 'AlertCard';
 
-export function BottleneckWidget() {
+function BottleneckWidgetComponent() {
   const { alerts, criticalCount, warningCount, infoCount, isLoading } = useBottleneckPrediction();
+
+  const totalAlerts = useMemo(() => alerts.length, [alerts]);
 
   if (isLoading) {
     return (
-      <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+      <Card className="glass-card">
         <CardContent className="p-6">
           <div className="animate-pulse space-y-3">
             <div className="h-4 bg-muted rounded w-1/2" />
@@ -140,33 +144,31 @@ export function BottleneckWidget() {
     );
   }
 
-  const totalAlerts = alerts.length;
-
   return (
-    <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+    <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.25s] dark:hover:shadow-[0_8px_32px_-8px_hsl(45,100%,55%,0.25)]">
       <CardHeader className="pb-3">
-        <CardTitle className="text-lg flex items-center justify-between">
+        <CardTitle className="text-base sm:text-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-amber-500/20">
-              <TrendingUp className="h-5 w-5 text-amber-400" />
+            <div className="p-1.5 sm:p-2 rounded-lg bg-warning/20 dark:glow-warning">
+              <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5 text-warning" />
             </div>
-            Previsão de Gargalos
+            <span className="gradient-text text-sm sm:text-base">Previsão de Gargalos</span>
           </div>
           {totalAlerts > 0 ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 flex-wrap self-start sm:self-auto">
               {criticalCount > 0 && (
-                <Badge className="bg-red-500/20 text-red-400 border-red-500/30 border">
-                  {criticalCount} críticos
+                <Badge className="bg-primary/20 text-primary border-primary/30 border text-xs">
+                  {criticalCount} crít.
                 </Badge>
               )}
               {warningCount > 0 && (
-                <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30 border">
+                <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30 border text-xs">
                   {warningCount} avisos
                 </Badge>
               )}
             </div>
           ) : (
-            <Badge className="bg-green-500/20 text-green-400 border-green-500/30 border">
+            <Badge className="bg-green-500/20 text-green-400 border-green-500/30 border text-xs self-start sm:self-auto">
               <CheckCircle2 className="h-3 w-3 mr-1" />
               Sem gargalos
             </Badge>
@@ -193,3 +195,6 @@ export function BottleneckWidget() {
     </Card>
   );
 }
+
+export const BottleneckWidget = memo(BottleneckWidgetComponent);
+BottleneckWidget.displayName = 'BottleneckWidget';
