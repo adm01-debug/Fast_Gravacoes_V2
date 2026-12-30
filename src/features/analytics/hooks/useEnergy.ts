@@ -45,8 +45,11 @@ export interface EnergyAlert {
   message: string;
   is_resolved: boolean;
   resolved_at: string | null;
+  resolved_by: string | null;
   created_at: string;
   machine?: { name: string };
+  // Nome do responsavel pela resolucao, juntado em memoria (ver resolvedAlertsQuery).
+  resolved_by_name?: string | null;
 }
 
 export interface EnergyTarget {
@@ -159,6 +162,46 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
 
       if (error) throw error;
       return data as EnergyAlert[];
+    },
+    staleTime: 30000,
+  });
+
+  // Historico dos alertas ja resolvidos, com o responsavel. resolved_by nao tem
+  // FK para profiles, entao um embed do PostgREST cairia em PGRST200 e derrubaria
+  // a query inteira: o nome vem de uma consulta separada juntada em memoria.
+  const resolvedAlertsQuery = useQuery({
+    queryKey: ['energy-alerts-resolved'],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('energy_alerts')
+        .select('*, machine:machines(name)')
+        .eq('is_resolved', true)
+        .order('resolved_at', { ascending: false })
+        .limit(10);
+
+      if (error) throw error;
+
+      const resolved = (data || []) as EnergyAlert[];
+      const resolverIds = [...new Set(
+        resolved.map(a => a.resolved_by).filter((id): id is string => Boolean(id))
+      )];
+
+      // Sem permissao de ler profiles o nome fica nulo e a tela mostra o aviso
+      // de responsavel nao identificado - nao e motivo para esconder o historico.
+      let profileMap = new Map<string, string | null>();
+      if (resolverIds.length > 0) {
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('id, full_name')
+          .in('id', resolverIds);
+        profileMap = new Map((profiles || []).map(p => [p.id, p.full_name]));
+      }
+
+      return resolved.map(a => ({
+        ...a,
+        resolved_by_name: a.resolved_by ? profileMap.get(a.resolved_by) ?? null : null,
+      }));
     },
     staleTime: 30000,
   });
@@ -357,11 +400,17 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
       const totalCost = data.consumption_kwh !== undefined
         ? null
         : undefined;
-      const { error } = await supabase
+      // A.9.10: sem `.select()` um UPDATE barrado pela policy responde 0 linhas
+      // e sem erro - a tela dizia "salvo" com a leitura intacta.
+      const { data: alteradas, error } = await supabase
         .from('energy_consumption')
         .update({ ...data, ...(totalCost === null ? { total_cost: null } : {}) })
-        .eq('id', id);
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
+      if (!alteradas || alteradas.length === 0) {
+        throw new Error('Nenhuma leitura foi corrigida. Verifique sua permissao (coordenador ou gestor).');
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['energy-consumption'] });
@@ -373,11 +422,17 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
 
   const deleteConsumption = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      // A.9.10: mesma armadilha do update - DELETE sem retorno mostra
+      // "excluida" mesmo quando a policy bloqueia.
+      const { data: excluidas, error } = await supabase
         .from('energy_consumption')
         .delete()
-        .eq('id', id);
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
+      if (!excluidas || excluidas.length === 0) {
+        throw new Error('Nenhuma leitura foi excluida. Verifique sua permissao (coordenador ou gestor).');
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['energy-consumption'] });
@@ -390,14 +445,31 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
   // Resolve alert
   const resolveAlert = useMutation({
     mutationFn: async (alertId: string) => {
-      const { error } = await supabase
+      // Sem resolved_by o historico registra quando o alerta foi resolvido mas
+      // nao por quem, e nao ha responsavel a cobrar se o consumo voltar a subir.
+      const { data: { session } } = await supabase.auth.getSession();
+      const resolvedBy = session?.user?.id;
+      if (!resolvedBy) {
+        throw new Error('Sessao expirada. Entre novamente para resolver o alerta.');
+      }
+
+      // A policy de UPDATE exige papel (coordinator/manager/operator/admin):
+      // barrada, o PostgREST volta sem erro e sem linha, e a tela confirmaria
+      // uma resolucao que nao aconteceu.
+      const { data, error } = await supabase
         .from('energy_alerts')
-        .update({ is_resolved: true, resolved_at: new Date().toISOString() })
-        .eq('id', alertId);
+        .update({ is_resolved: true, resolved_at: new Date().toISOString(), resolved_by: resolvedBy })
+        .eq('id', alertId)
+        .select('id')
+        .maybeSingle();
       if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhum alerta foi resolvido. Verifique sua permissao (admin, gestor, coordenador ou operador).');
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['energy-alerts'] });
+      queryClient.invalidateQueries({ queryKey: ['energy-alerts-resolved'] });
     },
     onError: (error: Error) => {
       showErrorToast(error, 'Erro ao resolver alerta de energia');
@@ -407,10 +479,15 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
   // Create target
   const createTarget = useMutation({
     mutationFn: async (data: Omit<EnergyTarget, 'id'>) => {
-      const { error } = await supabase
+      // A.9.10: insert barrado nao lanca erro; so descobre com `.select()`.
+      const { data: criadas, error } = await supabase
         .from('energy_targets')
-        .insert(data);
+        .insert(data)
+        .select('id');
       if (error) throw error;
+      if (!criadas || criadas.length === 0) {
+        throw new Error('Nenhuma meta foi cadastrada. Verifique sua permissao (coordenador ou gestor).');
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['energy-targets'] });
@@ -420,9 +497,59 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
     },
   });
 
+  // A.9.10: a meta so podia ser criada - quem digitava o valor errado tinha de
+  // conviver com ele. Editar e desativar usam as mesmas policies de UPDATE.
+  const updateTarget = useMutation({
+    mutationFn: async ({ id, ...data }: { id: string } & Partial<{
+      target_value: number;
+      target_type: string;
+      machine_id: string | null;
+      period_start: string;
+      period_end: string;
+      is_active: boolean;
+    }>) => {
+      const { data: alteradas, error } = await supabase
+        .from('energy_targets')
+        .update(data)
+        .eq('id', id)
+        .select('id');
+      if (error) throw error;
+      if (!alteradas || alteradas.length === 0) {
+        throw new Error('Nenhuma meta foi alterada. Verifique sua permissao (coordenador ou gestor).');
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['energy-targets'] });
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao alterar meta de energia');
+    },
+  });
+
+  const deleteTarget = useMutation({
+    mutationFn: async (id: string) => {
+      const { data: excluidas, error } = await supabase
+        .from('energy_targets')
+        .delete()
+        .eq('id', id)
+        .select('id');
+      if (error) throw error;
+      if (!excluidas || excluidas.length === 0) {
+        throw new Error('Nenhuma meta foi excluida. Verifique sua permissao (coordenador ou gestor).');
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['energy-targets'] });
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao excluir meta de energia');
+    },
+  });
+
   return {
     consumption: enabled ? (consumptionQuery.data || []) : [],
     alerts: enabled ? (alertsQuery.data || []) : [],
+    resolvedAlerts: enabled ? (resolvedAlertsQuery.data || []) : [],
     targets: enabled ? (targetsQuery.data || []) : [],
     stats,
     isLoading: consumptionQuery.isLoading || alertsQuery.isLoading,
@@ -435,10 +562,19 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
       consumptionQuery.error ||
       prevConsumptionQuery.error
     ),
+    // Falha na consulta de alertas precisa ser distinguida de "nenhum alerta":
+    // sem isso a lista vazia esconderia um erro de RLS ou de rede.
+    hasAlertsError: Boolean(alertsQuery.error),
+    // Mesma distincao para o historico de resolvidos: lista vazia nao pode
+    // esconder falha de leitura.
+    hasResolvedAlertsError: Boolean(resolvedAlertsQuery.error),
+    isResolvedAlertsLoading: enabled && resolvedAlertsQuery.isLoading,
     addConsumption,
     resolveAlert,
     updateConsumption,
     deleteConsumption,
     createTarget,
+    updateTarget,
+    deleteTarget,
   };
 }
