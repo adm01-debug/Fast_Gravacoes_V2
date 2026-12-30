@@ -10,7 +10,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CalendarIcon, Plus, ArrowRight, ArrowLeft, Check, AlertCircle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useSchedulingData } from '@/features/jobs';
 import { jobFormFieldsSchema } from '@/schemas';
 import { supabase } from '@/integrations/supabase/client';
@@ -25,7 +25,6 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useSmartBack } from '@/hooks/use-smart-back';
-import { ROUTE_PATHS } from '@/routes/routePaths';
 import { useDirtyForm, useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useAuth } from '@/features/auth';
 import { priorityLabels } from '@/features/jobs/lib/pending-queue';
@@ -178,7 +177,6 @@ export function ReviewStep({
 
 export default function NewJobPage() {
   const navigate = useNavigate();
-  const location = useLocation();
   const { techniques, getMachinesByTechnique, refetchJobs } = useSchedulingData();
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -216,16 +214,8 @@ export default function NewJobPage() {
   const [restoredDate, setRestoredDate] = useState(draftDate);
   const currentDate = date ? format(date, 'yyyy-MM-dd') : '';
   // A.2.17: "Criar outro igual" reabre o formulário com o mesmo conteúdo e
-  // sugere um nº de OS livre — sem isso o operador redigita tudo. O pedido de
-  // repetição chega pela navegação (`state.repetir`): o toast do envio normal
-  // aparece depois que a página já foi para o Kanban, então guardar o conteúdo
-  // em estado local não sobrevivia à navegação.
-  const repetirState = (location.state as { repetir?: JobFormInput } | null)?.repetir;
-  const [repeatValues, setRepeatValues] = useState<JobFormInput | null>(repetirState ?? null);
-  useEffect(() => {
-    // Consome a instrução uma única vez: sem isso um F5 reaplicaria -COPIA.
-    if (repetirState) window.history.replaceState(null, '');
-  }, [repetirState]);
+  // sugere um nº de OS livre — sem isso o operador redigita tudo.
+  const [repeatValues, setRepeatValues] = useState<JobFormInput | null>(null);
   useEffect(() => {
     if (!repeatValues) return;
     const previous = String(repeatValues.order_number ?? '');
@@ -392,12 +382,8 @@ export default function NewJobPage() {
         action: {
           label: 'Criar outro igual',
           onClick: () => {
-            // A.2.17 (continuação): com redirecionamento este toast sobrevive
-            // ao unmount da tela, então o conteúdo precisa ir pela navegação —
-            // setRepeatValues aqui não teria para onde aplicar.
             setRestoredDate(currentDate);
             setRepeatValues(repeatValuesInput);
-            navigate(ROUTE_PATHS.newJob, { state: { repetir: repeatValuesInput } });
           },
         },
       });
