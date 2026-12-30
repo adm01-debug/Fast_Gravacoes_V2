@@ -20,6 +20,7 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
 import { SlidersHorizontal } from 'lucide-react';
+import { formatarNumero } from '@/lib/format';
 
 interface KPIOverviewTabProps {
   kpis: KPIData;
@@ -226,7 +227,7 @@ const KPIOverviewTabComponent = ({
                       "text-2xl sm:text-3xl font-bold",
                       kpis.lossRate > 5 ? "text-primary" : kpis.lossRate > 2 ? "text-warning" : "text-green-400"
                     )}>
-                      {kpis.lossRate.toFixed(2)}%
+                      {formatarNumero(kpis.lossRate, 2)}%
                     </p>
                     <div className="flex items-center gap-1.5 mt-0.5">
                       <Badge variant="outline" className={cn(
@@ -234,7 +235,7 @@ const KPIOverviewTabComponent = ({
                         kpis.comparison.lossRateDiff <= 0 ? "text-green-400" : "text-primary"
                       )}>
                         {kpis.comparison.lossRateDiff <= 0 ? <TrendingDown className="h-3 w-3" /> : <TrendingUp className="h-3 w-3" />}
-                        {Math.abs(kpis.comparison.lossRateDiff).toFixed(2)}%
+                        {formatarNumero(Math.abs(kpis.comparison.lossRateDiff), 2)}%
                       </Badge>
                       <span className="text-[10px] text-muted-foreground truncate">vs anterior</span>
                     </div>
@@ -339,6 +340,7 @@ const KPIOverviewTabComponent = ({
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
               <table className="w-full text-[10px]">
+                <caption className="sr-only">Eficiencia e produtividade por dia</caption>
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase">
                     <th scope="col" className="py-1">Data</th>
@@ -408,6 +410,7 @@ const KPIOverviewTabComponent = ({
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
+                  <caption className="sr-only">OS por status</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase">
                       <th scope="col" className="py-1">Status</th>
@@ -495,6 +498,7 @@ const KPIOverviewTabComponent = ({
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
                   <table className="w-full text-[10px]">
+                    <caption className="sr-only">Volume estimado por data</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase">
                         <th scope="col" className="py-1">Data</th>
