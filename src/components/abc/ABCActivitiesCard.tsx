@@ -177,7 +177,7 @@ export function ABCActivitiesCard({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="font-medium">{activity.name}</h3>
+                    <h4 className="font-medium">{activity.name}</h4>
                     {activity.description && (
                       <p className="text-sm text-muted-foreground">{activity.description}</p>
                     )}

@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
-import { AUTO_REFRESH_INTERVAL_MS, intervaloAuto } from '@/lib/queryConfig';
 import { linhasMonitoramento, ROTULO_STATUS, type MetricaSaude, type PrevisaoAtiva } from '../lib/monitoramentoAtivo';
 
 const CORES: Record<string, string> = {
@@ -47,7 +46,6 @@ export function MonitoramentoAtivoCard({ machineId }: MonitoramentoAtivoCardProp
       };
     },
     staleTime: 60_000,
-    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 
   const linhas = linhasMonitoramento(data?.previsao, data?.metrica);
