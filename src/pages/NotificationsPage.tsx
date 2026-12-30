@@ -33,7 +33,6 @@ import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { useNotificationSounds } from '@/hooks/useNotificationSounds';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 
 interface MaintenanceAlert {
   id: string;
@@ -107,7 +106,7 @@ const NotificationsPage = () => {
 
   // Handle new realtime notification
   const handleNewNotification = useCallback((type: 'maintenance' | 'prediction' | 'summary', payload: unknown) => {
-    if (import.meta.env.DEV) console.log(`[Realtime] New ${type} notification:`, payload);
+    console.log(`[Realtime] New ${type} notification:`, payload);
     
     // Increment counter
     setNewNotificationsCount(prev => prev + 1);
@@ -141,7 +140,7 @@ const NotificationsPage = () => {
 
   // Realtime subscriptions
   useEffect(() => {
-    if (import.meta.env.DEV) console.log('[Realtime] Setting up notification subscriptions...');
+    console.log('[Realtime] Setting up notification subscriptions...');
     
     const channel = supabase
       .channel('notifications-realtime')
@@ -195,12 +194,12 @@ const NotificationsPage = () => {
         }
       )
       .subscribe((status) => {
-        if (import.meta.env.DEV) console.log('[Realtime] Subscription status:', status);
+        console.log('[Realtime] Subscription status:', status);
         setIsRealtimeConnected(status === 'SUBSCRIBED');
       });
 
     return () => {
-      if (import.meta.env.DEV) console.log('[Realtime] Cleaning up notification subscriptions...');
+      console.log('[Realtime] Cleaning up notification subscriptions...');
       supabase.removeChannel(channel);
     };
   }, [handleNewNotification, queryClient]);
@@ -398,8 +397,6 @@ const NotificationsPage = () => {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6">
-        <Breadcrumbs />
-        
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
