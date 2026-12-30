@@ -55,7 +55,7 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
           </TabsList>
           <TabsContent value="list" className="mt-4">
             <ScrollArea className="h-[250px]">
-              <Table>
+              <Table caption="Analise de atrasos por pedido">
                 <TableHeader>
                   <TableRow className="border-white/10 hover:bg-transparent">
                     <TableHead className="text-muted-foreground text-xs">{t('common.order', 'Pedido')}</TableHead>
