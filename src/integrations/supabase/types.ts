@@ -528,19 +528,28 @@ export type Database = {
           backup_id: string
           created_at: string
           id: string
+          row_counts: Json | null
+          storage_path: string | null
           tables_backed_up: Json
+          truncated_tables: string[] | null
         }
         Insert: {
           backup_id: string
           created_at?: string
           id?: string
+          row_counts?: Json | null
+          storage_path?: string | null
           tables_backed_up?: Json
+          truncated_tables?: string[] | null
         }
         Update: {
           backup_id?: string
           created_at?: string
           id?: string
+          row_counts?: Json | null
+          storage_path?: string | null
           tables_backed_up?: Json
+          truncated_tables?: string[] | null
         }
         Relationships: []
       }
