@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
@@ -58,13 +57,11 @@ vi.mock('@/features/analytics/components/executive/ExecutiveChartsRow2', () => (
 
 const renderPage = () =>
   render(
-    <HelmetProvider>
       <MemoryRouter>
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })}>
           <ExecutiveDashboard />
         </QueryClientProvider>
       </MemoryRouter>
-    </HelmetProvider>,
   );
 
 describe('ExecutiveDashboard — meta salva de verdade (etapa 197)', () => {

@@ -36,7 +36,7 @@ chamada direto em SQL — não depende de HTTP/JWT. Cobertura real:
 > A Edge Function `cleanup-security-logs` faz purge próprio sobre
 > `security_events`/`login_audit` com janelas mais curtas e é também quem marca
 > `unblocked_at` em `blocked_ips` quando `expires_at` passa (o `purge_old_logs()`
-> não toca nessa tabela). Exige `x-cron-secret` + `x-api-key` (`CRON_API_KEY`).
+> não toca nessa tabela). Exige só `x-cron-secret` (o segundo cadeado `CRON_API_KEY` saiu: nunca foi provisionado).
 > **Ela tem agendamento versionado**: o job `cleanup-security-logs-daily` é
 > criado pela migration `20261204040000_f063_cron_rotinas_orfa.sql` às 06:00
 > UTC (etapa 063). Só é agendado quando `cron_secret` existe em
