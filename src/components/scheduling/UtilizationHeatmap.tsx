@@ -56,7 +56,7 @@ export function UtilizationHeatmap({ jobs, machines }: UtilizationHeatmapProps) 
                     getHeatColor(value)
                   )}
                 >
-                  <span className="text-[8px] font-mono font-bold text-foreground/80">{machine.code.slice(-2)}</span>
+                  <span className="text-[11px] font-mono font-bold text-foreground/80">{machine.code.slice(-2)}</span>
                 </div>
               </TooltipTrigger>
               <TooltipContent side="top" className="p-2 text-xs">

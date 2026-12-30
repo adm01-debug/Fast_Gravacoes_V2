@@ -301,7 +301,7 @@ export default function MLPredictionsDashboard() {
             </div>
 
             <div className="space-y-6">
-              <MLRiskDistributionChart predictions={predictions} />
+              <MLRiskDistributionChart predictions={predictions} history={predictionHistory} />
 
               {/* Model Info */}
               <Card className="card-glass">
