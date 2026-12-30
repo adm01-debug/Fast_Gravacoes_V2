@@ -1,34 +1,62 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import React from 'react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { renderHook, act } from '@testing-library/react';
+import { useRealtimeConnection } from './useRealtimeConnection';
+import { supabase } from '@/integrations/supabase/client';
 
+// Mock Supabase
 vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { from: vi.fn(() => ({ select: vi.fn(() => ({ eq: vi.fn(() => Promise.resolve({ data: [], error: null })), order: vi.fn(() => Promise.resolve({ data: [], error: null })) })), insert: vi.fn(() => Promise.resolve({ data: null, error: null })), update: vi.fn(() => ({ eq: vi.fn(() => Promise.resolve({ data: null, error: null })) })) })) },
+  supabase: {
+    channel: vi.fn(),
+    removeChannel: vi.fn(),
+  },
 }));
 
-import { useRealtimeConnection } from './useRealtimeConnection';
-
-const createWrapper = () => {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return ({ children }: { children: React.ReactNode }) => (<QueryClientProvider client={queryClient}>{children}</QueryClientProvider>);
-};
-
 describe('useRealtimeConnection', () => {
-  beforeEach(() => vi.clearAllMocks());
+  let mockChannel: any;
 
-  it('should initialize correctly', async () => {
-    const { result } = renderHook(() => useRealtimeConnection(), { wrapper: createWrapper() });
-    expect(result.current).toBeDefined();
+  beforeEach(() => {
+    vi.clearAllMocks();
+    
+    mockChannel = {
+      on: vi.fn().mockReturnThis(),
+      subscribe: vi.fn((cb) => {
+        cb('SUBSCRIBED');
+        return mockChannel;
+      }),
+    };
+    
+    (supabase.channel as any).mockReturnValue(mockChannel);
   });
 
-  it('should track loading state', () => {
-    const { result } = renderHook(() => useRealtimeConnection(), { wrapper: createWrapper() });
-    expect(typeof result.current.isLoading).toBe('boolean');
+  it('should connect to realtime channel on mount', () => {
+    const { result } = renderHook(() => useRealtimeConnection());
+
+    expect(supabase.channel).toHaveBeenCalled();
+    expect(mockChannel.on).toHaveBeenCalledWith(
+      'postgres_changes',
+      expect.any(Object),
+      expect.any(Function)
+    );
+    expect(mockChannel.subscribe).toHaveBeenCalled();
+    expect(result.current.status).toBe('connected');
+    expect(result.current.isConnected).toBe(true);
   });
 
-  it('should have refetch function', () => {
-    const { result } = renderHook(() => useRealtimeConnection(), { wrapper: createWrapper() });
-    expect(typeof result.current.refetch).toBe('function');
+  it('should handle connection errors', () => {
+    mockChannel.subscribe.mockImplementation((cb: any) => {
+      cb('CHANNEL_ERROR', new Error('Test error'));
+      return mockChannel;
+    });
+
+    const { result } = renderHook(() => useRealtimeConnection());
+
+    expect(result.current.status).toBe('error');
+    expect(result.current.isConnected).toBe(false);
+  });
+
+  it('should remove channel on unmount', () => {
+    const { unmount } = renderHook(() => useRealtimeConnection());
+    unmount();
+    expect(supabase.removeChannel).toHaveBeenCalledWith(mockChannel);
   });
 });

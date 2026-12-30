@@ -1,75 +1,81 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import React from 'react';
+import { describe, it, expect, vi } from 'vitest';
+import { renderHook } from '@testing-library/react';
+import { useKPIs } from './useKPIs';
+import * as useSchedulingDataHook from './useSchedulingData';
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    from: vi.fn(() => ({
-      select: vi.fn(() => ({
-        eq: vi.fn(() => Promise.resolve({ data: [], error: null })),
-        gte: vi.fn(() => ({ lte: vi.fn(() => Promise.resolve({ data: [], error: null })) })),
-        order: vi.fn(() => Promise.resolve({ data: [], error: null })),
-      })),
-    })),
-  },
+vi.mock('./useSchedulingData', () => ({
+  useSchedulingData: vi.fn(),
 }));
 
-import { useKPIs } from './useKPIs';
-
-const createWrapper = () => {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
-};
-
 describe('useKPIs', () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  describe('KPI Data', () => {
-    it('should fetch KPIs', async () => {
-      const { result } = renderHook(() => useKPIs(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.kpis).toBeDefined());
+  it('should return null when data is loading', () => {
+    (useSchedulingDataHook.useSchedulingData as any).mockReturnValue({
+      jobs: null,
+      techniques: null,
+      machines: null,
+      isLoading: true,
     });
 
-    it('should calculate OEE', async () => {
-      const { result } = renderHook(() => useKPIs(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.oee).toBeDefined());
-    });
-
-    it('should calculate availability', async () => {
-      const { result } = renderHook(() => useKPIs(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.availability).toBeDefined());
-    });
-
-    it('should calculate performance', async () => {
-      const { result } = renderHook(() => useKPIs(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.performance).toBeDefined());
-    });
-
-    it('should calculate quality', async () => {
-      const { result } = renderHook(() => useKPIs(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.quality).toBeDefined());
-    });
+    const { result } = renderHook(() => useKPIs());
+    expect(result.current.data).toBeNull();
+    expect(result.current.isLoading).toBe(true);
   });
 
-  describe('Trends', () => {
-    it('should provide KPI trends', async () => {
-      const { result } = renderHook(() => useKPIs(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.trends).toBeDefined());
+  it('should calculate correct metrics when data is provided', () => {
+    const now = new Date().toISOString();
+    const mockJobs = [
+      { 
+        id: '1', 
+        quantity: 100, 
+        produced_quantity: 90, 
+        lost_pieces: 10, 
+        status: 'finished', 
+        scheduled_date: now.split('T')[0], 
+        created_at: now,
+        estimated_duration: 60 
+      },
+      { 
+        id: '2', 
+        quantity: 50, 
+        produced_quantity: 50, 
+        lost_pieces: 0, 
+        status: 'finished', 
+        scheduled_date: now.split('T')[0], 
+        created_at: now,
+        estimated_duration: 30 
+      },
+      { 
+        id: '3', 
+        quantity: 200, 
+        status: 'production', 
+        scheduled_date: now.split('T')[0], 
+        created_at: now,
+        estimated_duration: 120 
+      },
+    ];
+    const mockTechniques = [{ id: 'tech1', name: 'Laser', color: '#ff0000' }];
+    const mockMachines = [{ id: 'm1', name: 'Machine 1', technique_id: 'tech1' }];
+
+    (useSchedulingDataHook.useSchedulingData as any).mockReturnValue({
+      jobs: mockJobs,
+      techniques: mockTechniques,
+      machines: mockMachines,
+      isLoading: false,
     });
 
-    it('should compare to targets', async () => {
-      const { result } = renderHook(() => useKPIs(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.targetComparison).toBeDefined());
-    });
-  });
-
-  describe('By Machine', () => {
-    it('should provide KPIs by machine', async () => {
-      const { result } = renderHook(() => useKPIs(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.kpisByMachine).toBeDefined());
-    });
+    const { result } = renderHook(() => useKPIs('all'));
+    
+    expect(result.current.data).not.toBeNull();
+    if (result.current.data) {
+      expect(result.current.data.totalJobs).toBe(3);
+      expect(result.current.data.completedJobs).toBe(2);
+      
+      // Verification of Calculation Logic:
+      // totalPieces (currentStats.totalPcs) = 100 + 50 + 200 = 350
+      // lostPieces (currentStats.lostPcs) = 10 + 0 + 0 = 10
+      // totalAttemptedPieces (totalPieces + lostPieces) = 350 + 10 = 360
+      // globalLossRate (lostPieces / totalAttemptedPieces) = 10 / 360 = 2.77%
+      expect(result.current.data.lossRate).toBeCloseTo(2.77, 1);
+    }
   });
 });
