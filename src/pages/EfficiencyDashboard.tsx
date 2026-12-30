@@ -1,13 +1,14 @@
 import { useState } from 'react';
+import { useTabParam } from '@/hooks/use-tab-param';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { KPITooltip } from '@/components/ui/kpi-tooltip';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users, RefreshCw, Loader2 } from 'lucide-react';
@@ -27,6 +28,9 @@ import { useOEE } from '@/features/production';
 import { OperatorGoalsWidget } from '@/components/dashboard/OperatorGoalsWidget';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 
+const EFFICIENCY_TABS = ['sequencing', 'balancing', 'bottlenecks', 'performance', 'history'] as const;
+type EfficiencyTab = (typeof EFFICIENCY_TABS)[number];
+
 export default function EfficiencyDashboard() {
   const navigate = useNavigate();
   const { suggestions: sequencingSuggestions, totalSavings, applySequencing, isApplying: isApplyingSequencing } = useSmartSequencingWithActions();
@@ -34,7 +38,8 @@ export default function EfficiencyDashboard() {
   const { alerts, capacityByDate, criticalCount } = useBottleneckPrediction();
   const { alerts: allAlertHistory, resolvedAlerts, isLoading: historyLoading, error: historyError, refetch: refetchHistory } = useEfficiencyAlertHistory();
   const { data: oeeData, error: oeeError } = useOEE(30);
-  const [activeTab, setActiveTab] = useState('sequencing');
+  // A.18.45: a aba vai para a URL - link enviado por outra pessoa abre direto nela.
+  const [activeTab, setActiveTab] = useTabParam<EfficiencyTab>('sequencing', EFFICIENCY_TABS);
   const [isOptimizing, setIsOptimizing] = useState(false);
 
   /**
@@ -104,37 +109,36 @@ export default function EfficiencyDashboard() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in">
-        <Breadcrumbs />
-        <div className="flex flex-col sm:flex-row justify-between gap-3 sm:gap-4">
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-xl sm:text-2xl text-title font-bold text-foreground">Eficiência Operacional</h1>
+        {/* A.18.35: titulo e acoes no PageHeader (o breadcrumb vem do MainLayout). */}
+        <PageHeader
+          showBreadcrumbs={false}
+          title="Eficiência Operacional"
+          description="Análises e otimizações para maximizar produtividade"
+          actions={
+            <>
               <FavoriteButton path="/efficiency" name="Eficiência Operacional" />
-            </div>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">Análises e otimizações para maximizar produtividade</p>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <FavoritesDropdown onNavigate={(url) => navigate(url)} />
-            <Badge
-              variant="outline"
-              className="gap-1 text-xs hidden sm:flex cursor-pointer hover:bg-accent"
-              onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }))}
-            >
-              <Command className="h-3 w-3" />K para buscar
-            </Badge>
-            <Button variant="outline" size="sm" onClick={() => setActiveTab('history')} className="gap-1.5 sm:gap-2 text-xs sm:text-sm"><History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />Histórico</Button>
-            <VoiceButton className="no-export" />
-            <Button
-              size="sm"
-              onClick={() => { void handleOptimizeAll(); }}
-              disabled={isOptimizing || isApplyingSequencing}
-              className="gap-1.5 sm:gap-2 gradient-primary text-xs sm:text-sm"
-            >
-              {isOptimizing ? <Loader2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" /> : <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
-              Otimizar
-            </Button>
-          </div>
-        </div>
+              <FavoritesDropdown onNavigate={(url) => navigate(url)} />
+              <Badge
+                variant="outline"
+                className="gap-1 text-xs hidden sm:flex cursor-pointer hover:bg-accent"
+                onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }))}
+              >
+                <Command className="h-3 w-3" />K para buscar
+              </Badge>
+              <Button variant="outline" size="sm" onClick={() => setActiveTab('history')} className="gap-1.5 sm:gap-2 text-xs sm:text-sm"><History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />Histórico</Button>
+              <VoiceButton className="no-export" />
+              <Button
+                size="sm"
+                onClick={() => { void handleOptimizeAll(); }}
+                disabled={isOptimizing || isApplyingSequencing}
+                className="gap-1.5 sm:gap-2 gradient-primary text-xs sm:text-sm"
+              >
+                {isOptimizing ? <Loader2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" /> : <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
+                Otimizar
+              </Button>
+            </>
+          }
+        />
 
         {/* KPI Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
