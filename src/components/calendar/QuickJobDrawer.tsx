@@ -38,23 +38,21 @@ export function QuickJobDrawer({
   techniques,
   onSuccess
 }: QuickJobDrawerProps) {
+  const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // A.18.122: o agendamento rapido tem 8 campos e fecha sem aviso ao trocar de
-  // dia; a aba fechada no meio perdia OS, cliente, produto e horario.
-  const { user } = useAuth();
-  const { draft: rascunho, saveDraft: salvarRascunho, clearDraft: limparRascunho } =
-    useFormDraft<QuickJobFormValues>({ formId: 'quick-job', userId: user?.id });
-  const rascunhoAvisado = useRef(false);
-  const enviando = useRef(false);
+  // A.18.122: o agendamento rapido perde o que foi digitado se a aba fechar.
+  // O rascunho devolve os campos de texto; a tecnica e a maquina dependem do
+  // dia/horario escolhido no calendario, que e recalculado na abertura.
+  const { draft: rascunho, clearDraft, watchForDraft } = useFormDraft<QuickJobFormValues>({ formId: 'quick-job', userId: user?.id });
 
   const { control, handleSubmit, setValue, watch, reset, getValues, formState: { errors } } = useForm<QuickJobFormValues>({
     resolver: zodResolver(quickJobSchema),
-    defaultValues: rascunho?.values ?? {
-      order_number: '',
-      client: '',
-      product: '',
-      quantity: '',
+    defaultValues: {
+      order_number: rascunho?.values.order_number ?? '',
+      client: rascunho?.values.client ?? '',
+      product: rascunho?.values.product ?? '',
+      quantity: rascunho?.values.quantity ?? '',
       technique_id: '',
       machine_id: '',
       start_time: '',
@@ -62,14 +60,22 @@ export function QuickJobDrawer({
     }
   });
 
+  useEffect(() => {
+    const desligar = watchForDraft(watch);
+    return desligar;
+  }, [watchForDraft, watch]);
+
   const techniqueId = watch('technique_id');
   const availableMachines = machines.filter(m => m.technique_id === techniqueId);
 
   // A.18.43: agendamento rapido digitado pela metade era descartado ao sair.
   const sujo = Boolean(watch('order_number') || watch('client') || watch('product') || watch('quantity'));
+  const rascunhoAvisado = useRef(false);
+  const enviando = useRef(false);
+
   const descartar = useCallback(() => {
-    limparRascunho();
     reset();
+    clearDraft();
     if (selectedMachineId) {
       const machine = machines.find(m => m.id === selectedMachineId);
       if (machine) {
@@ -82,21 +88,19 @@ export function QuickJobDrawer({
       setValue('start_time', inicio);
       setValue('end_time', format(addMinutes(parse(inicio, 'HH:mm', new Date()), 60), 'HH:mm'));
     }
-  }, [reset, setValue, selectedMachineId, selectedTime, machines, limparRascunho]);
+  }, [reset, setValue, selectedMachineId, selectedTime, machines, clearDraft]);
   useDirtyForm(open && sujo, descartar);
 
   // A.18.122: grava a cada alteracao e apaga quando nada foi digitado. O
   // agendamento rapido abre pelo calendario (modal), entao o rascunho vale
   // entre aberturas — quem sai para conferir a OS e volta nao redigita.
   useEffect(() => {
-    const subscription = watch((values) => {
-      if (enviando.current) return;
-      const util = Boolean(values.order_number || values.client || values.product || values.quantity);
-      if (util) salvarRascunho(values as QuickJobFormValues);
-      else limparRascunho();
-    });
-    return () => subscription.unsubscribe();
-  }, [watch, salvarRascunho, limparRascunho]);
+    if (enviando.current) {
+      clearDraft();
+      return;
+    }
+    return watchForDraft(watch, (values) => !values.order_number && !values.client && !values.product && !values.quantity);
+  }, [watch, watchForDraft, clearDraft]);
 
   useEffect(() => {
     if (!open || !rascunho || rascunhoAvisado.current) return;
@@ -173,7 +177,7 @@ export function QuickJobDrawer({
       }
 
       toast.success('Job agendado com sucesso!');
-      limparRascunho();
+      clearDraft();
       onSuccess();
       onOpenChange(false);
     } catch {

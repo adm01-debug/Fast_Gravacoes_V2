@@ -126,19 +126,28 @@ BEGIN
   -- net._http_response. AT.50: a funcao vem de app_private.cron_http_pedidos, gravada ao
   -- enfileirar; a fila do pg_net so responde por pedido antigo, que ela ainda nao apagou.
   http_falhas AS (
-    SELECT COALESCE(p.funcao, app_private.nome_da_funcao_na_url(q.url)) AS funcao,
+    -- So as seguidas: falhas depois da ultima resposta boa da mesma funcao.
+    SELECT h.funcao,
            count(*)::integer AS n,
-           max(r.created) AS ultima,
-           (array_agg(r.status_code ORDER BY r.created DESC))[1] AS codigo,
-           (array_agg(r.error_msg ORDER BY r.created DESC))[1] AS erro
-      FROM net._http_response r
-      LEFT JOIN app_private.cron_http_pedidos p
-        ON p.request_id = r.id AND r.created >= p.criado_em - INTERVAL '1 minute'
-      LEFT JOIN net.http_request_queue q ON q.id = r.id
-     WHERE r.created > now() - INTERVAL '7 days'
-       AND (r.status_code IS NULL OR r.status_code >= 400 OR r.timed_out)
-       AND COALESCE(p.funcao, app_private.nome_da_funcao_na_url(q.url)) IS NOT NULL
-     GROUP BY 1
+           max(h.created) AS ultima,
+           (array_agg(h.status_code ORDER BY h.created DESC))[1] AS codigo,
+           (array_agg(h.error_msg ORDER BY h.created DESC))[1] AS erro
+      FROM (
+        SELECT x.*, max(x.created) FILTER (WHERE NOT x.falhou) OVER (PARTITION BY x.funcao) AS ultima_boa
+          FROM (
+            SELECT COALESCE(p.funcao, app_private.nome_da_funcao_na_url(q.url)) AS funcao,
+                   r.created, r.status_code, r.error_msg,
+                   (r.status_code IS NULL OR r.status_code >= 400 OR COALESCE(r.timed_out, false)) AS falhou
+              FROM net._http_response r
+              LEFT JOIN app_private.cron_http_pedidos p
+                ON p.request_id = r.id AND r.created >= p.criado_em - INTERVAL '1 minute'
+              LEFT JOIN net.http_request_queue q ON q.id = r.id
+             WHERE r.created > now() - INTERVAL '7 days'
+          ) x
+         WHERE x.funcao IS NOT NULL
+      ) h
+     WHERE h.falhou AND (h.ultima_boa IS NULL OR h.created > h.ultima_boa)
+     GROUP BY h.funcao
   ),
   -- Falhas consecutivas: execucoes com status diferente de 'succeeded'
   -- anteriores ao primeiro sucesso (as 50 mais recentes). Sem sucesso nas 50,
@@ -215,19 +224,28 @@ BEGIN
   -- net._http_response. AT.50: a funcao vem de app_private.cron_http_pedidos, gravada ao
   -- enfileirar; a fila do pg_net so responde por pedido antigo, que ela ainda nao apagou.
   http_falhas AS (
-    SELECT COALESCE(p.funcao, app_private.nome_da_funcao_na_url(q.url)) AS funcao,
+    -- So as seguidas: falhas depois da ultima resposta boa da mesma funcao.
+    SELECT h.funcao,
            count(*)::integer AS n,
-           max(r.created) AS ultima,
-           (array_agg(r.status_code ORDER BY r.created DESC))[1] AS codigo,
-           (array_agg(r.error_msg ORDER BY r.created DESC))[1] AS erro
-      FROM net._http_response r
-      LEFT JOIN app_private.cron_http_pedidos p
-        ON p.request_id = r.id AND r.created >= p.criado_em - INTERVAL '1 minute'
-      LEFT JOIN net.http_request_queue q ON q.id = r.id
-     WHERE r.created > now() - INTERVAL '7 days'
-       AND (r.status_code IS NULL OR r.status_code >= 400 OR r.timed_out)
-       AND COALESCE(p.funcao, app_private.nome_da_funcao_na_url(q.url)) IS NOT NULL
-     GROUP BY 1
+           max(h.created) AS ultima,
+           (array_agg(h.status_code ORDER BY h.created DESC))[1] AS codigo,
+           (array_agg(h.error_msg ORDER BY h.created DESC))[1] AS erro
+      FROM (
+        SELECT x.*, max(x.created) FILTER (WHERE NOT x.falhou) OVER (PARTITION BY x.funcao) AS ultima_boa
+          FROM (
+            SELECT COALESCE(p.funcao, app_private.nome_da_funcao_na_url(q.url)) AS funcao,
+                   r.created, r.status_code, r.error_msg,
+                   (r.status_code IS NULL OR r.status_code >= 400 OR COALESCE(r.timed_out, false)) AS falhou
+              FROM net._http_response r
+              LEFT JOIN app_private.cron_http_pedidos p
+                ON p.request_id = r.id AND r.created >= p.criado_em - INTERVAL '1 minute'
+              LEFT JOIN net.http_request_queue q ON q.id = r.id
+             WHERE r.created > now() - INTERVAL '7 days'
+          ) x
+         WHERE x.funcao IS NOT NULL
+      ) h
+     WHERE h.falhou AND (h.ultima_boa IS NULL OR h.created > h.ultima_boa)
+     GROUP BY h.funcao
   ),
   falhas AS (
     -- Mesma regra do get_cron_health.
