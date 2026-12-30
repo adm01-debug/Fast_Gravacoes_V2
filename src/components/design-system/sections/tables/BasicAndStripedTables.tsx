@@ -23,7 +23,7 @@ export function BasicTable() {
           <TableFooter><TableRow><TableCell colSpan={3}>Total</TableCell><TableCell className="text-right">R$ 1.750,00</TableCell></TableRow></TableFooter>
         </Table>
         <div className="space-y-4 pt-4 border-t">
-          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h3>
           <CodeBlock label="Tabela Básica" code={`<Table>
   <TableCaption>Lista de faturas</TableCaption>
   <TableHeader><TableRow><TableHead>Fatura</TableHead>...</TableRow></TableHeader>
@@ -46,7 +46,7 @@ export function StripedTable() {
           <TableBody>{sampleData.map((invoice, index) => (<TableRow key={invoice.id} className={index % 2 === 0 ? "bg-muted/50" : ""}><TableCell className="font-medium">{invoice.id}</TableCell><TableCell>{invoice.status}</TableCell><TableCell>{invoice.method}</TableCell><TableCell className="text-right">{invoice.amount}</TableCell></TableRow>))}</TableBody>
         </Table>
         <div className="space-y-4 pt-4 border-t">
-          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h3>
           <CodeBlock label="Tabela Zebrada" code={`<TableRow className={index % 2 === 0 ? "bg-muted/50" : ""}>...</TableRow>`} />
         </div>
       </CardContent>
