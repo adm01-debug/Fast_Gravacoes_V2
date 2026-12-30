@@ -1,12 +1,20 @@
+import { useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Printer } from 'lucide-react';
 import { usePackagingTask } from '../hooks/usePackagingTask';
+import { usePackagingSettings, computeSla } from '../hooks/usePackagingSettings';
+import { usePackagingSlaOverrides } from '../hooks/usePackagingSlaOverrides';
 import { DefectTriageForm } from './DefectTriageForm';
 import { PackagingRegisterForm } from './PackagingRegisterForm';
 import { DEFECT_TYPE_LABELS, DECISION_LABELS, SEVERITY_LABELS, TASK_STATUS_LABELS } from '../types/packaging.schema';
+import { PackagingChecklistPanel } from './PackagingChecklistPanel';
+import { PackagingThermalLabel } from './PackagingThermalLabel';
+import { PackagingAuditTimeline } from './PackagingAuditTimeline';
+import { DelayReasonDialog } from './DelayReasonDialog';
 import { format } from 'date-fns';
 
 interface Props {
@@ -16,6 +24,22 @@ interface Props {
 
 export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
   const { task, defects, isLoading, assign, changeStatus, registerPackaging, recordDefect } = usePackagingTask(taskId);
+  const { data: settings } = usePackagingSettings();
+  const { data: overrides } = usePackagingSlaOverrides();
+  const [showLabel, setShowLabel] = useState(false);
+  const [showDelay, setShowDelay] = useState(false);
+
+  const sla = task && settings ? computeSla(task, settings, overrides) : null;
+  const isOverdue = sla?.level === 'overdue';
+
+  const handleReadyToShip = () => {
+    if (isOverdue) {
+      setShowDelay(true);
+    } else {
+      changeStatus.mutate('ready_to_ship');
+    }
+  };
+
 
   return (
     <Sheet open={!!taskId} onOpenChange={onOpenChange}>
@@ -51,11 +75,17 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
             )}
 
             <Tabs defaultValue="triage">
-              <TabsList className="grid grid-cols-3 w-full">
+              <TabsList className="grid grid-cols-5 w-full">
                 <TabsTrigger value="triage">Triagem</TabsTrigger>
                 <TabsTrigger value="packaging">Embalagem</TabsTrigger>
+                <TabsTrigger value="checklist">Conferência</TabsTrigger>
                 <TabsTrigger value="defects">Defeitos ({defects.length})</TabsTrigger>
+                <TabsTrigger value="history">Histórico</TabsTrigger>
               </TabsList>
+
+              <TabsContent value="checklist" className="pt-4">
+                <PackagingChecklistPanel taskId={task.id} />
+              </TabsContent>
 
               <TabsContent value="triage" className="pt-4">
                 <p className="text-sm text-muted-foreground mb-3">
@@ -74,16 +104,27 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
                   submitting={registerPackaging.isPending}
                   onSubmit={async (values) => { await registerPackaging.mutateAsync(values); }}
                 />
-                {task.status === 'packaging' && (
-                  <Button
-                    className="w-full mt-4"
-                    variant="secondary"
-                    onClick={() => changeStatus.mutate('ready_to_ship')}
-                    disabled={changeStatus.isPending}
-                  >
-                    Marcar como pronto para envio
-                  </Button>
-                )}
+                <div className="mt-4 flex flex-col gap-2">
+                  {task.approved_quantity > 0 && (
+                    <Button
+                      variant="outline"
+                      className="w-full gap-2"
+                      onClick={() => setShowLabel(true)}
+                    >
+                      <Printer className="h-4 w-4" /> Imprimir etiqueta térmica
+                    </Button>
+                  )}
+                  {task.status === 'packaging' && (
+                    <Button
+                      className="w-full"
+                      variant={isOverdue ? 'destructive' : 'secondary'}
+                      onClick={handleReadyToShip}
+                      disabled={changeStatus.isPending}
+                    >
+                      {isOverdue ? 'Registrar motivo e liberar envio' : 'Marcar como pronto para envio'}
+                    </Button>
+                  )}
+                </div>
               </TabsContent>
 
               <TabsContent value="defects" className="pt-4 space-y-3">
@@ -102,6 +143,11 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
                         {d.quantity} peça(s) · Decisão: {DECISION_LABELS[d.decision as keyof typeof DECISION_LABELS] ?? d.decision} · {format(new Date(d.created_at), 'dd/MM HH:mm')}
                       </p>
                       {d.notes && <p className="text-xs mt-1">{d.notes}</p>}
+                      {d.decision === 'rework' && (
+                        <p className="text-xs mt-1 text-amber-400">
+                          ↻ Pedido de retrabalho gerado automaticamente na fila de produção.
+                        </p>
+                      )}
                       {d.photo_url && (
                         <a href={d.photo_url} target="_blank" rel="noreferrer" className="text-xs text-primary underline mt-1 inline-block">
                           Ver foto
@@ -111,7 +157,45 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
                   ))
                 )}
               </TabsContent>
+
+              <TabsContent value="history" className="pt-4">
+                <PackagingAuditTimeline taskId={task.id} />
+              </TabsContent>
             </Tabs>
+
+            {task && (
+              <PackagingThermalLabel
+                open={showLabel}
+                onOpenChange={setShowLabel}
+                data={{
+                  taskId: task.id,
+                  orderNumber: task.jobs?.order_number ?? '—',
+                  client: task.jobs?.client ?? '—',
+                  product: task.jobs?.product ?? '—',
+                  approvedQuantity: task.approved_quantity,
+                  packagedAt: null,
+                  destination: task.jobs?.client ?? null,
+                }}
+              />
+            )}
+
+            {task && (
+              <DelayReasonDialog
+                open={showDelay}
+                onOpenChange={setShowDelay}
+                slaLabel={sla ? `Elapsed ${sla.elapsedHours}h / SLA ${sla.slaHours}h.` : ''}
+                submitting={changeStatus.isPending}
+                onConfirm={async (values) => {
+                  await changeStatus.mutateAsync({
+                    status: 'ready_to_ship',
+                    delay_reason: values.delay_reason,
+                    delay_category: values.delay_category,
+                    was_overdue: true,
+                  });
+                  setShowDelay(false);
+                }}
+              />
+            )}
           </div>
         )}
       </SheetContent>
