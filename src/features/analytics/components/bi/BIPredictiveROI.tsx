@@ -1,19 +1,21 @@
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { TrendingUp, Sparkles, DollarSign, Target, ArrowRight, BrainCircuit } from 'lucide-react';
+import { Sparkles, Target, ArrowRight, BrainCircuit } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { BIMetrics } from '@/features/analytics/types';
+import { useABCCosts } from '@/hooks/useABCCosts';
 
 interface BIPredictiveROIProps {
   biMetrics: BIMetrics;
 }
 
 export function BIPredictiveROI({ biMetrics }: BIPredictiveROIProps) {
+  const { averageUnitCost } = useABCCosts();
+
   const calculations = useMemo(() => {
     const totalLost = biMetrics.periodLostPieces || 0;
-    const avgPieceValue = 15.5; // Custom business logic value
-    const currentLossCost = totalLost * avgPieceValue;
+    const currentLossCost = totalLost * averageUnitCost;
 
     // Target reduction: 50% reduction in losses
     const potentialSaving = currentLossCost * 0.5;
@@ -29,7 +31,7 @@ export function BIPredictiveROI({ biMetrics }: BIPredictiveROIProps) {
       targetOEE,
       gainPercentage: ((potentialSaving / (currentLossCost || 1)) * 100).toFixed(0)
     };
-  }, [biMetrics]);
+  }, [biMetrics, averageUnitCost]);
 
   return (
     <Card className="bg-black/40 border-primary/20 backdrop-blur-xl group hover:border-primary/40 transition-all duration-500 overflow-hidden relative h-full">
@@ -97,7 +99,10 @@ export function BIPredictiveROI({ biMetrics }: BIPredictiveROIProps) {
               <div className="space-y-1">
                 <h4 className="text-[11px] font-black uppercase text-primary">Insight de Performance</h4>
                 <p className="text-[10px] text-muted-foreground leading-relaxed">
-                  Reduzindo a variabilidade térmica na técnica <strong>Laser</strong> e otimizando o setup em 8%, o sistema prevê um retorno de capital em <strong>42 dias</strong>.
+                  {/* A.9.40: os 8% e os 42 dias vinham do nada. Agora o texto é
+                      simulação rotulada e o número exibido é o que sai do dado:
+                      economia potencial = metade do custo da perda atual. */}
+                  Cenário simulado: cortar pela metade as perdas custa menos que repor o material perdido e libera R$ {calculations.potentialSaving.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} no período. O prazo de retorno depende do investimento — informe-o em Custo ABC para ver dias.
                 </p>
               </div>
             </div>
