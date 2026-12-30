@@ -1,10 +1,22 @@
 import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { useSchedulingData } from '@/features/jobs';
 import { useBusinessConfig } from '@/features/admin';
 import { startOfDay, endOfDay, subDays, differenceInMinutes, parseISO, isWithinInterval, isValid } from 'date-fns';
 import { toZonedTime } from 'date-fns-tz';
 import { logger } from '@/lib/logger';
+import { downloadWorkbook, type Cell } from '@/lib/excel';
 import { calculateRealOEE } from '@/features/production/services/oeeCalculations';
+import { operatingWindowMinutes } from '@/lib/businessHours';
+import {
+  extrairConsumiveis,
+  niveisDeConsumiveis,
+  type ConsumableLike,
+  type StockItemLike,
+} from '@/features/production/lib/studioConsumables';
+import { STUDIOS } from '@/features/analytics/constants/oee';
+import { normalizeShiftSchedule, shiftOfHour } from '@/hooks/shift-handover/shiftSchedule';
 
 const SP_TIMEZONE = 'America/Sao_Paulo';
 
@@ -150,14 +162,13 @@ export interface OEEData {
 
 export const WORLD_CLASS_OEE = 85;
 
-// Static studio→technique mapping — module scope keeps it referentially stable.
-const STUDIOS_MAP = [
-  { id: 'serigrafia_textil', name: 'Studio Serigrafia Têxtil', techniques: ['serigrafia'] },
-  { id: 'serigrafia_cilindrica', name: 'Studio Serigrafia Cilíndrica', techniques: ['serigrafia'] },
-  { id: 'serigrafia_vinilica', name: 'Studio Serigrafia Vinílica', techniques: ['serigrafia'] },
-  { id: 'personalizacao_uv', name: 'Studio UV Premium', techniques: ['digital_uv', 'uv'] },
-  { id: 'laser', name: 'Studio Laser Precision', techniques: ['laser'] }
-];
+// Fonte unica dos estudios: constants/oee.ts. Antes daqui havia uma copia
+// propria com outro nome de campo, e um estudio novo entrava so em uma das
+// listas — o OEE dele aparecia na tela e sumia do agrupamento (A.9.102).
+const STUDIOS_MAP = STUDIOS.filter(studio => studio.id !== 'all').map(studio => ({
+  ...studio,
+  techniques: studio.techniques ?? [],
+}));
 
 export function classifyOEE(oee: number): MachineOEE['oeeClass'] {
   if (oee >= 85) return 'world-class';
@@ -179,16 +190,46 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
   const effectiveDaysBack = Math.max(daysBack + comparisonDaysBack, 60);
   const { jobs, machines, techniques, isLoading: schedulingLoading, error } = useSchedulingData();
   const { getConfig, isLoading: configLoading } = useBusinessConfig();
+  // A.8.72: turnos vêm de business_config.shift_schedule (fallback 06/14/22).
+  const scheduleTurnos = normalizeShiftSchedule(getConfig<unknown>('shift_schedule', null));
   
-  const isLoading = schedulingLoading || configLoading;
+  // A.4.21 — fonte real dos consumíveis por estúdio: a ficha técnica de cada
+  // máquina diz o insumo recomendado e o estoque diz quanto resta. Antes daqui
+  // a lista vinha sempre vazia porque nenhuma consulta existia.
+  const { data: estoqueConsumiveis, isLoading: consumiveisLoading } = useQuery({
+    queryKey: ['oee-consumibles-stock'],
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const [fichas, estoque] = await Promise.all([
+        supabase.from('technical_sheets').select('recommended_machine_id, technique_id, consumables'),
+        supabase.from('inventory_items').select('id, name, current_stock, min_stock_level').eq('is_active', true),
+      ]);
+      if (fichas.error) throw fichas.error;
+      if (estoque.error) throw estoque.error;
+      return {
+        porMaquina: new Map<string, ConsumableLike[]>(
+          (fichas.data ?? [])
+            .filter((f) => Boolean(f.recommended_machine_id))
+            .map((f) => [f.recommended_machine_id as string, extrairConsumiveis(f.consumables)]),
+        ),
+        porTecnica: new Map<string, ConsumableLike[]>(
+          (fichas.data ?? [])
+            .filter((f) => !f.recommended_machine_id)
+            .reduce<[string, ConsumableLike[]][]>((acc, f) => {
+              acc.push([f.technique_id as string, extrairConsumiveis(f.consumables)]);
+              return acc;
+            }, []),
+        ),
+        estoque: (estoque.data ?? []) as StockItemLike[],
+      };
+    },
+  });
+
+  const isLoading = schedulingLoading || configLoading || consumiveisLoading;
 
   const PLANNED_MINUTES_PER_DAY = useMemo(() => {
-    const hours = getConfig('operating_hours', { start: '07:00', end: '18:00' });
-    const startParts = (hours.start || '07:00').split(':');
-    const endParts = (hours.end || '18:00').split(':');
-    const startMin = parseInt(startParts[0], 10) * 60 + parseInt(startParts[1], 10);
-    const endMin = parseInt(endParts[0], 10) * 60 + parseInt(endParts[1], 10);
-    return Math.max(60, endMin - startMin);
+    const hours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
+    return operatingWindowMinutes(hours);
   }, [getConfig]);
 
   const data = useMemo<OEEData | null>(() => {
@@ -288,24 +329,27 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
 
     const byMachine = Array.from(machineOEEMap.values()).sort((a, b) => b.oee - a.oee);
 
-    // Group by shift
-    const shifts = ['1', '2', '3'];
-    const byShift = shifts.map(sId => {
+    // Group by shift — mesmos limites de SHIFT_TYPE_LABELS (06/14/22), A.9.109
+    const shifts = ['morning', 'afternoon', 'night'] as const;
+    const shiftLabels: Record<typeof shifts[number], { id: string; name: string }> = {
+      morning: { id: '1', name: 'Manhã' },
+      afternoon: { id: '2', name: 'Tarde' },
+      night: { id: '3', name: 'Noite' }
+    };
+    const byShift = shifts.map(shiftKey => {
       const shiftJobs = periodJobs.filter(job => {
         const timeToUse = job.actual_start_time || job.start_time;
         if (!timeToUse) return false;
         const hour = timeToUse.includes('T')
           ? toZonedTime(new Date(timeToUse), SP_TIMEZONE).getHours()
           : parseInt(timeToUse.split(':')[0], 10);
-        if (sId === '1' && (hour >= 7 && hour < 15)) return true;
-        if (sId === '2' && (hour >= 15 && hour < 23)) return true;
-        if (sId === '3' && (hour < 7 || hour >= 23)) return true;
-        return false;
+        return shiftOfHour(hour, scheduleTurnos) === shiftKey;
       });
+      const sId = shiftLabels[shiftKey].id;
       const m = calculateMetrics(shiftJobs, 1, PLANNED_MINUTES_PER_DAY);
       return {
         shiftId: sId,
-        shiftName: sId === '1' ? 'Manhã' : sId === '2' ? 'Tarde' : 'Noite',
+        shiftName: shiftLabels[shiftKey].name,
         oee: Math.round(m.oee * 10) / 10,
         availability: Math.round(m.avail * 10) / 10,
         performance: Math.round(m.perf * 10) / 10,
@@ -346,22 +390,35 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       ).size || 1;
       const m = calculateMetrics(studioJobs, daysWithStudioJobs, PLANNED_MINUTES_PER_DAY);
 
-      // Derive health score from actual OEE data. There is no real
-      // consumable/wear-level data source (no sensor/inventory feed for
-      // lamp/ink/optics wear per studio) — previously this was overwritten
-      // with hardcoded per-studio literals presented as live status, which
-      // never changed regardless of actual machine condition. Left empty
-      // rather than fabricated; wire to a real source (inventory_items /
-      // machine_health_metrics) when one exists.
+      // Health score = OEE real. Nao existe fonte de saude fisica por estudio
+      // (sem sensor nem nivel de desgaste de lampada/tinta/otica): antes era
+      // numero fixo por estudio; hoje e OEE, e a tela diz "OEE real" para nao
+      // vender ocupacao/tempo como saude da maquina. Consumiveis seguem vazios
+      // ate existir fonte real (inventory_items / machine_health_metrics).
       const healthScore = Math.round(Math.max(0, Math.min(100, m.oee)));
       let maintenanceStatus: StudioOEE['maintenanceStatus'] = 'optimal';
       if (healthScore < 60) maintenanceStatus = 'critical';
       else if (healthScore < 80) maintenanceStatus = 'warning';
-      const consumables: StudioOEE['consumables'] = [];
+      // Insumos das máquinas do estúdio, com nível calculado pelo estoque.
+      const consumables: StudioOEE['consumables'] = (() => {
+        const consumiveisDoEstudio: ConsumableLike[] = [];
+        for (const machine of machines) {
+          const techName = techniqueNameById.get(machine.technique_id ?? '') || '';
+          if (!studio.techniques.some((pattern) => techName.includes(pattern))) continue;
+          consumiveisDoEstudio.push(
+            ...(estoqueConsumiveis?.porMaquina.get(machine.id) ?? []),
+            ...(estoqueConsumiveis?.porTecnica.get(machine.technique_id ?? '') ?? []),
+          );
+        }
+        if (consumiveisDoEstudio.length === 0) return [];
+        return niveisDeConsumiveis(consumiveisDoEstudio, estoqueConsumiveis?.estoque ?? []).map(
+          ({ name, level }) => ({ name, level }),
+        );
+      })();
 
       return {
         studioId: studio.id,
-        studioName: studio.name,
+        studioName: studio.label,
         oee: Math.round(m.oee * 10) / 10,
         availability: Math.round(m.avail * 10) / 10,
         performance: Math.round(m.perf * 10) / 10,
@@ -528,11 +585,71 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         previousQuality: prevQual,
       }
     };
-  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY]);
+  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY, estoqueConsumiveis, scheduleTurnos]);
 
+  // A.14.22: a opcao "Excel" do botao de exportacao so escrevia no console e a
+  // tela exibia "Relatorio exportado com sucesso" sem baixar nada. Agora monta
+  // a planilha real (resumo, maquinas, tecnicas, materiais, estudios e
+  // tendencia diaria) com os mesmos dados que a tela mostra.
   const downloadReport = async (format: 'excel' | 'pdf' | 'csv') => {
-    // Basic implementation
-    logger.debug(`Downloading ${format} report`, undefined, 'useOEE');
+    if (!data) {
+      throw new Error('Sem dados de OEE para exportar no periodo.');
+    }
+    if (format !== 'excel') {
+      logger.debug(`Formato ${format} sem exportador no hook de OEE`, undefined, 'useOEE');
+      return;
+    }
+    const pct = (v: number) => Number(v.toFixed(1));
+    const resumo: Cell[][] = [
+      ['Indicador', 'Valor (%)'],
+      ['OEE global', pct(data.overallOEE)],
+      ['Disponibilidade', pct(data.overallAvailability)],
+      ['Performance', pct(data.overallPerformance)],
+      ['Qualidade', pct(data.overallQuality)],
+    ];
+    const maquinas: Cell[][] = [
+      ['Maquina', 'Codigo', 'Tecnica', 'Disponibilidade (%)', 'Performance (%)', 'Qualidade (%)', 'OEE (%)'],
+      ...data.byMachine.map(m => [
+        m.machineName, m.machineCode, m.techniqueName,
+        pct(m.availability), pct(m.performance), pct(m.quality), pct(m.oee),
+      ]),
+    ];
+    const tecnicas: Cell[][] = [
+      ['Tecnica', 'Disponibilidade (%)', 'Performance (%)', 'Qualidade (%)', 'OEE medio (%)'],
+      ...data.byTechnique.map(t => [
+        t.techniqueName, pct(t.averageAvailability), pct(t.averagePerformance),
+        pct(t.averageQuality), pct(t.averageOEE),
+      ]),
+    ];
+    const materiais: Cell[][] = [
+      ['Material', 'Pecas', 'Disponibilidade (%)', 'Performance (%)', 'Qualidade (%)', 'OEE (%)'],
+      ...data.byMaterial.map(m => [
+        m.material, m.totalPieces, pct(m.availability), pct(m.performance), pct(m.quality), pct(m.oee),
+      ]),
+    ];
+    const estudios: Cell[][] = [
+      ['Estudio', 'Disponibilidade (%)', 'Performance (%)', 'Qualidade (%)', 'OEE (%)', 'Saude (%)'],
+      ...data.byStudio.map(e => [
+        e.studioName, pct(e.availability), pct(e.performance), pct(e.quality), pct(e.oee), pct(e.healthScore),
+      ]),
+    ];
+    const tendencia: Cell[][] = [
+      ['Data', 'Disponibilidade (%)', 'Performance (%)', 'Qualidade (%)', 'OEE (%)'],
+      ...data.trendData.map(d => [
+        d.date, pct(d.availability), pct(d.performance), pct(d.quality), pct(d.oee),
+      ]),
+    ];
+    await downloadWorkbook(
+      [
+        { name: 'Resumo', rows: resumo },
+        { name: 'Maquinas', rows: maquinas },
+        { name: 'Tecnicas', rows: tecnicas },
+        { name: 'Materiais', rows: materiais },
+        { name: 'Estudios', rows: estudios },
+        { name: 'Tendencia diaria', rows: tendencia },
+      ],
+      `OEE_${new Date().toISOString().slice(0, 10)}.xlsx`,
+    );
   };
 
   return { data, isLoading, error, downloadReport };

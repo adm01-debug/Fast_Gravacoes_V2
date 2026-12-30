@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/features/auth';
 import type { AppRole } from '@/features/auth';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 
 // `roles` espelha o allowedRoles da rota em AppRoutes: sem isso o operador via
 // tres atalhos que caem em "acesso negado". `admin` passa por cima de tudo,
@@ -16,7 +17,7 @@ const actions: Array<{
   primary: boolean;
   roles: AppRole[];
 }> = [
-  { icon: Plus, label: 'Novo Job', href: '/new-job', primary: true, roles: ['coordinator', 'manager'] },
+  { icon: Plus, label: 'Novo Job', href: ROUTE_PATHS.newJob, primary: true, roles: ['coordinator', 'manager'] },
   { icon: Calendar, label: 'Calendário', href: '/calendar/daily', primary: false, roles: ['coordinator', 'manager'] },
   { icon: LayoutGrid, label: 'Kanban', href: '/kanban', primary: false, roles: ['coordinator', 'manager', 'operator'] },
   { icon: BarChart3, label: 'KPIs', href: '/kpis', primary: false, roles: ['coordinator', 'manager'] },

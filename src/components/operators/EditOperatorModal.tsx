@@ -3,7 +3,7 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,7 @@ import { showErrorToast } from '@/lib/errorHandling';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { Loader2, Pencil } from 'lucide-react';
+import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { OperatorWithProfile } from '@/features/production';
 
 interface EditOperatorModalProps {
@@ -47,6 +48,19 @@ export function EditOperatorModal({ operator, open, onOpenChange }: EditOperator
       setErrors({});
     }
   }, [operator]);
+
+  // A.18.43: edicao do cadastro do operador perdia o que foi digitado ao sair
+  // da tela, sem perguntar.
+  const inicial = { full_name: operator?.full_name || '', phone: operator?.phone || '' };
+  const sujo = formData.full_name !== inicial.full_name || formData.phone !== inicial.phone;
+  const descartar = useCallback(() => {
+    setFormData({
+      full_name: operator?.full_name || '',
+      phone: operator?.phone || '',
+    });
+    setErrors({});
+  }, [operator]);
+  useDirtyForm(open && sujo, descartar);
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};

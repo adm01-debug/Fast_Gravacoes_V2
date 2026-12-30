@@ -190,7 +190,7 @@ export function JobQualityTab({ jobId, techniqueId, machineId }: JobQualityTabPr
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-xs font-mono font-bold">Média: {m.mean_value.toFixed(3)}</span>
                         <Badge className={cn(
-                          "h-4 text-[8px] uppercase px-1",
+                          "h-4 text-[11px] uppercase px-1",
                           m.is_in_control ? "bg-success/20 text-success border-success/30" : "bg-destructive/20 text-destructive border-destructive/30"
                         )}>
                           {m.is_in_control ? 'Estável' : 'Fora de Controle'}
