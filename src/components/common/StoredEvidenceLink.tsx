@@ -8,6 +8,7 @@ interface StoredEvidenceLinkProps {
   children: ReactNode;
   className?: string;
   download?: string;
+  'aria-label'?: string;
 }
 
 function isHttpOrRootPath(href: string): boolean {
@@ -18,13 +19,13 @@ function isHttpOrRootPath(href: string): boolean {
  * Link para uma evidencia gravada. Registros novos guardam so o caminho do
  * objeto (etapa 021), entao a URL assinada e pedida na hora de exibir.
  */
-export function StoredEvidenceLink({ stored, bucket, children, className, download }: StoredEvidenceLinkProps) {
+export function StoredEvidenceLink({ stored, bucket, children, className, download, 'aria-label': ariaLabel }: StoredEvidenceLinkProps) {
   const resolved = useStoredFileUrl(stored, bucket);
 
   if (!stored) return null;
   if (!isHttpOrRootPath(resolved)) return <span className={className}>{children}</span>;
   return (
-    <a href={resolved} target="_blank" rel="noreferrer" className={className} download={download}>
+    <a href={resolved} target="_blank" rel="noreferrer" className={className} download={download} aria-label={ariaLabel}>
       {children}
     </a>
   );

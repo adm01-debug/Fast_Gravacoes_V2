@@ -528,19 +528,28 @@ export type Database = {
           backup_id: string
           created_at: string
           id: string
+          row_counts: Json | null
+          storage_path: string | null
           tables_backed_up: Json
+          truncated_tables: string[] | null
         }
         Insert: {
           backup_id: string
           created_at?: string
           id?: string
+          row_counts?: Json | null
+          storage_path?: string | null
           tables_backed_up?: Json
+          truncated_tables?: string[] | null
         }
         Update: {
           backup_id?: string
           created_at?: string
           id?: string
+          row_counts?: Json | null
+          storage_path?: string | null
           tables_backed_up?: Json
+          truncated_tables?: string[] | null
         }
         Relationships: []
       }
@@ -6799,6 +6808,10 @@ export type Database = {
           p_status_code: number
         }
         Returns: string
+      }
+      replace_abc_job_costs: {
+        Args: { p_job_id: string; p_costs: Json }
+        Returns: number
       }
       rollup_cron_p95_daily: { Args: { _days?: number }; Returns: number }
       snapshot_cron_health: { Args: never; Returns: number }
