@@ -11,7 +11,7 @@ name: CI — Quality Gates
 # pós-merge. Nenhuma cobertura é perdida, e o custo de CI cai pela metade.
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/prova-executor-*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -233,8 +233,6 @@ jobs:
           echo "vitest enforces thresholds — if this step ran, thresholds passed."
 
       - name: Upload test results
-        # Guardar relatório não é verificação; a cota de arquivos da conta encheu em 27/12 e este passo reprovava tudo.
-        continue-on-error: true
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
