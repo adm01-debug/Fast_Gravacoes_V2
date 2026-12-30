@@ -21,13 +21,13 @@ import { OptimizationAssistant } from '@/components/calendar/OptimizationAssista
 import { ConflictResolutionPanel } from '@/components/calendar/ConflictResolutionPanel';
 import { QuickJobDrawer } from '@/components/calendar/QuickJobDrawer';
 import { PlanningEfficiencyDashboard } from '@/components/planning/PlanningEfficiencyDashboard';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { useSchedulingData } from '@/features/jobs';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarPreferences } from '@/hooks/useCalendarPreferences';
 import { useCalendarHotkeys } from '@/hooks/useCalendarHotkeys';
-import { useSchedulingConflicts } from '@/hooks/useSchedulingConflicts';
-import { useMachineUtilization } from '@/hooks/useMachineUtilization';
-import { DbJob } from '@/hooks/useJobs';
+import { useSchedulingConflicts } from '@/features/jobs';
+import { useMachineUtilization } from '@/features/production';
+import { DbJob } from '@/features/jobs';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { useDevice } from '@/hooks/use-device';
 import { exportElementToPdf, downloadICalFeed } from '@/lib/calendarExports';
@@ -163,7 +163,7 @@ export default function DailyCalendar() {
       dayJobs,
       machines,
       `agenda-${format(selectedDate, 'yyyy-MM-dd')}.ics`,
-      `Fast Gravações — ${format(selectedDate, 'dd MMM yyyy', { locale: ptBR })}`
+      `FAST GRAVAÇÕES — ${format(selectedDate, 'dd MMM yyyy', { locale: ptBR })}`
     );
     toast.success('Calendário iCal exportado');
   };
@@ -198,11 +198,11 @@ export default function DailyCalendar() {
         <Breadcrumbs />
 
         <PlanningEfficiencyDashboard />
-        
+
         {dayConflicts.length > 0 && (
-          <ConflictResolutionPanel 
-            conflicts={dayConflicts} 
-            onResolved={() => refetchJobs()} 
+          <ConflictResolutionPanel
+            conflicts={dayConflicts}
+            onResolved={() => refetchJobs()}
           />
         )}
 
@@ -247,8 +247,8 @@ export default function DailyCalendar() {
             onExportICal={handleExportICal}
             onShowOnboarding={() => setOnboardingOpen(true)}
             extraSlot={
-              <OptimizationAssistant 
-                utilizationByMachine={utilizationByMachine} 
+              <OptimizationAssistant
+                utilizationByMachine={utilizationByMachine}
                 machineCount={filteredMachines.length}
               />
             }

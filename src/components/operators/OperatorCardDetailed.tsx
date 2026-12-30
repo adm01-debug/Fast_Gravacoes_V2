@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Button } from '@/components/ui/button';
 import { OperatorGoalsCard } from '@/components/operators/OperatorGoalsCard';
 import { CheckCircle2, Package, XCircle, Zap, Target } from 'lucide-react';
-import { OperatorProductivityMetrics } from '@/hooks/useOperatorProductivity';
+import { OperatorProductivityMetrics } from '@/features/production';
 import { useOperatorGoals } from '@/hooks/useOperatorGoals';
 
 interface OperatorCardDetailedProps {
@@ -38,7 +38,7 @@ export function OperatorCardDetailed({ operator, goals = [], onAddGoal }: Operat
               {operator.operatorName.slice(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>
-          
+
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
               <h3 className="font-semibold truncate">{operator.operatorName}</h3>
@@ -46,7 +46,7 @@ export function OperatorCardDetailed({ operator, goals = [], onAddGoal }: Operat
                 {operator.isActive ? 'Ativo' : 'Inativo'}
               </Badge>
             </div>
-            
+
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
               <span>{operator.assignedMachines} máquina(s)</span>
               {operator.machineNames.length > 0 && (

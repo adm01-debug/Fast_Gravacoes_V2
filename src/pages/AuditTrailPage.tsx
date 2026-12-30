@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useAuditTrail } from '@/hooks/useAuditTrail';
+import { useAuditTrail } from '@/features/admin';
 import { AuditFilters } from '@/components/audit/AuditFilters';
 import { AuditEntryCard } from '@/components/audit/AuditEntryCard';
 import { AuditChainStatus } from '@/components/audit/AuditChainStatus';
@@ -20,14 +20,14 @@ export default function AuditTrailPage() {
   const { data, isLoading, error } = useAuditTrail(filters);
 
   useEffect(() => {
-    document.title = 'Trilha de Auditoria — Fast Gravações';
+    document.title = 'Trilha de Auditoria — FAST GRAVAÇÕES';
   }, []);
 
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-8 animate-fade-in">
         <Breadcrumbs />
-        
+
         <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-2 border-b border-border/40">
           <div className="flex items-center gap-4">
             <div className="p-3 rounded-2xl bg-primary/10 border border-primary/20 shadow-glow-primary">

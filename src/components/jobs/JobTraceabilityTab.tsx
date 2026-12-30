@@ -1,5 +1,5 @@
-import { useProductionLots, useLotComponents, useLotMovements } from '@/hooks/useTraceability';
-import { useJobStatusHistory } from '@/hooks/useJobStatusHistory';
+import { useProductionLots, useLotComponents, useLotMovements } from '@/features/inventory';
+import { useJobStatusHistory } from '@/features/jobs';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -15,9 +15,9 @@ interface JobTraceabilityTabProps {
 export function JobTraceabilityTab({ jobId }: JobTraceabilityTabProps) {
   const { data: allLots, isLoading: isLoadingLots } = useProductionLots();
   const { history, isLoading: isLoadingHistory } = useJobStatusHistory(jobId);
-  
+
   const jobLot = allLots?.find(l => l.job_id === jobId);
-  
+
   const { data: components, isLoading: isLoadingComponents } = useLotComponents(jobLot?.id || null);
   const { data: movements, isLoading: isLoadingMovements } = useLotMovements(jobLot?.id || null);
 

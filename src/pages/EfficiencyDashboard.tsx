@@ -9,7 +9,7 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
 import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users } from 'lucide-react';
-import { useSmartSequencing } from '@/hooks/useSmartSequencing';
+import { useSmartSequencing } from '@/features/jobs';
 import { useLoadBalancing } from '@/hooks/useLoadBalancing';
 import { useBottleneckPrediction } from '@/hooks/useBottleneckPrediction';
 import { useEfficiencyAlertHistory } from '@/hooks/useEfficiencyAlertHistory';
@@ -21,7 +21,7 @@ import { EfficiencyAlertHistoryWidget } from '@/components/dashboard/EfficiencyA
 import { OEELoadTrendWidget } from '@/components/dashboard/OEELoadTrendWidget';
 import { LeaderboardWidget } from '@/components/dashboard/LeaderboardWidget';
 import { EfficiencyAlertTrendChart } from '@/components/dashboard/EfficiencyAlertTrendChart';
-import { useOEE } from '@/hooks/useOEE';
+import { useOEE } from '@/features/production';
 import { OperatorGoalsWidget } from '@/components/dashboard/OperatorGoalsWidget';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 
@@ -32,7 +32,7 @@ export default function EfficiencyDashboard() {
   const { alerts, capacityByDate, isLoading: bottleneckLoading, criticalCount } = useBottleneckPrediction();
   const { alerts: allAlertHistory, resolvedAlerts, isLoading: historyLoading } = useEfficiencyAlertHistory();
   const { data: oeeData } = useOEE(30);
-  
+
   const overallOEE = oeeData?.overallOEE || 0;
 
   const totalSetupSaved = totalSavings;
@@ -56,8 +56,8 @@ export default function EfficiencyDashboard() {
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <FavoritesDropdown onNavigate={(url) => navigate(url)} />
-            <Badge 
-              variant="outline" 
+            <Badge
+              variant="outline"
               className="gap-1 text-xs hidden sm:flex cursor-pointer hover:bg-accent"
               onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }))}
             >
