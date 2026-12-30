@@ -12,7 +12,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
-  realpathSync as realpathNativeSync,
+  realpathSync,
   renameSync,
   rmSync,
   statSync,
@@ -31,14 +31,6 @@ import {
 } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash, randomUUID } from 'node:crypto';
-
-// No Windows o mkdtemp/paths podem conter nome curto 8.3 (ex.: JOAQUI~1),
-// enquanto o git resolve para o nome longo. realpathSync.native expande 8.3;
-// fica com o JS puro como fallback defensivo.
-const realpathSync =
-  typeof realpathNativeSync.native === 'function'
-    ? realpathNativeSync.native
-    : realpathNativeSync;
 
 const SELF = fileURLToPath(import.meta.url);
 const APPROVED = join(homedir(), '.local/share/repo-maintenance');
@@ -624,7 +616,7 @@ async function doctor(ctx, staticOnly) {
       issues.push(`testes sem gatilho CI ${event}`);
   for (const item of c.ci) {
     const path = check(() => locate(root, c, config, item.file));
-        const text = path ? readFileSync(path, 'utf8').replace(/\r\n/g, '\n') : '';
+    const text = path ? readFileSync(path, 'utf8') : '';
     for (const event of item.events)
       if (!workflowEvent(text, event))
         issues.push(`workflow sem evento ${event}: ${item.file}`);
@@ -721,7 +713,7 @@ async function runTests(ctx) {
     .split(/\r?\n/))
     delete env[key];
   return execute(
-    [process.execPath, '--test', '--test-concurrency=1', '--test-force-exit', ...files],
+    [process.execPath, '--test', '--test-concurrency=1', ...files],
     { cwd: ctx.root, timeout: ctx.c.timeoutMs || 300000, env }
   );
 }
@@ -857,13 +849,7 @@ export function removeExclude(path, addition) {
 
 async function install(ctx) {
   const { root, c, config } = ctx;
-  const common = realpathSync(
-    resolve(
-      root,
-      (await git(root, ['rev-parse', '--git-common-dir'])).stdout.trim()
-    )
-  );
-  const base = join(resolve(common, '..'), '.tools/repo-automation'),
+  const base = join(root, '.tools/repo-automation'),
     hooks = join(base, 'hooks'),
     stateFile = join(base, 'state.json');
   for (const path of [base, hooks, join(base, 'runtime')])
@@ -880,7 +866,7 @@ async function install(ctx) {
   if (existsSync(stateFile)) {
     state = json(stateFile);
     if (
-      state.common !== common ||
+      state.root !== root ||
       state.hooks !== hooks ||
       ![hooks, state.previousEffective || ''].includes(effective)
     )
@@ -978,18 +964,11 @@ async function install(ctx) {
   };
 }
 async function uninstall(ctx) {
-  const common = realpathSync(
-    resolve(
-      ctx.root,
-      (await git(ctx.root, ['rev-parse', '--git-common-dir'])).stdout.trim()
-    )
-  );
-  const base = join(resolve(common, '..'), '.tools/repo-automation'),
-    stateFile = join(base, 'state.json'),
-    expected = join(base, 'hooks');
+  const stateFile = join(ctx.root, '.tools/repo-automation/state.json');
   if (!existsSync(stateFile)) return { ok: true, status: 'not_installed' };
-  const state = json(stateFile);
-  if (state.common !== common || state.hooks !== expected)
+  const state = json(stateFile),
+    expected = join(ctx.root, '.tools/repo-automation/hooks');
+  if (state.root !== ctx.root || state.hooks !== expected)
     throw fail('estado de hooks inválido');
   for (const path of [
     dirname(expected),
