@@ -1,6 +1,6 @@
 /**
  * Circuit Breaker pattern for external service calls.
- * Prevents cascading failures when external services (ERP, e-mail, etc.) are down.
+ * Prevents cascading failures when external services (Bitrix24, etc.) are down.
  *
  * States:
  * - CLOSED: normal operation, requests pass through
