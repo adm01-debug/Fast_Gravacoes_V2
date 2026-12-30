@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
+import { formatarMoeda } from '@/lib/format';
 import { TPM_ERROR_CONTEXT } from './types';
 import type {
   MaintenanceSchedule,
@@ -96,6 +97,13 @@ export function useTPMLifecycleMutations(_props: UseTPMMutationsProps) {
       technical_sheet_version?: number;
       adjustment_parameters?: AdjustmentParameters;
       quality_checklist_results?: QualityChecklistResult[];
+      // A.4.114: checklist de qualidade efetivamente gravado (antes: campo do
+      // modal ausente do tipo do hook, validado e descartado no submit).
+      quality_responses?: Array<{
+        item: string;
+        status: 'pass' | 'fail' | 'na';
+        notes?: string;
+      }>;
       failure_risk_detected?: boolean;
       responses?: Array<{
         checklist_item_id: string;
@@ -179,7 +187,7 @@ export function useTPMLifecycleMutations(_props: UseTPMMutationsProps) {
 
       if (data.total_cost && data.total_cost > 10000) {
          toast.warning("Custo de manutenção elevado detectado. Verifique se o valor está em centavos ou reais.", {
-           description: `R$ ${(data.total_cost).toLocaleString('pt-BR')}`,
+           description: formatarMoeda(data.total_cost),
            duration: 6000
          });
       }
@@ -238,6 +246,12 @@ export function useTPMLifecycleMutations(_props: UseTPMMutationsProps) {
             technical_sheet_id: data.technical_sheet_id,
             technical_sheet_version: data.technical_sheet_version,
             adjustment_parameters: data.adjustment_parameters as unknown as Json,
+            // A.4.114: o checklist de qualidade era validado e descartado; agora
+            // segue no mesmo UPDATE atomico da RPC. Chave ausente nao zera a
+            // coluna (a RPC so grava quando `v_update ? 'quality_responses'`).
+            ...(data.quality_responses
+              ? { quality_responses: data.quality_responses as unknown as Json }
+              : {}),
           },
           execution_alerts: data.execution_alerts ?? [],
           supplies: data.supplies_used ?? [],
@@ -424,10 +438,57 @@ export function useTPMLifecycleMutations(_props: UseTPMMutationsProps) {
     },
   });
 
+  /**
+   * E496: a tela so sabia DESATIVAR a agenda, que e "paro de vez, sem motivo".
+   * Cancelar um servico pontual exigia falsificar uma execucao para o
+   * vencimento andar - o que suja o MTBF/MTTR e o historico da maquina.
+   * A RPC guarda autor, motivo, hora, reagenda o vencimento e resolve o aviso
+   * pendente; o historico nao se apaga.
+   */
+  const cancelSchedule = useMutation({
+    mutationFn: async ({ id, motivo }: { id: string; motivo: string }) => {
+      const { data, error } = await supabase.rpc('cancelar_servico_manutencao' as never, {
+        p_schedule_id: id,
+        p_motivo: motivo,
+      } as never);
+      if (error) throw error;
+      return data as unknown as { schedule_id: string; proximo_vencimento: string }[];
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
+      queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
+      toast.success('Serviço cancelado e reagendado. O motivo fica no histórico da máquina.');
+    },
+    onError: (error) => {
+      showErrorToast(error, 'Erro ao cancelar serviço', TPM_ERROR_CONTEXT.schedules);
+    },
+  });
+
+  /** E496: desfaz um cancelamento (engano ou o serviço voltou). */
+  const reactivateSchedule = useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await supabase.rpc('reativar_servico_manutencao' as never, {
+        p_schedule_id: id,
+      } as never);
+      if (error) throw error;
+      return data as unknown as { schedule_id: string; proximo_vencimento: string }[];
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
+      queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
+      toast.success('Serviço reativado e de volta ao ciclo normal.');
+    },
+    onError: (error) => {
+      showErrorToast(error, 'Erro ao reativar serviço', TPM_ERROR_CONTEXT.schedules);
+    },
+  });
+
   return {
     createSchedule,
     updateSchedule,
     deactivateSchedule,
+    cancelSchedule,
+    reactivateSchedule,
     startMaintenance,
     completeMaintenance,
     cancelExecution,
