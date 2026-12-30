@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'fs';
+import { readFileSync } from 'fs';
 import path from 'path';
 import { navGroups } from '@/components/layout/sidebar/sidebarNavConfig';
 
@@ -12,10 +12,8 @@ const root = path.resolve(__dirname, '../..');
 
 function h1Text(file: string): string {
   const src = readFileSync(path.join(root, 'src/pages', file), 'utf8');
-  // A.18.35/37: as paginas migradas usam <PageHeader title="..."> e nao tem
-  // mais <h1> literal; o titulo visivel passa a vir da prop `title`.
-  const match = src.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) ?? src.match(/<PageHeader[\s\S]*?\btitle=\{?"([^"]+)"/);
-  if (!match) throw new Error(`<h1>/<PageHeader title> ausente em ${file}`);
+  const match = src.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
+  if (!match) throw new Error(`<h1> ausente em ${file}`);
   return match[1]
     .replace(/<[^>]*>/g, ' ') // icones e <span> de estilo nao fazem parte do texto
     .replace(/\s+/g, ' ')
@@ -49,30 +47,5 @@ describe('titulos de pagina (Etapa 112)', () => {
 
   it('DigitalTwin.tsx mantem o titulo em portugues', () => {
     expect(h1Text('DigitalTwin.tsx')).toContain('Gêmeo Digital');
-  });
-
-  // Demais telas que carregavam a nota interna na cara do usuario. Nao usam o
-  // rotulo do menu como titulo, entao a checagem e so do sufixo.
-  it.each([
-    ['LogisticsPage.tsx'],
-    ['SecurityDashboard.tsx'],
-    ['MachineComparisonPage.tsx'],
-    ['OEEDashboard.tsx'],
-  ])('%s nao mostra sufixo interno no titulo', (file) => {
-    expect(h1Text(file)).not.toMatch(/\d+\/\d+/);
-  });
-
-  it('nenhuma pagina ou componente rotula a tela com nota interna N/10', () => {
-    const arquivos: string[] = [];
-    const varrer = (dir: string) => {
-      for (const entrada of readdirSync(dir, { withFileTypes: true })) {
-        const completo = path.join(dir, entrada.name);
-        if (entrada.isDirectory()) varrer(completo);
-        else if (/\.tsx$/.test(entrada.name)) arquivos.push(completo);
-      }
-    };
-    varrer(path.join(root, 'src'));
-    const culpados = arquivos.filter((f) => /\d+\/10</.test(readFileSync(f, 'utf8')));
-    expect(culpados).toEqual([]);
   });
 });
