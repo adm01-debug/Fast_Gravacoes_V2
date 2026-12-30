@@ -1,6 +1,9 @@
 # ESTADO ATUAL — FAST GRAVAÇÕES ES v2
 
 **Data:** 2026-08-16
+
+> ⚠️ **Documento histórico de 2026** — os números e a lista de pendências não refletem o
+> estado atual. Para o estado real use `inventario/estado/*.json` e `docs/agentes/`.
 **Escopo:** levantamento de estado de **todas** as funcionalidades, ferramentas e integrações
 do sistema — implementadas, parcialmente implementadas, apenas planejadas ou apenas sugeridas.
 **Método:** 14 lotes de auditoria (12 verticais por domínio + 2 varreduras de fechamento de

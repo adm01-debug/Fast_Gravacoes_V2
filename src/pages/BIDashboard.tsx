@@ -8,7 +8,6 @@ import { useOEE } from '@/features/production';
 import { useSchedulingData } from '@/features/jobs';
 import { useOperators } from '@/features/production';
 import { useOperatorMachines } from '@/features/production';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { BILoadingSkeleton } from '@/features/analytics/components/bi/BILoadingSkeleton';
 import { BIPeriodFilters } from '@/features/analytics/components/bi/BIPeriodFilters';
 import { BIHeader } from '@/features/analytics/components/bi/BIHeader';
@@ -28,6 +27,7 @@ interface DateRange { from: Date; to: Date; }
 
 import { PIE_COLORS, buildStudioOptions, getStudioTechniqueIds } from '@/constants/biConstants';
 import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
+import { formatarNumero } from '@/lib/format';
 
 
 
@@ -321,7 +321,6 @@ export default function BIDashboard() {
   return (
     <MainLayout>
       <div className="p-6 space-y-8" id="bi-dashboard-content">
-        <Breadcrumbs />
         <BIHeader comparisonMode={comparisonMode} setComparisonMode={setComparisonMode} onNavigate={navigate} />
         
         <BIPeriodFilters
@@ -354,7 +353,7 @@ export default function BIDashboard() {
                 value1={biMetrics.periodLossRate}
                 value2={biMetrics2.periodLossRate}
                 icon={Target}
-                format={(v) => `${v.toFixed(2)}%`}
+                format={(v) => `${formatarNumero(v, 2)}%`}
                 higherIsBetter={false}
               />
             </div>

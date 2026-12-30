@@ -13,6 +13,7 @@ import { AutonomousChecklistTemplatesManager } from '@/features/maintenance/comp
 import { CorrigirRegistroAutonomoDialog } from '@/features/maintenance/components/CorrigirRegistroAutonomoDialog';
 import { useRegistrosAutonomos, type RegistroAutonomo } from '@/hooks/useManutencaoAutonoma';
 import { resumoRespostas } from '@/lib/manutencaoAutonoma';
+import { ROUTE_LABELS } from '@/lib/routeLabels';
 import { useAuth, useRBAC } from '@/features/auth';
 import { usePageTitle } from '@/hooks/usePageTitle';
 
@@ -39,12 +40,8 @@ export default function ManutencaoAutonomaPage() {
   const { user } = useAuth();
   const [emCorrecao, setEmCorrecao] = useState<RegistroAutonomo | null>(null);
   const { data: registros, isLoading } = useRegistrosAutonomos();
-
-  // A.18b.61: `react-helmet-async` não tem HelmetProvider no app (quebrava
-  // esta tela ao abrir); o título e a meta passam pelo caminho único.
-  usePageTitle('Manutenção Autônoma', {
-    description:
-      'Checklist de manutenção autônoma do operador e abnormalidades encontradas na rotina das máquinas.',
+  usePageTitle(ROUTE_LABELS['/manutencao-autonoma'], {
+    description: 'Checklist de manutenção autônoma do operador e abnormalidades encontradas na rotina das máquinas.',
   });
 
   // Quem a policy de UPDATE deixa salvar: o autor do registro, o gestor e o

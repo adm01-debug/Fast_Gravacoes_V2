@@ -82,11 +82,13 @@ const MEDICOES = [1, 2, 3, 4, 5, 6].map(i => medicao(i, 10 + i * 0.01));
 function renderPage() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   return render(
+    <>
       <MemoryRouter>
         <QueryClientProvider client={queryClient}>
           <SPCDashboard />
         </QueryClientProvider>
       </MemoryRouter>
+    </>
   );
 }
 
@@ -180,8 +182,9 @@ describe('SPCDashboard — histórico de capacidade', () => {
     renderPage();
     fireEvent.click(screen.getByLabelText('Selecionar parâmetro Diâmetro base'));
 
-    expect(screen.getByText('1.42')).toBeInTheDocument();
-    expect(screen.getByText('1.21')).toBeInTheDocument();
+    // A.18b.73: Cp/Cpk passam por formatarNumero; a tela mostra 1,42.
+    expect(screen.getByText('1,42')).toBeInTheDocument();
+    expect(screen.getByText('1,21')).toBeInTheDocument();
   });
 
   it('mostra erro de carregamento do histórico sem quebrar a tela', () => {
