@@ -1,10 +1,9 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import {
   auditLogEntrySchema,
   auditChainVerificationSchema,
-  auditRowFromDb,
   type AuditLogEntry,
   type AuditChainVerification,
   type AuditFilters,
@@ -47,7 +46,7 @@ async function fetchAuditEntries(filters: AuditFilters): Promise<AuditLogEntry[]
   type AuditRow = Record<string, unknown> & { actor_email?: string | null; actor_name?: string };
   const rows = (data ?? []) as AuditRow[];
   const parsed = rows.map((row) => {
-      const result = auditLogEntrySchema.safeParse(auditRowFromDb(row));
+    const result = auditLogEntrySchema.safeParse(row);
     if (!result.success) {
       logger.warn('Audit row failed validation', result.error.flatten(), CONTEXT);
       return null;
@@ -64,8 +63,6 @@ export function useAuditTrail(filters: AuditFilters) {
   return useQuery({
     queryKey: ['audit-trail', filters],
     queryFn: () => fetchAuditEntries(filters),
-    // A.16.11: ao crescer o limite do "carregar mais", mantem a lista atual na tela.
-    placeholderData: keepPreviousData,
     staleTime: 30_000,
   });
 }
