@@ -1,16 +1,12 @@
-import { createClient } from 'npm:@supabase/supabase-js'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
 import { approvePasswordResetSchema } from '../_shared/validation.ts'
-import { ALLOWED_ORIGINS, getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
+import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
 import { checkRateLimit } from '../_shared/rateLimit.ts'
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
 import { parseOrError } from '../_shared/validate.ts'
 import { authenticate, requireRole } from '../_shared/auth.ts'
 
-// Etapa 007: o default antigo (`https://fastgravacoes.com.br`) nao responde e
-// o secret APP_URL nunca foi criado — todo `redirect_to` vindo da Vercel caia
-// nesse dominio morto. A lista vem de `_shared/cors.ts` (fonte unica de
-// origens), com APP_URL na frente quando existir.
-const APP_URL = ALLOWED_ORIGINS[0];
+const APP_URL = Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br';
 
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
