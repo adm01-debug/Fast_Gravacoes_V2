@@ -273,7 +273,7 @@ export default function PublicTrackingPage() {
                     { key: 'received', icon: Clock, label: t('tracking.steps.received') },
                     { key: 'production', icon: Truck, label: t('tracking.steps.production') },
                     { key: 'finished', icon: CheckCircle2, label: t('tracking.steps.finished') }
-                  ].map((step, index) => {
+                  ].map((step, _index) => {
                     const isCompleted = (step.key === 'received') ||
                                        (step.key === 'production' && ['production', 'finished'].includes(job.status)) ||
                                        (step.key === 'finished' && job.status === 'finished');
