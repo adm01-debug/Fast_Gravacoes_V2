@@ -1,39 +1,18 @@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { Camera } from 'lucide-react';
-
-export interface ChecklistItemData {
-  id: string;
-  description: string;
-  is_critical?: boolean;
-  requires_measurement?: boolean;
-  measurement_unit?: string | null;
-  min_value?: number | null;
-  max_value?: number | null;
-  requires_photo?: boolean;
-}
-
-export interface ChecklistItemResponse {
-  is_checked?: boolean;
-  measurement_value?: number;
-  notes?: string;
-  photo_url?: string;
-}
-
-export type ChecklistItemUpdate = Partial<ChecklistItemResponse>;
+import { Badge } from '@/components/ui/badge';
+import { Camera, CheckCircle2 } from 'lucide-react';
 
 interface ChecklistItemProps {
-  item: ChecklistItemData;
-  response: ChecklistItemResponse | null | undefined;
-  onUpdate: (updates: ChecklistItemUpdate) => void;
+  item: any;
+  response: any;
+  onUpdate: (updates: any) => void;
   onFileUpload: (file: File) => void;
   isUploading: boolean;
-  /** URL assinada curta resolvida a partir do caminho gravado (etapa 021). */
-  photoPreviewUrl?: string;
 }
 
-export function ChecklistItem({ item, response, onUpdate, onFileUpload, isUploading, photoPreviewUrl }: ChecklistItemProps) {
+export function ChecklistItem({ item, response, onUpdate, onFileUpload, isUploading }: ChecklistItemProps) {
   return (
     <div className="p-4 rounded-lg bg-secondary/20 border border-border/50 space-y-3">
       <div className="flex items-start gap-3">
@@ -76,14 +55,9 @@ export function ChecklistItem({ item, response, onUpdate, onFileUpload, isUpload
         {item.requires_photo && (
           <div className="flex items-center gap-2">
             {response?.photo_url ? (
-              <a
-                href={photoPreviewUrl ?? undefined}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center rounded-md text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 px-3 gap-1"
-              >
-                <Camera className="h-3 w-3" /> Ver foto
-              </a>
+              <Badge variant="outline" className="text-emerald-500 gap-1 h-8">
+                <CheckCircle2 className="h-3 w-3" /> Foto OK
+              </Badge>
             ) : (
               <div className="relative">
                 <Input

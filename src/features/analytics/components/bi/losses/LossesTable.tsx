@@ -6,10 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Package, FileSpreadsheet, FileText, AlertTriangle, TrendingDown } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useNavigate } from "react-router-dom";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useTranslation } from "react-i18next";
 import { Job } from "@/types/job";
-import { useABCCosts } from "@/hooks/useABCCosts";
 
 interface LossesTableProps {
   jobs: Job[];
@@ -18,8 +18,8 @@ interface LossesTableProps {
 }
 
 export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps) {
+  const navigate = useNavigate();
   const { t } = useTranslation();
-  const { averageUnitCost } = useABCCosts();
 
   return (
     <Card className="bg-black/40 border-primary/20 backdrop-blur-xl group hover:border-primary/40 transition-all duration-500">
@@ -29,7 +29,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
             <Package className="h-5 w-5 text-primary" />
           </div>
           <div className="flex flex-col">
-            <span className="text-title tracking-wider uppercase text-lg">{t('bi.lossMetrics', 'Métricas de Perda por Pedido')}</span>
+            <span className="font-display tracking-wider uppercase text-lg">{t('bi.lossMetrics', 'Métricas de Perda por Pedido')}</span>
             <span className="text-[10px] text-muted-foreground font-sans uppercase tracking-widest">{t('bi.anomallyIdentification', 'Identificação de anomalias críticas')}</span>
           </div>
         </CardTitle>
@@ -91,12 +91,11 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                     <TableRow
                       key={job.id}
                       className={cn(
-                        "border-white/5 hover:bg-white/5 transition-all duration-300 relative overflow-hidden group/row",
-                        onShowDetails && "cursor-pointer",
+                        "border-white/5 hover:bg-white/5 cursor-pointer transition-all duration-300 relative overflow-hidden group/row",
                         isCritical && "bg-rose-500/5 hover:bg-rose-500/10 shadow-[inset_0_0_20px_rgba(244,63,94,0.05)]",
                         isExtreme && "bg-rose-500/10 hover:bg-rose-500/15"
                       )}
-                      onClick={() => onShowDetails?.(job)}
+                      onClick={() => onShowDetails ? onShowDetails(job) : navigate(`/job/${job.id}`)}
                     >
                       <TableCell className="py-4">
                         <div className="flex items-center gap-3">
@@ -170,7 +169,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                             "font-mono text-sm font-bold",
                             isCritical ? "text-rose-400" : "text-white"
                           )}>
-                            R$ {((job.lost_pieces || 0) * averageUnitCost).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                            R$ {((job.lost_pieces || 0) * 15.5).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                           </span>
                           {isCritical && (
                             <div className="flex items-center gap-1 text-[9px] text-rose-500 font-bold uppercase">
