@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { createAppError } from '@/lib/errorHandling';
+import { reportException } from '@/lib/crashReporting';
 
 interface Props {
   children: ReactNode;
@@ -25,6 +26,13 @@ export class GlobalErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    // Etapa 210 — exceção capturada aqui ia só para o logger local; sem este
+    // envio nada chegava ao monitoramento externo.
+    reportException(error, {
+      source: 'global-error-boundary',
+      componentStack: errorInfo.componentStack,
+    });
+
     // Log using our standard error handling
     const appError = createAppError(error, { errorInfo });
     import('@/lib/logger').then(({ logger }) => {
@@ -32,6 +40,12 @@ export class GlobalErrorBoundary extends Component<Props, State> {
         error: appError,
         componentStack: errorInfo.componentStack
       });
+    });
+    // Etapa 210 (OBS-01): a biblioteca de monitoramento estava inicializada mas
+    // nenhum ponto do app a chamava, entao nenhuma excecao saia daqui. Vai o
+    // erro e o trecho de componente — sem formulario nem identificador de pessoa.
+    import('@/lib/errorMonitoring').then(({ captureException }) => {
+      captureException(error, { boundary: 'GlobalErrorBoundary', componentStack: errorInfo.componentStack });
     });
   }
 

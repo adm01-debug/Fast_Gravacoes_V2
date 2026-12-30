@@ -189,7 +189,17 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                 <div {...clickableProps(handleOpenOptimization, { label: 'Analisar otimização' })} className="p-3 bg-primary/10 border border-primary/30 rounded-lg cursor-pointer hover:bg-primary/20 transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary" /><span className="text-sm font-medium text-primary">Sugestão Inteligente</span></div>
-                    <Button size="sm" variant="ghost" className="h-6 text-xs group-hover:bg-primary group-hover:text-primary-foreground">Analisar Otimização</Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 text-xs group-hover:bg-primary group-hover:text-primary-foreground"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        handleOpenOptimization();
+                      }}
+                    >
+                      Analisar Otimização
+                    </Button>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1"><span className="font-medium text-foreground">{suggestion.machineName}</span>{' às '}<span className="font-medium text-foreground">{suggestion.time}</span>{' • '}{suggestion.occupancy}% ocupação</p>
                 </div>
@@ -296,10 +306,14 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                   <div className="absolute top-0 right-0 p-2 opacity-10">
                     <TrendingUp className="h-10 w-10 text-primary" />
                   </div>
-                  <h4 className="text-[10px] font-bold text-primary uppercase mb-3 text-center">Sugestão IA</h4>
+                  {/* A.3.22: o cartao exibia "OEE Projetado" = ocupacao - 12, conta que
+                      nao tem relacao com OEE (ocupacao e tempo tomado; OEE e
+                      disponibilidade x performance x qualidade). Sem medicao real de
+                      OEE para a maquina, o numero honesto e a capacidade que sobra. */}
+                  <h4 className="text-[10px] font-bold text-primary uppercase mb-3 text-center">Capacidade Livre</h4>
                   <div className="flex flex-col items-center justify-center space-y-2 py-4">
-                    <p className="text-3xl font-bold text-primary">{Math.max(0, suggestion.occupancy - 12)}%</p>
-                    <p className="text-[10px] text-primary/70 uppercase">OEE Projetado (+12%)</p>
+                    <p className="text-3xl font-bold text-primary">{Math.max(0, 100 - suggestion.occupancy)}%</p>
+                    <p className="text-[10px] text-primary/70 uppercase">Após alocar esta OS</p>
                   </div>
                 </Card>
               </div>
