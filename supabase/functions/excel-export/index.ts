@@ -20,8 +20,7 @@ const ALLOWED_TABLES = [
 ];
 
 serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: "excel-export", requestId });
