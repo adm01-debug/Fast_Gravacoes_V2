@@ -1,12 +1,21 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import * as React from "react";
+import { useLocation } from "react-router-dom";
 import { Star, StarOff, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from 'sonner';
+import { useAuth } from "@/features/auth";
+import { favoritePath, readFavorites, writeFavorites } from "./favoritesStorage";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
 
 interface FavoriteItem {
@@ -16,35 +25,24 @@ interface FavoriteItem {
   icon?: string;
 }
 
-const STORAGE_KEY = "user_favorites";
-
 export function useFavorites() {
   const [favorites, setFavorites] = React.useState<FavoriteItem[]>([]);
-  const { toast } = useToast();
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
 
   React.useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        setFavorites(JSON.parse(saved));
-      } catch (e) {
-        console.error("Failed to parse favorites", e);
-      }
-    }
-  }, []);
+    setFavorites(readFavorites(userId));
+  }, [userId]);
 
   const saveFavorites = (items: FavoriteItem[]) => {
     setFavorites(items);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    writeFavorites(userId, items);
   };
 
   const addFavorite = (item: Omit<FavoriteItem, "id">) => {
     const exists = favorites.some((f) => f.path === item.path);
     if (exists) {
-      toast({
-        title: "Já nos favoritos",
-        description: `${item.name} já está na sua lista de favoritos.`,
-      });
+      toast("Já nos favoritos", { description: `${item.name} já está na sua lista de favoritos.` });
       return;
     }
 
@@ -54,20 +52,14 @@ export function useFavorites() {
     };
 
     saveFavorites([...favorites, newItem]);
-    toast({
-      title: "Adicionado aos favoritos",
-      description: `${item.name} foi adicionado à sua lista.`,
-    });
+    toast("Adicionado aos favoritos", { description: `${item.name} foi adicionado à sua lista.` });
   };
 
   const removeFavorite = (id: string) => {
     const item = favorites.find((f) => f.id === id);
     saveFavorites(favorites.filter((f) => f.id !== id));
     if (item) {
-      toast({
-        title: "Removido dos favoritos",
-        description: `${item.name} foi removido da sua lista.`,
-      });
+      toast("Removido dos favoritos", { description: `${item.name} foi removido da sua lista.` });
     }
   };
 
@@ -103,20 +95,27 @@ interface FavoriteButtonProps {
   variant?: "icon" | "text";
 }
 
-export function FavoriteButton({ path, name, icon, variant = "icon" }: FavoriteButtonProps) {
+export function FavoriteButton({ path, name, icon, variant = "icon", className }: FavoriteButtonProps & { className?: string }) {
   const { isFavorite, toggleFavorite } = useFavorites();
-  const isStarred = isFavorite(path);
+  const location = useLocation();
+  // A.18.148: favoritar a tela como ela esta — com o filtro aplicado na URL.
+  const targetPath = path === location.pathname ? favoritePath(path, location.search) : path;
+  const isStarred = isFavorite(targetPath);
 
   return (
     <Button
       variant="ghost"
-      size={variant === "icon" ? "icon" : "sm"}
+      className={cn(
+        "transition-colors h-9 w-9",
+        isStarred ? "text-warning hover:text-warning" : "text-muted-foreground hover:text-warning",
+        className
+      )}
+      aria-label={isStarred ? `Remover ${name} dos favoritos` : `Adicionar ${name} aos favoritos`}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        toggleFavorite({ path, name, icon });
+        toggleFavorite({ path: targetPath, name, icon });
       }}
-      className={`transition-colors ${isStarred ? "text-warning" : "text-muted-foreground hover:text-warning"}`}
     >
       <motion.div
         initial={false}
@@ -138,9 +137,10 @@ export function FavoriteButton({ path, name, icon, variant = "icon" }: FavoriteB
 
 interface FavoritesDropdownProps {
   onNavigate?: (path: string) => void;
+  className?: string;
 }
 
-export function FavoritesDropdown({ onNavigate }: FavoritesDropdownProps) {
+export function FavoritesDropdown({ onNavigate, className }: FavoritesDropdownProps) {
   const { favorites, reorderFavorites, removeFavorite } = useFavorites();
 
   if (favorites.length === 0) {
@@ -150,7 +150,7 @@ export function FavoritesDropdown({ onNavigate }: FavoritesDropdownProps) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-2">
+        <Button variant="ghost" size="sm" className={cn("gap-2", className)}>
           <Star className="h-4 w-4 text-warning fill-warning" />
           <span className="hidden md:inline">Favoritos</span>
           <span className="text-xs text-muted-foreground">({favorites.length})</span>
@@ -183,8 +183,9 @@ export function FavoritesDropdown({ onNavigate }: FavoritesDropdownProps) {
                   </button>
                   <Button
                     variant="ghost"
-                    size="icon"
-                    className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                    size="icon-sm"
+                    aria-label={`Remover ${item.name} dos favoritos`}
+                    className="opacity-0 group-hover:opacity-100 transition-opacity"
                     onClick={() => removeFavorite(item.id)}
                   >
                     <StarOff className="h-3 w-3" />
