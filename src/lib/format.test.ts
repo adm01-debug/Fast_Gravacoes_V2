@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatarMoeda, formatarNumero } from "./format";
+import { formatarMoeda, formatarMoedaCompacta, formatarNumero } from "./format";
 
 // Intl usa espaco nao separavel depois do simbolo da moeda (U+00A0).
 const semNbsp = (v: string) => v.replace(/\u00a0/g, " ");
@@ -20,6 +20,18 @@ describe("formatarMoeda", () => {
     expect(semNbsp(formatarMoeda(undefined))).toBe("R$ 0,00");
     expect(semNbsp(formatarMoeda(null))).toBe("R$ 0,00");
     expect(semNbsp(formatarMoeda(Number.NaN))).toBe("R$ 0,00");
+  });
+});
+
+describe("formatarMoedaCompacta", () => {
+  it("abrevia milhar e milhao em pt-BR", () => {
+    expect(semNbsp(formatarMoedaCompacta(1500))).toBe("R$ 1,5 mil");
+    expect(semNbsp(formatarMoedaCompacta(2_345_678))).toBe("R$ 2,3 mi");
+  });
+
+  it("mostra o valor inteiro abaixo de mil e sem valor", () => {
+    expect(semNbsp(formatarMoedaCompacta(850.5))).toBe("R$ 850,50");
+    expect(semNbsp(formatarMoedaCompacta(undefined))).toBe("R$ 0,00");
   });
 });
 
