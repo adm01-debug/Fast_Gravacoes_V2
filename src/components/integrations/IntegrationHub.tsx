@@ -1,22 +1,19 @@
-import { useErpApiKeys } from "@/features/admin/hooks/useErpApiKeys";
 import * as React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import {
-  Plug,
-  Settings,
-  CheckCircle2,
-  XCircle,
+import { 
+  Plug, 
+  RefreshCw, 
+  Settings, 
+  CheckCircle2, 
+  XCircle, 
   AlertTriangle,
-  ArrowLeft
+  ExternalLink 
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Bitrix24SyncPanel } from "./Bitrix24SyncPanel";
-import { WebhooksPanel } from "./WebhooksPanel";
-import { SyncSchedulePanel } from "./SyncSchedulePanel";
-import { CadastrosEspelhoPanel } from "./CadastrosEspelhoPanel";
 
 interface Integration {
   id: string;
@@ -28,7 +25,7 @@ interface Integration {
   lastSync?: Date;
 }
 
-const integracoesBase: Integration[] = [
+const integrations: Integration[] = [
   {
     id: "bitrix24",
     name: "Bitrix24",
@@ -37,36 +34,19 @@ const integracoesBase: Integration[] = [
     status: "disconnected",
     enabled: false,
   },
+  {
+    id: "erp",
+    name: "ERP API",
+    description: "Integração com sistema ERP via API REST",
+    icon: <Settings className="h-5 w-5" />,
+    status: "connected",
+    enabled: true,
+    lastSync: new Date(),
+  },
 ];
 
 export default function IntegrationHub() {
   const [showBitrix24, setShowBitrix24] = React.useState(false);
-  // Antes o card "ERP API" era constante: dizia "Conectado" mesmo sem nenhuma
-  // chave emitida. Agora reflete a tabela public.erp_api_keys.
-  const { keys, ativas, isLoading: carregandoChaves } = useErpApiKeys();
-  const ultimaChaveUsada = React.useMemo(
-    () => keys
-      .map((chave) => chave.last_used_at)
-      .filter((valor): valor is string => Boolean(valor))
-      .sort()
-      .at(-1),
-    [keys],
-  );
-
-  const integrations: Integration[] = React.useMemo(() => [
-    ...integracoesBase,
-    {
-      id: "erp",
-      name: "ERP API",
-      description: ativas > 0
-        ? `${ativas} chave${ativas === 1 ? "" : "s"} ativa${ativas === 1 ? "" : "s"}`
-        : "Nenhuma chave ativa emitida",
-      icon: <Settings className="h-5 w-5" />,
-      status: ativas > 0 ? "connected" : "disconnected",
-      enabled: ativas > 0,
-      lastSync: ultimaChaveUsada ? new Date(ultimaChaveUsada) : undefined,
-    },
-  ], [ativas, ultimaChaveUsada]);
 
   const statusConfig = {
     connected: { label: "Conectado", color: "text-green-500", icon: CheckCircle2 },
@@ -77,11 +57,8 @@ export default function IntegrationHub() {
   if (showBitrix24) {
     return (
       <div className="space-y-4">
-        {/* A.18.77: a seta era um caractere de texto (←), que o leitor de tela
-            lia como "seta esquerda" e o zoom desalinhava. Ícone com rótulo. */}
-        <Button variant="ghost" className="gap-2" onClick={() => setShowBitrix24(false)}>
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Voltar para Integrações
+        <Button variant="ghost" onClick={() => setShowBitrix24(false)}>
+          ← Voltar para Integrações
         </Button>
         <Bitrix24SyncPanel />
       </div>
@@ -102,8 +79,7 @@ export default function IntegrationHub() {
       <div className="grid gap-4 md:grid-cols-2">
         {integrations.map((integration) => {
           const status = statusConfig[integration.status];
-          const carregando = integration.id === "erp" && carregandoChaves;
-
+          
           return (
             <Card key={integration.id}>
               <CardHeader className="pb-2">
@@ -122,26 +98,19 @@ export default function IntegrationHub() {
                       </CardDescription>
                     </div>
                   </div>
-                  <Switch
-                    checked={integration.enabled}
-                    disabled
-                    aria-label={`${integration.name}: ${integration.enabled ? "ativo" : "inativo"}`}
-                    title={integration.id === "erp"
-                      ? "A conexão é definida pelas chaves em Administração › API ERP"
-                      : "A conexão é configurada na tela do próprio canal"}
-                  />
+                  <Switch checked={integration.enabled} />
                 </div>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center justify-between">
-                  <div className={cn("flex items-center gap-2 text-sm", carregando ? "text-muted-foreground" : status.color)}>
+                  <div className={cn("flex items-center gap-2 text-sm", status.color)}>
                     <status.icon className="h-4 w-4" />
-                    <span>{carregando ? "Verificando..." : status.label}</span>
+                    <span>{status.label}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     {integration.id === "bitrix24" && (
-                      <Button
-                        variant="outline"
+                      <Button 
+                        variant="outline" 
                         size="sm"
                         onClick={() => setShowBitrix24(true)}
                       >
@@ -162,22 +131,45 @@ export default function IntegrationHub() {
         })}
       </div>
 
-      <WebhooksPanel />
-      {/* Webhooks de ENTRADA: a edge function `webhook-handler` recebe do
-          ERP/CRM, valida a assinatura HMAC e grava em webhook_logs; chaves e
-          registros ficam em /master-api (MasterAPIPage). O WebhooksPanel acima
-          cobre so o envio (saida), entao o caminho da entrada precisa de link. */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
-        <p className="text-xs text-muted-foreground">
-          Recebendo eventos do ERP/CRM? A função <code>webhook-handler</code> valida a
-          assinatura e registra cada entrega.
-        </p>
-        <Button asChild variant="outline" size="sm">
-          <Link to="/master-api">Chaves e registros</Link>
-        </Button>
-      </div>
-      <SyncSchedulePanel />
-      <CadastrosEspelhoPanel />
+      {/* Available integrations */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Integrações Disponíveis</CardTitle>
+          <CardDescription>
+            Configure novas integrações para expandir as funcionalidades
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex items-center justify-between p-3 border rounded-lg">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-muted">
+                <ExternalLink className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="font-medium text-sm">Webhooks</p>
+                <p className="text-xs text-muted-foreground">
+                  Receba notificações em tempo real
+                </p>
+              </div>
+            </div>
+            <Badge variant="secondary">Em breve</Badge>
+          </div>
+          <div className="flex items-center justify-between p-3 border rounded-lg">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-muted">
+                <RefreshCw className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="font-medium text-sm">Sincronização Automática</p>
+                <p className="text-xs text-muted-foreground">
+                  Sync agendado com sistemas externos
+                </p>
+              </div>
+            </div>
+            <Badge variant="secondary">Em breve</Badge>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
