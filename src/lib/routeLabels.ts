@@ -67,6 +67,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   '/digital-twin': 'Gêmeo Digital',
   '/inventory': 'Estoque',
   '/master-api': 'API Mestre',
+  '/integracoes/bitrix24': 'Integração Bitrix24',
   '/mfa-enrollment': 'Configurar MFA',
   '/packaging': 'Embalagem',
   '/packaging/kiosk': 'Quiosque de Embalagem',

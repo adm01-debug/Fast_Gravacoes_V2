@@ -39,7 +39,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 className="text-muted-foreground hover:text-primary"
                 onClick={() => onExport('csv', 'Perdas_Por_Pedido')}
                aria-label="Ação">
@@ -53,7 +53,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
-                size="icon"
+                size="icon-sm"
                 className="text-muted-foreground hover:text-primary"
                 onClick={() => onExport('pdf', 'Perdas_Por_Pedido')}
                aria-label="Ver documento">

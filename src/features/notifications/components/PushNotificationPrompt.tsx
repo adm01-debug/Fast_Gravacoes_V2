@@ -99,7 +99,7 @@ export function PushNotificationPrompt({
                     </h4>
                     <Button
                       variant="ghost"
-                      size="icon"
+                      size="icon-sm"
                       className="-mt-1 -mr-2"
                       onClick={handleDismiss}
                      aria-label="Fechar">
