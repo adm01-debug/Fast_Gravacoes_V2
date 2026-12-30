@@ -4,7 +4,7 @@
 > `--check` e falha se este arquivo divergir do bloco `# docs:` de cada workflow.
 > Para mudar o que está aqui, mude o bloco no YAML.
 
-**6 de 13 workflows se descrevem.**
+**7 de 13 workflows se descrevem.**
 
 | Workflow | Arquivo | Gatilho | O que prova | Quando falha | Quem é avisado | Custo/sem (min) | Falha (7 d) |
 |---|---|---|---|---|---|---|---|
@@ -12,6 +12,7 @@
 | Contexto para agentes de IA (30 min) | [`contexto.yml`](../../.github/workflows/contexto.yml) | push em main que toque código, banco, scripts das automações ou docs/contexto/regras/manual/; a cada 30 min (minutos 3 e 33); dispatch | branch contexto com docs/contexto/{codigo,supabase,regras}/ regerados das três fontes de verdade (código em main, banco oficial, código+migrations+manual/) e docs/contexto/00-INDEX.md montado a partir dos manifests | falha fatal de produtor reprova o workflow; fontes com artefato publicam e as demais mantêm a última versão; erro de download impede a publicação | ninguém (a branch contexto é a prova; errors.md em supabase/ e erros_do_gerador em codigo/ listam seções com falha) | — | — |
 | Dependency Review | [`dependency-review.yml`](../../.github/workflows/dependency-review.yml) | PR para main. | Nenhuma dependência nova do PR tem vulnerabilidade conhecida de severidade alta ou crítica. | O job falha listando a dependência e o CVE; PRs do Dependabot e de forks são pulados. | O check fica vermelho no GitHub para o autor da PR. | — | — |
 | Freio de atualização em massa | [`freio-atualizacoes.yml`](../../.github/workflows/freio-atualizacoes.yml) | push na main, agendado (a cada 30 min) e dispatch (com simulação) | no máximo 3 PRs que só receberam a main rodam a bateria pesada ao mesmo tempo | nada é adiado e a fila volta a se comportar como antes | Job Summary com as PRs mantidas, adiadas e retomadas | — | — |
+| Architecture graph | [`graphify.yml`](../../.github/workflows/graphify.yml) | push na main e execução manual — o grafo é artefato derivado e NÃO é check obrigatório da branch protection (só `Quality Gate ✅` e `Contratos da automação local` são). Rodando em toda PR que toca src/**, disputava a cota de Actions com o CI que bloqueia merge: medido em 24/12/2026, 33 dos 40 runs concluídos estavam `cancelled` e 39 aguardavam na fila com timeout de 25 min cada. | o grafo é regerado a partir da main após cada merge; PR não precisa dele. | O job falha; nenhum commit do grafo é publicado. | O check fica vermelho no GitHub para o autor da PR e mantenedores. | — | — |
 | Inventário do estado real (semanal) | [`inventario-estado-semanal.yml`](../../.github/workflows/inventario-estado-semanal.yml) | agendado (seg 10:27 UTC) e dispatch | inventario/estado (banco, rotas, edges) regerado do banco oficial e do codigo | o job fica vermelho e o inventario nao e atualizado | PR automation/inventario-estado com o inventario novo | — | — |
 | Settings Guard | [`settings-guard.yml`](../../.github/workflows/settings-guard.yml) | agendado (diario 07:15 UTC) e dispatch | o perimetro do GitHub (branch protection, merge, actions, environments) contra o baseline versionado | divergencia real deixa o job vermelho e abre/atualiza issue; ponto cego sai verde com aviso | issue [settings-guard] (label settings-guard) | — | — |
 
@@ -45,6 +46,13 @@
 - **Quando falha:** nada é adiado e a fila volta a se comportar como antes
 - **Quem é avisado:** Job Summary com as PRs mantidas, adiadas e retomadas
 
+### Architecture graph (`graphify.yml`)
+
+- **Gatilho:** push na main e execução manual — o grafo é artefato derivado e NÃO é check obrigatório da branch protection (só `Quality Gate ✅` e `Contratos da automação local` são). Rodando em toda PR que toca src/**, disputava a cota de Actions com o CI que bloqueia merge: medido em 24/12/2026, 33 dos 40 runs concluídos estavam `cancelled` e 39 aguardavam na fila com timeout de 25 min cada.
+- **O que prova:** o grafo é regerado a partir da main após cada merge; PR não precisa dele.
+- **Quando falha:** O job falha; nenhum commit do grafo é publicado.
+- **Quem é avisado:** O check fica vermelho no GitHub para o autor da PR e mantenedores.
+
 ### Inventário do estado real (semanal) (`inventario-estado-semanal.yml`)
 
 - **Gatilho:** agendado (seg 10:27 UTC) e dispatch
@@ -69,7 +77,6 @@
 - [`db-admin.yml`](../../.github/workflows/db-admin.yml)
 - [`db-backup.yml`](../../.github/workflows/db-backup.yml)
 - [`deploy.yml`](../../.github/workflows/deploy.yml)
-- [`graphify.yml`](../../.github/workflows/graphify.yml)
 - [`migration-repair.yml`](../../.github/workflows/migration-repair.yml)
 - [`visual-baselines.yml`](../../.github/workflows/visual-baselines.yml)
 

@@ -51,12 +51,7 @@ export function requestIdDoAlerta(alerta: {
   return `risco-perda-${execucao}-${parametro}-${criadoEm}`;
 }
 
-// Exportado e so iniciado quando o modulo e o ponto de entrada: o
-// `requestIdDoAlerta.test.ts` importa este arquivo e, sem a guarda, o
-// `serve` abria o listener na importacao e derrubava a suite do Deno.
-export async function handler(req: Request): Promise<Response> {
-  // Fora do try: a resposta de erro tambem espera o WhatsApp terminar.
-  let envioWhatsapp: ReturnType<typeof enviarAvisoAColaboradores> | undefined;
+serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
@@ -139,8 +134,7 @@ export async function handler(req: Request): Promise<Response> {
     // WhatsApp do Zapp (decisão do dono 2026-12-15): o mesmo alerta crítico vai
     // ao colaborador no contato e nos grupos de trabalho. Canal adicional: sem
     // ZAPP_API_URL/ZAPP_API_KEY nada muda e o e-mail segue como está.
-    // Corre em paralelo com o e-mail: porta do Zapp lenta nao atrasa o alerta.
-    envioWhatsapp = enviarAvisoAColaboradores(
+    const whatsapp = await enviarAvisoAColaboradores(
       supabase as unknown as ConsultaDePerfis,
       {
         userIds: Array.from(destinatarios),
@@ -159,15 +153,11 @@ export async function handler(req: Request): Promise<Response> {
         ].join('\n'),
       },
     );
-    const aguardarWhatsapp = async () => {
-      const whatsapp = await envioWhatsapp!;
-      if (whatsapp.falhas > 0 || whatsapp.semTelefone > 0) {
-        console.error(
-          `[send-loss-risk-alert] WhatsApp: ${whatsapp.enviados} enviados, ${whatsapp.falhas} falhas, ${whatsapp.semTelefone} sem telefone`,
-        );
-      }
-      return whatsapp;
-    };
+    if (whatsapp.falhas > 0 || whatsapp.semTelefone > 0) {
+      console.error(
+        `[send-loss-risk-alert] WhatsApp: ${whatsapp.enviados} enviados, ${whatsapp.falhas} falhas, ${whatsapp.semTelefone} sem telefone`,
+      );
+    }
 
     const subscriberEmails = usuarios
       .filter((u) => destinatarios.has(u.id))
@@ -175,7 +165,6 @@ export async function handler(req: Request): Promise<Response> {
 
     if (subscriberEmails.length === 0) {
       // Sem e-mail resolvido o alerta ainda pode chegar pelo WhatsApp.
-      const whatsapp = await aguardarWhatsapp();
       return new Response(JSON.stringify({
         message: 'No subscriber emails found',
         whatsapp: { sent: whatsapp.enviados, failed: whatsapp.falhas, sem_telefone: whatsapp.semTelefone },
@@ -256,8 +245,6 @@ export async function handler(req: Request): Promise<Response> {
     }
 
 
-    const whatsapp = await aguardarWhatsapp();
-
     // Sem provedor não houve envio: reportar falha em vez de 'success' com notified.
     if (!resendApiKey) {
       console.error('[send-loss-risk-alert] RESEND_API_KEY ausente: nenhum e-mail foi enviado.');
@@ -275,12 +262,7 @@ export async function handler(req: Request): Promise<Response> {
       ...(parcial ? { errors: sendErrors } : {}),
     }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
   } catch (error: unknown) {
-    await envioWhatsapp;
     console.error('[send-loss-risk-alert] Error:', error instanceof Error ? error.message : String(error));
     return new Response(JSON.stringify({ error: 'Internal server error' }), { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
   }
-}
-
-if (import.meta.main) {
-  serve(handler);
-}
+});

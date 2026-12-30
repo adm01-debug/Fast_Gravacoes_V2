@@ -164,3 +164,19 @@ describe('ChatArea — modo diagnostico (A.11.31)', () => {
     await waitFor(() => expect(onSend).toHaveBeenCalledWith(undefined, null, false));
   });
 });
+
+// A.11.19 / A.11.48: o cabecalho trazia o selo "ELITE" e "System Online" com
+// ponto verde fixos, sem medir nada. Fica so o estado real da conexao.
+describe('ChatArea — status sem selos ficticios (A.11.19/A.11.48)', () => {
+  it('nao exibe ELITE nem System Online fixos', () => {
+    renderChat();
+    expect(screen.queryByText('ELITE')).toBeNull();
+    expect(screen.queryByText(/System Online/i)).toBeNull();
+  });
+
+  it('mostra Conectado quando o navegador esta online', () => {
+    renderChat();
+    expect(screen.getByText('Conectado')).toBeInTheDocument();
+    expect(screen.queryByText(/Sem conexao/i)).toBeNull();
+  });
+});

@@ -28,9 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useShiftHandoverMutations, useChecklistTemplates } from '@/hooks/useShiftHandover';
-import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
-import { currentShift } from '@/hooks/shift-handover/shiftSchedule';
+import { useShiftHandoverMutations, useChecklistTemplates, SHIFT_TYPE_LABELS, getCurrentShiftType } from '@/hooks/useShiftHandover';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { useAuth } from '@/features/auth';
@@ -68,8 +66,6 @@ const DEFAULT_CHECKLIST = [
 export default function CreateHandoverModal({ open, onOpenChange, machines }: Props) {
   const { createHandover } = useShiftHandoverMutations();
   const { data: templates } = useChecklistTemplates();
-  // A.8.72: rotulos e turno corrente vem do turno configurado pelo gestor.
-  const { schedule, labels: shiftLabels } = useShiftSchedule();
   const [checklistItems, setChecklistItems] = useState<string[]>(DEFAULT_CHECKLIST);
   const [newItem, setNewItem] = useState('');
 
@@ -80,7 +76,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: draft?.values ?? {
-      shift_type: currentShift(schedule),
+      shift_type: getCurrentShiftType(),
       machine_id: '',
       general_notes: '',
       link_para_adicionar: ''
@@ -98,7 +94,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
   const sujo = form.formState.isDirty || contextLinks.length > 0 || !checklistPadrao;
   const descartar = useCallback(() => {
     form.reset({
-      shift_type: currentShift(schedule),
+      shift_type: getCurrentShiftType(),
       machine_id: '',
       general_notes: '',
       link_para_adicionar: '',
@@ -111,7 +107,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
     } catch {
       /* storage indisponivel */
     }
-  }, [form, clearDraft, DRAFT_LOCAL_KEY, schedule]);
+  }, [form, clearDraft, DRAFT_LOCAL_KEY]);
   useDirtyForm(open && sujo, descartar);
 
   // A.18.122: checklist e links tambem sao longos de digitar — vao no rascunho.
@@ -244,7 +240,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {Object.entries(shiftLabels).map(([value, label]) => (
+                        {Object.entries(SHIFT_TYPE_LABELS).map(([value, label]) => (
                           <SelectItem key={value} value={value}>{label}</SelectItem>
                         ))}
                       </SelectContent>

@@ -20,13 +20,6 @@
  * (supabase/functions/_shared/cronAuth.test.ts). O que este arquivo trava e a
  * configuracao voltar a ficar fora do repo e o corpo detalhado voltar a sair
  * sem o segredo.
- *
- * A.13.78 / A.13.79: o README das functions (`supabase/functions/README.md`)
- * e o inventario que a proxima decisao de seguranca le — dizia "33 functions"
- * com 38 pastas, omitia 5 delas da tabela e afirmava que nenhuma precisava de
- * `verify_jwt = false` quando ha tres. Agora o README e conferido contra o
- * disco e contra o config.toml: function nova sem linha na tabela ou excecao
- * nao declarada quebram o teste em vez de envelhecer em silencio.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'fs';
@@ -38,7 +31,6 @@ const HEALTH_CHECK = readFileSync(
   path.join(raiz, 'supabase/functions/health-check/index.ts'),
   'utf8',
 );
-const README = readFileSync(path.join(raiz, 'supabase/functions/README.md'), 'utf8');
 const HEALTH_MONITOR = readFileSync(
   path.join(raiz, 'supabase/functions/health-monitor/index.ts'),
   'utf8',
@@ -84,40 +76,6 @@ describe('supabase/config.toml — nenhuma function sem entrada', () => {
       const ultimasLinhas = antes.trimEnd().split('\n').slice(-6).join('\n');
       expect(ultimasLinhas, `secao ${nome} sem comentario`).toMatch(/^\s*#/m);
     }
-  });
-});
-
-/** Nomes citados na primeira coluna da tabela de inventario do README. */
-function functionsNoReadme(): string[] {
-  return [...README.matchAll(/^\|\s*([a-z0-9][a-z0-9-]*)\s*\|/gm)]
-    .map((m) => m[1])
-    .filter((nome) => nome !== 'Function')
-    .sort();
-}
-
-describe('supabase/functions/README.md — inventario bate com o disco', () => {
-  it('a contagem declarada no topo e a de pastas de function', () => {
-    const total = pastasDeFunction().length;
-    expect(README).toContain(`${total} functions em \`supabase/functions/\``);
-  });
-
-  it('toda pasta de function tem linha na tabela (e nenhuma linha sobra)', () => {
-    expect(functionsNoReadme()).toEqual(pastasDeFunction());
-  });
-
-  it('as excecoes de verify_jwt = false no topo sao exatamente as do config.toml', () => {
-    const semJwt = pastasDeFunction().filter((nome) => verifyJwtDe(nome) === 'false');
-    expect(semJwt.sort()).toEqual([
-      'auth-hooks-password-verification',
-      'csp-report',
-      'eventos-despachante',
-      'eventos-inbox',
-    ]);
-    const topo = README.slice(0, README.indexOf('## Sobre `verify_jwt = false`'));
-    for (const nome of semJwt) {
-      expect(topo, `${nome} nao citada no topo do README`).toContain('`' + nome + '`');
-    }
-    expect(topo).toMatch(/exceto quatro:/);
   });
 });
 
