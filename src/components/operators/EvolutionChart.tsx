@@ -1,4 +1,4 @@
-import { useMemo, memo } from 'react';
+import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -30,11 +30,11 @@ interface EvolutionChartProps {
   isLoading: boolean;
 }
 
-export const EvolutionChart = memo(({ evolutionData, overallDailyData, selectedOperatorId, onOperatorChange, isLoading }: EvolutionChartProps) => {
+export function EvolutionChart({ evolutionData, overallDailyData, selectedOperatorId, onOperatorChange, isLoading }: EvolutionChartProps) {
   const FORECAST_DAYS = 7;
 
   const { chartData, trendDirection, forecastValue } = useMemo(() => {
-    const baseData = selectedOperatorId === 'all'
+    let baseData = selectedOperatorId === 'all'
       ? overallDailyData
       : evolutionData.find(o => o.operatorId === selectedOperatorId)?.dailyData || [];
 
@@ -175,6 +175,4 @@ export const EvolutionChart = memo(({ evolutionData, overallDailyData, selectedO
       </CardContent>
     </Card>
   );
-});
-
-EvolutionChart.displayName = 'EvolutionChart';
+}
