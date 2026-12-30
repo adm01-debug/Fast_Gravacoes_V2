@@ -644,6 +644,21 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/ci.yml, .github/workflows/graphify.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-job-triggers",
+      "kind": "legacy",
+      "files": [
+        "scripts/job-triggers.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/job-triggers.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate das etapas 252/253 (gatilhos de public.jobs) executado pelo job rls-regression em .github/workflows/ci.yml. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-7206065f1e26100f",
       "kind": "legacy",
       "files": [
@@ -1018,6 +1033,37 @@
         "manual"
       ],
       "reason": "Rodado por npm run build (etapa 143); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-navigation",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-navigation.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-navigation.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate etapa 299 (NAV-01/NAV-03). Referências literais: package.json:quality:navigation, .github/workflows/ci.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-ci-navigation-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-navigation.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/check-navigation.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do gate de navegação (etapa 299); referência literal: package.json:test:scripts (glob scripts/*.test.mjs). O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-ci-inject-sw-version-unit",
