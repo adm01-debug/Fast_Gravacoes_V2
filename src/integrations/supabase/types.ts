@@ -485,6 +485,39 @@ export type Database = {
         }
         Relationships: []
       }
+      dashboard_presets: {
+        Row: {
+          created_at: string
+          dashboard_id: string
+          filters: Json
+          id: string
+          is_default: boolean | null
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dashboard_id: string
+          filters?: Json
+          id?: string
+          is_default?: boolean | null
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dashboard_id?: string
+          filters?: Json
+          id?: string
+          is_default?: boolean | null
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       document_versions: {
         Row: {
           change_notes: string | null
@@ -1099,6 +1132,13 @@ export type Database = {
             referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "inventory_movements_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       ip_allowlist: {
@@ -1236,6 +1276,7 @@ export type Database = {
           notes: string | null
           operator_id: string | null
           order_number: string
+          parent_job_id: string | null
           priority: string
           produced_quantity: number | null
           product: string
@@ -1268,6 +1309,7 @@ export type Database = {
           notes?: string | null
           operator_id?: string | null
           order_number: string
+          parent_job_id?: string | null
           priority?: string
           produced_quantity?: number | null
           product: string
@@ -1300,6 +1342,7 @@ export type Database = {
           notes?: string | null
           operator_id?: string | null
           order_number?: string
+          parent_job_id?: string | null
           priority?: string
           produced_quantity?: number | null
           product?: string
@@ -1322,6 +1365,13 @@ export type Database = {
             columns: ["machine_id"]
             isOneToOne: false
             referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobs_parent_job_id_fkey"
+            columns: ["parent_job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
           {
@@ -2586,6 +2636,145 @@ export type Database = {
         }
         Relationships: []
       }
+      packaging_defects: {
+        Row: {
+          created_at: string
+          decision: string
+          defect_type: string
+          id: string
+          notes: string | null
+          packaging_task_id: string
+          photo_url: string | null
+          quantity: number
+          reported_by: string | null
+          severity: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          decision?: string
+          defect_type: string
+          id?: string
+          notes?: string | null
+          packaging_task_id: string
+          photo_url?: string | null
+          quantity: number
+          reported_by?: string | null
+          severity?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          decision?: string
+          defect_type?: string
+          id?: string
+          notes?: string | null
+          packaging_task_id?: string
+          photo_url?: string | null
+          quantity?: number
+          reported_by?: string | null
+          severity?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "packaging_defects_packaging_task_id_fkey"
+            columns: ["packaging_task_id"]
+            isOneToOne: false
+            referencedRelation: "packaging_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      packaging_settings: {
+        Row: {
+          created_at: string
+          defect_reasons: string[]
+          id: string
+          package_types: string[]
+          updated_at: string
+          weight_unit: string
+        }
+        Insert: {
+          created_at?: string
+          defect_reasons?: string[]
+          id?: string
+          package_types?: string[]
+          updated_at?: string
+          weight_unit?: string
+        }
+        Update: {
+          created_at?: string
+          defect_reasons?: string[]
+          id?: string
+          package_types?: string[]
+          updated_at?: string
+          weight_unit?: string
+        }
+        Relationships: []
+      }
+      packaging_tasks: {
+        Row: {
+          approved_quantity: number
+          assigned_to: string | null
+          completed_at: string | null
+          created_at: string
+          id: string
+          job_id: string
+          notes: string | null
+          package_type: string | null
+          packages_count: number | null
+          received_quantity: number
+          rejected_quantity: number
+          started_at: string | null
+          status: string
+          total_weight_kg: number | null
+          updated_at: string
+        }
+        Insert: {
+          approved_quantity?: number
+          assigned_to?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          job_id: string
+          notes?: string | null
+          package_type?: string | null
+          packages_count?: number | null
+          received_quantity?: number
+          rejected_quantity?: number
+          started_at?: string | null
+          status?: string
+          total_weight_kg?: number | null
+          updated_at?: string
+        }
+        Update: {
+          approved_quantity?: number
+          assigned_to?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          job_id?: string
+          notes?: string | null
+          package_type?: string | null
+          packages_count?: number | null
+          received_quantity?: number
+          rejected_quantity?: number
+          started_at?: string | null
+          status?: string
+          total_weight_kg?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "packaging_tasks_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: true
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       password_reset_requests: {
         Row: {
           created_at: string
@@ -2776,25 +2965,31 @@ export type Database = {
           created_at: string | null
           id: string
           job_id: string
+          loss_type: string | null
           notes: string | null
           operator_id: string | null
           quantity: number
+          shift: string | null
         }
         Insert: {
           created_at?: string | null
           id?: string
           job_id: string
+          loss_type?: string | null
           notes?: string | null
           operator_id?: string | null
           quantity?: number
+          shift?: string | null
         }
         Update: {
           created_at?: string | null
           id?: string
           job_id?: string
+          loss_type?: string | null
           notes?: string | null
           operator_id?: string | null
           quantity?: number
+          shift?: string | null
         }
         Relationships: [
           {
@@ -5469,6 +5664,7 @@ export type Database = {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
       }
+      has_any_active_role: { Args: never; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -5481,6 +5677,13 @@ export type Database = {
         Returns: undefined
       }
       process_tpm_notifications_cron: { Args: never; Returns: undefined }
+      purge_old_logs: {
+        Args: never
+        Returns: {
+          deleted_count: number
+          table_name: string
+        }[]
+      }
       refresh_operator_rankings: {
         Args: { p_type: string }
         Returns: undefined
