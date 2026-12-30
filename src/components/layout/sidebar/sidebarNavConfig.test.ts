@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { ROUTE_LABELS } from '@/lib/routeLabels';
 import { navGroups, adminNavItems, sidebarDeveRecolher, itemDoMenuVisivel } from './sidebarNavConfig';
 
 // Etapa 099 / NAV-03: tela registrada no roteador precisa de porta de entrada
@@ -73,5 +74,18 @@ describe('itemDoMenuVisivel (A.17.38)', () => {
 
   it('papel sem permissao continua escondido mesmo com a flag ligada', () => {
     expect(itemDoMenuVisivel(energial, 'operator', () => true)).toBe(false);
+  });
+});
+
+describe('rotulo unico da tela (A.18.93)', () => {
+  it('todo item de menu usa o rotulo oficial de ROUTE_LABELS, nao um texto proprio', () => {
+    for (const item of itensDoMenu) {
+      const oficial = ROUTE_LABELS[item.href as string];
+      expect(oficial, `ROUTE_LABELS sem entrada para ${item.href}`).toBeTruthy();
+      expect(
+        item.label,
+        `${item.href} mostra "${item.label}" no menu e "${oficial}" nas migalhas/titulo`,
+      ).toBe(oficial);
+    }
   });
 });
