@@ -49,21 +49,11 @@ export function useAuditTrail(filters: AuditFilters) {
   });
 }
 
-export function useEntityAuditTrail(
-  entityType: string,
-  entityId: string | undefined,
-  options?: { fromDate?: string; toDate?: string },
-) {
+export function useEntityAuditTrail(entityType: string, entityId: string | undefined) {
   return useQuery({
-    queryKey: ['audit-trail', 'entity', entityType, entityId, options?.fromDate, options?.toDate],
+    queryKey: ['audit-trail', 'entity', entityType, entityId],
     queryFn: () =>
-      fetchAuditEntries({
-        entityType,
-        entityId: entityId ?? '',
-        limit: 200,
-        fromDate: options?.fromDate,
-        toDate: options?.toDate,
-      }),
+      fetchAuditEntries({ entityType, entityId: entityId ?? '', limit: 200 }),
     enabled: Boolean(entityId),
     staleTime: 15_000,
   });

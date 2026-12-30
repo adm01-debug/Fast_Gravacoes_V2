@@ -6,8 +6,6 @@ import { format } from 'date-fns';
 import { useMemo, useState } from 'react';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { AlertScheduleModal } from './AlertScheduleModal';
-import { useStuckJobsDetection } from '@/hooks/useStuckJobsDetection';
-import { useOEE } from '@/hooks/useOEE';
 
 interface Alert {
   id: string;
@@ -23,8 +21,6 @@ export function AlertsWidget() {
   const { jobs, machines, refetchJobs: refetch } = useSchedulingData();
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
-  const { stuckJobs } = useStuckJobsDetection();
-  const { data: oeeData } = useOEE(7); // Last 7 days
 
   const alerts = useMemo(() => {
     const alertList: Alert[] = [];
@@ -53,60 +49,8 @@ export function AlertsWidget() {
       if (count < 3) alertList.push({ id: `buffer-${techniqueId}`, type: 'warning', title: 'Buffer Baixo', description: `Técnica ${techniqueId} com apenas ${count} job(s) prontos`, time: now });
     });
 
-    // Bottleneck risks from Kanban columns
-    const columnsWithJobs: Record<string, number> = {};
-    jobs.forEach(job => {
-      if (!['finished', 'cancelled'].includes(job.status)) {
-        columnsWithJobs[job.status] = (columnsWithJobs[job.status] || 0) + (job.estimated_duration || 0);
-      }
-    });
-
-    Object.entries(columnsWithJobs).forEach(([status, totalTime]) => {
-      if (totalTime > 480) {
-        alertList.push({
-          id: `bottleneck-high-${status}`,
-          type: 'delayed',
-          title: 'Gargalo Crítico',
-          description: `Coluna "${status}" ultrapassou 8h de carga estimada.`,
-          time: now
-        });
-      } else if (totalTime > 300) {
-        alertList.push({
-          id: `bottleneck-medium-${status}`,
-          type: 'warning',
-          title: 'Aviso de Gargalo',
-          description: `Coluna "${status}" está com carga elevada (>5h).`,
-          time: now
-        });
-      }
-    });
-    
-    // Stuck Jobs Alerts
-    stuckJobs.forEach(stuck => {
-      alertList.push({
-        id: `stuck-${stuck.job.id}`,
-        type: stuck.severity === 'critical' ? 'delayed' : 'warning',
-        title: stuck.severity === 'critical' ? 'Job Travado' : 'Aviso de Job Lento',
-        description: stuck.message,
-        time: now
-      });
-    });
-    
-    // Low OEE Alerts
-    if (oeeData) {
-      oeeData.byMachine.filter(m => m.oee < 50 && m.totalJobs > 0).forEach(m => {
-        alertList.push({
-          id: `oee-low-${m.machineId}`,
-          type: 'delayed',
-          title: 'Eficiência Crítica (OEE)',
-          description: `Máquina ${m.machineCode} operando com ${m.oee}% de OEE`,
-          time: now
-        });
-      });
-    }
-
-    return alertList.slice(0, 10);
-  }, [jobs, stuckJobs, oeeData]);
+    return alertList.slice(0, 6);
+  }, [jobs]);
 
   const selectedJob = useMemo(() => selectedJobId ? jobs.find(j => j.id === selectedJobId) || null : null, [selectedJobId, jobs]);
 

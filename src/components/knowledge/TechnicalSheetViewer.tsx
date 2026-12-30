@@ -1,6 +1,4 @@
 import { useState, useMemo } from 'react';
-import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -22,8 +20,7 @@ import {
 import { 
   Edit, Clock, Wrench, ListOrdered, Package, Lightbulb,
   AlertTriangle, Info, CheckCircle2, FileDown, Copy,
-  QrCode, Maximize2, Zap, Droplets, MoveHorizontal, Thermometer,
-  CheckSquare
+  QrCode, Maximize2, Zap, Droplets, MoveHorizontal, Thermometer
 } from 'lucide-react';
 import { useTechnicalSheetDetails } from '@/hooks/useTechnicalSheets';
 import { KnowledgeSheetQRCode } from './KnowledgeSheetQRCode';
@@ -198,14 +195,7 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
                   <Badge variant="secondary">{sheet.materials.name}</Badge>
                 )}
               </div>
-              <div className="flex items-center gap-3">
-                <CardTitle className="text-xl">{sheet.title}</CardTitle>
-                <Badge variant="outline" className="text-[10px] font-bold">v{sheet.version || '1'}</Badge>
-              <div className="flex items-center gap-2 mt-1">
-                <span className="text-[10px] text-muted-foreground uppercase font-semibold">Última atualização:</span>
-                <span className="text-[10px] text-muted-foreground">{format(new Date(sheet.updated_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}</span>
-              </div>
-            </div>
+              <CardTitle className="text-xl">{sheet.title}</CardTitle>
               {sheet.description && (
                 <p className="text-sm text-muted-foreground mt-2">{sheet.description}</p>
               )}
@@ -313,111 +303,38 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
                       Regulagem da Máquina
                     </h3>
                     <div className="grid grid-cols-2 gap-3">
-                      {['squeegee_passes', 'pressure', 'speed', 'temperature'].map((param) => {
-                        const labels: Record<string, string> = {
-                          squeegee_passes: 'Passadas',
-                          pressure: 'Pressão',
-                          speed: 'Velocidade',
-                          temperature: 'Temperatura'
-                        };
-                        const value = (sheet.machine_settings as any)?.[param];
-                        const range = (sheet.settings_ranges as any)?.[param];
-                        
-                        if (!value && (!range || (!range.min && !range.max))) return null;
-
-                        return (
-                          <div key={param} className="p-3 rounded-lg bg-amber-500/5 border border-amber-500/10">
-                            <Label className="text-[10px] text-muted-foreground uppercase flex items-center gap-1">
-                              {param === 'temperature' ? <Thermometer className="h-3 w-3" /> : param === 'squeegee_passes' ? <MoveHorizontal className="h-3 w-3" /> : <Zap className="h-3 w-3" />} {labels[param]}
-                            </Label>
-                            <p className="text-sm font-bold">{value || '-'}</p>
-                            {range && (range.min || range.max) && (
-                              <p className="text-[10px] text-muted-foreground mt-1 border-t border-amber-500/10 pt-1">
-                                Faixa: {range.min || '-'} a {range.max || '-'}
-                              </p>
-                            )}
-                          </div>
-                        );
-                      })}
+                      {(sheet.machine_settings as any).squeegee_passes && (
+                        <div className="p-3 rounded-lg bg-amber-500/5 border border-amber-500/10">
+                          <Label className="text-[10px] text-muted-foreground uppercase flex items-center gap-1">
+                            <MoveHorizontal className="h-3 w-3" /> Passadas
+                          </Label>
+                          <p className="text-sm font-bold">{(sheet.machine_settings as any).squeegee_passes}</p>
+                        </div>
+                      )}
+                      {(sheet.machine_settings as any).pressure && (
+                        <div className="p-3 rounded-lg bg-amber-500/5 border border-amber-500/10">
+                          <Label className="text-[10px] text-muted-foreground uppercase">Pressão</Label>
+                          <p className="text-sm font-bold">{(sheet.machine_settings as any).pressure}</p>
+                        </div>
+                      )}
+                      {(sheet.machine_settings as any).speed && (
+                        <div className="p-3 rounded-lg bg-amber-500/5 border border-amber-500/10">
+                          <Label className="text-[10px] text-muted-foreground uppercase">Velocidade</Label>
+                          <p className="text-sm font-bold">{(sheet.machine_settings as any).speed}</p>
+                        </div>
+                      )}
+                      {(sheet.machine_settings as any).temperature && (
+                        <div className="p-3 rounded-lg bg-amber-500/5 border border-amber-500/10">
+                          <Label className="text-[10px] text-muted-foreground uppercase flex items-center gap-1">
+                            <Thermometer className="h-3 w-3" /> Temperatura
+                          </Label>
+                          <p className="text-sm font-bold">{(sheet.machine_settings as any).temperature}</p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
               </div>
-
-              {sheet.setup_instructions && (
-                <div className="space-y-4">
-                  <h3 className="flex items-center gap-2 text-sm font-semibold text-blue-600">
-                    <Info className="h-4 w-4" />
-                    Setup e Preparação da Máquina
-                  </h3>
-                  <div className="p-4 rounded-lg bg-blue-500/5 border border-blue-500/10">
-                    <p className="text-sm whitespace-pre-wrap">{sheet.setup_instructions}</p>
-                  </div>
-                </div>
-              )}
-
-              {sheet.quality_checklist && sheet.quality_checklist.length > 0 && (
-                <div className="space-y-4">
-                  <h3 className="flex items-center gap-2 text-sm font-semibold text-emerald-600">
-                    <CheckSquare className="h-4 w-4" />
-                    Critérios de Qualidade
-                  </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {sheet.quality_checklist.map((item) => (
-                      <div key={item.id} className="flex items-center gap-3 p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/10">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600 flex-shrink-0" />
-                        <span className="text-sm font-medium">{item.description}</span>
-                        {item.required && <Badge variant="outline" className="ml-auto text-[8px] h-4">REQ</Badge>}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {(sheet.gap_specifications || sheet.quality_requirements || sheet.challenges_notes || sheet.failure_scenarios) && (
-                <>
-                  <Separator />
-                  <div className="space-y-6">
-                    <h3 className="flex items-center gap-2 text-sm font-semibold text-blue-600">
-                      <Info className="h-4 w-4" />
-                      Produção e Qualidade
-                    </h3>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {sheet.gap_specifications && (
-                        <div className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/10">
-                          <Label className="text-[10px] text-muted-foreground uppercase font-bold">GAP / Distanciamento</Label>
-                          <p className="text-sm">{sheet.gap_specifications}</p>
-                        </div>
-                      )}
-                      {sheet.quality_requirements && (
-                        <div className="p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/10">
-                          <Label className="text-[10px] text-muted-foreground uppercase font-bold text-emerald-700">Requisitos de Qualidade</Label>
-                          <p className="text-sm font-medium">{sheet.quality_requirements}</p>
-                        </div>
-                      )}
-                    </div>
-
-                    {sheet.challenges_notes && (
-                      <div className="p-3 rounded-lg bg-amber-500/5 border border-amber-500/10">
-                        <Label className="text-[10px] text-amber-700 uppercase font-bold flex items-center gap-1">
-                          <AlertTriangle className="h-3 w-3" /> Desafios Técnicos
-                        </Label>
-                        <p className="text-sm mt-1 whitespace-pre-wrap">{sheet.challenges_notes}</p>
-                      </div>
-                    )}
-
-                    {sheet.failure_scenarios && (
-                      <div className="p-3 rounded-lg bg-rose-500/5 border border-rose-500/10">
-                        <Label className="text-[10px] text-rose-700 uppercase font-bold flex items-center gap-1">
-                          <Info className="h-3 w-3" /> Cenários de Falha (Evitar Perdas)
-                        </Label>
-                        <p className="text-sm mt-1 text-rose-800 whitespace-pre-wrap">{sheet.failure_scenarios}</p>
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
 
               <Separator />
 
