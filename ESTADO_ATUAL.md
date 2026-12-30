@@ -37,7 +37,8 @@ mantido assim mesmo. O erro concentra-se no lote 10 (67% de erro, padrão "monta
 no lote 07 (33%, padrão "grava mas ninguém lê").
 
 Exemplos de ✅ indevidos confirmados: `/code-quality` (painel de saúde do código com números
-literais — informa `anyUsageCount: 0` enquanto o gate `any-ratchet` está vermelho);
+literais — informava `anyUsageCount: 0` enquanto o gate `any-ratchet` está vermelho; **a rota e o
+painel foram removidos na etapa 074**, com teste que impede a volta);
 `/master-api` (zero referências a `supabase` em 234 linhas); par QR Code gerador↔leitor
 incompatível (`JobQRCode.tsx:23` emite URL, `QRScanner.tsx:91-95` exige JSON).
 
