@@ -1,6 +1,6 @@
-import { useEffect, useMemo } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useMemo } from 'react';
 import { createAppError } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
@@ -57,8 +57,6 @@ function calculateReliabilityScore(mtbf: number | null, mttr: number | null): Ma
 }
 
 export function useMTBFMTTR(periodDays: number = 90) {
-  const queryClient = useQueryClient();
-
   // Fetch maintenance records
   const { data: records, isLoading: isLoadingRecords } = useQuery({
     queryKey: ['maintenance-records', periodDays],
@@ -85,24 +83,6 @@ export function useMTBFMTTR(periodDays: number = 90) {
     staleTime: STALE_TIMES.STATIC,
     ...defaultQueryOptions,
   });
-
-  // Realtime subscription for maintenance records
-  useEffect(() => {
-    const channel = supabase
-      .channel('mtbf-maintenance-records-changes')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'maintenance_records' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
 
   // Fetch machines
   const { data: machines, isLoading: isLoadingMachines } = useQuery({
