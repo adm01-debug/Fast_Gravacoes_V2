@@ -1,0 +1,26 @@
+fix: alerta de rotina deixa de duplicar, de mentir e de sumir da central
+
+Tres achados da review, todos no mesmo caminho do alerta:
+
+1. Reenvio duplicado. A rodada mandava o e-mail para a lista inteira quando
+   faltava confirmacao de um unico destinatario, entao promover um coordenador
+   fazia quem ja tinha recebido receber de novo. Agora o envio usa apenas quem
+   nao tem marcador (destinatariosPendentes); quem falta sem e-mail habilitado
+   nao gera aviso de falha, porque o opt-out e uma escolha, nao um erro.
+
+2. Aviso de "e-mail nao enviado" depois de enviado. A checagem de aviso no app
+   so olhava os marcadores da coleta; o e-mail aceito pelo provedor tambem e
+   aviso dado, e agora entra na mesma checagem.
+
+3. Central nao listava os avisos pessoais. O sino conta push_notifications nao
+   lidas, mas a pagina so mostrava manutencao, predicoes e resumos - o badge
+   subia e o usuario nao encontrava o item. A Central passa a listar a fonte
+   push- (aba Sistema) e o contador ignora o marcador interno cron_email_sent,
+   que existe so para nao reenviar o e-mail e nao e aviso ao usuario.
+
+Verificado: deno check na function sem erros; 16/16 em emailDelivery.test.ts
+(inclui os tres casos novos de destinatariosPendentes); 2/2 em
+useNotifications.test.ts, que agora confere o filtro do contador; tsc do app
+sem erro nos arquivos tocados; eslint limpo.
+
+Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
