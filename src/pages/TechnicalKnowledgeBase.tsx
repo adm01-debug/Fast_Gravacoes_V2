@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
@@ -28,7 +23,7 @@ const TechnicalKnowledgeBase = () => {
   const [selectedTechnique, setSelectedTechnique] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedMachine, setSelectedMachine] = useState<string>('all');
-  const [selectedSheet, setSelectedSheet] = useState<string | null>(() => searchParams.get('sheet'));
+  const [selectedSheet, setSelectedSheet] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const { role } = useAuth();
@@ -49,21 +44,23 @@ const TechnicalKnowledgeBase = () => {
     gcTime: 10 * 60 * 1000,
   });
 
-  // Deep linking: validate URL sheet id once sheets load; clear if not found
+  // Deep linking: read sheet from URL
   useEffect(() => {
     const sheetParam = searchParams.get('sheet');
-    if (!sheetParam || sheets.length === 0) return;
-    const exists = sheets.some(s => s.id === sheetParam);
-    if (!exists && selectedSheet === sheetParam) {
-      setSelectedSheet(null);
+    if (sheetParam && sheets.length > 0) {
+      const exists = sheets.find(s => s.id === sheetParam);
+      if (exists) setSelectedSheet(sheetParam);
     }
-  }, [searchParams, sheets, selectedSheet]);
+  }, [searchParams, sheets]);
 
-  // Sync selection back to URL
+  // Update URL when sheet changes
   useEffect(() => {
-    setSearchParams(selectedSheet ? { sheet: selectedSheet } : {}, { replace: true });
-  }, [selectedSheet, setSearchParams]);
-
+    if (selectedSheet) {
+      setSearchParams({ sheet: selectedSheet }, { replace: true });
+    } else {
+      setSearchParams({}, { replace: true });
+    }
+  }, [selectedSheet]);
 
   // Expanded fuzzy search: title, description, material, machine
   const fuseSearchedSheets = useFuseSearch(sheets, searchTerm, {
@@ -231,7 +228,7 @@ const TechnicalKnowledgeBase = () => {
                   <h3 className="text-base sm:text-lg font-medium text-muted-foreground">
                     Selecione uma ficha técnica
                   </h3>
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                  <p className="text-xs sm:text-sm text-muted-foreground/70 mt-1">
                     Escolha uma ficha na lista para visualizar
                   </p>
                 </div>
