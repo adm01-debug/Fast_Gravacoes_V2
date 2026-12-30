@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -143,7 +142,7 @@ export default function AdminTelemetriaPage() {
         logger.error('Falha ao buscar telemetria de queries', error, 'AdminTelemetria');
         throw error;
       }
-      return data ?? [];
+      return (data as unknown as TelemetryRow[]) || [];
     },
     refetchInterval: realtimeEnabled ? 10000 : false, // Auto-refresh every 10s if realtime is enabled
   });
