@@ -1,10 +1,11 @@
-import { useMemo, useEffect } from 'react';
+import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { toast } from 'sonner';
 import { format, isWithinInterval, parseISO, startOfMonth, endOfMonth } from 'date-fns';
-import { showErrorToast, categorizeError } from '@/lib/errorHandling';
+import { showErrorToast } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
 // Error context for debugging
@@ -79,26 +80,9 @@ export function useOperatorGoals() {
   });
 
   // Subscribe to realtime updates for operator goals
-  useEffect(() => {
-    const channel = supabase
-      .channel('operator-goals-changes')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'operator_goals'
-        },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['operator-goals'] });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
+  useRealtimeChannel('operator-goals-changes', [{ table: 'operator_goals' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['operator-goals'] });
+  });
 
   // Create goal mutation
   const createGoalMutation = useMutation({
