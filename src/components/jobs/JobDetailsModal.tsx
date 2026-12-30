@@ -35,13 +35,14 @@ import {
   X,
   Camera
 } from "lucide-react";
-import { useSchedulingData } from "@/hooks/useSchedulingData";
-import { DbJob, useUpdateJob, useDeleteJob } from "@/hooks/useJobs";
+import { useSchedulingData } from "@/features/jobs";
+import { DbJob, useUpdateJob, useDeleteJob } from "@/features/jobs";
+import { JobPriority, JobStatus } from "@/features/jobs";
 import { JobQRCode } from "@/components/qrcode/JobQRCode";
-import { useDuplicateJob } from "@/hooks/useDuplicateJob";
-import { useEntityAuditTrail } from "@/hooks/useAuditTrail";
-import { AuditEntryCard } from "@/components/audit/AuditEntryCard";
-import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/components/audit/HistoryPeriodFilter";
+import { useDuplicateJob } from "@/features/jobs";
+import { useEntityAuditTrail } from "@/features/admin";
+import { AuditEntryCard } from "@/features/admin/components/audit/AuditEntryCard";
+import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/features/admin/components/audit/HistoryPeriodFilter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { JobCostsTab } from "./JobCostsTab";
 import { JobTraceabilityTab } from "./JobTraceabilityTab";
@@ -51,7 +52,7 @@ import { JobInfoGrid } from "./JobInfoGrid";
 import { JobQuickActions } from "./JobQuickActions";
 import { useState, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useDataExport } from "@/hooks/useDataExport";
+import { useDataExport } from "@/features/admin";
 import { useConfirmation } from "@/contexts/ConfirmationContext";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -78,14 +79,14 @@ interface JobDetailsModalProps {
   onStatusChange?: (jobId: string, newStatus: DbJob['status']) => void;
 }
 
-const priorityColors = {
+const priorityColors: Record<string, string> = {
   urgent: 'bg-priority-urgent/20 text-priority-urgent border-priority-urgent/30',
   high: 'bg-priority-high/20 text-priority-high border-priority-high/30',
   medium: 'bg-priority-medium/20 text-priority-medium border-priority-medium/30',
   low: 'bg-priority-low/20 text-priority-low border-priority-low/30'
 };
 
-const priorityLabels = {
+const priorityLabels: Record<string, string> = {
   urgent: 'Urgente',
   high: 'Alta',
   medium: 'Média',
