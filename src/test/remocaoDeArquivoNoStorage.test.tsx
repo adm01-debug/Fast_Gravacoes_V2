@@ -53,9 +53,6 @@ vi.mock('@/lib/imageCompression', () => ({
   compressImage: (file: File) => Promise.resolve(file),
   mapComLimite: <T, R>(itens: T[], _limite: number, fn: (item: T) => Promise<R>) => Promise.all(itens.map(fn)),
 }));
-vi.mock('@/contexts/OfflineSyncContext', () => ({
-  useOfflineSyncContext: () => ({ isOnline: true, registerProductionOffline: vi.fn() }),
-}));
 vi.mock('@/components/common/StoredEvidenceImage', () => ({
   StoredEvidenceImage: ({ stored }: { stored: string }) => <span>{stored}</span>,
 }));
