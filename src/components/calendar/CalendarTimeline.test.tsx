@@ -1,8 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, fireEvent, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { CalendarTimeline } from './CalendarTimeline';
+import { toast } from 'sonner';
+
+vi.mock('sonner', () => ({ toast: { info: vi.fn(), success: vi.fn(), error: vi.fn() } }));
 
 // O jsdom nao tem altura, entao a lista virtualizada nao renderiza nenhuma linha.
 // Aqui todas as linhas sao devolvidas para o teste enxergar os cartoes.
@@ -80,5 +83,64 @@ describe('ordem de desenho dos cartoes na linha do tempo (etapa 053)', () => {
     // ponteiro passa pela parte exposta dela, e o clique seguinte cai nela.
     expect((concluida as HTMLElement).className).not.toContain('hover:z-10');
     expect((ativa as HTMLElement).className).toContain('hover:z-10');
+  });
+});
+describe('Otimizar Agenda (IA) — A.18b.41', () => {
+  it('o botao entrega a otimizacao real ao handler da tela, em vez de so anunciar no toast', () => {
+    const onOptimize = vi.fn();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <TooltipProvider>
+          <CalendarTimeline
+            machines={[machine] as never}
+            techniques={[technique] as never}
+            jobsByMachine={{ m1: [job('a1', 'OS-A1', 'scheduled')] } as never}
+            conflictJobIds={new Set()}
+            startHour={7}
+            endHour={20}
+            currentTimePosition={null}
+            getTechniqueById={() => technique as never}
+            onJobClick={vi.fn()}
+            onOptimize={onOptimize}
+          />
+        </TooltipProvider>
+      </QueryClientProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Otimizar a sequencia de hoje com IA/i }));
+
+    expect(onOptimize).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(toast.info)).not.toHaveBeenCalled();
+  });
+
+  it('nao mostra o botao quando a tela nao entrega a acao, para nao prometer o que nao acontece', () => {
+    renderTimeline([job('a1', 'OS-A1', 'scheduled')]);
+    expect(screen.queryByRole('button', { name: /Otimizar a sequencia de hoje com IA/i })).toBeNull();
+  });
+
+  it('desabilita o botao enquanto a otimizacao esta sendo aplicada', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <TooltipProvider>
+          <CalendarTimeline
+            machines={[machine] as never}
+            techniques={[technique] as never}
+            jobsByMachine={{ m1: [job('a1', 'OS-A1', 'scheduled')] } as never}
+            conflictJobIds={new Set()}
+            startHour={7}
+            endHour={20}
+            currentTimePosition={null}
+            getTechniqueById={() => technique as never}
+            onJobClick={vi.fn()}
+            onOptimize={vi.fn()}
+            optimizing
+          />
+        </TooltipProvider>
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByRole('button', { name: /Otimizar a sequencia de hoje com IA/i })).toBeDisabled();
   });
 });
