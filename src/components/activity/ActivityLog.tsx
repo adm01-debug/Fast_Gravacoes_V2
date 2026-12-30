@@ -1,5 +1,6 @@
-import * as React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+/* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
+import React from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -7,7 +8,6 @@ import { Separator } from "@/components/ui/separator";
 import {
   Activity,
   ArrowRight,
-  Clock,
   User,
   Edit,
   Trash2,
@@ -22,36 +22,9 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import { type ActivityType, type ActivityLogEntry } from "@/features/admin";
+import { useAuditTrail } from "@/features/admin/hooks/useAuditTrail";
 
-type ActivityType = 
-  | "create" 
-  | "update" 
-  | "delete" 
-  | "view" 
-  | "login" 
-  | "logout"
-  | "settings"
-  | "error"
-  | "success"
-  | "warning";
-
-interface ActivityLogEntry {
-  id: string;
-  type: ActivityType;
-  title: string;
-  description?: string;
-  user?: {
-    name: string;
-    avatar?: string;
-  };
-  timestamp: Date;
-  metadata?: Record<string, any>;
-  changes?: {
-    field: string;
-    from?: string;
-    to?: string;
-  }[];
-}
 
 interface ActivityLogProps {
   entries: ActivityLogEntry[];
@@ -81,14 +54,18 @@ export function ActivityLog({
   showGrouping = true,
   className,
 }: ActivityLogProps) {
-  // Group entries by date
+  // Group entries by date — compute reference dates outside useMemo to avoid
+  // calling impure Date constructors inside the memoized computation.
+  const todayStr = new Date().toDateString();
+  const yesterdayStr = new Date(Date.now() - 86400000).toDateString();
+
   const groupedEntries = React.useMemo(() => {
     if (!showGrouping) return { all: entries };
 
     return entries.reduce((groups, entry) => {
       const date = new Date(entry.timestamp).toDateString();
-      const today = new Date().toDateString();
-      const yesterday = new Date(Date.now() - 86400000).toDateString();
+      const today = todayStr;
+      const yesterday = yesterdayStr;
 
       let groupKey: string;
       if (date === today) {
@@ -109,7 +86,8 @@ export function ActivityLog({
       groups[groupKey].push(entry);
       return groups;
     }, {} as Record<string, ActivityLogEntry[]>);
-  }, [entries, showGrouping]);
+
+  }, [entries, showGrouping, todayStr, yesterdayStr]);
 
   return (
     <Card className={className}>
@@ -192,6 +170,15 @@ function ActivityEntry({ entry, index }: { entry: ActivityLogEntry; index: numbe
           entry.changes && entry.changes.length > 0 && "cursor-pointer hover:bg-muted/50"
         )}
         onClick={() => entry.changes && setIsExpanded(!isExpanded)}
+        onKeyDown={(e) => {
+          if (entry.changes && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            setIsExpanded(!isExpanded);
+          }
+        }}
+        role={entry.changes && entry.changes.length > 0 ? "button" : undefined}
+        tabIndex={entry.changes && entry.changes.length > 0 ? 0 : undefined}
+        aria-expanded={isExpanded}
       >
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
@@ -249,31 +236,77 @@ function ActivityEntry({ entry, index }: { entry: ActivityLogEntry; index: numbe
   );
 }
 
-// Hook for managing activity log
-export function useActivityLog(maxEntries = 100) {
-  const [entries, setEntries] = React.useState<ActivityLogEntry[]>([]);
+export { useActivityLog } from "@/features/admin";
 
-  const addEntry = React.useCallback(
-    (entry: Omit<ActivityLogEntry, "id" | "timestamp">) => {
-      const newEntry: ActivityLogEntry = {
-        ...entry,
-        id: `activity-${Date.now()}`,
-        timestamp: new Date(),
+// #168/#169: o painel "Atividade Recente" do dashboard recebia `useActivityLog`
+// e NINGUEM chamava `addEntry`, entao ficava eternamente vazio. A trilha real
+// (public.audit_log, gravada por trigger em toda escrita) ja existia — so nao
+// era lida aqui. Este adaptador transforma os registros do audit_log no
+// formato que o componente desenha.
+
+const ACAO_PARA_TIPO: Record<string, ActivityType> = {
+  INSERT: 'create',
+  UPDATE: 'update',
+  DELETE: 'delete',
+  LOGIN: 'login',
+  LOGOUT: 'logout',
+  EXPORT: 'view',
+};
+
+const ROTULO_ENTIDADE: Record<string, string> = {
+  jobs: 'OS',
+  machines: 'Máquina',
+  profiles: 'Usuário',
+  techniques: 'Técnica',
+  user_roles: 'Permissão',
+};
+
+interface AuditRowLike {
+  id: string;
+  entity_type: string;
+  entity_id: string;
+  action: string;
+  actor_id: string | null;
+  actor_email: string | null;
+  changed_fields: string[] | null;
+  old_values: Record<string, unknown> | null;
+  new_values: Record<string, unknown> | null;
+  created_at: string;
+  actor_name?: string;
+}
+
+function descreverMudanca(
+  campo: string,
+  antes: Record<string, unknown> | null,
+  depois: Record<string, unknown> | null,
+): { field: string; from?: string; to?: string } {
+  const texto = (v: unknown) => (v === null || v === undefined ? undefined : String(v));
+  return { field: campo, from: texto(antes?.[campo]), to: texto(depois?.[campo]) };
+}
+
+/** Trilha real de auditoria, no formato do componente `ActivityLog`. */
+export function useRecentActivity(limit = 20): { entries: ActivityLogEntry[]; isLoading: boolean } {
+  const { data, isLoading } = useAuditTrail({ limit });
+
+  const entries = React.useMemo<ActivityLogEntry[]>(() => {
+    const rows = (data ?? []) as unknown as AuditRowLike[];
+    return rows.map((row) => {
+      const entidade = ROTULO_ENTIDADE[row.entity_type] ?? row.entity_type;
+      const tipo = ACAO_PARA_TIPO[row.action] ?? 'update';
+      const campos = row.changed_fields ?? [];
+      return {
+        id: row.id,
+        type: tipo,
+        title: `${entidade} ${row.entity_id.slice(0, 8)} — ${row.action}`,
+        description: campos.length > 0 ? `Campos: ${campos.join(', ')}` : undefined,
+        user: row.actor_email || row.actor_name
+          ? { name: row.actor_email || row.actor_name || '' }
+          : undefined,
+        timestamp: new Date(row.created_at),
+        changes: campos.slice(0, 8).map((c) => descreverMudanca(c, row.old_values, row.new_values)),
       };
+    });
+  }, [data]);
 
-      setEntries((prev) => [newEntry, ...prev].slice(0, maxEntries));
-      return newEntry.id;
-    },
-    [maxEntries]
-  );
-
-  const clearEntries = React.useCallback(() => {
-    setEntries([]);
-  }, []);
-
-  return {
-    entries,
-    addEntry,
-    clearEntries,
-  };
+  return { entries, isLoading };
 }
