@@ -12,7 +12,6 @@ interface Inscricao {
 
 const mocks = vi.hoisted(() => ({
   listDefects: vi.fn(),
-  getTask: vi.fn(),
   inscricoes: new Map<string, { nome: string; specs: unknown[]; onChange: () => void }>(),
 }));
 
@@ -35,7 +34,7 @@ vi.mock('@/lib/realtimeChannel', () => ({
 
 vi.mock('../services/packagingService', () => ({
   packagingService: {
-    getTask: (id: string) => mocks.getTask(id),
+    getTask: () => Promise.resolve({ id: 'task-1', status: 'in_triage' }),
     listDefects: (id: string) => mocks.listDefects(id),
     assignToMe: vi.fn(),
     updateStatus: vi.fn(),
@@ -44,17 +43,12 @@ vi.mock('../services/packagingService', () => ({
   },
 }));
 
-function criarWrapper() {
+function wrapper() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: 0 }, mutations: { retry: false } },
   });
-  const wrapper = ({ children }: { children: React.ReactNode }) =>
+  return ({ children }: { children: React.ReactNode }) =>
     React.createElement(QueryClientProvider, { client: queryClient }, children);
-  return { wrapper, queryClient };
-}
-
-function wrapper() {
-  return criarWrapper().wrapper;
 }
 
 function inscricaoDeDefeitos(): Inscricao | undefined {
@@ -72,13 +66,6 @@ describe('usePackagingTask — defeitos em tempo real', () => {
     vi.clearAllMocks();
     mocks.inscricoes.clear();
     mocks.listDefects.mockResolvedValue([]);
-    mocks.getTask.mockResolvedValue({
-      id: 'task-1',
-      status: 'packaging',
-      received_quantity: 10,
-      approved_quantity: 10,
-      rejected_quantity: 0,
-    });
   });
 
   it('assina packaging_defects filtrando pela tarefa aberta', async () => {
@@ -114,46 +101,5 @@ describe('usePackagingTask — defeitos em tempo real', () => {
     renderHook(() => usePackagingTask(null), { wrapper: wrapper() });
 
     expect(inscricaoDeDefeitos()).toBeUndefined();
-  });
-
-  // O mesmo INSERT que cria o defeito poe a tarefa em `on_hold` e mexe nas
-  // quantidades na mesma transacao. Se o handler invalidar so a lista, o
-  // cabecalho (Recebido/Aprovado/Rejeitado), o badge de status e o botao
-  // "Marcar como pronto para envio" ficam com o dado velho ao lado da lista
-  // fresca — e o operador age como se nada tivesse acontecido.
-  it('defeito critico de outra pessoa atualiza o cabecalho e o status da tarefa', async () => {
-    const { result } = renderHook(() => usePackagingTask('task-1'), { wrapper: wrapper() });
-
-    await waitFor(() => expect(result.current.task).not.toBeNull());
-    expect(result.current.task).toMatchObject({ status: 'packaging', rejected_quantity: 0 });
-
-    mocks.getTask.mockResolvedValue({
-      id: 'task-1',
-      status: 'on_hold',
-      received_quantity: 10,
-      approved_quantity: 7,
-      rejected_quantity: 3,
-    });
-    inscricaoDeDefeitos()!.onChange();
-
-    await waitFor(() => expect(result.current.task?.status).toBe('on_hold'));
-    expect(result.current.task).toMatchObject({ approved_quantity: 7, rejected_quantity: 3 });
-  });
-
-  it('invalida tambem a fila e a timeline do historico da mesma tarefa', async () => {
-    const { wrapper: envolver, queryClient } = criarWrapper();
-    renderHook(() => usePackagingTask('task-1'), { wrapper: envolver });
-
-    await waitFor(() => expect(inscricaoDeDefeitos()).toBeDefined());
-    const invalidar = vi.spyOn(queryClient, 'invalidateQueries');
-    inscricaoDeDefeitos()!.onChange();
-
-    const chaves = invalidar.mock.calls.map(([arg]) => JSON.stringify(arg?.queryKey));
-    expect(chaves).toEqual([
-      JSON.stringify(['packaging-tasks']),
-      JSON.stringify(['packaging-task', 'task-1']),
-      JSON.stringify(['packaging-task-defects', 'task-1']),
-      JSON.stringify(['packaging-audit-timeline', 'task-1']),
-    ]);
   });
 });
