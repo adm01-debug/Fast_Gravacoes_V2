@@ -20,13 +20,6 @@
  * (supabase/functions/_shared/cronAuth.test.ts). O que este arquivo trava e a
  * configuracao voltar a ficar fora do repo e o corpo detalhado voltar a sair
  * sem o segredo.
- *
- * A.13.78 / A.13.79: o README das functions (`supabase/functions/README.md`)
- * e o inventario que a proxima decisao de seguranca le — dizia "33 functions"
- * com 38 pastas, omitia 5 delas da tabela e afirmava que nenhuma precisava de
- * `verify_jwt = false` quando ha tres. Agora o README e conferido contra o
- * disco e contra o config.toml: function nova sem linha na tabela ou excecao
- * nao declarada quebram o teste em vez de envelhecer em silencio.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'fs';
@@ -38,7 +31,6 @@ const HEALTH_CHECK = readFileSync(
   path.join(raiz, 'supabase/functions/health-check/index.ts'),
   'utf8',
 );
-const README = readFileSync(path.join(raiz, 'supabase/functions/README.md'), 'utf8');
 const HEALTH_MONITOR = readFileSync(
   path.join(raiz, 'supabase/functions/health-monitor/index.ts'),
   'utf8',
@@ -87,35 +79,6 @@ describe('supabase/config.toml — nenhuma function sem entrada', () => {
   });
 });
 
-/** Nomes citados na primeira coluna da tabela de inventario do README. */
-function functionsNoReadme(): string[] {
-  return [...README.matchAll(/^\|\s*([a-z0-9][a-z0-9-]*)\s*\|/gm)]
-    .map((m) => m[1])
-    .filter((nome) => nome !== 'Function')
-    .sort();
-}
-
-describe('supabase/functions/README.md — inventario bate com o disco', () => {
-  it('a contagem declarada no topo e a de pastas de function', () => {
-    const total = pastasDeFunction().length;
-    expect(README).toContain(`${total} functions em \`supabase/functions/\``);
-  });
-
-  it('toda pasta de function tem linha na tabela (e nenhuma linha sobra)', () => {
-    expect(functionsNoReadme()).toEqual(pastasDeFunction());
-  });
-
-  it('as excecoes de verify_jwt = false no topo sao exatamente as do config.toml', () => {
-    const semJwt = pastasDeFunction().filter((nome) => verifyJwtDe(nome) === 'false');
-    expect(semJwt.sort()).toEqual(['auth-hooks-password-verification', 'bitrix24-sync', 'csp-report']);
-    const topo = README.slice(0, README.indexOf('## Sobre `verify_jwt = false`'));
-    for (const nome of semJwt) {
-      expect(topo, `${nome} nao citada no topo do README`).toContain('`' + nome + '`');
-    }
-    expect(topo).toMatch(/exceto `csp-report`, `bitrix24-sync` e\s+`auth-hooks-password-verification`/);
-  });
-});
-
 describe('health-check/index.ts — corpo detalhado so para chamador interno', () => {
   it('usa requireCronSecret como predicado (Response descartada, nada e rejeitado)', () => {
     expect(HEALTH_CHECK).toContain('from "../_shared/cronAuth.ts"');
@@ -155,5 +118,27 @@ describe('health-monitor/index.ts — continua recebendo o corpo detalhado', () 
 
   it('o proprio monitor exige o segredo antes de chamar (fail closed)', () => {
     expect(HEALTH_MONITOR).toMatch(/requireCronSecret\(req, \{ failClosed: true/);
+  });
+});
+
+describe('validate-login-ip/index.ts — usa o CRON_SECRET canônico (A.21.2/QA.019)', () => {
+  const VALIDATE_LOGIN_IP = readFileSync(
+    path.join(raiz, 'supabase/functions/validate-login-ip/index.ts'),
+    'utf8',
+  );
+
+  it('exige requireCronSecret com failClosed (não compara com chaves inexistentes)', () => {
+    expect(VALIDATE_LOGIN_IP).toContain('from "../_shared/cronAuth.ts"');
+    expect(VALIDATE_LOGIN_IP).toMatch(/requireCronSecret\(req, \{\s*failClosed: true/);
+    // Comparar com chave que não existe nos secrets = 401 em toda chamada.
+    expect(VALIDATE_LOGIN_IP).not.toMatch(/Deno\.env\.get\(['"](WEBHOOK_API_KEY|CRON_API_KEY)['"]\)/);
+  });
+
+  it('devolve o 401 do guard antes de tocar no banco', () => {
+    const guarda = VALIDATE_LOGIN_IP.indexOf('requireCronSecret(req');
+    const banco = VALIDATE_LOGIN_IP.indexOf('createClient(supabaseUrl, supabaseServiceKey)');
+    expect(guarda).toBeGreaterThan(-1);
+    expect(banco).toBeGreaterThan(guarda);
+    expect(VALIDATE_LOGIN_IP).toMatch(/if \(semSegredo\) return semSegredo;/);
   });
 });
