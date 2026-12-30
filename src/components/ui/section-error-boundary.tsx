@@ -1,7 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { Button } from './button';
-import { logger } from '@/lib/logger';
 
 interface Props {
   children: ReactNode;
@@ -34,8 +33,9 @@ export class SectionErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    logger.error('Erro capturado pelo SectionErrorBoundary', error, this.props.section || 'section');
-    void errorInfo;
+    if (import.meta.env.DEV) {
+      console.error(`[SectionErrorBoundary:${this.props.section ?? 'unknown'}]`, error, errorInfo);
+    }
   }
 
   handleRetry = (): void => {
