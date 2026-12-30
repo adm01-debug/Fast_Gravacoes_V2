@@ -37,9 +37,6 @@ export default function SPCDashboard() {
 
   const { data: parameters, isLoading: loadingParams, error: parametersError, refetch: refetchParameters } = useSPCParameters();
   const { data: measurements, error: measurementsError } = useSPCMeasurements(selectedParameter?.id || null, 50);
-  // A.9.9: amostra anulada continua no historico (riscada na tabela) mas fica
-  // fora do grafico, dos indices de capacidade e das contagens.
-  const amostrasValidasCalc = useMemo(() => amostrasValidas(measurements ?? []), [measurements]);
   const amostrasVirtual = useVirtualRows(measurements ?? [], 41);
   const { scrollRef: amostrasScrollRef, bodyStyle: amostrasBodyStyle, rowStyle: amostrasRowStyle, rows: amostrasRows } = amostrasVirtual;
 
@@ -55,36 +52,36 @@ export default function SPCDashboard() {
   const [motivoAnulacao, setMotivoAnulacao] = useState('');
 
   const chartData = useMemo(() => {
-    if (!selectedParameter) return [];
-    return [...amostrasValidasCalc].reverse().map((m) => ({
+    if (!measurements || !selectedParameter) return [];
+    return [...measurements].reverse().map((m) => ({
       sample: m.sample_number, mean: m.mean_value, range: m.range_value,
       ucl: selectedParameter.upper_control_limit, lcl: selectedParameter.lower_control_limit,
       usl: selectedParameter.upper_spec_limit, lsl: selectedParameter.lower_spec_limit,
       target: selectedParameter.target_value, inControl: m.is_in_control
     }));
-  }, [amostrasValidasCalc, selectedParameter]);
+  }, [measurements, selectedParameter]);
 
   const capability = useMemo(() => {
-    if (!selectedParameter || amostrasValidasCalc.length === 0) return null;
-    return calculateCapabilityIndices(amostrasValidasCalc, selectedParameter.upper_spec_limit, selectedParameter.lower_spec_limit);
-  }, [amostrasValidasCalc, selectedParameter]);
+    if (!measurements || !selectedParameter) return null;
+    return calculateCapabilityIndices(measurements, selectedParameter.upper_spec_limit, selectedParameter.lower_spec_limit);
+  }, [measurements, selectedParameter]);
 
   const runRuleViolations = useMemo(() => {
-    if (!selectedParameter || !selectedParameter.upper_control_limit || !selectedParameter.lower_control_limit) return [];
+    if (!measurements || !selectedParameter || !selectedParameter.upper_control_limit || !selectedParameter.lower_control_limit) return [];
     return detectRunRules(
-      amostrasValidasCalc,
+      measurements,
       selectedParameter.upper_control_limit,
       selectedParameter.lower_control_limit,
       selectedParameter.target_value
     );
-  }, [amostrasValidasCalc, selectedParameter]);
+  }, [measurements, selectedParameter]);
 
   const stats = {
     total: parameters?.length || 0,
     active: parameters?.filter(p => p.is_active).length || 0,
     alertCount: alerts?.length || 0,
-    inControl: amostrasValidasCalc.filter(m => m.is_in_control).length,
-    outOfControl: amostrasValidasCalc.filter(m => !m.is_in_control).length
+    inControl: measurements?.filter(m => m.is_in_control).length || 0,
+    outOfControl: measurements?.filter(m => !m.is_in_control).length || 0
   };
 
   const handleCreateParameter = () => {

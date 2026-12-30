@@ -5,13 +5,24 @@ import { Sparkles, Target, ArrowRight, BrainCircuit } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { BIMetrics } from '@/features/analytics/types';
 import { useABCCosts } from '@/hooks/useABCCosts';
+import { useDashboardSettings } from '@/features/admin/hooks/useDashboardSettings';
 
 interface BIPredictiveROIProps {
   biMetrics: BIMetrics;
+  /** OEE medido do período (`useOEE`); sem ele o cartão não projeta OEE. */
+  oeeAtual?: number;
 }
 
-export function BIPredictiveROI({ biMetrics }: BIPredictiveROIProps) {
+const META_OEE_PADRAO = 85;
+
+export function BIPredictiveROI({ biMetrics, oeeAtual }: BIPredictiveROIProps) {
   const { averageUnitCost } = useABCCosts();
+  // A.9.40: a meta de OEE é da empresa e vive em
+  // `business_config.kpi_thresholds.oee_target` (mesma fonte de /executive e
+  // /oee). O 85 é só reserva quando não há meta salva.
+  const { thresholds } = useDashboardSettings();
+  const metaSalva = Number(thresholds?.oee_target);
+  const metaOEE = Number.isFinite(metaSalva) && metaSalva > 0 ? metaSalva : META_OEE_PADRAO;
 
   const calculations = useMemo(() => {
     const totalLost = biMetrics.periodLostPieces || 0;
@@ -20,18 +31,27 @@ export function BIPredictiveROI({ biMetrics }: BIPredictiveROIProps) {
     // Target reduction: 50% reduction in losses
     const potentialSaving = currentLossCost * 0.5;
 
-    // OEE improvement projection
-    const currentOEE = 100 - biMetrics.periodLossRate;
-    const targetOEE = Math.min(98, currentOEE + 2);
+    // A.9.40: `100 − taxa de perda` não é OEE (ignora disponibilidade e
+    // performance). Usa o OEE medido e a meta configurada; sem medição o
+    // cartão diz que não há dado em vez de inventar um número.
+    let currentOEE: number | null = null;
+    let targetOEE: number | null = null;
+    let gapOEE: number | null = null;
+    if (typeof oeeAtual === 'number' && Number.isFinite(oeeAtual) && oeeAtual > 0) {
+      currentOEE = oeeAtual;
+      targetOEE = Math.min(100, Math.max(metaOEE, 0));
+      gapOEE = targetOEE - currentOEE;
+    }
 
     return {
       currentLossCost,
       potentialSaving,
       currentOEE,
       targetOEE,
+      gapOEE,
       gainPercentage: ((potentialSaving / (currentLossCost || 1)) * 100).toFixed(0)
     };
-  }, [biMetrics, averageUnitCost]);
+  }, [biMetrics, averageUnitCost, oeeAtual, metaOEE]);
 
   return (
     <Card className="bg-black/40 border-primary/20 backdrop-blur-xl group hover:border-primary/40 transition-all duration-500 overflow-hidden relative h-full">
@@ -71,21 +91,34 @@ export function BIPredictiveROI({ biMetrics }: BIPredictiveROIProps) {
         <div className="space-y-4">
           <div className="space-y-2">
             <div className="flex justify-between items-center text-xs">
-              <span className="text-muted-foreground uppercase font-bold tracking-tighter">Otimização de OEE</span>
-              <div className="flex items-center gap-2">
-                <span className="font-mono">{calculations.currentOEE.toFixed(1)}%</span>
-                <ArrowRight className="h-3 w-3 text-primary" />
-                <span className="font-mono text-primary font-bold">{calculations.targetOEE.toFixed(1)}%</span>
+              <span className="text-muted-foreground uppercase font-bold tracking-tighter">OEE atual x meta</span>
+              {calculations.currentOEE !== null && calculations.targetOEE !== null ? (
+                <div className="flex items-center gap-2">
+                  <span className="font-mono">{calculations.currentOEE.toFixed(1)}%</span>
+                  <ArrowRight className="h-3 w-3 text-primary" />
+                  <span className="font-mono text-primary font-bold">{calculations.targetOEE.toFixed(1)}%</span>
+                </div>
+              ) : (
+                <span className="text-muted-foreground">OEE não medido no período</span>
+              )}
+            </div>
+            {calculations.currentOEE !== null && (
+              <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
+                <motion.div
+                  className="h-full bg-gradient-to-r from-primary to-emerald-500 shadow-[0_0_10px_rgba(14,165,233,0.5)]"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${Math.min(100, Math.max(0, calculations.currentOEE))}%` }}
+                  transition={{ duration: 2, ease: "easeOut" }}
+                />
               </div>
-            </div>
-            <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-gradient-to-r from-primary to-emerald-500 shadow-[0_0_10px_rgba(14,165,233,0.5)]"
-                initial={{ width: 0 }}
-                animate={{ width: `${calculations.targetOEE}%` }}
-                transition={{ duration: 2, ease: "easeOut" }}
-              />
-            </div>
+            )}
+            {calculations.currentOEE !== null && calculations.targetOEE !== null && (
+              <p className="text-[10px] text-muted-foreground">
+                {calculations.gapOEE !== null && calculations.gapOEE > 0
+                  ? `Faltam ${calculations.gapOEE.toFixed(1)} p.p. para a meta configurada da empresa.`
+                  : 'OEE medido já atinge ou supera a meta configurada da empresa.'}
+              </p>
+            )}
           </div>
 
           <div className="p-4 rounded-xl bg-primary/5 border border-primary/10 relative overflow-hidden group/insight">
