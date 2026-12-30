@@ -1,0 +1,7 @@
+﻿gh : function not defined: FAILURE/0
+No linha:2 caractere:93
++ ... 9a835e\fg"; gh pr view 210 --repo adm01-debug/Fast_Gravacoes_V2 --jso ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (function not defined: FAILURE/0:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
