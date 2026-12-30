@@ -92,9 +92,9 @@ export function OperatorDetailsDialog({ open, onOpenChange, operator, isOnline, 
                               </div>
                             </div>
                             {machine.is_active ? (
-                              <Badge variant="outline" className="text-success border-success/30 text-xs">Ativa</Badge>
+                              <Badge variant="outline" className="text-success border-success/30 text-[10px]">Ativa</Badge>
                             ) : (
-                              <Badge variant="outline" className="text-destructive border-destructive/30 text-xs">Inativa</Badge>
+                              <Badge variant="outline" className="text-destructive border-destructive/30 text-[10px]">Inativa</Badge>
                             )}
                           </div>
                         ))
