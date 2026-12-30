@@ -8,7 +8,6 @@ import { BookOpen, Plus, Lightbulb } from 'lucide-react';
 import { useTechnicalSheets, useTechnicalSheetMutations, TechnicalSheet } from '@/hooks/useTechnicalSheets';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useTechniques } from '@/features/jobs';
 import { TechnicalSheetViewer } from '@/components/knowledge/TechnicalSheetViewer';
 import { TechnicalSheetEditor } from '@/components/knowledge/TechnicalSheetEditor';
 import { KnowledgeBaseStats } from '@/components/knowledge/KnowledgeBaseStats';
@@ -31,7 +30,14 @@ const TechnicalKnowledgeBase = () => {
 
   const { sheets, isLoadingSheets, categories, materials } = useTechnicalSheets();
 
-  const { data: techniques = [] } = useTechniques();
+  const { data: techniques = [] } = useQuery({
+    queryKey: ['techniques'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('techniques').select('*').order('name');
+      if (error) throw error;
+      return data;
+    }
+  });
 
   const { data: machines = [] } = useQuery({
     queryKey: ['machines-active'],
@@ -39,9 +45,7 @@ const TechnicalKnowledgeBase = () => {
       const { data, error } = await supabase.from('machines').select('id, name, code').eq('is_active', true).order('name');
       if (error) throw error;
       return data;
-    },
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    }
   });
 
   // Deep linking: read sheet from URL

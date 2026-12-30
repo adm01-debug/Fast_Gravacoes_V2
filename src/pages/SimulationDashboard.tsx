@@ -11,7 +11,7 @@ const SCENARIOS = generateScenarios();
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell 
-} from '@/lib/recharts';
+} from 'recharts';
 
 export default function SimulationDashboard() {
   const [isRunning, setIsLoading] = useState(false);
@@ -133,7 +133,7 @@ export default function SimulationDashboard() {
                   {stats.p95Latency.toFixed(0)}ms
                 </div>
                 <div className="flex items-center gap-2 mt-2">
-                  <Zap className="h-4 w-4 text-warning" />
+                  <Zap className="h-4 w-4 text-amber-400" />
                   <span className="text-xs">Velocidade de resposta</span>
                 </div>
               </CardContent>
