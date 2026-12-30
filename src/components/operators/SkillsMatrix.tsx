@@ -1,11 +1,11 @@
-import { useOperators } from '@/hooks/useOperators';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { useOperatorMachines } from '@/hooks/useOperatorMachines';
-import { useOperatorSkills, type SkillLevel } from '@/hooks/useOperatorSkills';
+import { useOperators } from '@/features/production';
+import { useSchedulingData } from '@/features/jobs';
+import { useOperatorMachines } from '@/features/production';
+import { useOperatorSkills, type SkillLevel } from '@/features/production';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Check, X, Shield, Star, Award } from 'lucide-react';
+import { X, Shield, Star, Award } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 export function SkillsMatrix() {
@@ -36,7 +36,7 @@ export function SkillsMatrix() {
   const getLevelBadge = (level: SkillLevel | null) => {
     switch (level) {
       case 'expert':
-        return <Badge className="bg-emerald-500 hover:bg-emerald-600 border-none shadow-glow-success"><Star className="h-3 w-3 mr-1" /> Expert</Badge>;
+        return <Badge className="bg-success hover:bg-success border-none shadow-glow-success"><Star className="h-3 w-3 mr-1" /> Expert</Badge>;
       case 'advanced':
         return <Badge className="bg-blue-500 hover:bg-blue-600 border-none shadow-glow-primary"><Award className="h-3 w-3 mr-1" /> Sênior</Badge>;
       case 'basic':
