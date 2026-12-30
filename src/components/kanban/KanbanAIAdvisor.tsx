@@ -1,9 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
-import * as React from 'react';
 import { useMemo, useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -199,7 +193,7 @@ export function KanbanAIAdvisor() {
                       </h4>
                       <p className="text-[10px] text-muted-foreground">OS Sugeridas: {s.optimizedSequence.length} jobs</p>
                     </div>
-                    <Badge variant="secondary" className="bg-warning/10 text-warning border-warning/20 gap-1 text-[10px]">
+                    <Badge variant="secondary" className="bg-warning/10 text-warning border-amber-400/20 gap-1 text-[10px]">
                       <Clock className="h-3 w-3" /> -{s.estimatedSavings}min setup
                     </Badge>
                   </div>
@@ -360,10 +354,10 @@ export function KanbanAIAdvisor() {
           <DialogFooter>
             <Button variant="ghost" onClick={() => setShowSettings(false)}>Cancelar</Button>
             <Button onClick={() => {
-              try { localStorage.setItem('alert-thresholds', JSON.stringify({
+              localStorage.setItem('alert-thresholds', JSON.stringify({
                 bottleneckHigh: thresholds.bottleneckHigh,
                 bottleneckRiskMinutes: thresholds.bottleneckMedium // Sync with DroppableColumn key
-              })); } catch { /* quota exceeded */ }
+              }));
               toast.success("Configurações de alerta salvas!");
               setShowSettings(false);
               window.location.reload();
@@ -385,7 +379,7 @@ function AdviceCard({
   severity,
   onClick
 }: {
-  icon: React.ComponentType<{ className?: string }>,
+  icon: any,
   title: string,
   description: string,
   actionLabel: string,
