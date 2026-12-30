@@ -5,7 +5,7 @@ import { useFleetTelemetry } from '@/features/production/hooks/useFleetTelemetry
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import { Activity, Zap, Layers, MousePointer2 } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { clickableProps } from '@/lib/a11y';
@@ -120,12 +120,12 @@ export function FactoryFloorMap() {
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
               <Switch id="heatmap-load" checked={heatmapType === 'load'} onCheckedChange={(val) => setHeatmapType(val ? 'load' : 'none')} />
-              <Label htmlFor="heatmap-load" className="text-[11px] font-bold uppercase cursor-pointer">Carga Nominal</Label>
+              <Label htmlFor="heatmap-load" className="text-[9px] font-bold uppercase cursor-pointer">Carga Nominal</Label>
             </div>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Badge variant="outline" className="gap-2 bg-muted/30 text-muted-foreground border-muted-foreground/20 text-[11px] font-bold">
+          <Badge variant="outline" className="gap-2 bg-muted/30 text-muted-foreground border-muted-foreground/20 text-[9px] font-bold">
             CARGA = OEE REAL DA ULTIMA JANELA
           </Badge>
         </div>
@@ -167,63 +167,65 @@ export function FactoryFloorMap() {
 
             return (
               <div key={machine.id} className="relative group">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <div
-                      {...clickableProps(() => setSelectedMachine(selectedMachine === machine.id ? null : machine.id), { label: `Selecionar máquina ${machine.id}` })}
-                      className={cn(
-                        "w-full aspect-square rounded-lg border-2 flex flex-col items-center justify-center p-4 transition-all duration-500 cursor-pointer relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                        isWorking ? "bg-primary/5 border-primary/40 shadow-glow-primary" : "bg-muted/20 border-border/30 grayscale opacity-70",
-                        heatmapType === 'load' && isWorking && status.load > 90 ? "bg-warning/20 border-warning/60 shadow-[0_0_20px_rgba(245,158,11,0.4)] scale-[1.02]" :
-                        selectedMachine === machine.id ? "border-primary ring-2 ring-primary ring-offset-2 ring-offset-background scale-[1.05] z-50 bg-primary/10" : ""
-                      )}>
-                      {selectedMachine === machine.id && (
-                        <div className="absolute top-1 right-1">
-                          <MousePointer2 className="h-3 w-3 text-primary animate-bounce" />
-                        </div>
-                      )}
-                      <Zap className={cn(
-                        "h-6 w-6 mb-2 transition-transform",
-                        isWorking ? "text-primary animate-pulse" : "text-muted-foreground"
-                      )} />
-                      <span className="text-[10px] font-black uppercase text-center truncate w-full">
-                        {machine.name}
-                      </span>
-                      <Badge variant={isWorking ? "default" : "secondary"} className="mt-2 text-[10px] h-4 px-1">
-                        {isWorking ? 'ATIVO' : 'IDLE'}
-                      </Badge>
-
-                      {isWorking && status.load > 0 && (
-                        <div className="mt-2 w-full space-y-1">
-                          <div className="h-1 w-full bg-background/50 rounded-full overflow-hidden">
-                            <div className={cn("h-full transition-all duration-1000", status.load > 90 ? 'bg-warning' : 'bg-primary')}
-                                 style={{ width: `${status.load}%` }} />
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <div
+                        {...clickableProps(() => setSelectedMachine(selectedMachine === machine.id ? null : machine.id), { label: `Selecionar máquina ${machine.id}` })}
+                        className={cn(
+                          "w-full aspect-square rounded-lg border-2 flex flex-col items-center justify-center p-4 transition-all duration-500 cursor-pointer relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                          isWorking ? "bg-primary/5 border-primary/40 shadow-glow-primary" : "bg-muted/20 border-border/30 grayscale opacity-70",
+                          heatmapType === 'load' && isWorking && status.load > 90 ? "bg-warning/20 border-warning/60 shadow-[0_0_20px_rgba(245,158,11,0.4)] scale-[1.02]" :
+                          selectedMachine === machine.id ? "border-primary ring-2 ring-primary ring-offset-2 ring-offset-background scale-[1.05] z-50 bg-primary/10" : ""
+                        )}>
+                        {selectedMachine === machine.id && (
+                          <div className="absolute top-1 right-1">
+                            <MousePointer2 className="h-3 w-3 text-primary animate-bounce" />
                           </div>
-                        </div>
-                      )}
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <div className="space-y-2 p-1 max-w-[200px]">
-                      <p className="font-bold text-xs uppercase border-b pb-1 mb-1">{machine.name}</p>
-                      {isWorking ? (
-                        <div className="space-y-2">
-                           <div className="p-1.5 rounded bg-primary/10 border border-primary/20">
-                              <p className="text-[10px] font-black text-primary uppercase">OP em Andamento</p>
-                              <p className="text-[10px] font-bold truncate">{String(activeJobs[machine.id]?.order_number ?? 'S/N')}</p>
-                           </div>
-                           <div className="flex items-center gap-4 text-[10px] font-bold">
-                            <div className="flex items-center gap-1">
-                              <Activity className="h-3 w-3 text-primary" /> OEE {status.load.toFixed(1)}%
+                        )}
+                        <Zap className={cn(
+                          "h-6 w-6 mb-2 transition-transform",
+                          isWorking ? "text-primary animate-pulse" : "text-muted-foreground"
+                        )} />
+                        <span className="text-[10px] font-black uppercase text-center truncate w-full">
+                          {machine.name}
+                        </span>
+                        <Badge variant={isWorking ? "default" : "secondary"} className="mt-2 text-[7px] h-3 px-1">
+                          {isWorking ? 'ATIVO' : 'IDLE'}
+                        </Badge>
+
+                        {isWorking && status.load > 0 && (
+                          <div className="mt-2 w-full space-y-1">
+                            <div className="h-1 w-full bg-background/50 rounded-full overflow-hidden">
+                              <div className={cn("h-full transition-all duration-1000", status.load > 90 ? 'bg-warning' : 'bg-primary')}
+                                   style={{ width: `${status.load}%` }} />
                             </div>
                           </div>
-                        </div>
-                      ) : (
-                        <p className="text-[10px] italic text-muted-foreground">Equipamento em Standby</p>
-                      )}
-                    </div>
-                  </TooltipContent>
-                </Tooltip>
+                        )}
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <div className="space-y-2 p-1 max-w-[200px]">
+                        <p className="font-bold text-xs uppercase border-b pb-1 mb-1">{machine.name}</p>
+                        {isWorking ? (
+                          <div className="space-y-2">
+                             <div className="p-1.5 rounded bg-primary/10 border border-primary/20">
+                                <p className="text-[10px] font-black text-primary uppercase">OP em Andamento</p>
+                                <p className="text-[10px] font-bold truncate">{String(activeJobs[machine.id]?.order_number ?? 'S/N')}</p>
+                             </div>
+                             <div className="flex items-center gap-4 text-[10px] font-bold">
+                              <div className="flex items-center gap-1">
+                                <Activity className="h-3 w-3 text-primary" /> OEE {status.load.toFixed(1)}%
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-[10px] italic text-muted-foreground">Equipamento em Standby</p>
+                        )}
+                      </div>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
               </div>
             );
           })}

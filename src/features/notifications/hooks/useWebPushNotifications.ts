@@ -153,12 +153,7 @@ export function useWebPushNotifications() {
 
   // Cancelar inscrição
   const unsubscribe = useCallback(async () => {
-    // Mesmo padrao de usePushNotifications: o desativar nao pode devolver
-    // false em silencio para quem nao esta logado (a tela dizia "desativado").
-    if (!user) {
-      toast.error('Entre na sua conta para desativar as notificações push');
-      return false;
-    }
+    if (!user) return false;
 
     try {
       setIsLoading(true);
@@ -169,18 +164,12 @@ export function useWebPushNotifications() {
       if (subscription) {
         await subscription.unsubscribe();
 
-        // Remover do banco — A.10.49: sem checar o erro, a linha ficava viva
-        // e o push continuava chegando depois de "desativar".
-        const { error: erroDelete } = await supabase
+        // Remover do banco
+        await supabase
           .from('push_subscriptions')
           .delete()
           .eq('user_id', user.id)
           .eq('endpoint', subscription.endpoint);
-
-        if (erroDelete) {
-          toast.error('Não foi possível desativar no servidor — o push continua ativo');
-          return false;
-        }
       }
 
       setIsSubscribed(false);
