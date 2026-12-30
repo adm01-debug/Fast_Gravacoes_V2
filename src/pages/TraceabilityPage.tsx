@@ -550,7 +550,6 @@ export default function TraceabilityPage() {
         jobs={jobs}
         onCreateLot={handleCreateLot}
         isPending={createLot.isPending}
-        valorInicial={novoLoteEmBranco()}
       />
     </MainLayout>
   );
