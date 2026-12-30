@@ -1,5 +1,5 @@
 import { Target } from 'lucide-react';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { CardDescription } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -11,11 +11,9 @@ interface ExecutiveGoalDialogProps {
   tempGoal: string;
   onTempGoalChange: (value: string) => void;
   onSave: () => void;
-  /** Etapa 197: a gravacao agora vai ao banco, entao o botao precisa esperar. */
-  isSaving?: boolean;
 }
 
-export function ExecutiveGoalDialog({ open, onOpenChange, tempGoal, onTempGoalChange, onSave, isSaving = false }: ExecutiveGoalDialogProps) {
+export function ExecutiveGoalDialog({ open, onOpenChange, tempGoal, onTempGoalChange, onSave }: ExecutiveGoalDialogProps) {
   return (
     <>
 <Dialog open={open} onOpenChange={onOpenChange}>
@@ -25,10 +23,7 @@ export function ExecutiveGoalDialog({ open, onOpenChange, tempGoal, onTempGoalCh
                 <Target className="h-5 w-5 text-primary" />
                 Configuração de Metas Executivas
               </DialogTitle>
-              <CardDescription>
-                A meta de OEE é da empresa e fica salva nas configurações do negócio — vale para
-                todas as telas que a usam, não só para este painel.
-              </CardDescription>
+              <CardDescription>Defina as metas estratégicas para o dashboard consolidado.</CardDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="grid grid-cols-4 items-center gap-4">
@@ -46,9 +41,7 @@ export function ExecutiveGoalDialog({ open, onOpenChange, tempGoal, onTempGoalCh
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-              <LoadingButton onClick={onSave} isLoading={isSaving}>
-                {isSaving ? 'Salvando…' : 'Salvar Alterações'}
-              </LoadingButton>
+              <Button onClick={onSave}>Salvar Alterações</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
