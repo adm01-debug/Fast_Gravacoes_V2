@@ -1,139 +1,253 @@
-import { useState, useMemo, useCallback } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useEffect, useState, useCallback } from 'react';
+import { DbJob } from './useJobs';
+import { 
+  STALE_TIMES, 
+  defaultQueryOptions, 
+  calculateRange, 
+  createPaginatedResult,
+  DEFAULT_PAGE_SIZE,
+  type PaginatedResult 
+} from '@/lib/queryConfig';
+import { showErrorToast, createAppError } from '@/lib/errorHandling';
 
-export interface PaginationOptions {
-  page: number;
-  pageSize: number;
-  sortBy: string;
-  sortOrder: 'asc' | 'desc';
-  search: string;
-  filters: Record<string, string | string[]>;
+export interface JobFilters {
+  status?: DbJob['status'] | DbJob['status'][];
+  techniqueId?: string;
+  machineId?: string;
+  clientSearch?: string;
+  orderSearch?: string;
+  dateFrom?: string;
+  dateTo?: string;
 }
 
-export interface PaginatedResult<T> {
-  data: T[];
-  totalCount: number;
-  totalPages: number;
-  currentPage: number;
-  pageSize: number;
-  hasNextPage: boolean;
-  hasPreviousPage: boolean;
+export interface UsePaginatedJobsOptions {
+  page?: number;
+  pageSize?: number;
+  filters?: JobFilters;
+  enabled?: boolean;
 }
 
-const DEFAULT_OPTIONS: PaginationOptions = {
-  page: 1,
-  pageSize: 20,
-  sortBy: 'created_at',
-  sortOrder: 'desc',
-  search: '',
-  filters: {},
-};
+export function usePaginatedJobs(options: UsePaginatedJobsOptions = {}) {
+  const {
+    page: initialPage = 1,
+    pageSize = DEFAULT_PAGE_SIZE,
+    filters = {},
+    enabled = true,
+  } = options;
 
-export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
-  const [options, setOptions] = useState<PaginationOptions>({
-    ...DEFAULT_OPTIONS,
-    ...initialOptions,
-  });
+  const [page, setPage] = useState(initialPage);
+  const queryClient = useQueryClient();
 
-  const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['paginated-jobs', options],
-    queryFn: async () => {
-      const { page, pageSize, sortBy, sortOrder, search, filters } = options;
-      const from = (page - 1) * pageSize;
-      const to = from + pageSize - 1;
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setPage(1);
+  }, [JSON.stringify(filters)]);
 
-      let query = (supabase
-        .from('jobs') as any)
-        .select('*', { count: 'exact' });
+  const queryKey = ['jobs-paginated', page, pageSize, filters];
 
-      // Apply search
-      if (search.trim()) {
-        query = query.or(
-          `client.ilike.%${search}%,product.ilike.%${search}%,order_number.ilike.%${search}%`
-        );
-      }
-
-      // Apply filters
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value && value.length > 0) {
-          if (Array.isArray(value)) {
-            query = query.in(key as any, value);
-          } else {
-            query = query.eq(key as any, value);
-          }
-        }
-      });
-
-      // Apply sorting and pagination
-      query = query
-        .order(sortBy as any, { ascending: sortOrder === 'asc' })
+  const query = useQuery({
+    queryKey,
+    queryFn: async (): Promise<PaginatedResult<DbJob>> => {
+      const { from, to } = calculateRange(page, pageSize);
+      
+      // Build the query
+      let countQuery = supabase
+        .from('jobs')
+        .select('*', { count: 'exact', head: true });
+      
+      let dataQuery = supabase
+        .from('jobs')
+        .select('*')
+        .order('created_at', { ascending: false })
         .range(from, to);
 
-      const { data: jobs, error, count } = await query;
+      // Apply filters to both queries
+      if (filters.status) {
+        const statuses = Array.isArray(filters.status) ? filters.status : [filters.status];
+        countQuery = countQuery.in('status', statuses);
+        dataQuery = dataQuery.in('status', statuses);
+      }
+      
+      if (filters.techniqueId) {
+        countQuery = countQuery.eq('technique_id', filters.techniqueId);
+        dataQuery = dataQuery.eq('technique_id', filters.techniqueId);
+      }
+      
+      if (filters.machineId) {
+        countQuery = countQuery.eq('machine_id', filters.machineId);
+        dataQuery = dataQuery.eq('machine_id', filters.machineId);
+      }
+      
+      if (filters.clientSearch) {
+        const search = `%${filters.clientSearch}%`;
+        countQuery = countQuery.ilike('client', search);
+        dataQuery = dataQuery.ilike('client', search);
+      }
+      
+      if (filters.orderSearch) {
+        const search = `%${filters.orderSearch}%`;
+        countQuery = countQuery.ilike('order_number', search);
+        dataQuery = dataQuery.ilike('order_number', search);
+      }
+      
+      if (filters.dateFrom) {
+        countQuery = countQuery.gte('scheduled_date', filters.dateFrom);
+        dataQuery = dataQuery.gte('scheduled_date', filters.dateFrom);
+      }
+      
+      if (filters.dateTo) {
+        countQuery = countQuery.lte('scheduled_date', filters.dateTo);
+        dataQuery = dataQuery.lte('scheduled_date', filters.dateTo);
+      }
 
-      if (error) throw error;
+      // Execute both queries in parallel
+      const [countResult, dataResult] = await Promise.all([
+        countQuery,
+        dataQuery,
+      ]);
 
-      const totalCount = count ?? 0;
-      const totalPages = Math.ceil(totalCount / pageSize);
+      if (countResult.error) throw countResult.error;
+      if (dataResult.error) throw dataResult.error;
 
-      return {
-        data: jobs ?? [],
-        totalCount,
-        totalPages,
-        currentPage: page,
-        pageSize,
-        hasNextPage: page < totalPages,
-        hasPreviousPage: page > 1,
-      };
+      const totalCount = countResult.count ?? 0;
+      const data = dataResult.data as DbJob[];
+
+      return createPaginatedResult(data, totalCount, page, pageSize);
     },
+    ...defaultQueryOptions,
+    staleTime: STALE_TIMES.DYNAMIC,
+    placeholderData: keepPreviousData,
+    enabled,
   });
 
-  const goToPage = useCallback((page: number) => {
-    setOptions(prev => ({ ...prev, page }));
-  }, []);
+  // Handle errors with toast
+  useEffect(() => {
+    if (query.error) {
+      showErrorToast(query.error, 'Erro ao carregar jobs');
+    }
+  }, [query.error]);
+
+  // Subscribe to realtime updates
+  useEffect(() => {
+    if (!enabled) return;
+
+    const channel = supabase
+      .channel('jobs-paginated-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'jobs'
+        },
+        () => {
+          // Invalidate current page and prefetch
+          queryClient.invalidateQueries({ queryKey: ['jobs-paginated'] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient, enabled]);
+
+  // Prefetch next page
+  useEffect(() => {
+    if (query.data?.hasNextPage) {
+      const nextPageKey = ['jobs-paginated', page + 1, pageSize, filters];
+      queryClient.prefetchQuery({
+        queryKey: nextPageKey,
+        queryFn: async () => {
+          const { from, to } = calculateRange(page + 1, pageSize);
+          
+          let dataQuery = supabase
+            .from('jobs')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .range(from, to);
+
+          // Apply same filters
+          if (filters.status) {
+            const statuses = Array.isArray(filters.status) ? filters.status : [filters.status];
+            dataQuery = dataQuery.in('status', statuses);
+          }
+          if (filters.techniqueId) {
+            dataQuery = dataQuery.eq('technique_id', filters.techniqueId);
+          }
+          if (filters.machineId) {
+            dataQuery = dataQuery.eq('machine_id', filters.machineId);
+          }
+
+          const { data, error } = await dataQuery;
+          if (error) throw error;
+
+          return createPaginatedResult(
+            data as DbJob[],
+            query.data?.totalCount ?? 0,
+            page + 1,
+            pageSize
+          );
+        },
+        staleTime: STALE_TIMES.DYNAMIC,
+      });
+    }
+  }, [page, pageSize, filters, query.data, queryClient]);
+
+  // Navigation helpers
+  const goToPage = useCallback((newPage: number) => {
+    if (newPage >= 1 && (!query.data || newPage <= query.data.totalPages)) {
+      setPage(newPage);
+    }
+  }, [query.data]);
 
   const nextPage = useCallback(() => {
-    setOptions(prev => ({ ...prev, page: prev.page + 1 }));
-  }, []);
+    if (query.data?.hasNextPage) {
+      setPage(p => p + 1);
+    }
+  }, [query.data]);
 
   const previousPage = useCallback(() => {
-    setOptions(prev => ({ ...prev, page: Math.max(1, prev.page - 1) }));
-  }, []);
+    if (query.data?.hasPreviousPage) {
+      setPage(p => p - 1);
+    }
+  }, [query.data]);
 
-  const setPageSize = useCallback((pageSize: number) => {
-    setOptions(prev => ({ ...prev, pageSize, page: 1 }));
-  }, []);
+  const firstPage = useCallback(() => setPage(1), []);
 
-  const setSort = useCallback((sortBy: string, sortOrder: 'asc' | 'desc' = 'desc') => {
-    setOptions(prev => ({ ...prev, sortBy, sortOrder, page: 1 }));
-  }, []);
-
-  const setSearch = useCallback((search: string) => {
-    setOptions(prev => ({ ...prev, search, page: 1 }));
-  }, []);
-
-  const setFilters = useCallback((filters: Record<string, string | string[]>) => {
-    setOptions(prev => ({ ...prev, filters, page: 1 }));
-  }, []);
-
-  const resetOptions = useCallback(() => {
-    setOptions({ ...DEFAULT_OPTIONS, ...initialOptions });
-  }, [initialOptions]);
+  const lastPage = useCallback(() => {
+    if (query.data) {
+      setPage(query.data.totalPages);
+    }
+  }, [query.data]);
 
   return {
-    ...data,
-    isLoading,
-    error,
-    refetch,
-    options,
+    // Query state
+    data: query.data?.data ?? [],
+    totalCount: query.data?.totalCount ?? 0,
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    isError: query.isError,
+    error: query.error ? createAppError(query.error) : null,
+    
+    // Pagination state
+    page,
+    pageSize,
+    totalPages: query.data?.totalPages ?? 0,
+    hasNextPage: query.data?.hasNextPage ?? false,
+    hasPreviousPage: query.data?.hasPreviousPage ?? false,
+    
+    // Navigation
     goToPage,
     nextPage,
     previousPage,
-    setPageSize,
-    setSort,
-    setSearch,
-    setFilters,
-    resetOptions,
+    firstPage,
+    lastPage,
+    setPage,
+    
+    // Refetch
+    refetch: query.refetch,
   };
 }
