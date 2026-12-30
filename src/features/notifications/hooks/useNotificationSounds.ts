@@ -1,20 +1,11 @@
 import { useCallback, useRef } from 'react';
+import { isSoundEnabled } from '@/lib/soundFeedback';
 
 type BrowserAudioWindow = Window & {
   AudioContext?: typeof AudioContext;
   webkitAudioContext?: typeof AudioContext;
 };
 
-const createBrowserAudioContext = (): AudioContext => {
-  const audioWindow = window as BrowserAudioWindow;
-  const AudioContextConstructor = audioWindow.AudioContext ?? audioWindow.webkitAudioContext;
-
-  if (!AudioContextConstructor) {
-    throw new Error('AudioContext não suportado neste navegador.');
-  }
-
-  return new AudioContextConstructor();
-};
 
 type SoundType = 'delayed' | 'buffer' | 'bottleneck' | 'statusChange' | 'complete' | 'scan' | 'alert';
 
@@ -122,7 +113,9 @@ export const useNotificationSounds = () => {
   }, [getAudioContext]);
 
   const playSound = useCallback((soundType: SoundType) => {
-    if (!isEnabledRef.current) return;
+    // Opt-out unificado (user-preferences + app-settings-<uid>) em cima da
+    // chave própria 'notification_sounds_enabled' — qualquer um silencia.
+    if (!isEnabledRef.current || !isSoundEnabled()) return;
 
     const config = soundConfigs[soundType];
     if (!config) return;
