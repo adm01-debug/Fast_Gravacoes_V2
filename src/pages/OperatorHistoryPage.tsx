@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { useSchedulingData } from '@/features/jobs';
-import { useAuth } from '@/features/auth';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   History,
   Play,
@@ -37,7 +37,7 @@ interface ActionEntry {
 }
 
 export default function OperatorHistoryPage() {
-  const { jobs, machines, getOperatorById } = useSchedulingData();
+  const { jobs, machines } = useSchedulingData();
   const [periodDays, setPeriodDays] = useState('7');
   const [selectedOperator, setSelectedOperator] = useState<string>('all');
 
@@ -52,11 +52,10 @@ export default function OperatorHistoryPage() {
 
       // Job started
       if (job.actual_start_time && isAfter(new Date(job.actual_start_time), cutoff)) {
-        const operator = getOperatorById(job.operator_id);
         entries.push({
           id: `start-${job.id}`,
           timestamp: job.actual_start_time,
-          operatorName: operator?.full_name || 'Operador',
+          operatorName: 'Operador',
           action: 'Iniciou produção',
           jobOrderNumber: job.order_number,
           jobProduct: job.product,
@@ -68,11 +67,10 @@ export default function OperatorHistoryPage() {
 
       // Job finished
       if (job.actual_end_time && isAfter(new Date(job.actual_end_time), cutoff)) {
-        const operator = getOperatorById(job.operator_id);
         entries.push({
           id: `finish-${job.id}`,
           timestamp: job.actual_end_time,
-          operatorName: operator?.full_name || 'Operador',
+          operatorName: 'Operador',
           action: 'Finalizou produção',
           jobOrderNumber: job.order_number,
           jobProduct: job.product,
@@ -102,11 +100,10 @@ export default function OperatorHistoryPage() {
 
       // Job paused
       if (job.status === 'paused' && isAfter(new Date(job.updated_at), cutoff)) {
-        const operator = getOperatorById(job.operator_id);
         entries.push({
           id: `pause-${job.id}`,
           timestamp: job.updated_at,
-          operatorName: operator?.full_name || 'Operador',
+          operatorName: 'Operador',
           action: 'Pausou produção',
           jobOrderNumber: job.order_number,
           jobProduct: job.product,
@@ -228,7 +225,7 @@ export default function OperatorHistoryPage() {
                           {entry.jobOrderNumber}
                         </Badge>
                         <span className="text-xs text-muted-foreground truncate">
-                          {entry.jobProduct} • <span className="font-bold text-primary/80">{entry.operatorName}</span>
+                          {entry.jobProduct}
                         </span>
                       </div>
 
