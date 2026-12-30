@@ -11,8 +11,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { ProductionLot, useTraceabilityMutations, type LotQualityInspection } from '@/features/inventory';
 import { supabase } from '@/integrations/supabase/client';
-import { uploadOwnedFile } from '@/lib/storage';
-import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { toast } from 'sonner';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 
@@ -62,14 +60,20 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
         const fileExt = file.name.split('.').pop();
         const fileName = `inspections/${lot.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
-        try {
-          // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
-          const upload = await uploadOwnedFile('production-photos', fileName, file);
-          uploadedUrls.push(upload.path);
-        } catch (uploadError) {
+        const { error: uploadError } = await supabase.storage
+          .from('production-photos')
+          .upload(fileName, file);
+
+        if (uploadError) {
           toast.error(`Erro ao enviar foto: ${file.name}`);
           continue;
         }
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('production-photos')
+          .getPublicUrl(fileName);
+
+        uploadedUrls.push(publicUrl);
       }
 
       setNewInspection(prev => ({
@@ -174,9 +178,8 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                 <div className="grid grid-cols-4 gap-2">
                   {newInspection.photos.map((photo, index) => (
                     <div key={index} className="relative group aspect-square">
-                      <StoredEvidenceImage
-                        stored={photo}
-                        bucket="production-photos"
+                      <img
+                        src={photo}
                         alt={`Inspeção ${index + 1}`}
                         className="w-full h-full object-cover rounded-md border"
                       />
@@ -224,9 +227,8 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                         <Dialog key={idx}>
                           <DialogTrigger asChild>
                             <div className="relative cursor-zoom-in group">
-                              <StoredEvidenceImage
-                                stored={photo}
-                                bucket="production-photos"
+                              <img
+                                src={photo}
                                 alt="Evidência"
                                 className="h-16 w-16 object-cover rounded-md border border-border/50 transition-transform group-hover:scale-105"
                               />
@@ -236,7 +238,7 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                             </div>
                           </DialogTrigger>
                           <DialogContent className="max-w-3xl p-1 bg-transparent border-none">
-                            <StoredEvidenceImage stored={photo} bucket="production-photos" alt="Evidência Ampliada" className="w-full h-auto rounded-lg shadow-2xl" />
+                            <img src={photo} alt="Evidência Ampliada" className="w-full h-auto rounded-lg shadow-2xl" />
                           </DialogContent>
                         </Dialog>
                       ))}
