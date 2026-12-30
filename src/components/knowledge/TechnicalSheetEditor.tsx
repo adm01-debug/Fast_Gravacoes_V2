@@ -10,8 +10,9 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Save, X } from 'lucide-react';
 import { useTechnicalSheetDetails, useTechnicalSheetMutations, ProductCategory, Material } from '@/hooks/useTechnicalSheets';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { useMachines } from '@/features/production';
 import { EditorBasicInfo } from './editor/EditorBasicInfo';
 import { EditorStepsSection } from './editor/EditorStepsSection';
 import { EditorMaterialsSection } from './editor/EditorMaterialsSection';
@@ -28,7 +29,7 @@ interface TechnicalSheetEditorProps {
 export const TechnicalSheetEditor = ({ sheetId, techniques, categories, materials, onClose }: TechnicalSheetEditorProps) => {
   const isNew = !sheetId;
   const { sheet, steps, sheetMaterials, tips, isLoading } = useTechnicalSheetDetails(sheetId || null);
-  const { createSheet, updateSheet, addStep, updateStep, deleteStep, addMaterial, deleteMaterial, addTip, deleteTip } = useTechnicalSheetMutations();
+  const { createSheet, updateSheet, addStep, deleteStep, addMaterial, deleteMaterial, addTip, deleteTip } = useTechnicalSheetMutations();
 
   const [formData, setFormData] = useState({
     technique_id: '', product_category_id: '', material_id: '',
@@ -48,9 +49,14 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
     version: '1'
   });
 
-  // Mesma leitura de machinesService.getActive() (etapa 044): antes era uma
-  // consulta propria sob a chave ['machines'], que colidia com a lista completa.
-  const { data: machines = [] } = useMachines();
+  const { data: machines = [] } = useQuery({
+    queryKey: ['machines'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('machines').select('*').eq('is_active', true);
+      if (error) throw error;
+      return data;
+    }
+  });
 
   useEffect(() => {
     if (sheet) {
@@ -160,7 +166,7 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
             {!isNew && sheetId && (
               <>
                 <Separator />
-                <EditorStepsSection steps={steps} sheetId={sheetId} onAddStep={(s) => addStep.mutateAsync(s)} onUpdateStep={(s) => updateStep.mutateAsync(s)} onDeleteStep={(id) => deleteStep.mutate(id)} isAdding={addStep.isPending} isUpdating={updateStep.isPending} />
+                <EditorStepsSection steps={steps} sheetId={sheetId} onAddStep={(s) => addStep.mutateAsync(s)} onDeleteStep={(id) => deleteStep.mutate(id)} isAdding={addStep.isPending} />
                 <Separator />
                 <EditorMaterialsSection materials={sheetMaterials} sheetId={sheetId} onAdd={(m) => addMaterial.mutateAsync(m)} onDelete={(id) => deleteMaterial.mutate(id)} isAdding={addMaterial.isPending} />
                 <Separator />
