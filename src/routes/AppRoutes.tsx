@@ -50,6 +50,7 @@ const ABCCostingDashboard = lazyWithRetry(() => import("@/pages/ABCCostingDashbo
 const TPMDashboard = lazyWithRetry(() => import("@/pages/TPMDashboard"));
 const MLPredictionsDashboard = lazyWithRetry(() => import("@/pages/MLPredictionsDashboard"));
 const BIDashboard = lazyWithRetry(() => import("@/pages/BIDashboard"));
+const CodeQualityDashboard = lazyWithRetry(() => import("@/pages/CodeQualityDashboard"));
 const NotificationsPage = lazyWithRetry(() => import("@/pages/NotificationsPage"));
 const TraceabilityPage = lazyWithRetry(() => import("@/pages/TraceabilityPage"));
 const SPCDashboard = lazyWithRetry(() => import("@/pages/SPCDashboard"));
@@ -71,7 +72,6 @@ const AdminTelemetriaPage = lazyWithRetry(() => import("@/pages/AdminTelemetriaP
 const SystemMonitoringPage = lazyWithRetry(() => import("@/pages/SystemMonitoringPage"));
 const SystemStatusPage = lazyWithRetry(() => import("@/pages/SystemStatusPage"));
 const AuditTrailPage = lazyWithRetry(() => import("@/pages/AuditTrailPage"));
-const ArchivedJobsPage = lazyWithRetry(() => import("@/pages/ArchivedJobsPage"));
 const DigitalTwin = lazyWithRetry(() => import("@/pages/DigitalTwin"));
 const LogisticsPage = lazyWithRetry(() => import("@/pages/LogisticsPage"));
 const PublicTrackingPage = lazyWithRetry(() => import("@/pages/PublicTrackingPage"));
@@ -109,21 +109,19 @@ function ProtectedPage({
   children,
   fallback,
   allowedRoles,
-  requiredPermission,
   direction = 'forward',
   transitionPreset,
 }: {
   children: React.ReactNode;
   fallback: React.ReactNode;
   allowedRoles?: AppRole[];
-  requiredPermission?: string;
   direction?: 'forward' | 'backward';
   transitionPreset?: TransitionPreset;
 }) {
   const { pathname } = useLocation();
   const preset = transitionPreset ?? resolveRoutePreset(pathname);
   return (
-    <ProtectedRoute allowedRoles={allowedRoles} requiredPermission={requiredPermission}>
+    <ProtectedRoute allowedRoles={allowedRoles}>
       <PageTransition direction={direction} preset={preset}>
         <Suspense fallback={fallback}>{children}</Suspense>
       </PageTransition>
@@ -189,7 +187,7 @@ export function AnimatedRoutes() {
         {/* Public routes */}
         <Route path="/auth" element={<PublicPage direction={direction} fallback={<AuthPageSkeleton />}><AuthPage /></PublicPage>} />
         <Route path="/reset-password" element={<PublicPage direction={direction} fallback={<AuthPageSkeleton />}><ResetPasswordPage /></PublicPage>} />
-        <Route path="/design-system" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><DesignSystemPage /></ProtectedPage>} />
+        <Route path="/design-system" element={<PublicPage direction={direction} fallback={<DashboardPageSkeleton />}><DesignSystemPage /></PublicPage>} />
         <Route path="/install" element={<PublicPage direction={direction} fallback={<DashboardPageSkeleton />}><InstallAppPage /></PublicPage>} />
         <Route path="/track" element={<PublicPage direction={direction} fallback={<DashboardPageSkeleton />}><PublicTrackingPage /></PublicPage>} />
 
@@ -203,7 +201,7 @@ export function AnimatedRoutes() {
 
         {/* Operations */}
         <Route path="/pending" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator']}><PendingQueue /></ProtectedPage>} />
-        <Route path="/alerts" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />} requiredPermission="alerts:read"><AlertsDashboard /></ProtectedPage>} />
+        <Route path="/alerts" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><AlertsDashboard /></ProtectedPage>} />
         <Route path="/kanban" element={<ProtectedPage direction={direction} fallback={<KanbanPageSkeleton />} allowedRoles={['coordinator', 'manager', 'operator']}><KanbanBoard /></ProtectedPage>} />
         <Route path="/new-job" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']}><NewJobPage /></ProtectedPage>} />
         <Route path="/packaging" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager', 'operator']}><PackagingDashboard /></ProtectedPage>} />
@@ -213,7 +211,7 @@ export function AnimatedRoutes() {
         <Route path="/kpis" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><KPIDashboard /></ProtectedPage>} />
         <Route path="/efficiency" element={<ProtectedPage direction={direction} fallback={<EfficiencyPageSkeleton />} allowedRoles={['coordinator', 'manager']}><EfficiencyDashboard /></ProtectedPage>} />
         <Route path="/oee" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><OEEDashboard /></ProtectedPage>} />
-        <Route path="/spc" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="spc:read"><SPCDashboard /></ProtectedPage>} />
+        <Route path="/spc" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SPCDashboard /></ProtectedPage>} />
         <Route path="/executive" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['manager', 'coordinator']}><ExecutiveDashboard /></ProtectedPage>} />
         <Route path="/bi" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['manager', 'coordinator']}><BIDashboard /></ProtectedPage>} />
         <Route path="/report-builder" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['manager', 'coordinator']}><ReportBuilderPage /></ProtectedPage>} />
@@ -237,8 +235,8 @@ export function AnimatedRoutes() {
         {/* Resources */}
         <Route path="/machines" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MachinesPage /></ProtectedPage>} />
         <Route path="/machines/compare" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MachineComparisonPage /></ProtectedPage>} />
-        <Route path="/energy" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="energy:read"><EnergyDashboard /></ProtectedPage>} />
-        <Route path="/inventory" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="inventory:read"><InventoryPage /></ProtectedPage>} />
+        <Route path="/energy" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><EnergyDashboard /></ProtectedPage>} />
+        <Route path="/inventory" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><InventoryPage /></ProtectedPage>} />
 
         {/* Quality & Traceability */}
         <Route path="/traceability" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><TraceabilityPage /></ProtectedPage>} />
@@ -247,22 +245,22 @@ export function AnimatedRoutes() {
         {/* Knowledge & Documents */}
         <Route path="/assistant" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><TechnicalAssistantPage /></ProtectedPage>} />
         <Route path="/knowledge" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />}><TechnicalKnowledgeBase /></ProtectedPage>} />
-        <Route path="/documents" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager', 'admin']}><DocumentsPage /></ProtectedPage>} />
+        <Route path="/documents" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />}><DocumentsPage /></ProtectedPage>} />
 
         {/* Tools */}
         <Route path="/scanner" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><QRScannerPage /></ProtectedPage>} />
-        <Route path="/shift-handover" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />} requiredPermission="shifts:read"><ShiftHandoverPage /></ProtectedPage>} />
-        <Route path="/gamification" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} requiredPermission="gamification:read"><GamificationPage /></ProtectedPage>} />
+        <Route path="/shift-handover" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><ShiftHandoverPage /></ProtectedPage>} />
+        <Route path="/gamification" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />}><GamificationPage /></ProtectedPage>} />
         <Route path="/notifications" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><NotificationsPage /></ProtectedPage>} />
 
         {/* Admin */}
         <Route path="/mfa-enrollment" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><MfaEnrollmentPage /></ProtectedPage>} />
-        <Route path="/integrations/bitrix24" element={<ProtectedPage direction={direction} fallback={<TablePageSkeleton />} allowedRoles={['coordinator']} requiredPermission="bitrix:read"><Bitrix24ConfigPage /></ProtectedPage>} />
+        <Route path="/integrations/bitrix24" element={<ProtectedPage direction={direction} fallback={<TablePageSkeleton />} allowedRoles={['coordinator']}><Bitrix24ConfigPage /></ProtectedPage>} />
         <Route path="/settings" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SettingsPage /></ProtectedPage>} />
-        <Route path="/security" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="security:read"><SecurityDashboard /></ProtectedPage>} />
-        <Route path="/audit" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="audit:read"><AuditTrailPage /></ProtectedPage>} />
-        <Route path="/archived-jobs" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><ArchivedJobsPage /></ProtectedPage>} />
+        <Route path="/security" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SecurityDashboard /></ProtectedPage>} />
+        <Route path="/audit" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><AuditTrailPage /></ProtectedPage>} />
         <Route path="/master-api" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MasterAPIPage /></ProtectedPage>} />
+        <Route path="/code-quality" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><CodeQualityDashboard /></ProtectedPage>} />
         <Route path="/admin/telemetria" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><AdminTelemetriaPage /></ProtectedPage>} />
         <Route path="/admin/monitoring" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SystemMonitoringPage /></ProtectedPage>} />
         <Route path="/status" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />}><SystemStatusPage /></ProtectedPage>} />
