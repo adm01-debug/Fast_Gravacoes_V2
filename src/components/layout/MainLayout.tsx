@@ -1,4 +1,5 @@
-import { ReactNode, lazy, Suspense } from 'react';
+import { ReactNode, Suspense, useEffect } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useLocation, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Bell } from 'lucide-react';
@@ -15,20 +16,22 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 
 // Lazy-load non-critical layout components
-const AssistantButton = lazy(() => import('../assistant/AssistantButton').then(m => ({ default: m.AssistantButton })));
-const NotificationIntegrator = lazy(() => import('@/features/notifications').then(m => ({ default: m.NotificationIntegrator })));
-const RealtimeIndicator = lazy(() => import('../dashboard/RealtimeIndicator').then(m => ({ default: m.RealtimeIndicator })));
-const OperatorMachinesIndicator = lazy(() => import('./OperatorMachinesIndicator').then(m => ({ default: m.OperatorMachinesIndicator })));
-const QuickFavoritesBar = lazy(() => import('./QuickFavoritesBar').then(m => ({ default: m.QuickFavoritesBar })));
-const OfflineReadyIndicator = lazy(() => import('../offline/OfflineReadyIndicator').then(m => ({ default: m.OfflineReadyIndicator })));
-const MobileNavigation = lazy(() => import('../navigation/MobileNavigation').then(m => ({ default: m.MobileNavigation })));
-const MobileQuickActions = lazy(() => import('../navigation/MobileQuickActions').then(m => ({ default: m.MobileQuickActions })));
+const AssistantButton = lazyWithRetry(() => import('../assistant/AssistantButton').then(m => ({ default: m.AssistantButton })));
+const NotificationIntegrator = lazyWithRetry(() => import('@/features/notifications').then(m => ({ default: m.NotificationIntegrator })));
+const RealtimeIndicator = lazyWithRetry(() => import('../dashboard/RealtimeIndicator').then(m => ({ default: m.RealtimeIndicator })));
+const OperatorMachinesIndicator = lazyWithRetry(() => import('./OperatorMachinesIndicator').then(m => ({ default: m.OperatorMachinesIndicator })));
+const QuickFavoritesBar = lazyWithRetry(() => import('./QuickFavoritesBar').then(m => ({ default: m.QuickFavoritesBar })));
+const OfflineReadyIndicator = lazyWithRetry(() => import('../offline/OfflineReadyIndicator').then(m => ({ default: m.OfflineReadyIndicator })));
+const MobileNavigation = lazyWithRetry(() => import('../navigation/MobileNavigation').then(m => ({ default: m.MobileNavigation })));
+const MobileQuickActions = lazyWithRetry(() => import('../navigation/MobileQuickActions').then(m => ({ default: m.MobileQuickActions })));
 
-const SystemOnboarding = lazy(() => import('../onboarding/SystemOnboarding').then(m => ({ default: m.SystemOnboarding })));
-const Breadcrumbs = lazy(() => import('../navigation/Breadcrumbs').then(m => ({ default: m.Breadcrumbs })));
-const BackButton = lazy(() => import('../navigation/BackButton').then(m => ({ default: m.BackButton })));
-const SwipeIndicator = lazy(() => import('../navigation/SwipeIndicator').then(m => ({ default: m.SwipeIndicator })));
-const TopProgressBar = lazy(() => import('../navigation/TopProgressBar').then(m => ({ default: m.TopProgressBar })));
+const SystemOnboarding = lazyWithRetry(() => import('../onboarding/SystemOnboarding').then(m => ({ default: m.SystemOnboarding })));
+const Breadcrumbs = lazyWithRetry(() => import('../navigation/Breadcrumbs').then(m => ({ default: m.Breadcrumbs })));
+const BackButton = lazyWithRetry(() => import('../navigation/BackButton').then(m => ({ default: m.BackButton })));
+const SwipeIndicator = lazyWithRetry(() => import('../navigation/SwipeIndicator').then(m => ({ default: m.SwipeIndicator })));
+const TopProgressBar = lazyWithRetry(() => import('../navigation/TopProgressBar').then(m => ({ default: m.TopProgressBar })));
+const DialogHistoryGuard = lazyWithRetry(() => import('../navigation/DialogHistoryGuard').then(m => ({ default: m.DialogHistoryGuard })));
+const KeyboardShortcutsDialog = lazyWithRetry(() => import('../navigation/KeyboardShortcutsDialog').then(m => ({ default: m.KeyboardShortcutsDialog })));
 
 
 
@@ -36,7 +39,10 @@ import { useDevice } from '@/hooks/use-device';
 import { cn } from '@/lib/utils';
 import { useNavigationHotkeys } from '@/hooks/use-navigation-hotkeys';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
-import { useNavigate } from 'react-router-dom';
+import { useSmartBack } from '@/hooks/use-smart-back';
+import { useDirtyGuard } from '@/contexts/DirtyFormContext';
+import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
+import { trackNavBack } from '@/lib/navTelemetry';
 
 
 
@@ -50,8 +56,9 @@ const EmptyFallback = null;
 export function MainLayout({ children }: MainLayoutProps) {
   const { isMobile, prefersReducedMotion } = useDevice();
   const location = useLocation();
-  const navigate = useNavigate();
   const { unreadCount } = useNotifications();
+  const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
+  const { confirmIfDirty } = useDirtyGuard();
 
 
   // Dynamic page title for SEO
@@ -60,11 +67,28 @@ export function MainLayout({ children }: MainLayoutProps) {
   // Navigation global hotkeys
   useNavigationHotkeys();
 
+  // Deep-link com foco (?focus=<id> → scroll + destaque no item)
+  useDeepLinkFocus();
+
+  // Acessibilidade: ao trocar de rota, move o foco para o h1 da página
+  // para leitores de tela anunciarem o novo contexto.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const heading = document.querySelector<HTMLElement>('#main-content-scroll h1');
+      if (heading) {
+        heading.setAttribute('tabindex', '-1');
+        heading.focus({ preventScroll: true });
+      }
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [location.pathname]);
+
   // Swipe to back on mobile
   const { ref: swipeRef } = useSwipeGesture({
     onSwipeRight: () => {
       if (isMobile && location.pathname !== '/' && location.pathname !== '/auth') {
-        navigate(-1);
+        trackNavBack('swipe', hasInternalEntry ? 'history' : 'fallback');
+        confirmIfDirty(goBack);
       }
     },
     threshold: 80,
@@ -82,6 +106,12 @@ export function MainLayout({ children }: MainLayoutProps) {
         <SkipLinks />
         <Suspense fallback={null}>
           <TopProgressBar />
+        </Suspense>
+        <Suspense fallback={null}>
+          <DialogHistoryGuard />
+        </Suspense>
+        <Suspense fallback={null}>
+          <KeyboardShortcutsDialog />
         </Suspense>
 
         {/* Sidebar - hidden on mobile, shown on tablet+ */}
@@ -186,7 +216,7 @@ export function MainLayout({ children }: MainLayoutProps) {
               </div>
               
               <div className="hidden sm:flex items-center gap-4">
-                <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground bg-muted/30 px-3 py-1.5 rounded-full border border-border/40 shadow-inner">
+                <div className="flex items-center gap-2 text-xs font-medium text-foreground/70 bg-muted/30 px-3 py-1.5 rounded-full border border-border/40 shadow-inner">
                   <span className="relative flex h-2 w-2" aria-hidden="true">
                     <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-success"></span>

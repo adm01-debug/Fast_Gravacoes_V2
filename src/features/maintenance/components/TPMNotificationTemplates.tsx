@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Save, Mail, MessageCircle, Info, Rocket, Eye, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 import { cn } from '@/lib/utils';
 
 interface Template {
@@ -48,6 +49,9 @@ export function TPMNotificationTemplates() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tpm-notification-templates'] });
       toast.success('Rascunho salvo com sucesso');
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao salvar rascunho');
     }
   });
 
@@ -76,6 +80,9 @@ export function TPMNotificationTemplates() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tpm-notification-templates'] });
       toast.success('Template publicado e ativo para uso!');
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao publicar template');
     }
   });
 
@@ -126,7 +133,7 @@ export function TPMNotificationTemplates() {
 
         {activeTab === 'email' && (
           <div className="space-y-2">
-            <label className="text-xs font-medium text-muted-foreground">Assunto</label>
+            <label htmlFor={`subject-${template.id}`} className="text-xs font-medium text-muted-foreground">Assunto</label>
             <Input
               id={`subject-${template.id}`}
               defaultValue={template.subject || ''}
@@ -136,7 +143,7 @@ export function TPMNotificationTemplates() {
         )}
 
         <div className="space-y-2">
-          <label className="text-xs font-medium text-muted-foreground">Corpo do Template</label>
+          <label htmlFor={`body-${template.id}`} className="text-xs font-medium text-muted-foreground">Corpo do Template</label>
           <Textarea
             id={`body-${template.id}`}
             defaultValue={template.template_body}
