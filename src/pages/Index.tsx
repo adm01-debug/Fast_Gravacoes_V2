@@ -1,5 +1,5 @@
 import { Suspense, lazy, useMemo, ComponentType, useState, useEffect, useCallback } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
@@ -15,7 +15,6 @@ import { StatsCardSkeleton, ContentTransition } from '@/components/loading';
 import { DraggableWidget } from '@/components/dashboard/DraggableWidget';
 import { DashboardEditControls } from '@/components/dashboard/DashboardEditControls';
 import { SortableWidgetSection } from '@/components/dashboard/SortableWidgetSection';
-import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 // ... DailySummaryCard lazy loaded below
 import { Badge } from '@/components/ui/badge';
 import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/FavoritesManager';
@@ -177,9 +176,9 @@ const Index = () => {
         isEditMode={isEditMode}
         onToggleVisibility={() => handleToggleWidgetVisibility(widgetId)}
       >
-        <SectionErrorBoundary compact><Suspense fallback={<WidgetSkeleton className={config.skeletonHeight} />}>
+        <Suspense fallback={<WidgetSkeleton className={config.skeletonHeight} />}>
           <Component />
-        </Suspense></SectionErrorBoundary>
+        </Suspense>
       </DraggableWidget>
     );
   }, [isEditMode, handleToggleWidgetVisibility]);
@@ -211,8 +210,8 @@ const Index = () => {
         {/* Compact Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 px-1 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-1.5 h-8 rounded-full gradient-primary motion-safe:animate-pulse-glow" />
-            <h1 className="text-display-lg tracking-tighter">
+            <div className="w-1.5 h-8 rounded-full gradient-primary animate-pulse-glow" />
+            <h1 className="text-3xl font-display font-black tracking-tighter">
               <span className="gradient-text">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
             </h1>
             <Badge variant="outline" className="hidden sm:flex gap-1.5 px-2.5 border-primary/30 bg-primary/5 text-primary text-[10px] font-black uppercase shadow-[0_0_15px_rgba(255,90,31,0.1)]">
@@ -264,9 +263,9 @@ const Index = () => {
         </div>
 
         <GamificationBanner />
-        <SectionErrorBoundary compact><Suspense fallback={<div className="h-10 bg-muted animate-pulse rounded-lg mb-4" />}>
+        <Suspense fallback={<div className="h-10 bg-muted animate-pulse rounded-lg mb-4" />}>
           <BufferPromotionStatus />
-        </Suspense></SectionErrorBoundary>
+        </Suspense>
 
         {/* Edit Mode Indicator */}
         {isEditMode && (
@@ -382,10 +381,10 @@ const Index = () => {
 
                   {/* Right Column: Alerts & Side Widgets */}
                   <div className="lg:col-span-4 space-y-6">
-                    <SectionErrorBoundary compact><Suspense fallback={<WidgetSkeleton className="h-40" />}>
+                    <Suspense fallback={<WidgetSkeleton className="h-40" />}>
                       <AutoShiftSummary />
                       <InventoryAlertsWidget />
-                    </Suspense></SectionErrorBoundary>
+                    </Suspense>
 
                     <SortableWidgetSection
                       section="sidebar"
@@ -396,9 +395,9 @@ const Index = () => {
                       {sidebarWidgets.map(w => renderWidget(w.id))}
                     </SortableWidgetSection>
 
-                    <SectionErrorBoundary compact><Suspense fallback={<WidgetSkeleton className="h-40" />}>
+                    <Suspense fallback={<WidgetSkeleton className="h-40" />}>
                       <ActivityFeedWidget />
-                    </Suspense></SectionErrorBoundary>
+                    </Suspense>
                   </div>
                 </div>
 
@@ -475,9 +474,9 @@ const Index = () => {
           <TabsContent value="timeline" className="flex-1 mt-4 min-h-0">
             <ScrollArea className="h-full">
               <div className="pr-2">
-                <SectionErrorBoundary compact><Suspense fallback={<WidgetSkeleton className="h-[600px]" />}>
+                <Suspense fallback={<WidgetSkeleton className="h-[600px]" />}>
                   <CompactTimeline />
-                </Suspense></SectionErrorBoundary>
+                </Suspense>
               </div>
             </ScrollArea>
           </TabsContent>
@@ -517,9 +516,9 @@ const Index = () => {
           {/* Chat Tab */}
           <TabsContent value="chat" className="flex-1 mt-4 min-h-0">
             <div className="h-full">
-              <SectionErrorBoundary compact><Suspense fallback={<div className="h-full bg-muted animate-pulse rounded-lg" />}>
+              <Suspense fallback={<div className="h-full bg-muted animate-pulse rounded-lg" />}>
                 <QuickChat />
-              </Suspense></SectionErrorBoundary>
+              </Suspense>
             </div>
           </TabsContent>
 
