@@ -1,4 +1,5 @@
 import { MainLayout } from '@/components/layout/MainLayout';
+import { HooksExamplesSection } from '@/components/design-system/HooksExamplesSection';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -182,9 +183,10 @@ import {
   Building,
   Factory,
   Warehouse,
-  type LucideIcon
+  type LucideIcon,
+  Pause
 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   Table, 
   TableBody, 
@@ -206,19 +208,99 @@ import {
 } from '@/components/ui/pagination';
 
 export default function DesignSystemPage() {
+  const [activeTab, setActiveTab] = useState("overview");
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [systemPrefersReducedMotion, setSystemPrefersReducedMotion] = useState(false);
+
+  // Detect system preference for reduced motion
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setSystemPrefersReducedMotion(mediaQuery.matches);
+    
+    const handler = (e: MediaQueryListEvent) => setSystemPrefersReducedMotion(e.matches);
+    mediaQuery.addEventListener('change', handler);
+    return () => mediaQuery.removeEventListener('change', handler);
+  }, []);
+
+  // Apply/remove reduced motion simulation class
+  useEffect(() => {
+    if (reducedMotion) {
+      document.documentElement.classList.add('simulate-reduced-motion');
+    } else {
+      document.documentElement.classList.remove('simulate-reduced-motion');
+    }
+    return () => {
+      document.documentElement.classList.remove('simulate-reduced-motion');
+    };
+  }, [reducedMotion]);
+
+  const isReducedMotionActive = reducedMotion || systemPrefersReducedMotion;
+
   return (
     <MainLayout>
       <div className="p-6 space-y-8 max-w-7xl mx-auto">
+        {/* Floating Reduced Motion Indicator */}
+        {isReducedMotionActive && (
+          <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2 px-3 py-2 rounded-full bg-warning/90 text-warning-foreground shadow-lg border border-warning/50 backdrop-blur-sm">
+            <Pause className="h-4 w-4" />
+            <span className="text-xs font-medium">
+              {systemPrefersReducedMotion && !reducedMotion 
+                ? 'Reduced Motion (Sistema)' 
+                : 'Reduced Motion (Simulado)'}
+            </span>
+            {reducedMotion && (
+              <button 
+                onClick={() => setReducedMotion(false)}
+                className="ml-1 p-0.5 rounded-full hover:bg-warning-foreground/20 transition-colors"
+                title="Desativar simulação"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Header */}
-        <div className="space-y-2">
-          <h1 className="text-4xl font-display font-bold gradient-text">Design System</h1>
-          <p className="text-muted-foreground">
-            Biblioteca completa de componentes, variantes e animações do sistema.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="space-y-2">
+            <h1 className="text-4xl font-display font-bold gradient-text">Design System</h1>
+            <p className="text-muted-foreground">
+              Biblioteca completa de componentes, variantes e animações do sistema.
+            </p>
+          </div>
+          
+          {/* Reduced Motion Toggle */}
+          <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border border-border">
+            <div className="flex items-center gap-2">
+              <Activity className={`h-4 w-4 ${isReducedMotionActive ? 'text-muted-foreground' : 'text-primary animate-pulse'}`} />
+              <Label htmlFor="reduced-motion-toggle" className="text-sm font-medium cursor-pointer">
+                Simular Reduced Motion
+              </Label>
+            </div>
+            <Switch 
+              id="reduced-motion-toggle"
+              checked={reducedMotion}
+              onCheckedChange={setReducedMotion}
+              disabled={systemPrefersReducedMotion}
+            />
+            {systemPrefersReducedMotion && (
+              <Badge variant="outline" className="text-xs border-warning text-warning">
+                Sistema
+              </Badge>
+            )}
+            {reducedMotion && !systemPrefersReducedMotion && (
+              <Badge variant="secondary" className="text-xs">
+                Ativo
+              </Badge>
+            )}
+          </div>
         </div>
 
-        <Tabs defaultValue="buttons" className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="flex flex-wrap gap-2 h-auto p-1">
+            <TabsTrigger value="overview" className="data-[state=active]:gradient-primary data-[state=active]:text-white">
+              Overview
+            </TabsTrigger>
             <TabsTrigger value="buttons" className="data-[state=active]:gradient-primary data-[state=active]:text-white">
               Botões
             </TabsTrigger>
@@ -279,10 +361,22 @@ export default function DesignSystemPage() {
             <TabsTrigger value="theme" className="data-[state=active]:gradient-primary data-[state=active]:text-white">
               Theme Toggle
             </TabsTrigger>
+            <TabsTrigger value="changelog" className="data-[state=active]:gradient-primary data-[state=active]:text-white">
+              Changelog
+            </TabsTrigger>
+            <TabsTrigger value="hooks" className="data-[state=active]:gradient-primary data-[state=active]:text-white">
+              Hooks
+            </TabsTrigger>
           </TabsList>
+
+          {/* Overview Tab */}
+          <TabsContent value="overview" className="space-y-6">
+            <OverviewSection onNavigate={setActiveTab} />
+          </TabsContent>
 
           {/* Buttons Tab */}
           <TabsContent value="buttons" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <Card className="card-interactive card-shine">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -303,6 +397,8 @@ export default function DesignSystemPage() {
                     <Button variant="link">Link</Button>
                     <Button variant="destructive">Destructive</Button>
                     <Button variant="success">Success</Button>
+                    <Button variant="warning">Warning</Button>
+                    <Button variant="subtle">Subtle</Button>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <CodeBlock code={'<Button variant="default">\n  Texto\n</Button>'} label="Default" />
@@ -315,6 +411,10 @@ export default function DesignSystemPage() {
                     <CodeBlock code={'<Button variant="link">\n  Texto\n</Button>'} label="Link" />
                     <CodeBlock code={'<Button variant="success">\n  Texto\n</Button>'} label="Success" />
                   </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <CodeBlock code={'<Button variant="warning">\n  Texto\n</Button>'} label="Warning" />
+                    <CodeBlock code={'<Button variant="subtle">\n  Texto\n</Button>'} label="Subtle" />
+                  </div>
                 </div>
 
                 {/* Gaming/Gradient Variants */}
@@ -322,6 +422,8 @@ export default function DesignSystemPage() {
                   <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes Gaming/Gradiente</h4>
                   <div className="flex flex-wrap gap-3">
                     <Button variant="gradient">Gradient</Button>
+                    <Button variant="gradient-subtle">Gradient Subtle</Button>
+                    <Button variant="gradient-intense">Gradient Intense</Button>
                     <Button variant="gradient-secondary">Gradient Secondary</Button>
                     <Button variant="gradient-success">Gradient Success</Button>
                     <Button variant="glow">Glow</Button>
@@ -330,13 +432,49 @@ export default function DesignSystemPage() {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <CodeBlock code={'<Button variant="gradient">\n  Texto\n</Button>'} label="Gradient" />
-                    <CodeBlock code={'<Button variant="gradient-secondary">\n  Texto\n</Button>'} label="Gradient Secondary" />
-                    <CodeBlock code={'<Button variant="gradient-success">\n  Texto\n</Button>'} label="Gradient Success" />
+                    <CodeBlock code={'<Button variant="gradient-subtle">\n  Texto\n</Button>'} label="Gradient Subtle (Novo)" />
+                    <CodeBlock code={'<Button variant="gradient-intense">\n  Texto\n</Button>'} label="Gradient Intense (Novo)" />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <CodeBlock code={'<Button variant="gradient-secondary">\n  Texto\n</Button>'} label="Gradient Secondary" />
+                    <CodeBlock code={'<Button variant="gradient-success">\n  Texto\n</Button>'} label="Gradient Success" />
                     <CodeBlock code={'<Button variant="glow">\n  Texto\n</Button>'} label="Glow" />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <CodeBlock code={'<Button variant="glass">\n  Texto\n</Button>'} label="Glass" />
                     <CodeBlock code={'<Button variant="premium">\n  Texto\n</Button>'} label="Premium" />
+                  </div>
+                </div>
+
+                {/* Gradient States */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Estados de Gradiente</h4>
+                  <p className="text-sm text-muted-foreground">Os botões gradient agora possuem transições de cor para estados hover, active e disabled.</p>
+                  <div className="flex flex-wrap gap-3 items-center">
+                    <Button variant="gradient">Normal</Button>
+                    <span className="text-muted-foreground">→</span>
+                    <Button variant="gradient" className="gradient-primary-hover">Hover</Button>
+                    <span className="text-muted-foreground">→</span>
+                    <Button variant="gradient" className="gradient-primary-active">Active</Button>
+                    <span className="text-muted-foreground">→</span>
+                    <Button variant="gradient" disabled>Disabled</Button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <CodeBlock 
+                      code={`.gradient-primary { /* Normal state */ }
+.gradient-primary-hover { /* Hover: lighter tones */ }
+.gradient-primary-active { /* Active: darker tones */ }
+.gradient-primary-disabled { /* Disabled: desaturated */ }`} 
+                      label="Classes CSS de Estado" 
+                    />
+                    <CodeBlock 
+                      code={`// Aplicado automaticamente no Button
+variant="gradient" // Usa transições automáticas
+                      
+// Para uso manual em outros elementos:
+className="gradient-primary-subtle"`} 
+                      label="Uso" 
+                    />
                   </div>
                 </div>
 
@@ -373,6 +511,11 @@ export default function DesignSystemPage() {
                   {/* Visual Examples */}
                   <div className="flex flex-wrap items-end gap-4">
                     <div className="flex flex-col items-center gap-2">
+                      <Button size="icon-xs" variant="outline"><Star className="h-3 w-3" /></Button>
+                      <span className="text-xs text-muted-foreground">icon-xs</span>
+                      <span className="text-[10px] text-muted-foreground/60">24×24px</span>
+                    </div>
+                    <div className="flex flex-col items-center gap-2">
                       <Button size="icon-sm" variant="outline"><Star /></Button>
                       <span className="text-xs text-muted-foreground">icon-sm</span>
                       <span className="text-[10px] text-muted-foreground/60">32×32px</span>
@@ -402,7 +545,11 @@ export default function DesignSystemPage() {
                   {/* Code Examples */}
                   <div className="space-y-3 mt-4">
                     <h5 className="text-xs font-medium text-muted-foreground">Código de Uso</h5>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                      <CodeBlock 
+                        code={'<Button size="icon-xs">\n  <Star className="h-3 w-3" />\n</Button>'} 
+                        label="Icon XS (24px)"
+                      />
                       <CodeBlock 
                         code={'<Button size="icon-sm">\n  <Plus />\n</Button>'} 
                         label="Icon Small (32px)"
@@ -455,31 +602,37 @@ export default function DesignSystemPage() {
 
           {/* Forms Tab */}
           <TabsContent value="forms" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <FormsSection />
           </TabsContent>
 
           {/* Modals Tab */}
           <TabsContent value="modals" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <ModalsSection />
           </TabsContent>
 
           {/* Tooltips Tab */}
           <TabsContent value="tooltips" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <TooltipsSection />
           </TabsContent>
 
           {/* Tables Tab */}
           <TabsContent value="tables" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <TablesSection />
           </TabsContent>
 
           {/* Navigation Tab */}
           <TabsContent value="navigation" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <NavigationSection />
           </TabsContent>
 
           {/* Cards Tab */}
           <TabsContent value="cards" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             {/* Card Variants Section */}
             <Card variant="default">
               <CardHeader>
@@ -558,6 +711,35 @@ export default function DesignSystemPage() {
                       <code className="text-xs text-primary">variant="outline"</code>
                     </CardContent>
                   </Card>
+
+                  {/* Stat */}
+                  <Card variant="stat">
+                    <CardHeader>
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <TrendingUp className="h-4 w-4 text-success" />
+                        Stat
+                      </CardTitle>
+                      <CardDescription>Para dashboards e KPIs</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold text-foreground">1,234</div>
+                      <code className="text-xs text-primary mt-2 block">variant="stat"</code>
+                    </CardContent>
+                  </Card>
+
+                  {/* Premium */}
+                  <Card variant="premium">
+                    <CardHeader>
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <Coins className="h-4 w-4 text-amber-500" />
+                        Premium
+                      </CardTitle>
+                      <CardDescription>Destaque especial com acento dourado</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <code className="text-xs text-primary">variant="premium"</code>
+                    </CardContent>
+                  </Card>
                 </div>
 
                 {/* Code Examples for Card Variants */}
@@ -591,6 +773,186 @@ export default function DesignSystemPage() {
                       label="Outline"
                     />
                   </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <CodeBlock 
+                      code={'<Card variant="stat">\n  <CardHeader>\n    <CardTitle>Vendas</CardTitle>\n  </CardHeader>\n  <CardContent>\n    <div className="text-2xl font-bold">1,234</div>\n  </CardContent>\n</Card>'} 
+                      label="Stat (Dashboard)"
+                    />
+                    <CodeBlock 
+                      code={'<Card variant="premium">\n  <CardHeader>\n    <CardTitle>Premium</CardTitle>\n  </CardHeader>\n  <CardContent>\n    Conteúdo especial\n  </CardContent>\n</Card>'} 
+                      label="Premium (Destaque)"
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Dashboard Example Section */}
+            <Card variant="default">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Gauge className="h-5 w-5 text-primary" />
+                  Exemplo de Dashboard
+                </CardTitle>
+                <CardDescription>
+                  Layout combinando Cards stat e premium para painéis de controle
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {/* Stats Row */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <Card variant="stat" className="hover-lift-sm">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-xs text-muted-foreground uppercase tracking-wider">Total Vendas</p>
+                          <p className="text-2xl font-bold text-foreground mt-1">R$ 45.231</p>
+                          <p className="text-xs text-success flex items-center gap-1 mt-1">
+                            <TrendingUp className="h-3 w-3" /> +12.5%
+                          </p>
+                        </div>
+                        <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                          <DollarSign className="h-5 w-5 text-primary" />
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card variant="stat" className="hover-lift-sm">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-xs text-muted-foreground uppercase tracking-wider">Pedidos</p>
+                          <p className="text-2xl font-bold text-foreground mt-1">1,234</p>
+                          <p className="text-xs text-success flex items-center gap-1 mt-1">
+                            <TrendingUp className="h-3 w-3" /> +8.2%
+                          </p>
+                        </div>
+                        <div className="h-10 w-10 rounded-lg bg-success/10 flex items-center justify-center">
+                          <Package className="h-5 w-5 text-success" />
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card variant="stat" className="hover-lift-sm">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-xs text-muted-foreground uppercase tracking-wider">Clientes</p>
+                          <p className="text-2xl font-bold text-foreground mt-1">892</p>
+                          <p className="text-xs text-warning flex items-center gap-1 mt-1">
+                            <Activity className="h-3 w-3" /> +2.1%
+                          </p>
+                        </div>
+                        <div className="h-10 w-10 rounded-lg bg-info/10 flex items-center justify-center">
+                          <Users className="h-5 w-5 text-info" />
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card variant="stat" className="hover-lift-sm">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-xs text-muted-foreground uppercase tracking-wider">Taxa Conversão</p>
+                          <p className="text-2xl font-bold text-foreground mt-1">3.24%</p>
+                          <p className="text-xs text-destructive flex items-center gap-1 mt-1">
+                            <TrendingUp className="h-3 w-3 rotate-180" /> -0.8%
+                          </p>
+                        </div>
+                        <div className="h-10 w-10 rounded-lg bg-warning/10 flex items-center justify-center">
+                          <Target className="h-5 w-5 text-warning" />
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Premium Highlight + Stats */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                  <Card variant="premium" className="lg:col-span-2">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Coins className="h-5 w-5 text-amber-500" />
+                        Plano Premium Ativo
+                      </CardTitle>
+                      <CardDescription>Acesso completo a todas as funcionalidades</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex flex-wrap gap-4 items-center">
+                        <div className="flex-1 min-w-[200px]">
+                          <p className="text-sm text-muted-foreground mb-2">Uso do plano este mês</p>
+                          <Progress value={68} className="h-2" />
+                          <p className="text-xs text-muted-foreground mt-1">68% de 10.000 créditos</p>
+                        </div>
+                        <Button variant="gradient" shimmer size="sm">
+                          <Sparkles className="h-4 w-4" />
+                          Upgrade
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card variant="stat">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Trophy className="h-4 w-4 text-amber-500" />
+                        Top Performer
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-12 w-12 border-2 border-amber-500/50">
+                          <AvatarFallback className="bg-gradient-to-br from-amber-400 to-orange-500 text-white">JD</AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="font-semibold text-foreground">João Silva</p>
+                          <p className="text-xs text-muted-foreground">156 vendas este mês</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Code Example */}
+                <div className="space-y-3 pt-4 border-t border-border">
+                  <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Estrutura do Layout</h5>
+                  <CodeBlock 
+                    code={`{/* Stats Row */}
+<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+  <Card variant="stat" className="hover-lift-sm">
+    <CardContent className="p-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-xs text-muted-foreground">Label</p>
+          <p className="text-2xl font-bold">Valor</p>
+          <p className="text-xs text-success">
+            <TrendingUp /> +12.5%
+          </p>
+        </div>
+        <div className="h-10 w-10 rounded-lg bg-primary/10">
+          <Icon />
+        </div>
+      </div>
+    </CardContent>
+  </Card>
+  {/* ... mais cards */}
+</div>
+
+{/* Premium + Side Card */}
+<div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+  <Card variant="premium" className="lg:col-span-2">
+    {/* Conteúdo premium */}
+  </Card>
+  <Card variant="stat">
+    {/* Card auxiliar */}
+  </Card>
+</div>`}
+                    label="Layout Dashboard"
+                    showLineNumbers
+                  />
                 </div>
               </CardContent>
             </Card>
@@ -772,6 +1134,7 @@ export default function DesignSystemPage() {
 
           {/* Badges Tab */}
           <TabsContent value="badges" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <Card className="card-interactive">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -809,7 +1172,8 @@ export default function DesignSystemPage() {
 
                 {/* Status Badges */}
                 <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Status Badges</h4>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Status Badges (9 variantes)</h4>
+                  <p className="text-xs text-muted-foreground">Badges específicas para status de jobs no sistema de agendamento</p>
                   <div className="flex flex-wrap gap-3">
                     <StatusBadge status="queue" />
                     <StatusBadge status="ready" />
@@ -820,6 +1184,65 @@ export default function DesignSystemPage() {
                     <StatusBadge status="cancelled" />
                     <StatusBadge status="delayed" />
                     <StatusBadge status="rework" />
+                  </div>
+                </div>
+
+                {/* StatusBadge Sizes */}
+                <div className="space-y-3">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tamanhos de StatusBadge</h4>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <div className="flex flex-col items-center gap-2">
+                      <StatusBadge status="production" size="sm" />
+                      <span className="text-xs text-muted-foreground">sm</span>
+                    </div>
+                    <div className="flex flex-col items-center gap-2">
+                      <StatusBadge status="production" size="md" />
+                      <span className="text-xs text-muted-foreground">md (default)</span>
+                    </div>
+                    <div className="flex flex-col items-center gap-2">
+                      <StatusBadge status="production" size="lg" />
+                      <span className="text-xs text-muted-foreground">lg</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* StatusBadge with Animation */}
+                <div className="space-y-3">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">StatusBadge Animadas</h4>
+                  <p className="text-xs text-muted-foreground">Prop <code className="text-primary">animated</code> ativa animações específicas por status</p>
+                  <div className="flex flex-wrap gap-3">
+                    <StatusBadge status="ready" animated />
+                    <StatusBadge status="production" animated />
+                    <StatusBadge status="delayed" animated />
+                  </div>
+                  <div className="p-3 rounded-lg bg-muted/50 border border-border">
+                    <p className="text-xs text-muted-foreground">
+                      <strong className="text-foreground">Animações por status:</strong><br />
+                      • <code className="text-primary">ready</code>: pulse suave (animate-pulse-soft)<br />
+                      • <code className="text-primary">production</code>: streak de fogo (streak-fire)<br />
+                      • <code className="text-primary">delayed</code>: streak de fogo (streak-fire)
+                    </p>
+                  </div>
+                </div>
+
+                {/* StatusBadge without Icon */}
+                <div className="space-y-3">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">StatusBadge sem Ícone</h4>
+                  <div className="flex flex-wrap gap-3">
+                    <StatusBadge status="production" showIcon={false} />
+                    <StatusBadge status="finished" showIcon={false} />
+                    <StatusBadge status="delayed" showIcon={false} />
+                  </div>
+                </div>
+
+                {/* StatusBadge Pop Animation */}
+                <div className="space-y-3">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Animação Pop Automática</h4>
+                  <p className="text-xs text-muted-foreground">StatusBadge detecta mudanças de status e aplica <code className="text-primary">animate-pop</code> automaticamente</p>
+                  <div className="p-3 rounded-lg bg-info/10 border border-info/30">
+                    <p className="text-xs text-info">
+                      Quando o status muda, a badge automaticamente executa uma animação pop para chamar atenção do usuário.
+                    </p>
                   </div>
                 </div>
 
@@ -855,15 +1278,30 @@ export default function DesignSystemPage() {
                     />
                   </div>
                   
-                  {/* Status Badges */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {/* Status Badges - Expanded */}
+                  <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider pt-2">StatusBadge Props</h5>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                     <CodeBlock 
                       code={'<StatusBadge status="production" />'} 
-                      label="Status Badge"
+                      label="Básico"
                     />
                     <CodeBlock 
-                      code={'<StatusBadge status="finished" />'} 
-                      label="Status Finished"
+                      code={'<StatusBadge \n  status="production" \n  size="lg" \n/>'} 
+                      label="Com tamanho"
+                    />
+                    <CodeBlock 
+                      code={'<StatusBadge \n  status="production" \n  animated \n/>'} 
+                      label="Com animação"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <CodeBlock 
+                      code={'<StatusBadge \n  status="finished" \n  showIcon={false} \n/>'} 
+                      label="Sem ícone"
+                    />
+                    <CodeBlock 
+                      code={'// Status disponíveis:\n// queue, ready, scheduled,\n// production, finished, paused,\n// cancelled, delayed, rework'} 
+                      label="Lista de status"
                     />
                   </div>
                 </div>
@@ -873,6 +1311,7 @@ export default function DesignSystemPage() {
 
           {/* Progress Tab */}
           <TabsContent value="progress" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <Card className="card-interactive">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -998,11 +1437,13 @@ export default function DesignSystemPage() {
 
           {/* Icons Tab */}
           <TabsContent value="icons" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <IconsSection />
           </TabsContent>
 
           {/* Colors Tab */}
           <TabsContent value="colors" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <Card className="card-interactive">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -1105,7 +1546,7 @@ export default function DesignSystemPage() {
 
                 {/* Gradients */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Gradientes</h4>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Gradientes Base</h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-2">
                       <div className="h-20 rounded-lg gradient-primary" />
@@ -1124,12 +1565,176 @@ export default function DesignSystemPage() {
                     </div>
                   </div>
                 </div>
+
+                {/* New Gradient Variants */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Gradientes Primary - Variantes</h4>
+                  <p className="text-sm text-muted-foreground">Variantes de intensidade do gradiente primary para diferentes contextos de UI</p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="space-y-2">
+                      <div className="h-24 rounded-lg gradient-primary-subtle flex items-center justify-center">
+                        <span className="text-sm font-medium text-foreground">Subtle</span>
+                      </div>
+                      <p className="text-sm font-medium">Gradient Primary Subtle</p>
+                      <p className="text-xs text-muted-foreground">.gradient-primary-subtle</p>
+                      <p className="text-xs text-muted-foreground/70">Uso: backgrounds suaves, cards secundários</p>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="h-24 rounded-lg gradient-primary flex items-center justify-center">
+                        <span className="text-sm font-medium text-primary-foreground">Default</span>
+                      </div>
+                      <p className="text-sm font-medium">Gradient Primary</p>
+                      <p className="text-xs text-muted-foreground">.gradient-primary</p>
+                      <p className="text-xs text-muted-foreground/70">Uso: CTAs principais, destaques</p>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="h-24 rounded-lg gradient-primary-intense flex items-center justify-center">
+                        <span className="text-sm font-medium text-primary-foreground">Intense</span>
+                      </div>
+                      <p className="text-sm font-medium">Gradient Primary Intense</p>
+                      <p className="text-xs text-muted-foreground">.gradient-primary-intense</p>
+                      <p className="text-xs text-muted-foreground/70">Uso: botões premium, destaques fortes</p>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="h-24 rounded-lg gradient-primary-vivid flex items-center justify-center">
+                        <span className="text-sm font-medium text-primary-foreground">Vivid</span>
+                      </div>
+                      <p className="text-sm font-medium">Gradient Primary Vivid</p>
+                      <p className="text-xs text-muted-foreground">.gradient-primary-vivid</p>
+                      <p className="text-xs text-muted-foreground/70">Uso: badges especiais, animações</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Gradient Usage Examples */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Uso</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-3">
+                      <p className="text-sm font-medium">Cards com Gradientes</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="p-4 rounded-lg gradient-primary-subtle border border-border/50">
+                          <p className="text-sm font-medium">Card Subtle</p>
+                          <p className="text-xs text-muted-foreground mt-1">Background suave</p>
+                        </div>
+                        <div className="p-4 rounded-lg gradient-primary">
+                          <p className="text-sm font-medium text-primary-foreground">Card Primary</p>
+                          <p className="text-xs text-primary-foreground/80 mt-1">Destaque principal</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="space-y-3">
+                      <p className="text-sm font-medium">Botões com Gradientes</p>
+                      <div className="flex flex-wrap gap-3">
+                        <Button variant="gradient-subtle" size="sm">Subtle</Button>
+                        <Button variant="gradient" size="sm">Default</Button>
+                        <Button variant="gradient-intense" size="sm">Intense</Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Gradient Code Examples */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Código CSS</h4>
+                  <CodeBlock 
+                    label="index.css"
+                    showLineNumbers
+                    code={`/* Gradientes Primary - Definições em index.css */
+
+/* Subtle - Para backgrounds suaves */
+.gradient-primary-subtle {
+  background: linear-gradient(
+    135deg, 
+    hsl(var(--primary) / 0.1) 0%, 
+    hsl(var(--primary) / 0.2) 100%
+  );
+}
+
+/* Default - Gradiente padrão */
+.gradient-primary {
+  background: linear-gradient(
+    135deg, 
+    hsl(var(--primary)) 0%, 
+    hsl(var(--primary-glow)) 100%
+  );
+}
+
+/* Intense - Para destaques fortes */
+.gradient-primary-intense {
+  background: linear-gradient(
+    135deg, 
+    hsl(var(--primary)) 0%, 
+    hsl(calc(var(--primary-hue) + 15) 85% 55%) 100%
+  );
+}
+
+/* Vivid - Máxima saturação */
+.gradient-primary-vivid {
+  background: linear-gradient(
+    135deg, 
+    hsl(var(--primary)) 0%, 
+    hsl(calc(var(--primary-hue) + 30) 100% 50%) 50%,
+    hsl(var(--primary)) 100%
+  );
+}`}
+                  />
+                </div>
+
+                {/* Gradient Comparison Table */}
+                <div className="space-y-4">
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Comparação de Variantes</h4>
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Variante</TableHead>
+                          <TableHead>Classe CSS</TableHead>
+                          <TableHead>Intensidade</TableHead>
+                          <TableHead>Caso de Uso</TableHead>
+                          <TableHead>Preview</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        <TableRow>
+                          <TableCell className="font-medium">Subtle</TableCell>
+                          <TableCell><code className="text-xs text-primary">.gradient-primary-subtle</code></TableCell>
+                          <TableCell>10-20%</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">Backgrounds, cards secundários</TableCell>
+                          <TableCell><div className="w-16 h-6 rounded gradient-primary-subtle" /></TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">Default</TableCell>
+                          <TableCell><code className="text-xs text-primary">.gradient-primary</code></TableCell>
+                          <TableCell>100%</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">CTAs, botões principais</TableCell>
+                          <TableCell><div className="w-16 h-6 rounded gradient-primary" /></TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">Intense</TableCell>
+                          <TableCell><code className="text-xs text-primary">.gradient-primary-intense</code></TableCell>
+                          <TableCell>120%</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">Botões premium, headers</TableCell>
+                          <TableCell><div className="w-16 h-6 rounded gradient-primary-intense" /></TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="font-medium">Vivid</TableCell>
+                          <TableCell><code className="text-xs text-primary">.gradient-primary-vivid</code></TableCell>
+                          <TableCell>150%</TableCell>
+                          <TableCell className="text-sm text-muted-foreground">Badges especiais, animações</TableCell>
+                          <TableCell><div className="w-16 h-6 rounded gradient-primary-vivid" /></TableCell>
+                        </TableRow>
+                      </TableBody>
+                    </Table>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           {/* Typography Tab */}
           <TabsContent value="typography" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <Card className="card-interactive">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -1451,6 +2056,7 @@ export default function DesignSystemPage() {
 
           {/* Spacing Tab */}
           <TabsContent value="spacing" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             {/* Spacing Scale */}
             <Card className="card-interactive">
               <CardHeader>
@@ -1745,37 +2351,56 @@ export default function DesignSystemPage() {
 
           {/* Shadows Tab */}
           <TabsContent value="shadows" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <ShadowsSection />
           </TabsContent>
 
           {/* Animations Tab */}
           <TabsContent value="animations" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <AnimationsSection />
           </TabsContent>
 
           {/* Feedback Tab */}
           <TabsContent value="feedback" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <FeedbackSection />
           </TabsContent>
 
           {/* Loading Tab */}
           <TabsContent value="loading" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <LoadingSection />
           </TabsContent>
 
           {/* Empty States Tab */}
           <TabsContent value="empty" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <EmptyStatesSection />
           </TabsContent>
 
           {/* Error States Tab */}
           <TabsContent value="errors" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <ErrorStatesSection />
           </TabsContent>
 
           {/* Theme Toggle Tab */}
           <TabsContent value="theme" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
             <ThemeToggleSection />
+          </TabsContent>
+
+          {/* Changelog Tab */}
+          <TabsContent value="changelog" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
+            <ChangelogSection />
+          </TabsContent>
+
+          {/* Hooks Tab */}
+          <TabsContent value="hooks" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
+            <HooksExamplesSection />
           </TabsContent>
         </Tabs>
       </div>
@@ -6012,6 +6637,699 @@ function AnimationsSection() {
           </div>
         </CardContent>
       </Card>
+
+      {/* New Interactive Animations */}
+      <Card className="card-interactive">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-primary" />
+            Novas Animações Interativas
+            <Badge className="ml-2 bg-primary/20 text-primary border-primary/30">Novo</Badge>
+          </CardTitle>
+          <CardDescription>Animações importadas do projeto TASK GIFTS - clique para testar</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-8">
+          {/* Bounce In */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Bounce In</h4>
+            <div className="flex items-center gap-6">
+              <div key={animationKey + 10} className="h-20 w-20 rounded-xl bg-primary flex items-center justify-center animate-bounce-in text-primary-foreground font-bold">
+                Bounce
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-medium">Entrada com efeito elástico</p>
+                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.animate-bounce-in</code></p>
+                <p className="text-xs text-muted-foreground">Ideal para cards e modais aparecendo</p>
+              </div>
+            </div>
+            <CodeBlock 
+              code={'<div className="animate-bounce-in">\n  Conteúdo com bounce\n</div>'} 
+              label="Bounce In"
+            />
+          </div>
+
+          {/* Wiggle */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Wiggle</h4>
+            <div className="flex items-center gap-6">
+              <Button 
+                variant="outline" 
+                className="wiggle-infinite border-warning text-warning hover:bg-warning/10"
+              >
+                <AlertTriangle className="h-4 w-4 mr-2" />
+                Atenção!
+              </Button>
+              <div className="space-y-1">
+                <p className="text-sm font-medium">Balanço para chamar atenção</p>
+                <p className="text-xs text-muted-foreground">Classes: <code className="text-primary">.wiggle</code> (único) ou <code className="text-primary">.wiggle-infinite</code></p>
+                <p className="text-xs text-muted-foreground">Ideal para alertas e badges urgentes</p>
+              </div>
+            </div>
+            <CodeBlock 
+              code={'<Badge className="wiggle-infinite">\n  Urgente\n</Badge>'} 
+              label="Wiggle Infinite"
+            />
+          </div>
+
+          {/* Pulse Ring */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Pulse Ring</h4>
+            <div className="flex items-center gap-6">
+              <div className="relative flex items-center gap-3">
+                <span className="h-3 w-3 rounded-full bg-success pulse-ring" />
+                <span className="text-sm font-medium text-success">Online</span>
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-medium">Anel pulsante com ondas</p>
+                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.pulse-ring</code></p>
+                <p className="text-xs text-muted-foreground">Ideal para indicadores de status online/conectado</p>
+              </div>
+            </div>
+            <CodeBlock 
+              code={'<span className="h-3 w-3 rounded-full bg-success pulse-ring" />'} 
+              label="Pulse Ring"
+            />
+          </div>
+
+          {/* Bounce Attention */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Bounce Attention</h4>
+            <div className="flex items-center gap-6">
+              <div className="p-3 rounded-xl bg-destructive/20 animate-bounce-attention">
+                <AlertCircle className="h-6 w-6 text-destructive" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-medium">Pulo suave para atenção</p>
+                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.animate-bounce-attention</code></p>
+                <p className="text-xs text-muted-foreground">Ideal para ícones de alertas críticos</p>
+              </div>
+            </div>
+            <CodeBlock 
+              code={'<div className="animate-bounce-attention">\n  <AlertIcon />\n</div>'} 
+              label="Bounce Attention"
+            />
+          </div>
+
+          {/* Pop */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Pop</h4>
+            <div className="flex items-center gap-6">
+              <div key={animationKey + 11} className="animate-pop">
+                <Badge className="bg-success text-success-foreground">
+                  <CheckCircle className="h-3 w-3 mr-1" />
+                  Sucesso
+                </Badge>
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-medium">Entrada com elasticidade rápida</p>
+                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.animate-pop</code></p>
+                <p className="text-xs text-muted-foreground">Ideal para badges e notificações que mudam</p>
+              </div>
+            </div>
+            <CodeBlock 
+              code={'<Badge className="animate-pop">\n  Novo!\n</Badge>'} 
+              label="Pop"
+            />
+          </div>
+
+          {/* Press Scale */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Press Scale (Feedback Tátil)</h4>
+            <div className="flex items-center gap-6">
+              <Button className="press-scale">
+                Clique e segure
+              </Button>
+              <div className="space-y-1">
+                <p className="text-sm font-medium">Escala ao pressionar</p>
+                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.press-scale</code></p>
+                <p className="text-xs text-muted-foreground">Já aplicado em todos os botões por padrão</p>
+              </div>
+            </div>
+            <CodeBlock 
+              code={'<button className="press-scale">\n  Botão com feedback\n</button>'} 
+              label="Press Scale"
+            />
+          </div>
+
+          {/* Interactive Demo */}
+          <div className="space-y-3 pt-4 border-t border-border">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Demo Interativo</h4>
+            <p className="text-xs text-muted-foreground mb-4">Clique no botão "Replay Animações" acima para ver todas as animações novamente</p>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div key={animationKey + 20} className="h-16 rounded-lg bg-primary/20 flex items-center justify-center animate-bounce-in text-xs font-medium" style={{ animationDelay: '0s' }}>
+                bounce-in
+              </div>
+              <div className="h-16 rounded-lg bg-warning/20 flex items-center justify-center text-xs font-medium wiggle-infinite">
+                wiggle
+              </div>
+              <div className="h-16 rounded-lg bg-success/20 flex items-center justify-center text-xs font-medium">
+                <span className="h-2 w-2 rounded-full bg-success pulse-ring mr-2" />
+                pulse-ring
+              </div>
+              <div className="h-16 rounded-lg bg-destructive/20 flex items-center justify-center text-xs font-medium animate-bounce-attention">
+                bounce-att
+              </div>
+              <div key={animationKey + 21} className="h-16 rounded-lg bg-info/20 flex items-center justify-center text-xs font-medium animate-pop" style={{ animationDelay: '0.2s' }}>
+                pop
+              </div>
+              <div className="h-16 rounded-lg bg-muted flex items-center justify-center text-xs font-medium press-scale cursor-pointer hover:bg-muted/80 active:scale-95">
+                press-scale
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Componentes com animate-bounce-in */}
+      <Card className="card-interactive">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Layers className="h-5 w-5 text-primary" />
+            Componentes com Bounce-In
+            <Badge className="ml-2 bg-success/20 text-success border-success/30">Integrado</Badge>
+          </CardTitle>
+          <CardDescription>16 componentes UI com bounce-in + 3 sub-menus + Collapsible com accordion</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <Alert className="border-info bg-info/10">
+            <Info className="h-4 w-4 text-info" />
+            <AlertTitle className="text-info">Animação Automática</AlertTitle>
+            <AlertDescription>
+              Os componentes abaixo já possuem <code className="text-primary">.animate-bounce-in</code> aplicado automaticamente ao abrir.
+            </AlertDescription>
+          </Alert>
+
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {/* Dialog */}
+            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-md bg-primary/20 flex items-center justify-center">
+                  <Square className="h-4 w-4 text-primary" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold">Dialog</h4>
+                  <p className="text-xs text-muted-foreground">Modais e diálogos</p>
+                </div>
+              </div>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="outline" size="sm" className="w-full">
+                    <Eye className="h-3 w-3 mr-2" />
+                    Testar Dialog
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Dialog com Bounce-In</DialogTitle>
+                    <DialogDescription>
+                      Este modal aparece com animação elástica suave.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <p className="text-sm text-muted-foreground">
+                    A animação <code className="text-primary">animate-bounce-in</code> é aplicada automaticamente.
+                  </p>
+                </DialogContent>
+              </Dialog>
+            </div>
+
+            {/* Popover */}
+            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-md bg-info/20 flex items-center justify-center">
+                  <MessageSquare className="h-4 w-4 text-info" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold">Popover</h4>
+                  <p className="text-xs text-muted-foreground">Painéis flutuantes</p>
+                </div>
+              </div>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" size="sm" className="w-full">
+                    <Eye className="h-3 w-3 mr-2" />
+                    Testar Popover
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent>
+                  <p className="text-sm">Popover com bounce-in!</p>
+                </PopoverContent>
+              </Popover>
+            </div>
+
+            {/* Tooltip */}
+            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-md bg-warning/20 flex items-center justify-center">
+                  <HelpCircle className="h-4 w-4 text-warning" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold">Tooltip</h4>
+                  <p className="text-xs text-muted-foreground">Dicas de contexto</p>
+                </div>
+              </div>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="outline" size="sm" className="w-full">
+                      <Eye className="h-3 w-3 mr-2" />
+                      Passe o mouse
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Tooltip com bounce-in!</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
+
+            {/* Dropdown Menu */}
+            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-md bg-success/20 flex items-center justify-center">
+                  <Menu className="h-4 w-4 text-success" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold">Dropdown Menu</h4>
+                  <p className="text-xs text-muted-foreground">Menus suspensos</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Abra qualquer dropdown para ver a animação bounce-in.
+              </p>
+            </div>
+
+            {/* Hover Card */}
+            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-md bg-destructive/20 flex items-center justify-center">
+                  <MousePointer2 className="h-4 w-4 text-destructive" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold">Hover Card</h4>
+                  <p className="text-xs text-muted-foreground">Cards ao passar o mouse</p>
+                </div>
+              </div>
+              <HoverCard>
+                <HoverCardTrigger asChild>
+                  <Button variant="outline" size="sm" className="w-full">
+                    <Eye className="h-3 w-3 mr-2" />
+                    Hover aqui
+                  </Button>
+                </HoverCardTrigger>
+                <HoverCardContent>
+                  <p className="text-sm font-medium">Hover Card</p>
+                  <p className="text-xs text-muted-foreground">Com bounce-in suave!</p>
+                </HoverCardContent>
+              </HoverCard>
+            </div>
+
+            {/* Drawer */}
+            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-md bg-muted flex items-center justify-center">
+                  <ChevronUp className="h-4 w-4 text-foreground" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold">Drawer</h4>
+                  <p className="text-xs text-muted-foreground">Painéis deslizantes</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Drawer bottom sheet também usa bounce-in.
+              </p>
+            </div>
+
+            {/* Alert */}
+            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-md bg-warning/20 flex items-center justify-center">
+                  <AlertCircle className="h-4 w-4 text-warning" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold">Alert</h4>
+                  <p className="text-xs text-muted-foreground">Mensagens de alerta</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Alertas aparecem com bounce-in para chamar atenção.
+              </p>
+            </div>
+
+            {/* Alert Dialog */}
+            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-md bg-destructive/20 flex items-center justify-center">
+                  <AlertTriangle className="h-4 w-4 text-destructive" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold">Alert Dialog</h4>
+                  <p className="text-xs text-muted-foreground">Confirmações críticas</p>
+                </div>
+              </div>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" size="sm" className="w-full">
+                    <Eye className="h-3 w-3 mr-2" />
+                    Testar AlertDialog
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>AlertDialog com Bounce-In</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Este diálogo de confirmação aparece com animação elástica.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction>Confirmar</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+
+            {/* Sheet */}
+            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-md bg-info/20 flex items-center justify-center">
+                  <Layers className="h-4 w-4 text-info" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold">Sheet</h4>
+                  <p className="text-xs text-muted-foreground">Painéis laterais</p>
+                </div>
+              </div>
+              <Sheet>
+                <SheetTrigger asChild>
+                  <Button variant="outline" size="sm" className="w-full">
+                    <Eye className="h-3 w-3 mr-2" />
+                    Testar Sheet
+                  </Button>
+                </SheetTrigger>
+                <SheetContent>
+                  <SheetHeader>
+                    <SheetTitle>Sheet com Bounce-In</SheetTitle>
+                    <SheetDescription>
+                      Painel lateral com animação elástica ao abrir.
+                    </SheetDescription>
+                  </SheetHeader>
+                </SheetContent>
+              </Sheet>
+            </div>
+
+            {/* Context Menu */}
+            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-md bg-primary/20 flex items-center justify-center">
+                  <MoreHorizontal className="h-4 w-4 text-primary" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold">Context Menu</h4>
+                  <p className="text-xs text-muted-foreground">Menu de contexto</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Clique direito em elementos para ver o bounce-in no menu.
+              </p>
+            </div>
+
+            {/* Menubar */}
+            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-md bg-info/20 flex items-center justify-center">
+                  <Menu className="h-4 w-4 text-info" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold">Menubar</h4>
+                  <p className="text-xs text-muted-foreground">Barra de menu</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Menus e sub-menus com bounce-in.
+              </p>
+            </div>
+
+            {/* NavigationMenu */}
+            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-md bg-success/20 flex items-center justify-center">
+                  <Navigation className="h-4 w-4 text-success" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold">NavigationMenu</h4>
+                  <p className="text-xs text-muted-foreground">Menu de navegação</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Conteúdo de navegação com bounce-in.
+              </p>
+            </div>
+
+            {/* Select */}
+            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="h-8 w-8 rounded-md bg-warning/20 flex items-center justify-center">
+                  <ChevronDown className="h-4 w-4 text-warning" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold">Select</h4>
+                  <p className="text-xs text-muted-foreground">Dropdown de seleção</p>
+                </div>
+              </div>
+              <Select>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Testar Select" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">Opção 1</SelectItem>
+                  <SelectItem value="2">Opção 2</SelectItem>
+                  <SelectItem value="3">Opção 3</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Sub-menus section */}
+          <div className="space-y-3 pt-4 border-t border-border">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Sub-menus (também com bounce-in)</h4>
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="outline" className="text-xs">MenubarSubContent</Badge>
+              <Badge variant="outline" className="text-xs">DropdownMenuSubContent</Badge>
+              <Badge variant="outline" className="text-xs">ContextMenuSubContent</Badge>
+            </div>
+          </div>
+
+          {/* Collapsible section */}
+          <div className="space-y-3 pt-4 border-t border-border">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Animação de Expansão (Accordion)</h4>
+            <div className="flex items-center gap-4">
+              <Badge className="bg-secondary text-secondary-foreground">Collapsible</Badge>
+              <Badge className="bg-secondary text-secondary-foreground">Accordion</Badge>
+              <span className="text-xs text-muted-foreground">Usam animate-accordion-down/up</span>
+            </div>
+          </div>
+
+          {/* Code Example */}
+          <div className="space-y-3 pt-4 border-t border-border">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Como foi implementado</h4>
+            <CodeBlock 
+              code={`// Componentes flutuantes (16 total)
+// Dialog, AlertDialog, Popover, Tooltip, DropdownMenu,
+// HoverCard, Drawer, Alert, Sheet, ContextMenu,
+// Menubar, NavigationMenu, Select
+
+// Padrão: data-[state=open]:animate-bounce-in
+<DialogContent className={cn(
+  "... data-[state=open]:animate-bounce-in ...",
+  className
+)}>
+
+// Sub-menus (3 total)
+// MenubarSubContent, DropdownMenuSubContent, ContextMenuSubContent
+<DropdownMenuSubContent className={cn(
+  "... data-[state=open]:animate-bounce-in ...",
+  className
+)}>
+
+// Componentes de expansão
+// Collapsible, Accordion
+<CollapsibleContent className={cn(
+  "... data-[state=open]:animate-accordion-down ...",
+  "... data-[state=closed]:animate-accordion-up ...",
+  className
+)}>`} 
+              label="Implementação - 16 bounce-in + 3 sub-menus + 2 accordion"
+            />
+          </div>
+
+          {/* Benefits */}
+          <div className="grid gap-3 md:grid-cols-3 pt-4 border-t border-border">
+            <div className="p-3 rounded-lg bg-success/10 border border-success/20">
+              <div className="flex items-center gap-2 mb-1">
+                <CheckCircle className="h-4 w-4 text-success" />
+                <h5 className="text-sm font-medium text-success">Feedback Visual</h5>
+              </div>
+              <p className="text-xs text-muted-foreground">Entradas dinâmicas criam sensação de responsividade</p>
+            </div>
+            <div className="p-3 rounded-lg bg-info/10 border border-info/20">
+              <div className="flex items-center gap-2 mb-1">
+                <Zap className="h-4 w-4 text-info" />
+                <h5 className="text-sm font-medium text-info">Performance</h5>
+              </div>
+              <p className="text-xs text-muted-foreground">Animação leve usando transforms e opacity</p>
+            </div>
+            <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
+              <div className="flex items-center gap-2 mb-1">
+                <Sparkles className="h-4 w-4 text-primary" />
+                <h5 className="text-sm font-medium text-primary">Consistência</h5>
+              </div>
+              <p className="text-xs text-muted-foreground">Mesma animação em todos os componentes flutuantes</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Accessibility - Reduced Motion */}
+      <Card className="card-interactive border-warning/30">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Pause className="h-5 w-5 text-warning" />
+            Acessibilidade - Reduced Motion
+            <Badge className="ml-2 bg-warning/20 text-warning border-warning/30">A11y</Badge>
+          </CardTitle>
+          <CardDescription>Suporte a usuários que preferem menos movimento nas animações</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <Alert className="border-warning bg-warning/10">
+            <AlertTriangle className="h-4 w-4 text-warning" />
+            <AlertTitle className="text-warning">Importante para Acessibilidade</AlertTitle>
+            <AlertDescription>
+              Algumas pessoas têm sensibilidade a animações e podem experienciar náuseas, tonturas ou desconforto. 
+              O sistema respeita automaticamente a preferência <code className="text-primary">prefers-reduced-motion</code>.
+            </AlertDescription>
+          </Alert>
+
+          {/* Como funciona */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Como Funciona</h4>
+            <div className="grid gap-3 md:grid-cols-2">
+              <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+                <h5 className="text-sm font-medium flex items-center gap-2">
+                  <Settings className="h-4 w-4 text-muted-foreground" />
+                  Preferência do Sistema
+                </h5>
+                <p className="text-xs text-muted-foreground">
+                  Quando o usuário ativa "Reduzir Movimento" nas configurações do sistema operacional, 
+                  todas as animações são automaticamente desabilitadas via CSS media query.
+                </p>
+              </div>
+              <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
+                <h5 className="text-sm font-medium flex items-center gap-2">
+                  <Zap className="h-4 w-4 text-muted-foreground" />
+                  Toggle de Simulação
+                </h5>
+                <p className="text-xs text-muted-foreground">
+                  Use o toggle "Simular Reduced Motion" no topo desta página para testar 
+                  como a interface se comporta sem animações.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Classes Utilitárias */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Classes Utilitárias</h4>
+            <div className="grid gap-3">
+              <CodeBlock 
+                code={'/* Aplicar apenas quando motion é seguro */\n.motion-safe-only {\n  @media (prefers-reduced-motion: reduce) {\n    animation: none !important;\n    transition: none !important;\n  }\n}'} 
+                label=".motion-safe-only"
+              />
+              <CodeBlock 
+                code={'/* Forçar animação mesmo com reduced-motion */\n.motion-reduce-override {\n  animation-duration: inherit !important;\n  transition-duration: inherit !important;\n}'} 
+                label=".motion-reduce-override (usar com cuidado)"
+              />
+              <CodeBlock 
+                code={'/* Estilos alternativos quando motion é reduzido */\n.reduced-motion-visible {\n  /* Garante visibilidade sem animação */\n  opacity: 1 !important;\n  visibility: visible !important;\n}\n\n.reduced-motion-border {\n  /* Destaque via borda ao invés de animação */\n  border: 2px solid hsl(var(--primary)) !important;\n}'} 
+                label="Estilos Alternativos"
+              />
+            </div>
+          </div>
+
+          {/* O que é desabilitado */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">O que é Desabilitado</h4>
+            <div className="grid gap-2 md:grid-cols-3">
+              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
+                <h5 className="text-xs font-semibold text-destructive mb-2">Animações de Entrada</h5>
+                <ul className="text-xs text-muted-foreground space-y-1">
+                  <li>• animate-fade-in</li>
+                  <li>• animate-scale-in</li>
+                  <li>• animate-bounce-in</li>
+                  <li>• animate-slide-in-*</li>
+                </ul>
+              </div>
+              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
+                <h5 className="text-xs font-semibold text-destructive mb-2">Animações Contínuas</h5>
+                <ul className="text-xs text-muted-foreground space-y-1">
+                  <li>• animate-pulse</li>
+                  <li>• animate-float</li>
+                  <li>• pulse-ring</li>
+                  <li>• wiggle-infinite</li>
+                </ul>
+              </div>
+              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
+                <h5 className="text-xs font-semibold text-destructive mb-2">Efeitos Hover</h5>
+                <ul className="text-xs text-muted-foreground space-y-1">
+                  <li>• hover-lift</li>
+                  <li>• hover-scale</li>
+                  <li>• hover-glow</li>
+                  <li>• glow-* effects</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Boas Práticas */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Boas Práticas</h4>
+            <div className="grid gap-3 md:grid-cols-2">
+              <div className="p-3 rounded-lg bg-success/10 border border-success/20">
+                <div className="flex items-center gap-2 mb-2">
+                  <Check className="h-4 w-4 text-success" />
+                  <h5 className="text-sm font-medium text-success">Fazer</h5>
+                </div>
+                <ul className="text-xs text-muted-foreground space-y-1">
+                  <li>• Usar CSS transforms (performático)</li>
+                  <li>• Manter animações opcionais</li>
+                  <li>• Fornecer alternativas estáticas</li>
+                  <li>• Testar com reduced-motion ativo</li>
+                </ul>
+              </div>
+              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
+                <div className="flex items-center gap-2 mb-2">
+                  <X className="h-4 w-4 text-destructive" />
+                  <h5 className="text-sm font-medium text-destructive">Evitar</h5>
+                </div>
+                <ul className="text-xs text-muted-foreground space-y-1">
+                  <li>• Animações que obscurecem conteúdo</li>
+                  <li>• Flashings rápidos (&lt; 3 por segundo)</li>
+                  <li>• Movimento parallax intenso</li>
+                  <li>• Animações obrigatórias para funcionalidade</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Implementação */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Implementação no Código</h4>
+            <CodeBlock 
+              code={'// Detectar preferência do sistema em React\nconst [prefersReducedMotion, setPrefersReducedMotion] = useState(false);\n\nuseEffect(() => {\n  const mediaQuery = window.matchMedia(\'(prefers-reduced-motion: reduce)\');\n  setPrefersReducedMotion(mediaQuery.matches);\n  \n  const handler = (e) => setPrefersReducedMotion(e.matches);\n  mediaQuery.addEventListener(\'change\', handler);\n  return () => mediaQuery.removeEventListener(\'change\', handler);\n}, []);\n\n// Uso condicional\n<div className={prefersReducedMotion ? \'\' : \'animate-bounce-in\'}>\n  Conteúdo\n</div>'} 
+              label="Detecção em React"
+            />
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -8266,6 +9584,1145 @@ html, body, .bg-background, .bg-card {
                   <li><code className="text-primary">300-400ms</code> - Transições de tema</li>
                   <li><code className="text-primary">500-600ms</code> - Overlay cinematográfico</li>
                 </ul>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// Changelog Section Component
+function ChangelogSection() {
+  const versions = [
+    {
+      version: '2.0.0',
+      date: 'Dezembro 2024',
+      isLatest: true,
+      type: 'major' as const,
+      highlights: [
+        'Redesign completo do tema claro com tons de cinza suaves',
+        'Refinamento do tema escuro com bordas e glows aprimorados',
+        'Transições cinematográficas de tema com overlay e som',
+        'Novas animações interativas importadas do TASK GIFTS'
+      ],
+      changes: [
+        { type: 'new', category: 'Animations', description: 'bounce-in - Entrada com efeito elástico para cards' },
+        { type: 'new', category: 'Animations', description: 'wiggle / wiggle-infinite - Balanço para chamar atenção' },
+        { type: 'new', category: 'Animations', description: 'pulse-ring - Anel pulsante para indicadores de status' },
+        { type: 'new', category: 'Animations', description: 'bounce-attention - Pulo suave para alertas críticos' },
+        { type: 'new', category: 'Animations', description: 'pop - Entrada rápida com elasticidade para badges' },
+        { type: 'new', category: 'Animations', description: 'press-scale - Feedback tátil em todos os botões' },
+        { type: 'new', category: 'Cards', description: 'Variantes stat e premium adicionadas' },
+        { type: 'new', category: 'Buttons', description: 'Variantes warning, subtle e tamanho icon-xs' },
+        { type: 'new', category: 'Utilities', description: 'Classes hover-lift-sm, hover-scale, gradient-text-success' },
+        { type: 'new', category: 'Typography', description: 'Font-family Outfit para headers (.text-display)' },
+        { type: 'improved', category: 'Theme', description: 'Modo claro com tons mais quentes e contraste melhorado' },
+        { type: 'improved', category: 'Theme', description: 'Modo escuro com refinamento de bordas e glows' },
+        { type: 'improved', category: 'ThemeToggle', description: 'Animações cinematográficas com overlay radial' },
+        { type: 'improved', category: 'ThemeToggle', description: 'Feedback sonoro integrado (Web Audio API)' },
+        { type: 'improved', category: 'Overview', description: 'Cards interativos com ripple, confetti e explosões' },
+        { type: 'improved', category: 'StatusBadge', description: 'Animação pop automática ao mudar status' },
+        { type: 'improved', category: 'StatsCard', description: 'Animação bounce-in na entrada' },
+        { type: 'improved', category: 'RealtimeIndicator', description: 'Pulse-ring quando conectado' },
+        { type: 'improved', category: 'AlertsDashboard', description: 'Bounce-attention em alertas críticos' },
+        { type: 'improved', category: 'Documentation', description: 'CodeBlocks copiáveis em todas as seções' },
+        { type: 'fixed', category: 'Colors', description: 'Contraste de texto secundário no modo claro' },
+        { type: 'fixed', category: 'Focus', description: 'Estados de foco mais elegantes e consistentes' },
+      ]
+    },
+    {
+      version: '1.5.0',
+      date: 'Novembro 2024',
+      type: 'minor' as const,
+      highlights: [
+        'Seção Novidades com animações staggered',
+        'Badge v2.0 com shimmer e glow pulsante',
+        'Documentação expandida de Error States'
+      ],
+      changes: [
+        { type: 'new', category: 'Overview', description: 'Seção Novidades destacando atualizações recentes' },
+        { type: 'new', category: 'Animations', description: 'Animações staggered para listas e grids' },
+        { type: 'new', category: 'Badges', description: 'Efeito shimmer e glow pulsante' },
+        { type: 'new', category: 'Error States', description: 'Páginas de erro HTTP (404, 500, 403, 503)' },
+        { type: 'new', category: 'Error States', description: 'Estados inline e críticos documentados' },
+        { type: 'improved', category: 'Overview', description: 'Navegação direta via cards de categoria' },
+        { type: 'improved', category: 'Tables', description: 'Exemplos com seleção, paginação e ações' },
+      ]
+    },
+    {
+      version: '1.4.0',
+      date: 'Outubro 2024',
+      type: 'minor' as const,
+      highlights: [
+        'Componentes de Loading expandidos',
+        'Empty States contextuais',
+        'Seção de navegação completa'
+      ],
+      changes: [
+        { type: 'new', category: 'Loading', description: 'Spinners, progress bars e estados de botão' },
+        { type: 'new', category: 'Loading', description: 'Loading de página inteira com overlay' },
+        { type: 'new', category: 'Empty States', description: 'Estados vazios contextuais (dados, busca, notificações)' },
+        { type: 'new', category: 'Navigation', description: 'Breadcrumbs, Tabs e menus documentados' },
+        { type: 'improved', category: 'Feedback', description: 'Alerts, Toast e Skeleton refinados' },
+      ]
+    },
+    {
+      version: '1.3.0',
+      date: 'Setembro 2024',
+      type: 'minor' as const,
+      highlights: [
+        'Sistema de animações completo',
+        'Efeitos hover e glow padronizados',
+        'Suporte a prefers-reduced-motion'
+      ],
+      changes: [
+        { type: 'new', category: 'Animations', description: 'Keyframes para fade, scale, slide e accordion' },
+        { type: 'new', category: 'Animations', description: 'Classes de stagger (stagger-1 a stagger-6)' },
+        { type: 'new', category: 'Hover Effects', description: 'hover-lift, hover-scale, hover-glow' },
+        { type: 'new', category: 'Glow Effects', description: 'glow-primary, glow-success, card-glow' },
+        { type: 'improved', category: 'Accessibility', description: 'Respeito a prefers-reduced-motion' },
+      ]
+    },
+    {
+      version: '1.2.0',
+      date: 'Agosto 2024',
+      type: 'minor' as const,
+      highlights: [
+        'Cards com 6 variantes distintas',
+        'Sistema de tipografia hierárquico',
+        'Formulários completos documentados'
+      ],
+      changes: [
+        { type: 'new', category: 'Cards', description: 'Variantes default, elevated, interactive, glass, ghost, outline' },
+        { type: 'new', category: 'Typography', description: 'Hierarquia h1-h4 com Plus Jakarta Sans' },
+        { type: 'new', category: 'Forms', description: 'Inputs, selects, checkboxes, radios, switches, sliders' },
+        { type: 'new', category: 'Modals', description: 'Dialog, AlertDialog e Sheet documentados' },
+        { type: 'improved', category: 'Buttons', description: 'Variantes gradient, glow e glass' },
+      ]
+    },
+    {
+      version: '1.1.0',
+      date: 'Julho 2024',
+      type: 'minor' as const,
+      highlights: [
+        'Tema escuro elegante implementado',
+        'Sistema de cores com tokens semânticos',
+        'Badges para gamificação'
+      ],
+      changes: [
+        { type: 'new', category: 'Theme', description: 'Tema escuro com gradientes e glassmorphism' },
+        { type: 'new', category: 'Colors', description: 'Tokens semânticos (primary, secondary, accent, etc.)' },
+        { type: 'new', category: 'Badges', description: 'Variantes XP, coins, streak, gold, silver, bronze' },
+        { type: 'new', category: 'Progress', description: 'Barras de progresso com gradientes' },
+      ]
+    },
+    {
+      version: '1.0.0',
+      date: 'Junho 2024',
+      type: 'major' as const,
+      highlights: [
+        'Lançamento inicial do Design System',
+        'Componentes base do shadcn/ui',
+        'Estrutura de documentação estabelecida'
+      ],
+      changes: [
+        { type: 'new', category: 'Core', description: 'Setup inicial com Tailwind CSS e shadcn/ui' },
+        { type: 'new', category: 'Buttons', description: 'Variantes default, outline, destructive, ghost' },
+        { type: 'new', category: 'Inputs', description: 'Campos de texto, password e textarea' },
+        { type: 'new', category: 'Cards', description: 'Card básico com header, content e footer' },
+        { type: 'new', category: 'Tables', description: 'Componentes de tabela responsivos' },
+      ]
+    },
+  ];
+
+  const getTypeStyles = (type: string) => {
+    switch (type) {
+      case 'new': return 'bg-success/10 text-success border-success/20';
+      case 'improved': return 'bg-info/10 text-info border-info/20';
+      case 'fixed': return 'bg-warning/10 text-warning border-warning/20';
+      case 'removed': return 'bg-destructive/10 text-destructive border-destructive/20';
+      default: return 'bg-muted/10 text-muted-foreground border-muted/20';
+    }
+  };
+
+  const getTypeLabel = (type: string) => {
+    switch (type) {
+      case 'new': return 'Novo';
+      case 'improved': return 'Melhorado';
+      case 'fixed': return 'Corrigido';
+      case 'removed': return 'Removido';
+      default: return type;
+    }
+  };
+
+  const getVersionBadgeStyle = (type: 'major' | 'minor' | 'patch') => {
+    switch (type) {
+      case 'major': return 'bg-gradient-to-r from-primary to-accent text-primary-foreground';
+      case 'minor': return 'bg-secondary text-secondary-foreground';
+      case 'patch': return 'bg-muted text-muted-foreground';
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <Card variant="glass" className="overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
+        <CardHeader className="relative">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center animate-scale-in">
+                <FileText className="h-6 w-6 text-white" />
+              </div>
+              <div className="animate-fade-in" style={{ animationDelay: '100ms' }}>
+                <CardTitle className="text-display text-2xl">Histórico de Versões</CardTitle>
+                <CardDescription>
+                  Acompanhe a evolução do Design System
+                </CardDescription>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 animate-fade-in" style={{ animationDelay: '200ms' }}>
+              <Badge className="bg-gradient-to-r from-primary to-accent text-white">
+                {versions.length} versões
+              </Badge>
+              <Badge variant="outline">
+                Última: v{versions[0].version}
+              </Badge>
+            </div>
+          </div>
+        </CardHeader>
+      </Card>
+
+      {/* Timeline */}
+      <div className="relative">
+        {/* Timeline line */}
+        <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gradient-to-b from-primary via-accent to-muted hidden md:block" />
+
+        <div className="space-y-6">
+          {versions.map((version, versionIndex) => (
+            <Card 
+              key={version.version} 
+              variant={version.isLatest ? 'premium' : 'elevated'}
+              className={`relative ml-0 md:ml-14 animate-fade-in ${version.isLatest ? 'ring-2 ring-primary/50' : ''}`}
+              style={{ animationDelay: `${versionIndex * 100}ms` }}
+            >
+              {/* Timeline dot */}
+              <div className={`absolute -left-[3.25rem] top-6 hidden md:flex h-4 w-4 rounded-full border-2 ${
+                version.isLatest 
+                  ? 'bg-primary border-primary animate-pulse' 
+                  : 'bg-background border-muted-foreground/30'
+              }`} />
+
+              <CardHeader className="pb-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Badge 
+                    className={`text-sm font-bold ${getVersionBadgeStyle(version.type)}`}
+                    style={{ animationDelay: `${versionIndex * 100 + 50}ms` }}
+                  >
+                    v{version.version}
+                  </Badge>
+                  {version.isLatest && (
+                    <Badge variant="success" className="animate-pulse">
+                      <Sparkles className="h-3 w-3 mr-1" />
+                      Atual
+                    </Badge>
+                  )}
+                  <span className="text-sm text-muted-foreground flex items-center gap-1">
+                    <Calendar className="h-3.5 w-3.5" />
+                    {version.date}
+                  </span>
+                  <Badge variant="outline" className="capitalize">
+                    {version.type === 'major' ? 'Major' : version.type === 'minor' ? 'Minor' : 'Patch'}
+                  </Badge>
+                </div>
+
+                {/* Highlights */}
+                <div className="mt-4 space-y-2">
+                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Destaques</span>
+                  <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {version.highlights.map((highlight, hIndex) => (
+                      <li 
+                        key={hIndex} 
+                        className="flex items-start gap-2 text-sm animate-fade-in"
+                        style={{ animationDelay: `${versionIndex * 100 + hIndex * 50 + 100}ms` }}
+                      >
+                        <Star className="h-4 w-4 text-warning shrink-0 mt-0.5" />
+                        <span>{highlight}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </CardHeader>
+
+              <CardContent>
+                <div className="space-y-3">
+                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Alterações</span>
+                  <div className="grid gap-2">
+                    {version.changes.map((change, cIndex) => (
+                      <div 
+                        key={cIndex} 
+                        className="flex items-start gap-3 p-2 rounded-lg bg-muted/20 hover:bg-muted/40 transition-colors animate-fade-in"
+                        style={{ animationDelay: `${versionIndex * 100 + cIndex * 30 + 200}ms` }}
+                      >
+                        <Badge 
+                          variant="outline" 
+                          className={`text-xs shrink-0 ${getTypeStyles(change.type)}`}
+                        >
+                          {getTypeLabel(change.type)}
+                        </Badge>
+                        <div className="flex-1 min-w-0">
+                          <span className="text-xs font-medium text-primary">{change.category}</span>
+                          <p className="text-sm text-muted-foreground">{change.description}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      {/* Legend */}
+      <Card variant="ghost" className="border border-dashed animate-fade-in" style={{ animationDelay: '800ms' }}>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm">Legenda</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-4">
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className={getTypeStyles('new')}>Novo</Badge>
+              <span className="text-xs text-muted-foreground">Funcionalidade adicionada</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className={getTypeStyles('improved')}>Melhorado</Badge>
+              <span className="text-xs text-muted-foreground">Aprimoramento existente</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className={getTypeStyles('fixed')}>Corrigido</Badge>
+              <span className="text-xs text-muted-foreground">Bug resolvido</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge className="bg-gradient-to-r from-primary to-accent text-white text-xs">Major</Badge>
+              <span className="text-xs text-muted-foreground">Mudanças significativas</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant="secondary" className="text-xs">Minor</Badge>
+              <span className="text-xs text-muted-foreground">Novas funcionalidades</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Code Example */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">Referência de Versionamento</CardTitle>
+          <CardDescription>Seguimos o padrão Semantic Versioning (SemVer)</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <CodeBlock 
+            label="Formato de Versão"
+            code={`MAJOR.MINOR.PATCH
+
+MAJOR - Mudanças incompatíveis com versões anteriores
+MINOR - Novas funcionalidades compatíveis
+PATCH - Correções de bugs compatíveis
+
+Exemplos:
+v1.0.0 → v2.0.0  // Breaking changes (redesign completo)
+v1.0.0 → v1.1.0  // Nova funcionalidade (novo componente)
+v1.0.0 → v1.0.1  // Bug fix (correção de cor)`}
+            showLineNumbers
+          />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// Back to Overview Button Component
+function BackToOverviewButton({ onNavigate }: { onNavigate: (tabId: string) => void }) {
+  return (
+    <Button 
+      variant="ghost" 
+      size="sm" 
+      onClick={() => onNavigate('overview')}
+      className="gap-2 text-muted-foreground hover:text-foreground"
+    >
+      <ArrowLeft className="h-4 w-4" />
+      Voltar ao Overview
+    </Button>
+  );
+}
+
+// Overview Section Component
+interface OverviewSectionProps {
+  onNavigate: (tabId: string) => void;
+}
+
+type ConfettiShape = 'circle' | 'square' | 'rectangle' | 'star';
+
+interface ConfettiParticle {
+  id: number;
+  x: number;
+  y: number;
+  color: string;
+  angle: number;
+  velocity: number;
+  size: number;
+  rotation: number;
+  shape: ConfettiShape;
+  duration: number;
+}
+
+const getConfettiShapeStyle = (shape: ConfettiShape, size: number, color: string): React.CSSProperties => {
+  const trailShadow = `
+    0 2px 4px ${color}80,
+    0 4px 8px ${color}60,
+    0 8px 12px ${color}40,
+    0 12px 16px ${color}20
+  `;
+  
+  switch (shape) {
+    case 'circle':
+      return { 
+        borderRadius: '50%',
+        boxShadow: trailShadow,
+      };
+    case 'square':
+      return { 
+        borderRadius: '2px',
+        boxShadow: trailShadow,
+      };
+    case 'rectangle':
+      return { 
+        width: size * 0.5, 
+        height: size * 1.5, 
+        borderRadius: '1px',
+        boxShadow: trailShadow,
+      };
+    case 'star':
+      return {
+        width: 0,
+        height: 0,
+        backgroundColor: 'transparent',
+        borderLeft: `${size * 0.5}px solid transparent`,
+        borderRight: `${size * 0.5}px solid transparent`,
+        borderBottom: `${size}px solid currentColor`,
+        clipPath: 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)',
+        filter: `drop-shadow(0 4px 6px ${color}60)`,
+      };
+    default:
+      return {};
+  }
+};
+
+const confettiShapes: ConfettiShape[] = ['circle', 'square', 'rectangle', 'star'];
+
+function OverviewSection({ onNavigate }: OverviewSectionProps) {
+  const [animatedValues, setAnimatedValues] = useState({ categories: 0, components: 0, variants: 0, copiable: 0 });
+  const [ripples, setRipples] = useState<{ id: number; x: number; y: number; color: string }[]>([]);
+  const [confetti, setConfetti] = useState<ConfettiParticle[]>([]);
+  const [explosionFlash, setExplosionFlash] = useState<{ id: number; x: number; y: number } | null>(null);
+
+  const confettiColors = [
+    'hsl(var(--primary))',
+    'hsl(var(--success))',
+    'hsl(var(--warning))',
+    'hsl(var(--info))',
+    'hsl(var(--destructive))',
+    '#FFD700',
+    '#FF6B6B',
+    '#4ECDC4',
+    '#A855F7',
+    '#F472B6',
+  ];
+
+  const handleRipple = (e: React.MouseEvent<HTMLDivElement>, color: string) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const id = Date.now();
+    
+    setRipples(prev => [...prev, { id, x, y, color }]);
+    setTimeout(() => {
+      setRipples(prev => prev.filter(r => r.id !== id));
+    }, 600);
+
+    // Generate confetti particles
+    const particles: ConfettiParticle[] = [];
+    const particleCount = 40;
+    
+    for (let i = 0; i < particleCount; i++) {
+      // Vary velocity more dramatically for organic movement
+      const baseVelocity = 50 + Math.random() * 120;
+      const velocityVariation = Math.random() > 0.7 ? 1.5 : 1; // Some particles go faster
+      
+      particles.push({
+        id: id + i,
+        x,
+        y,
+        color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+        angle: (Math.PI * 2 / particleCount) * i + (Math.random() - 0.5) * 0.8,
+        velocity: baseVelocity * velocityVariation,
+        size: 3 + Math.random() * 8,
+        rotation: Math.random() * 360,
+        shape: confettiShapes[Math.floor(Math.random() * confettiShapes.length)],
+        duration: 0.8 + Math.random() * 0.8, // 0.8s to 1.6s
+      });
+    }
+    
+    setConfetti(prev => [...prev, ...particles]);
+    
+    // Trigger explosion flash
+    setExplosionFlash({ id, x, y });
+    setTimeout(() => setExplosionFlash(null), 400);
+    
+    // Play confetti sound
+    playConfettiSound();
+    
+    setTimeout(() => {
+      setConfetti(prev => prev.filter(p => p.id < id || p.id >= id + particleCount));
+    }, 1600);
+  };
+
+  const playConfettiSound = () => {
+    try {
+      const windowWithWebkit = window as Window & { webkitAudioContext?: typeof AudioContext };
+      const AudioContextClass = window.AudioContext || windowWithWebkit.webkitAudioContext;
+      if (!AudioContextClass) return;
+      
+      const audioContext = new AudioContextClass();
+      const now = audioContext.currentTime;
+      
+      // Create multiple quick ascending notes for celebration effect
+      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51]; // C5, E5, G5, C6, E6
+      
+      notes.forEach((freq, i) => {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.type = 'triangle';
+        oscillator.frequency.setValueAtTime(freq, now + i * 0.04);
+        
+        gainNode.gain.setValueAtTime(0, now + i * 0.04);
+        gainNode.gain.linearRampToValueAtTime(0.15, now + i * 0.04 + 0.02);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, now + i * 0.04 + 0.2);
+        
+        oscillator.start(now + i * 0.04);
+        oscillator.stop(now + i * 0.04 + 0.25);
+      });
+      
+      // Add a sparkle effect with high frequency
+      for (let i = 0; i < 6; i++) {
+        const sparkle = audioContext.createOscillator();
+        const sparkleGain = audioContext.createGain();
+        
+        sparkle.connect(sparkleGain);
+        sparkleGain.connect(audioContext.destination);
+        
+        sparkle.type = 'sine';
+        sparkle.frequency.setValueAtTime(2000 + Math.random() * 2000, now + i * 0.05);
+        
+        sparkleGain.gain.setValueAtTime(0, now + i * 0.05);
+        sparkleGain.gain.linearRampToValueAtTime(0.05, now + i * 0.05 + 0.01);
+        sparkleGain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.15);
+        
+        sparkle.start(now + i * 0.05);
+        sparkle.stop(now + i * 0.05 + 0.2);
+      }
+    } catch (e) {
+      console.log('Audio not supported');
+    }
+  };
+
+  useEffect(() => {
+    const duration = 1500;
+    const steps = 60;
+    const interval = duration / steps;
+    
+    const targets = { categories: 20, components: 150, variants: 50, copiable: 100 };
+    let step = 0;
+
+    const timer = setInterval(() => {
+      step++;
+      const progress = step / steps;
+      // Bounce easing function
+      const eased = progress < 0.5
+        ? 4 * progress * progress * progress
+        : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+      
+      // Add overshoot for bounce effect at the end
+      const bounceProgress = progress >= 0.8 
+        ? 1 + Math.sin((progress - 0.8) * 5 * Math.PI) * 0.1 * (1 - progress) * 5
+        : eased;
+      
+      const finalProgress = Math.min(1, Math.max(0, progress >= 0.95 ? 1 : bounceProgress));
+      
+      setAnimatedValues({
+        categories: Math.round(targets.categories * finalProgress),
+        components: Math.round(targets.components * finalProgress),
+        variants: Math.round(targets.variants * finalProgress),
+        copiable: Math.round(targets.copiable * finalProgress),
+      });
+
+      if (step >= steps) clearInterval(timer);
+    }, interval);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  const categories = [
+    { id: 'buttons', icon: Zap, title: 'Botões', description: '12 variantes de botões incluindo gradient, glow e premium', count: 12 },
+    { id: 'forms', icon: Edit, title: 'Formulários', description: 'Inputs, selects, checkboxes, radio buttons e mais', count: 8 },
+    { id: 'modals', icon: Layers, title: 'Modais', description: 'Dialog, AlertDialog, Sheet e Drawer', count: 4 },
+    { id: 'tooltips', icon: MessageSquare, title: 'Tooltips', description: 'Tooltips, Popovers e HoverCards', count: 3 },
+    { id: 'tables', icon: TableIcon, title: 'Tabelas', description: 'Tabelas com zebra, badges, ações e paginação', count: 5 },
+    { id: 'navigation', icon: Navigation, title: 'Navegação', description: 'Breadcrumbs, Tabs, Navigation Menu', count: 4 },
+    { id: 'cards', icon: Square, title: 'Cards', description: '8 variantes incluindo stat, premium e glass', count: 8 },
+    { id: 'badges', icon: Tag, title: 'Badges', description: 'Status badges com variantes coloridas', count: 6 },
+    { id: 'progress', icon: Activity, title: 'Progress', description: 'Barras de progresso com variantes', count: 4 },
+    { id: 'icons', icon: Sparkles, title: 'Ícones', description: 'Biblioteca completa de ícones Lucide', count: 150 },
+    { id: 'typography', icon: Type, title: 'Tipografia', description: 'Hierarquia tipográfica e fontes', count: 6 },
+    { id: 'spacing', icon: Ruler, title: 'Spacing', description: 'Escala de espaçamentos e gaps', count: 12 },
+    { id: 'shadows', icon: Layers, title: 'Sombras', description: 'Sombras e elevações para cards', count: 5 },
+    { id: 'animations', icon: Play, title: 'Animações', description: 'Entry, hover, stagger, glow e interativas', count: 26 },
+    { id: 'colors', icon: Palette, title: 'Cores', description: 'Paleta de cores semânticas do sistema', count: 16 },
+    { id: 'feedback', icon: Bell, title: 'Feedback', description: 'Alerts, Toasts e Skeletons', count: 6 },
+    { id: 'loading', icon: Loader2, title: 'Loading', description: 'Spinners, progress e estados de loading', count: 5 },
+    { id: 'empty', icon: Package, title: 'Empty States', description: 'Estados vazios com CTAs e ilustrações', count: 8 },
+    { id: 'errors', icon: AlertCircle, title: 'Error States', description: 'Páginas de erro HTTP e inline', count: 10 },
+    { id: 'theme', icon: Sun, title: 'Theme Toggle', description: 'Alternador de tema com animações', count: 2 },
+  ];
+
+  return (
+    <div className="space-y-6 relative">
+      {/* Floating Particles */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {[...Array(24)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute rounded-full animate-float"
+            style={{
+              width: `${Math.random() * 12 + 6}px`,
+              height: `${Math.random() * 12 + 6}px`,
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              background: `hsl(var(--${['primary', 'success', 'warning', 'info'][i % 4]}))`,
+              opacity: 0.15 + Math.random() * 0.15,
+              filter: `blur(${Math.random() * 2 + 1}px)`,
+              animationDelay: `${i * 0.2}s`,
+              animationDuration: `${3 + Math.random() * 3}s`,
+            }}
+          />
+        ))}
+      </div>
+      
+      {/* Stats Overview */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <Card variant="stat" className="hover-lift-sm group relative overflow-hidden cursor-pointer" onClick={(e) => handleRipple(e, 'primary')}>
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/10 bg-[length:200%_200%] animate-[gradient-shift_4s_ease_infinite]" />
+          <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+          {ripples.filter(r => r.color === 'primary').map(ripple => (
+            <span
+              key={ripple.id}
+              className="absolute rounded-full bg-primary/30 animate-ripple pointer-events-none"
+              style={{ left: ripple.x, top: ripple.y, width: 20, height: 20, marginLeft: -10, marginTop: -10 }}
+            />
+          ))}
+          {explosionFlash && (
+            <>
+              <span
+                className="absolute rounded-full bg-white pointer-events-none animate-explosion-flash z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 20, height: 20 }}
+              />
+              <span
+                className="absolute rounded-full border-white/60 pointer-events-none animate-shockwave z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 40, height: 40, borderStyle: 'solid' }}
+              />
+              <span
+                className="absolute rounded-full border-primary/40 pointer-events-none animate-shockwave z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 60, height: 60, borderStyle: 'solid', animationDelay: '0.1s' }}
+              />
+            </>
+          )}
+          {confetti.map(particle => (
+            <span
+              key={particle.id}
+              className="absolute pointer-events-none"
+              style={{
+                left: particle.x,
+                top: particle.y,
+                width: particle.size,
+                height: particle.size,
+                backgroundColor: particle.shape === 'star' ? 'transparent' : particle.color,
+                color: particle.color,
+                transform: `translate(-50%, -50%)`,
+                animation: `confetti-burst ${particle.duration}s ease-out forwards`,
+                '--confetti-x': `${Math.cos(particle.angle) * particle.velocity}px`,
+                '--confetti-y': `${Math.sin(particle.angle) * particle.velocity - 50}px`,
+                '--confetti-rotation': `${particle.rotation + 720}deg`,
+                '--confetti-glow': particle.color,
+                ...getConfettiShapeStyle(particle.shape, particle.size, particle.color),
+              } as React.CSSProperties}
+            />
+          ))}
+          <CardContent className="p-4 relative">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_20px_hsl(var(--primary)/0.4)]">
+                <LayoutGrid className="h-5 w-5 text-primary transition-transform duration-300 group-hover:rotate-12" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-primary tabular-nums drop-shadow-[0_0_10px_hsl(var(--primary)/0.5)] animate-[glow-pulse_2s_ease-in-out_infinite]">{animatedValues.categories}</div>
+                <p className="text-xs text-muted-foreground">Categorias</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card variant="stat" className="hover-lift-sm group relative overflow-hidden cursor-pointer" onClick={(e) => handleRipple(e, 'success')}>
+          <div className="absolute inset-0 bg-gradient-to-br from-success/5 via-transparent to-success/10 bg-[length:200%_200%] animate-[gradient-shift_4s_ease_infinite]" />
+          <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+          {ripples.filter(r => r.color === 'success').map(ripple => (
+            <span
+              key={ripple.id}
+              className="absolute rounded-full bg-success/30 animate-ripple pointer-events-none"
+              style={{ left: ripple.x, top: ripple.y, width: 20, height: 20, marginLeft: -10, marginTop: -10 }}
+            />
+          ))}
+          {explosionFlash && (
+            <>
+              <span
+                className="absolute rounded-full bg-white pointer-events-none animate-explosion-flash z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 20, height: 20 }}
+              />
+              <span
+                className="absolute rounded-full border-white/60 pointer-events-none animate-shockwave z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 40, height: 40, borderStyle: 'solid' }}
+              />
+              <span
+                className="absolute rounded-full border-success/40 pointer-events-none animate-shockwave z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 60, height: 60, borderStyle: 'solid', animationDelay: '0.1s' }}
+              />
+            </>
+          )}
+          {confetti.map(particle => (
+            <span
+              key={particle.id}
+              className="absolute pointer-events-none"
+              style={{
+                left: particle.x,
+                top: particle.y,
+                width: particle.size,
+                height: particle.size,
+                backgroundColor: particle.shape === 'star' ? 'transparent' : particle.color,
+                color: particle.color,
+                transform: `translate(-50%, -50%)`,
+                animation: `confetti-burst ${particle.duration}s ease-out forwards`,
+                '--confetti-x': `${Math.cos(particle.angle) * particle.velocity}px`,
+                '--confetti-y': `${Math.sin(particle.angle) * particle.velocity - 50}px`,
+                '--confetti-rotation': `${particle.rotation + 720}deg`,
+                '--confetti-glow': particle.color,
+                ...getConfettiShapeStyle(particle.shape, particle.size, particle.color),
+              } as React.CSSProperties}
+            />
+          ))}
+          <CardContent className="p-4 relative">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-lg bg-success/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_20px_hsl(var(--success)/0.4)]">
+                <Layers className="h-5 w-5 text-success transition-transform duration-300 group-hover:rotate-12" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-success tabular-nums drop-shadow-[0_0_10px_hsl(var(--success)/0.5)] animate-[glow-pulse_2s_ease-in-out_infinite]">{animatedValues.components}+</div>
+                <p className="text-xs text-muted-foreground">Componentes</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card variant="stat" className="hover-lift-sm group relative overflow-hidden cursor-pointer" onClick={(e) => handleRipple(e, 'warning')}>
+          <div className="absolute inset-0 bg-gradient-to-br from-warning/5 via-transparent to-warning/10 bg-[length:200%_200%] animate-[gradient-shift_4s_ease_infinite]" />
+          <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+          {ripples.filter(r => r.color === 'warning').map(ripple => (
+            <span
+              key={ripple.id}
+              className="absolute rounded-full bg-warning/30 animate-ripple pointer-events-none"
+              style={{ left: ripple.x, top: ripple.y, width: 20, height: 20, marginLeft: -10, marginTop: -10 }}
+            />
+          ))}
+          {explosionFlash && (
+            <>
+              <span
+                className="absolute rounded-full bg-white pointer-events-none animate-explosion-flash z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 20, height: 20 }}
+              />
+              <span
+                className="absolute rounded-full border-white/60 pointer-events-none animate-shockwave z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 40, height: 40, borderStyle: 'solid' }}
+              />
+              <span
+                className="absolute rounded-full border-warning/40 pointer-events-none animate-shockwave z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 60, height: 60, borderStyle: 'solid', animationDelay: '0.1s' }}
+              />
+            </>
+          )}
+          {explosionFlash && (
+            <>
+              <span
+                className="absolute rounded-full bg-white pointer-events-none animate-explosion-flash z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 20, height: 20 }}
+              />
+              <span
+                className="absolute rounded-full border-white/60 pointer-events-none animate-shockwave z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 40, height: 40, borderStyle: 'solid' }}
+              />
+              <span
+                className="absolute rounded-full border-info/40 pointer-events-none animate-shockwave z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 60, height: 60, borderStyle: 'solid', animationDelay: '0.1s' }}
+              />
+            </>
+          )}
+          {confetti.map(particle => (
+            <span
+              key={particle.id}
+              className="absolute pointer-events-none"
+              style={{
+                left: particle.x,
+                top: particle.y,
+                width: particle.size,
+                height: particle.size,
+                backgroundColor: particle.shape === 'star' ? 'transparent' : particle.color,
+                color: particle.color,
+                transform: `translate(-50%, -50%)`,
+                animation: `confetti-burst ${particle.duration}s ease-out forwards`,
+                '--confetti-x': `${Math.cos(particle.angle) * particle.velocity}px`,
+                '--confetti-y': `${Math.sin(particle.angle) * particle.velocity - 50}px`,
+                '--confetti-rotation': `${particle.rotation + 720}deg`,
+                '--confetti-glow': particle.color,
+                ...getConfettiShapeStyle(particle.shape, particle.size, particle.color),
+              } as React.CSSProperties}
+            />
+          ))}
+          <CardContent className="p-4 relative">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-lg bg-warning/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_20px_hsl(var(--warning)/0.4)]">
+                <Sparkles className="h-5 w-5 text-warning transition-transform duration-300 group-hover:rotate-12" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-warning tabular-nums drop-shadow-[0_0_10px_hsl(var(--warning)/0.5)] animate-[glow-pulse_2s_ease-in-out_infinite]">{animatedValues.variants}+</div>
+                <p className="text-xs text-muted-foreground">Variantes</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card variant="stat" className="hover-lift-sm group relative overflow-hidden cursor-pointer" onClick={(e) => handleRipple(e, 'info')}>
+          <div className="absolute inset-0 bg-gradient-to-br from-info/5 via-transparent to-info/10 bg-[length:200%_200%] animate-[gradient-shift_4s_ease_infinite]" />
+          <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+          {ripples.filter(r => r.color === 'info').map(ripple => (
+            <span
+              key={ripple.id}
+              className="absolute rounded-full bg-info/30 animate-ripple pointer-events-none"
+              style={{ left: ripple.x, top: ripple.y, width: 20, height: 20, marginLeft: -10, marginTop: -10 }}
+            />
+          ))}
+          {confetti.map(particle => (
+            <span
+              key={particle.id}
+              className="absolute pointer-events-none"
+              style={{
+                left: particle.x,
+                top: particle.y,
+                width: particle.size,
+                height: particle.size,
+                backgroundColor: particle.shape === 'star' ? 'transparent' : particle.color,
+                color: particle.color,
+                transform: `translate(-50%, -50%)`,
+                animation: `confetti-burst ${particle.duration}s ease-out forwards`,
+                '--confetti-x': `${Math.cos(particle.angle) * particle.velocity}px`,
+                '--confetti-y': `${Math.sin(particle.angle) * particle.velocity - 50}px`,
+                '--confetti-rotation': `${particle.rotation + 720}deg`,
+                '--confetti-glow': particle.color,
+                ...getConfettiShapeStyle(particle.shape, particle.size, particle.color),
+              } as React.CSSProperties}
+            />
+          ))}
+          <CardContent className="p-4 relative">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-lg bg-info/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_20px_hsl(var(--info)/0.4)]">
+                <Copy className="h-5 w-5 text-info transition-transform duration-300 group-hover:rotate-12" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-info tabular-nums drop-shadow-[0_0_10px_hsl(var(--info)/0.5)] animate-[glow-pulse_2s_ease-in-out_infinite]">{animatedValues.copiable}%</div>
+                <p className="text-xs text-muted-foreground">Copiável</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* What's New Section */}
+      <Card variant="glass" className="border-primary/20 relative overflow-hidden animate-fade-in">
+        <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-primary/10 to-transparent rounded-bl-full" />
+        <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-success/10 to-transparent rounded-tr-full" />
+        <CardHeader className="animate-fade-in" style={{ animationDelay: '100ms' }}>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-primary animate-pulse" />
+              Novidades
+              <Badge 
+                variant="default" 
+                className="ml-2 text-xs animate-scale-in relative overflow-hidden group/badge" 
+                style={{ animationDelay: '300ms' }}
+              >
+                {/* Shimmer effect */}
+                <span className="absolute inset-0 -translate-x-full group-hover/badge:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+                {/* Glow pulse animation */}
+                <span className="absolute inset-0 rounded-md animate-[glow-pulse_2s_ease-in-out_infinite] opacity-60" style={{ boxShadow: '0 0 12px hsl(var(--primary) / 0.6)' }} />
+                <span className="relative z-10">v2.0</span>
+              </Badge>
+            </CardTitle>
+            <span className="text-xs text-muted-foreground animate-fade-in" style={{ animationDelay: '400ms' }}>Dezembro 2024</span>
+          </div>
+          <CardDescription className="animate-fade-in" style={{ animationDelay: '200ms' }}>
+            Últimas adições e melhorias no Design System
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4 relative">
+          {/* New Variants */}
+          <div className="space-y-3 animate-fade-in" style={{ animationDelay: '300ms' }}>
+            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Plus className="h-4 w-4 text-success" />
+              Novas Variantes
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {/* Card Variants */}
+              <div className="p-3 rounded-lg bg-card/50 border border-border/50 space-y-2 animate-fade-in hover-lift-sm transition-all" style={{ animationDelay: '400ms' }}>
+                <div className="flex items-center gap-2">
+                  <Square className="h-4 w-4 text-primary" />
+                  <span className="text-sm font-medium">Cards</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '500ms' }}>
+                    <code>stat</code> - KPIs e dashboards
+                  </Badge>
+                  <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '550ms' }}>
+                    <code>premium</code> - Destaque dourado
+                  </Badge>
+                </div>
+              </div>
+              
+              {/* Button Variants */}
+              <div className="p-3 rounded-lg bg-card/50 border border-border/50 space-y-2 animate-fade-in hover-lift-sm transition-all" style={{ animationDelay: '450ms' }}>
+                <div className="flex items-center gap-2">
+                  <Zap className="h-4 w-4 text-warning" />
+                  <span className="text-sm font-medium">Botões</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '600ms' }}>
+                    <code>warning</code> - Alertas
+                  </Badge>
+                  <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '650ms' }}>
+                    <code>subtle</code> - Discreto
+                  </Badge>
+                  <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '700ms' }}>
+                    <code>icon-xs</code> - Ícone mini
+                  </Badge>
+                </div>
+              </div>
+            </div>
+            
+            {/* Animation Variants */}
+            <div className="p-3 rounded-lg bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/30 space-y-2 animate-fade-in hover-lift-sm transition-all" style={{ animationDelay: '500ms' }}>
+              <div className="flex items-center gap-2">
+                <Play className="h-4 w-4 text-primary animate-bounce-attention" />
+                <span className="text-sm font-medium">Novas Animações</span>
+                <Badge className="text-xs bg-primary/20 text-primary border-primary/30 wiggle-infinite">TASK GIFTS</Badge>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '600ms' }}>
+                  <code>bounce-in</code>
+                </Badge>
+                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '650ms' }}>
+                  <code>wiggle</code>
+                </Badge>
+                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '700ms' }}>
+                  <code>pulse-ring</code>
+                </Badge>
+                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '750ms' }}>
+                  <code>bounce-attention</code>
+                </Badge>
+                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '800ms' }}>
+                  <code>pop</code>
+                </Badge>
+                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '850ms' }}>
+                  <code>press-scale</code>
+                </Badge>
+              </div>
+            </div>
+          </div>
+
+          {/* Design Improvements */}
+          <div className="space-y-3 animate-fade-in" style={{ animationDelay: '500ms' }}>
+            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-info" />
+              Melhorias de Design
+            </h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {[
+                'Light mode com tons mais quentes',
+                'Dark mode refinado com glows',
+                'Transições de tema cinematográficas',
+                'Typography com Outfit para headers',
+                'Focus states elegantes com glow',
+                'Melhor contraste de texto secundário',
+              ].map((item, index) => (
+                <div 
+                  key={item}
+                  className="flex items-center gap-2 text-xs text-muted-foreground animate-fade-in"
+                  style={{ animationDelay: `${600 + index * 80}ms` }}
+                >
+                  <Check className="h-3 w-3 text-success shrink-0" />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* New Utilities */}
+          <div className="space-y-3 animate-fade-in" style={{ animationDelay: '800ms' }}>
+            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Wand2 className="h-4 w-4 text-accent" />
+              Novas Utilities
+            </h4>
+            <div className="flex flex-wrap gap-2">
+              {[
+                '.animate-bounce-in',
+                '.wiggle-infinite',
+                '.pulse-ring',
+                '.animate-bounce-attention',
+                '.animate-pop',
+                '.press-scale',
+                '.hover-lift-sm',
+                '.hover-scale',
+                '.gradient-text-success',
+              ].map((utility, index) => (
+                <code 
+                  key={utility}
+                  className="text-xs bg-muted px-2 py-1 rounded animate-scale-in hover:bg-primary/20 transition-colors cursor-default"
+                  style={{ animationDelay: `${900 + index * 60}ms` }}
+                >
+                  {utility}
+                </code>
+              ))}
+            </div>
+          </div>
+
+          {/* Quick Preview */}
+          <div className="pt-3 border-t border-border/50 animate-fade-in" style={{ animationDelay: '1100ms' }}>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-xs text-muted-foreground">Preview:</span>
+              <Card variant="stat" className="p-2 inline-flex items-center gap-2 animate-bounce-in hover-lift-sm" style={{ animationDelay: '1200ms' }}>
+                <TrendingUp className="h-3 w-3 text-success" />
+                <span className="text-xs font-medium">Stat Card</span>
+              </Card>
+              <Card variant="premium" className="p-2 inline-flex items-center gap-2 animate-bounce-in hover-lift-sm" style={{ animationDelay: '1250ms' }}>
+                <Coins className="h-3 w-3 text-amber-500" />
+                <span className="text-xs font-medium">Premium</span>
+              </Card>
+              <div className="flex items-center gap-1.5 animate-fade-in" style={{ animationDelay: '1300ms' }}>
+                <span className="h-2 w-2 rounded-full bg-success pulse-ring" />
+                <span className="text-xs text-success">Online</span>
+              </div>
+              <Badge className="animate-pop wiggle-infinite bg-warning/20 text-warning border-warning/30" style={{ animationDelay: '1350ms' }}>Urgente</Badge>
+              <Button variant="warning" size="sm" className="animate-scale-in" style={{ animationDelay: '1400ms' }}>Warning</Button>
+              <Button size="icon-xs" variant="outline" className="animate-scale-in" style={{ animationDelay: '1450ms' }}><Star className="h-3 w-3" /></Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Categories Grid */}
+      <Card variant="elevated">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <LayoutGrid className="h-5 w-5 text-primary" />
+            Categorias do Design System
+          </CardTitle>
+          <CardDescription>
+            Clique em qualquer card abaixo para navegar diretamente para a categoria
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {categories.map((category, index) => {
+              const Icon = category.icon;
+              return (
+                <div
+                  key={category.id}
+                  onClick={() => onNavigate(category.id)}
+                  className="group relative p-4 rounded-xl bg-card/50 hover:bg-primary/5 hover:shadow-lg hover:shadow-primary/10 transition-all duration-300 cursor-pointer hover-lift-sm animate-fade-in before:absolute before:inset-0 before:rounded-xl before:p-[1px] before:bg-border before:transition-all before:duration-300 hover:before:bg-[linear-gradient(135deg,hsl(var(--primary)),hsl(var(--accent)),hsl(var(--primary)))] hover:before:bg-[length:200%_200%] hover:before:animate-[gradient-shift_2s_ease_infinite] before:-z-10 after:absolute after:inset-[1px] after:rounded-[11px] after:bg-card/50 group-hover:after:bg-primary/5 after:transition-all after:duration-300 after:-z-10"
+                  style={{ animationDelay: `${index * 50}ms` }}
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 group-hover:shadow-[0_0_20px_hsl(var(--primary)/0.4)] transition-all duration-300">
+                      <Icon className="h-5 w-5 text-primary transition-transform duration-300 group-hover:scale-125 group-hover:animate-pulse" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-medium text-sm truncate">{category.title}</h3>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <Badge variant="secondary" className="text-xs">
+                            {category.count}
+                          </Badge>
+                          <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
+                        </div>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                        {category.description}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Quick Start */}
+      <Card variant="premium">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Wand2 className="h-5 w-5 text-amber-500" />
+            Como Usar
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="flex items-start gap-3 p-4 rounded-lg bg-background/50">
+              <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold">1</div>
+              <div>
+                <h4 className="font-medium text-sm">Navegue pelas abas</h4>
+                <p className="text-xs text-muted-foreground mt-1">Explore cada categoria usando o menu de abas acima</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 p-4 rounded-lg bg-background/50">
+              <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold">2</div>
+              <div>
+                <h4 className="font-medium text-sm">Visualize exemplos</h4>
+                <p className="text-xs text-muted-foreground mt-1">Veja os componentes renderizados com suas variantes</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 p-4 rounded-lg bg-background/50">
+              <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold">3</div>
+              <div>
+                <h4 className="font-medium text-sm">Copie o código</h4>
+                <p className="text-xs text-muted-foreground mt-1">Use os CodeBlocks para copiar e colar no seu projeto</p>
               </div>
             </div>
           </div>

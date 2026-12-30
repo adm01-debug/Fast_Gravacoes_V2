@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[0.97]",
   {
     variants: {
       variant: {
@@ -40,14 +40,29 @@ const buttonVariants = cva(
           "dark:hover:bg-white/5 dark:hover:text-foreground",
         ],
         link: "text-primary underline-offset-4 hover:underline font-semibold",
-        // Gaming/Gradient variants
+        // Gaming/Gradient variants with state transitions
         gradient: [
           "gradient-primary text-white border-0",
-          "shadow-md hover:shadow-lg",
+          "shadow-md",
           "dark:shadow-[0_4px_20px_-5px_hsl(var(--primary)/0.4)]",
+          "hover:gradient-primary-hover hover:shadow-lg hover:translate-y-[-2px]",
           "dark:hover:shadow-[0_8px_30px_-5px_hsl(var(--primary)/0.6)]",
-          "hover:translate-y-[-2px]",
-          "active:translate-y-0",
+          "active:gradient-primary-active active:translate-y-0 active:shadow-sm",
+          "disabled:gradient-primary-disabled disabled:translate-y-0 disabled:shadow-none",
+        ],
+        "gradient-subtle": [
+          "gradient-primary-subtle text-primary border border-primary/20",
+          "hover:border-primary/40 hover:shadow-sm",
+          "active:bg-primary/20",
+          "disabled:opacity-50",
+        ],
+        "gradient-intense": [
+          "gradient-primary-intense text-white border-0",
+          "shadow-lg",
+          "dark:shadow-[0_6px_25px_-5px_hsl(var(--primary)/0.5)]",
+          "hover:shadow-xl hover:translate-y-[-2px]",
+          "dark:hover:shadow-[0_10px_40px_-5px_hsl(var(--primary)/0.7)]",
+          "active:translate-y-0 active:shadow-md",
         ],
         "gradient-secondary": [
           "gradient-secondary text-white border-0",
@@ -55,6 +70,7 @@ const buttonVariants = cva(
           "dark:shadow-[0_4px_20px_-5px_hsl(210_100%_60%/0.4)]",
           "dark:hover:shadow-[0_8px_30px_-5px_hsl(210_100%_60%/0.6)]",
           "hover:translate-y-[-2px]",
+          "active:translate-y-0",
         ],
         "gradient-success": [
           "gradient-success text-white border-0",
@@ -62,6 +78,7 @@ const buttonVariants = cva(
           "dark:shadow-[0_4px_20px_-5px_hsl(142_70%_50%/0.4)]",
           "dark:hover:shadow-[0_8px_30px_-5px_hsl(142_70%_50%/0.6)]",
           "hover:translate-y-[-2px]",
+          "active:translate-y-0",
         ],
         glow: [
           "bg-primary text-primary-foreground",
@@ -92,10 +109,12 @@ const buttonVariants = cva(
           "dark:shadow-[0_0_20px_-5px_hsl(var(--warning)/0.4)]",
           "dark:hover:shadow-[0_0_30px_-5px_hsl(var(--warning)/0.6)]",
         ],
-        // New: Subtle variant - minimal visual weight
+        // New: Subtle variant - minimal visual weight with better dark mode contrast
         subtle: [
-          "bg-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50",
-          "dark:hover:bg-white/5",
+          "bg-muted/50 text-muted-foreground border border-transparent",
+          "hover:text-foreground hover:bg-muted hover:border-border/50",
+          "dark:bg-white/5 dark:text-muted-foreground dark:border-white/10",
+          "dark:hover:bg-white/10 dark:hover:text-foreground dark:hover:border-white/20",
         ],
         premium: [
           "bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-amber-950 font-semibold",
