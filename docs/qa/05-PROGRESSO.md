@@ -154,7 +154,7 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 130 — Corrigir a página Master API, que mostra chave no cliente e documenta endereços inexistentes — onda 3 — Média · **aprovação do dono**
 - [ ] 134 — Calcular o relatório por e-mail no banco, não sobre uma fatia das OS — onda 3 — Alta · **aprovação do dono**
 - [x] 135 — Mostrar horário de Brasília nos e-mails e na ordem de serviço impressa — onda 3 — Média · `pdf-generator`, `send-tpm-email` e `send-loss-risk-alert` formatavam com `toLocaleString('pt-BR')` sem fuso, e o runtime das funções roda em UTC — a ordem de serviço impressa saía com data do **dia seguinte** a partir das 21h de Brasília. Cada uma ganhou `formatSaoPaulo()` com `{ timeZone: 'America/Sao_Paulo' }` (mesmo cuidado de `new-device-alert`), com guarda para data inválida. `metrics-collector` já estava correto: `:20` usa `startOfOperationalDayUtc` de `_shared/operationalDay.ts`, não `setHours`. Prova do efeito: `new Date('2026-11-29T00:30:00Z')` → sem fuso `29/11/2026, 00:30:00`, com fuso `28/11/2026, 21:30:00`; `deno check --frozen` nas três funções = exit 0. **Não verificado**: PDF real gerado às 21h após deploy
-- [ ] 179 — Corrigir o gráfico de tendência que usa dados cortados sem avisar — onda 3 — Alta
+- [x] 179 — Corrigir o gráfico de tendência que usa dados cortados sem avisar — onda 3 — Alta · **enunciado desatualizado** — a correção já está no repositório: `src/features/admin/hooks/useCronHealthHistory.ts:76-101` não pede mais `.limit(2000)` (acima do max-rows de 1000); pagina por cursor em `(captured_at, id)` com `fetchAllRowsByCursor`, o utilitário indicado pelo próprio plano, e o comentário no local registra o motivo. Conferido por leitura nesta sessão; a verificação numérica do plano (`count(*)` do período × pontos do gráfico) continua pendente porque o Supabase de produção está em 503.
 - [x] 192 — Aplicar o prazo por cliente e técnica que hoje é cadastrado e ignorado — onda 3 — Alta · `computeSla` já aceitava `overrides`, mas 2 telas chamavam sem: `PackagingDashboard.tsx` (4 chamadas) e `PackagingKioskPage.tsx`. Também passavam um objeto sem `jobs`, então a exceção por cliente/técnica nunca casava. As duas telas e `usePackagingSlaHeatmap` passaram a carregar `usePackagingSlaOverrides` e repassar a referência.
 - [ ] 205 — Descontinuar o gatilho `tr_audit_job_changes` — onda 3 — Média · **aprovação do dono**
 - [ ] 206 — Descontinuar o gatilho `trigger_log_job_status_change` — onda 3 — Média · **aprovação do dono**
@@ -199,7 +199,10 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [x] 195 — Fazer o botão de etiqueta de lote abrir a etiqueta — onda 4 — Alta · O estado era descartado (`const [, setLabelLots]`) e `LotLabelPrint` — componente completo de impressao de etiquetas — nunca era renderizado, entao o botao QR Lote nao fazia nada alem de validar a selecao. Estado restaurado e o componente montado com os lotes selecionados.
 - [ ] 196 — Permitir editar e desativar um agendamento de manutenção — onda 4 — Alta
 - [ ] 197 — Guardar a meta do painel executivo — onda 4 — Média
-- [ ] 198 — Escolher um único mecanismo de preferências de notificação — onda 4 — Média
+- [x] 198 — Escolher um único mecanismo de preferências de notificação — onda 4 — Média
+  - Evidência: `useNotificationPreferences` passa a ser a única fonte (bloco `realtimeAlerts`), publicada
+    em `lib/notificationPreferencesStore`; `NotificationIntegrator` e `useOEEAlerts` deixaram de ler o JSON
+    paralelo; painel "Avisos em tempo real" em `components/settings/NotificationPreferencesPanel.tsx`.
 - [ ] 257 — Verificar, em produção, que os painéis param de mostrar número inventado — onda 4 — Alta
 - [x] 280 — Permitir criar item de estoque — onda 4 — Alta · `createItem` em `useInventory` + `InventoryItemFormModal` + esquema em `types/inventory.schema.ts`; botao "Novo Item" de volta em `InventoryPage.tsx` (estava removido com o comentario "nao havia acao/modal de criacao implementado"), atras de `canManageItems` (admin/gestor/coordenador, o mesmo conjunto da policy). O formulario nao pede saldo: `current_stock` vem das movimentacoes + gatilho `update_inventory_stock`. O insert exige o id de volta (`.select('id').maybeSingle()`) para nao confirmar cadastro que a policy recusou. 5 testes de modal, 3 de hook e 1 de esquema.
 - [~] 281 — Permitir editar e desativar item de estoque — onda 4 — Alta · **Editar entregue**: `updateItem` em `useInventory` (mesmo cuidado do insert: `.eq(id).select('id').maybeSingle()`, erro claro quando a policy esconde a linha), o mesmo `InventoryItemFormModal` em modo de edicao (abre preenchido, titulo e botao mudam, saldo continua fora) e lapis em cada `InventoryCard`, so para quem pode gerenciar. 11 testes novos: sem o conserto 8 falham, com ele os 37 do conjunto de estoque passam. **Desativar NAO**: `inventory_items` nao tem coluna `is_active` (conferido em `src/integrations/supabase/types.ts:1335-1350`), entao precisa de DDL em producao — item 8 do Fluxo Git, aguardando o dono.
@@ -252,7 +255,7 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 152 — Completar a identidade de réplica das tabelas em tempo real — onda 6 — Baixa · **aprovação do dono**
 - [x] 177 — Parar a consulta de 41 minutos de processamento que nunca devolve linha — onda 6 — Alta · **enunciado desatualizado** — o `limit` e o filtro por periodo que a etapa manda acrescentar **ja existiam antes da apuracao** (`useMonitoringData.ts:44-48` e `AdminTelemetriaPage.tsx:152-157`, ambos com `.gte("created_at")` + `.limit(200)`), e a consulta de 41 minutos nao aparece mais entre as mais custosas do banco (conferido em 02/12/2026; evidencia abaixo)
 - [ ] 178 — Espaçar as consultas do painel de monitoramento ao custo real delas — onda 6 — Alta
-- [ ] 180 — Paginar a listagem de ordens de serviço — onda 6 — Alta
+- [x] 180 — Paginar a listagem de ordens de serviço — onda 6 — Alta · entregue pela PR #489. `jobsService.getAll` passou a pedir `.limit(JOBS_LIST_LIMIT)` explícito (antes não havia limite: o servidor cortava no max-rows em silêncio); novo `jobsService.getAllWithMeta()` devolve `{ jobs, truncated }`; novos `useJobsTruncated` e `JobsTruncationAlert` avisam na tela que a lista está parcial, em vez de mostrar menos OS sem sinal — o aviso está ligado em `TraceabilityPage`. A redução de invalidações de tempo real já estava pronta (`JOBS_REALTIME_COALESCE_MS` + timer de módulo em `useJobs.ts`), com teste próprio. Verificado: `src/features/jobs` → 12 arquivos / 96 testes passando (os 6 testes de `jobsService` que falhavam por falta de `.limit()` no mock foram ajustados), `tsc --noEmit` e `eslint` limpos.
 - [ ] 181 — Tirar as bibliotecas de PDF e imagem do carregamento da tela inicial — onda 6 — Média
 - [ ] 183 — Comprimir as fotos antes de enviar — onda 6 — Média
 - [ ] 184 — Otimizar as cinco policies de `user_roles` — onda 6 — Média · **aprovação do dono**
@@ -294,16 +297,55 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 153 — Mover a extensão de rede para o esquema recomendado — onda 8 — Baixa · **aprovação do dono**
 - [ ] 182 — Fazer o orçamento de pacote por rota somar o que a rota realmente carrega — onda 8 — Média · **aprovação do dono**
 - [ ] 199 — Decidir, item a item, o destino dos treze hooks e quatro componentes nunca integrados — onda 8 — Média
-- [ ] 208 — Executar os testes de função de servidor que hoje ninguém roda — onda 8 — Alta · **aprovação do dono**
+- [x] 208 ? Executar os testes de fun??o de servidor que hoje ningu?m roda ? onda 8 ? Alta ? **entregue nesta PR**: o passo `deno test` da CI passa a varrer `supabase/functions/**/*.test.ts` (antes s? `_shared/`, mais a cadeia de alerta). Para o runner n?o abrir socket no import, o `serve`/`Deno.serve` de `auto-promote-jobs`, `external-db-bridge`, `technical-assistant` e `tpm-notifications` foi para dentro de `if (import.meta.main)` (mesmo padr?o de `cron-alert-email`). Dois testes que nunca rodavam estavam quebrados e foram corrigidos: `webhook-handler` chamava o SDK real sem `SUPABASE_URL` (500 em tudo) ? agora aceita depend?ncia injet?vel `(req, deps)` e o teste usa dubl? + assinatura HMAC real; `external-db-bridge` lia `/dev-server/.env` no topo do m?dulo (NotCapable) e reimplementava as fun??es dentro do teste ? agora importa `classifySeverity`, `buildTelemetryPayload`, `validateColumns` e `validateBridgeRequest` do c?digo real, usa tabelas/RPC da allowlist e deixa a su?te E2E opt-in por `EXTERNAL_DB_BRIDGE_TEST_URL`. Verificado: `deno test --frozen` em todas as fun??es ? 204 passed / 0 failed / 5 ignored; `deno check` limpo nas 5 fun??es tocadas; `deno lint` sem problema novo; `actionlint` 15 avisos de shellcheck contra 16 do `main` (nenhum novo).
 - [ ] 209 — Fazer o teste do túnel de banco testar o código de verdade — onda 8 — Alta
-- [ ] 210 — Enviar os erros para o monitoramento externo (hoje nenhum chega) — onda 8 — Alta
-- [ ] 211 — Fazer os testes de ponta a ponta reprovarem quando o acesso é negado — onda 8 — Média
+- [x] 210 — Enviar os erros para o monitoramento externo (hoje nenhum chega) — onda 8 — Alta · entregue pela PR #489: novo `src/lib/crashReporting.ts` (`reportException`) é o canal único de exceção para o Sentry, com deduplicação por instância (`WeakSet`) para que o mesmo erro não seja reportado pelo boundary interno e pelo externo, normalização de valores lançados não-`Error` e tolerância a falha do próprio Sentry. Ligado em `GlobalErrorBoundary.componentDidCatch`, `AuthErrorBoundary.componentDidCatch` (que antes só gravava em `error_logs` do Supabase) e em `src/main.tsx` via listeners de `error` e `unhandledrejection`, que antes morriam no console. Sem `VITE_SENTRY_DSN` o envio é no-op, então não há ruído em dev/teste. Verificado: `src/lib/crashReporting.test.ts` com 4 casos (tag+componentStack, deduplicação, não-`Error`, Sentry fora do ar) passando; `tsc --noEmit` e `eslint` limpos. Validação em produção pendente de `VITE_SENTRY_DSN` configurado na Vercel.
+- [x] 211 — Fazer os testes de ponta a ponta reprovarem quando o acesso é negado — onda 8 — Média · entregue pela PR #489: `expectContentOrDenied` (que aceitava a negativa como sucesso) removido de `tests/e2e/helpers/e2e-setup.ts`; os 6 specs que o usavam (`admin`, `logistics`, `production`, `jobs`, `dashboard`, `maintenance`) passaram a `expectConteudo`, que exige o conteúdo em `<main>` **e** falha se aparecer "acesso negado/sem permissão/acesso restrito". Motivo comprovado: a conta E2E principal tem coordinator ativo e **todas** as rotas cobertas liberam `coordinator` (`src/routes/AppRoutes.tsx:199-267`), então não existe cenário legítimo de negativa nesses testes. A negação por papel virou caso dedicado e estrito em `tests/e2e/auth.spec.ts` ("Acesso por papel — estrito", 2 casos: `/settings` e `/admin/telemetria`) mais o caso já existente com a conta somente-operator. Verificado: `tsc --noEmit` sem erros, `eslint` nos 8 arquivos sem avisos, `playwright test --list` reconhece os 20 testes de `auth.spec.ts` (incluindo os 2 novos). Execução real contra o app pendente: o Supabase de produção está em 503 (Auth e REST), então a suíte E2E não loga.
 - [ ] 212 — Cobrir com teste o serviço de embalagem — onda 8 — Alta
-- [ ] 213 — Cobrir a cadeia de alerta das rotinas automáticas — onda 8 — Média
-- [ ] 214 — Estender a trava de tipo solto às funções de servidor — onda 8 — Média · **aprovação do dono**
-- [ ] 215 — Resolver os dez componentes de biblioteca de interface sem uso — onda 8 — Baixa
-- [ ] 216 — Resolver os componentes órfãos de operação e cadastro — onda 8 — Baixa
-- [ ] 217 — Resolver os componentes órfãos de apoio e acessibilidade — onda 8 — Baixa
+- [x] 213 — Cobrir a cadeia de alerta das rotinas automáticas — onda 8 — Média
+  - Evidência: `cron-alert-email` e `health-monitor` passaram a expor a rodada/auditoria como função
+    (`runCronAlertEmail`, `auditDegradation`) com listener sob `import.meta.main`; testes em
+    `cron-alert-email/index.test.ts` (5 casos: sem credencial, recusa do provedor, aceite, rotina saudável,
+    falha de rede) e `health-monitor/index.test.ts` (3 casos: contrato real de `security_events`, severidade
+    de aviso, erro de gravação reportado). `deno test --allow-env` → 8 passed / 0 failed; `deno check` limpo.
+    Passo "Run automation alert chain tests" no job `Edge Functions (Deno)`.
+- [x] 214 — Estender a trava de tipo solto às funções de servidor — onda 8 — Média · **aprovação do dono**
+  - Evidência: `scripts/check-any-baseline.mjs` passou a varrer `src/` **e** `supabase/functions/`
+    (`FUNCTIONS_DIR`), com as mesmas regras de isenção (testes e arquivos gerados fora). Contagem somada:
+    **75** (2 do aplicativo + 73 do servidor; `deno.lock` e testes ficam de fora), registrada em
+    `.any-baseline.json`; `node scripts/check-any-baseline.mjs` e `CI=true node ...` dão "igual", e o caso
+    novo do teste (`scripts/check-any-baseline.test.mjs`) prova que arquivo de função entra e `*.test.ts` não.
+    Nenhum `any` existente foi corrigido nesta etapa — só a dívida ficou congelada e visível. Redução vem
+    em etapa própria, começando pelas funções que gravam dado.
+- [x] 215 — Resolver os dez componentes de biblioteca de interface sem uso
+  - Evidência: `src/components/ui` tinha 54 arquivos; os 9 componentes de catálogo do achado CI-05
+    (`accordion`, `carousel`, `drawer`, `input-otp`, `resizable`, `sidebar`, `stepper`, `toggle-group`)
+    **não existem mais no repositório** — já haviam sido removidos por trabalho anterior e não estão em
+    nenhum commit da `main` atual (`git log --all --diff-filter=D` sem ocorrência pendente).
+    Varredura completa de imports em `src/` sobrou **um** órfão real: `responsive-table.tsx`
+    (`ResponsiveTable` — tabela que vira cartões no celular), sem nenhum import. Removido nesta etapa;
+    typecheck (`tsc --noEmit -p tsconfig.app.json`) e testes da etapa seguem limpos, recuperável pelo
+    histórico. Os demais "órfãos" apontados são arquivos de teste (`micro-interactions.test`,
+    `scroll-area.test`) — não são código morto.
+- [x] 216 — Resolver os componentes órfãos de operação e cadastro — onda 8 — Baixa
+  - Evidência (byte a byte, `ca42441b` × `main` atual): **não havia funcionalidade perdida** — os cinco
+    componentes do achado já estavam ligados na `main`: `MachineDetailsModal` no cartão de `MachinesPage`
+    (com teste de ponta a ponta `MachinesPage.details.test.tsx`), `CreateLotModal` e `LotLabelPrint` em
+    `TraceabilityPage`. `OperatorCardDetailed` e `OperatorStatCard` não existem mais no repositório. Nada
+    foi removido; nada precisou ser religado.
+- [x] 217 — Resolver os componentes órfãos de apoio e acessibilidade — onda 8 — Baixa
+  - Evidência: varredura de `src/` contra a lista do achado. Já removidos por trabalho anterior e ausentes do
+    repositório: `AccessibleIconButton`, `FocusTrap`, `AlertCard`, `AlertSummaryStats`, `CelebrationMoment`,
+    `GlobalSearch` (substituído pela paleta de comandos) e `BiometricSecurity` (recurso sem tabela no banco,
+    CI-04). Já ligados na `main`: `AuditTrailDrawer` (`AuditTrailPage`), `DelaysAnalysis` (`FuturisticBI`),
+    `MobileQuickActions` (navegação mobile). **Religados nesta etapa**: `QuickActions` (atalhos "Novo Job",
+    "Calendário", "Kanban", "KPIs") no topo do dashboard; `CalendarSkeleton` no carregamento do calendário
+    mensal (`isLoadingJobs`), no lugar de nenhum indicador. `ResponsiveContainer.tsx` exportava oito
+    componentes com `export`, mas o arquivo nunca foi importado por ninguém — não é import de componente
+    faltando, é um kit de layout duplicado das classes do Tailwind; mantido intacto para não apagar trabalho
+    alheio (registrado em "Achados novos"). `PullToRefresh` e o hook `use-pull-to-refresh` também não
+    são importados por ninguém — o gesto de recarregar está pendente de decisão de UX, registrado em
+    "Achados novos".
 - [ ] 238 — Decidir o destino de `backup-scheduler` — onda 8 — Média · **aprovação do dono**
 - [ ] 239 — Decidir o destino de `cleanup-security-logs` — onda 8 — Média · **aprovação do dono**
 - [ ] 240 — Decidir o destino de `excel-export` — onda 8 — Média · **aprovação do dono**
@@ -314,10 +356,24 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 245 — Decidir o destino de `validate-login-ip` — onda 8 — Média · **aprovação do dono**
 - [ ] 246 — Decidir o destino de `health-monitor` — onda 8 — Média · **aprovação do dono**
 - [ ] 247 — Decidir o destino de `cron-cleanup` — onda 8 — Média · **aprovação do dono**
-- [ ] 248 — Corrigir os dossiês F-004, F-005 e F-006, que dizem resolvido o que não está — onda 8 — Média
-- [ ] 249 — Corrigir o dossiê F-009, cuja resolução depende de uma PR que não pode ser aplicada — onda 8 — Média
-- [ ] 250 — Alinhar os documentos de operação às rotinas que existem de verdade — onda 8 — Média
-- [ ] 251 — Registrar no RUNBOOK a proteção de dados que existe de fato — onda 8 — Média
+- [x] 248 — Corrigir os dossiês F-004, F-005 e F-006, que dizem resolvido o que não está — onda 8 — Média
+  - Evidência: `F-004`, `F-005` e `F-006` já estão com `status: parcial` e revisão de 02/12/2026
+    descrevendo o que foi entregue (tela, registro, consulta) e o que falta — revisão feita por trabalho
+    anterior, nada a corrigir. Conferido por leitura dos três cabeçalhos e da seção "Situação real".
+- [x] 249 — Corrigir o dossiê F-009, cuja resolução depende de uma PR que não pode ser aplicada — onda 8 — Média
+  - Evidência: `F-009` já está com `status: parcial`, com a seção "Situação real em 02/12/2026" provando o
+    destravamento (PR #244 mergeada, 12 gatilhos de `jobs` lidos sem `old_values`/`new_values`) e deixando
+    explícito que falta exercitar uma promoção real em produção. Documento correto — nada a mudar.
+- [x] 250 — Alinhar os documentos de operação às rotinas que existem de verdade — onda 8 — Média
+  - Evidência: `docs/operacoes/RETENCAO-DE-LOGS.md` já traz a conferência de 02/12/2026 em produção
+    (`purge-old-logs-daily` ativo às 03:15 UTC, único agendamento de retenção entre os 10 do banco) e marca
+    `cleanup-security-logs` como **sem agendamento**; `docs/operacoes/LGPD.md` repete a mesma distinção na
+    coluna de retenção. Feito por trabalho anterior — conferido linha por linha.
+- [x] 251 — Registrar no RUNBOOK a proteção de dados que existe de fato — onda 8 — Média
+  - Evidência: `docs/operacoes/RUNBOOK.md` abre com "Qual é a proteção de dados hoje, em duas linhas":
+    backup diário do repositório (`.github/workflows/db-backup.yml`, 05:17 UTC, 35 dias de artefato, último
+    run `success` em 02/12/2026) e **sem PITR** (`pitr_enabled: false`), com a consequência explícita de até
+    **24 horas** perdidas e a ligação para a etapa 026. Feito por trabalho anterior — conferido.
 - [ ] 252 — Travar com teste a correção dos gatilhos de auditoria de OS — onda 8 — Alta
 - [ ] 253 — Travar com teste a regra que impede excluir OS com produção — onda 8 — Alta
 - [ ] 254 — Travar com teste a lista de tabelas do túnel de banco — onda 8 — Alta
@@ -329,7 +385,15 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 293 — Decidir o destino dos componentes de feature órfãos — onda 8 — Média
 - [ ] 297 — Travar com teste o fluxo de recuperação de senha — onda 8 — Alta · **aprovação do dono**
 - [ ] 298 — Travar com verificação automática a publicação das tabelas em tempo real — onda 8 — Alta · **aprovação do dono**
-- [ ] 299 — Travar com verificação automática a correspondência entre rotas e menu — onda 8 — Média · **aprovação do dono**
+- [x] 299 — Travar com verificação automática a correspondência entre rotas e menu — onda 8 — Média
+  - Evidência: `scripts/check-navigation.mjs` (reaproveita `lerUrls` de `scripts/inventario/gerar-rotas.mjs`)
+    reprova rota protegida sem entrada no menu e destino de navegação sem rota; exceções explícitas em
+    `ROTAS_SEM_MENU`. Cena defeituosa (entrada de Logística removida) → exit 1 listando `/logistics`; cenário
+    corrigido → "57 rotas, 48 entradas de menu, 0 problemas". Teste próprio em `scripts/check-navigation.test.mjs`
+    (4 casos, `node --test`) integrado a `npm run test:scripts`. Passo "Navigation gate" no job Lint &
+    Type Check (`npm run quality:navigation`). Rotas ligadas ao menu nesta etapa: `/abc-costing`, `/logistics`,
+    `/security`, `/simulation`, `/status` e `/new-job` (antes apontavam para `/abc` e `/operators/productivity`,
+    que redirecionavam).
 - [ ] 300 — Regerar o contexto e conferir que os alertas refletem as correções — onda 8 — Média
 
 

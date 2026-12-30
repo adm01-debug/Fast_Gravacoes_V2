@@ -1,86 +1,16 @@
-// Load env manually to avoid .env.example validation
-const envText = Deno.readTextFileSync("/dev-server/.env");
-for (const line of envText.split("\n")) {
-  const match = line.match(/^([^#=]+)=(.*)$/);
-  if (match) {
-    const key = match[1].trim();
-    const val = match[2].trim().replace(/^["']|["']$/g, "");
-    Deno.env.set(key, val);
-  }
-}
-
+// Testes das funcoes puras do tunnel. Antes este arquivo lia
+// "/dev-server/.env" (que nao existe no repo) no topo do modulo e derrubava o
+// runner inteiro com NotCapable, e reimplementava as funcoes dentro do proprio
+// teste, entao nao provava o codigo real. Agora importa o codigo do index.ts e
+// so roda a suite E2E quando o alvo HTTP vem por variavel de ambiente.
+// deno-lint-ignore no-import-prefix
 import { assertEquals, assertExists, assert } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { buildTelemetryPayload, classifySeverity, validateColumns } from "./index.ts";
+import { validateBridgeRequest } from "./policy.ts";
 
-const SUPABASE_URL = Deno.env.get("VITE_SUPABASE_URL")!;
-const SUPABASE_ANON_KEY = Deno.env.get("VITE_SUPABASE_PUBLISHABLE_KEY")!;
-
-// ============================================================
-// Import pure functions directly for unit testing
-// ============================================================
-
-// Re-implement the pure logic functions here to test them in isolation
-// (Edge functions run in Deno, so we test the logic directly)
-
-function classifySeverity(durationMs: number, hasError: boolean): string {
-  if (hasError) return "error";
-  if (durationMs >= 8000) return "very_slow";
-  if (durationMs >= 3000) return "slow";
-  return "normal";
-}
-
-function buildTelemetryPayload(
-  operation: string,
-  tableName: string | null,
-  rpcName: string | null,
-  durationMs: number,
-  opts: {
-    recordCount?: number | null;
-    queryLimit?: number | null;
-    queryOffset?: number | null;
-    countMode?: string | null;
-    errorMessage?: string | null;
-    userId?: string | null;
-  } = {}
-) {
-  const hasError = !!opts.errorMessage;
-  return {
-    operation,
-    table_name: tableName,
-    rpc_name: rpcName,
-    duration_ms: Math.max(0, Math.round(durationMs)),
-    record_count: opts.recordCount ?? null,
-    query_limit: opts.queryLimit ?? null,
-    query_offset: opts.queryOffset ?? null,
-    count_mode: opts.countMode ?? null,
-    severity: classifySeverity(durationMs, hasError),
-    error_message: opts.errorMessage ?? null,
-    user_id: opts.userId ?? null,
-  };
-}
-
-function validateBridgeRequest(body: any): {
-  valid: boolean;
-  error?: string;
-  data?: { action: string; table?: string; rpc?: string; params?: Record<string, unknown> };
-} {
-  if (!body || typeof body !== "object") {
-    return { valid: false, error: "Request body must be a JSON object" };
-  }
-  if (!body.action || typeof body.action !== "string") {
-    return { valid: false, error: "Missing or invalid 'action' field" };
-  }
-  const validActions = ["select", "insert", "update", "delete", "rpc", "upsert"];
-  if (!validActions.includes(body.action)) {
-    return { valid: false, error: `Invalid action: ${body.action}. Allowed: ${validActions.join(", ")}` };
-  }
-  if (body.action === "rpc" && (!body.rpc || typeof body.rpc !== "string")) {
-    return { valid: false, error: "RPC action requires a 'rpc' field" };
-  }
-  if (body.action !== "rpc" && (!body.table || typeof body.table !== "string")) {
-    return { valid: false, error: "Non-RPC actions require a 'table' field" };
-  }
-  return { valid: true, data: { action: body.action, table: body.table, rpc: body.rpc, params: body.params || {} } };
-}
+const SUPABASE_URL = Deno.env.get("EXTERNAL_DB_BRIDGE_TEST_URL");
+const SUPABASE_ANON_KEY = Deno.env.get("EXTERNAL_DB_BRIDGE_TEST_KEY") ?? "";
+void SUPABASE_ANON_KEY;
 
 // ============================================================
 // SUITE 1: classifySeverity — 25 tests
@@ -350,6 +280,22 @@ Deno.test("BTP-030: error payload has error_message set", () => {
 // SUITE 3: validateBridgeRequest — 30 tests
 // ============================================================
 
+Deno.test("COL-001: validateColumns aceita lista simples", () => {
+  assertEquals(validateColumns("id,title,created_at"), "id,title,created_at");
+});
+
+Deno.test("COL-002: validateColumns aceita * e vazio como *", () => {
+  assertEquals(validateColumns("*"), "*");
+  assertEquals(validateColumns(""), "*");
+});
+
+Deno.test("COL-003: validateColumns recusa injeção e não-string", () => {
+  assertEquals(validateColumns("id; drop table jobs"), null);
+  assertEquals(validateColumns("id, 1titulo"), null);
+  assertEquals(validateColumns(42), null);
+  assertEquals(validateColumns("id) or (1=1"), null);
+});
+
 Deno.test("VBR-001: null body", () => {
   const r = validateBridgeRequest(null);
   assertEquals(r.valid, false);
@@ -374,7 +320,7 @@ Deno.test("VBR-004: action as number", () => {
 Deno.test("VBR-005: invalid action", () => {
   const r = validateBridgeRequest({ action: "drop_table" });
   assertEquals(r.valid, false);
-  assert(r.error!.includes("Invalid action"));
+  assert(/invalida|inválida|Invalid action/i.test(r.error!), r.error);
 });
 
 Deno.test("VBR-006: valid select", () => {
@@ -395,19 +341,19 @@ Deno.test("VBR-008: valid update", () => {
 });
 
 Deno.test("VBR-009: valid delete", () => {
-  const r = validateBridgeRequest({ action: "delete", table: "logs" });
+  const r = validateBridgeRequest({ action: "delete", table: "webhook_logs" });
   assertEquals(r.valid, true);
 });
 
 Deno.test("VBR-010: valid upsert", () => {
-  const r = validateBridgeRequest({ action: "upsert", table: "settings" });
+  const r = validateBridgeRequest({ action: "upsert", table: "maintenance_schedules" });
   assertEquals(r.valid, true);
 });
 
 Deno.test("VBR-011: valid rpc", () => {
-  const r = validateBridgeRequest({ action: "rpc", rpc: "calculate_oee" });
+  const r = validateBridgeRequest({ action: "rpc", rpc: "verify_audit_chain" });
   assertEquals(r.valid, true);
-  assertEquals(r.data!.rpc, "calculate_oee");
+  assertEquals(r.data!.rpc, "verify_audit_chain");
 });
 
 Deno.test("VBR-012: rpc without rpc field", () => {
@@ -435,7 +381,7 @@ Deno.test("VBR-015: select with numeric table", () => {
 Deno.test("VBR-016: params passed through", () => {
   const r = validateBridgeRequest({ action: "select", table: "jobs", params: { limit: 10 } });
   assertEquals(r.valid, true);
-  assertEquals((r.data!.params as any).limit, 10);
+  assertEquals(r.data!.params?.limit, 10);
 });
 
 Deno.test("VBR-017: missing params defaults to empty", () => {
@@ -480,7 +426,7 @@ Deno.test("VBR-024: extra fields are ignored", () => {
 });
 
 Deno.test("VBR-025: rpc with table is valid", () => {
-  const r = validateBridgeRequest({ action: "rpc", rpc: "fn", table: "tbl" });
+  const r = validateBridgeRequest({ action: "rpc", rpc: "has_role", table: "jobs" });
   assertEquals(r.valid, true);
 });
 
@@ -496,7 +442,7 @@ Deno.test("VBR-027: complex params", () => {
     params: { columns: "id,title", limit: 50, offset: 100, filters: { status: "active" } },
   });
   assertEquals(r.valid, true);
-  assertEquals((r.data!.params as any).limit, 50);
+  assertEquals(r.data!.params?.limit, 50);
 });
 
 Deno.test("VBR-028: null action", () => {
@@ -512,7 +458,7 @@ Deno.test("VBR-029: rpc with empty rpc string", () => {
 Deno.test("VBR-030: deeply nested params", () => {
   const r = validateBridgeRequest({
     action: "insert",
-    table: "logs",
+    table: "webhook_logs",
     params: { data: { nested: { deep: { value: 42 } } } },
   });
   assertEquals(r.valid, true);
@@ -523,7 +469,8 @@ Deno.test("VBR-030: deeply nested params", () => {
 // These tests verify the deployed function. If not deployed yet (404), they pass gracefully.
 // ============================================================
 
-const FUNCTION_URL = `${SUPABASE_URL}/functions/v1/external-db-bridge`;
+const FUNCTION_URL = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/external-db-bridge` : "";
+const E2E_ONLY = { ignore: !SUPABASE_URL, sanitizeOps: false, sanitizeResources: false };
 
 async function fetchAndConsume(url: string, init?: RequestInit): Promise<{ status: number; body: string; headers: Headers }> {
   const res = await fetch(url, init);
@@ -531,44 +478,64 @@ async function fetchAndConsume(url: string, init?: RequestInit): Promise<{ statu
   return { status: res.status, body, headers: res.headers };
 }
 
-Deno.test("E2E-001: OPTIONS returns CORS or 404 (not deployed)", async () => {
-  const { status, headers } = await fetchAndConsume(FUNCTION_URL, { method: "OPTIONS" });
-  assert(status === 200 || status === 404, `Expected 200 or 404, got ${status}`);
-  if (status === 200) {
-    assertExists(headers.get("access-control-allow-origin"));
-  }
+Deno.test({
+  ...E2E_ONLY,
+  name: "E2E-001: OPTIONS returns CORS or 404 (not deployed)",
+  async fn() {
+    const { status, headers } = await fetchAndConsume(FUNCTION_URL, { method: "OPTIONS" });
+    assert(status === 200 || status === 404, `Expected 200 or 404, got ${status}`);
+    if (status === 200) {
+      assertExists(headers.get("access-control-allow-origin"));
+    }
+  },
 });
 
-Deno.test("E2E-002: POST without auth returns 401 or 404", async () => {
-  const { status } = await fetchAndConsume(FUNCTION_URL, { method: "POST", body: JSON.stringify({ action: "select", table: "jobs" }) });
-  assert(status === 401 || status === 404, `Expected 401 or 404, got ${status}`);
+Deno.test({
+  ...E2E_ONLY,
+  name: "E2E-002: POST without auth returns 401 or 404",
+  async fn() {
+    const { status } = await fetchAndConsume(FUNCTION_URL, { method: "POST", body: JSON.stringify({ action: "select", table: "jobs" }) });
+    assert(status === 401 || status === 404, `Expected 401 or 404, got ${status}`);
+  },
 });
 
-Deno.test("E2E-003: POST with invalid bearer returns 401 or 404", async () => {
-  const { status } = await fetchAndConsume(FUNCTION_URL, {
-    method: "POST",
-    headers: { Authorization: "Bearer invalid-token", "Content-Type": "application/json" },
-    body: JSON.stringify({ action: "select", table: "jobs" }),
-  });
-  assert(status === 401 || status === 404, `Expected 401 or 404, got ${status}`);
+Deno.test({
+  ...E2E_ONLY,
+  name: "E2E-003: POST with invalid bearer returns 401 or 404",
+  async fn() {
+    const { status } = await fetchAndConsume(FUNCTION_URL, {
+      method: "POST",
+      headers: { Authorization: "Bearer invalid-token", "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "select", table: "jobs" }),
+    });
+    assert(status === 401 || status === 404, `Expected 401 or 404, got ${status}`);
+  },
 });
 
-Deno.test("E2E-004: POST without Authorization header returns 401 or 404", async () => {
-  const { status } = await fetchAndConsume(FUNCTION_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ action: "select", table: "jobs" }),
-  });
-  assert(status === 401 || status === 404, `Expected 401 or 404, got ${status}`);
+Deno.test({
+  ...E2E_ONLY,
+  name: "E2E-004: POST without Authorization header returns 401 or 404",
+  async fn() {
+    const { status } = await fetchAndConsume(FUNCTION_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "select", table: "jobs" }),
+    });
+    assert(status === 401 || status === 404, `Expected 401 or 404, got ${status}`);
+  },
 });
 
-Deno.test("E2E-005: POST with empty Bearer returns 401 or 404", async () => {
-  const { status } = await fetchAndConsume(FUNCTION_URL, {
-    method: "POST",
-    headers: { Authorization: "Bearer ", "Content-Type": "application/json" },
-    body: JSON.stringify({ action: "select", table: "jobs" }),
-  });
-  assert(status === 401 || status === 404, `Expected 401 or 404, got ${status}`);
+Deno.test({
+  ...E2E_ONLY,
+  name: "E2E-005: POST with empty Bearer returns 401 or 404",
+  async fn() {
+    const { status } = await fetchAndConsume(FUNCTION_URL, {
+      method: "POST",
+      headers: { Authorization: "Bearer ", "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "select", table: "jobs" }),
+    });
+    assert(status === 401 || status === 404, `Expected 401 or 404, got ${status}`);
+  },
 });
 
 // ============================================================
