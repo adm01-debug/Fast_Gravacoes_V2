@@ -8,7 +8,7 @@
 | RLS forçado (owner) | não |
 | policies | 3 |
 | realtime (publication) | sim |
-| replica identity | full |
+| replica identity | default |
 | vem de extensão | não |
 
 
@@ -29,7 +29,6 @@
 | 11 | `accepted_at` | `timestamp with time zone` | sim |  |  |  |
 | 12 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
 | 13 | `updated_at` | `timestamp with time zone` | não | `now()` |  |  |
-| 14 | `context_links` | `text[]` | não | `'{}'::text[]` |  | A.8.4: caminhos internos do app anexados a passagem (OS, embalagem, maquina). |
 
 
 ## Constraints
@@ -96,7 +95,6 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| trg_shift_handovers_valida_links | BEFORE | INSERT OR UPDATE | ROW | enabled | public.shift_handovers_valida_links |
 | update_shift_handovers_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 
@@ -104,6 +102,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, SELECT, TRIGGER |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
