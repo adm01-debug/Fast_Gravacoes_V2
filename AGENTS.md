@@ -28,7 +28,7 @@ decide ferramenta, leitura, diff e resposta.
    token, chave de API ou service_role.
 8. **Antes de qualquer tarefa**: `git fetch origin contexto && git show
    origin/contexto:docs/contexto/00-INDEX.md` — estado real de código, banco e regras, regerado a cada
-   1h; a branch `contexto` é gerada: nunca edite nem abra PR dela (`docs/agentes/contexto.md`).
+   10 min; a branch `contexto` é gerada: nunca edite nem abra PR dela (`docs/agentes/contexto.md`).
 
 ## Bugs e funcionalidades
 
