@@ -21,7 +21,6 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
-import { parseDateOnly } from '@/lib/dateUtils';
 import { ProductionPhotos } from '@/components/production/ProductionPhotos';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -39,19 +38,14 @@ export default function PublicTrackingPage() {
     e?.preventDefault();
     if (!query) return;
 
-    // Trim only — the query is passed via .eq() parameterized call, not injected into a filter string
-    const safeQuery = query.trim();
-    if (!safeQuery) return;
-
     setLoading(true);
     setError(null);
     setJob(null);
 
     try {
-      // Use separate parameterized queries instead of embedding user input in filter string
-      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safeQuery);
-
-      const selectClause = `
+      const { data, error: supabaseError } = await supabase
+        .from('jobs')
+        .select(`
           *,
           shipment:shipments(
             tracking_code,
@@ -60,32 +54,9 @@ export default function PublicTrackingPage() {
             actual_delivery,
             provider:shipping_providers(name)
           )
-        `;
-
-      let data = null;
-      let supabaseError = null;
-
-      if (isUUID) {
-        ({ data, error: supabaseError } = await supabase
-          .from('jobs')
-          .select(selectClause)
-          .eq('id', safeQuery)
-          .maybeSingle());
-        // A UUID-shaped string is a valid order_number value; fall back if id lookup missed.
-        if (!supabaseError && !data) {
-          ({ data, error: supabaseError } = await supabase
-            .from('jobs')
-            .select(selectClause)
-            .eq('order_number', safeQuery)
-            .maybeSingle());
-        }
-      } else {
-        ({ data, error: supabaseError } = await supabase
-          .from('jobs')
-          .select(selectClause)
-          .eq('order_number', safeQuery)
-          .maybeSingle());
-      }
+        `)
+        .or(`order_number.eq.${query},id.eq.${query}`)
+        .maybeSingle();
 
       if (supabaseError) throw supabaseError;
 
@@ -265,7 +236,7 @@ export default function PublicTrackingPage() {
                       <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t('tracking.deliveryForecast')}</p>
                       <div className="flex items-center gap-2 text-lg font-bold">
                         <Calendar className="h-5 w-5 text-primary/70" />
-                        {job.scheduled_date ? format(parseDateOnly(job.scheduled_date)!, "dd 'de' MMMM", { locale: dateLocale }) : t('common.none')}
+                        {job.scheduled_date ? format(new Date(job.scheduled_date), "dd 'de' MMMM", { locale: dateLocale }) : t('common.none')}
                       </div>
                     </div>
                     {job.shipment && (

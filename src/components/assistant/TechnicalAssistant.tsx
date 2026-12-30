@@ -53,14 +53,11 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
   }, [messages]);
 
   const streamChat = async (userMessages: Message[]) => {
-    const { supabase } = await import("@/integrations/supabase/client");
-    const { data: { session } } = await supabase.auth.getSession();
-    const token = session?.access_token || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
     const resp = await fetch(CHAT_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
       },
       body: JSON.stringify({ messages: userMessages }),
     });
@@ -78,10 +75,7 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();
     let textBuffer = "";
-    // Use an array accumulator to avoid mutating a `let` variable inside a
-    // closure — the React Compiler requires local variables used in closures to
-    // be treated as immutable values.
-    const contentChunks: string[] = [];
+    let assistantContent = "";
 
     while (true) {
       const { done, value } = await reader.read();
@@ -104,8 +98,7 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
           const parsed = JSON.parse(jsonStr);
           const content = parsed.choices?.[0]?.delta?.content as string | undefined;
           if (content) {
-            contentChunks.push(content);
-            const assistantContent = contentChunks.join("");
+            assistantContent += content;
             setMessages(prev => {
               const last = prev[prev.length - 1];
               if (last?.role === "assistant") {

@@ -1,5 +1,4 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
-import type { TablesUpdate } from '@/integrations/supabase/types';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -23,7 +22,7 @@ import { LoadBalancingPanel } from '@/components/planning/LoadBalancingPanel';
 import { PlanningEfficiencyDashboard } from '@/components/planning/PlanningEfficiencyDashboard';
 import { StuckJobsPanel } from '@/components/scheduling/StuckJobsPanel';
 import { CapacityHealthPanel } from '@/components/scheduling/CapacityHealthPanel';
-import { useKanbanDragDrop } from '@/features/jobs';
+import { useKanbanDragDrop } from '@/hooks/useKanbanDragDrop';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 // Breadcrumbs removed - handled by MainLayout
 import {
@@ -31,9 +30,9 @@ import {
   AlertTriangle, RotateCcw, Pause, Command, Trash2, ArrowRight,
   Sparkles
 } from 'lucide-react';
-import { useSchedulingData } from '@/features/jobs';
-import { DbJob } from '@/features/jobs';
-import { JobStatus, assertTransition } from '@/features/jobs';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { DbJob } from '@/hooks/useJobs';
+import { JobStatus, assertTransition } from '@/lib/jobStateMachine';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -155,7 +154,7 @@ export default function KanbanBoard() {
     const mapping = quickActionMap[action];
     if (!mapping) return;
 
-    const updateData: TablesUpdate<'jobs'> = {
+    const updateData: Record<string, string> = {
       status: mapping.status,
       updated_at: new Date().toISOString(),
     };
@@ -205,44 +204,39 @@ export default function KanbanBoard() {
   const handleBulkAction = useCallback(async (action: 'delete' | 'move' | 'rework' | 'pause', targetStatus?: JobStatus) => {
     if (selectedJobs.size === 0) return;
 
-    try {
-      if (action === 'move' && targetStatus) {
-        const updateData: TablesUpdate<'jobs'> = {
-          status: targetStatus,
-          updated_at: new Date().toISOString()
-        };
+    if (action === 'move' && targetStatus) {
+      const updateData: Record<string, any> = {
+        status: targetStatus,
+        updated_at: new Date().toISOString()
+      };
 
-        // Add timestamps if needed
-        if (targetStatus === 'production') updateData.actual_start_time = new Date().toISOString();
-        if (targetStatus === 'finished') updateData.actual_end_time = new Date().toISOString();
+      // Add timestamps if needed
+      if (targetStatus === 'production') updateData.actual_start_time = new Date().toISOString();
+      if (targetStatus === 'finished') updateData.actual_end_time = new Date().toISOString();
 
-        const updates = Array.from(selectedJobs).map(id =>
-          supabase.from('jobs').update(updateData).eq('id', id)
-        );
-        await Promise.all(updates);
-        toast.success(`${selectedJobs.size} jobs movidos para "${targetStatus}"`);
-        setSelectedJobs(new Set());
-        handleJobsUpdate();
-      } else if (action === 'rework') {
-        const updates = Array.from(selectedJobs).map(id =>
-          supabase.from('jobs').update({ status: 'rework', updated_at: new Date().toISOString() }).eq('id', id)
-        );
-        await Promise.all(updates);
-        toast.success(`${selectedJobs.size} jobs marcados como Retrabalho`);
-        setSelectedJobs(new Set());
-        handleJobsUpdate();
-      } else if (action === 'delete') {
-        const updates = Array.from(selectedJobs).map(id =>
-          supabase.from('jobs').delete().eq('id', id)
-        );
-        await Promise.all(updates);
-        toast.success(`${selectedJobs.size} jobs excluídos permanentemente`);
-        setSelectedJobs(new Set());
-        handleJobsUpdate();
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Erro desconhecido';
-      toast.error(`Erro na ação em massa: ${message}`);
+      const updates = Array.from(selectedJobs).map(id =>
+        supabase.from('jobs').update(updateData).eq('id', id)
+      );
+      await Promise.all(updates);
+      toast.success(`${selectedJobs.size} jobs movidos para "${targetStatus}"`);
+      setSelectedJobs(new Set());
+      handleJobsUpdate();
+    } else if (action === 'rework') {
+      const updates = Array.from(selectedJobs).map(id =>
+        supabase.from('jobs').update({ status: 'rework', updated_at: new Date().toISOString() }).eq('id', id)
+      );
+      await Promise.all(updates);
+      toast.success(`${selectedJobs.size} jobs marcados como Retrabalho`);
+      setSelectedJobs(new Set());
+      handleJobsUpdate();
+    } else if (action === 'delete') {
+      const updates = Array.from(selectedJobs).map(id =>
+        supabase.from('jobs').delete().eq('id', id)
+      );
+      await Promise.all(updates);
+      toast.success(`${selectedJobs.size} jobs excluídos permanentemente`);
+      setSelectedJobs(new Set());
+      handleJobsUpdate();
     }
   }, [selectedJobs, handleJobsUpdate]);
 
