@@ -1,40 +1,13 @@
-import { memo } from 'react';
+import React, { memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Users, TrendingUp, Clock, Package, Target } from 'lucide-react';
 
-interface OperatorRanking {
-  operatorId: string;
-  operatorName: string;
-  avatarUrl?: string | null;
-  totalJobsCompleted: number;
-  efficiencyScore: number;
-}
-
-interface TechniqueProductivity {
-  techniqueId: string;
-  techniqueName: string;
-  jobCount: number;
-  avgDuration: number;
-}
-
-interface ProductProductivity {
-  productName: string;
-  totalPieces: number;
-  lossRate: number;
-}
-
-interface KPIData {
-  productivityByTechnique: TechniqueProductivity[];
-  productivityByProduct: ProductProductivity[];
-  lossRate: number;
-}
-
 interface KPIOperatorsTabProps {
-  operators: OperatorRanking[];
-  kpis: KPIData;
+  operators: any[];
+  kpis: any;
   formatDuration: (mins: number) => string;
 }
 
@@ -95,7 +68,7 @@ const KPIOperatorsTabComponent = ({
               <CardTitle className="text-base">Tempo Médio de Produção</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {kpis.productivityByTechnique.slice(0, 4).map((tech) => (
+              {kpis.productivityByTechnique.slice(0, 4).map((tech: any) => (
                 <div key={tech.techniqueId} className="flex items-center justify-between">
                   <div className="flex flex-col">
                     <span className="text-sm font-medium">{tech.techniqueName}</span>
@@ -118,7 +91,7 @@ const KPIOperatorsTabComponent = ({
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {kpis.productivityByProduct.slice(0, 3).map((prod) => (
+              {kpis.productivityByProduct.slice(0, 3).map((prod: any) => (
                 <div key={prod.productName} className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium truncate max-w-[120px]">{prod.productName}</span>
