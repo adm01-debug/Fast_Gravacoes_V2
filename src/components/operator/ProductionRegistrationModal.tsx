@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
 import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { useQueryClient } from '@tanstack/react-query';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { DbJob, jobsService, JobConflictError } from '@/features/jobs';
@@ -120,6 +121,7 @@ export function ProductionRegistrationModal({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
+  const { confirm } = useConfirmation();
   const { isOnline, registerProductionOffline } = useOfflineSyncContext();
 
   // FAST[17]: o registro de producao fecha a OS, e o banco recusa esse
@@ -203,7 +205,13 @@ export function ProductionRegistrationModal({
   // Tirar do array nao apagava nada: a foto continuava no balde privado
   // (production-photos nao tinha policy de DELETE, migration 20261206121500).
   const handleRemovePhoto = async (photo: string) => {
-    if (!window.confirm('Excluir permanentemente esta foto do servidor?')) return;
+    const ok = await confirm({
+      title: 'Excluir esta foto do servidor?',
+      description: 'A imagem é apagada permanentemente e sai da OS.',
+      confirmLabel: 'Excluir',
+      variant: 'destructive',
+    });
+    if (!ok) return;
     setRemovingPhoto(photo);
     try {
       await removeStoredFile(photo, 'production-photos');

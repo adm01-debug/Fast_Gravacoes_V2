@@ -257,7 +257,7 @@ export default function DailyCalendar() {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6">
-          <CalendarSkeleton />
+          <CalendarSkeleton title="Calendário Diário" />
         </div>
       </MainLayout>
     );
@@ -269,6 +269,7 @@ export default function DailyCalendar() {
         <div className="p-4 sm:p-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar o calendário diário"
             description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então a agenda do dia não representa a produção real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchJobs(), icon: <RefreshCw className="h-4 w-4" /> }}
@@ -283,7 +284,7 @@ export default function DailyCalendar() {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6" role="status" aria-busy="true" aria-label="Carregando a agenda do dia">
-          <CalendarSkeleton />
+          <CalendarSkeleton title="Calendário Diário" />
         </div>
       </MainLayout>
     );
