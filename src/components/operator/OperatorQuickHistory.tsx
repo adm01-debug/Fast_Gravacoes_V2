@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { CheckCircle2, Clock } from 'lucide-react';
-import { DbJob } from '@/features/jobs';
+import { DbJob } from '@/hooks/useJobs';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -10,11 +11,11 @@ interface OperatorQuickHistoryProps {
   getTechniqueName: (id: string) => string | undefined;
 }
 
-export function OperatorQuickHistory({ jobs }: OperatorQuickHistoryProps) {
+export function OperatorQuickHistory({ jobs, getTechniqueName }: OperatorQuickHistoryProps) {
   const recentFinished = useMemo(() => {
     return jobs
       .filter(j => j.status === 'finished' && j.actual_end_time)
-      .sort((a, b) => new Date((b.actual_end_time ?? "")).getTime() - new Date((a.actual_end_time ?? "")).getTime())
+      .sort((a, b) => new Date(b.actual_end_time!).getTime() - new Date(a.actual_end_time!).getTime())
       .slice(0, 5);
   }, [jobs]);
 
@@ -40,7 +41,7 @@ export function OperatorQuickHistory({ jobs }: OperatorQuickHistoryProps) {
               <p className="text-xs text-muted-foreground">
                 {job.actual_end_time && format(new Date(job.actual_end_time), "HH:mm", { locale: ptBR })}
               </p>
-              <p className="text-xs font-medium">{(job.produced_quantity ?? 0).toLocaleString()} peças</p>
+              <p className="text-xs font-medium">{(job.produced_quantity || job.quantity).toLocaleString()} pçs</p>
             </div>
           </div>
         ))}
