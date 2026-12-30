@@ -187,7 +187,6 @@ import {
   Pause
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { 
   Table, 
   TableBody, 
@@ -240,7 +239,6 @@ export default function DesignSystemPage() {
   return (
     <MainLayout>
       <div className="p-6 space-y-8 max-w-7xl mx-auto">
-        <Breadcrumbs />
         {/* Floating Reduced Motion Indicator */}
         {isReducedMotionActive && (
           <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2 px-3 py-2 rounded-full bg-warning/90 text-warning-foreground shadow-lg border border-warning/50 backdrop-blur-sm">
@@ -424,8 +422,6 @@ export default function DesignSystemPage() {
                   <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes Gaming/Gradiente</h4>
                   <div className="flex flex-wrap gap-3">
                     <Button variant="gradient">Gradient</Button>
-                    <Button variant="gradient-subtle">Gradient Subtle</Button>
-                    <Button variant="gradient-intense">Gradient Intense</Button>
                     <Button variant="gradient-secondary">Gradient Secondary</Button>
                     <Button variant="gradient-success">Gradient Success</Button>
                     <Button variant="glow">Glow</Button>
@@ -434,49 +430,13 @@ export default function DesignSystemPage() {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <CodeBlock code={'<Button variant="gradient">\n  Texto\n</Button>'} label="Gradient" />
-                    <CodeBlock code={'<Button variant="gradient-subtle">\n  Texto\n</Button>'} label="Gradient Subtle (Novo)" />
-                    <CodeBlock code={'<Button variant="gradient-intense">\n  Texto\n</Button>'} label="Gradient Intense (Novo)" />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <CodeBlock code={'<Button variant="gradient-secondary">\n  Texto\n</Button>'} label="Gradient Secondary" />
                     <CodeBlock code={'<Button variant="gradient-success">\n  Texto\n</Button>'} label="Gradient Success" />
-                    <CodeBlock code={'<Button variant="glow">\n  Texto\n</Button>'} label="Glow" />
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <CodeBlock code={'<Button variant="glow">\n  Texto\n</Button>'} label="Glow" />
                     <CodeBlock code={'<Button variant="glass">\n  Texto\n</Button>'} label="Glass" />
                     <CodeBlock code={'<Button variant="premium">\n  Texto\n</Button>'} label="Premium" />
-                  </div>
-                </div>
-
-                {/* Gradient States */}
-                <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Estados de Gradiente</h4>
-                  <p className="text-sm text-muted-foreground">Os botões gradient agora possuem transições de cor para estados hover, active e disabled.</p>
-                  <div className="flex flex-wrap gap-3 items-center">
-                    <Button variant="gradient">Normal</Button>
-                    <span className="text-muted-foreground">→</span>
-                    <Button variant="gradient" className="gradient-primary-hover">Hover</Button>
-                    <span className="text-muted-foreground">→</span>
-                    <Button variant="gradient" className="gradient-primary-active">Active</Button>
-                    <span className="text-muted-foreground">→</span>
-                    <Button variant="gradient" disabled>Disabled</Button>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <CodeBlock 
-                      code={`.gradient-primary { /* Normal state */ }
-.gradient-primary-hover { /* Hover: lighter tones */ }
-.gradient-primary-active { /* Active: darker tones */ }
-.gradient-primary-disabled { /* Disabled: desaturated */ }`} 
-                      label="Classes CSS de Estado" 
-                    />
-                    <CodeBlock 
-                      code={`// Aplicado automaticamente no Button
-variant="gradient" // Usa transições automáticas
-                      
-// Para uso manual em outros elementos:
-className="gradient-primary-subtle"`} 
-                      label="Uso" 
-                    />
                   </div>
                 </div>
 
@@ -1548,7 +1508,7 @@ className="gradient-primary-subtle"`}
 
                 {/* Gradients */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Gradientes Base</h4>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Gradientes</h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-2">
                       <div className="h-20 rounded-lg gradient-primary" />
@@ -1565,169 +1525,6 @@ className="gradient-primary-subtle"`}
                       <p className="text-sm font-medium">Gradient Success</p>
                       <p className="text-xs text-muted-foreground">.gradient-success</p>
                     </div>
-                  </div>
-                </div>
-
-                {/* New Gradient Variants */}
-                <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Gradientes Primary - Variantes</h4>
-                  <p className="text-sm text-muted-foreground">Variantes de intensidade do gradiente primary para diferentes contextos de UI</p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="space-y-2">
-                      <div className="h-24 rounded-lg gradient-primary-subtle flex items-center justify-center">
-                        <span className="text-sm font-medium text-foreground">Subtle</span>
-                      </div>
-                      <p className="text-sm font-medium">Gradient Primary Subtle</p>
-                      <p className="text-xs text-muted-foreground">.gradient-primary-subtle</p>
-                      <p className="text-xs text-muted-foreground/70">Uso: backgrounds suaves, cards secundários</p>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="h-24 rounded-lg gradient-primary flex items-center justify-center">
-                        <span className="text-sm font-medium text-primary-foreground">Default</span>
-                      </div>
-                      <p className="text-sm font-medium">Gradient Primary</p>
-                      <p className="text-xs text-muted-foreground">.gradient-primary</p>
-                      <p className="text-xs text-muted-foreground/70">Uso: CTAs principais, destaques</p>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="h-24 rounded-lg gradient-primary-intense flex items-center justify-center">
-                        <span className="text-sm font-medium text-primary-foreground">Intense</span>
-                      </div>
-                      <p className="text-sm font-medium">Gradient Primary Intense</p>
-                      <p className="text-xs text-muted-foreground">.gradient-primary-intense</p>
-                      <p className="text-xs text-muted-foreground/70">Uso: botões premium, destaques fortes</p>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="h-24 rounded-lg gradient-primary-vivid flex items-center justify-center">
-                        <span className="text-sm font-medium text-primary-foreground">Vivid</span>
-                      </div>
-                      <p className="text-sm font-medium">Gradient Primary Vivid</p>
-                      <p className="text-xs text-muted-foreground">.gradient-primary-vivid</p>
-                      <p className="text-xs text-muted-foreground/70">Uso: badges especiais, animações</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Gradient Usage Examples */}
-                <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Uso</h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-3">
-                      <p className="text-sm font-medium">Cards com Gradientes</p>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="p-4 rounded-lg gradient-primary-subtle border border-border/50">
-                          <p className="text-sm font-medium">Card Subtle</p>
-                          <p className="text-xs text-muted-foreground mt-1">Background suave</p>
-                        </div>
-                        <div className="p-4 rounded-lg gradient-primary">
-                          <p className="text-sm font-medium text-primary-foreground">Card Primary</p>
-                          <p className="text-xs text-primary-foreground/80 mt-1">Destaque principal</p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="space-y-3">
-                      <p className="text-sm font-medium">Botões com Gradientes</p>
-                      <div className="flex flex-wrap gap-3">
-                        <Button variant="gradient-subtle" size="sm">Subtle</Button>
-                        <Button variant="gradient" size="sm">Default</Button>
-                        <Button variant="gradient-intense" size="sm">Intense</Button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Gradient Code Examples */}
-                <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Código CSS</h4>
-                  <CodeBlock 
-                    label="index.css"
-                    showLineNumbers
-                    code={`/* Gradientes Primary - Definições em index.css */
-
-/* Subtle - Para backgrounds suaves */
-.gradient-primary-subtle {
-  background: linear-gradient(
-    135deg, 
-    hsl(var(--primary) / 0.1) 0%, 
-    hsl(var(--primary) / 0.2) 100%
-  );
-}
-
-/* Default - Gradiente padrão */
-.gradient-primary {
-  background: linear-gradient(
-    135deg, 
-    hsl(var(--primary)) 0%, 
-    hsl(var(--primary-glow)) 100%
-  );
-}
-
-/* Intense - Para destaques fortes */
-.gradient-primary-intense {
-  background: linear-gradient(
-    135deg, 
-    hsl(var(--primary)) 0%, 
-    hsl(calc(var(--primary-hue) + 15) 85% 55%) 100%
-  );
-}
-
-/* Vivid - Máxima saturação */
-.gradient-primary-vivid {
-  background: linear-gradient(
-    135deg, 
-    hsl(var(--primary)) 0%, 
-    hsl(calc(var(--primary-hue) + 30) 100% 50%) 50%,
-    hsl(var(--primary)) 100%
-  );
-}`}
-                  />
-                </div>
-
-                {/* Gradient Comparison Table */}
-                <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Comparação de Variantes</h4>
-                  <div className="overflow-x-auto">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Variante</TableHead>
-                          <TableHead>Classe CSS</TableHead>
-                          <TableHead>Intensidade</TableHead>
-                          <TableHead>Caso de Uso</TableHead>
-                          <TableHead>Preview</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        <TableRow>
-                          <TableCell className="font-medium">Subtle</TableCell>
-                          <TableCell><code className="text-xs text-primary">.gradient-primary-subtle</code></TableCell>
-                          <TableCell>10-20%</TableCell>
-                          <TableCell className="text-sm text-muted-foreground">Backgrounds, cards secundários</TableCell>
-                          <TableCell><div className="w-16 h-6 rounded gradient-primary-subtle" /></TableCell>
-                        </TableRow>
-                        <TableRow>
-                          <TableCell className="font-medium">Default</TableCell>
-                          <TableCell><code className="text-xs text-primary">.gradient-primary</code></TableCell>
-                          <TableCell>100%</TableCell>
-                          <TableCell className="text-sm text-muted-foreground">CTAs, botões principais</TableCell>
-                          <TableCell><div className="w-16 h-6 rounded gradient-primary" /></TableCell>
-                        </TableRow>
-                        <TableRow>
-                          <TableCell className="font-medium">Intense</TableCell>
-                          <TableCell><code className="text-xs text-primary">.gradient-primary-intense</code></TableCell>
-                          <TableCell>120%</TableCell>
-                          <TableCell className="text-sm text-muted-foreground">Botões premium, headers</TableCell>
-                          <TableCell><div className="w-16 h-6 rounded gradient-primary-intense" /></TableCell>
-                        </TableRow>
-                        <TableRow>
-                          <TableCell className="font-medium">Vivid</TableCell>
-                          <TableCell><code className="text-xs text-primary">.gradient-primary-vivid</code></TableCell>
-                          <TableCell>150%</TableCell>
-                          <TableCell className="text-sm text-muted-foreground">Badges especiais, animações</TableCell>
-                          <TableCell><div className="w-16 h-6 rounded gradient-primary-vivid" /></TableCell>
-                        </TableRow>
-                      </TableBody>
-                    </Table>
                   </div>
                 </div>
               </CardContent>
@@ -10141,7 +9938,7 @@ function OverviewSection({ onNavigate }: OverviewSectionProps) {
         sparkle.stop(now + i * 0.05 + 0.2);
       }
     } catch (e) {
-      if (import.meta.env.DEV) console.log('Audio not supported');
+      console.log('Audio not supported');
     }
   };
 

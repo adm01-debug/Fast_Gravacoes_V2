@@ -6,21 +6,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { AuthProvider } from "@/contexts/AuthContext";
-import { ReauthProvider } from "@/contexts/ReauthContext";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { EfficiencyNotificationProvider } from "@/components/notifications/EfficiencyNotificationProvider";
-import { RealtimeNotificationsProvider } from "@/components/notifications/RealtimeNotificationsProvider";
-import { OfflineSyncProvider } from "@/contexts/OfflineSyncContext";
-import { SessionManager } from "@/hooks/useSessionManager";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { NavigationListener } from "@/components/navigation/NavigationListener";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
-import { ProductDesignProvider } from "@/components/design-system/ProductDesignProvider";
-import { CelebrationProvider } from "@/components/ui/celebration";
-import { FeedbackProvider } from "@/components/feedback/FeedbackProvider";
-import { PushNotificationPrompt } from "@/components/notifications/PushNotificationPrompt";
-import { useRoutePrefetch } from "@/hooks/useRoutePrefetch";
-import { NetworkStatusProvider } from "@/hooks/useNetworkStatus";
 import {
   DashboardPageSkeleton,
   CalendarPageSkeleton,
@@ -57,29 +47,14 @@ const TPMDashboard = lazy(() => import("./pages/TPMDashboard"));
 const MLPredictionsDashboard = lazy(() => import("./pages/MLPredictionsDashboard"));
 const BIDashboard = lazy(() => import("./pages/BIDashboard"));
 const CodeQualityDashboard = lazy(() => import("./pages/CodeQualityDashboard"));
-const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
-const TraceabilityPage = lazy(() => import("./pages/TraceabilityPage"));
-const SPCDashboard = lazy(() => import("./pages/SPCDashboard"));
-const ShiftHandoverPage = lazy(() => import("./pages/ShiftHandoverPage"));
-const ExecutiveDashboard = lazy(() => import("./pages/ExecutiveDashboard"));
-const GamificationPage = lazy(() => import("./pages/GamificationPage"));
-const EnergyDashboard = lazy(() => import("./pages/EnergyDashboard"));
-const DocumentsPage = lazy(() => import("./pages/DocumentsPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
-const SecurityDashboard = lazy(() => import("./pages/SecurityDashboard"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
-const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
-const InstallAppPage = lazy(() => import("./pages/InstallAppPage"));
-const KioskPage = lazy(() => import("./pages/KioskPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
 
 function AnimatedRoutes() {
   const location = useLocation();
-  
-  // Prefetch de rotas críticas
-  useRoutePrefetch();
 
   return (
     <AnimatePresence mode="wait">
@@ -88,13 +63,6 @@ function AnimatedRoutes() {
           <PageTransition>
             <Suspense fallback={<AuthPageSkeleton />}>
               <AuthPage />
-            </Suspense>
-          </PageTransition>
-        } />
-        <Route path="/reset-password" element={
-          <PageTransition>
-            <Suspense fallback={<AuthPageSkeleton />}>
-              <ResetPasswordPage />
             </Suspense>
           </PageTransition>
         } />
@@ -144,7 +112,7 @@ function AnimatedRoutes() {
           </ProtectedRoute>
         } />
         <Route path="/kanban" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
+          <ProtectedRoute allowedRoles={['coordinator']}>
             <PageTransition>
               <Suspense fallback={<KanbanPageSkeleton />}>
                 <KanbanBoard />
@@ -223,7 +191,7 @@ function AnimatedRoutes() {
           </PageTransition>
         } />
         <Route path="/new-job" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
+          <ProtectedRoute allowedRoles={['coordinator']}>
             <PageTransition>
               <Suspense fallback={<DashboardPageSkeleton />}>
                 <NewJobPage />
@@ -232,7 +200,7 @@ function AnimatedRoutes() {
           </ProtectedRoute>
         } />
         <Route path="/machines" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
+          <ProtectedRoute allowedRoles={['coordinator']}>
             <PageTransition>
               <Suspense fallback={<ListPageSkeleton />}>
                 <MachinesPage />
@@ -241,7 +209,7 @@ function AnimatedRoutes() {
           </ProtectedRoute>
         } />
         <Route path="/operators" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
+          <ProtectedRoute allowedRoles={['coordinator']}>
             <PageTransition>
               <Suspense fallback={<ListPageSkeleton />}>
                 <OperatorsPage />
@@ -312,108 +280,13 @@ function AnimatedRoutes() {
             </PageTransition>
           </ProtectedRoute>
         } />
-        <Route path="/notifications" element={
-          <ProtectedRoute>
-            <PageTransition>
-              <Suspense fallback={<DashboardPageSkeleton />}>
-                <NotificationsPage />
-              </Suspense>
-            </PageTransition>
-          </ProtectedRoute>
-        } />
-        <Route path="/shift-handover" element={
-          <ProtectedRoute>
-            <PageTransition>
-              <Suspense fallback={<DashboardPageSkeleton />}>
-                <ShiftHandoverPage />
-              </Suspense>
-            </PageTransition>
-          </ProtectedRoute>
-        } />
-        <Route path="/traceability" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
-            <PageTransition>
-              <Suspense fallback={<ListPageSkeleton />}>
-                <TraceabilityPage />
-              </Suspense>
-            </PageTransition>
-          </ProtectedRoute>
-        } />
-        <Route path="/spc" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
-            <PageTransition>
-              <Suspense fallback={<KPIPageSkeleton />}>
-                <SPCDashboard />
-              </Suspense>
-            </PageTransition>
-          </ProtectedRoute>
-        } />
-        <Route path="/executive" element={
-          <ProtectedRoute allowedRoles={['manager', 'coordinator']}>
-            <PageTransition>
-              <Suspense fallback={<KPIPageSkeleton />}>
-                <ExecutiveDashboard />
-              </Suspense>
-            </PageTransition>
-          </ProtectedRoute>
-        } />
-        <Route path="/energy" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
-            <PageTransition>
-              <Suspense fallback={<KPIPageSkeleton />}>
-                <EnergyDashboard />
-              </Suspense>
-            </PageTransition>
-          </ProtectedRoute>
-        } />
-        <Route path="/gamification" element={
-          <ProtectedRoute>
-            <PageTransition>
-              <Suspense fallback={<KPIPageSkeleton />}>
-                <GamificationPage />
-              </Suspense>
-            </PageTransition>
-          </ProtectedRoute>
-        } />
-        <Route path="/documents" element={
-          <ProtectedRoute>
-            <PageTransition>
-              <Suspense fallback={<ListPageSkeleton />}>
-                <DocumentsPage />
-              </Suspense>
-            </PageTransition>
-          </ProtectedRoute>
-        } />
         <Route path="/settings" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
+          <ProtectedRoute allowedRoles={['coordinator']}>
             <PageTransition>
               <Suspense fallback={<DashboardPageSkeleton />}>
                 <SettingsPage />
               </Suspense>
             </PageTransition>
-          </ProtectedRoute>
-        } />
-        <Route path="/security" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
-            <PageTransition>
-              <Suspense fallback={<DashboardPageSkeleton />}>
-                <SecurityDashboard />
-              </Suspense>
-            </PageTransition>
-          </ProtectedRoute>
-        } />
-        <Route path="/install" element={
-          <PageTransition>
-            <Suspense fallback={<DashboardPageSkeleton />}>
-              <InstallAppPage />
-            </Suspense>
-          </PageTransition>
-        } />
-        <Route path="/kiosk" element={
-          <ProtectedRoute>
-            <Suspense fallback={<DashboardPageSkeleton />}>
-              <KioskPage />
-            </Suspense>
           </ProtectedRoute>
         } />
         <Route path="*" element={
@@ -437,31 +310,9 @@ const App = () => (
         <BrowserRouter>
           <NavigationListener />
           <AuthProvider>
-            <ReauthProvider>
-              <SessionManager>
-                <OfflineSyncProvider>
-                  <NetworkStatusProvider>
-                    <EfficiencyNotificationProvider>
-                      <RealtimeNotificationsProvider>
-                        <ProductDesignProvider
-                          enableOnboarding={true}
-                          enableCommandPalette={true}
-                          enableKeyboardShortcuts={true}
-                          enableToastWithUndo={true}
-                        >
-                          <CelebrationProvider>
-                            <FeedbackProvider>
-                              <AnimatedRoutes />
-                              <PushNotificationPrompt delay={15000} />
-                            </FeedbackProvider>
-                          </CelebrationProvider>
-                        </ProductDesignProvider>
-                      </RealtimeNotificationsProvider>
-                    </EfficiencyNotificationProvider>
-                  </NetworkStatusProvider>
-                </OfflineSyncProvider>
-              </SessionManager>
-            </ReauthProvider>
+            <EfficiencyNotificationProvider>
+              <AnimatedRoutes />
+            </EfficiencyNotificationProvider>
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>

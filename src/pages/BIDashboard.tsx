@@ -1,5 +1,4 @@
-import { useMemo, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useMemo, useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -9,16 +8,10 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { useKPIs } from '@/hooks/useKPIs';
 import { useOEE } from '@/hooks/useOEE';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { toast } from 'sonner';
-import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import {
+import { 
   TrendingUp, 
   TrendingDown, 
   Activity, 
@@ -38,13 +31,7 @@ import {
   CalendarIcon,
   Filter,
   GitCompare,
-  ArrowRight,
-  Download,
-  FileText,
-  ChevronRight,
-  X,
-  Eye,
-  Command
+  ArrowRight
 } from 'lucide-react';
 import { 
   AreaChart, 
@@ -80,7 +67,7 @@ const CHART_COLORS = {
   primaryGlow: 'hsl(var(--primary-glow))',
   success: 'hsl(var(--success))',
   warning: 'hsl(var(--warning))',
-  danger: 'hsl(var(--primary))', // Changed from destructive to primary (orange)
+  danger: 'hsl(var(--destructive))',
   info: 'hsl(var(--chart-1))',
   muted: 'hsl(var(--muted-foreground))',
   xp: 'hsl(var(--xp))',
@@ -92,7 +79,7 @@ const PIE_COLORS = [
   'hsl(var(--success))', 
   'hsl(var(--primary))', 
   'hsl(var(--coins))', 
-  'hsl(var(--primary-glow))', // Changed from destructive to primary-glow (orange)
+  'hsl(var(--destructive))', 
   'hsl(var(--xp))', 
   'hsl(var(--streak))'
 ];
@@ -111,12 +98,12 @@ function StatCard({ title, value, subtitle, icon: Icon, trend, trendValue, varia
   const variantStyles = {
     default: 'border-border/50 hover:border-primary/30',
     success: 'border-success/30 bg-success/5 hover:shadow-glow-success',
-    warning: 'border-warning/30 bg-warning/5 hover:shadow-glow-primary',
-    danger: 'border-primary/30 bg-primary/5 hover:shadow-glow-primary', // Changed to primary (orange)
+    warning: 'border-warning/30 bg-warning/5',
+    danger: 'border-destructive/30 bg-destructive/5',
   };
 
   const TrendIcon = trend === 'up' ? ArrowUp : trend === 'down' ? ArrowDown : Minus;
-  const trendColor = trend === 'up' ? 'text-success' : trend === 'down' ? 'text-primary' : 'text-muted-foreground'; // Changed to primary
+  const trendColor = trend === 'up' ? 'text-success' : trend === 'down' ? 'text-destructive' : 'text-muted-foreground';
 
   return (
     <Card className={cn(
@@ -174,26 +161,12 @@ function LoadingSkeleton() {
 }
 
 export default function BIDashboard() {
-  const navigate = useNavigate();
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>('30d');
   const [customRange, setCustomRange] = useState<DateRange>({
     from: subDays(new Date(), 30),
     to: new Date()
   });
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
-  
-  // Advanced filters
-  const [techniqueFilter, setTechniqueFilter] = useState<string>('all');
-  const [machineFilter, setMachineFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  
-  // Drill-down state
-  const [drillDownData, setDrillDownData] = useState<{
-    type: 'technique' | 'machine' | 'status' | null;
-    id: string;
-    name: string;
-    jobs: any[];
-  } | null>(null);
   
   // Comparison mode state
   const [comparisonMode, setComparisonMode] = useState(false);
@@ -481,7 +454,7 @@ export default function BIDashboard() {
           </div>
           <div className={cn(
             "mt-4 flex items-center gap-2 text-sm font-medium",
-            isPositive ? "text-success" : trend === 'neutral' ? "text-muted-foreground" : "text-primary"
+            isPositive ? "text-success" : trend === 'neutral' ? "text-muted-foreground" : "text-destructive"
           )}>
             {trend === 'up' ? <ArrowUp className="h-4 w-4" /> : 
              trend === 'down' ? <ArrowDown className="h-4 w-4" /> : 
@@ -496,34 +469,20 @@ export default function BIDashboard() {
   return (
     <MainLayout>
       <div className="p-6 space-y-8 animate-fade-in">
-        <Breadcrumbs />
-        
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="animate-slide-up">
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-bold font-display flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-primary/10 shadow-glow-primary">
-                  <BarChart3 className="h-8 w-8 text-primary" />
-                </div>
-                <span className="gradient-text">Business Intelligence</span>
-              </h1>
-              <FavoriteButton path="/bi" name="Business Intelligence" />
-            </div>
+            <h1 className="text-3xl font-bold font-display flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-primary/10 shadow-glow-primary">
+                <BarChart3 className="h-8 w-8 text-primary" />
+              </div>
+              <span className="gradient-text">Business Intelligence</span>
+            </h1>
             <p className="text-muted-foreground mt-1">
               Visão executiva consolidada • Atualizado em {format(new Date(), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
             </p>
           </div>
           <div className="flex items-center gap-4 animate-slide-left">
-            {/* Favorites Dropdown */}
-            <FavoritesDropdown onNavigate={(path) => navigate(path)} />
-            
-            {/* Command Palette Hint */}
-            <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-muted transition-colors">
-              <Command className="h-3 w-3" />
-              <span className="text-xs">⌘K</span>
-            </Badge>
-            
             <div className="flex items-center gap-2 glass-card px-4 py-2 rounded-lg">
               <Switch 
                 id="comparison-mode" 
@@ -1355,32 +1314,6 @@ export default function BIDashboard() {
               </div>
             </CardContent>
           </Card>
-        </div>
-
-        {/* Export Button */}
-        <div className="flex justify-end">
-          <Button 
-            onClick={() => {
-              const exportData = {
-                exportedAt: new Date().toISOString(),
-                period: getPeriodLabel(),
-                metrics: biMetrics,
-                oee: oeeData,
-              };
-              const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = `bi-report-${format(new Date(), 'yyyy-MM-dd')}.json`;
-              a.click();
-              URL.revokeObjectURL(url);
-              toast.success('Relatório exportado com sucesso!');
-            }}
-            className="gap-2"
-          >
-            <Download className="h-4 w-4" />
-            Exportar Relatório
-          </Button>
         </div>
           </>
         )}

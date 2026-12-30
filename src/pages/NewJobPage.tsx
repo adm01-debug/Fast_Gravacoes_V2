@@ -12,12 +12,10 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { supabase } from '@/integrations/supabase/client';
-import { calculateEstimatedTime } from '@/hooks/useKPIs';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 
 export default function NewJobPage() {
   const navigate = useNavigate();
@@ -63,13 +61,6 @@ export default function NewJobPage() {
     setIsSubmitting(true);
     
     try {
-      // Calculate estimated duration based on technique setup time and quantity
-      const selectedTechnique = techniques.find(t => t.id === formData.technique_id);
-      const estimatedDuration = calculateEstimatedTime({
-        quantity: parseInt(formData.quantity),
-        techniqueSetupTime: selectedTechnique?.setup_time ?? 10,
-      });
-
       const { error } = await supabase.from('jobs').insert({
         order_number: formData.order_number,
         client: formData.client,
@@ -84,7 +75,6 @@ export default function NewJobPage() {
         priority: formData.priority,
         gravure_color: formData.gravure_color || null,
         status: 'queue',
-        estimated_duration: estimatedDuration,
       });
 
       if (error) throw error;
@@ -93,7 +83,7 @@ export default function NewJobPage() {
       refetchJobs();
       navigate('/');
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error creating job:', error);
+      console.error('Error creating job:', error);
       toast.error('Erro ao criar job');
     } finally {
       setIsSubmitting(false);
@@ -103,8 +93,6 @@ export default function NewJobPage() {
   return (
     <MainLayout>
       <div className="space-y-6 max-w-3xl mx-auto">
-        <Breadcrumbs />
-        
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
             <ArrowLeft className="h-5 w-5" />
