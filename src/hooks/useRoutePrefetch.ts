@@ -1,6 +1,5 @@
 import { useEffect, useCallback } from "react";
 import { useLocation } from "react-router-dom";
-import { logger } from "@/lib/logger";
 
 // Rotas críticas que devem ser prefetch
 const CRITICAL_ROUTES = [
@@ -49,7 +48,7 @@ export function useRoutePrefetch() {
     if ("requestIdleCallback" in window) {
       const idleCallback = window.requestIdleCallback(() => {
         CRITICAL_ROUTES.forEach(({ module }) => {
-          module().catch((e) => logger.debug('Falha no prefetch de rota', e, 'useRoutePrefetch'));
+          module().catch(() => {});
         });
       }, { timeout: 3000 });
 
@@ -58,7 +57,7 @@ export function useRoutePrefetch() {
       // Fallback para navegadores sem requestIdleCallback
       const timeout = setTimeout(() => {
         CRITICAL_ROUTES.forEach(({ module }) => {
-          module().catch((e) => logger.debug('Falha no prefetch de rota', e, 'useRoutePrefetch'));
+          module().catch(() => {});
         });
       }, 2000);
 
@@ -75,7 +74,7 @@ export function useRoutePrefetch() {
     if ("requestIdleCallback" in window) {
       const idleCallback = window.requestIdleCallback(() => {
         relatedModules.forEach((module) => {
-          module().catch((e) => logger.debug('Falha no prefetch de rota', e, 'useRoutePrefetch'));
+          module().catch(() => {});
         });
       }, { timeout: 2000 });
 
@@ -83,7 +82,7 @@ export function useRoutePrefetch() {
     } else {
       const timeout = setTimeout(() => {
         relatedModules.forEach((module) => {
-          module().catch((e) => logger.debug('Falha no prefetch de rota', e, 'useRoutePrefetch'));
+          module().catch(() => {});
         });
       }, 1000);
 
@@ -98,20 +97,9 @@ export function useRoutePrefetch() {
  */
 export function usePrefetchRoute() {
   const prefetch = useCallback((routePath: string) => {
-    // Tenta encontrar em CRITICAL_ROUTES ou RELATED_ROUTES ou apenas tenta importar se for um padrão conhecido
     const route = CRITICAL_ROUTES.find(r => r.path === routePath);
     if (route) {
-      route.module().catch((e) => logger.debug('Falha no prefetch de rota', e, 'useRoutePrefetch'));
-      return;
-    }
-
-    // Prefetch dinâmico para rotas não listadas explicitamente mas que seguem o padrão de páginas
-    if (routePath.startsWith('/')) {
-      const pageName = routePath.slice(1).split('/')[0];
-      if (pageName) {
-        // Tenta inferir o nome do componente (ex: /kpis -> KPIDashboard)
-        // Isso é limitado pelo bundler, então é melhor ter uma lista ou usar o que já está no AppRoutes
-      }
+      route.module().catch(() => {});
     }
   }, []);
 
