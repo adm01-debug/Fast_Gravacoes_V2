@@ -1,7 +1,6 @@
 import { useState, lazy, Suspense, useMemo, memo, useCallback, useEffect } from 'react';
-import { format } from 'date-fns';
+import { startOfDay, endOfDay, subDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { jsPDF } from 'jspdf';
 import { useTranslation } from 'react-i18next';
 import { Helmet } from 'react-helmet';
 import { cn } from '@/lib/utils';
@@ -55,105 +54,152 @@ import {
   Trash2,
   Info
 } from 'lucide-react';
-import { useOEE, WORLD_CLASS_OEE, getOEEColor, useOEEAlerts, useProductionLosses } from '@/features/production';
-import { useOEEDashboardFilters } from '@/features/analytics/hooks/useOEEDashboardFilters';
-import { STUDIOS, INDUSTRY_BENCHMARKS } from '@/features/analytics/constants/oee';
+import { useOEE, WORLD_CLASS_OEE, getOEEColor } from '@/hooks/useOEE';
+import { useOEEAlerts } from '@/hooks/useOEEAlerts';
+import { useProductionLosses } from '@/hooks/useProductionLosses';
 import { Slider } from '@/components/ui/slider';
 import { Progress } from '@/components/ui/progress';
 import { Label } from '@/components/ui/label';
-const OEEGaugeCard = lazy(() => import('@/features/analytics/components/oee/OEEGaugeCard').then(m => ({ default: m.OEEGaugeCard })));
-const OEECalculationAudit = lazy(() => import('@/features/analytics/components/oee/OEECalculationAudit').then(m => ({ default: m.OEECalculationAudit })));
+const OEEGaugeCard = lazy(() => import('@/components/oee/OEEGaugeCard').then(m => ({ default: m.OEEGaugeCard })));
 import { Skeleton } from '@/components/ui/skeleton';
 import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
-import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
-import { useDashboardPresets, DashboardPreset } from '@/features/admin';
+import { useDashboardPresets } from '@/hooks/useDashboardPresets';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { KPIPageSkeleton, ChartSkeleton, TableSkeleton } from '@/components/loading';
 
 // Lazy load heavy dashboard components
-const OEEMachineTable = lazy(() => import('@/features/analytics/components/oee/OEEMachineTable').then(m => ({ default: m.OEEMachineTable })));
-const OEETrendChart = lazy(() => import('@/features/analytics/components/oee/OEETrendChart').then(m => ({ default: m.OEETrendChart })));
-const OEELossesChart = lazy(() => import('@/features/analytics/components/oee/OEELossesChart').then(m => ({ default: m.OEELossesChart })));
-const OEETechniqueComparison = lazy(() => import('@/features/analytics/components/oee/OEETechniqueComparison').then(m => ({ default: m.OEETechniqueComparison })));
-const OEEHeatmap = lazy(() => import('@/features/analytics/components/oee/OEEHeatmap').then(m => ({ default: m.OEEHeatmap })));
-const PredictiveAlerts = lazy(() => import('@/features/analytics/components/oee/PredictiveAlerts').then(m => ({ default: m.PredictiveAlerts })));
-const ParetoLossesChart = lazy(() => import('@/features/analytics/components/oee/ParetoLossesChart').then(m => ({ default: m.ParetoLossesChart })));
-const OEELossDrilldown = lazy(() => import('@/features/analytics/components/oee/OEELossDrilldown').then(m => ({ default: m.OEELossDrilldown })));
-const OEEShiftComparison = lazy(() => import('@/features/analytics/components/oee/OEEShiftComparison').then(m => ({ default: m.OEEShiftComparison })));
-const OEERecommendations = lazy(() => import('@/features/analytics/components/oee/OEERecommendations').then(m => ({ default: m.OEERecommendations })));
-const OEERankingGap = lazy(() => import('@/features/analytics/components/oee/OEERankingGap').then(m => ({ default: m.OEERankingGap })));
-const StudioEfficiencyGrid = lazy(() => import('@/features/analytics/components/oee/StudioEfficiencyGrid').then(m => ({ default: m.StudioEfficiencyGrid })));
-const MaterialEfficiencyChart = lazy(() => import('@/features/analytics/components/oee/MaterialEfficiencyChart').then(m => ({ default: m.MaterialEfficiencyChart })));
-const StudioHealthMonitor = lazy(() => import('@/features/analytics/components/oee/StudioHealthMonitor').then(m => ({ default: m.StudioHealthMonitor })));
-const HyperInsights = lazy(() => import('@/features/analytics/components/oee/HyperInsights').then(m => ({ default: m.HyperInsights })));
+const OEEMachineTable = lazy(() => import('@/components/oee/OEEMachineTable').then(m => ({ default: m.OEEMachineTable })));
+const OEETrendChart = lazy(() => import('@/components/oee/OEETrendChart').then(m => ({ default: m.OEETrendChart })));
+const OEELossesChart = lazy(() => import('@/components/oee/OEELossesChart').then(m => ({ default: m.OEELossesChart })));
+const OEETechniqueComparison = lazy(() => import('@/components/oee/OEETechniqueComparison').then(m => ({ default: m.OEETechniqueComparison })));
+const OEEHeatmap = lazy(() => import('@/components/oee/OEEHeatmap').then(m => ({ default: m.OEEHeatmap })));
+const PredictiveAlerts = lazy(() => import('@/components/oee/PredictiveAlerts').then(m => ({ default: m.PredictiveAlerts })));
+const ParetoLossesChart = lazy(() => import('@/components/oee/ParetoLossesChart').then(m => ({ default: m.ParetoLossesChart })));
+const OEELossDrilldown = lazy(() => import('@/components/oee/OEELossDrilldown').then(m => ({ default: m.OEELossDrilldown })));
+const OEEShiftComparison = lazy(() => import('@/components/oee/OEEShiftComparison').then(m => ({ default: m.OEEShiftComparison })));
+const OEERecommendations = lazy(() => import('@/components/oee/OEERecommendations').then(m => ({ default: m.OEERecommendations })));
+const OEERankingGap = lazy(() => import('@/components/oee/OEERankingGap').then(m => ({ default: m.OEERankingGap })));
+const StudioEfficiencyGrid = lazy(() => import('@/components/oee/StudioEfficiencyGrid').then(m => ({ default: m.StudioEfficiencyGrid })));
+const MaterialEfficiencyChart = lazy(() => import('@/components/oee/MaterialEfficiencyChart').then(m => ({ default: m.MaterialEfficiencyChart })));
+const StudioHealthMonitor = lazy(() => import('@/components/oee/StudioHealthMonitor').then(m => ({ default: m.StudioHealthMonitor })));
+const HyperInsights = lazy(() => import('@/components/oee/HyperInsights').then(m => ({ default: m.HyperInsights })));
 
 
-
-interface OEEPreset {
-  name: string;
-  filters: {
-    period?: string;
-    machineId?: string;
-    techniqueId?: string;
-    shift?: string;
-  };
-}
-
-interface jsPDFWithAutoTable extends jsPDF {
-  lastAutoTable: {
-    finalY: number;
-  };
-}
 
 const OEEDashboard = memo(function OEEDashboard() {
   const { t } = useTranslation();
-  const {
-    period, setPeriod,
-    machineId, setMachineId,
-    techniqueId, setTechniqueId,
-    studioId, setStudioId,
-    shift, setShift,
-    activeTab, setActiveTab,
-    oeeFilters,
-    lossFilters,
-    handleShare,
-  } = useOEEDashboardFilters();
-
+  const [period, setPeriod] = useState<string>('30');
+  const [machineId, setMachineId] = useState<string>('all');
+  const [techniqueId, setTechniqueId] = useState<string>('all');
+  const [studioId, setStudioId] = useState<string>('all');
+  const [shift, setShift] = useState<string>('all');
   const [showSimulator, setShowSimulator] = useState(false);
   const [simValues, setSimValues] = useState({ availability: 85, performance: 90, quality: 98 });
   const [presetName, setPresetName] = useState('');
   const { presets, savePreset, deletePreset } = useDashboardPresets('oee');
-  const [showConfig, setShowSimulatorLocal] = useState(false);
+  const [activeTab, setActiveTab] = useState('overview');
+  const [showConfig, setShowSimulatorLocal] = useState(false); // Used for a future settings modal if needed
   const [showAudit, setShowAudit] = useState(false);
   const [industryBenchmark, setIndustryBenchmark] = useState('world_class');
-  const { trigger: haptic } = useHapticFeedback();
+  
+  const STUDIOS = [
+    { id: 'all', label: 'Todos os Studios' },
+    { id: 'serigrafia_textil', label: 'Studio Serigrafia Têxtil', techniques: ['serigrafia'] },
+    { id: 'serigrafia_cilindrica', label: 'Studio Serigrafia Cilíndrica', techniques: ['serigrafia'] },
+    { id: 'serigrafia_vinilica', label: 'Studio Serigrafia Vinílica', techniques: ['serigrafia'] },
+    { id: 'personalizacao_uv', label: 'Studio UV Premium', techniques: ['digital_uv', 'uv'] },
+    { id: 'laser', label: 'Studio Laser Precision', techniques: ['laser'] }
+  ];
+
+  const INDUSTRY_BENCHMARKS: Record<string, { label: string, target: number, desc: string }> = {
+    'world_class': { label: 'World Class (Geral)', target: 85, desc: 'Padrão ouro de excelência industrial global.' },
+    'corporate_gifts': { label: 'Brindes Corporativos (FAST)', target: 82, desc: 'Foco em setup rápido e alta variabilidade de produtos.' },
+    'automotive': { label: 'Automotivo', target: 80, desc: 'Alta automação e processos rígidos de qualidade.' },
+    'food_bev': { label: 'Alimentos & Bebidas', target: 75, desc: 'Foco em disponibilidade e conformidade sanitária.' },
+    'textile': { label: 'Têxtil', target: 65, desc: 'Alta variabilidade de setup e troca de lotes.' },
+    'general': { label: 'Manufatura Geral', target: 60, desc: 'Processos manuais ou semi-automáticos.' }
+  };
 
   const currentBenchmark = INDUSTRY_BENCHMARKS[industryBenchmark];
+  
+  const dateRange = useMemo(() => {
+    const now = new Date();
+    return {
+      start: startOfDay(subDays(now, parseInt(period))),
+      end: endOfDay(now)
+    };
+  }, [period]);
 
-  const { data, isLoading, downloadReport } = useOEE(parseInt(period, 10), 30, oeeFilters);
+  const oeeFilters = useMemo(() => ({
+    machineId: machineId === 'all' ? undefined : machineId,
+    techniqueId: techniqueId === 'all' ? undefined : techniqueId,
+    shift: shift === 'all' ? undefined : shift,
+    startDate: dateRange.start,
+    endDate: dateRange.end
+  }), [machineId, techniqueId, shift, dateRange]);
+
+  const lossFilters = useMemo(() => ({
+    ...oeeFilters,
+    startDate: dateRange.start.toISOString(),
+    endDate: dateRange.end.toISOString()
+  }), [oeeFilters, dateRange]);
+
+  const { data, isLoading, downloadReport } = useOEE(parseInt(period), 30, oeeFilters);
   const { losses, isLoading: lossesLoading } = useProductionLosses(undefined, lossFilters);
 
-  const applyPreset = (preset: DashboardPreset) => {
-    const p = preset as unknown as OEEPreset;
-    if (p.filters.period) setPeriod(p.filters.period);
-    if (p.filters.machineId) setMachineId(p.filters.machineId);
-    if (p.filters.techniqueId) setTechniqueId(p.filters.techniqueId);
-    if (p.filters.shift) setShift(p.filters.shift);
-    toast.success(`Filtro "${p.name}" aplicado`);
+  const applyPreset = (preset: any) => {
+    if (preset.filters.period) setPeriod(preset.filters.period);
+    if (preset.filters.machineId) setMachineId(preset.filters.machineId);
+    if (preset.filters.techniqueId) setTechniqueId(preset.filters.techniqueId);
+    if (preset.filters.shift) setShift(preset.filters.shift);
+    toast.success(`Filtro "${preset.name}" aplicado`);
   };
 
   const handleSavePreset = () => {
     if (!presetName) return;
-    savePreset({ name: presetName, filters: { period, machineId, techniqueId, shift } });
+    savePreset({
+      name: presetName,
+      filters: { period, machineId, techniqueId, shift }
+    });
     setPresetName('');
     toast.success('Preset salvo com sucesso');
   };
+
+  const handleShare = () => {
+    const params = new URLSearchParams({
+      period,
+      machineId,
+      techniqueId,
+      shift,
+      tab: activeTab
+    });
+    const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+    navigator.clipboard.writeText(url);
+    toast.success('Link de compartilhamento copiado!', {
+      description: 'Todos os filtros atuais foram incluídos no link.'
+    });
+  };
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const p = params.get('period');
+    const m = params.get('machineId');
+    const t = params.get('techniqueId');
+    const s = params.get('shift');
+    const tab = params.get('tab');
+
+    if (p) setPeriod(p);
+    if (m) setMachineId(m);
+    if (t) setTechniqueId(t);
+    if (s) setShift(s);
+    if (tab) setActiveTab(tab);
+  }, []);
 
   const handleDownloadReport = useCallback(async (reportFormat: 'excel' | 'pdf' | 'csv') => {
     if (!data) return;
@@ -184,6 +230,7 @@ const OEEDashboard = memo(function OEEDashboard() {
       link.click();
       document.body.removeChild(link);
     } else if (reportFormat === 'pdf') {
+      const { jsPDF } = await import('jspdf');
       const { default: autoTable } = await import('jspdf-autotable');
       const doc = new jsPDF();
       
@@ -271,7 +318,7 @@ const OEEDashboard = memo(function OEEDashboard() {
       });
       
       // Action Plan section
-      const finalY = (doc as jsPDFWithAutoTable).lastAutoTable.finalY + 15;
+      const finalY = (doc as any).lastAutoTable.finalY + 15;
       if (finalY < 250) {
         doc.setFontSize(14);
         doc.setTextColor(232, 93, 58);
@@ -279,7 +326,7 @@ const OEEDashboard = memo(function OEEDashboard() {
         
         doc.setFontSize(9);
         doc.setTextColor(100);
-        const actionY = finalY + 10;
+        let actionY = finalY + 10;
         
         const recommendations = [];
         if (data.overallAvailability < 85) recommendations.push('• Implementar técnicas SMED para redução de setup nos Studios Serigrafia.');
@@ -299,17 +346,8 @@ const OEEDashboard = memo(function OEEDashboard() {
     toast.success(t('common.reportExported', 'Relatório exportado com sucesso!'));
   }, [data, downloadReport, t, period, machineId, techniqueId, shift]);
 
-  // Activate OEE alerts - and optimize rendering
+  // Activate OEE alerts
   useOEEAlerts();
-
-  // Scroll to top on mount
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  const machinesAtWorldClass = useMemo(() => data?.byMachine.filter(m => m.oee >= WORLD_CLASS_OEE).length ?? 0, [data?.byMachine]);
-  const machinesBelowTarget = useMemo(() => data?.byMachine.filter(m => m.oee < 65 && m.totalJobs > 0).length ?? 0, [data?.byMachine]);
-  const activeMachinesCount = useMemo(() => data?.byMachine.filter(m => m.totalJobs > 0).length ?? 0, [data?.byMachine]);
 
   if (isLoading) {
     return <KPIPageSkeleton />;
@@ -328,6 +366,9 @@ const OEEDashboard = memo(function OEEDashboard() {
     );
   }
 
+  const machinesAtWorldClass = useMemo(() => data.byMachine.filter(m => m.oee >= WORLD_CLASS_OEE).length, [data.byMachine]);
+  const machinesBelowTarget = useMemo(() => data.byMachine.filter(m => m.oee < 65 && m.totalJobs > 0).length, [data.byMachine]);
+
   return (
       <div className="p-6 space-y-6">
         <Helmet>
@@ -343,11 +384,11 @@ const OEEDashboard = memo(function OEEDashboard() {
                <Badge className="bg-primary text-primary-foreground border-none text-[8px] font-black uppercase tracking-tighter px-1.5 py-0 h-4">Industrial Intelligence</Badge>
                <div className="h-px w-12 bg-primary/20" />
             </div>
-            <h1 className="text-display-lg flex items-center gap-3 tracking-tighter">
-              <span className="text-primary italic">FAST</span> GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
+            <h1 className="text-2xl md:text-4xl font-black font-display flex items-center gap-3 tracking-tighter">
+              <span className="text-primary italic">FAST</span> GRAVAÇÕES
             </h1>
             <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1 opacity-70">
-              QUALIDADE + VELOCIDADE
+              Sistema Global de Eficiência Studio 10/10
             </p>
           </div>
 
@@ -494,6 +535,42 @@ const OEEDashboard = memo(function OEEDashboard() {
               </SelectContent>
             </Select>
 
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" size="sm" className="glass-card border-primary/20">
+                  <Bookmark className="h-4 w-4 mr-2" />
+                  <span className="hidden sm:inline">Presets</span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-64 p-4">
+                <h3 className="text-sm font-bold mb-3 uppercase tracking-wider">Filtros Salvos</h3>
+                <div className="space-y-2 mb-4 max-h-48 overflow-y-auto pr-1">
+                  {presets && presets.length > 0 ? (
+                    presets.map(p => (
+                      <div key={p.id} className="flex items-center justify-between group">
+                        <button 
+                          onClick={() => applyPreset(p)}
+                          className="text-xs font-medium hover:text-primary transition-colors truncate flex-1 text-left"
+                        >
+                          {p.name}
+                        </button>
+                        <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100" onClick={() => deletePreset(p.id)}>
+                          <Trash2 className="h-3 w-3 text-destructive" />
+                        </Button>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-[10px] text-muted-foreground italic">Nenhum preset salvo.</p>
+                  )}
+                </div>
+                <div className="flex flex-col gap-2 pt-2 border-t border-border/50">
+                  <Input placeholder="Nome do filtro..." className="h-8 text-xs" value={presetName} onChange={e => setPresetName(e.target.value)} />
+                  <Button size="sm" className="h-8 w-full gap-2" onClick={handleSavePreset} disabled={!presetName}>
+                    <Save className="h-3 w-3" /> Salvar Atual
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
 
@@ -586,10 +663,10 @@ const OEEDashboard = memo(function OEEDashboard() {
                 <div className="flex-1 min-w-0">
                   <h3 className="font-bold text-sm truncate">Audit & Simulação</h3>
                   <div className="flex gap-2 mt-2">
-                    <Button variant="outline" size="sm" onClick={() => { setShowAudit(!showAudit); haptic('light'); }} className="h-7 text-[9px] font-black uppercase border-indicator-info/20 hover:bg-indicator-info/10 flex-1">
+                    <Button variant="outline" size="sm" onClick={() => setShowAudit(!showAudit)} className="h-7 text-[9px] font-black uppercase border-indicator-info/20 hover:bg-indicator-info/10 flex-1">
                       {showAudit ? 'Fechar Audit' : 'Audit OEE'}
                     </Button>
-                    <Button variant="outline" size="sm" onClick={() => { setShowSimulator(!showSimulator); haptic('light'); }} className="h-7 text-[9px] font-black uppercase border-indicator-info/20 hover:bg-indicator-info/10 flex-1">
+                    <Button variant="outline" size="sm" onClick={() => setShowSimulator(!showSimulator)} className="h-7 text-[9px] font-black uppercase border-indicator-info/20 hover:bg-indicator-info/10 flex-1">
                       {showSimulator ? 'Fechar Sim' : 'Simular'}
                     </Button>
                   </div>
@@ -782,42 +859,6 @@ const OEEDashboard = memo(function OEEDashboard() {
                     <p className="text-[9px] font-bold uppercase text-muted-foreground">{data.overallOEE >= currentBenchmark.target ? 'Acima da Média' : 'Abaixo da Média'}</p>
                   </div>
                 </div>
-              </div>
-
-              <div className="mt-8 space-y-6">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-center text-primary/60">Detalhamento por Unidade</p>
-                <Suspense fallback={<div className="h-48 animate-pulse bg-muted rounded-xl" />}>
-                  {machineId !== 'all' ? (
-                    <OEECalculationAudit 
-                      machine={data.byMachine.find(m => m.machineId === machineId)!} 
-                    />
-                  ) : (
-                    <OEECalculationAudit 
-                      machine={{
-                        machineId: 'overall',
-                        machineName: 'Consolidado Global FAST',
-                        machineCode: 'GLOBAL',
-                        techniqueId: 'all',
-                        techniqueName: 'Múltiplas',
-                        techniqueColor: 'hsl(var(--primary))',
-                        availability: data.overallAvailability,
-                        performance: data.overallPerformance,
-                        quality: data.overallQuality,
-                        oee: data.overallOEE,
-                        plannedProductionMinutes: data.byMachine.reduce((s, m) => s + m.plannedProductionMinutes, 0),
-                        actualOperatingMinutes: data.byMachine.reduce((s, m) => s + m.actualOperatingMinutes, 0),
-                        idealCycleMinutes: data.byMachine.reduce((s, m) => s + m.idealCycleMinutes, 0),
-                        actualCycleMinutes: data.byMachine.reduce((s, m) => s + m.actualOperatingMinutes, 0),
-                        totalPiecesProduced: data.byMachine.reduce((s, m) => s + m.totalPiecesProduced, 0),
-                        goodPieces: data.byMachine.reduce((s, m) => s + m.goodPieces, 0),
-                        lostPieces: data.byMachine.reduce((s, m) => s + m.lostPieces, 0),
-                        totalJobs: data.byMachine.reduce((s, m) => s + m.totalJobs, 0),
-                        completedJobs: data.byMachine.reduce((s, m) => s + m.completedJobs, 0),
-                        oeeClass: 'excellent'
-                      }} 
-                    />
-                  )}
-                </Suspense>
               </div>
 
               <div className="mt-4 p-4 rounded-lg bg-muted/30 border border-border/50">
@@ -1141,7 +1182,7 @@ const OEEDashboard = memo(function OEEDashboard() {
                     <p className="text-sm text-muted-foreground max-w-[200px]">
                        A excelência operacional da FAST GRAVAÇÕES é monitorada em tempo real com inteligência Studio.
                     </p>
-                    <div className="mt-6 text-title font-black text-6xl opacity-10 select-none">FAST</div>
+                    <div className="mt-6 font-display font-black text-6xl opacity-10 select-none">FAST</div>
                  </Card>
               </div>
             </div>
@@ -1183,7 +1224,7 @@ const OEEDashboard = memo(function OEEDashboard() {
                          <Settings2 className="h-5 w-5 text-primary" />
                       </div>
                       <div>
-                        <p className="text-2xl font-black text-primary">{activeMachinesCount}</p>
+                        <p className="text-2xl font-black text-primary">{useMemo(() => data.byMachine.filter(m => m.totalJobs > 0).length, [data.byMachine])}</p>
                         <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">Máquinas Ativas</p>
                       </div>
                    </div>
