@@ -11,15 +11,15 @@ interface PendingAction {
 }
 
 interface CachedData {
-  jobs: any[];
-  machines: any[];
-  techniques: any[];
+  jobs: unknown[];
+  machines: unknown[];
+  techniques: unknown[];
   lastSyncedAt: string | null;
 }
 
 const STORAGE_KEYS = {
-  PENDING_ACTIONS: 'fastgravacoes_pending_actions',
-  CACHED_DATA: 'fastgravacoes_cached_data',
+  PENDING_ACTIONS: 'gravurapro_pending_actions',
+  CACHED_DATA: 'gravurapro_cached_data',
 };
 
 const MAX_RETRIES = 3;
@@ -39,6 +39,7 @@ export function useOfflineSync() {
         setPendingActions(JSON.parse(stored));
       }
     } catch (error) {
+      console.error('Error loading pending actions:', error);
     }
   }, []);
 
@@ -54,6 +55,7 @@ export function useOfflineSync() {
         }
       }
     } catch (error) {
+      console.error('Error loading cached data:', error);
     }
   }, []);
 
@@ -62,6 +64,7 @@ export function useOfflineSync() {
     try {
       localStorage.setItem(STORAGE_KEYS.PENDING_ACTIONS, JSON.stringify(pendingActions));
     } catch (error) {
+      console.error('Error saving pending actions:', error);
     }
   }, [pendingActions]);
 
@@ -95,7 +98,6 @@ export function useOfflineSync() {
     if (isOnline && pendingActions.length > 0) {
       syncPendingActions();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only trigger on connectivity change
   }, [isOnline]);
 
   // Cache essential data for offline use
@@ -119,8 +121,10 @@ export function useOfflineSync() {
       setCachedData(newCachedData);
       setLastSyncedAt(new Date());
       localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(newCachedData));
-
+      
+      if (import.meta.env.DEV) console.log('Data cached successfully for offline use');
     } catch (error) {
+      console.error('Error caching data:', error);
     }
   }, [isOnline]);
 
@@ -175,7 +179,7 @@ export function useOfflineSync() {
               lost_pieces: lostPieces,
               notes,
               production_photos: photos,
-              status: 'finished',
+              status: 'completed',
               actual_end_time: new Date().toISOString(),
             })
             .eq('id', jobId);
@@ -205,11 +209,13 @@ export function useOfflineSync() {
         }
 
         default:
+          console.warn('Unknown action type:', action.type);
           return false;
       }
 
       return true;
     } catch (error) {
+      console.error('Error processing action:', error);
       return false;
     }
   };
@@ -225,7 +231,7 @@ export function useOfflineSync() {
 
     for (const action of pendingActions) {
       const success = await processPendingAction(action);
-
+      
       if (success) {
         successCount++;
       } else {
@@ -236,6 +242,7 @@ export function useOfflineSync() {
           });
         } else {
           failCount++;
+          console.error('Action exceeded max retries:', action);
         }
       }
     }
@@ -267,7 +274,7 @@ export function useOfflineSync() {
 
       // Update local cache
       if (cachedData) {
-        const updatedJobs = cachedData.jobs.map((job: any) => {
+        const updatedJobs = cachedData.jobs.map((job: unknown) => {
           const jobObj = job as { id: string };
           if (jobObj.id === jobId) {
             return { ...jobObj, ...updates };
@@ -300,7 +307,7 @@ export function useOfflineSync() {
           lost_pieces: lostPieces,
           notes,
           production_photos: photos,
-          status: 'finished',
+          status: 'completed',
           actual_end_time: new Date().toISOString(),
         })
         .eq('id', jobId);
@@ -315,7 +322,7 @@ export function useOfflineSync() {
 
       // Update local cache
       if (cachedData) {
-        const updatedJobs = cachedData.jobs.map((job: any) => {
+        const updatedJobs = cachedData.jobs.map((job: unknown) => {
           const jobObj = job as { id: string };
           if (jobObj.id === jobId) {
             return {
@@ -324,7 +331,7 @@ export function useOfflineSync() {
               lost_pieces: lostPieces,
               notes,
               production_photos: photos,
-              status: 'finished',
+              status: 'completed',
             };
           }
           return job;
