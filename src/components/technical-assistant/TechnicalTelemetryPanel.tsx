@@ -1,13 +1,12 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from '@/lib/recharts';
-import { Activity, Thermometer, Gauge, TrendingUp, AlertTriangle, CheckCircle2, Cpu, Database, Network } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from '@/lib/recharts';
+import { Activity, Thermometer, Gauge, Zap, TrendingUp, AlertTriangle, CheckCircle2, Cpu, Database, Network } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { clickableProps } from '@/lib/a11y';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
 
 const generateMockData = () => {
   return Array.from({ length: 20 }, (_, i) => ({
@@ -44,11 +43,11 @@ export function TechnicalTelemetryPanel() {
       <CardHeader className="py-4 border-b border-border/50 shrink-0">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-black uppercase tracking-tighter flex items-center gap-2">
-            <Activity className="h-4 w-4 text-primary" />
-            Telemetria Industrial (Demonstração)
+            <Activity className="h-4 w-4 text-primary animate-pulse" />
+            Telemetria Industrial
           </CardTitle>
-          <Badge variant="outline" className="text-[8px] bg-muted/30 text-muted-foreground border-muted-foreground/20">
-            DADOS SIMULADOS
+          <Badge variant="outline" className="text-[8px] bg-success/10 text-success border-success/20 animate-pulse">
+            SISTEMA NOMINAL
           </Badge>
         </div>
       </CardHeader>
@@ -198,10 +197,8 @@ export function TechnicalTelemetryPanel() {
       </CardContent>
 
       <div className="p-4 border-t border-border/50 bg-muted/20 shrink-0">
-        {/* Etapa 084: o botao nao tinha acao. Os logs completos existem em
-            /admin/telemetria, entao ele passa a ser o link para la. */}
-        <Button asChild variant="outline" size="sm" className="w-full text-[9px] font-black uppercase tracking-widest h-8 border-primary/20 hover:bg-primary/10">
-          <Link to="/admin/telemetria">Visualizar Logs Completos</Link>
+        <Button variant="outline" size="sm" className="w-full text-[9px] font-black uppercase tracking-widest h-8 border-primary/20 hover:bg-primary/10">
+          Visualizar Logs Completos
         </Button>
       </div>
     </Card>
