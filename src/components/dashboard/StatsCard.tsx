@@ -1,115 +1,181 @@
+import { memo, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Card } from '@/components/ui/card';
 
-interface StatsCardProps {
+/**
+ * Props for the StatsCard component
+ */
+export interface StatsCardProps {
+  /** The title of the statistic */
   title: string;
+  /** The main value to display */
   value: string | number;
+  /** Optional subtitle or description */
   subtitle?: string;
+  /** Icon from lucide-react */
   icon: LucideIcon;
+  /** Optional trend data (percentage and direction) */
   trend?: {
     value: number;
     isPositive: boolean;
   };
-  variant?: 'blue' | 'cyan' | 'green' | 'purple' | 'orange' | 'yellow';
+  /** Visual variant affecting colors and glow effects */
+  variant?: 'primary' | 'success' | 'warning' | 'info' | 'accent' | 'muted';
+  /** Additional CSS classes */
   className?: string;
+  /** Whether to use a more compact layout */
+  compact?: boolean;
 }
 
-export function StatsCard({ 
-  title, 
-  value, 
-  subtitle, 
-  icon: Icon, 
-  trend, 
-  variant = 'blue',
-  className 
-}: StatsCardProps) {
-  // Cores vibrantes com glow effects para gaming
-  const variantStyles = {
-    blue: {
-      iconBg: 'bg-[hsl(210,100%,55%)]/15 dark:bg-[hsl(210,100%,55%)]/20',
-      iconColor: 'text-[hsl(210,100%,55%)] dark:text-[hsl(210,100%,65%)]',
-      borderColor: 'border-[hsl(210,100%,55%)]/10 dark:border-[hsl(210,100%,55%)]/20',
-      hoverBorder: 'hover:border-[hsl(210,100%,55%)]/30 dark:hover:border-[hsl(210,100%,55%)]/50',
-      hoverGlow: 'dark:hover:shadow-[0_8px_32px_-8px_hsl(210,100%,55%,0.3)]',
-    },
-    cyan: {
-      iconBg: 'bg-[hsl(180,100%,45%)]/15 dark:bg-[hsl(180,100%,45%)]/20',
-      iconColor: 'text-[hsl(180,100%,45%)] dark:text-[hsl(180,100%,55%)]',
-      borderColor: 'border-[hsl(180,100%,45%)]/10 dark:border-[hsl(180,100%,45%)]/20',
-      hoverBorder: 'hover:border-[hsl(180,100%,45%)]/30 dark:hover:border-[hsl(180,100%,45%)]/50',
-      hoverGlow: 'dark:hover:shadow-[0_8px_32px_-8px_hsl(180,100%,45%,0.3)]',
-    },
-    green: {
-      iconBg: 'bg-[hsl(142,70%,45%)]/15 dark:bg-[hsl(142,70%,50%)]/20',
-      iconColor: 'text-[hsl(142,70%,45%)] dark:text-[hsl(142,70%,55%)]',
-      borderColor: 'border-[hsl(142,70%,45%)]/10 dark:border-[hsl(142,70%,50%)]/20',
-      hoverBorder: 'hover:border-[hsl(142,70%,45%)]/30 dark:hover:border-[hsl(142,70%,50%)]/50',
-      hoverGlow: 'dark:hover:shadow-[0_8px_32px_-8px_hsl(142,70%,50%,0.3)]',
-    },
-    purple: {
-      iconBg: 'bg-[hsl(280,80%,55%)]/15 dark:bg-[hsl(280,80%,60%)]/20',
-      iconColor: 'text-[hsl(280,80%,55%)] dark:text-[hsl(280,80%,65%)]',
-      borderColor: 'border-[hsl(280,80%,55%)]/10 dark:border-[hsl(280,80%,60%)]/20',
-      hoverBorder: 'hover:border-[hsl(280,80%,55%)]/30 dark:hover:border-[hsl(280,80%,60%)]/50',
-      hoverGlow: 'dark:hover:shadow-[0_8px_32px_-8px_hsl(280,80%,60%,0.3)]',
-    },
-    orange: {
-      iconBg: 'bg-[hsl(24,95%,50%)]/15 dark:bg-[hsl(24,95%,55%)]/20',
-      iconColor: 'text-[hsl(24,95%,50%)] dark:text-[hsl(24,95%,60%)]',
-      borderColor: 'border-[hsl(24,95%,50%)]/10 dark:border-[hsl(24,95%,55%)]/20',
-      hoverBorder: 'hover:border-[hsl(24,95%,50%)]/30 dark:hover:border-[hsl(24,95%,55%)]/50',
-      hoverGlow: 'dark:hover:shadow-[0_8px_32px_-8px_hsl(24,95%,55%,0.3)]',
-    },
-    yellow: {
-      iconBg: 'bg-[hsl(45,100%,50%)]/15 dark:bg-[hsl(45,100%,55%)]/20',
-      iconColor: 'text-[hsl(45,100%,45%)] dark:text-[hsl(45,100%,60%)]',
-      borderColor: 'border-[hsl(45,100%,50%)]/10 dark:border-[hsl(45,100%,55%)]/20',
-      hoverBorder: 'hover:border-[hsl(45,100%,50%)]/30 dark:hover:border-[hsl(45,100%,55%)]/50',
-      hoverGlow: 'dark:hover:shadow-[0_8px_32px_-8px_hsl(45,100%,55%,0.3)]',
-    },
-  };
+const variantStyles = {
+  primary: {
+    iconBg: 'bg-primary/10 dark:bg-primary/20',
+    iconColor: 'text-primary',
+    accentColor: 'text-primary',
+    glowClass: 'hover:shadow-[0_0_20px_rgba(var(--primary-rgb),0.15)]',
+    borderClass: 'border-primary/20 dark:border-primary/10',
+  },
+  success: {
+    iconBg: 'bg-success/10 dark:bg-success/20',
+    iconColor: 'text-success',
+    accentColor: 'text-success',
+    glowClass: 'hover:shadow-[0_0_20px_rgba(var(--success-rgb),0.15)]',
+    borderClass: 'border-success/20 dark:border-success/10',
+  },
+  warning: {
+    iconBg: 'bg-warning/10 dark:bg-warning/20',
+    iconColor: 'text-warning',
+    accentColor: 'text-warning',
+    glowClass: 'hover:shadow-[0_0_20px_rgba(var(--warning-rgb),0.15)]',
+    borderClass: 'border-warning/20 dark:border-warning/10',
+  },
+  info: {
+    iconBg: 'bg-info/10 dark:bg-info/20',
+    iconColor: 'text-info',
+    accentColor: 'text-info',
+    glowClass: 'hover:shadow-[0_0_20px_rgba(var(--info-rgb),0.15)]',
+    borderClass: 'border-info/20 dark:border-info/10',
+  },
+  accent: {
+    iconBg: 'bg-accent/10 dark:bg-accent/20',
+    iconColor: 'text-accent-foreground',
+    accentColor: 'text-accent-foreground',
+    glowClass: '',
+    borderClass: 'border-accent/20',
+  },
+  muted: {
+    iconBg: 'bg-muted',
+    iconColor: 'text-muted-foreground',
+    accentColor: 'text-muted-foreground',
+    glowClass: '',
+    borderClass: 'border-muted-foreground/10',
+  },
+};
 
-  const styles = variantStyles[variant];
+function StatsCardComponent({
+  title,
+  value,
+  subtitle,
+  icon: Icon,
+  trend,
+  variant = 'primary',
+  className,
+  compact = false
+}: StatsCardProps) {
+  const { t } = useTranslation();
+  const styles = useMemo(() => variantStyles[variant], [variant]);
+
+  if (compact) {
+    return (
+      <Card 
+        tabIndex={0}
+        role="region"
+        aria-label={`${title}: ${value}${subtitle ? `, ${subtitle}` : ''}`}
+        className={cn(
+          'group p-4 glass-card transition-all duration-500 relative overflow-hidden',
+          'hover:-translate-y-1 hover:shadow-xl focus:ring-2 focus:ring-primary focus:outline-none',
+          styles.glowClass,
+          styles.borderClass,
+          className
+        )}
+      >
+        <div className="flex items-center gap-4 relative z-10">
+          <div className={cn(
+            'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-all duration-500 group-hover:scale-110 group-hover:rotate-3 shadow-inner',
+            styles.iconBg
+          )}>
+            <Icon className={cn('w-6 h-6 drop-shadow-sm', styles.iconColor)} aria-hidden="true" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[11px] font-medium text-muted-foreground truncate uppercase tracking-wider">
+              {title}
+            </h3>
+            <div className="flex items-baseline gap-2">
+              <p className="text-display text-foreground group-hover:scale-105 transition-transform duration-500 origin-left">
+                {value}
+              </p>
+              {subtitle && (
+                <p className="text-[11px] font-semibold text-muted-foreground/80 truncate bg-muted/30 px-2 py-0.5 rounded-full">
+                  {subtitle}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </Card>
+    );
+  }
 
   return (
-    <Card className={cn(
-      'p-4 sm:p-5 lg:p-6 rounded-xl animate-bounce-in card-shine',
-      'opacity-0 [animation-fill-mode:forwards]',
-      'border transition-all duration-300 ease-out',
-      'hover:-translate-y-1.5 hover:scale-[1.01]',
-      'dark:bg-card/60 dark:backdrop-blur-xl',
-      styles.borderColor,
-      styles.hoverBorder,
-      styles.hoverGlow,
-      className
-    )}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="space-y-1 min-w-0 flex-1">
-          <p className="text-xs sm:text-sm font-medium text-muted-foreground truncate">{title}</p>
-          <p className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold tracking-tight text-foreground">{value}</p>
+    <Card 
+      tabIndex={0}
+      role="region"
+      aria-label={`${title}: ${value}${subtitle ? `, ${subtitle}` : ''}${trend ? `, tendência de ${trend.value}%` : ''}`}
+      className={cn(
+        'group p-6 glass-card transition-all duration-500 relative overflow-hidden',
+        'hover:-translate-y-1.5 hover:shadow-2xl focus:ring-2 focus:ring-primary focus:outline-none',
+        styles.glowClass,
+        styles.borderClass,
+        className
+      )}
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-2 min-w-0 flex-1 relative z-10">
+          <h3 className="text-xs font-bold text-muted-foreground truncate uppercase tracking-widest opacity-80">
+            {title}
+          </h3>
+          <p className="text-display-lg text-foreground group-hover:scale-105 transition-transform duration-500 origin-left">
+            {value}
+          </p>
           {subtitle && (
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1 truncate">{subtitle}</p>
+            <p className="text-sm font-medium text-muted-foreground/80 mt-1 truncate inline-flex bg-muted/30 px-2.5 py-0.5 rounded-full">
+              {subtitle}
+            </p>
           )}
           {trend && (
             <div className="flex items-center gap-1.5 pt-1">
               <span className={cn(
-                'text-xs sm:text-sm font-semibold',
-                trend.isPositive ? 'text-[hsl(145,80%,50%)]' : 'text-destructive'
-              )}>
+                'text-sm font-semibold',
+                trend.isPositive ? 'text-success' : 'text-destructive'
+              )} aria-label={trend.isPositive ? 'Tendência positiva' : 'Tendência negativa'}>
                 {trend.isPositive ? '+' : ''}{trend.value}%
               </span>
-              <span className="text-xs text-muted-foreground hidden sm:inline">vs. ontem</span>
+              <span className="text-[11px] text-muted-foreground">{t('common.vsYesterday', 'vs. ontem')}</span>
             </div>
           )}
         </div>
         <div className={cn(
-          'w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-xl sm:rounded-2xl flex items-center justify-center transition-transform hover:scale-105 shrink-0',
+          'w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 transition-all duration-700 group-hover:scale-125 group-hover:rotate-6 shadow-inner relative z-10',
           styles.iconBg
         )}>
-          <Icon className={cn('w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7', styles.iconColor)} />
+          <Icon className={cn('w-7 h-7 drop-shadow-md', styles.iconColor)} aria-hidden="true" />
         </div>
       </div>
     </Card>
   );
 }
+
+export const StatsCard = memo(StatsCardComponent);
+StatsCard.displayName = 'StatsCard';
