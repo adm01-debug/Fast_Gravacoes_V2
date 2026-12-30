@@ -215,6 +215,58 @@ describe('useNotifications', () => {
     );
   });
 
+  it('deve marcar como lidas as tres fontes com estado de leitura', async () => {
+    const { supabase } = await import('@/integrations/supabase/client');
+    // Builder encadeavel e aguardavel: o hook termina cada update em `.eq()`,
+    // `.neq()` ou `.is()`, e os tres precisam resolver a promessa final.
+    type Chain = {
+      eq: () => Chain;
+      neq: () => Chain;
+      is: () => Chain;
+      then: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>;
+    };
+    const chain: Chain = {
+      eq: () => chain,
+      neq: () => chain,
+      is: () => chain,
+      then: (onFulfilled) => Promise.resolve({ error: null }).then(onFulfilled),
+    };
+
+    const updates = new Map<string, Record<string, unknown>>();
+    // @ts-expect-error mock override em cliente Supabase tipado
+    supabase.from.mockImplementation((table: string) => ({
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      neq: vi.fn().mockReturnThis(),
+      or: vi.fn().mockReturnThis(),
+      is: vi.fn().mockReturnThis(),
+      order: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValue({ data: [], error: null }),
+      update: vi.fn((payload: Record<string, unknown>) => {
+        updates.set(table, payload);
+        return chain;
+      }),
+    }));
+
+    // Outro teste troca o retorno de `getUser`; ler o id real do mock evita
+    // depender da ordem de execucao.
+    const sessao = await supabase.auth.getUser();
+    const userId = (sessao.data?.user as { id: string }).id;
+
+    const { result } = renderHook(() => useNotifications(), { wrapper: createWrapper() });
+
+    result.current.markAllAsRead();
+
+    await waitFor(() => expect(updates.size).toBe(3));
+
+    // O botao diz "Marcar lidas" e a Central lista quatro fontes; resumos
+    // diarios (`s-`) sao imutaveis, as outras tres precisam ser atualizadas.
+    expect(updates.get('push_notifications')).toEqual({ status: 'read' });
+    expect(updates.get('maintenance_alerts')).toEqual({ is_read: true });
+    expect(updates.get('machine_predictions')).toMatchObject({ acknowledged_by: userId });
+    expect(updates.get('machine_predictions')?.acknowledged_at).toBeTruthy();
+  });
+
   it('abre um unico pop-up quando varias instancias do hook recebem o mesmo INSERT', async () => {
     const { supabase } = await import('@/integrations/supabase/client');
     const { toast } = await import('sonner');
