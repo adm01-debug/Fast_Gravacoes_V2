@@ -29,17 +29,9 @@ const Progress = React.forwardRef<
     destructive: 'shadow-[0_0_20px_hsl(var(--destructive)/0.5)]',
   };
 
-  const numericValue = typeof value === 'number' ? value : 0;
-  // Default accessible label when caller didn't provide one — keeps axe happy.
-  const ariaLabel = (props as { 'aria-label'?: string })['aria-label']
-    ?? (props as { 'aria-labelledby'?: string })['aria-labelledby']
-    ? undefined
-    : `Progresso: ${Math.round(numericValue)}%`;
-
   return (
     <ProgressPrimitive.Root
       ref={ref}
-      aria-label={ariaLabel}
       className={cn(
         "relative h-4 w-full overflow-hidden rounded-full bg-secondary dark:bg-muted",
         className
@@ -53,7 +45,7 @@ const Progress = React.forwardRef<
           animated && "progress-animated",
           showGlow && glowStyles[variant]
         )}
-        style={{ transform: `translateX(-${100 - numericValue}%)` }}
+        style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
       />
     </ProgressPrimitive.Root>
   );
