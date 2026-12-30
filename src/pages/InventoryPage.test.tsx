@@ -3,6 +3,7 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import InventoryPage from './InventoryPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import React from 'react';
 import { useInventory } from '@/features/inventory';
 
@@ -17,6 +18,12 @@ vi.mock('@/features/inventory', async (importOriginal) => {
     ...actual,
     useInventory: vi.fn(),
     useInventoryMovements: vi.fn().mockReturnValue({ data: [], isLoading: false }),
+    // Estes componentes consomem useInventory/useInventoryMovements pelo barrel —
+    // carregá-los via importOriginal cria um ciclo barrel→componente→barrel e
+    // faz o hook real rodar fora do mock. Stubamos aqui; a página é o que está
+    // sob teste.
+    InventoryHistoryTable: () => <div data-testid="mock-inventory-history" />,
+    AIPredictionValidationModal: () => null,
   };
 });
 
@@ -72,11 +79,13 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-      <MemoryRouter>
-        <QueryClientProvider client={queryClient}>
-          <InventoryPage />
-        </QueryClientProvider>
-      </MemoryRouter>
+      <HelmetProvider>
+        <MemoryRouter>
+          <QueryClientProvider client={queryClient}>
+            <InventoryPage />
+          </QueryClientProvider>
+        </MemoryRouter>
+      </HelmetProvider>
     );
 
     const skeletons = document.querySelectorAll('.animate-pulse');
@@ -115,11 +124,13 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-      <MemoryRouter>
-        <QueryClientProvider client={queryClient}>
-          <InventoryPage />
-        </QueryClientProvider>
-      </MemoryRouter>
+      <HelmetProvider>
+        <MemoryRouter>
+          <QueryClientProvider client={queryClient}>
+            <InventoryPage />
+          </QueryClientProvider>
+        </MemoryRouter>
+      </HelmetProvider>
     );
 
     await waitFor(() => {
@@ -143,11 +154,13 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-      <MemoryRouter>
-        <QueryClientProvider client={queryClient}>
-          <InventoryPage />
-        </QueryClientProvider>
-      </MemoryRouter>
+      <HelmetProvider>
+        <MemoryRouter>
+          <QueryClientProvider client={queryClient}>
+            <InventoryPage />
+          </QueryClientProvider>
+        </MemoryRouter>
+      </HelmetProvider>
     );
 
     const searchInput = screen.getByPlaceholderText(/Buscar material/i);
