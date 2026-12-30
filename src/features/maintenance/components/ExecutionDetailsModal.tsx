@@ -1,4 +1,5 @@
 /* eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
+import { resolveStoredFileUrl } from '@/lib/storage';
 import { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -12,7 +13,6 @@ import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
-import { resolveStoredFileUrl } from '@/lib/storage';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { ExecutionRecordView } from '@/features/maintenance/components/ExecutionRecordView';
@@ -122,9 +122,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
       for (let i = 0; i < photoResponses.length; i++) {
         const resp = photoResponses[i];
         try {
-          const resolved = await resolveStoredFileUrl(resp.photo_url);
-          if (!resolved) throw new Error('referência de arquivo não resolvível');
-          const response = await fetch(resolved);
+          const response = await fetch(await resolveStoredFileUrl(resp.photo_url, 'tpm-evidences'));
           const blob = await response.blob();
           photosFolder?.file(`item_${i+1}_${resp.item?.description.substring(0, 20)}.jpg`, blob);
         } catch (e) {
@@ -211,7 +209,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
         r.item?.description || 'Item',
         r.is_checked ? 'Sim' : 'Não',
         r.notes || '',
-        r.photo_url ? '(ver anexo)' : ''
+        r.photo_url || ''
       ]),
       ['', ''],
       ['PEÇAS', 'Código', 'Quantidade', 'Custo'],

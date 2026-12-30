@@ -156,7 +156,6 @@ describe('jobsService', () => {
                 priority: 'medium', status: 'queue', estimated_duration: 520,
                 created_at: '2026-11-25T12:00:00.000Z',
                 machines: { name: 'Bordado 1', code: 'BRD1' },
-                techniques: { id: 'bordado', name: 'Bordado' },
               }],
               error: null,
             }),
@@ -168,11 +167,22 @@ describe('jobsService', () => {
         const linha = job as unknown as Record<string, unknown>;
         expect(linha.technique_id).toBe('bordado');
         expect(linha.machines).toEqual({ name: 'Bordado 1', code: 'BRD1' });
-        expect(linha.techniques).toEqual({ id: 'bordado', name: 'Bordado' });
         // A linha original tambem passaria no teste acima quando o safeParse falha
         // (o fallback devolve a row crua), entao o aviso de validacao e a prova de
         // que a validacao realmente passou.
         expect(warnSpy).not.toHaveBeenCalled();
+      });
+
+      // Etapa 180 (PERF-04): a listagem pede so' a maquina. O join
+      // `techniques:technique_id(*)` repetia a linha inteira de `techniques` em
+      // cada OS, e nenhum consumidor da lista le `job.techniques`.
+      it('nao pede a tecnica inteira por OS na listagem', async () => {
+        const selectSpy = vi.fn(() => ({ order: () => ({ data: [], error: null }) }));
+        (supabase.from as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce({ select: selectSpy });
+
+        await jobsService.getAll();
+
+        expect(selectSpy).toHaveBeenCalledWith('*, machines(name, code)');
       });
 
       it('avisa quando a tecnica esta ausente na linha do banco', async () => {
