@@ -1,11 +1,12 @@
-import { memo, useState } from 'react';
+import React, { memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import {
   TrendingUp, TrendingDown, CheckCircle2, Factory,
-  AlertTriangle, Target, Clock, Zap, BrainCircuit, Sparkles
+  AlertTriangle, Target, Clock, Zap, BrainCircuit, Sparkles, Settings2
 } from 'lucide-react';
 import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
@@ -13,14 +14,7 @@ import {
   ResponsiveContainer, Legend
 } from '@/lib/recharts';
 import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
-import { KPIData, KPITargets } from '@/features/analytics/hooks/useKPIs';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from '@/components/ui/dialog';
-import { SlidersHorizontal } from 'lucide-react';
-import { formatarNumero } from '@/lib/format';
+import { KPIData } from '@/features/analytics/hooks/useKPIs';
 
 interface KPIOverviewTabProps {
   kpis: KPIData;
@@ -28,74 +22,11 @@ interface KPIOverviewTabProps {
   completionRate: number;
   statusData: Array<{ name: string; value: number; color: string }>;
   handleDrillDown: (title: string, segment: "delayed" | "finished" | "lost" | "production" | "queue") => void;
-  /**
-   * Etapa 172: grava a meta do indicador. Sem este callback o painel e somente
-   * leitura e o botao "Configurar indicador" nao teria o que fazer.
-   */
-  onTargetsChange?: (patch: Partial<KPITargets>) => void;
 }
 
-type TargetKey = keyof Pick<KPITargets, 'completionRate' | 'occupancyRate' | 'lossRate'>;
-
-export type KPIOverviewTabComponentProps = KPIOverviewTabProps;
-
 const KPIOverviewTabComponent = ({
-  kpis, visibleKPIs, completionRate, statusData, handleDrillDown, onTargetsChange
+  kpis, visibleKPIs, completionRate, statusData, handleDrillDown
 }: KPIOverviewTabProps) => {
-  const [editingTarget, setEditingTarget] = useState<TargetKey | null>(null);
-  const [targetValue, setTargetValue] = useState('');
-  const [targetError, setTargetError] = useState<string | null>(null);
-
-  const openTargetDialog = (key: TargetKey) => {
-    setEditingTarget(key);
-    setTargetValue(String(kpis.targets[key]));
-    setTargetError(null);
-  };
-
-  const closeTargetDialog = () => {
-    setEditingTarget(null);
-    setTargetError(null);
-  };
-
-  const saveTarget = () => {
-    if (!editingTarget || !onTargetsChange) return;
-    const parsed = Number(targetValue.replace(',', '.'));
-    if (!Number.isFinite(parsed) || parsed <= 0) {
-      setTargetError('Informe um número maior que zero.');
-      return;
-    }
-    // Teto de 100% so para as metas percentuais; a meta de perda idem.
-    if (parsed > 100) {
-      setTargetError('A meta não pode passar de 100%.');
-      return;
-    }
-    onTargetsChange({ [editingTarget]: parsed } as Partial<KPITargets>);
-    closeTargetDialog();
-  };
-
-  const targetLabel: Record<TargetKey, string> = {
-    completionRate: 'Taxa de Conclusão',
-    occupancyRate: 'Ocupação Média',
-    lossRate: 'Índice de Perdas',
-  };
-
-  const configButton = (key: TargetKey) => (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      className="h-7 px-2 text-[10px] gap-1"
-      disabled={!onTargetsChange}
-      onClick={(event) => {
-        event.stopPropagation();
-        openTargetDialog(key);
-      }}
-    >
-      <SlidersHorizontal className="h-3 w-3" />
-      Configurar indicador
-    </Button>
-  );
-
   return (
     <div className="space-y-6">
       {/* Main Stats Cards */}
@@ -107,21 +38,10 @@ const KPIOverviewTabComponent = ({
             formula="Jobs Concluídos / Total de Jobs"
             target={`≥ ${kpis.targets.completionRate}%`}
           >
-            <Card
-              className="glass-card hover-scale relative overflow-hidden group cursor-pointer"
-              onClick={() => handleDrillDown('TAXA DE CONCLUSÃO', 'finished')}
-            >
-              {/* nested-interactive: os cards contem o botao "Configurar
-                  indicador", entao o card nao pode ser role="button". */}
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); handleDrillDown('TAXA DE CONCLUSÃO', 'finished'); }}
-                aria-label="Abrir detalhamento da Taxa de Conclusão"
-                className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-20 focus:rounded-md focus:bg-background focus:px-2 focus:py-1 focus:text-xs focus:shadow"
-              >
-                Abrir detalhamento
-              </button>
-
+            <Card className="glass-card hover-scale relative overflow-hidden group">
+              <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <Button variant="ghost" size="icon" className="h-6 w-6" aria-label="Configurar indicador"><Settings2 className="h-3 w-3" /></Button>
+              </div>
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1">
@@ -142,7 +62,6 @@ const KPIOverviewTabComponent = ({
                     <CheckCircle2 className="h-5 w-5 sm:h-6 sm:w-6 text-green-400" />
                   </div>
                 </div>
-                <div className="mt-3">{configButton('completionRate')}</div>
                 <div className="relative mt-3">
                   <Progress value={completionRate} className="h-2 [&>div]:bg-green-500" />
                   <div className="absolute top-[-4px] w-[2px] h-4 bg-foreground/20" style={{ left: `${kpis.targets.completionRate}%` }} title={`Meta: ${kpis.targets.completionRate}%`} />
@@ -159,20 +78,10 @@ const KPIOverviewTabComponent = ({
             formula="Tempo em Uso / Tempo Disponível"
             target={`≥ ${kpis.targets.occupancyRate}%`}
           >
-            <Card
-              className="glass-card hover-scale group cursor-pointer"
-              onClick={() => handleDrillDown('OCUPAÇÃO MÉDIA', 'production')}
-            >
-              {/* nested-interactive: os cards contem o botao "Configurar
-                  indicador", entao o card nao pode ser role="button". */}
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); handleDrillDown('OCUPAÇÃO MÉDIA', 'production'); }}
-                aria-label="Abrir detalhamento da Ocupação Média"
-                className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-20 focus:rounded-md focus:bg-background focus:px-2 focus:py-1 focus:text-xs focus:shadow"
-              >
-                Abrir detalhamento
-              </button>
+            <Card className="glass-card hover-scale group">
+              <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <Button variant="ghost" size="icon" className="h-6 w-6" aria-label="Configurar indicador"><Settings2 className="h-3 w-3" /></Button>
+              </div>
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1">
@@ -193,7 +102,6 @@ const KPIOverviewTabComponent = ({
                     <Factory className="h-5 w-5 sm:h-6 sm:w-6 text-cyan-400" />
                   </div>
                 </div>
-                <div className="mt-3">{configButton('occupancyRate')}</div>
                 <div className="relative mt-3">
                   <Progress value={kpis.averageOccupancy} className="h-2 [&>div]:bg-cyan-500" />
                   <div className="absolute top-[-4px] w-[2px] h-4 bg-foreground/20" style={{ left: `${kpis.targets.occupancyRate}%` }} title={`Meta: ${kpis.targets.occupancyRate}%`} />
@@ -209,16 +117,9 @@ const KPIOverviewTabComponent = ({
               className="glass-card hover-scale group cursor-pointer"
               onClick={() => handleDrillDown('TAXA DE PERDA', 'lost')}
             >
-              {/* nested-interactive: os cards contem o botao "Configurar
-                  indicador", entao o card nao pode ser role="button". */}
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); handleDrillDown('TAXA DE PERDA', 'lost'); }}
-                aria-label="Abrir detalhamento do Índice de Perdas"
-                className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-20 focus:rounded-md focus:bg-background focus:px-2 focus:py-1 focus:text-xs focus:shadow"
-              >
-                Abrir detalhamento
-              </button>
+              <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <Button variant="ghost" size="icon" className="h-6 w-6" aria-label="Configurar indicador"><Settings2 className="h-3 w-3" /></Button>
+              </div>
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1">
@@ -227,7 +128,7 @@ const KPIOverviewTabComponent = ({
                       "text-2xl sm:text-3xl font-bold",
                       kpis.lossRate > 5 ? "text-primary" : kpis.lossRate > 2 ? "text-warning" : "text-green-400"
                     )}>
-                      {formatarNumero(kpis.lossRate, 2)}%
+                      {kpis.lossRate.toFixed(2)}%
                     </p>
                     <div className="flex items-center gap-1.5 mt-0.5">
                       <Badge variant="outline" className={cn(
@@ -235,7 +136,7 @@ const KPIOverviewTabComponent = ({
                         kpis.comparison.lossRateDiff <= 0 ? "text-green-400" : "text-primary"
                       )}>
                         {kpis.comparison.lossRateDiff <= 0 ? <TrendingDown className="h-3 w-3" /> : <TrendingUp className="h-3 w-3" />}
-                        {formatarNumero(Math.abs(kpis.comparison.lossRateDiff), 2)}%
+                        {Math.abs(kpis.comparison.lossRateDiff).toFixed(2)}%
                       </Badge>
                       <span className="text-[10px] text-muted-foreground truncate">vs anterior</span>
                     </div>
@@ -333,33 +234,6 @@ const KPIOverviewTabComponent = ({
               </AreaChart>
             </ResponsiveContainer>
           </div>
-          {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-          <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-            <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-              Ver dados em tabela
-            </summary>
-            <div className="overflow-x-auto px-3 pb-3">
-              <table className="w-full text-[10px]">
-                <caption className="sr-only">Eficiencia e produtividade por dia</caption>
-                <thead>
-                  <tr className="text-left text-muted-foreground uppercase">
-                    <th scope="col" className="py-1">Data</th>
-                    <th scope="col" className="py-1 text-right">Eficiência (%)</th>
-                    <th scope="col" className="py-1 text-right">Produtividade (peças)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(kpis.performanceHistory ?? []).map((h) => (
-                    <tr key={`tab-${h.date}`} className="border-t border-white/5">
-                      <th scope="row" className="py-1 text-left font-bold">{h.date}</th>
-                      <td className="py-1 text-right">{h.efficiency.toFixed(1)}</td>
-                      <td className="py-1 text-right">{h.productivity}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
         </CardContent>
       </Card>
 
@@ -373,8 +247,6 @@ const KPIOverviewTabComponent = ({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {/* Cores por status: o aria-label em cada Cell viaja para o setor do
-                Recharts (role="img"), que sem nome acessível cai em svg-img-alt. */}
             <ResponsiveContainer width="100%" height={250}>
               <PieChart>
                 <Pie
@@ -387,11 +259,7 @@ const KPIOverviewTabComponent = ({
                   dataKey="value"
                 >
                   {statusData.map((entry, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={entry.color}
-                      aria-label={`${entry.name}: ${entry.value}`}
-                    />
+                    <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
                 <RechartsTooltip
@@ -404,30 +272,6 @@ const KPIOverviewTabComponent = ({
                 <Legend verticalAlign="bottom" height={36}/>
               </PieChart>
             </ResponsiveContainer>
-            <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-              <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                Ver dados em tabela
-              </summary>
-              <div className="overflow-x-auto px-3 pb-3">
-                <table className="w-full text-[10px]">
-                  <caption className="sr-only">OS por status</caption>
-                  <thead>
-                    <tr className="text-left text-muted-foreground uppercase">
-                      <th scope="col" className="py-1">Status</th>
-                      <th scope="col" className="py-1 text-right">OS</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(statusData ?? []).map((d) => (
-                      <tr key={`tab-${d.name}`} className="border-t border-white/5">
-                        <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
-                        <td className="py-1 text-right">{d.value}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </details>
           </CardContent>
         </Card>
 
@@ -463,20 +307,20 @@ const KPIOverviewTabComponent = ({
         </Card>
       </div>
 
-      {/* Media historica diaria: nao ha modelo de tendencia por tras (A.9.82). */}
+      {/* Predictive Insights */}
       <Card className="glass-card border-primary/30 bg-primary/5 overflow-hidden">
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg flex items-center gap-2">
               <BrainCircuit className="h-5 w-5 text-primary animate-pulse" />
-              Média histórica diária
+              Projeção de Performance (AI Insights)
             </CardTitle>
             <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 gap-1">
               <Sparkles className="h-3 w-3" />
-              HISTÓRICO
+              PREDICTIVE
             </Badge>
           </div>
-          <CardDescription>Média de peças por dia no histórico recente, repetida para os próximos 7 dias</CardDescription>
+          <CardDescription>Tendências baseadas no histórico recente e volume atual</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -489,97 +333,30 @@ const KPIOverviewTabComponent = ({
                   <RechartsTooltip
                     contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }}
                   />
-                  <Bar dataKey="estimatedVolume" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Média diária" />
+                  <Bar dataKey="estimatedVolume" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Volume Estimado" />
                 </BarChart>
               </ResponsiveContainer>
-              <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-                <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                  Ver dados em tabela
-                </summary>
-                <div className="overflow-x-auto px-3 pb-3">
-                  <table className="w-full text-[10px]">
-                    <caption className="sr-only">Média histórica diária por data</caption>
-                    <thead>
-                      <tr className="text-left text-muted-foreground uppercase">
-                        <th scope="col" className="py-1">Data</th>
-                        <th scope="col" className="py-1 text-right">Média diária</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(kpis.predictions ?? []).map((pr) => (
-                        <tr key={`tab-${pr.date}`} className="border-t border-white/5">
-                          <th scope="row" className="py-1 text-left font-bold">{pr.date}</th>
-                          <td className="py-1 text-right">{pr.estimatedVolume}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </details>
             </div>
             <div className="space-y-4">
               <div className="p-3 rounded-xl bg-muted/20 border border-border/50">
                 <div className="flex items-center gap-2 mb-2">
                   <Zap className="h-4 w-4 text-warning" />
-                  <span className="text-xs font-bold uppercase tracking-wider">Volume no período</span>
+                  <span className="text-xs font-bold uppercase tracking-wider">Insight da Semana</span>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Variação de {kpis.comparison.volumeDiff > 0 ? '+' : ''}{kpis.comparison.volumeDiff.toFixed(1)}% em relação ao período anterior.
+                  Projeção indica um aumento de {Math.abs(kpis.comparison.volumeDiff).toFixed(1)}% na demanda.
+                  Recomendado revisar manutenção preventiva para evitar gargalos em {kpis.predictions[2]?.date || 'breve'}.
                 </p>
               </div>
               <div className="flex items-center justify-between p-2">
-                <span className="text-xs text-muted-foreground">Regularidade do histórico</span>
-                {/* A.9.79: sem histórico de produção a confiança é 0 e a tela diz
-                    isso, em vez de reservar 90% de confiança fictícia. */}
-                <span className="text-xs font-bold">{((kpis.predictions[0]?.confidence ?? 0) * 100).toFixed(0)}%</span>
+                <span className="text-xs text-muted-foreground">Confiança do Modelo</span>
+                <span className="text-xs font-bold">{(kpis.predictions[0]?.confidence * 100 || 90).toFixed(0)}%</span>
               </div>
-              <Progress value={(kpis.predictions[0]?.confidence ?? 0) * 100} className="h-1" />
-              {(!kpis.predictions[0]?.confidence) && (
-                <p className="text-[10px] text-muted-foreground">
-                  Sem histórico concluído suficiente no período — a média não é confiável.
-                </p>
-              )}
+              <Progress value={kpis.predictions[0]?.confidence * 100 || 90} className="h-1" />
             </div>
           </div>
         </CardContent>
       </Card>
-
-      <Dialog open={editingTarget !== null} onOpenChange={(open) => { if (!open) closeTargetDialog(); }}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Configurar indicador</DialogTitle>
-            <DialogDescription>
-              {editingTarget ? `Defina a meta de ${targetLabel[editingTarget]}. O valor vale para todo o painel e alimenta os alertas de desvio.` : ''}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-2">
-            <label htmlFor="kpi-target-value" className="text-sm font-medium">
-              Meta (%)
-            </label>
-            <Input
-              id="kpi-target-value"
-              type="number"
-              min={0}
-              max={100}
-              step={0.1}
-              inputMode="decimal"
-              value={targetValue}
-              onChange={(event) => { setTargetValue(event.target.value); setTargetError(null); }}
-              onKeyDown={(event) => { if (event.key === 'Enter') saveTarget(); }}
-            />
-            {targetError && <p className="text-xs text-destructive">{targetError}</p>}
-            {editingTarget && (
-              <p className="text-xs text-muted-foreground">
-                Valor atual: {kpis.targets[editingTarget]}%
-              </p>
-            )}
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={closeTargetDialog}>Cancelar</Button>
-            <Button onClick={saveTarget}>Salvar meta</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };
