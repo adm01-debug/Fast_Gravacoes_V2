@@ -7,6 +7,8 @@ const dashboardState: Record<string, unknown> = {};
 vi.mock('react-router-dom', () => ({
   useNavigate: () => vi.fn(),
   useLocation: () => ({ pathname: '/' }),
+  // A.18.46 (onda 2): o painel le a aba de ?tab= via useTabParam.
+  useSearchParams: () => [new URLSearchParams(''), vi.fn()],
   Link: ({ to, children }: { to: string; children: React.ReactNode }) => <a href={to}>{children}</a>,
 }));
 

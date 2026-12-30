@@ -195,7 +195,10 @@ const TechnicalAssistantPage = () => {
             </Badge>
             <div className="flex items-center gap-1.5">
               <span className={cn("w-2 h-2 rounded-full", isOnline ? "bg-success motion-safe:animate-pulse" : "bg-destructive")} aria-hidden="true"></span>
-              <span className="text-[11px] font-bold text-muted-foreground uppercase">{isOnline ? "Sincronizado com SPC" : "Sem conexao com o servidor"}</span>
+              {/* A.11.47: o rotulo fixo antigo afirmava sincronia com o servidor
+                  sem checar nada. O texto agora diz so o que o navegador sabe:
+                  se ha conexao de rede. */}
+              <span className="text-[11px] font-bold text-muted-foreground uppercase">{isOnline ? "Conexão com a internet ativa" : "Sem conexão com a internet"}</span>
             </div>
           </div>
           <div className="flex items-center gap-2">
