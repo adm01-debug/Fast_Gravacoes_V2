@@ -1,50 +1,36 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-
-type Theme = 'light' | 'dark' | 'system';
+import { createContext, useContext, ReactNode } from 'react';
+import { useTheme as useNextTheme } from 'next-themes';
 
 interface ThemeContextType {
-  theme: Theme;
-  setTheme: (theme: Theme) => void;
-  resolvedTheme: 'light' | 'dark';
+  theme: string | undefined;
+  setTheme: (theme: string) => void;
+  resolvedTheme: string | undefined;
+  systemTheme: string | undefined;
+  themes: string[];
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof window !== 'undefined') {
-      return (localStorage.getItem('theme') as Theme) || 'system';
-    }
-    return 'system';
-  });
+export function ThemeContextProvider({ children }: { children: ReactNode }) {
+  const nextTheme = useNextTheme();
 
-  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('dark');
-
-  useEffect(() => {
-    const root = window.document.documentElement;
-    root.classList.remove('light', 'dark');
-
-    let resolved: 'light' | 'dark' = 'dark';
-    if (theme === 'system') {
-      resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    } else {
-      resolved = theme;
-    }
-
-    root.classList.add(resolved);
-    setResolvedTheme(resolved);
-    localStorage.setItem('theme', theme);
-  }, [theme]);
+  const value: ThemeContextType = {
+    theme: nextTheme.theme,
+    setTheme: nextTheme.setTheme,
+    resolvedTheme: nextTheme.resolvedTheme,
+    systemTheme: nextTheme.systemTheme,
+    themes: nextTheme.themes,
+  };
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, resolvedTheme }}>
+    <ThemeContext.Provider value={value}>
       {children}
     </ThemeContext.Provider>
   );
 }
 
-export function useTheme() {
-  const context = useContext(ThemeContext);
-  if (!context) throw new Error('useTheme must be used within ThemeProvider');
-  return context;
+export function useThemeContext() {
+  const ctx = useContext(ThemeContext);
+  if (!ctx) throw new Error('useThemeContext must be used within ThemeContextProvider');
+  return ctx;
 }
