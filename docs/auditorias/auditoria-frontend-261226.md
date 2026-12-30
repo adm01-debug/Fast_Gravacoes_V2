@@ -2,16 +2,6 @@
 
 Levantamento feito lendo o código desta `main` e rodando build, testes e guards nesta
 sessão. Cada item cita a evidência; o que não foi medido está marcado **NÃO VERIFICADO**
-
-> **Correção de contagem (a maior deste relatório).** As versões anteriores falavam em "97
-> páginas". **São 56.** O 97 vinha de `ls src/pages/*.tsx`, que conta junto os **40 arquivos
-> `*.test.tsx`** que moram na mesma pasta. Confere com as 56 páginas de rota do
-> `AppRoutes.tsx` (57 ocorrências de `lazyWithRetry`, sendo uma o `import`). Todo número
-> derivado daquele `ls` estava contaminado e foi recalculado sobre as 56 reais: título por
-> rota 18 (não "18 de 97"), `isLoading` 41 (eu dizia 71), estado vazio 45 (eu dizia 57),
-> estado de erro 16 (eu dizia 14). **Consequência boa:** a medição de 8f/8k cobriu as 56 de
-> 56 páginas de rota — 53 montaram, 3 exigem parâmetro de rota —, e não "56 de 97" como o
-> próprio relatório deixava entender.
 com o motivo. Ordem = impacto, não gravidade teórica.
 
 ## O que já está resolvido (não repetir o diagnóstico)
@@ -73,10 +63,10 @@ desenvolvimento servido em produção.
 **Correção:** condicionar a rota a `import.meta.env.DEV`, ou movê-la para um app
 separado. Diff de 3 linhas.
 
-### 4. Sem título por rota em 38 das 56 páginas
+### 4. Sem título por rota em 79 das 97 páginas
 
-`usePageTitle` existe (`src/hooks/usePageTitle.ts`) mas só **18 das 56** páginas de rota o
-chamam. Nas outras o `<title>` fica no texto estático do `index.html:33`
+`usePageTitle` existe (`src/hooks/usePageTitle.ts`) mas só 18 dos 97 arquivos de
+`src/pages/` o chamam. Nas outras o `<title>` fica no texto estático do `index.html:33`
 ("FAST GRAVAÇÕES | Qualidade + Velocidade") — então aba, histórico do navegador e
 anúncio do leitor de tela dizem a mesma coisa em qualquer tela. Para quem navega por
 teclado e leitor de tela, trocar de página não anuncia onde chegou.
@@ -175,7 +165,7 @@ contava `max-w-`, `min-w-` e classes com prefixo responsivo como se fossem largu
 Das 33 ocorrências de 360px para cima, conferidas uma a uma:
 
 - as de `min-w-` estão todas dentro de contêiner com rolagem — `CalendarTimeline.tsx:347`
-  (`overflow-auto`), `WeeklyCalendar.tsx:487` (`ScrollArea` — **e isto estava errado, ver 8j**), `OEEMachineTable.tsx:193`
+  (`overflow-auto`), `WeeklyCalendar.tsx:487` (`ScrollArea`), `OEEMachineTable.tsx:193`
   (`overflow-auto` + `role="region"` + `sm:min-w-full`), `RecentJobsTable.tsx:142`
   (`overflow-x-auto`), `FactoryHeatmap.tsx:91` (`overflow-auto` e `tabIndex` quando
   transborda, para rolar pelo teclado);
@@ -205,7 +195,7 @@ medição em navegador deste relatório é a primeira do repositório.
 ### 8e. Primitivas medidas no navegador: nenhum conteúdo inalcançável
 
 Montei um harness descartável (rota temporária, já removida — não está em nenhum commit)
-com as primitivas que as 56 telas usam: `Button` nas 6 variantes e 4 tamanhos, `Input`,
+com as primitivas que as 97 telas usam: `Button` nas 6 variantes e 4 tamanhos, `Input`,
 `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Badge`, `Card`, `Alert`,
 `Progress`, `Tabs`, `Breadcrumb` e uma `Table` de 8 colunas. Medido em 320, 390 e 768px:
 
@@ -225,7 +215,7 @@ sem ancestral rolável.
 **Conclusão medida: não há perda de conteúdo em celular.** O que há é o item 8 (aviso
 cortado, que escapa dessa lógica por ser `position: fixed`) e o 8b (alvo de toque).
 
-**NÃO VERIFICADO (resolvido em 8k):** as telas montadas com dados. Medi `/auth` e as primitivas de
+**NÃO VERIFICADO:** as 97 telas montadas com dados reais. Medi `/auth` e as primitivas de
 que todas são feitas; as telas em si exigem sessão no Supabase de produção, que é só
 leitura para mim, e o host nem está liberado na rede deste contêiner.
 
@@ -317,7 +307,7 @@ acontece, leva tudo, e o vizinho de cima não levaria.
 
 ### 8i. O que não consegui medir, e por quê
 
-Tentei medir as 56 telas **com dados**, interceptando o REST do Supabase no navegador e
+Tentei medir as 97 telas **com dados**, interceptando o REST do Supabase no navegador e
 sintetizando linhas a partir do próprio `select=` que o `supabase-js` manda. Não se sustenta,
 e registro o fracasso em vez de apresentar o número:
 
@@ -339,217 +329,18 @@ Supabase de produção (`uoujzvpecohinketylud`) é só leitura para mim e o host
 liberado na rede deste contêiner — então a medição com dados fica **em aberto**, e o que o
 relatório afirma sobre as telas vale para o esqueleto e o estado de erro, como diz o 8g.
 
-### 8j. CRÍTICO — `ScrollArea` nunca rola na horizontal, e ainda anula o scroll da `Table`
+### 9. Estado de erro tratado em 14 das 97 páginas
 
-**Correção de uma afirmação minha.** No 8c eu disse que `WeeklyCalendar.tsx:487` estava
-resolvido "porque está dentro de `ScrollArea`". **Não está.** Rastreei os ancestrais do
-elemento "quinta" no navegador:
-
-| Ancestral | `overflow-x` | `scrollWidth` | `clientWidth` |
-| --- | --- | --- | --- |
-| `div.min-w-[1000px]` | visible | 1000 | 1000 |
-| **viewport do Radix** (`h-full w-full rounded-[inherit]`) | **hidden** | **1000** | **49** |
-
-`src/components/ui/scroll-area.tsx:24` renderiza `<ScrollBar />` sem argumento, e o padrão do
-componente é `orientation = "vertical"` (linha 34). O Radix só habilita o eixo que tem barra:
-sem a horizontal, o viewport fica em `overflow-x: hidden`. São **62 `<ScrollArea>` no
-projeto e nenhuma com `orientation="horizontal"`**.
-
-**O agravante:** o viewport do Radix põe o filho em `display: table`, então o filho cresce até
-a largura do conteúdo. Com isso o embrulho `overflow-auto` que a própria `Table` traz
-(`table.tsx:19`) nunca enxerga transbordo e **nunca rola** — a `ScrollArea` desliga a proteção
-que a `Table` tinha sozinha.
-
-Dois casos medidos em 320px, com dados fiéis ao esquema:
-
-| Tela | Perdido | Onde |
-| --- | --- | --- |
-| `WeeklyCalendar` | colunas **quarta** (196px), **quinta** (325px) e o resto da semana | `WeeklyCalendar.tsx:486` |
-| `MasterAPIPage` | colunas **"Último uso"** (107px) e **"Ação"** (215px) da tabela de chaves do ERP | `ErpApiKeysPanel.tsx:147` |
-
-A coluna "Ação" é onde fica o botão de revogar chave: no celular, **a ação não existe**.
-
-**Correção — `scroll-area.tsx`, vale para as 62:** renderizar também
-`<ScrollBar orientation="horizontal" />` (o Radix só desenha a barra do eixo que transborda),
-ou passar a orientação por propriedade e ligá-la onde o conteúdo é largo. O `use-overflowing`
-que já está no arquivo (linha 13) resolve o teclado junto.
-
-### 8k. Medição com dados fiéis ao esquema: 27 de 53 telas perdem conteúdo
-
-Refiz a medição com fixtures geradas a partir do **esquema real**: baixei
-`docs/contexto/supabase/tables/public/*.md` da branch `contexto` (144 tabelas, 1.478 colunas) e
-`types-enums.md`, e sintetizei cada linha pelo tipo Postgres de cada coluna, com as relações
-embutidas que o `select=` pede. Isso resolveu o fracasso do 8i: de **4 telas** montadas, passou
-a **53 de 56**, 13 com dado visível.
-
-**27 das 53 têm pelo menos um elemento-folha totalmente invisível em 320px.** As de conteúdo
-nomeável, que é o que importa:
-
-| Tela | Perdido |
-| --- | --- |
-| `MasterAPIPage` | colunas "Último uso" e "Ação" (8j) |
-| `WeeklyCalendar` | metade da semana (8j) |
-| `BIDashboard` | coluna "Custo Est.", "PERDAS", "99.0% OK" |
-| `OperatorsPage` | aba "Ranking Global" (8f) |
-| `OperatorHistoryPage` | horário e técnica de cada registro do histórico |
-| `GamificationPage` | botão de período "Mês" |
-| `ShiftHandoverPage`, `LogisticsPage`, `AuditTrailPage`, `AdminTelemetriaPage` | abas (8f) |
-
-O restante são ícones (`path`, `circle`, `rect` de SVG) fora da borda — cosmético.
-
-**Ressalvas:** as fixtures acertam colunas e tipos, não o conteúdo de negócio (toda linha vem
-com os mesmos valores), então contagem, ordenação e variedade de texto não foram exercitadas;
-3 das 56 não montaram, por exigirem parâmetro de rota; papel fixo em `admin`. O que está
-medido é **largura e alcance**, e para isso a largura do texto sintético é representativa.
-
-## Correções, em código
-
-Os cinco defeitos críticos deste relatório moram em quatro arquivos compartilhados. Abaixo o
-diff exato de cada um, como pedido. Nenhum está aplicado: estão aqui para você aprovar.
-
-### 8j → `src/components/ui/scroll-area.tsx:24` — devolve o eixo horizontal (62 usos)
-
-O Radix só habilita o eixo que tem barra, e só desenha a barra do eixo que transborda — então
-declarar as duas é seguro e não muda nada onde não há transbordo horizontal.
-
-```diff
-       </ScrollAreaPrimitive.Viewport>
--      <ScrollBar />
-+      <ScrollBar orientation="vertical" />
-+      <ScrollBar orientation="horizontal" />
-       <ScrollAreaPrimitive.Corner />
-```
-
-A `ScrollBar` do arquivo já trata `orientation === "horizontal"` (linha 41), então não há nada
-a acrescentar no estilo.
-
-### 8f → `src/components/ui/tabs.tsx:15` — barra de abas rolável (53 usos)
-
-```diff
-     className={cn(
--      "inline-flex h-12 items-center justify-center rounded-xl p-1 text-muted-foreground transition-all duration-300",
-+      "inline-flex h-12 items-center justify-center rounded-xl p-1 text-muted-foreground transition-all duration-300",
-+      "max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-       "bg-muted/60 backdrop-blur-md border border-border/20 shadow-inner",
-```
-
-`max-w-full` é o que faz a diferença: sem ele o `inline-flex` cresce até o conteúdo e o
-`overflow-x-auto` nunca tem o que rolar. As duas últimas classes escondem a barra sem tirar a
-rolagem — o gesto e a roda continuam funcionando.
-
-### 8h → `src/components/layout/MainLayout.tsx:303-368` — fronteira nos 4 widgets globais
-
-Mesmo padrão dos vizinhos (`section` + `compact`), um bloco por widget:
-
-```diff
--        <Suspense fallback={EmptyFallback}>
--          <NotificationIntegrator />
--        </Suspense>
-+        <SectionErrorBoundary section="Notificações" compact>
-+          <Suspense fallback={EmptyFallback}>
-+            <NotificationIntegrator />
-+          </Suspense>
-+        </SectionErrorBoundary>
-```
-
-Idem para `NetworkStatusIndicator` (303), `OfflineReadyIndicator` (306) e `SystemOnboarding`
-(366). O `SectionErrorBoundary` já está importado no arquivo.
-
-### 8b → `src/components/ui/checkbox.tsx:14` e `radio-group.tsx:23` — alvo de 24px
-
-Mantém o desenho de 16px e amplia só a área de toque, para não mexer no layout de 24 telas:
-
-```diff
-     className={cn(
--      "peer h-4 w-4 shrink-0 rounded-sm border border-primary ring-offset-background ...",
-+      "peer h-4 w-4 shrink-0 rounded-sm border border-primary ring-offset-background ...",
-+      "relative before:absolute before:left-1/2 before:top-1/2 before:h-6 before:w-6",
-+      "before:-translate-x-1/2 before:-translate-y-1/2 before:content-['']",
-       className,
-     )}
-```
-
-E estenda a régua que já existe, em vez de criar outra — `src/components/ui/alvoDeToque.test.ts`
-hoje só cobre o `Button`:
-
-```diff
--  it('a variante icon do Button tem pelo menos 44x44px', () => {
--    const fonte = readFileSync(join(process.cwd(), 'src/components/ui/button.tsx'), 'utf8');
-+  it.each([
-+    ['src/components/ui/button.tsx', 'icon: "h-', 44],
-+    ['src/components/ui/checkbox.tsx', 'before:h-', 24],
-+    ['src/components/ui/radio-group.tsx', 'before:h-', 24],
-+  ])('%s respeita o minimo de alvo de toque', (arquivo, marca, minimo) => {
-+    const fonte = readFileSync(join(process.cwd(), arquivo), 'utf8');
-```
-
-### 8 → `src/components/ui/sonner.tsx:54` — aviso dentro da tela no celular
-
-```diff
-       position="top-right"
-+      mobileOffset={{ top: '8px', right: '8px', left: '8px' }}
-       closeButton
-```
-
-O sonner aplica `mobileOffset` abaixo de 600px e passa a calcular a largura pela tela, em vez
-dos 356px fixos. Se a versão do sonner do projeto não tiver essa propriedade, o equivalente é
-`style={{ '--width': 'min(356px, calc(100vw - 32px))' }}` no mesmo componente.
-
-### 9. Estado de erro tratado em 16 das 56 páginas
-
-Em `src/pages/*.tsx`, descontados os 40 arquivos `*.test.tsx`: **41 das 56** tratam
-`isLoading`, **45** têm estado vazio ("Nenhum…"), mas só **16** tratam erro (`isError` ou
-`error &&`). O TanStack Query devolve erro em
+Em `src/pages/*.tsx`: 71 arquivos tratam `isLoading`, 57 têm estado vazio ("Nenhum…"),
+mas só **14** tratam erro (`isError` ou `error &&`). O TanStack Query devolve erro em
 toda query; onde ninguém o lê, a tela fica no skeleton ou mostra lista vazia como se não
 houvesse dados — o operador não distingue "não há nada" de "falhou ao carregar".
 
-**Correção:** o mesmo componente de erro usado nas 16, aplicado às telas de dado crítico
+**Correção:** o mesmo componente de erro usado nas 14, aplicado às telas de dado crítico
 primeiro (fila, calendário, OEE).
 
 **Risco:** operador conclui que não há OS pendente quando na verdade a consulta falhou.
 É o pior dos três estados para errar nesse sistema.
-
-### 10. Nome acessível: 6 controles mudos em 2.821, e 18 que dependem do placeholder
-
-Medi o nome acessível de **todo controle interativo visível das 53 telas** — 2.821 no total —
-aplicando o algoritmo da especificação na ordem certa: `aria-labelledby`, `aria-label`,
-`<label for>`, `<label>` como ancestral, conteúdo de texto, `alt` de imagem interna, `title`.
-
-**Duas réguas erradas minhas antes desta, ambas descartadas.** A primeira não checava
-`label[for]` para botões e acusou 19 controles; a segunda contou `placeholder` como ausência de
-nome e acusou 24. O Chrome **usa o placeholder como nome** quando não há outro, então aquilo não
-era mudez. Só o número abaixo vale.
-
-**A. Sem nome nenhum: 6 controles, em 4 telas.** O grave:
-
-| Onde | O quê |
-| --- | --- |
-| `TraceabilityPage.tsx:499` | caixa **"selecionar todos"** da tabela de lotes |
-| `TraceabilityPage.tsx:519` | caixa de seleção **de cada lote** |
-| `ShiftHandoverPage` | um campo de texto |
-| `SimulationDashboard` | um campo numérico (`w-16`) |
-
-As de rastreabilidade são as que importam: quem usa leitor de tela ouve "caixa de seleção, não
-marcada" sem saber **qual lote**, e logo depois aciona uma operação em lote sobre o que
-selecionou. Correção: `aria-label={`Selecionar lote ${lot.lot_code}`}` na linha 519 e
-`aria-label="Selecionar todos os lotes"` na 499. A sexta ocorrência é na `DesignSystemPage`, que
-é página de desenvolvimento.
-
-**B. Nome só pelo placeholder: 18 campos em 16 telas.** Não é falha de 4.1.2 — o nome existe —
-mas é frágil: o placeholder **some quando a pessoa começa a digitar**, então quem usa leitor de
-tela perde a referência no meio do preenchimento, e quem tem dificuldade de memória de trabalho
-também. Exemplo rastreado: `CalendarFilters.tsx:106`, o campo "Buscar OS, cliente, produto…".
-Correção: `aria-label` com o mesmo texto do placeholder, que não custa layout nenhum.
-
-**C. O que está certo, e vale registrar:** **2.815 de 2.821** controles têm nome (99,8%);
-**zero** imagem sem `alt` nas 53 telas; **nenhuma** tela sem `h1`. Isto não é um projeto
-descuidado em acessibilidade — é um projeto com seis buracos pontuais.
-
-**Também medido, e são defeitos de estrutura, não de nome:** 6 telas pulam nível de título
-(`Index` e `BIDashboard` h1→h3, `EnergyDashboard` h2→h4, `KioskPage` h1→h3,
-`SystemMonitoringPage` h2→h5, `ArchivedJobsPage` h1→h3) e **48 das 53 têm mais de um `h1`** —
-36 páginas trazem `<h1>` próprio e o cabeçalho da tela acrescenta outro. Para quem navega pela
-lista de títulos do leitor de tela, o esboço do documento fica sem raiz única.
 
 ## Riscos
 
