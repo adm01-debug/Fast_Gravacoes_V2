@@ -13,6 +13,8 @@ import {
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useOperatorProductivity } from '@/features/production';
+import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useNavigate } from 'react-router-dom';
 import { DrillDownDialog } from './drilldown/DrillDownDialog';
 import { LossesTable } from './losses/LossesTable';
@@ -36,6 +38,8 @@ type StatusSlice = BIMetrics['statusDistribution'][number];
 
 export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
   const navigate = useNavigate();
+  const { operators } = useOperatorProductivity(30);
+  const { stats: tpmStats } = useTPM();
   const { handleExport: baseHandleExport } = useBIExport(biMetrics);
 
   const jobsWithLosses = useMemo(() => {
@@ -348,7 +352,6 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
-                  <caption className="sr-only">Produzido e perdido por data</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Produzido</th><th scope="col" className="py-1 text-right">Perdido</th></tr>
                   </thead>
@@ -391,7 +394,6 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
-                  <caption className="sr-only">Quantidade por status</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Status</th><th scope="col" className="py-1 text-right">Qtd</th></tr>
                   </thead>
@@ -459,7 +461,6 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
-                  <caption className="sr-only">Indicadores por percentual</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Indicador</th><th scope="col" className="py-1 text-right">%</th></tr>
                   </thead>
