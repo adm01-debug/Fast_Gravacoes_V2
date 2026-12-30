@@ -98,7 +98,13 @@ function RecentJobsTableComponent() {
 
       if (error) throw error;
 
-      toast.success(t('jobs.statusUpdated', { status: newStatus }));
+      // O texto do status ja existe em `jobs.statuses`; passar a chave crua
+      // ("jobs.statuses.production") nunca e traduzida e aparecia na tela.
+      toast.success(
+        t('jobs.statusUpdated', {
+          status: t(`jobs.statuses.${newStatus}`, { defaultValue: newStatus }),
+        }),
+      );
       refetchAll();
     } catch (error) {
       toast.error(t('common.error'));
