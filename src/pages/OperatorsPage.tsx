@@ -1,6 +1,4 @@
 import { useState, useMemo } from 'react';
-import { useFuseSearch } from '@/hooks/useFuseSearch';
-import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -9,8 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { OperatorConfirmDialogs } from '@/components/operators/OperatorConfirmDialogs';
-import { Users, UserCheck, Phone, Calendar, Settings2, Search, X, UserPlus, Pencil, Clock, Trash2, UserX, Power, Command, Eye, TrendingUp } from 'lucide-react';
+import { Users, UserCheck, Phone, Calendar, Settings2, Search, X, UserPlus, Pencil, Clock } from 'lucide-react';
 import { useOperators, OperatorWithProfile } from '@/hooks/useOperators';
 import { useOperatorPresence } from '@/hooks/useOperatorPresence';
 import { useOperatorMachines } from '@/hooks/useOperatorMachines';
@@ -18,16 +15,9 @@ import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { MachineAssignmentModal } from '@/components/operators/MachineAssignmentModal';
 import { CreateOperatorModal } from '@/components/operators/CreateOperatorModal';
 import { EditOperatorModal } from '@/components/operators/EditOperatorModal';
-import { OperatorAuditHistory } from '@/components/operators/OperatorAuditHistory';
 import { Skeleton } from '@/components/ui/skeleton';
-import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { format, formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { OperatorPerformanceTab } from '@/components/operators/OperatorPerformanceTab';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ScrollArea } from '@/components/ui/scroll-area';
 
 const formatLastSeen = (date: Date | undefined) => {
   if (!date) return null;
@@ -35,8 +25,7 @@ const formatLastSeen = (date: Date | undefined) => {
 };
 
 export default function OperatorsPage() {
-  const navigate = useNavigate();
-  const { data: operators = [], isLoading, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
+  const { data: operators = [], isLoading } = useOperators();
   const { assignments } = useOperatorMachines();
   const { machines } = useSchedulingData();
   const { isOnline, onlineCount, getLastSeen } = useOperatorPresence();
@@ -48,13 +37,6 @@ export default function OperatorsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [machineFilter, setMachineFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [operatorToRemove, setOperatorToRemove] = useState<OperatorWithProfile | null>(null);
-  const [operatorToToggle, setOperatorToToggle] = useState<OperatorWithProfile | null>(null);
-  const [operatorToShowDetails, setOperatorToShowDetails] = useState<OperatorWithProfile | null>(null);
-  const [detailsModalOpen, setDetailsModalOpen] = useState(false);
-
-  const activeOperators = operators.filter(op => op.is_active);
-  const inactiveOperators = operators.filter(op => !op.is_active);
 
   
 
@@ -67,26 +49,24 @@ export default function OperatorsPage() {
     return machines.filter(m => machineIds.includes(m.id));
   };
 
-  // Apply Fuse.js fuzzy search for operators
-  const fuseSearchedOperators = useFuseSearch(operators, searchQuery, {
-    keys: ['full_name'],
-    threshold: 0.3,
-  });
-
   const filteredOperators = useMemo(() => {
-    return fuseSearchedOperators.filter((operator) => {
+    return operators.filter((operator) => {
+      // Filter by name
+      const nameMatch = !searchQuery || 
+        (operator.full_name?.toLowerCase().includes(searchQuery.toLowerCase()));
+      
       // Filter by assigned machine
       const machineMatch = machineFilter === 'all' || 
         getAssignedMachineIds(operator.user_id).includes(machineFilter);
       
-      // Filter by active status
+      // Filter by online status
       const statusMatch = statusFilter === 'all' ||
-        (statusFilter === 'active' && operator.is_active) ||
-        (statusFilter === 'inactive' && !operator.is_active);
+        (statusFilter === 'online' && isOnline(operator.user_id)) ||
+        (statusFilter === 'offline' && !isOnline(operator.user_id));
       
-      return machineMatch && statusMatch;
+      return nameMatch && machineMatch && statusMatch;
     });
-  }, [fuseSearchedOperators, machineFilter, statusFilter, assignments, isOnline]);
+  }, [operators, searchQuery, machineFilter, statusFilter, assignments, isOnline]);
 
   const handleOpenAssignment = (operator: OperatorWithProfile) => {
     setSelectedOperator(operator);
@@ -109,35 +89,18 @@ export default function OperatorsPage() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <Breadcrumbs />
-        
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center justify-between">
           <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-display font-bold gradient-text">Operadores</h1>
-              <FavoriteButton path="/operators" name="Operadores" />
-            </div>
+            <h1 className="text-2xl font-display font-bold gradient-text">Operadores</h1>
             <p className="text-muted-foreground">Gerencie os operadores e suas permissões de máquinas</p>
           </div>
-          
-          <div className="flex items-center gap-3">
-            {/* Favorites Dropdown */}
-            <FavoritesDropdown onNavigate={(path) => navigate(path)} />
-            
-            {/* Command Palette Hint */}
-            <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-muted transition-colors">
-              <Command className="h-3 w-3" />
-              <span className="text-xs">⌘K</span>
-            </Badge>
-            
-            <Button onClick={() => setIsCreateModalOpen(true)}>
-              <UserPlus className="h-4 w-4 mr-2" />
-              Novo Operador
-            </Button>
-          </div>
+          <Button onClick={() => setIsCreateModalOpen(true)}>
+            <UserPlus className="h-4 w-4 mr-2" />
+            Novo Operador
+          </Button>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2">
           <Card className="glass-card">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
@@ -166,27 +129,9 @@ export default function OperatorsPage() {
                 {isLoading ? (
                     <Skeleton className="h-9 w-16" />
                   ) : (
-                    <p className="text-3xl font-bold">{activeOperators.length}</p>
+                    <p className="text-3xl font-bold">{onlineCount}</p>
                   )}
-                  <p className="text-sm text-muted-foreground">Ativos</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="glass-card">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-warning/20 flex items-center justify-center">
-                  <UserX className="h-6 w-6 text-warning" />
-                </div>
-                <div>
-                {isLoading ? (
-                    <Skeleton className="h-9 w-16" />
-                  ) : (
-                    <p className="text-3xl font-bold">{inactiveOperators.length}</p>
-                  )}
-                  <p className="text-sm text-muted-foreground">Inativos</p>
+                  <p className="text-sm text-muted-foreground">Online Agora</p>
                 </div>
               </div>
             </CardContent>
@@ -226,21 +171,21 @@ export default function OperatorsPage() {
                 </SelectContent>
               </Select>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-[160px]">
+                <SelectTrigger className="w-full sm:w-[140px]">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Todos os status</SelectItem>
-                  <SelectItem value="active">
+                  <SelectItem value="all">Todos</SelectItem>
+                  <SelectItem value="online">
                     <span className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-success" />
-                      Ativos
+                      Online
                     </span>
                   </SelectItem>
-                  <SelectItem value="inactive">
+                  <SelectItem value="offline">
                     <span className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-warning" />
-                      Inativos
+                      <span className="w-2 h-2 rounded-full bg-muted-foreground/50" />
+                      Offline
                     </span>
                   </SelectItem>
                 </SelectContent>
@@ -288,9 +233,7 @@ export default function OperatorsPage() {
                 {filteredOperators.map((operator, index) => (
                   <div
                     key={operator.id}
-                    className={`flex items-center gap-4 p-4 rounded-lg border border-border/50 bg-card/50 hover:bg-accent/5 transition-colors animate-fade-in ${
-                      !operator.is_active ? 'opacity-60' : ''
-                    }`}
+                    className="flex items-center gap-4 p-4 rounded-lg border border-border/50 bg-card/50 hover:bg-accent/5 transition-colors animate-fade-in"
                     style={{ animationDelay: `${index * 50}ms` }}
                   >
                     <div className="relative">
@@ -324,16 +267,9 @@ export default function OperatorsPage() {
                     </div>
                     
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p className="font-medium truncate">
-                          {operator.full_name || 'Nome não informado'}
-                        </p>
-                        {!operator.is_active && (
-                          <Badge variant="outline" className="text-warning border-warning/50 text-xs">
-                            Inativo
-                          </Badge>
-                        )}
-                      </div>
+                      <p className="font-medium truncate">
+                        {operator.full_name || 'Nome não informado'}
+                      </p>
                       <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
                         {operator.phone && (
                           <span className="flex items-center gap-1">
@@ -396,42 +332,6 @@ export default function OperatorsPage() {
                           Sem máquinas
                         </Badge>
                       )}
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              onClick={() => setOperatorToToggle(operator)}
-                              className={`h-8 w-8 ${
-                                operator.is_active 
-                                  ? 'text-muted-foreground hover:text-warning hover:bg-warning/10' 
-                                  : 'text-success hover:text-success hover:bg-success/10'
-                              }`}
-                            >
-                              <Power className="h-4 w-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            {operator.is_active ? 'Desativar operador' : 'Reativar operador'}
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              onClick={() => setOperatorToRemove(operator)}
-                              className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>Remover operador</TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
                       <Button
                         size="icon"
                         variant="ghost"
@@ -456,8 +356,6 @@ export default function OperatorsPage() {
           </CardContent>
         </Card>
 
-        <OperatorAuditHistory />
-
         <MachineAssignmentModal
           operator={selectedOperator}
           open={isModalOpen}
@@ -473,27 +371,6 @@ export default function OperatorsPage() {
           operator={editOperator}
           open={isEditModalOpen}
           onOpenChange={setIsEditModalOpen}
-        />
-
-        <OperatorConfirmDialogs
-          operatorToRemove={operatorToRemove}
-          operatorToToggle={operatorToToggle}
-          isRemoving={isRemoving}
-          isToggling={isToggling}
-          onRemoveClose={() => setOperatorToRemove(null)}
-          onToggleClose={() => setOperatorToToggle(null)}
-          onRemoveConfirm={() => {
-            if (operatorToRemove) {
-              removeOperator({ operatorId: operatorToRemove.user_id, operatorName: operatorToRemove.full_name });
-              setOperatorToRemove(null);
-            }
-          }}
-          onToggleConfirm={() => {
-            if (operatorToToggle) {
-              toggleActive({ operatorId: operatorToToggle.user_id, operatorName: operatorToToggle.full_name, isActive: !operatorToToggle.is_active });
-              setOperatorToToggle(null);
-            }
-          }}
         />
       </div>
     </MainLayout>
