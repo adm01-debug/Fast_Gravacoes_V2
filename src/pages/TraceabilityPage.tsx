@@ -69,7 +69,7 @@ type SortField = 'lot_number' | 'product_name' | 'quantity' | 'production_date' 
 type SortDir = 'asc' | 'desc';
 
 export default function TraceabilityPage() {
-  usePageTitle("Rastreabilidade | Qualidade + Velocidade");
+  usePageTitle("Rastreabilidade");
   const navigate = useNavigate();
   // A.18.49: filtros na URL (recarregar/Voltar/colar link preserva o filtro).
   const [searchTerm, setSearchTerm] = useUrlState('q');

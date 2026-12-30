@@ -24,7 +24,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useVirtualRows } from '@/hooks/useVirtualRows';
 
 export default function SPCDashboard() {
-  usePageTitle("SPC - Controle Estatístico | Qualidade + Velocidade");
+  usePageTitle("SPC — Controle Estatístico");
   const campoUid = useId();
   const [selectedParameter, setSelectedParameter] = useState<SPCParameter | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);

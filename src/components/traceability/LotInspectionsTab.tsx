@@ -15,6 +15,7 @@ import { uploadOwnedFile } from '@/lib/storage';
 import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { toast } from 'sonner';
 import { validateFileMagicBytes } from '@/lib/file-validation';
+import { EmptyState } from '@/components/ui/empty-state';
 
 const INSPECTION_RESULTS: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' }> = {
   approved: { label: 'Aprovado', variant: 'default' },
@@ -35,9 +36,12 @@ const FORM_VAZIO = {
 interface LotInspectionsTabProps {
   lot: ProductionLot;
   inspections: LotQualityInspection[] | undefined;
+  /** QA.295: quando a leitura das inspecoes falha, nao da para dizer que o lote nao tem inspecao. */
+  erroLeitura?: boolean;
+  onTentarNovamente?: () => void;
 }
 
-export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) {
+export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTentarNovamente }: LotInspectionsTabProps) {
   const campoUid = useId();
   const [showAdd, setShowAdd] = useState(false);
   const [editing, setEditing] = useState<LotQualityInspection | null>(null);
@@ -238,7 +242,15 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
           </CardContent>
         </Card>
       )}
-      {inspections && inspections.length > 0 ? (
+      {erroLeitura ? (
+        <EmptyState
+          variant="error"
+          size="sm"
+          title="N?o foi poss?vel carregar as inspe??es"
+          description="A leitura falhou, ent?o esta aba vazia n?o significa que o lote est? sem inspe??o. Nada foi alterado: tente novamente."
+          action={onTentarNovamente ? { label: 'Tentar novamente', onClick: onTentarNovamente } : undefined}
+        />
+      ) : inspections && inspections.length > 0 ? (
         <div className="space-y-3">
           {inspections.map((insp) => {
             const resultConfig = INSPECTION_RESULTS[insp.result];

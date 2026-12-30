@@ -167,6 +167,7 @@ function FleetHealthSection() {
               <summary className="cursor-pointer text-[11px] font-black uppercase tracking-widest text-muted-foreground">Ver dados em tabela</summary>
               <div className="overflow-x-auto pb-1">
                 <table className="w-full text-[11px]">
+                  <caption className="sr-only">Telemetria por maquina</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase">
                       <th scope="col" className="py-1">Máquina</th>
