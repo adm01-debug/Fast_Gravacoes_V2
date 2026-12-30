@@ -33,24 +33,28 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
   // Mutation to apply a single suggestion
   const applySuggestionMutation = useMutation({
     mutationFn: async (suggestion: LoadBalancingSuggestion): Promise<ApplySuggestionResult> => {
-      const { error } = await supabase
-        .from('jobs')
-        .update({ machine_id: suggestion.suggestedMachineId })
-        .eq('id', suggestion.jobId);
+      try {
+        const { error } = await supabase
+          .from('jobs')
+          .update({ machine_id: suggestion.suggestedMachineId })
+          .eq('id', suggestion.jobId);
 
-      if (error) throw createAppError(error, LOAD_BALANCING_ERROR_CONTEXT.applySuggestion);
+        if (error) throw error;
 
-      return {
-        success: true,
-        jobId: suggestion.jobId,
-        orderNumber: suggestion.orderNumber,
-        fromMachine: suggestion.currentMachineName,
-        toMachine: suggestion.suggestedMachineName,
-      };
+        return {
+          success: true,
+          jobId: suggestion.jobId,
+          orderNumber: suggestion.orderNumber,
+          fromMachine: suggestion.currentMachineName,
+          toMachine: suggestion.suggestedMachineName,
+        };
+      } catch (error) {
+        const appError = createAppError(error, LOAD_BALANCING_ERROR_CONTEXT.applySuggestion);
+        throw error;
+      }
     },
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
       toast.success(`Job ${result.orderNumber} movido`, {
         description: `${result.fromMachine} → ${result.toMachine}`,
       });
@@ -60,33 +64,54 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
     },
   });
 
-  // Mutation to apply multiple suggestions — single upsert instead of N individual updates
+  // Mutation to apply multiple suggestions (parallel execution)
   const applyMultipleSuggestionsMutation = useMutation({
     mutationFn: async (suggestions: LoadBalancingSuggestion[]): Promise<ApplySuggestionResult[]> => {
-      if (suggestions.length === 0) return [];
+      const results = await Promise.all(
+        suggestions.map(async (suggestion): Promise<ApplySuggestionResult> => {
+          try {
+            const { error } = await supabase
+              .from('jobs')
+              .update({ machine_id: suggestion.suggestedMachineId })
+              .eq('id', suggestion.jobId);
 
-      // Single upsert: one round-trip for all job reassignments
-      const { error } = await supabase
-        .from('jobs')
-        .upsert(
-          suggestions.map(s => ({ id: s.jobId, machine_id: s.suggestedMachineId })) as never,
-          { onConflict: 'id' }
-        );
+            if (error) throw error;
 
-      if (error) throw createAppError(error, LOAD_BALANCING_ERROR_CONTEXT.applyMultiple);
+            return {
+              success: true,
+              jobId: suggestion.jobId,
+              orderNumber: suggestion.orderNumber,
+              fromMachine: suggestion.currentMachineName,
+              toMachine: suggestion.suggestedMachineName,
+            };
+          } catch (error) {
+            const appError = createAppError(error, LOAD_BALANCING_ERROR_CONTEXT.applyMultiple);
+            return {
+              success: false,
+              jobId: suggestion.jobId,
+              orderNumber: suggestion.orderNumber,
+              fromMachine: suggestion.currentMachineName,
+              toMachine: suggestion.suggestedMachineName,
+            };
+          }
+        })
+      );
 
-      return suggestions.map(s => ({
-        success: true,
-        jobId: s.jobId,
-        orderNumber: s.orderNumber,
-        fromMachine: s.currentMachineName,
-        toMachine: s.suggestedMachineName,
-      }));
+      return results;
     },
     onSuccess: (results) => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
-      toast.success(`${results.length} job(s) redistribuído(s) com sucesso`);
+
+      const successful = results.filter(r => r.success).length;
+      const failed = results.filter(r => !r.success).length;
+
+      if (successful > 0 && failed === 0) {
+        toast.success(`${successful} job(s) redistribuído(s) com sucesso`);
+      } else if (successful > 0 && failed > 0) {
+        toast.warning(`${successful} sucesso, ${failed} falha(s)`);
+      } else {
+        toast.error('Nenhum job foi redistribuído');
+      }
     },
     onError: (error) => {
       showErrorToast(error, 'Erro ao redistribuir jobs');
@@ -109,9 +134,7 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
       const technique = techniques.find(t => t.id === machine.technique_id);
       if (!technique) return;
 
-      // A.3.27: a capacidade do dia é uma duração (minutos), não um limite de
-      // ocupação (%). `medium_threshold` guarda percentual desde 12/05/2026.
-      const dailyCapacity = DAILY_CAPACITY_MINUTES;
+      const dailyCapacity = technique.medium_threshold || DAILY_CAPACITY_MINUTES;
 
       machineLoads.set(machine.id, {
         machine,
@@ -142,7 +165,7 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
 
     // Calculate occupancy rates
     machineLoads.forEach(load => {
-      const dailyCapacity = DAILY_CAPACITY_MINUTES;
+      const dailyCapacity = load.technique.medium_threshold || DAILY_CAPACITY_MINUTES;
       load.occupancyRate = Math.min(100, (load.scheduledMinutes / dailyCapacity) * 100);
       load.availableMinutes = Math.max(0, dailyCapacity - load.scheduledMinutes);
     });
@@ -264,7 +287,5 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
     applyAllForTechnique,
     applyAllSuggestions,
     isApplying: applySuggestionMutation.isPending || applyMultipleSuggestionsMutation.isPending,
-    // indice da sugestao sendo aplicada (para o spinner da linha certa)
-    applyingSuggestion: applySuggestionMutation.isPending ? applySuggestionMutation.variables : undefined,
   };
 }
