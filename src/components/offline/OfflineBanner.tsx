@@ -89,7 +89,7 @@ export function ConnectionStatus({ showLabel = false }: { showLabel?: boolean })
           />
         )}
         {pendingActions.length > 0 && (
-          <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-orange-500 text-[10px] font-bold flex items-center justify-center text-white">
+          <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-orange-500 text-xs font-bold flex items-center justify-center text-white">
             {pendingActions.length}
           </span>
         )}

@@ -4,44 +4,10 @@
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useCallback, useEffect } from 'react';
+import { publishPreferences } from '../lib/notificationPreferencesStore';
+import type { NotificationChannel, NotificationCategory, DNDSchedule, DigestSettings, NotificationPreferences } from '../types/preferences';
 
-export interface NotificationChannel {
-  email: boolean;
-  push: boolean;
-  inApp: boolean;
-}
-
-export interface NotificationCategory {
-  id: string;
-  label: string;
-  enabled: boolean;
-  channels: NotificationChannel;
-}
-
-export interface DNDSchedule {
-  enabled: boolean;
-  startHour: number;
-  startMinute: number;
-  endHour: number;
-  endMinute: number;
-  days: number[]; // 0=Sun, 6=Sat
-}
-
-export interface DigestSettings {
-  enabled: boolean;
-  frequency: 'daily' | 'weekly';
-  hour: number;
-  day?: number; // 0=Sun for weekly
-}
-
-export interface NotificationPreferences {
-  categories: NotificationCategory[];
-  dnd: DNDSchedule;
-  digest: DigestSettings;
-  groupSimilar: boolean;
-  soundEnabled: boolean;
-  vibrationEnabled: boolean;
-}
+export type { NotificationChannel, NotificationCategory, DNDSchedule, DigestSettings, NotificationPreferences } from '../types/preferences';
 
 const DEFAULT_CATEGORIES: NotificationCategory[] = [
   { id: 'job_status', label: 'Mudanças de Status de Job', enabled: true, channels: { email: false, push: true, inApp: true } },
@@ -74,6 +40,16 @@ const DEFAULT_PREFERENCES: NotificationPreferences = {
   groupSimilar: true,
   soundEnabled: true,
   vibrationEnabled: true,
+  realtimeAlerts: {
+    delayedJobs: true,
+    lowBuffer: true,
+    criticalBuffer: true,
+    bottleneck: true,
+    statusChanges: false,
+    productionComplete: false,
+    goalAlerts: true,
+    oeeAlerts: true,
+  },
 };
 
 const STORAGE_KEY = 'notification-preferences';
@@ -86,7 +62,14 @@ export function useNotificationPreferences() {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
-        setPreferences({ ...DEFAULT_PREFERENCES, ...parsed });
+        const merged = {
+          ...DEFAULT_PREFERENCES,
+          ...parsed,
+          // Chave gravada por versão anterior pode não ter este bloco.
+          realtimeAlerts: { ...DEFAULT_PREFERENCES.realtimeAlerts, ...(parsed.realtimeAlerts ?? {}) },
+        };
+        setPreferences(merged);
+        publishPreferences(merged);
       }
     } catch {
       // Use defaults
@@ -95,8 +78,20 @@ export function useNotificationPreferences() {
 
   const persist = useCallback((prefs: NotificationPreferences) => {
     setPreferences(prefs);
+    // Publica para os ouvintes de tempo real, que decidem fora do render.
+    publishPreferences(prefs);
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs)); } catch { /* quota exceeded or private browsing */ }
   }, []);
+
+  const toggleRealtimeAlert = useCallback(
+    (key: keyof NotificationPreferences['realtimeAlerts']) => {
+      persist({
+        ...preferences,
+        realtimeAlerts: { ...preferences.realtimeAlerts, [key]: !preferences.realtimeAlerts[key] },
+      });
+    },
+    [preferences, persist]
+  );
 
   const updateCategory = useCallback(
     (categoryId: string, updates: Partial<NotificationCategory>) => {
@@ -190,6 +185,7 @@ export function useNotificationPreferences() {
     toggleGroupSimilar,
     toggleSound,
     toggleVibration,
+    toggleRealtimeAlert,
     isDNDActive,
     shouldNotify,
     resetToDefaults,
