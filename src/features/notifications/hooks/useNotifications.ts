@@ -62,9 +62,8 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
 
   // Escopo de conta: sem o id na chave, o cache do historico sobrevive a um
   // logout/login no mesmo navegador e o proximo usuario veria os avisos do anterior.
-  // Etapa 291: o `catch` devolvia lista vazia e o erro virava "nenhuma
-  // notificação" — o usuario nao sabia se nao tinha aviso ou se a consulta
-  // falhou. A Central usa `isError`/`error` para mostrar o erro e "Tentar de novo".
+  // A.10.48: o erro sobe (nao vira lista vazia) e a Central usa `isError`/`error`
+  // para mostrar o erro e "Tentar de novo" em vez de "nenhuma notificação".
   const { data: notifications = [], isLoading, isError, error } = useQuery({
     queryKey: ['notifications', { limit, unreadOnly, userId }],
     enabled: !!userId,
@@ -123,8 +122,11 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
             metadata,
           };
         });
-      } catch {
-        return EMPTY_NOTIFICATIONS;
+      } catch (erro) {
+        // A.10.48: engolir a falha aqui fazia `isError` nunca ficar true e a
+        // Central mostrar "nenhuma notificação" em vez de "Tentar de novo".
+        logger.error('Erro ao carregar notificações', erro, 'useNotifications');
+        throw erro;
       }
     },
   });
