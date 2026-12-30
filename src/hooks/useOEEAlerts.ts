@@ -2,27 +2,21 @@ import { useOEE } from './useOEE';
 import { useBusinessConfig } from './useBusinessConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { useEffect, useRef, useCallback } from 'react';
-import { startOfDay, endOfDay } from 'date-fns';
 import { logger } from '@/lib/logger';
 import { usePushNotifications } from './usePushNotifications';
 import { useNotificationSounds } from './useNotificationSounds';
 import { toast } from 'sonner';
-import { createAppError } from '@/lib/errorHandling';
 
 const CONTEXT = 'useOEEAlerts';
 
 export function useOEEAlerts() {
-  const { data: oeeData } = useOEE(1, 0, { startDate: startOfDay(new Date()), endDate: endOfDay(new Date()) }); // Check current day OEE strictly
+  const { data: oeeData } = useOEE(1, 0); // Check current day OEE
   const { getConfig } = useBusinessConfig();
   const lastAlertsRef = useRef<Record<string, number>>({});
-  const lastOEEValueRef = useRef<Record<string, number>>({}); // Track last seen values to detect drops
   const { sendNotification } = usePushNotifications();
   const { playBottleneckAlert } = useNotificationSounds();
 
   const checkMetric = useCallback(async (machine: any, name: string, value: number, warningThreshold: number, criticalThreshold?: number) => {
-    const prefs = localStorage.getItem('notification-preferences');
-    const oeeAlertsEnabled = prefs ? JSON.parse(prefs).oeeAlerts !== false : true;
-    if (!oeeAlertsEnabled) return;
     // Logic to prevent alert spam: only alert once every 4 hours per metric/machine
     const now = Date.now();
     const throttleMs = 4 * 60 * 60 * 1000;
@@ -79,8 +73,7 @@ export function useOEEAlerts() {
         lastAlertsRef.current[alertKey] = now;
         logger.info(`Alert triggered for ${machine.machineName}: ${name} is ${value}%`, { machine: machine.machineName, metric: name, value }, CONTEXT);
       } catch (err) {
-        const appError = createAppError(err, { context: CONTEXT, machine: machine.machineName, metric: name });
-        logger.error(`Failed to send KPI alert for ${machine.machineName}`, appError, CONTEXT);
+        logger.error(`Failed to send KPI alert for ${machine.machineName}`, err, CONTEXT);
       }
     }
   }, [sendNotification, playBottleneckAlert]);
@@ -98,12 +91,6 @@ export function useOEEAlerts() {
       },
       performance: {
         warning: Number(getConfig('performance_threshold_warning', 75)),
-      },
-      speed: {
-        warning: Number(getConfig('speed_threshold_warning', 80)),
-      },
-      quality: {
-        warning: Number(getConfig('quality_threshold_warning', 95)),
       }
     };
 
@@ -112,20 +99,6 @@ export function useOEEAlerts() {
       checkMetric(machine, 'OEE', machine.oee, thresholds.oee.warning, thresholds.oee.critical);
       checkMetric(machine, 'Disponibilidade', machine.availability, thresholds.availability.warning);
       checkMetric(machine, 'Performance', machine.performance, thresholds.performance.warning);
-      checkMetric(machine, 'Qualidade', machine.quality, thresholds.quality.warning);
-      
-      // Speed check (using performance as proxy)
-      checkMetric(machine, 'Velocidade', machine.performance, thresholds.speed.warning);
-
-      // DROP DETECTION: If OEE drops more than 10% compared to last check within the same session
-      const lastVal = lastOEEValueRef.current[machine.machineId];
-      if (lastVal !== undefined && lastVal - machine.oee > 10) {
-        toast.error(`⚠️ QUEDA DE PERFORMANCE: ${machine.machineName}`, {
-          description: `OEE caiu de ${lastVal.toFixed(1)}% para ${machine.oee.toFixed(1)}%`,
-          duration: 0, // Persistent until closed
-        });
-      }
-      lastOEEValueRef.current[machine.machineId] = machine.oee;
     });
   }, [oeeData, getConfig, checkMetric]);
 

@@ -2,7 +2,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useEffect, useMemo } from 'react';
 import { showErrorToast, createAppError, createMutationErrorHandler } from '@/lib/errorHandling';
-import { QUERY_KEYS, STALE_TIMES } from '@/lib/queryConfig';
 
 // Error context for debugging
 const JOBS_ERROR_CONTEXT = {
@@ -65,35 +64,47 @@ export interface DbMachine {
   is_active: boolean;
 }
 
-// Re-export constants for backward compatibility
-export const STATIC_STALE_TIME = STALE_TIMES.STATIC;
-export const JOBS_STALE_TIME = STALE_TIMES.DYNAMIC;
+// Stale time configuration
+const STATIC_STALE_TIME = 5 * 60 * 1000; // 5 minutes for techniques/machines
+const JOBS_STALE_TIME = 30 * 1000; // 30 seconds for jobs
 
 export function useTechniques() {
   const queryClient = useQueryClient();
 
   const query = useQuery({
-    queryKey: QUERY_KEYS.TECHNIQUES,
+    queryKey: ['techniques'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('techniques')
-        .select('*')
-        .order('name');
+      try {
+        const { data, error } = await supabase
+          .from('techniques')
+          .select('*')
+          .order('name');
 
-      if (error) {
-        throw createAppError(error, JOBS_ERROR_CONTEXT.hooks.techniques);
+        if (error) throw error;
+        return data as DbTechnique[];
+      } catch (error) {
+        const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.techniques);
+        throw error;
       }
-      return data as DbTechnique[];
     },
     staleTime: STATIC_STALE_TIME,
   });
 
+  // Subscribe to realtime updates only once per queryClient
   useEffect(() => {
     const channel = supabase
       .channel('techniques-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'techniques' }, () => {
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES });
-      })
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'techniques'
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['techniques'] });
+        }
+      )
       .subscribe();
 
     return () => {
@@ -108,28 +119,40 @@ export function useMachines() {
   const queryClient = useQueryClient();
 
   const query = useQuery({
-    queryKey: QUERY_KEYS.MACHINES,
+    queryKey: ['machines'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('machines')
-        .select('*')
-        .eq('is_active', true)
-        .order('code');
+      try {
+        const { data, error } = await supabase
+          .from('machines')
+          .select('*')
+          .eq('is_active', true)
+          .order('code');
 
-      if (error) {
-        throw createAppError(error, JOBS_ERROR_CONTEXT.hooks.machines);
+        if (error) throw error;
+        return data as DbMachine[];
+      } catch (error) {
+        const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.machines);
+        throw error;
       }
-      return data as DbMachine[];
     },
     staleTime: STATIC_STALE_TIME,
   });
 
+  // Subscribe to realtime updates
   useEffect(() => {
     const channel = supabase
       .channel('machines-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'machines' }, () => {
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MACHINES });
-      })
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'machines'
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['machines'] });
+        }
+      )
       .subscribe();
 
     return () => {
@@ -144,27 +167,39 @@ export function useJobs() {
   const queryClient = useQueryClient();
 
   const query = useQuery({
-    queryKey: QUERY_KEYS.JOBS,
+    queryKey: ['jobs'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('jobs')
-        .select('*')
-        .order('created_at', { ascending: false });
+      try {
+        const { data, error } = await supabase
+          .from('jobs')
+          .select('*')
+          .order('created_at', { ascending: false });
 
-      if (error) {
-        throw createAppError(error, JOBS_ERROR_CONTEXT.hooks.jobs);
+        if (error) throw error;
+        return data as DbJob[];
+      } catch (error) {
+        const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.jobs);
+        throw error;
       }
-      return data as DbJob[];
     },
     staleTime: JOBS_STALE_TIME,
   });
 
+  // Subscribe to realtime updates
   useEffect(() => {
     const channel = supabase
       .channel('jobs-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'jobs' }, () => {
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-      })
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'jobs'
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['jobs'] });
+        }
+      )
       .subscribe();
 
     return () => {

@@ -7,7 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { Loader2, Moon, Sun, KeyRound } from 'lucide-react';
@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { useTheme } from 'next-themes';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { AuthLoginForm } from '@/components/auth/AuthLoginForm';
+import { AuthSignupForm } from '@/components/auth/AuthSignupForm';
 import { MFALoginVerification } from '@/components/auth/MFALoginVerification';
 import { AuthErrorBoundary } from '@/components/auth/AuthErrorBoundary';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -25,15 +26,20 @@ const ORANGE = '#FF5A1F';
 export default function AuthPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { signIn, user } = useAuth();
+  const { signIn, signUp, user } = useAuth();
   const { theme, setTheme } = useTheme();
 
   const loginSchema = z.object({ email: z.string().email(t('auth.invalidEmail')), password: z.string().min(6, t('auth.passwordMinLength', { min: 6 })) });
+  const signupSchema = z.object({ fullName: z.string().min(2, t('validation.minLength', { min: 2 })), email: z.string().email(t('auth.invalidEmail')), password: z.string().min(6, t('auth.passwordMinLength', { min: 6 })), confirmPassword: z.string() }).refine(data => data.password === data.confirmPassword, { message: t('auth.passwordMismatch'), path: ['confirmPassword'] });
 
   const [isLoading, setIsLoading] = useState(false);
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
+  const [signupName, setSignupName] = useState('');
+  const [signupEmail, setSignupEmail] = useState('');
+  const [signupPassword, setSignupPassword] = useState('');
+  const [signupConfirmPassword, setSignupConfirmPassword] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
@@ -83,12 +89,19 @@ export default function AuthPage() {
     toast.success(t('auth.resetRequestSent', 'Solicitação enviada! Aguarde aprovação do gestor.')); setShowForgotPassword(false); setForgotEmail(''); setIsSendingReset(false);
   };
 
+  const handleSignup = async (e: React.FormEvent) => {
+    e.preventDefault(); setErrors({});
+    try { signupSchema.parse({ fullName: signupName, email: signupEmail, password: signupPassword, confirmPassword: signupConfirmPassword }); } catch (err) { if (err instanceof z.ZodError) { const fe: Record<string, string> = {}; err.errors.forEach(e => { if (e.path[0]) fe[`signup_${e.path[0]}`] = e.message; }); setErrors(fe); return; } }
+    setIsLoading(true); const { error } = await signUp(signupEmail, signupPassword, signupName);
+    if (error) { toast.error(t('errors.generic')); setIsLoading(false); return; }
+    toast.success(t('common.success')); setIsLoading(false);
+  };
 
   return (
     <AuthErrorBoundary>
       <Helmet>
-        <title>{t('auth.login')} | FAST GRAVAÇÕES</title>
-        <meta name="description" content="Acesse o sistema FAST GRAVAÇÕES para gerenciar sua produção industrial." />
+        <title>{t('auth.login')} | Fast Gravações</title>
+        <meta name="description" content="Acesse o sistema Fast Gravações para gerenciar sua produção industrial." />
       </Helmet>
 
       <div className="min-h-screen w-full flex bg-[#050505] text-white font-display selection:bg-[#FF5A1F]/30">
@@ -101,7 +114,7 @@ export default function AuthPage() {
             <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="flex items-center gap-3">
               <div className="w-11 h-11 bg-[#FF5A1F] grid place-items-center font-black text-xl rounded-md text-white">F</div>
               <div>
-                <h1 className="text-base font-extrabold tracking-tight uppercase leading-none">FAST GRAVAÇÕES</h1>
+                <h1 className="text-base font-extrabold tracking-tight uppercase leading-none">Fast Gravações</h1>
                 <p className="text-[10px] text-zinc-500 tracking-[0.2em] font-medium uppercase mt-1">Sistema de Produção</p>
               </div>
             </motion.div>
@@ -142,7 +155,7 @@ export default function AuthPage() {
           {/* Mobile brand */}
           <div className="lg:hidden flex items-center gap-2 mb-10">
             <div className="w-9 h-9 bg-[#FF5A1F] grid place-items-center font-black rounded-md">F</div>
-            <span className="font-extrabold tracking-tight uppercase">FAST GRAVAÇÕES</span>
+            <span className="font-extrabold tracking-tight uppercase">Fast Gravações</span>
           </div>
 
           {/* Top utility */}
@@ -167,12 +180,21 @@ export default function AuthPage() {
                     <p className="text-zinc-500 text-sm">Acesse sua conta para gerenciar as máquinas.</p>
                   </div>
 
-                  <div className="w-full">
-                    <AuthLoginForm loginEmail={loginEmail} loginPassword={loginPassword} rememberMe={rememberMe} isLoading={isLoading} socialLoading={socialLoading} errors={errors} onEmailChange={setLoginEmail} onPasswordChange={setLoginPassword} onRememberMeChange={setRememberMe} onSubmit={handleLogin} onGoogleLogin={handleGoogleLogin} onForgotPassword={() => setShowForgotPassword(true)} />
-                  </div>
+                  <Tabs defaultValue="login" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2 mb-8 h-11 p-1 rounded-lg bg-white/5 border border-white/5">
+                      <TabsTrigger value="login" className="rounded-md font-semibold text-sm data-[state=active]:bg-white/10 data-[state=active]:text-white data-[state=active]:shadow-sm text-zinc-500">{t('auth.login')}</TabsTrigger>
+                      <TabsTrigger value="signup" className="rounded-md font-semibold text-sm data-[state=active]:bg-white/10 data-[state=active]:text-white data-[state=active]:shadow-sm text-zinc-500">{t('auth.register')}</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="login">
+                      <AuthLoginForm loginEmail={loginEmail} loginPassword={loginPassword} rememberMe={rememberMe} isLoading={isLoading} socialLoading={socialLoading} errors={errors} onEmailChange={setLoginEmail} onPasswordChange={setLoginPassword} onRememberMeChange={setRememberMe} onSubmit={handleLogin} onGoogleLogin={handleGoogleLogin} onForgotPassword={() => setShowForgotPassword(true)} />
+                    </TabsContent>
+                    <TabsContent value="signup">
+                      <AuthSignupForm signupName={signupName} signupEmail={signupEmail} signupPassword={signupPassword} signupConfirmPassword={signupConfirmPassword} isLoading={isLoading} errors={errors} onNameChange={setSignupName} onEmailChange={setSignupEmail} onPasswordChange={setSignupPassword} onConfirmPasswordChange={setSignupConfirmPassword} onSubmit={handleSignup} />
+                    </TabsContent>
+                  </Tabs>
 
                   <footer className="mt-16 text-center">
-                    <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-mono">© {new Date().getFullYear()} FAST GRAVAÇÕES • Indústria 4.0</p>
+                    <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-mono">© {new Date().getFullYear()} Fast Gravações • Indústria 4.0</p>
                   </footer>
                 </motion.div>
               )}
