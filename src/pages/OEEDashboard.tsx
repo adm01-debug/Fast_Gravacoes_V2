@@ -343,7 +343,7 @@ const OEEDashboard = memo(function OEEDashboard() {
                <Badge className="bg-primary text-primary-foreground border-none text-[8px] font-black uppercase tracking-tighter px-1.5 py-0 h-4">Industrial Intelligence</Badge>
                <div className="h-px w-12 bg-primary/20" />
             </div>
-            <h1 className="text-display-lg flex items-center gap-3 tracking-tighter">
+            <h1 className="text-2xl md:text-4xl font-black font-display flex items-center gap-3 tracking-tighter">
               <span className="text-primary italic">FAST</span> GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
             </h1>
             <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1 opacity-70">
@@ -789,7 +789,7 @@ const OEEDashboard = memo(function OEEDashboard() {
                 <Suspense fallback={<div className="h-48 animate-pulse bg-muted rounded-xl" />}>
                   {machineId !== 'all' ? (
                     <OEECalculationAudit 
-                      machine={data.byMachine.find(m => m.machineId === machineId) as (typeof data.byMachine)[number]} 
+                      machine={data.byMachine.find(m => m.machineId === machineId)!} 
                     />
                   ) : (
                     <OEECalculationAudit 
@@ -1141,7 +1141,7 @@ const OEEDashboard = memo(function OEEDashboard() {
                     <p className="text-sm text-muted-foreground max-w-[200px]">
                        A excelência operacional da FAST GRAVAÇÕES é monitorada em tempo real com inteligência Studio.
                     </p>
-                    <div className="mt-6 text-title font-black text-6xl opacity-10 select-none">FAST</div>
+                    <div className="mt-6 font-display font-black text-6xl opacity-10 select-none">FAST</div>
                  </Card>
               </div>
             </div>
