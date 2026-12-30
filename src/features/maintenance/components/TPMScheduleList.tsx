@@ -68,7 +68,7 @@ export function TPMScheduleList({
       <CardContent>
         {schedules.length > 0 ? (
           <div className="rounded-md border border-border/50 overflow-hidden">
-            <Table caption="Cronograma de manutencoes TPM">
+            <Table>
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <TableHead>Manutenção</TableHead>
