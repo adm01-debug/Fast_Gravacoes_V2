@@ -3,19 +3,14 @@
  * Prevents illegal state changes (e.g. "finished" → "queue").
  */
 
-export type JobStatus =
-  | 'queue'
-  | 'scheduled'
-  | 'ready'
-  | 'production'
-  | 'paused'
-  | 'delayed'
-  | 'finished'
-  | 'cancelled'
-  | 'rework'
-  | 'buffer';
+import type { JobStatus } from '../types/job.schema';
 
-const TRANSITIONS: Record<JobStatus, JobStatus[]> = {
+// Etapa 109: 'buffer' e 'packaging' continuam no CHECK de jobs.status (histórico),
+// mas nada grava esses valores — a embalagem é a tabela própria packaging_tasks,
+// criada pelo gatilho on_job_finished_create_packaging_task quando a OS vai para
+// 'finished'. Sem origem nem destino, saíram do mapa: 'finished' é terminal e
+// qualquer transição para os dois estados é recusada.
+const TRANSITIONS: Partial<Record<JobStatus, JobStatus[]>> = {
   queue: ['scheduled', 'ready', 'cancelled'],
   scheduled: ['ready', 'production', 'queue', 'cancelled'],
   ready: ['production', 'scheduled', 'queue', 'cancelled'],
@@ -23,9 +18,8 @@ const TRANSITIONS: Record<JobStatus, JobStatus[]> = {
   paused: ['production', 'cancelled'],
   delayed: ['production', 'cancelled'],
   rework: ['production', 'finished', 'cancelled'],
-  buffer: ['ready', 'scheduled', 'cancelled'],
-  finished: [], // terminal
-  cancelled: ['queue'], // allow re-queue
+  finished: [],
+  cancelled: ['queue'],
 };
 
 export function canTransition(from: JobStatus, to: JobStatus): boolean {
