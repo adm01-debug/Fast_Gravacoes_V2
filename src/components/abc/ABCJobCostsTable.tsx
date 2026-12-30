@@ -42,7 +42,7 @@ export function ABCJobCostsTable({
       <CardContent>
         {sortedSummaries.length > 0 ? (
           <div className="rounded-md border border-border/50 overflow-hidden">
-            <Table>
+            <Table caption="Custos por pedido (curva ABC)">
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <TableHead>Pedido</TableHead>
@@ -85,8 +85,7 @@ export function ABCJobCostsTable({
                     <TableCell className="text-center">
                       <Button
                         variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
+                        size="icon-sm"
                         onClick={() => onRecalculate(summary.job_id)}
                       >
                         <RefreshCw className="h-4 w-4" />
