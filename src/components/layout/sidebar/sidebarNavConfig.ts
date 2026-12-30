@@ -1,9 +1,9 @@
 import {
-  Calendar, CalendarDays, CalendarRange, LayoutGrid, List, AlertTriangle, Users, Home,
-  BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode,
+  Calendar, CalendarDays, CalendarRange, LayoutGrid, List, AlertTriangle, Settings, Users, Home,
+  BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode, RefreshCw,
   BookOpen, Palette, Download, Bell, ArrowRightLeft, Package, Activity,
   Trophy, BatteryCharging, FileText, Cog, TrendingUp, Cpu, UserCircle, ShieldCheck, Archive,
-  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield, ClipboardCheck, Settings
+  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield, ClipboardCheck
 } from 'lucide-react';
 import { NavGroup } from './NavGroupComponent';
 import { NavItem } from './NavButton';
@@ -124,6 +124,7 @@ export const adminNavItems: NavItem[] = [
   // Dispara milhares de chamadas reais à edge function webhook-handler (que não
   // tem modo de simulação), por isso fica restrito ao coordenador.
   { icon: FlaskConical, label: ROUTE_LABELS['/simulation'], href: '/simulation', allowedRoles: STAFF_ONLY },
+  { icon: RefreshCw, label: ROUTE_LABELS['/integrations/bitrix24'], href: '/integrations/bitrix24', allowedRoles: COORD_ONLY },
   { icon: Palette, label: ROUTE_LABELS['/design-system'], href: '/design-system', allowedRoles: ALL_ROLES },
   { icon: Download, label: ROUTE_LABELS['/install'], href: '/install', allowedRoles: ALL_ROLES },
 ];
