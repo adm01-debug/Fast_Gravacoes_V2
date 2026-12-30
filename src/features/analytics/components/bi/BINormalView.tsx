@@ -9,7 +9,7 @@ import {
 import {
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
   LineChart as RechartsLineChart, Line,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, asNumber
 } from '@/lib/recharts';
 import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
@@ -17,6 +17,7 @@ import { BIEmptyState } from './BIEmptyState';
 import { BIStatCard } from './BIStatCard';
 import { useABCCosts } from '@/hooks/useABCCosts';
 import { useVirtualRows } from '@/hooks/useVirtualRows';
+import { formatarNumero } from '@/lib/format';
 
 
 const CHART_COLORS = {
@@ -70,7 +71,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
       {/* Primary KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <BIStatCard onClick={() => onDrillDown('VISÃO OEE', biMetrics.periodJobsList)} title="OEE Geral" value={`${oeeData.overallOEE.toFixed(1)}%`} subtitle="Eficiência Global dos Equipamentos" icon={Gauge} variant={oeeData.overallOEE >= 85 ? 'success' : oeeData.overallOEE >= 65 ? 'warning' : 'danger'} />
-        <BIStatCard onClick={() => onDrillDown('TAXA DE PERDA', biMetrics.periodJobsList.filter(j => (j.lost_pieces || 0) > 0))} title="Taxa de Perda" value={`${biMetrics.periodLossRate.toFixed(2)}%`} subtitle={`${biMetrics.periodLostPieces.toLocaleString()} peças perdidas`} icon={Target} variant={biMetrics.periodLossRate <= 5 ? 'success' : biMetrics.periodLossRate <= 10 ? 'warning' : 'danger'} />
+        <BIStatCard onClick={() => onDrillDown('TAXA DE PERDA', biMetrics.periodJobsList.filter(j => (j.lost_pieces || 0) > 0))} title="Taxa de Perda" value={`${formatarNumero(biMetrics.periodLossRate, 2)}%`} subtitle={`${biMetrics.periodLostPieces.toLocaleString()} peças perdidas`} icon={Target} variant={biMetrics.periodLossRate <= 5 ? 'success' : biMetrics.periodLossRate <= 10 ? 'warning' : 'danger'} />
         <BIStatCard onClick={() => onDrillDown('RECEITA ESTIMADA', biMetrics.periodJobsList.filter(j => j.status === 'finished'))} title="Receita Estimada" value={receitaEstimada} subtitle={averageUnitCost > 0 ? 'Peças concluídas × custo unitário ABC' : 'Calcule o custo ABC para estimar a receita'} icon={TrendingUp} variant="success" />
         <BIStatCard onClick={() => onDrillDown('PEDIDOS PRODUZIDOS', biMetrics.periodJobsList.filter(j => j.status === 'finished'))} title="Peças Produzidas" value={biMetrics.periodCompletedPieces.toLocaleString()} subtitle="Volume total finalizado" icon={Package} variant="success" />
 
@@ -222,7 +223,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                   outerRadius={100}
                   paddingAngle={2}
                   dataKey="value"
-                  label={({ name, percent }: { name: string; percent: number }) => `${name} (${(percent * 100).toFixed(0)}%)`}
+                  label={({ name, percent }) => `${name} (${((percent ?? 0) * 100).toFixed(0)}%)`}
                   labelLine={false}
                   onClick={(data: { name?: string }) => {
                     if (data && data.name) {
@@ -348,7 +349,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                 <XAxis dataKey="date" tickFormatter={(value: string) => format(parseISO(value), 'dd/MM')} tick={{ fill: 'hsl(var(--muted-foreground))' }} />
                 <YAxis domain={[0, 100]} tick={{ fill: 'hsl(var(--muted-foreground))' }} />
-                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} labelFormatter={(label: string) => format(parseISO(label), 'dd/MM/yyyy')} formatter={(value: number) => [`${value.toFixed(1)}%`]} />
+                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} labelFormatter={(label) => format(parseISO(String(label)), 'dd/MM/yyyy')} formatter={(value) => [`${asNumber(value).toFixed(1)}%`]} />
                 <Line type="monotone" dataKey="oee" stroke={CHART_COLORS.primary} strokeWidth={3} dot={{ r: 4, fill: CHART_COLORS.primary }} name="OEE" />
                 <Line type="monotone" dataKey="quality" stroke={CHART_COLORS.success} strokeWidth={2} strokeDasharray="5 5" dot={false} name="Qualidade" />
                 <Line type="monotone" dataKey={() => 85} stroke={CHART_COLORS.warning} strokeWidth={1} strokeDasharray="10 5" dot={false} name="Meta" />
