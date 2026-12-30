@@ -90,7 +90,8 @@ function ToastItem({
   title,
   description,
   type = "default",
-  duration = 5000,
+  // Mesma duracao do sonner (src/components/ui/sonner.tsx): 4s.
+  duration = 4000,
   onUndo,
   undoLabel = "Desfazer",
   action,
@@ -297,8 +298,12 @@ interface ToastContainerProps {
   maxToasts?: number;
 }
 
+// A.18.76: eram dois sistemas de aviso com cantos diferentes — o sonner
+// (avisos do sistema) no canto superior direito e estes cartões no inferior.
+// Quem lia a tela precisava procurar em dois lugares. Agora ambos usam o
+// mesmo canto e a mesma duração.
 export function ToastContainer({
-  position = "bottom-right",
+  position = "top-right",
   maxToasts = 5,
 }: ToastContainerProps) {
   const [toasts, setToasts] = React.useState<UndoableToast[]>([]);
