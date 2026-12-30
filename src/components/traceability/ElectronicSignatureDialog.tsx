@@ -88,14 +88,13 @@ export function ElectronicSignatureDialog({
                   return;
                 }
 
-      // Etapa 218: security_events so aceita escrita da edge function security-alert,
-      // que vincula o dono ao JWT e valida event_type/severity.
-      await supabase.functions.invoke('security-alert', {
-        body: {
-          event_type: 'electronic_signature',
-          severity: 'info',
-          details: { reason, ...operationMetadata, resultado: 'aplicado', lotes_aplicados: result.appliedIds },
-        },
+      await supabase.from('security_events').insert({
+        event_type: 'electronic_signature',
+        severity: 'info',
+        user_id: user.id,
+        user_email: user.email,
+                  details: { reason, ...operationMetadata, resultado: 'aplicado', lotes_aplicados: result.appliedIds },
+        user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
       });
 
       setIsSubmitting(false);
@@ -155,7 +154,7 @@ export function ElectronicSignatureDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button onClick={handleConfirm} disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="gap-2">
+          <Button onClick={handleConfirm} disabled={isSubmitting} className="gap-2">
             {isSubmitting ? "Processando..." : actionLabel}
           </Button>
         </DialogFooter>
