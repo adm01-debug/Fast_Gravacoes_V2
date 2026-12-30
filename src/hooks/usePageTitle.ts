@@ -44,7 +44,6 @@ const ROUTE_TITLES: Record<string, string> = {
   '/integrations/bitrix24': 'Integração Bitrix24',
   '/settings': 'Configurações',
   '/security': 'Segurança',
-  '/code-quality': 'Qualidade de Código',
   '/admin/telemetria': 'Telemetria',
   '/kiosk': 'Kiosk',
   '/install': 'Instalar App',
