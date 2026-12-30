@@ -83,9 +83,9 @@ export default function EfficiencyDashboard() {
             >
               <Command className="h-3 w-3" />K para buscar
             </Badge>
-            <Button variant="outline" size="sm" className="gap-1.5 sm:gap-2 text-xs sm:text-sm"><History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />Histórico</Button>
+            {/* Etapa 084: "Historico" e "Otimizar" nao tinham acao nem destino.
+                O historico de alertas de eficiencia e o widget da propria pagina. */}
             <VoiceButton className="no-export" />
-            <Button size="sm" className="gap-1.5 sm:gap-2 gradient-primary text-xs sm:text-sm"><TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />Otimizar</Button>
           </div>
         </div>
 
