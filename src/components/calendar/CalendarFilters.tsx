@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
-import { DbJob, DbTechnique, DbMachine } from '@/features/jobs';
+import { DbJob, DbTechnique, DbMachine } from '@/hooks/useJobs';
 import {
   CalendarFilterState,
   statusLabels,
@@ -31,22 +31,43 @@ interface CalendarFiltersProps {
   onClear: () => void;
 }
 
-interface FilterSectionProps {
-  title: string;
-  items: { value: string; label: string; color?: string }[];
-  selected: string[];
-  onItemToggle: (v: string) => void;
-}
+export function CalendarFilters({
+  filters,
+  jobs,
+  techniques,
+  machines,
+  activeCount,
+  onToggle,
+  onUpdate,
+  onClear,
+}: CalendarFiltersProps) {
+  const [open, setOpen] = useState(false);
 
-function FilterSection({ title, items, selected, onItemToggle }: FilterSectionProps) {
-  return (
+  const uniqueClients = useMemo(() => {
+    return Array.from(new Set(jobs.map((j) => j.client))).sort();
+  }, [jobs]);
+
+  const statusEntries = Object.entries(statusLabels) as [JobStatus, string][];
+  const priorityEntries = Object.entries(PRIORITY_LABELS);
+
+  const Section = ({
+    title,
+    items,
+    selected,
+    onItemToggle,
+  }: {
+    title: string;
+    items: { value: string; label: string; color?: string }[];
+    selected: string[];
+    onItemToggle: (v: string) => void;
+  }) => (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <Label className="text-xs uppercase tracking-wide text-muted-foreground">{title}</Label>
         {selected.length > 0 && (
           <button
             onClick={() => selected.forEach(onItemToggle)}
-            className="text-xs text-muted-foreground hover:text-foreground"
+            className="text-[10px] text-muted-foreground hover:text-foreground"
           >
             limpar
           </button>
@@ -79,25 +100,6 @@ function FilterSection({ title, items, selected, onItemToggle }: FilterSectionPr
       </div>
     </div>
   );
-}
-
-export function CalendarFilters({
-  filters,
-  jobs,
-  techniques,
-  activeCount,
-  onToggle,
-  onUpdate,
-  onClear,
-}: CalendarFiltersProps) {
-  const [open, setOpen] = useState(false);
-
-  const uniqueClients = useMemo(() => {
-    return Array.from(new Set(jobs.map((j) => j.client))).sort();
-  }, [jobs]);
-
-  const statusEntries = Object.entries(statusLabels) as [JobStatus, string][];
-  const priorityEntries = Object.entries(PRIORITY_LABELS);
 
   return (
     <div className="flex items-center gap-2 flex-wrap">
@@ -124,7 +126,7 @@ export function CalendarFilters({
             <Filter className="h-3.5 w-3.5" />
             Filtros
             {activeCount > 0 && (
-              <Badge className="h-5 min-w-5 px-1 bg-primary text-primary-foreground text-xs">
+              <Badge className="h-4 min-w-4 px-1 bg-primary text-primary-foreground text-[10px]">
                 {activeCount}
               </Badge>
             )}
@@ -139,21 +141,21 @@ export function CalendarFilters({
           </div>
           <ScrollArea className="max-h-[60vh]">
             <div className="p-3 space-y-4">
-              <FilterSection
+              <Section
                 title="Técnicas"
                 items={techniques.map((t) => ({ value: t.id, label: t.short_name || t.name, color: t.color }))}
                 selected={filters.techniques}
                 onItemToggle={(v) => onToggle('techniques', v)}
               />
               <Separator />
-              <FilterSection
+              <Section
                 title="Status"
                 items={statusEntries.map(([value, label]) => ({ value, label }))}
                 selected={filters.statuses}
                 onItemToggle={(v) => onToggle('statuses', v)}
               />
               <Separator />
-              <FilterSection
+              <Section
                 title="Prioridade"
                 items={priorityEntries.map(([value, label]) => ({ value, label }))}
                 selected={filters.priorities}
@@ -162,7 +164,7 @@ export function CalendarFilters({
               {uniqueClients.length > 0 && uniqueClients.length <= 30 && (
                 <>
                   <Separator />
-                  <FilterSection
+                  <Section
                     title="Clientes"
                     items={uniqueClients.map((c) => ({ value: c, label: c }))}
                     selected={filters.clients}
