@@ -8,8 +8,9 @@ import {
 } from 'lucide-react';
 import { DbMachine } from '@/features/jobs';
 import { useNavigate } from 'react-router-dom';
-import { useSmartSequencing } from '@/features/jobs';
+import { useSmartSequencingWithActions as useSmartSequencing } from '@/features/jobs';
 import { toast } from 'sonner';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 
 export type ViewMode = 'expanded' | 'compact';
 export type SwimlanesMode = 'none' | 'technique' | 'machine';
@@ -44,14 +45,16 @@ export function KanbanFiltersBar({
   activeFiltersCount, onClearFilters,
 }: KanbanFiltersBarProps) {
   const navigate = useNavigate();
-  const { hasSuggestions, suggestions } = useSmartSequencing();
+  const { hasSuggestions, suggestions, totalSavings } = useSmartSequencing();
 
   const handleSmartOptimization = () => {
     if (!hasSuggestions) {
       toast.info("Nenhuma otimização de setup encontrada para o cenário atual.");
       return;
     }
-    toast.success(`IA identificou ${suggestions.length} máquinas que podem ser otimizadas para reduzir setup.`);
+    toast.success(
+      `IA identificou ${suggestions.length} agrupamentos que podem economizar ${totalSavings} min de setup.`
+    );
   };
 
   return (
@@ -146,7 +149,7 @@ export function KanbanFiltersBar({
             )}
           </Button>
 
-          <Button className="gap-2 h-9" onClick={() => navigate('/jobs/new')}>
+          <Button className="gap-2 h-9" onClick={() => navigate(ROUTE_PATHS.newJob)}>
             <Plus className="h-4 w-4" />
             <span className="hidden sm:inline">Novo Job</span>
           </Button>
