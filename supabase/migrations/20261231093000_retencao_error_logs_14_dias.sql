@@ -78,23 +78,11 @@ begin
   table_name := 'edge_health_history'; deleted_count := v_deleted; return next;
 
   -- --------------------------------------------------------- A.4.77 (novas)
-  -- audit_log e append-only (trigger audit_log_no_delete). A retenção é a
-  -- única exceção prevista: o trigger sai só dentro desta transação e volta
-  -- no bloco EXCEPTION se qualquer coisa falhar.
-  if to_regclass('public.audit_log') is not null then
-    v_deleted := 0;
-    begin
-      alter table public.audit_log disable trigger audit_log_no_delete;
-      delete from public.audit_log where created_at < now() - interval '12 months';
-      get diagnostics v_deleted = row_count;
-      alter table public.audit_log enable trigger audit_log_no_delete;
-    exception when others then
-      alter table public.audit_log enable trigger audit_log_no_delete;
-      raise warning 'purge_old_logs: audit_log nao purgado (%), %', sqlstate, sqlerrm;
-      v_deleted := 0;
-    end;
-    table_name := 'audit_log'; deleted_count := v_deleted; return next;
-  end if;
+  -- audit_log NAO entra nesta poda. E a trilha de auditoria (quem fez o que,
+  -- quando) e o gatilho audit_log_no_delete existe justamente para impedir que
+  -- alguem a apague. Ordem do dono, 30/12: nenhuma tabela, coluna ou linha de
+  -- historico e removida, nem vazia, nem por idade. Se um dia houver limite de
+  -- retencao, ele nasce como arquivamento em tabela separada, nunca como DELETE.
 
   if to_regclass('public.machine_health_metrics') is not null then
     delete from public.machine_health_metrics where calculated_at < now() - interval '12 months';
