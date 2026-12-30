@@ -96,6 +96,13 @@ export function useTPMLifecycleMutations(_props: UseTPMMutationsProps) {
       technical_sheet_version?: number;
       adjustment_parameters?: AdjustmentParameters;
       quality_checklist_results?: QualityChecklistResult[];
+      // A.4.114: checklist de qualidade efetivamente gravado (antes: campo do
+      // modal ausente do tipo do hook, validado e descartado no submit).
+      quality_responses?: Array<{
+        item: string;
+        status: 'pass' | 'fail' | 'na';
+        notes?: string;
+      }>;
       failure_risk_detected?: boolean;
       responses?: Array<{
         checklist_item_id: string;
@@ -238,6 +245,12 @@ export function useTPMLifecycleMutations(_props: UseTPMMutationsProps) {
             technical_sheet_id: data.technical_sheet_id,
             technical_sheet_version: data.technical_sheet_version,
             adjustment_parameters: data.adjustment_parameters as unknown as Json,
+            // A.4.114: o checklist de qualidade era validado e descartado; agora
+            // segue no mesmo UPDATE atomico da RPC. Chave ausente nao zera a
+            // coluna (a RPC so grava quando `v_update ? 'quality_responses'`).
+            ...(data.quality_responses
+              ? { quality_responses: data.quality_responses as unknown as Json }
+              : {}),
           },
           execution_alerts: data.execution_alerts ?? [],
           supplies: data.supplies_used ?? [],
