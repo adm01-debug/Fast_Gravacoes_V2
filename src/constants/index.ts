@@ -2,44 +2,17 @@
 // Constantes do sistema Fast-Grava-ES
 // ============================================================
 
-// Status de jobs (Sincronizado com JobStateMachine)
+// Status de jobs
 export const JOB_STATUSES = {
-  QUEUE: 'queue',
+  PENDING: 'pending',
   SCHEDULED: 'scheduled',
-  READY: 'ready',
-  PRODUCTION: 'production',
-  PAUSED: 'paused',
-  DELAYED: 'delayed',
-  FINISHED: 'finished',
+  IN_PROGRESS: 'in_progress',
+  COMPLETED: 'completed',
   CANCELLED: 'cancelled',
-  REWORK: 'rework',
-  BUFFER: 'buffer',
-  // AT.64: 'packaging' existe no enum do banco desde a etapa 180 e faltava
-  // aqui — era a razão de a lista de status ter quatro definições paralelas.
-  PACKAGING: 'packaging',
+  ON_HOLD: 'on_hold',
 } as const;
 
 export type JobStatus = (typeof JOB_STATUSES)[keyof typeof JOB_STATUSES];
-
-// Status que o banco trata como ocupando o horário da máquina: `check_job_overlap`
-// Status que o banco trata como ocupando o horário da máquina: `check_job_overlap`
-// recusa a sobreposição de qualquer OS que não esteja cancelada nem finalizada
-// (etapa 053 — trabalho concluído não reserva mais a máquina para sempre).
-// Encurtar esta lista faz a tela deixar de avisar e o banco recusar depois.
-export const MACHINE_BLOCKING_STATUSES: readonly string[] = [
-  ...Object.values(JOB_STATUSES).filter(
-    status => status !== JOB_STATUSES.CANCELLED && status !== JOB_STATUSES.FINISHED
-  ),
-  'packaging',
-];
-
-// Recorte dos alertas de conflito entre jobs que ainda vão produzir na máquina.
-// Usado onde o aviso é sobre a agenda viva (calendário), não sobre o histórico.
-export const MACHINE_ACTIVE_SCHEDULE_STATUSES: readonly string[] = [
-  JOB_STATUSES.SCHEDULED,
-  JOB_STATUSES.READY,
-  JOB_STATUSES.PRODUCTION,
-];
 
 // Prioridades
 export const PRIORITIES = {
