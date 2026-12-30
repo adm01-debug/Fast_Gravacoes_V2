@@ -25,9 +25,9 @@ export function OverviewWhatsNew() {
       </CardHeader>
       <CardContent className="space-y-4 relative">
         <div className="space-y-3 animate-fade-in" style={{ animationDelay: '300ms' }}>
-          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <Plus className="h-4 w-4 text-success" />Novas Variantes
-          </h3>
+          </h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="p-3 rounded-lg bg-card/50 border border-border/50 space-y-2 animate-fade-in hover-lift-sm transition-all" style={{ animationDelay: '400ms' }}>
               <div className="flex items-center gap-2"><Square className="h-4 w-4 text-primary" /><span className="text-sm font-medium">Cards</span></div>
@@ -60,9 +60,9 @@ export function OverviewWhatsNew() {
         </div>
 
         <div className="space-y-3 animate-fade-in" style={{ animationDelay: '500ms' }}>
-          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <TrendingUp className="h-4 w-4 text-info" />Melhorias de Design
-          </h3>
+          </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {['Light mode com tons mais quentes', 'Dark mode refinado com glows', 'Transições de tema cinematográficas', 'Typography com Outfit para headers', 'Focus states elegantes com glow', 'Melhor contraste de texto secundário'].map((item, index) => (
               <div key={item} className="flex items-center gap-2 text-xs text-muted-foreground animate-fade-in" style={{ animationDelay: `${600 + index * 80}ms` }}>
@@ -73,9 +73,9 @@ export function OverviewWhatsNew() {
         </div>
 
         <div className="space-y-3 animate-fade-in" style={{ animationDelay: '800ms' }}>
-          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+          <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <Wand2 className="h-4 w-4 text-accent" />Novas Utilities
-          </h3>
+          </h4>
           <div className="flex flex-wrap gap-2">
             {['.animate-bounce-in', '.wiggle-infinite', '.pulse-ring', '.animate-bounce-attention', '.animate-pop', '.press-scale', '.hover-lift-sm', '.hover-scale', '.gradient-text-success'].map((utility, index) => (
               <code key={utility} className="text-xs bg-muted px-2 py-1 rounded animate-scale-in hover:bg-primary/20 transition-colors cursor-default" style={{ animationDelay: `${900 + index * 60}ms` }}>{utility}</code>
@@ -90,14 +90,14 @@ export function OverviewWhatsNew() {
               <TrendingUp className="h-3 w-3 text-success" /><span className="text-xs font-medium">Stat Card</span>
             </Card>
             <Card variant="premium" className="p-2 inline-flex items-center gap-2 animate-bounce-in hover-lift-sm" style={{ animationDelay: '1250ms' }}>
-              <Coins className="h-3 w-3 text-warning" /><span className="text-xs font-medium">Premium</span>
+              <Coins className="h-3 w-3 text-amber-500" /><span className="text-xs font-medium">Premium</span>
             </Card>
             <div className="flex items-center gap-1.5 animate-fade-in" style={{ animationDelay: '1300ms' }}>
               <span className="h-2 w-2 rounded-full bg-success pulse-ring" /><span className="text-xs text-success">Online</span>
             </div>
             <Badge className="animate-pop wiggle-infinite bg-warning/20 text-warning border-warning/30" style={{ animationDelay: '1350ms' }}>Urgente</Badge>
             <Button variant="warning" size="sm" className="animate-scale-in" style={{ animationDelay: '1400ms' }}>Warning</Button>
-            <Button size="icon-xs" variant="outline" className="animate-scale-in" style={{ animationDelay: '1450ms' }} aria-label="Favorito"><Star className="h-3 w-3" /></Button>
+            <Button size="icon-xs" variant="outline" className="animate-scale-in" style={{ animationDelay: '1450ms' }}><Star className="h-3 w-3" /></Button>
           </div>
         </div>
       </CardContent>
