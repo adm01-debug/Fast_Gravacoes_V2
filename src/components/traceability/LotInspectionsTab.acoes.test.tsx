@@ -95,7 +95,7 @@ describe('LotInspectionsTab — corrigir e excluir inspeção', () => {
   });
 });
 
-describe('A.1.11 ? fotos da inspe??o comprimidas e em paralelo', () => {
+describe('A.1.11 - fotos da inspecao comprimidas e em paralelo', () => {
   it('recomprime cada foto antes de enviar e grava as duas', async () => {
     render(<LotInspectionsTab lot={lot} inspections={[]} />);
 
@@ -113,5 +113,27 @@ describe('A.1.11 ? fotos da inspe??o comprimidas e em paralelo', () => {
     expect(vi.mocked(compressImage)).toHaveBeenCalledTimes(2);
     expect(vi.mocked(uploadOwnedFile).mock.calls.every((c) => c[0] === 'production-photos')).toBe(true);
     expect(String(vi.mocked(uploadOwnedFile).mock.calls[0][1])).toContain('inspections/lot-1/');
+  });
+});
+
+describe('LotInspectionsTab — QA.295 estado de erro da leitura', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('com a leitura falhando, avisa e oferece tentar de novo em vez de dizer que nao ha inspecao', () => {
+    const tentar = vi.fn();
+    render(<LotInspectionsTab lot={lot} inspections={undefined} erroLeitura onTentarNovamente={tentar} />);
+
+    expect(screen.getByText('Não foi possível carregar as inspeções')).toBeTruthy();
+    expect(screen.queryByText(/nenhuma inspe/i)).toBeNull();
+    expect(screen.queryByText('Dashboard de Qualidade')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    expect(tentar).toHaveBeenCalledTimes(1);
+  });
+
+  it('com a leitura ok, mostra os cartoes de qualidade junto da lista', () => {
+    render(<LotInspectionsTab lot={lot} inspections={[inspecao]} />);
+    expect(screen.getByText('Dashboard de Qualidade')).toBeTruthy();
+    expect(screen.queryByText('Não foi possível carregar as inspeções')).toBeNull();
   });
 });
