@@ -6,6 +6,7 @@ import { useEfficiencyAlertHistory } from '@/features/analytics/hooks/useEfficie
 import { navigateTo } from '@/lib/navigation';
 import { useBusinessConfig } from '@/features/admin';
 import { useAlertLimits } from '@/hooks/useAlertLimits';
+import { BUFFER_PERCENT_KEY, resolverBufferCriticoPercent } from '@/lib/bufferCritico';
 
 
 interface EfficiencyNotificationConfig {
@@ -37,10 +38,15 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
   ));
   // A.9.107: os limites de Buffer da tela de Configurações eram gravados e nunca lidos.
   // "Buffer baixo" = ocupação passando do Limite de Carga Máquina; "crítico" = passando do Risco de Gargalo.
-  const bufferCriticoPercent = limites.bottleneckRiskMinutes;
+  // A.9.108: buffer critico e percentual de ocupacao; antes lia
+  // bottleneckRiskMinutes (480 minutos) e o alerta nunca virava critico.
+  const bufferCriticoPercent = Number(getConfig(
+    BUFFER_PERCENT_KEY,
+    resolverBufferCriticoPercent(limites[BUFFER_PERCENT_KEY]),
+  ));
 
   // A.9.107: buffer = folga restante (100% - ocupacao). Acima de
-  // estimatedLoadLimitPercentage o buffer e baixo; acima de bottleneckRiskMinutes
+  // estimatedLoadLimitPercentage o buffer e baixo; acima de criticalBufferPercentage
   // e critico. lowBuffer/criticalBuffer sao a sobra desse calculo, nao limiares avulsos.
 
   // Track previous state to detect changes
