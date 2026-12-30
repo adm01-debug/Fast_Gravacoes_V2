@@ -1,3 +1,4 @@
+import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Json } from '@/integrations/supabase/types';
@@ -54,6 +55,8 @@ export default function ReportBuilderPage() {
   // relatorio" das outras telas). So aceita rota interna.
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  // A.18.73: o toque que troca de tela responde antes da rota montar.
+  const { avancar: avancarImediato } = useNavFeedback();
   const origemBruta = searchParams.get('from') ?? '';
   const origem = origemBruta.startsWith('/') && !origemBruta.startsWith('//') ? origemBruta : '';
   const originLabel = ROTULO_ORIGEM[origem.split('?')[0]] ?? 'a tela anterior';
@@ -333,7 +336,7 @@ export default function ReportBuilderPage() {
             de origem. `?from=<rota>` guarda de onde o usuario veio e o botao
             reabre essa tela com os mesmos filtros. */}
         {origem && (
-          <Button variant="outline" size="sm" className="gap-2 print-hidden" onClick={() => navigate(origem)}>
+          <Button variant="outline" size="sm" className="gap-2 print-hidden" onPointerDown={avancarImediato} onClick={() => navigate(origem)}>
             <ArrowLeft className="h-4 w-4" />Voltar para {originLabel}
           </Button>
         )}
