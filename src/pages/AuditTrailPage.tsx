@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ShieldCheckIcon, LayoutDashboard, History, AlertTriangle, UserCheck, Settings2, Fingerprint, Lock } from 'lucide-react';
+import { ShieldCheckIcon, LayoutDashboard, History, AlertTriangle, UserCheck, Settings2, Fingerprint, Lock, Upload } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +11,7 @@ import { AuditChainStatus } from '@/features/admin/components/audit/AuditChainSt
 import { MainLayout } from '@/components/layout/MainLayout';
 import { AuditAIAdvisor } from '@/features/admin/components/audit/AuditAIAdvisor';
 import { AuditTrailDrawer } from '@/features/admin/components/audit/AuditTrailDrawer';
+import { AuditDataImportTab } from '@/features/admin/components/audit/AuditDataImportTab';
 import { clickableProps } from '@/lib/a11y';
 
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -68,6 +69,10 @@ export default function AuditTrailPage() {
             <TabsTrigger value="360" className="gap-2">
               <LayoutDashboard className="h-4 w-4" />
               Visão 360º
+            </TabsTrigger>
+            <TabsTrigger value="import" className="gap-2">
+              <Upload className="h-4 w-4" />
+              Importação
             </TabsTrigger>
           </TabsList>
 
@@ -188,6 +193,10 @@ export default function AuditTrailPage() {
                 <AuditAIAdvisor />
               </div>
             </div>
+          </TabsContent>
+
+          <TabsContent value="import" className="space-y-6">
+            <AuditDataImportTab />
           </TabsContent>
         </Tabs>
 
