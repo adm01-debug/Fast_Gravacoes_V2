@@ -2,22 +2,6 @@ import { useCallback, useRef, useState, useEffect } from 'react';
 
 const SOUND_ENABLED_KEY = 'theme-sound-enabled';
 
-type BrowserAudioWindow = Window & {
-  AudioContext?: typeof AudioContext;
-  webkitAudioContext?: typeof AudioContext;
-};
-
-const createBrowserAudioContext = (): AudioContext => {
-  const audioWindow = window as BrowserAudioWindow;
-  const AudioContextConstructor = audioWindow.AudioContext ?? audioWindow.webkitAudioContext;
-
-  if (!AudioContextConstructor) {
-    throw new Error('AudioContext não suportado neste navegador.');
-  }
-
-  return new AudioContextConstructor();
-};
-
 export function useThemeSound() {
   const audioContextRef = useRef<AudioContext | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -40,7 +24,7 @@ export function useThemeSound() {
 
   const getAudioContext = useCallback(() => {
     if (!audioContextRef.current) {
-      audioContextRef.current = createBrowserAudioContext();
+      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
     }
     return audioContextRef.current;
   }, []);

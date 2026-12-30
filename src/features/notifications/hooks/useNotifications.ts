@@ -4,7 +4,22 @@ import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 
-import { Notification } from '../types';
+export interface Notification {
+  id: string;
+  title: string;
+  message: string;
+  type: 'info' | 'success' | 'warning' | 'error' | 'urgent';
+  category: string | null;
+  source_system: string;
+  is_read: boolean;
+  read_at: string | null;
+  action_url: string | null;
+  action_label: string | null;
+  priority: number;
+  group_count: number;
+  is_grouped: boolean;
+  created_at: string;
+}
 
 const EMPTY_NOTIFICATIONS: Notification[] = [];
 
@@ -33,24 +48,21 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
 
         // Transform push_notifications to Notification format
         return data.map(n => {
-          const metadata = (n.data as Record<string, unknown> | null) || {};
-          const severity = metadata.severity as string | undefined;
-          const notificationType: Notification['type'] =
-            severity === 'critical' ? 'urgent' :
-            severity === 'warning' ? 'warning' :
-            severity === 'success' ? 'success' : 'info';
+          const metadata = (n.data as any) || {};
           return {
             id: `push-${n.id}`,
             title: n.title,
             message: n.body,
-            type: notificationType,
-            category: (metadata.type as string) || null,
-            source_system: (metadata.source as string) || 'push',
+            type: (metadata.severity === 'critical' ? 'urgent' :
+                   metadata.severity === 'warning' ? 'warning' :
+                   metadata.severity === 'success' ? 'success' : 'info') as any,
+            category: metadata.type || null,
+            source_system: metadata.source || 'push',
             is_read: n.status === 'read',
             read_at: n.status === 'read' ? n.created_at : null,
-            action_url: (metadata.route as string) || null,
-            action_label: (metadata.action_label as string) || null,
-            priority: (metadata.priority as number) || 1,
+            action_url: metadata.route || null,
+            action_label: metadata.action_label || null,
+            priority: metadata.priority || 1,
             group_count: 1,
             is_grouped: false,
             created_at: n.created_at,

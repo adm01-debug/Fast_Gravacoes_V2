@@ -1,7 +1,5 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import type { TablesUpdate } from '@/integrations/supabase/types';
-import { logger } from '@/lib/logger';
 import { toast } from 'sonner';
 
 interface PendingAction {
@@ -12,14 +10,10 @@ interface PendingAction {
   retryCount: number;
 }
 
-type CachedJob = Record<string, unknown> & { id: string };
-type CachedMachine = Record<string, unknown> & { id: string };
-type CachedTechnique = Record<string, unknown> & { id: string };
-
 interface CachedData {
-  jobs: CachedJob[];
-  machines: CachedMachine[];
-  techniques: CachedTechnique[];
+  jobs: any[];
+  machines: any[];
+  techniques: any[];
   lastSyncedAt: string | null;
 }
 
@@ -32,44 +26,42 @@ const MAX_RETRIES = 3;
 
 export function useOfflineSync() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [pendingActions, setPendingActions] = useState<PendingAction[]>(() => {
+  const [pendingActions, setPendingActions] = useState<PendingAction[]>([]);
+  const [cachedData, setCachedData] = useState<CachedData | null>(null);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
+
+  // Load pending actions from localStorage
+  useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEYS.PENDING_ACTIONS);
-      return stored ? (JSON.parse(stored) as PendingAction[]) : [];
+      if (stored) {
+        setPendingActions(JSON.parse(stored));
+      }
     } catch (error) {
-      logger.warn('Falha ao carregar ações offline do localStorage', error, 'useOfflineSync');
-      localStorage.removeItem(STORAGE_KEYS.PENDING_ACTIONS);
-      return [];
     }
-  });
-  const [cachedData, setCachedData] = useState<CachedData | null>(() => {
+  }, []);
+
+  // Load cached data from localStorage
+  useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEYS.CACHED_DATA);
-      return stored ? (JSON.parse(stored) as CachedData) : null;
+      if (stored) {
+        const data = JSON.parse(stored) as CachedData;
+        setCachedData(data);
+        if (data.lastSyncedAt) {
+          setLastSyncedAt(new Date(data.lastSyncedAt));
+        }
+      }
     } catch (error) {
-      logger.warn('Falha ao carregar dados em cache do localStorage', error, 'useOfflineSync');
-      localStorage.removeItem(STORAGE_KEYS.CACHED_DATA);
-      return null;
     }
-  });
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEYS.CACHED_DATA);
-      if (!stored) return null;
-      const data = JSON.parse(stored) as CachedData;
-      return data.lastSyncedAt ? new Date(data.lastSyncedAt) : null;
-    } catch {
-      return null;
-    }
-  });
+  }, []);
 
   // Save pending actions to localStorage whenever they change
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEYS.PENDING_ACTIONS, JSON.stringify(pendingActions));
     } catch (error) {
-      logger.error('Falha ao salvar ações offline (quota excedida?)', error, 'useOfflineSync');
     }
   }, [pendingActions]);
 
@@ -98,14 +90,13 @@ export function useOfflineSync() {
     };
   }, []);
 
-  // Sync pending actions when coming back online (kept in a ref to avoid
-  // re-running the effect on every pendingActions/cacheData change).
-  const syncRef = useRef<(() => Promise<void>) | null>(null);
+  // Sync pending actions when coming back online
   useEffect(() => {
     if (isOnline && pendingActions.length > 0) {
-      syncRef.current?.();
+      syncPendingActions();
     }
-  }, [isOnline, pendingActions.length]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only trigger on connectivity change
+  }, [isOnline]);
 
   // Cache essential data for offline use
   const cacheData = useCallback(async () => {
@@ -130,7 +121,6 @@ export function useOfflineSync() {
       localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(newCachedData));
 
     } catch (error) {
-      logger.error('Falha ao armazenar dados em cache offline', error, 'useOfflineSync');
     }
   }, [isOnline]);
 
@@ -161,7 +151,7 @@ export function useOfflineSync() {
     try {
       switch (action.type) {
         case 'update_job': {
-          const { jobId, updates } = action.payload as { jobId: string; updates: TablesUpdate<'jobs'> };
+          const { jobId, updates } = action.payload as { jobId: string; updates: Record<string, unknown> };
           const { error } = await supabase
             .from('jobs')
             .update(updates)
@@ -220,7 +210,6 @@ export function useOfflineSync() {
 
       return true;
     } catch (error) {
-      logger.warn(`Pending action ${action.type} failed (retry ${action.retryCount})`, error, 'useOfflineSync');
       return false;
     }
   };
@@ -264,14 +253,10 @@ export function useOfflineSync() {
     await cacheData();
   }, [isOnline, pendingActions, isSyncing, cacheData]);
 
-  useEffect(() => {
-    syncRef.current = syncPendingActions;
-  }, [syncPendingActions]);
-
   // Update job offline (for operators)
   const updateJobOffline = useCallback((
     jobId: string,
-    updates: TablesUpdate<'jobs'>
+    updates: Record<string, unknown>
   ) => {
     if (isOnline) {
       // If online, update directly
@@ -282,7 +267,7 @@ export function useOfflineSync() {
 
       // Update local cache
       if (cachedData) {
-        const updatedJobs = cachedData.jobs.map((job) => {
+        const updatedJobs = cachedData.jobs.map((job: any) => {
           const jobObj = job as { id: string };
           if (jobObj.id === jobId) {
             return { ...jobObj, ...updates };
@@ -330,7 +315,7 @@ export function useOfflineSync() {
 
       // Update local cache
       if (cachedData) {
-        const updatedJobs = cachedData.jobs.map((job) => {
+        const updatedJobs = cachedData.jobs.map((job: any) => {
           const jobObj = job as { id: string };
           if (jobObj.id === jobId) {
             return {

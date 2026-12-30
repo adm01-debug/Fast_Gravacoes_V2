@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { usePushNotifications } from "@/features/notifications";
-import { useNotificationSounds } from "@/features/notifications";
+import { usePushNotifications } from "@/hooks/usePushNotifications";
+import { useNotificationSounds } from "@/hooks/useNotificationSounds";
 import { useAuth } from "@/features/auth";
-import { useGoalAlerts } from "@/features/notifications";
+import { useGoalAlerts } from "@/hooks/useGoalAlerts";
 import { useOEEAlerts } from "@/features/production";
-import { useTPMNotifications } from "@/features/notifications";
+import { useTPMNotifications } from "@/hooks/useTPMNotifications";
 
 interface NotificationPreferences {
   delayedJobs: boolean;
