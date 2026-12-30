@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { TrendingUp as TrendingUpIcon } from 'lucide-react';
 import {
   XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer,
-  Legend, Line, Area, AreaChart, asNumber,
+  Legend, Line, Area, AreaChart,
 } from '@/lib/recharts';
 import { format } from 'date-fns';
 
@@ -148,12 +148,12 @@ export const EvolutionChart = memo(({ evolutionData, overallDailyData, selectedO
               <YAxis domain={[0, 100]} className="text-xs" tick={{ fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => `${v}%`} />
               <RechartsTooltip
                 contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }}
-                formatter={(value, name) => {
+                formatter={(value: string | number | (string | number)[], name: string) => {
                   if (value === null || value === undefined) return ['-', ''];
-                  if (name === 'efficiency') return [`${asNumber(value)}%`, 'Eficiência'];
-                  if (name === 'trend') return [`${asNumber(value)}%`, 'Tendência'];
-                  if (name === 'forecast') return [`${asNumber(value)}%`, 'Previsão'];
-                  return [`${value}`, name];
+                  if (name === 'efficiency') return [`${value}%`, 'Eficiência'];
+                  if (name === 'trend') return [`${value}%`, 'Tendência'];
+                  if (name === 'forecast') return [`${value}%`, 'Previsão'];
+                  return [value, name];
                 }}
                 labelFormatter={(label, payload) => {
                   const point = payload?.[0]?.payload;
@@ -179,7 +179,6 @@ export const EvolutionChart = memo(({ evolutionData, overallDailyData, selectedO
           </summary>
           <div className="overflow-x-auto px-3 pb-3">
             <table className="w-full text-[10px]">
-              <caption className="sr-only">Evolucao diaria de eficiencia</caption>
               <thead>
                 <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Eficiência (%)</th><th scope="col" className="py-1 text-right">Previsão (%)</th></tr>
               </thead>

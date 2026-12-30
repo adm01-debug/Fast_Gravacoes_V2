@@ -3,11 +3,7 @@ info:
   title: FAST GRAVAÇÕES v2 — Edge Functions
   version: "1.0.0"
   description: >-
-    Contrato das 38 Deno Edge Functions do Supabase Cloud (uoujzvpecohinketylud).
-    Fonte da contagem: pastas em supabase/functions/ (exceto _shared) e
-    supabase/functions/REGISTRY.md.
-    O check `scripts/ci/check-edge-functions-contract.mjs` reprova quando a
-    lista de pastas em `supabase/functions/` divergir dos paths daqui.
+    Contrato das 34 Deno Edge Functions do Supabase Cloud (uoujzvpecohinketylud).
     Detalhe de gatilhos (quem chama o quê): supabase/functions/REGISTRY.md.
     Todas respondem JSON e exigem POST, salvo indicado
     (technical-assistant responde stream SSE; pdf-generator retorna
@@ -16,39 +12,6 @@ servers:
   - url: https://uoujzvpecohinketylud.supabase.co
 security:
   - bearerAuth: []
-  /functions/v1/eventos-inbox:
-    post:
-      summary: >-
-        Recebedor generico do barramento interno de eventos. Grava o evento em
-        `evento_inbox` sem duplicar (chave de idempotencia) e responde 200 quando
-        aceita, com `repetido` indicando se o evento ja existia. Chamado pelos sistemas do ecossistema (Champions, Gifts, Design,
-        Estoki), nao pelo frontend.
-      description: >-
-        verify_jwt=false no gateway: a autenticacao e a assinatura HMAC do
-        emissor (`PROMO_EVENTOS_WEBHOOK_SECRETS`, com rotacao por chave nomeada).
-        `PROMO_EVENTOS_ASSINATURA=estrito` exige HMAC com `x-timestamp`;
-        `transicao` aceita tambem o dialeto que assina so o corpo cru.
-        `PROMO_EVENTOS_CONTRATO` = off (padrao) | avisar | exigir.
-        `PROMO_EVENTOS_ENVELOPE` = v1 (padrao) | v2 (cobra `correlacao_id`).
-      security: [{ webhookSignature: [] }]
-      responses:
-        '200': { description: 'JSON { ok, repetido } — evento aceito; repetido=true quando a idempotencia barrou a duplicata' }
-        '400': { description: Envelope invalido ou contrato violado }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-  /functions/v1/eventos-despachante:
-    post:
-      summary: >-
-        Entrega a outbox do barramento aos destinos assinados. Chamado pelo
-        pg_cron (pg_net) a cada minuto com `x-cron-secret`, nunca pelo frontend.
-      description: >-
-        verify_jwt=false no gateway; a autorizacao e o `x-cron-secret`, conferido
-        no banco por `eventos_cron_valido` contra o valor de
-        `promo_eventos_cron_secret` no Vault (o mesmo que o job do pg_cron le, sem
-        copia para dessincronizar). Cada destino usa o segredo da env var indicada
-        em `evento_destinos.segredo_env` e a chave de `evento_destinos.nome_chave`.
-      security: [{ cronSecret: [] }]
-      responses: { '200': { description: 'Resumo do despacho (entregues, falhas)' }, '401': { $ref: '#/components/responses/Unauthorized' } }
-
 components:
   securitySchemes:
     bearerAuth:
@@ -56,15 +19,10 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: >-
-        JWT de usuário Supabase (verify_jwt=true na maioria; exceto `csp-report`,
-        `auth-hooks-password-verification`, `eventos-inbox` e `eventos-despachante` —
+        JWT de usuário Supabase (verify_jwt=true em todas, exceto csp-report e
+        bitrix24-sync — o callback OAuth do Bitrix chega do navegador sem Bearer,
         ver `supabase/config.toml`). Várias functions rejeitam antes de chegar no
         handler quando o JWT falta.
-        - `csp-report` — recebe relatório de navegador, sem sessão.
-        - `auth-hooks-password-verification` — chamada pelo próprio Supabase Auth na
-          verificação de senha, antes de existir sessão; valida pelo segredo do hook.
-        - `eventos-inbox` / `eventos-despachante` — barramento interno, autenticado
-          por segredo de serviço, não por JWT de usuário.
     cronSecret:
       type: apiKey
       in: header
@@ -173,14 +131,6 @@ paths:
   # Paths declarados literais (sem segmento-variável) porque o roteador do
   # erp-api faz split por `/` — um {resource} único serializaria 'jobs/123'
   # como 'jobs%2F123' e clientes gerados não alcançariam a rota real.
-  /functions/v1/erp-api:
-    get:
-      summary: >-
-        Raiz do ERP (`/` ou `/docs`): devolve `API_DOCS` com versao, forma de
-        autenticacao e a lista de endpoints. E publico — a autenticacao so e
-        exigida a partir dos recursos.
-      security: []
-      responses: { '200': { description: 'API_DOCS — { version, title, description, authentication, endpoints[] }' } }
   /functions/v1/erp-api/jobs:
     get:
       summary: Lista jobs do ERP
@@ -243,81 +193,6 @@ paths:
       summary: KPIs de produção
       security: [{ bearerAuth: [] }, { bearerAuth: [], apiKey: [] }]
       responses: { '200': { description: KPIs }, '401': { $ref: '#/components/responses/Unauthorized' } }
-  /functions/v1/admin-reset-mfa:
-    post:
-      summary: >-
-        Break-glass de MFA (A.15.27/A.15.29): admin/coordinator/manager em AAL2
-        remove os fatores TOTP de outro usuario que perdeu o celular. Ninguem
-        reseta o proprio MFA por aqui (400 ALVO_E_CHAMADOR) e alvo inexistente
-        responde 404 sem dizer se o e-mail existe. Aceita `userId` (caminho da
-        tela de Usuarios) ou `email` (suporte manual). Rate limit 10/hora por
-        usuario.
-      security: [{ bearerAuth: [] }]
-      responses:
-        '200': { description: '{ success, userId, fatoresRemovidos, mensagem }' }
-        '400': { description: 'ALVO_OBRIGATORIO ou ALVO_E_CHAMADOR' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { description: 'PAPEL_INSUFICIENTE ou AAL2_NECESSARIO' }
-        '404': { description: 'ALVO_INEXISTENTE — id/email sem usuario correspondente' }
-        '502': { description: 'FALHA_PARCIAL — alguns fatores nao puderam ser removidos' }
-        '429': { $ref: '#/components/responses/RateLimited' }
-  /functions/v1/auth-hooks-password-verification:
-    post:
-      summary: >-
-        Auth Hook `password_verification_attempt` (etapa 231): roda DENTRO do
-        servidor de Auth antes de emitir o token e delega a decisao ao
-        `check-login-lockout`, para que `POST /auth/v1/token` direto tambem
-        respeite IP bloqueado, allowlist e bloqueio geografico. verify_jwt=false
-        no gateway; a defesa e a assinatura HMAC (Standard Webhooks) conferida
-        em `_shared/authHookSignature.ts`, fail-closed sem AUTH_HOOK_SECRET.
-      security: []
-      responses:
-        '200': { description: '{} — login liberado' }
-        '401': { description: 'Assinatura ausente ou invalida — o corpo nao veio do Supabase' }
-        '403': { description: '{ error: { http_code: 403, message } } — login recusado' }
-        '405': { description: Metodo diferente de POST }
-  /functions/v1/query-telemetry:
-    post:
-      summary: >-
-        Unica escrita legitima da trilha `query_telemetry` (a policy de INSERT
-        do navegador foi removida na BD-12). Exige sessao da Promo ou
-        CRON_SECRET, valida o corpo, recalcula a severidade no servidor e grava
-        com service_role; `user_id` vem do JWT, nunca do corpo.
-      security: [{ bearerAuth: [] }, { cronSecret: [] }]
-      responses:
-        '202': { description: '{ registered: true, severity }' }
-        '400': { description: Corpo invalido (validarCorpoDeTelemetria) }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '500': { description: Falha ao gravar a trilha }
-  /functions/v1/tpm-notification-test:
-    post:
-      summary: >-
-        Ponte autenticada entre o painel TPM e o `tpm-notifications`
-        (cron-only): valida sessao + papel, resolve o destinatario no servidor
-        (solicitante, ou ids que estejam inscritos no canal) e pede um envio
-        de teste pelo mesmo caminho da producao, assinando com CRON_SECRET.
-      security: [{ bearerAuth: [] }]
-      responses:
-        '200': { description: Resultado do envio de teste devolvido por tpm-notifications }
-        '400': { description: invalid_body ou invalid_channel (so email e whatsapp) }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { description: Papel fora de admin/manager/coordinator/operator }
-        '422': { description: no_recipient — nenhum destinatario com e-mail cadastrado }
-        '405': { description: Metodo diferente de POST }
-  /functions/v1/webhook-dispatch:
-    post:
-      summary: >-
-        Entrega dos webhooks cadastrados pelo cliente (INT-01). O trigger em
-        `jobs` enfileira em `webhook_deliveries`; esta function pega ate 25
-        entregas vencidas, envia JSON com `X-Fast-Signature: sha256=<HMAC>` do
-        corpo (segredo do endpoint) e `X-Fast-Event`, com timeout de 8s, e
-        fecha cada uma via RPC `registrar_entrega_webhook`. Aceita sessao de
-        usuario (botao "Testar" da tela de Integracoes) ou CRON_SECRET.
-      security: [{ bearerAuth: [] }, { cronSecret: [] }]
-      responses:
-        '200': { description: '{ entregas, entregues }' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '500': { description: Falha inesperada ao ler a fila (detalhe so no log) }
   /functions/v1/webhook-handler:
     post:
       summary: >-
@@ -329,6 +204,54 @@ paths:
         (mapping ainda não implementado).
       security: [{ bearerAuth: [], webhookSignature: [] }]
       responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
+  /functions/v1/bitrix24-sync:
+    get:
+      summary: >-
+        OAuth callback do Bitrix24 — o fluxo de autorização redireciona o
+        browser para `?action=oauth-callback&code=...&state=...` via GET.
+        verify_jwt=false no gateway (`supabase/config.toml`): um redirect de
+        navegador não carrega Bearer. O handler se protege por `state` assinado.
+      parameters:
+        - in: query
+          name: action
+          required: true
+          schema: { type: string, enum: [oauth-callback] }
+        - in: query
+          name: code
+          schema: { type: string }
+        - in: query
+          name: state
+          schema: { type: string }
+      responses: { '200': { description: 'JSON { success, expiresAt } — o handler responde JSON, não redirect' }, '401': { $ref: '#/components/responses/Unauthorized' } }
+    post:
+      summary: >-
+        Sincronização Bitrix24 — despacha pelo query param obrigatório
+        `?action=`. verify_jwt=false no gateway (`supabase/config.toml`), então
+        a autorização é feita no handler, por action: `push` exige usuário
+        autenticado (Bearer de sessão, não x-cron-secret), `webhook` exige o
+        segredo compartilhado do Bitrix (`x-bitrix-webhook-secret` ou `?token=`
+        igual a BITRIX24_WEBHOOK_SECRET — ver `verifyBitrixWebhookSecret`, é a
+        ÚNICA checagem do webhook), `oauth-callback` não exige credencial, e as
+        demais ações exigem JWT com papel coordinator/manager/admin. Chamada sem
+        action retorna 'Invalid action'.
+      security: [{ bearerAuth: [] }, { webhookSecret: [] }]
+      parameters:
+        - in: query
+          name: action
+          required: true
+          schema: { type: string }
+          description: push | webhook | ações de gestão (ver function); oauth-callback é GET
+        - in: header
+          name: x-bitrix-webhook-secret
+          required: false
+          schema: { type: string }
+          description: BITRIX24_WEBHOOK_SECRET — única checagem de action=webhook
+      responses:
+        '200': { description: 'OK; action=webhook responde 200 mesmo com erro no corpo (Bitrix reenvia em qualquer status fora de 2xx)' }
+        '400': { description: 'Payload fora do schema da action (Zod), ação inválida ou campo obrigatório ausente' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Deal do Bitrix não encontrado' }
+        '502': { description: 'Falha de terceiro — troca de token OAuth ou escrita de mapeamento no banco' }
   /functions/v1/external-db-bridge:
     post:
       summary: >-
@@ -344,26 +267,6 @@ paths:
         '400': { description: Corpo inválido (Zod) ou update/delete sem match não vazio }
         '401': { description: Bearer ausente/inválido }
         '403': { description: Papel fora de admin/manager, ou escrita pedida por manager }
-
-  /functions/v1/delete-user-account:
-    post:
-      summary: Eliminação de dados pessoais de um usuário (LGPD) — anonimiza e bane a conta (admin, aal2)
-      security: [{ bearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [userId]
-              properties:
-                userId: { type: string, format: uuid, description: 'id do usuário alvo' }
-      responses:
-        '200': { description: '{ ok, emailAnonimizado, banidoAte }' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { description: Papel fora de admin, ou aal abaixo de 2, ou alvo é o próprio chamador }
-        '429': { $ref: '#/components/responses/RateLimited' }
 
   # ============ Manutenção / TPM ============
   /functions/v1/daily-maintenance-summary:

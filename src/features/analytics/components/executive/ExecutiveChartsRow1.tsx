@@ -1,21 +1,18 @@
-import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { useNavigate } from 'react-router-dom';
 import { BarChart3, TrendingUp } from 'lucide-react';
-import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, asNumber } from '@/lib/recharts';
+import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from '@/lib/recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { ExecutiveKPIs } from '@/features/analytics/hooks/useExecutiveDashboard';
 
 export function ExecutiveChartsRow1({ kpis, showComparison }: { kpis: ExecutiveKPIs; showComparison: boolean }) {
   const navigate = useNavigate();
-  // A.18.73: o toque que troca de tela responde antes da rota montar.
-  const { avancar: avancarImediato } = useNavFeedback();
   // A.9.65/A.9.28: o clique no cartão abria um toast "Drill-down: ..." sem
   // drill-down nenhum. Agora leva à tela que detalha o indicador.
   return (
     <>
 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Production Trend */}
-          <Card className="glass-card cursor-pointer hover:border-primary/20 transition-all" onPointerDown={avancarImediato} onClick={() => navigate('/report-builder?from=/executive')}>
+          <Card className="glass-card cursor-pointer hover:border-primary/20 transition-all" onClick={() => navigate('/report-builder?from=/executive')}>
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <div>
@@ -77,7 +74,6 @@ export function ExecutiveChartsRow1({ kpis, showComparison }: { kpis: ExecutiveK
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
                   <table className="w-full text-[10px]">
-                    <caption className="sr-only">Meta e produzido por data</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Meta</th><th scope="col" className="py-1 text-right">Produzido</th></tr>
                     </thead>
@@ -97,7 +93,7 @@ export function ExecutiveChartsRow1({ kpis, showComparison }: { kpis: ExecutiveK
           </Card>
 
           {/* Efficiency Trend */}
-          <Card className="glass-card cursor-pointer hover:border-primary/20 transition-all" onPointerDown={avancarImediato} onClick={() => navigate('/oee')}>
+          <Card className="glass-card cursor-pointer hover:border-primary/20 transition-all" onClick={() => navigate('/oee')}>
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <div>
@@ -117,8 +113,8 @@ export function ExecutiveChartsRow1({ kpis, showComparison }: { kpis: ExecutiveK
                     <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                     <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
                     <Tooltip
-                      formatter={(value, name) => [
-                        `${asNumber(value).toFixed(1)}%`,
+                      formatter={(value: number, name: string) => [
+                        `${value.toFixed(1)}%`,
                         name === 'prevEfficiency' ? 'Eficiência (Ant.)' : 'Eficiência'
                       ]}
                       contentStyle={{
@@ -155,7 +151,6 @@ export function ExecutiveChartsRow1({ kpis, showComparison }: { kpis: ExecutiveK
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
                   <table className="w-full text-[10px]">
-                    <caption className="sr-only">Eficiencia por data</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Eficiência (%)</th></tr>
                     </thead>
