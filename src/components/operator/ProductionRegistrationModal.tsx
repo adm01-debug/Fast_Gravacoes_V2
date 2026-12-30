@@ -17,6 +17,7 @@ import { compressImage, mapComLimite } from '@/lib/imageCompression';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { logger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errorHandling';
 import { validateFileMagicBytes } from '@/lib/file-validation';
@@ -102,6 +103,7 @@ export function ProductionRegistrationModal({
   open,
   onOpenChange
 }: ProductionRegistrationModalProps) {
+  const { confirm } = useConfirmation();
   const [producedQuantity, setProducedQuantity] = useState<number>(0);
   const [lostPieces, setLostPieces] = useState<number>(0);
   const [notes, setNotes] = useState('');
@@ -203,7 +205,16 @@ export function ProductionRegistrationModal({
   // Tirar do array nao apagava nada: a foto continuava no balde privado
   // (production-photos nao tinha policy de DELETE, migration 20261206121500).
   const handleRemovePhoto = async (photo: string) => {
-    if (!window.confirm('Excluir permanentemente esta foto do servidor?')) return;
+    // A.18b.42/A.18b.43: `window.confirm` nativo ignora o tema e nao e navegavel
+    // por teclado; a exclusao pede o mesmo dialogo do resto do sistema.
+    const seguir = await confirm({
+      title: 'Excluir foto do servidor?',
+      description: 'A foto sera apagada permanentemente do servidor e desta OS.',
+      confirmLabel: 'Excluir foto',
+      cancelLabel: 'Cancelar',
+      variant: 'destructive',
+    });
+    if (!seguir) return;
     setRemovingPhoto(photo);
     try {
       await removeStoredFile(photo, 'production-photos');
