@@ -27,27 +27,22 @@
 
 DO $$
 BEGIN
-  IF EXISTS (
-    SELECT 1
-    FROM pg_proc p
-    JOIN pg_namespace n ON n.oid = p.pronamespace
-    WHERE n.nspname = 'public'
-      AND p.proname = 'exec_sql'
-      AND pg_get_function_identity_arguments(p.oid) = 'text'
-  ) THEN
+  -- `to_regprocedure`, e nao `pg_get_function_identity_arguments(...) = 'text'`: esta ultima
+  -- devolve 'query text' (com o nome do argumento), e o bloco nunca agia.
+  IF to_regprocedure('public.exec_sql(text)') IS NOT NULL THEN
     REVOKE EXECUTE ON FUNCTION public.exec_sql(text) FROM PUBLIC;
     REVOKE EXECUTE ON FUNCTION public.exec_sql(text) FROM anon;
     REVOKE EXECUTE ON FUNCTION public.exec_sql(text) FROM authenticated;
     GRANT  EXECUTE ON FUNCTION public.exec_sql(text) TO service_role;
+
+    -- Trava a regressão: qualquer laço futuro em pg_proc que conceda EXECUTE em
+    -- massa a authenticated precisa excluir os helpers administrativos. Os testes
+    -- de regressão de RLS (rls-regression) consultam has_function_privilege e
+    -- passam a cobrir esta condição.
+    COMMENT ON FUNCTION public.exec_sql(text) IS
+      'Helper administrativo do Supabase-MCP. SECURITY DEFINER com SQL livre: NUNCA conceder EXECUTE a anon ou authenticated (A.20.97).';
   ELSE
     RAISE NOTICE 'exec_sql(text) não existe neste banco — nada a revogar (ok em banco limpo).';
   END IF;
 END
 $$;
-
--- Trava a regressão: qualquer laço futuro em pg_proc que conceda EXECUTE em
--- massa a authenticated precisa excluir os helpers administrativos. Os testes de
--- regressão de RLS (rls-regression) consultam has_function_privilege e passam a
--- cobrir esta condição.
-COMMENT ON FUNCTION public.exec_sql(text) IS
-  'Helper administrativo do Supabase-MCP. SECURITY DEFINER com SQL livre: NUNCA conceder EXECUTE a anon ou authenticated (A.20.97).';
