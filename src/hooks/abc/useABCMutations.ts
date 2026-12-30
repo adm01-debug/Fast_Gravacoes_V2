@@ -1,8 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
-import { logger } from '@/lib/logger';
+import { showErrorToast, categorizeError } from '@/lib/errorHandling';
 import { ABCActivity, ABCActivityRate, ABCJobCost, ABC_ERROR_CONTEXT } from './types';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -42,7 +41,7 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
         : job.estimated_duration / 60;
 
       // Calculate costs for each activity
-      const newCosts: Omit<ABCJobCost, 'id' | 'created_at' | 'activity' | 'cost_pool'>[] = [];
+      const newCosts: Omit<ABCJobCost, 'id' | 'created_at'>[] = [];
 
       for (const activity of activities) {
         const activityRate = currentRates.find(r => r.activity_id === activity.id);
@@ -57,8 +56,7 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
             driverQuantity = 1;
             break;
           case 'quantity':
-            // Null produced_quantity means "not recorded" — not "fully produced".
-            driverQuantity = job.produced_quantity ?? 0;
+            driverQuantity = job.produced_quantity ?? job.quantity ?? 0;
             break;
           case 'labor_hours':
             driverQuantity = durationHours * 1.2;
@@ -92,6 +90,7 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
       toast.success('Custo do job calculado com sucesso');
     },
     onError: (error) => {
+      console.error('[useABCCosts] calculateJobCost failed:', categorizeError(error), error);
       showErrorToast(error, 'Erro ao calcular custo do job', ABC_ERROR_CONTEXT.calculation);
     },
   });
@@ -101,30 +100,30 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
     mutationFn: async () => {
       const BATCH_SIZE = 5;
       let calculated = 0;
-
+      
       for (let i = 0; i < jobs.length; i += BATCH_SIZE) {
         const batch = jobs.slice(i, i + BATCH_SIZE);
-
+        
         const results = await Promise.allSettled(
           batch.map(job => calculateJobCost.mutateAsync(job.id))
         );
-
+        
         calculated += results.filter(r => r.status === 'fulfilled').length;
-
+        
         results.forEach((result, idx) => {
           if (result.status === 'rejected') {
-            logger.warn(`Falha ao calcular custo ABC do job ${batch[idx]?.id}`, result.reason, 'useABCMutations');
+            console.warn(`Failed to calculate cost for job ${batch[idx].id}:`, result.reason);
           }
         });
       }
-
+      
       return calculated;
     },
     onSuccess: (count) => {
       toast.success(`Custos calculados para ${count} jobs`);
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao calcular custos em lote');
+      toast.error('Erro ao calcular custos em lote: ' + (error as Error).message);
     },
   });
 
@@ -150,7 +149,7 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
       toast.success('Taxa atualizada com sucesso');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao atualizar taxa');
+      toast.error('Erro ao atualizar taxa: ' + error.message);
     },
   });
 
@@ -166,9 +165,6 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['abc-cost-pools'] });
       toast.success('Orçamento atualizado');
-    },
-    onError: (error: Error) => {
-      showErrorToast(error, 'Erro ao atualizar orçamento');
     },
   });
 
