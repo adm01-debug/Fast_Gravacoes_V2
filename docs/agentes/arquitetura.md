@@ -51,7 +51,7 @@ Package manager: **npm** (`npm ci --legacy-peer-deps`, exactly what `ci.yml`, `d
 ### Composition entry chain
 `main.tsx` → `App.tsx` → `AppProviders` → `AnimatedRoutes`.
 
-- `src/main.tsx` wires global concerns *outside* React Router: i18n init, Sentry + `web-vitals` reporting, `AccessibilityProvider`, and `OfflineProvider`.
+- `src/main.tsx` wires global concerns *outside* React Router: i18n init, Sentry + `web-vitals` reporting, the global error handlers, the service worker registration and `AccessibilityProvider`. There is no `OfflineProvider`: offline-first lives in `OfflineSyncProvider` (`src/contexts/OfflineSyncContext.tsx`), mounted by `AppProviders`.
 - `src/App.tsx` mounts `GlobalErrorBoundary`, the toasters, offline/network status, routes, and the push-notification prompt.
 - `src/providers/AppProviders.tsx` is the single source of truth for the **provider tree** (~25 nested context providers). Ordering matters — e.g. `AuthProvider` must wrap `PermissionsProvider`, which wraps offline/network/websocket/notification providers. Add new global context here, in the correct position. It also mounts an `Observers` block (`NavigationListener`, notification/alert watchers) that run side effects app-wide.
 - React Query client comes from `src/lib/queryConfig.ts` (`createQueryClient`).
@@ -72,7 +72,7 @@ There are two parallel organizational schemes — respect the existing one when 
 - `supabase/migrations/` holds the SQL schema history.
 
 ### Cross-cutting infrastructure in `src/lib`
-Reusable resilience/IO utilities tested in `src/test/`: `circuitBreaker.ts`, `rateLimiter.ts`, `retryWithBackoff.ts`, `sanitize.ts`, `validation.ts`, `errorHandling.ts`, `offlineStorage.ts` (offline-first sync), plus export helpers (`pdfExport`, `excelExport`, `*Export.ts`) and `logger.ts`. The app is offline-capable (PWA via `vite-plugin-pwa`, `OfflineProvider` + `OfflineSyncContext`).
+Reusable resilience/IO utilities tested in `src/test/`: `circuitBreaker.ts`, `rateLimiter.ts`, `retryWithBackoff.ts`, `sanitize.ts`, `validation.ts`, `errorHandling.ts`, `offlineStorage.ts` (offline-first sync), plus export helpers (`pdfExport`, `excelExport`, `*Export.ts`) and `logger.ts`. The app is offline-capable (PWA with its own service worker, `public/sw.js`, versioned by `__BUILD_ID__` — the project does not use `vite-plugin-pwa`; offline data lives in `OfflineSyncProvider` / `OfflineSyncContext`).
 
 ## Conventions
 
@@ -90,4 +90,4 @@ Husky is configured: `pre-commit` runs `lint-staged`; `commit-msg` runs `commitl
 
 ## Environment
 
-Vite env vars (prefixed `VITE_`). Required: `VITE_SUPABASE_URL` and the Supabase publishable/anon key. `client.ts` reads `VITE_SUPABASE_PUBLISHABLE_KEY` — `.env.example` already documents that name (the old `VITE_SUPABASE_ANON_KEY` note was fixed). Other integrations (`.env.example`): `VITE_BITRIX_WEBHOOK_URL`, Resend, Twilio, Sentry DSN, Google keys. Per-environment files exist (`.env.production`, `.env.staging`). Never commit real secrets.
+Vite env vars (prefixed `VITE_`). Required: `VITE_SUPABASE_URL` and the Supabase publishable/anon key. `client.ts` reads `VITE_SUPABASE_PUBLISHABLE_KEY` — `.env.example` already documents that name (the old `VITE_SUPABASE_ANON_KEY` note was fixed). Other integrations (`.env.example`): `VITE_BITRIX_WEBHOOK_URL`, Resend, Twilio, Sentry DSN, Google keys. Per-environment templates exist (`.env.production.example`, `.env.staging.example`); copy to the real name and fill locally. Never commit real secrets.
