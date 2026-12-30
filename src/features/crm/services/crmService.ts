@@ -90,9 +90,6 @@ export const STATUS_PARA_ESTAGIO: Record<JobStatus, EstagioNegocio> = {
   rework: 'ganho',
   buffer: 'ganho',
   packaging: 'ganho',
-  // Esperas ficam em aberto (sem ganho) — a OS ainda pode não acontecer.
-  waiting_art: 'ganho',
-  waiting_material: 'ganho',
   finished: 'ganho',
   cancelled: 'perdido',
 };

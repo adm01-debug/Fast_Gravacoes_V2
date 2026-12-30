@@ -69,6 +69,7 @@
 - [`db-admin.yml`](../../.github/workflows/db-admin.yml)
 - [`db-backup.yml`](../../.github/workflows/db-backup.yml)
 - [`deploy.yml`](../../.github/workflows/deploy.yml)
+- [`graphify.yml`](../../.github/workflows/graphify.yml)
 - [`migration-repair.yml`](../../.github/workflows/migration-repair.yml)
 - [`visual-baselines.yml`](../../.github/workflows/visual-baselines.yml)
 

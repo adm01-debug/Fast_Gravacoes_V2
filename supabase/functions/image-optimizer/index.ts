@@ -91,24 +91,9 @@ Deno.serve(async (req) => {
     return jsonError("PAYLOAD_TOO_LARGE", "Imagem maior que 12 MB.", { requestId, corsHeaders: cors, status: 413 });
   }
 
-  // Antes `inteiroEntre` engolia qualquer coisa: `?quality=abc` virava 82 e
-  // `?maxDimension=99999` virava 4096 em silencio — o chamador acreditava ter
-  // pedido uma coisa e recebia outra. Agora valor fora da faixa ou que nao e
-  // numero e recusado no formato unico (422 + code/message/fields). A v2 e o
-  // padrao aqui: esta function ja respondia `{ok:false, error:{code,message}}`.
   const url = new URL(req.url);
-  const bruto = {
-    maxDimension: url.searchParams.get("maxDimension") ?? undefined,
-    quality: url.searchParams.get("quality") ?? undefined,
-  };
-  const query = imageOptimizerQuerySchema.safeParse(bruto);
-  if (!query.success) {
-    return respostaDeContratoInvalido({
-      campos: camposDeZod(query.error, bruto),
-      ctx: { corsHeaders: cors, requestId, contractVersion: 2 },
-    });
-  }
-  const { maxDimension, quality } = query.data;
+  const maxDimension = inteiroEntre(url.searchParams.get("maxDimension"), 320, 4096, 1920);
+  const quality = inteiroEntre(url.searchParams.get("quality"), 1, 100, 82);
 
   try {
     const entrada = new Uint8Array(await req.arrayBuffer());

@@ -10,8 +10,7 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
-  asNumber
+  ResponsiveContainer
 } from '@/lib/recharts';
 
 export function EnergyWidget() {
@@ -83,7 +82,7 @@ export function EnergyWidget() {
               <YAxis hide />
               <Tooltip
                 contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px', fontSize: '10px' }}
-                formatter={(value) => [`${asNumber(value)} kWh`, 'Consumo']}
+                formatter={(value: number) => [`${value} kWh`, 'Consumo']}
               />
               <Area
                 type="monotone"

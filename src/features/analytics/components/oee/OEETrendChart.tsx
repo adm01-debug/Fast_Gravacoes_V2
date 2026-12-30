@@ -11,8 +11,7 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
-  ReferenceLine,
-  asNumber
+  ReferenceLine
 } from '@/lib/recharts';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -129,14 +128,14 @@ export const OEETrendChart = memo(function OEETrendChart({ data, worldClassBench
                   border: '1px solid hsl(var(--border))',
                   borderRadius: '8px'
                 }}
-                formatter={(value, name) => {
+                formatter={(value: number, name: string) => {
                   const labels: Record<string, string> = {
                     oee: 'OEE',
                     availability: 'Disponibilidade',
                     performance: 'Performance',
                     quality: 'Qualidade'
                   };
-                  return [`${asNumber(value).toFixed(1)}%`, labels[value as string] || String(name)];
+                  return [`${value.toFixed(1)}%`, labels[name] || name];
                 }}
                 labelFormatter={(label) => `Data: ${label}`}
               />
