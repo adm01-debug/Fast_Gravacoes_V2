@@ -28,8 +28,8 @@ export function useFavorites() {
     if (saved) {
       try {
         setFavorites(JSON.parse(saved));
-      } catch {
-        // Favoritos corrompidos no localStorage: ignora e mantém a lista vazia.
+      } catch (e) {
+        if (import.meta.env.DEV) console.error("Failed to parse favorites", e);
       }
     }
   }, []);
@@ -104,23 +104,20 @@ interface FavoriteButtonProps {
   variant?: "icon" | "text";
 }
 
-export function FavoriteButton({ path, name, icon, variant = "icon", className }: FavoriteButtonProps & { className?: string }) {
+export function FavoriteButton({ path, name, icon, variant = "icon" }: FavoriteButtonProps) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const isStarred = isFavorite(path);
 
   return (
     <Button
       variant="ghost"
-      className={cn(
-        "transition-colors h-9 w-9",
-        isStarred ? "text-warning hover:text-warning" : "text-muted-foreground hover:text-warning",
-        className
-      )}
+      size={variant === "icon" ? "icon" : "sm"}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
         toggleFavorite({ path, name, icon });
       }}
+      className={`transition-colors ${isStarred ? "text-warning" : "text-muted-foreground hover:text-warning"}`}
     >
       <motion.div
         initial={false}
