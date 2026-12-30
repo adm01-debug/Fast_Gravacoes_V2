@@ -1,11 +1,6 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
@@ -24,15 +19,13 @@ import { AuthLoginForm } from '@/components/auth/AuthLoginForm';
 import { MFALoginVerification } from '@/components/auth/MFALoginVerification';
 import { AuthErrorBoundary } from '@/components/auth/AuthErrorBoundary';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BrandLogo } from '@/components/ui/BrandLogo';
-
 
 const ORANGE = '#FF5A1F';
 
 export default function AuthPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { signIn, signOut, user } = useAuth();
+  const { signIn, user } = useAuth();
   const { theme, setTheme } = useTheme();
 
   const loginSchema = z.object({ email: z.string().email(t('auth.invalidEmail')), password: z.string().min(6, t('auth.passwordMinLength', { min: 6 })) });
@@ -49,40 +42,8 @@ export default function AuthPage() {
   const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
 
   useEffect(() => { const saved = localStorage.getItem('rememberedEmail'); if (saved) { setLoginEmail(saved); setRememberMe(true); } }, []);
-
-  // A session existing (user truthy) only means AAL1 — signInWithPassword
-  // already succeeded. It does NOT mean MFA was satisfied. Before treating
-  // the user as fully signed in and navigating away, verify the session's
-  // authenticator assurance level; if the account has a verified TOTP
-  // factor and the session hasn't stepped up to aal2 yet, show the
-  // challenge screen instead of entering the app. Without this check the
-  // app previously navigated to "/" the instant `user` became truthy,
-  // regardless of MFA — the challenge screen shown by handleLogin's own
-  // (separate) check could lose this race and never render.
-  useEffect(() => {
-    if (!user || mfaFactorId) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-        if (aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') {
-          const { data: factors } = await supabase.auth.mfa.listFactors();
-          const totpFactor = factors?.totp.find(f => f.status === 'verified');
-          if (totpFactor) {
-            if (!cancelled) setMfaFactorId(totpFactor.id);
-            return;
-          }
-        }
-      } catch {
-        // If the AAL check itself fails, fall through to navigate — MFA
-        // enforcement is also backstopped at ProtectedRoute.
-      }
-      if (!cancelled) navigate('/', { replace: true });
-    })();
-    return () => { cancelled = true; };
-  }, [user, mfaFactorId, navigate]);
-
-  if (user && !mfaFactorId) return null;
+  useEffect(() => { if (user) navigate('/', { replace: true }); }, [user, navigate]);
+  if (user) return null;
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault(); setErrors({});
@@ -101,11 +62,14 @@ export default function AuthPage() {
       return;
     }
 
-    // Whether this session still needs an MFA challenge (and whether to show
-    // it or navigate away) is decided by the AAL-aware effect above, which
-    // reacts to `user` becoming set — avoids racing two separate checks.
-    setIsLoading(false);
-    toast.success(t('auth.loginSuccess'));
+    try {
+      const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
+      if (factorsError) throw factorsError;
+      const totpFactor = factors.totp.find(f => f.status === 'verified');
+      if (totpFactor) { setMfaFactorId(totpFactor.id); setIsLoading(false); return; }
+    } catch { /* proceed */ }
+
+    toast.success(t('auth.loginSuccess')); navigate('/');
   };
 
   const handleGoogleLogin = async () => { setSocialLoading('google'); try { const result = await lovable.auth.signInWithOAuth('google', { redirect_uri: window.location.origin }); if (result.error) toast.error('Erro ao conectar com Google'); } catch { toast.error('Erro ao iniciar login social'); } finally { setSocialLoading(null); } };
@@ -124,10 +88,10 @@ export default function AuthPage() {
     <AuthErrorBoundary>
       <Helmet>
         <title>{t('auth.login')} | FAST GRAVAÇÕES</title>
-        <meta name="description" content="Acesse o sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO para gerenciar sua produção industrial." />
+        <meta name="description" content="Acesse o sistema FAST GRAVAÇÕES para gerenciar sua produção industrial." />
       </Helmet>
 
-      <div className="min-h-screen w-full flex bg-[#050505] text-white text-title selection:bg-[#FF5A1F]/30">
+      <div className="min-h-screen w-full flex bg-[#050505] text-white font-display selection:bg-[#FF5A1F]/30">
         {/* LEFT — Industrial Showcase */}
         <div className="hidden lg:flex flex-1 relative overflow-hidden bg-[#0a0a0a] border-r border-white/5">
           <div className="absolute inset-0 opacity-[0.07] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#ffffff 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
@@ -135,9 +99,15 @@ export default function AuthPage() {
 
           <div className="relative z-10 p-12 xl:p-16 flex flex-col justify-between h-full w-full">
             <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="flex items-center">
-              <BrandLogo size="lg" />
+              <picture>
+                <source srcSet="/logo.webp" type="image/webp" />
+                <img
+                  src="/logo.png"
+                  alt="FAST GRAVAÇÕES — Qualidade + Velocidade"
+                  className="h-16 xl:h-20 w-auto object-contain"
+                />
+              </picture>
             </motion.div>
-
 
             <div className="max-w-2xl space-y-6">
               <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10">
@@ -145,13 +115,13 @@ export default function AuthPage() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF5A1F] opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF5A1F]" />
                 </span>
-                <span className="text-[11px] font-mono uppercase tracking-widest text-zinc-400">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
+                <span className="text-[11px] font-mono uppercase tracking-widest text-zinc-400">52 Estúdios de Gravação</span>
               </motion.div>
               <motion.h2 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }} className="text-5xl xl:text-6xl font-extrabold leading-[1.05] tracking-tight">
-                QUALIDADE + <span className="text-[#FF5A1F]">VELOCIDADE</span><br />em Tempo Real.
+                Excelência <span className="text-[#FF5A1F]">Operacional</span><br />em Tempo Real.
               </motion.h2>
               <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }} className="text-zinc-400 text-lg leading-relaxed max-w-md">
-                FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO: Monitoramento de OEE e KPIs em uma plataforma unificada.
+                Gestão inteligente de agendamentos, monitoramento de OEE e KPIs de produção em uma plataforma unificada.
               </motion.p>
             </div>
 
@@ -162,7 +132,7 @@ export default function AuthPage() {
                 { label: 'Velocidade', value: '<3', suffix: 's', highlight: true },
               ].map((k) => (
                 <div key={k.label} className={`p-5 rounded-xl backdrop-blur-sm border ${k.highlight ? 'bg-[#FF5A1F]/10 border-[#FF5A1F]/20' : 'bg-white/5 border-white/10'}`}>
-                  <p className={`text-[10px] font-mono uppercase tracking-widest mb-2 ${k.highlight ? 'text-[#FF5A1F]' : 'text-muted-foreground'}`}>{k.label}</p>
+                  <p className={`text-[10px] font-mono uppercase tracking-widest mb-2 ${k.highlight ? 'text-[#FF5A1F]' : 'text-zinc-500'}`}>{k.label}</p>
                   <p className="text-3xl font-bold leading-none">{k.value}<span className="text-[#FF5A1F]">{k.suffix}</span></p>
                 </div>
               ))}
@@ -174,9 +144,15 @@ export default function AuthPage() {
         <div className="w-full lg:w-[540px] flex flex-col p-6 sm:p-10 lg:p-16 justify-center relative bg-[#050505]">
           {/* Mobile brand */}
           <div className="lg:hidden flex items-center mb-10">
-            <BrandLogo size="md" />
+            <picture>
+              <source srcSet="/logo.webp" type="image/webp" />
+              <img
+                src="/logo.png"
+                alt="FAST GRAVAÇÕES — Qualidade + Velocidade"
+                className="h-12 w-auto object-contain"
+              />
+            </picture>
           </div>
-
 
           {/* Top utility */}
           <div className="absolute top-6 right-6 lg:top-8 lg:right-8 flex items-center gap-3">
@@ -191,13 +167,13 @@ export default function AuthPage() {
             <AnimatePresence mode="wait">
               {mfaFactorId ? (
                 <motion.div key="mfa" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-                  <MFALoginVerification factorId={mfaFactorId} onSuccess={() => navigate('/')} onCancel={() => { setMfaFactorId(null); void signOut(); }} />
+                  <MFALoginVerification factorId={mfaFactorId} onSuccess={() => navigate('/')} onCancel={() => setMfaFactorId(null)} />
                 </motion.div>
               ) : (
                 <motion.div key="form" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
                   <div className="mb-8">
                     <h3 className="text-3xl font-bold mb-2 tracking-tight">Bem-vindo</h3>
-                    <p className="text-muted-foreground text-sm">Acesse sua conta para gerenciar as máquinas.</p>
+                    <p className="text-zinc-500 text-sm">Acesse sua conta para gerenciar as máquinas.</p>
                   </div>
 
                   <div className="w-full">
@@ -205,7 +181,7 @@ export default function AuthPage() {
                   </div>
 
                   <footer className="mt-16 text-center">
-                    <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-mono">© {new Date().getFullYear()} FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO • Indústria 4.0</p>
+                    <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-mono">© {new Date().getFullYear()} FAST GRAVAÇÕES • Indústria 4.0</p>
                   </footer>
                 </motion.div>
               )}
@@ -218,7 +194,6 @@ export default function AuthPage() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader><DialogTitle className="flex items-center gap-2"><KeyRound className="h-5 w-5 text-[#FF5A1F]" />{t('auth.resetPassword')}</DialogTitle><DialogDescription>{t('auth.resetNeedsApproval', 'Digite seu e-mail. A solicitação será enviada para aprovação do gestor.')}</DialogDescription></DialogHeader>
           <form onSubmit={handleForgotPassword} className="space-y-4">
-            {/* eslint-disable-next-line jsx-a11y/no-autofocus -- foco no input do dialog de recuperação é UX esperada */}
             <div className="space-y-2"><Label htmlFor="forgot-email">{t('auth.email')}</Label><Input id="forgot-email" type="email" placeholder={t('auth.email')} value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} disabled={isSendingReset} autoFocus /><p className="text-xs text-muted-foreground">{t('auth.resetApprovalNote', 'Sua solicitação será analisada por um gestor antes do envio do e-mail de redefinição.')}</p></div>
             <div className="flex gap-2 justify-end"><Button type="button" variant="outline" onClick={() => setShowForgotPassword(false)} disabled={isSendingReset}>{t('common.cancel')}</Button><Button type="submit" disabled={isSendingReset}>{isSendingReset ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />{t('common.loading')}</> : t('auth.sendRequest', 'Enviar Solicitação')}</Button></div>
           </form>
