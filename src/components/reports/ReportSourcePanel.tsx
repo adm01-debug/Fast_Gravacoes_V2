@@ -132,7 +132,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
               </CardHeader>
               <CardContent className="pt-4 space-y-4">
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-bold uppercase text-muted-foreground">Período de Dados</Label>
+                  <Label htmlFor="date" className="text-[10px] font-bold uppercase text-muted-foreground">Período de Dados</Label>
                   <DateRangePicker date={dateRange} setDate={onDateRangeChange} />
                 </div>
 
@@ -364,7 +364,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                                 aria-label={template.is_public
                                   ? `Deixar de compartilhar o template ${template.name}`
                                   : `Compartilhar o template ${template.name} com a equipe`}
-                                className={`shrink-0 ${template.is_public ? 'text-primary' : ''}`}
+                                className={`h-7 w-7 shrink-0 ${template.is_public ? 'text-primary' : ''}`}
                                 onClick={() => onToggleShareTemplate(template.id, !template.is_public)}
                               >
                                 <Share2 className="h-3 w-3" />
@@ -373,7 +373,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                                 variant="ghost"
                                 size="icon"
                                 aria-label={`Renomear template ${template.name}`}
-                                className="shrink-0"
+                                className="h-7 w-7 shrink-0"
                                 onClick={() => { setEditandoTemplate(template.id); setNomeTemplateEditado(template.name); }}
                               >
                                 <Pencil className="h-3 w-3" />
@@ -382,7 +382,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                                 variant="ghost"
                                 size="icon"
                                 aria-label={`Excluir template ${template.name}`}
-                                className="shrink-0 text-destructive hover:bg-destructive/10"
+                                className="h-7 w-7 shrink-0 text-destructive hover:bg-destructive/10"
                                 onClick={() => onDeleteTemplate(template.id)}
                               >
                                 <Trash2 className="h-3 w-3" />
