@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TPMNotificationLogs } from './TPMNotificationLogs';
 
@@ -30,7 +31,10 @@ const rows = [
     id: '3',
     machine_id: 'm1',
     channel: 'email',
-    severity: 'due',
+    // Severidade que o banco nao grava em lugar nenhum: so este caso cai no
+    // rotulo generico. 'warning'/'info'/'low' tem rotulo proprio (os gatilhos
+    // enfileiram esses valores de verdade).
+    severity: 'xpto',
     recipient: 'y',
     status: 'failure',
     error_message: 'Falha ao enviar e-mail: 500',
@@ -69,6 +73,56 @@ describe('TPMNotificationLogs', () => {
     // Etapa 016: canal sem provedor nao pode aparecer igual a falha de entrega.
     expect(screen.getByText('Sem provedor')).toBeInTheDocument();
     expect(screen.getByText('Falha')).toBeInTheDocument();
+  });
+
+  it('mostra a severidade em portugues e nunca o valor cru', async () => {
+    renderComponent();
+
+    expect(await screen.findByText('Críticas')).toBeInTheDocument();
+    expect(screen.getByText('Vence Hoje')).toBeInTheDocument();
+    // So o valor que o banco nao grava cai no rotulo generico.
+    expect(screen.getByText('Desconhecida')).toBeInTheDocument();
+    expect(screen.queryByText('critical')).not.toBeInTheDocument();
+    expect(screen.queryByText('xpto')).not.toBeInTheDocument();
+  });
+
+  it('filtra pela severidade em portugues que o usuario ve na tela', async () => {
+    const user = userEvent.setup();
+    renderComponent();
+
+    expect(await screen.findByText('Críticas')).toBeInTheDocument();
+    // "Críticas" nao e substring de nenhum valor cru da linha: so filtra se o
+    // filtro olhar o rotulo exibido.
+    await user.type(
+      screen.getByPlaceholderText('Filtrar por máquina, severidade ou canal...'),
+      'Críticas',
+    );
+
+    await waitFor(() => expect(screen.queryByText('Vence Hoje')).not.toBeInTheDocument());
+    expect(screen.getByText('Críticas')).toBeInTheDocument();
+    expect(screen.getByText('M-01')).toBeInTheDocument();
+    expect(screen.queryByText('Desconhecida')).not.toBeInTheDocument();
+  });
+
+  it('exporta o CSV com a severidade em portugues', async () => {
+    const blobs: Blob[] = [];
+    const criar = vi.fn((blob: Blob) => {
+      blobs.push(blob);
+      return 'blob:csv';
+    });
+    Object.assign(URL, { createObjectURL: criar });
+    const user = userEvent.setup();
+    renderComponent();
+
+    expect(await screen.findByText('Críticas')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Exportar CSV/ }));
+
+    expect(criar).toHaveBeenCalledTimes(1);
+    const csv = await blobs[0].text();
+    expect(csv).toContain('"Críticas"');
+    expect(csv).toContain('"Vence Hoje"');
+    expect(csv).not.toContain('"critical"');
+    expect(csv).not.toContain('"due"');
   });
 
   it('fecha o historico quando a ultima pagina vem incompleta', async () => {

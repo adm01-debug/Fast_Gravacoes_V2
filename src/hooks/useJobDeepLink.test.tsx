@@ -37,6 +37,24 @@ describe('useJobDeepLink (A.18.125)', () => {
     expect(result.current.location.search).toBe('');
   });
 
+  // A.18.124: quiosque e painel do operador nao tem detalhe da OS; o modal que
+  // eles abrem e o checklist pre-producao, entao o mesmo link com modal=checklist
+  // precisa resolver para a mesma OS.
+  it('modal=checklist resolve a OS e informa o tipo de modal', () => {
+    const { result } = render('/kiosk?modal=checklist&id=job-1');
+    expect(result.current.link.deepLinkJob).toEqual({ id: 'job-1' });
+    expect(result.current.link.modalKind).toBe('checklist');
+  });
+
+  it('modal=job informa modalKind job', () => {
+    const { result } = render('/kanban?modal=job&id=job-2');
+    expect(result.current.link.modalKind).toBe('job');
+  });
+
+  it('sem modal na URL nao ha modalKind', () => {
+    expect(render('/kiosk').result.current.link.modalKind).toBeNull();
+  });
+
   it('monta o endereco do detalhe', () => {
     expect(jobDeepLinkUrl('/alerts', 'a b')).toBe('/alerts?modal=job&id=a%20b');
   });
