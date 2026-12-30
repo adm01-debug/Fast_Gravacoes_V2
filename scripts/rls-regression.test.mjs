@@ -175,6 +175,9 @@ const RLS_REJECTS = `if (u.includes('/rest/v1/technical_conversations')) return 
 // Etapa 252: a sonda de auditoria precisa de resposta própria — sem ela o mock
 // devolve undefined e o gate (corretamente) falha fechado.
 const AUDIT_OK = `if (u.includes('/rest/v1/rpc/verify_audit_chain')) return new Response(JSON.stringify({ok:true}), {status:200, headers:{'Content-Type':'application/json'}});`;
+// A.20.97: a sonda de privilégio chama exec_sql com o operador logado e espera
+// 42501. Sem resposta própria o mock devolve undefined e o gate falha fechado.
+const EXEC_SQL_BLOCKED = `if (u.includes('/rest/v1/rpc/exec_sql')) return new Response(JSON.stringify({code:'42501',message:'permission denied for function exec_sql'}), {status:403, headers:{'Content-Type':'application/json'}});`;
 
 function run(body, env = {}) {
   const r = spawnSync(process.execPath, ['--import', preload(body), SCRIPT], {
@@ -189,6 +192,7 @@ test('main(): GoTrue falha 2x com corpo vazio e volta a passar na 3ª — gate c
     if (u.includes('/auth/v1/token')) { if (n <= 2) return new Response('{}', {status:500}); ${AUTH_OK} }
     ${LOGOUT_OK}
     ${AUDIT_OK}
+    ${EXEC_SQL_BLOCKED}
     ${RLS_REJECTS}
   `);
   assert.equal(r.code, 0, r.out);
@@ -208,8 +212,24 @@ test('main(): login ok de primeira segue comportamento anterior (sem retry)', ()
     if (u.includes('/auth/v1/token')) { ${AUTH_OK} }
     ${LOGOUT_OK}
     ${AUDIT_OK}
+    ${EXEC_SQL_BLOCKED}
     ${RLS_REJECTS}
   `);
   assert.equal(r.code, 0, r.out);
   assert.doesNotMatch(r.out, /tentativa 1\/6/);
+});
+
+// A.20.97: a regressão foi exatamente esta — a migration f236 devolveu o
+// EXECUTE de exec_sql para authenticated num laço sobre pg_proc. O gate tem que
+// ficar vermelho quando o banco aceitar a chamada, senão a escalada de
+// privilégio passa despercebida por meses.
+test('main(): operador consegue chamar exec_sql e o gate falha fechado (A.20.97)', () => {
+  const r = run(`
+    if (u.includes('/auth/v1/token')) { ${AUTH_OK} }
+    ${LOGOUT_OK}
+    ${AUDIT_OK}
+    ${RLS_REJECTS}
+  `);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /Privilegio: FALHOU — o operador \(authenticated\) executou exec_sql/);
 });

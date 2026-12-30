@@ -276,7 +276,7 @@ export function PackagingSlaOverridesManager() {
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <Table>
+              <Table caption="Excecoes de SLA de embalagem">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Escopo</TableHead>
