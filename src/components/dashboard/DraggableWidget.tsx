@@ -58,7 +58,7 @@ export const DraggableWidget = memo(function DraggableWidget({
             <Button
               variant="ghost"
               size="icon"
-              className="h-6 w-6"
+              aria-label="Ocultar widget"
               onClick={onToggleVisibility}
             >
               <EyeOff className="h-3 w-3" />
