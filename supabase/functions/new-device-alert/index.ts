@@ -313,8 +313,7 @@ Deno.serve(async (req) => {
     // WhatsApp do Zapp (decisão do dono 2026-12-15): o alerta de segurança
     // também vai ao colaborador no WhatsApp. Canal adicional, nunca bloqueia o
     // e-mail nem o push: sem as variáveis do Zapp a função segue identica.
-    // So' em dispositivo novo: este endpoint roda a cada login por senha.
-    const whatsapp = !isNewDevice ? { enviados: 0, falhas: 0 } : await enviarAvisoAColaboradores(
+    const whatsapp = await enviarAvisoAColaboradores(
       supabase as unknown as ConsultaDePerfis,
       {
         userIds: [auth.ctx.userId],
