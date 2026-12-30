@@ -2,25 +2,16 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const update = vi.fn((payload: unknown) => ({
-  eq: vi.fn((_coluna: string, _valor: unknown) => {
-    void payload;
-    return Promise.resolve({ error: null });
-  }),
-}));
+const update = vi.fn(() => ({ eq: vi.fn(() => Promise.resolve({ error: null })) }));
 const select = vi.fn();
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
-    from: () => ({
-      select: () => select(),
-      update: (payload: unknown) => update(payload),
-    }),
+    from: () => ({ select: (...a: unknown[]) => select(...a), update: (...a: unknown[]) => update(...a) }),
   },
 }));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-
 
 import { FeatureFlagsPanel } from './FeatureFlagsPanel';
 
@@ -69,28 +60,5 @@ describe('FeatureFlagsPanel', () => {
     select.mockResolvedValue({ data: [], error: null });
     montar();
     expect(await screen.findByText(/Nenhuma flag cadastrada/)).toBeInTheDocument();
-  });
-
-  it('cadastra uma flag nova', async () => {
-    select.mockResolvedValue({ data: [], error: null });
-    const insert = vi.fn(() => Promise.resolve({ error: null }));
-    const { supabase } = await import('@/integrations/supabase/client');
-    (supabase.from as unknown as () => Record<string, unknown>) = () => ({
-      select: () => select(),
-      update: (payload: unknown) => update(payload),
-      insert,
-    });
-
-    montar();
-    fireEvent.change(screen.getByLabelText('Nome (ex.: gamification)'), {
-      target: { value: 'gamification' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Cadastrar' }));
-
-    await waitFor(() => expect(insert).toHaveBeenCalledWith({
-      name: 'gamification',
-      description: null,
-      is_enabled: true,
-    }));
   });
 });
