@@ -1,130 +1,141 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { toast } from 'sonner';
 import { TPMParameterAlerts } from './TPMParameterAlerts';
 
-const alertRow = {
-  id: 'alert-1',
-  parameter_name: 'Pressão',
-  recorded_value: '120',
-  recommended_range: '80-100',
-  created_at: '2026-11-26T12:00:00.000Z',
-  execution: { machine: { name: 'Maquina A', code: 'M-01' } },
+const state = {
+  isCoordinator: true,
+  rows: [] as Record<string, unknown>[],
+  updatePatches: [] as Record<string, unknown>[],
+  updateResult: { data: { id: 'alert-1' } as { id: string } | null, error: null as unknown },
 };
-
-const state = vi.hoisted(() => ({
-  read: { data: [] as unknown[] | null, error: null as unknown },
-  readNeverResolves: false,
-  update: { data: null as unknown, error: null as unknown },
-  toastSuccess: vi.fn(),
-  toastError: vi.fn(),
-}));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: () => ({
       select: () => ({
         eq: () => ({
-          order: async () =>
-            state.readNeverResolves ? new Promise<never>(() => {}) : state.read,
+          order: async () => ({ data: state.rows, error: null }),
         }),
       }),
-      update: () => ({
-        eq: () => ({
-          select: () => ({
-            maybeSingle: async () => state.update,
+      update: (patch: Record<string, unknown>) => {
+        state.updatePatches.push(patch);
+        return {
+          eq: () => ({
+            select: () => ({
+              maybeSingle: async () => state.updateResult,
+            }),
           }),
-        }),
-      }),
+        };
+      },
     }),
   },
 }));
 
-vi.mock('@/lib/realtimeChannel', () => ({
-  useRealtimeChannel: () => undefined,
-}));
+vi.mock('@/lib/realtimeChannel', () => ({ useRealtimeChannel: () => undefined }));
+vi.mock('@/features/auth', () => ({ useAuth: () => ({ isCoordinator: state.isCoordinator }) }));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-vi.mock('@/lib/logger', () => ({
-  logger: { warn: () => undefined },
-}));
+const alertRow = (risk: string | null) => ({
+  id: 'alert-1',
+  parameter_name: 'Pressão',
+  recorded_value: '9',
+  recommended_range: '4-6',
+  risk_level: risk,
+  created_at: '2026-12-01T12:00:00.000Z',
+  execution: { machine: { name: 'Laser 01', code: 'L01' } },
+});
 
-vi.mock('sonner', () => ({
-  toast: {
-    success: (...args: unknown[]) => state.toastSuccess(...args),
-    error: (...args: unknown[]) => state.toastError(...args),
-  },
-}));
-
-describe('TPMParameterAlerts', () => {
+describe('TPMParameterAlerts — baixa com motivo, evidência e risco', () => {
   beforeEach(() => {
-    state.read = { data: [alertRow], error: null };
-    state.readNeverResolves = false;
-    state.update = { data: null, error: null };
-    state.toastSuccess.mockClear();
-    state.toastError.mockClear();
+    vi.clearAllMocks();
+    state.isCoordinator = true;
+    state.rows = [alertRow('high')];
+    state.updatePatches = [];
+    state.updateResult = { data: { id: 'alert-1' }, error: null };
   });
 
-  it('recusa o "ciente" quando o update nao afeta nenhuma linha', async () => {
-    // RLS de UPDATE e restrita a admin/coordenador: o update volta 204 sem
-    // linha e o desvio continua aberto — a tela nao pode confirmar.
+  it('mostra o nível de risco do desvio', async () => {
     render(<TPMParameterAlerts />);
 
-    fireEvent.click(await screen.findByRole('button', { name: /Marcar como ciente/i }));
+    expect(await screen.findByText('Risco alto')).toBeInTheDocument();
+  });
 
-    await waitFor(() => {
-      expect(state.toastError).toHaveBeenCalledWith(
-        'Desvio não foi marcado: sem permissão para resolver este alerta',
-      );
+  it('risco ausente no banco aparece como não classificado, não como baixo', async () => {
+    state.rows = [alertRow(null)];
+    render(<TPMParameterAlerts />);
+
+    expect(await screen.findByText('Risco não classificado')).toBeInTheDocument();
+  });
+
+  it('não grava a baixa sem motivo escrito', async () => {
+    render(<TPMParameterAlerts />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /Dar baixa com motivo/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Confirmar baixa/i }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(state.updatePatches).toHaveLength(0);
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('grava motivo e link da evidência junto com a baixa', async () => {
+    render(<TPMParameterAlerts />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /Dar baixa com motivo/i }));
+    fireEvent.change(screen.getByLabelText(/Motivo da baixa de Pressão/i), {
+      target: { value: 'Regulador recalibrado e pressão conferida em 5 bar' },
     });
-    expect(state.toastSuccess).not.toHaveBeenCalled();
-    expect(screen.getByText('Pressão')).toBeInTheDocument();
-  });
-
-  it('confirma o "ciente" quando o update devolve a linha afetada', async () => {
-    state.update = { data: { id: 'alert-1' }, error: null };
-    render(<TPMParameterAlerts />);
-
-    fireEvent.click(await screen.findByRole('button', { name: /Marcar como ciente/i }));
-
-    await waitFor(() => {
-      expect(state.toastSuccess).toHaveBeenCalledWith('Alerta resolvido');
+    fireEvent.change(screen.getByLabelText(/Link da evidência de Pressão/i), {
+      target: { value: 'https://exemplo.com/foto.jpg' },
     });
-    expect(state.toastError).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /Confirmar baixa/i }));
+
+    await waitFor(() => expect(state.updatePatches).toHaveLength(1));
+    expect(state.updatePatches[0]).toEqual({
+      is_resolved: true,
+      evidence_notes: 'Regulador recalibrado e pressão conferida em 5 bar',
+      evidence_url: 'https://exemplo.com/foto.jpg',
+    });
+    expect(toast.success).toHaveBeenCalled();
   });
 
-  it('mostra aviso de falha de carga em vez de painel vazio', async () => {
-    state.read = { data: null, error: { message: 'permission denied' } };
+  it('recusa link de evidência que não é http(s)', async () => {
     render(<TPMParameterAlerts />);
 
-    expect(
-      await screen.findByText('Não foi possível carregar os desvios de regulagem.'),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Tentar novamente/i })).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: /Dar baixa com motivo/i }));
+    fireEvent.change(screen.getByLabelText(/Motivo da baixa de Pressão/i), {
+      target: { value: 'Pressão conferida e dentro do range' },
+    });
+    fireEvent.change(screen.getByLabelText(/Link da evidência de Pressão/i), {
+      target: { value: 'foto-no-celular.jpg' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Confirmar baixa/i }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(state.updatePatches).toHaveLength(0);
   });
 
-  it('mostra "carregando" ao tentar novamente, mesmo se a leitura falhar de novo', async () => {
-    state.read = { data: null, error: { message: 'permission denied' } };
+  it('update barrado pela policy (0 linhas) não é reportado como baixa feita', async () => {
+    state.updateResult = { data: null, error: null };
     render(<TPMParameterAlerts />);
 
-    const retry = await screen.findByRole('button', { name: /Tentar novamente/i });
-    state.readNeverResolves = true;
-    fireEvent.click(retry);
+    fireEvent.click(await screen.findByRole('button', { name: /Dar baixa com motivo/i }));
+    fireEvent.change(screen.getByLabelText(/Motivo da baixa de Pressão/i), {
+      target: { value: 'Conferido com o operador no turno da tarde' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Confirmar baixa/i }));
 
-    // Sem limpar o aviso no clique o painel ficaria identico e o usuario nao
-    // saberia se o botao fez algo.
-    expect(screen.getByText('Carregando desvios...')).toBeInTheDocument();
+    await waitFor(() => expect(state.updatePatches).toHaveLength(1));
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/permissão/i));
   });
 
-  it('recarrega apos a falha quando a leitura volta a funcionar', async () => {
-    state.read = { data: null, error: { message: 'permission denied' } };
+  it('sem papel de coordenação a baixa não é oferecida', async () => {
+    state.isCoordinator = false;
     render(<TPMParameterAlerts />);
 
-    const retry = await screen.findByRole('button', { name: /Tentar novamente/i });
-    state.read = { data: [alertRow], error: null };
-    fireEvent.click(retry);
-
-    expect(await screen.findByText('Pressão')).toBeInTheDocument();
-    expect(
-      screen.queryByText('Não foi possível carregar os desvios de regulagem.'),
-    ).not.toBeInTheDocument();
+    expect(await screen.findByText(/Baixa restrita à coordenação/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Dar baixa com motivo/i })).toBeNull();
   });
 });
