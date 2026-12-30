@@ -27,7 +27,7 @@ export function IllustratedEmptyStates() {
           </div>
         </div>
         <div className="space-y-3 pt-4 border-t border-border">
-          <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
+          <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
           <CodeBlock code={`<div className="border rounded-xl p-8 bg-gradient-to-br from-primary/5 to-transparent flex flex-col items-center text-center space-y-6">
   <div className="relative">
     <div className="h-24 w-24 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
