@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useSchedulingData } from '@/features/jobs';
+import { useSchedulingData } from './useSchedulingData';
 
 interface MachineSuggestion {
   machineId: string;
