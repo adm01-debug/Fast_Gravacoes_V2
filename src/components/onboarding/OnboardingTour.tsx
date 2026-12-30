@@ -4,8 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { X, ChevronLeft, ChevronRight, Sparkles, Lightbulb, Target, Zap } from "lucide-react";
-import { useTranslation } from "react-i18next";
-import confetti from "canvas-confetti";
+
 
 interface TourStep {
   id: string;
@@ -54,7 +53,6 @@ const DEFAULT_STEPS: TourStep[] = [
 ];
 
 export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourProps) {
-  const { t } = useTranslation();
   const [currentStep, setCurrentStep] = React.useState(0);
   const [steps] = React.useState<TourStep[]>(DEFAULT_STEPS);
 
@@ -75,7 +73,12 @@ export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourPr
   };
 
   const handleComplete = () => {
-    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+    // A.19.39 — canvas-confetti só serve para o efeito de conclusão: carrega
+    // no clique em vez de entrar no chunk do tour (que abre em toda sessão).
+    void import("canvas-confetti")
+      .then(({ default: confetti }) => confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } }))
+      .catch(() => {});
+
     localStorage.setItem("onboarding_completed", "true");
     onComplete();
   };

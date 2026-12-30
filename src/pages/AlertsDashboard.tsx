@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+
 import { parseDateOnly } from "@/lib/dateUtils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ import { AlertJobCard } from "@/components/alerts/AlertJobCard";
 import { AlertStatsGrid } from "@/components/alerts/AlertStatsGrid";
 import { JobsViewAll, BottleneckViewAll, LoadBalancingViewAll, StuckJobsViewAll } from "@/components/alerts/AlertViewAllModals";
 import { StuckJobsCard, DataIntegrityCard, BottleneckCard, LoadBalancingCard, CriticalSummaryCard } from "@/components/alerts/AlertSpecialCards";
+import { useJobDeepLink } from "@/hooks/useJobDeepLink";
 // Caminho direto: `@/features/admin` nao exporta o cartao de parametros.
 import { BusinessConfigCard } from "@/features/admin/components/BusinessConfigCard";
 
@@ -40,6 +42,13 @@ export default function AlertsDashboard() {
 
   const { jobs, getTechniqueById, error: schedulingError, refetchAll } = useSchedulingData();
 
+  // A.18.124/A.18.125: `?modal=job&id=` reabre o detalhe da OS depois de um
+  // recarregamento — a mesma regra vale em qualquer tela (useJobDeepLink).
+  const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink(jobs);
+  const activeJob = selectedJob ?? deepLinkJob;
+  const isJobModalOpen = isModalOpen || deepLinkJob !== null;
+
+
   const alertData = useMemo(() => {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -57,7 +66,11 @@ export default function AlertsDashboard() {
     return { delayed, rework, urgent, atRisk, overdue };
   }, [jobs]);
 
-  const handleJobClick = (dbJob: DbJob) => { setSelectedJob(dbJob); setIsModalOpen(true); };
+  const handleJobClick = (dbJob: DbJob) => {
+    openJob(dbJob.id);
+    setSelectedJob(dbJob);
+    setIsModalOpen(true);
+  };
 
   const { alerts: bottleneckAlerts, criticalCount, warningCount } = useBottleneckPrediction();
   const { suggestions: loadBalancingSuggestions } = useLoadBalancing();
@@ -97,7 +110,14 @@ export default function AlertsDashboard() {
     <MainLayout>
     <div className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6">
       <Breadcrumbs />
-      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
+      <JobDetailsModal
+        job={activeJob}
+        open={isJobModalOpen}
+        onOpenChange={(open) => {
+          setIsModalOpen(open);
+          if (!open) clearDeepLink();
+        }}
+      />
 
       <Dialog open={viewAllModal !== null} onOpenChange={(open) => !open && setViewAllModal(null)}>
         <DialogContent className="max-w-2xl">
