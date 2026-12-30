@@ -1,14 +1,13 @@
-import { useQueries } from '@tanstack/react-query';
+import { useQueryClient, useQueries } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useMemo, useCallback } from 'react';
 import { differenceInMinutes } from 'date-fns';
 import { type Job as DbJob } from '../services/jobsService';
 import { type Technique as DbTechnique } from '../services/techniquesService';
 import { type Machine as DbMachine } from '../../production/services/machinesService';
-import { AUTO_REFRESH_INTERVAL_MS, QUERY_KEYS, STALE_TIMES, calculateRetryDelay, intervaloAuto } from '@/lib/queryConfig';
+import { QUERY_KEYS, STALE_TIMES, calculateRetryDelay } from '@/lib/queryConfig';
 import { createAppError } from '@/lib/errorHandling';
 import { formatDateOnly } from '@/lib/dateUtils';
-import { fetchAllRows } from '@/lib/fetchAllRows';
 import { jobsService } from '../services/jobsService';
 import { machinesService } from '../../production/services/machinesService';
 import { useAuth } from '@/features/auth';
@@ -33,16 +32,11 @@ const SCHEDULING_ERROR_CONTEXT = {
  *
  * This reduces duplicate subscriptions and provides a centralized data layer.
  * Includes automatic retry on connection failures and specific error handling.
- *
- * `intervalo` (datas `yyyy-MM-dd`) é para quem navega no tempo (calendários): a
- * lista recente deixa de fora OS finalizada criada há mais de 30 dias, então a
- * janela visível é lida do servidor e unida a ela.
  */
-export function useSchedulingData(intervalo?: { start: string; end: string }) {
-    const { user } = useAuth();
+export function useSchedulingData() {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
-  const inicio = intervalo?.start ?? '';
-  const fim = intervalo?.end ?? '';
 
   // Using useQueries for parallel data fetching
   const results = useQueries({
@@ -94,60 +88,12 @@ export function useSchedulingData(intervalo?: { start: string; end: string }) {
         },
         enabled: isAuthenticated,
         staleTime: STALE_TIMES.DYNAMIC,
-        // Cadencia propria das telas de operacao (Kanban, operador, fila): o
-        // QueryClient nao poe mais toda consulta do app em poll. Vale so para a
-        // lista de OS — perfis, tecnicas e maquinas sao cadastro.
-        refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
-        ...RETRY_CONFIG,
-      },
-      {
-        // Prefixo ['jobs']: as invalidações de OS alcançam a janela também.
-        queryKey: [...QUERY_KEYS.JOBS, 'range', inicio, fim],
-        queryFn: async () => {
-          try {
-            const query = supabase
-              .from('jobs')
-              .select('*, machines(name, code)')
-              .gte('scheduled_date', inicio)
-              .lte('scheduled_date', fim)
-              .order('scheduled_date')
-              .order('id');
-            return (await fetchAllRows((o, l) => query.range(o, o + l - 1))) as unknown as DbJob[];
-          } catch (error) {
-            throw createAppError(error, SCHEDULING_ERROR_CONTEXT.jobs);
-          }
-        },
-        enabled: isAuthenticated && Boolean(intervalo),
-        staleTime: STALE_TIMES.DYNAMIC,
-        refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
         ...RETRY_CONFIG,
       },
     ],
   });
 
-  const [profilesQuery, techniquesQuery, machinesQuery, jobsQuery, rangeQuery] = results;
-
-  const jobs = useMemo(() => {
-    const recentes = jobsQuery.data || [];
-    if (!rangeQuery.data) return recentes;
-    const ids = new Set(recentes.map((j) => j.id));
-    return [...recentes, ...rangeQuery.data.filter((j) => !ids.has(j.id))];
-  }, [jobsQuery.data, rangeQuery.data]);
-
-  // Só segura a tela no esqueleto quando, sem a janela, ela diria "vazio": assim
-  // navegar por datas que a lista recente já cobre não pisca.
-  const carregandoJanela =
-    rangeQuery.isLoading &&
-    !jobs.some((j) => !!j.scheduled_date && j.scheduled_date >= inicio && j.scheduled_date <= fim);
-  const isLoadingJobs = jobsQuery.isLoading || carregandoJanela;
-
-  const refetchRecentes = jobsQuery.refetch;
-  const refetchJanela = rangeQuery.refetch;
-  const refetchComJanela = useCallback(
-    () => Promise.all([refetchRecentes(), refetchJanela()]).then(([recentes]) => recentes),
-    [refetchRecentes, refetchJanela],
-  );
-  const refetchJobs = intervalo ? refetchComJanela : refetchRecentes;
+  const [profilesQuery, techniquesQuery, machinesQuery, jobsQuery] = results;
 
   // Note: the original "app-core-sync" channel was removed because it collided
   // with `useJobs`/`useMachines`/`useTechniques`, which already invalidate the
@@ -213,7 +159,7 @@ export function useSchedulingData(intervalo?: { start: string; end: string }) {
     const result = {
       total: jobs.length,
       completed: 0, inProgress: 0, delayed: 0, queue: 0,
-      ready: 0, scheduled: 0, paused: 0, rework: 0,
+      ready: 0, scheduled: 0, paused: 0, rework: 0, buffer: 0,
       todayScheduled: 0, todayCompleted: 0, todayInProgress: 0, todayDelayed: 0,
       totalPieces: 0, completedPieces: 0, lostPieces: 0,
     };
@@ -247,6 +193,7 @@ export function useSchedulingData(intervalo?: { start: string; end: string }) {
         case 'scheduled': result.scheduled++; break;
         case 'paused': result.paused++; break;
         case 'rework': result.rework++; break;
+        case 'buffer': result.buffer++; break;
       }
     }
 
@@ -256,7 +203,7 @@ export function useSchedulingData(intervalo?: { start: string; end: string }) {
   // OEE History (14 dias) — extraído do return para respeitar Rules of Hooks
   const oeeTrend = useMemo(() => {
     const jobs = jobsQuery.data || [];
-    const trend: Array<{ date: string; oee: number | null }> = [];
+    const trend: Array<{ date: string; oee: number }> = [];
     const now = new Date();
     const days = 14;
 
@@ -291,13 +238,7 @@ export function useSchedulingData(intervalo?: { start: string; end: string }) {
         totalEstimated += Number(job.estimated_duration) || 60;
       }
 
-      // A.9.89: dia sem tempo apurado nao vira 100% de eficiencia. O dia continua
-      // na serie (com oee nulo) para os 14 dias nao encolherem no grafico.
-      if (totalActual <= 0) {
-        trend.push({ date: dateStr, oee: null });
-        continue;
-      }
-      const oee = Math.min(100, (totalEstimated / totalActual) * 100);
+      const oee = totalActual > 0 ? Math.min(100, (totalEstimated / totalActual) * 100) : 100;
       trend.push({ date: dateStr, oee: Math.round(oee) });
     }
     return trend;
@@ -339,23 +280,19 @@ export function useSchedulingData(intervalo?: { start: string; end: string }) {
 
   return {
     // Raw data
-    jobs,
+    jobs: jobsQuery.data || [],
     techniques: techniquesQuery.data || [],
     machines: machinesQuery.data || [],
     profiles: profilesQuery.data || [],
 
     // Loading states
-    isLoading: isLoadingJobs || techniquesQuery.isLoading || machinesQuery.isLoading,
-    isLoadingJobs,
+    isLoading: jobsQuery.isLoading || techniquesQuery.isLoading || machinesQuery.isLoading,
+    isLoadingJobs: jobsQuery.isLoading,
     isLoadingTechniques: techniquesQuery.isLoading,
     isLoadingMachines: machinesQuery.isLoading,
 
     // Error states
-    error: jobsQuery.error || rangeQuery.error || techniquesQuery.error || machinesQuery.error,
-
-    // A.18.82: carimbo "Atualizado às" das telas de operacao
-    jobsUpdatedAt: jobsQuery.dataUpdatedAt,
-    isFetchingJobs: jobsQuery.isFetching,
+    error: jobsQuery.error || techniquesQuery.error || machinesQuery.error,
 
     // Helper functions
     getOperatorById,
@@ -370,9 +307,9 @@ export function useSchedulingData(intervalo?: { start: string; end: string }) {
     stats,
 
     // Refetch functions
-    refetchJobs,
+    refetchJobs: jobsQuery.refetch,
     refetchAll: () => {
-      refetchJobs();
+      jobsQuery.refetch();
       techniquesQuery.refetch();
       machinesQuery.refetch();
     },
@@ -383,10 +320,19 @@ export function useSchedulingData(intervalo?: { start: string; end: string }) {
   };
 }
 
-// Etapa 199: useJobsData e useMachinesData sairam — eram "selectors for backward
-// compatibility" sem nenhum consumidor. useTechniquesData FICA: e usado por
-// PackagingSlaOverridesManager.tsx:18.
+// Export individual hook selectors for backward compatibility
+// These use the shared query cache, so there's no duplicate fetching
+export function useJobsData() {
+  const { jobs, isLoadingJobs, refetchJobs } = useSchedulingData();
+  return { data: jobs, isLoading: isLoadingJobs, refetch: refetchJobs };
+}
+
 export function useTechniquesData() {
   const { techniques, isLoadingTechniques } = useSchedulingData();
   return { data: techniques, isLoading: isLoadingTechniques };
+}
+
+export function useMachinesData() {
+  const { machines, isLoadingMachines } = useSchedulingData();
+  return { data: machines, isLoading: isLoadingMachines };
 }
