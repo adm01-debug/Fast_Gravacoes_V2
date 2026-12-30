@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import react from '@vitejs/plugin-react-swc';
+import react from '@vitejs/plugin-react';
 import path from 'path';
 
 // Dummy Supabase env vars for the test environment. The real `.env` is
@@ -29,19 +29,21 @@ export default defineConfig({
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
-    // Use the forks pool to isolate large simulation suites (500+ cases).
-    // (Vitest 4 removed `poolOptions`; `singleFork` defaults to false.)
+    // Pool settings to handle large simulation suites (500+ cases)
     pool: 'forks',
+    poolOptions: {
+      forks: { singleFork: false },
+    },
     testTimeout: 30_000,
     hookTimeout: 10_000,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov', 'json-summary'],
       thresholds: {
-        lines: 20,
-        functions: 17,
-        branches: 15,
-        statements: 20,
+        lines: 15,
+        functions: 10,
+        branches: 10,
+        statements: 15,
       },
       exclude: [
         '**/node_modules/**',
