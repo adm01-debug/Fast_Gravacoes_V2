@@ -4,6 +4,13 @@ import { checkRateLimit } from '../_shared/rateLimit.ts'
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
 import { authenticate, requireElevatedAal2 } from '../_shared/auth.ts'
 import { createOperatorSchema } from '../_shared/validation.ts'
+import {
+  camposDeZod,
+  respostaDeContratoInvalido,
+  respostaDeJsonInvalido,
+  resolverVersaoDeContrato,
+  respostaDeVersaoNaoSuportada,
+} from '../_shared/contractError.ts'
 
 /**
  * A.17.46: traduz o erro do GoTrue no que o gestor precisa saber.
@@ -95,18 +102,24 @@ if (import.meta.main) {
         return rateLimited
       }
 
+      // Formato unico de falha de validacao: 422 com code/message/fields por
+      // padrao, e o 400 com `{error}` de antes para quem mandar
+      // `x-contract-version: 1`.
+      const resolucao = resolverVersaoDeContrato(req)
+      if (resolucao.versao === null) {
+        return respostaDeVersaoNaoSuportada(resolucao.valorRecebido, { corsHeaders: cors, requestId })
+      }
+      const ctxContrato = { corsHeaders: cors, requestId, contractVersion: resolucao.versao }
       const rawBody = await req.json().catch(() => null)
       if (!rawBody || typeof rawBody !== 'object') {
-        return new Response(JSON.stringify({ error: 'Corpo da requisição inválido' }), {
-          status: 400,
-          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-        })
+        return respostaDeJsonInvalido(ctxContrato, 'Corpo da requisição inválido')
       }
       const parsed = createOperatorSchema.safeParse(rawBody)
       if (!parsed.success) {
-        return new Response(JSON.stringify({ error: parsed.error.issues[0]?.message ?? 'Corpo inválido' }), {
-          status: 400,
-          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        return respostaDeContratoInvalido({
+          campos: camposDeZod(parsed.error, rawBody),
+          ctx: ctxContrato,
+          mensagemLegada: parsed.error.issues[0]?.message ?? 'Corpo inválido',
         })
       }
       const { email, password, full_name, phone } = parsed.data
