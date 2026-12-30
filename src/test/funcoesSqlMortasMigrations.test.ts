@@ -64,8 +64,6 @@ describe('funcoes SQL antes "mortas" (estado vigente das migrations)', () => {
   it('nenhuma migration apaga as funcoes, que agora tem uso', () => {
     const infratores: string[] = [];
     for (const { file, sql } of sqlDeTodas) {
-      // Historico ja aplicado em producao: a g16b (20261209090000) recria as funcoes que ele apagou.
-      if (file === '20261207150000_g16_remove_funcoes_tpm_vazias.sql') continue;
       for (const nome of NOMES_VIGIADOS) {
         if (new RegExp(`DROP\\s+FUNCTION\\s+(?:IF\\s+EXISTS\\s+)?(?:public\\.)?${nome}\\b`, 'i').test(sql)) {
           infratores.push(`${file}: DROP FUNCTION ${nome}`);
