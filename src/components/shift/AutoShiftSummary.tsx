@@ -2,12 +2,12 @@ import { useMemo, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useOperatorDashboardData } from '@/features/production';
-import { useSchedulingData } from '@/features/jobs';
-import { exportShiftReportPDF, type ShiftReportData } from '@/lib/shiftReportPdf';
+import { useOperatorDashboardData } from '@/hooks/useOperatorDashboardData';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { exportShiftReportPDF } from '@/lib/shiftReportPdf';
 import { toast } from 'sonner';
-import {
-  FileText, CheckCircle2, AlertTriangle, Clock,
+import { 
+  FileText, CheckCircle2, AlertTriangle, Clock, 
   TrendingUp, Printer, FileDown
 } from 'lucide-react';
 import { format } from 'date-fns';
@@ -31,9 +31,9 @@ export function AutoShiftSummary() {
         shiftName,
         shiftStart,
         shiftEnd,
-        jobs: jobs as unknown as ShiftReportData['jobs'],
-        machines: machines as unknown as ShiftReportData['machines'],
-        techniques: techniques as unknown as ShiftReportData['techniques'],
+        jobs: jobs as any,
+        machines: machines as any,
+        techniques: techniques as any,
       });
       toast.success('Relatório PDF gerado com sucesso!');
     } catch {
