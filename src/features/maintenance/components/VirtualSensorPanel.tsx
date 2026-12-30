@@ -273,6 +273,7 @@ export function VirtualSensorPanel({ machineId }: VirtualSensorPanelProps) {
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[11px]">
+                  <caption className="sr-only">Leituras do sensor virtual</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase">
                       <th scope="col" className="py-1">Leitura</th>
