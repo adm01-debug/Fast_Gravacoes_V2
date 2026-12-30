@@ -139,6 +139,7 @@ export const usePushNotifications = () => {
       return false;
     } catch (error) {
       const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.requestPermission);
+      logger.warn('Falha ao pedir permissao de push', appError, 'usePushNotifications');
       return false;
     }
   }, [isSupported, toast, user]);
@@ -175,6 +176,7 @@ export const usePushNotifications = () => {
       return notification;
     } catch (error) {
       const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.sendNotification);
+      logger.warn('Falha ao disparar notificacao push', appError, 'usePushNotifications');
       return null;
     }
   }, [isSupported, permission]);
@@ -247,6 +249,7 @@ export const usePushNotifications = () => {
       return true;
     } catch (error) {
       const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);
+      logger.warn('Falha ao cancelar inscricao de push', appError, 'usePushNotifications');
       return false;
     } finally {
       setIsLoading(false);

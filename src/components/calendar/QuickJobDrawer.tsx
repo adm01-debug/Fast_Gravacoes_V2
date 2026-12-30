@@ -74,6 +74,13 @@ export function QuickJobDrawer({
   }, [reset, setValue, selectedMachineId, selectedTime, machines]);
   useDirtyForm(open && sujo, descartar);
 
+  // Cancelar tem de passar pelo descarte: sem isso o reset do efeito de
+  // abertura nao roda e o texto digitado volta na proxima abertura.
+  const cancelar = useCallback(() => {
+    descartar();
+    onOpenChange(false);
+  }, [descartar, onOpenChange]);
+
   useEffect(() => {
     if (open) {
       if (selectedMachineId) {
@@ -259,10 +266,10 @@ export function QuickJobDrawer({
           </div>
 
           <SheetFooter className="pt-6">
-            <Button type="button" variant="outline" onClick={() => { descartar(); onOpenChange(false); }} disabled={isSubmitting}>
+            <Button type="button" variant="outline" onClick={cancelar} disabled={isSubmitting}>
               Cancelar
             </Button>
-            <Button type="submit" className="gradient-primary" disabled={isSubmitting} aria-busy={isSubmitting || undefined}>
+            <Button type="submit" className="gradient-primary" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
