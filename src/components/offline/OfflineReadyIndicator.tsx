@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
+import { useOfflineSync } from '@/hooks/useOfflineSync';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -33,7 +33,7 @@ export function OfflineReadyIndicator({ className }: OfflineReadyIndicatorProps)
     forceSync,
     cacheData,
     hasCachedData
-  } = useOfflineSyncContext();
+  } = useOfflineSync();
 
   const [cachedCounts, setCachedCounts] = useState<{
     jobs: number;
