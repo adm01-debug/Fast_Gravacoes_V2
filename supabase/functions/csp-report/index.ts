@@ -4,8 +4,8 @@
 // defesa é: schema zod estrito + rate limit por IP + insert via service role
 // (tabela sem policy de INSERT para anon/auth).
 
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-import { z } from "npm:zod@4.6.7";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 // (schema mantido local e não em _shared/validation.ts para evitar conflito
 // de merge com o PR que adiciona schemas novos no mesmo arquivo)
@@ -16,10 +16,6 @@ import {
   tooManyRequests,
 } from "../_shared/rateLimit.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
-// A.16.63: os erros desta function respondiam {error:"..."} — sem codigo e sem
-// requestId para cruzar com o log. jsonError e o envelope canonico do repo:
-// { ok:false, error:{code,message}, meta:{requestId} } (ver _shared/auth.ts:61).
-import { jsonError } from "../_shared/auth.ts";
 
 const cspReportSchema = z.object({
   "csp-report": z.object({
@@ -53,31 +49,6 @@ function getClientIp(req: Request): string | null {
 // descarta campos extras — o `raw` persistido fica limitado aos campos
 // declarados com max() próprio.
 const MAX_BODY_BYTES = 16 * 1024;
-
-// Throttle grosso pré-parse EM MEMÓRIA (por isolate, não-durável): um flood
-// público sustentado não pode virar volume de escrita em rate_limit_logs —
-// cada request admitida por bucket durável grava 2 linhas, e a 1800/min isso
-// seria ~5M linhas/dia só de tráfego malformado. Após o parse, os buckets
-// duráveis (rejected/accepted) seguem cobrindo per-IP e global.
-const INBOUND_WINDOW_MS = 60_000;
-const inboundHits = new Map<string, { count: number; resetAt: number }>();
-
-function inboundThrottle(key: string, max: number): boolean {
-  const now = Date.now();
-  let entry = inboundHits.get(key);
-  if (!entry || now >= entry.resetAt) {
-    entry = { count: 0, resetAt: now + INBOUND_WINDOW_MS };
-    inboundHits.set(key, entry);
-  }
-  entry.count += 1;
-  if (entry.count > max) return true;
-  if (inboundHits.size > 50_000) {
-    for (const [k, v] of inboundHits) {
-      if (now >= v.resetAt) inboundHits.delete(k);
-    }
-  }
-  return false;
-}
 
 // Reserva atômica do par per-IP+global (RPC rate_limit_check_and_record_pair):
 // os dois counts são avaliados sob advisory locks e as duas linhas inserem
@@ -157,7 +128,10 @@ Deno.serve(async (req) => {
   const requestId = getOrCreateRequestId(req);
 
   if (req.method !== "POST") {
-    return jsonError("METHOD_NOT_ALLOWED", "Use POST.", { requestId, corsHeaders, status: 405 });
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      status: 405,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 
   const supabase = createClient(
@@ -166,10 +140,9 @@ Deno.serve(async (req) => {
   );
 
   const tooLarge = () =>
-    jsonError("PAYLOAD_TOO_LARGE", `Relatorio maior que ${MAX_BODY_BYTES} bytes.`, {
-      requestId,
-      corsHeaders,
+    new Response(JSON.stringify({ error: "Payload too large" }), {
       status: 413,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
 
   // Rejeição precoce quando o cliente declara o tamanho — evita bufferizar
@@ -177,16 +150,21 @@ Deno.serve(async (req) => {
   const declaredLength = Number(req.headers.get("content-length") ?? 0);
   if (declaredLength > MAX_BODY_BYTES) return tooLarge();
 
-  // Throttle grosso ANTES de ler/parsear o body, em memória: primeira linha
-  // de defesa contra flood sem custo de escrita no banco. Os buckets
-  // duráveis abaixo ficam com cotas próprias e mais apertadas.
-  const clientIp = getClientIp(req);
-  if (
-    inboundThrottle("inbound-global", 1800) ||
-    inboundThrottle(`inbound:${sanitizeIp(clientIp)}`, 300)
-  ) {
-    return tooManyRequests(300, 60, corsHeaders, requestId);
-  }
+  // Throttle grosso ANTES de ler/parsear o body: endpoint público, então a
+  // primeira linha de defesa cobre todo o tráfego (válido ou não) sem
+  // discriminar origem — limita o custo de stream+zod por flood. Os buckets
+  // de produção/rejeitados abaixo ficam com cotas próprias e mais apertadas.
+  const inboundLimited = await guardedRateLimitPair(
+    supabase,
+    getClientIp(req),
+    "csp-report-inbound",
+    300,
+    "csp-report-inbound-global",
+    1800,
+    corsHeaders,
+    requestId,
+  );
+  if (inboundLimited) return inboundLimited;
 
   // Leitura streamada com teto: cobre chunked/sem Content-Length sem
   // materializar o body inteiro na memória da function.
@@ -215,15 +193,17 @@ Deno.serve(async (req) => {
     }
     body = JSON.parse(new TextDecoder().decode(merged));
   } catch {
-    return jsonError("INVALID_JSON", "Corpo nao e JSON valido.", { requestId, corsHeaders, status: 400 });
+    return new Response(JSON.stringify({ error: "Invalid JSON" }), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 
   const parsed = cspReportSchema.safeParse(body);
   if (!parsed.success) {
-    return jsonError("INVALID_CSP_REPORT", "Relatorio de CSP fora do schema esperado.", {
-      requestId,
-      corsHeaders,
+    return new Response(JSON.stringify({ error: "Invalid CSP report" }), {
       status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 
@@ -232,43 +212,39 @@ Deno.serve(async (req) => {
   // produção. CSP_REPORT_ALLOWED_HOSTS (vírgula-separado) restringe a origem:
   // relatório de host fora da lista é descartado com 204 — mas antes passa
   // por um bucket per-IP PRÓPRIO ('csp-report-rejected'), que throttles o
-  // spam sem cobrar a cota de produção. Sem a env, o filtro NÃO fica inerte:
-  // previews (*.vercel.app) e localhost são rejeitados por padrão — quem
-  // serve produção num subdomínio .vercel.app precisa declarar a env.
+  // spam sem cobrar a cota de produção. Vazio = aceita tudo (comportamento
+  // anterior).
   const allowedHosts = (Deno.env.get("CSP_REPORT_ALLOWED_HOSTS") ?? "")
     .split(",")
     .map((h) => h.trim().toLowerCase())
     .filter(Boolean);
-  const reportHost = (() => {
-    try {
-      return new URL(parsed.data["csp-report"]["document-uri"] ?? "").hostname.toLowerCase();
-    } catch {
-      return "";
+  if (allowedHosts.length > 0) {
+    const reportHost = (() => {
+      try {
+        return new URL(parsed.data["csp-report"]["document-uri"] ?? "").hostname.toLowerCase();
+      } catch {
+        return "";
+      }
+    })();
+    if (!allowedHosts.some((h) => reportHost === h || reportHost.endsWith("." + h))) {
+      const rejectedLimited = await guardedRateLimitPair(
+        supabase,
+        getClientIp(req),
+        "csp-report-rejected",
+        120,
+        "csp-report-rejected-global",
+        600,
+        corsHeaders,
+        requestId,
+      );
+      if (rejectedLimited) return rejectedLimited;
+      return new Response(null, { status: 204, headers: corsHeaders });
     }
-  })();
-  const hostRejected = allowedHosts.length > 0
-    ? !allowedHosts.some((h) => reportHost === h || reportHost.endsWith("." + h))
-    : reportHost.endsWith(".vercel.app") ||
-      reportHost === "localhost" ||
-      reportHost.endsWith(".localhost");
-  if (hostRejected) {
-    const rejectedLimited = await guardedRateLimitPair(
-      supabase,
-      clientIp,
-      "csp-report-rejected",
-      120,
-      "csp-report-rejected-global",
-      600,
-      corsHeaders,
-      requestId,
-    );
-    if (rejectedLimited) return rejectedLimited;
-    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   const limited = await guardedRateLimitPair(
     supabase,
-    clientIp,
+    getClientIp(req),
     "csp-report",
     120,
     "csp-report-global",
@@ -313,12 +289,9 @@ Deno.serve(async (req) => {
 
   if (error) {
     console.error("[csp-report] insert failed", requestId, error.message);
-    // A mensagem crua do banco nao sai na resposta: este endpoint e publico
-    // (verify_jwt = false) e o detalhe fica so no log, pelo requestId.
-    return jsonError("STORE_FAILED", "Nao foi possivel gravar o relatorio.", {
-      requestId,
-      corsHeaders,
+    return new Response(JSON.stringify({ error: "Failed to store report" }), {
       status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 
