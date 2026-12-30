@@ -1,20 +1,13 @@
-import { useEffect } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { useQueryClient } from '@tanstack/react-query';
-import { QUERY_KEYS } from '@/lib/queryConfig';
 import { Loader2, Pencil } from 'lucide-react';
-import { useDirtyForm } from '@/contexts/DirtyFormContext';
-import { OperatorWithProfile } from '@/features/production';
-import { operatorEditSchema } from '@/features/production/types/operator.schema';
+import { OperatorWithProfile } from '@/hooks/useOperators';
 
 interface EditOperatorModalProps {
   operator: OperatorWithProfile | null;
@@ -22,59 +15,64 @@ interface EditOperatorModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
-// As regras ficam em operatorEditSchema; aqui só se normaliza antes de aplicá-las,
-// porque o que vai para a função é o texto como foi digitado.
-const editOperatorFormSchema = z
-  .object({ full_name: z.string(), phone: z.string() })
-  .superRefine((v, ctx) => {
-    const resultado = operatorEditSchema.safeParse({
-      full_name: v.full_name.trim(),
-      phone: v.phone.replace(/\s/g, ''),
-    });
-    if (resultado.success) return;
-    for (const problema of resultado.error.issues) {
-      ctx.addIssue({ code: 'custom', path: [...problema.path], message: problema.message });
-    }
-  });
+const PHONE_REGEX = /^\(?[0-9]{2}\)?[\s.-]?[0-9]{4,5}[\s.-]?[0-9]{4}$/;
 
-type EditOperatorValues = z.infer<typeof editOperatorFormSchema>;
-
-const doOperador = (operator: OperatorWithProfile | null): EditOperatorValues => ({
-  full_name: operator?.full_name || '',
-  phone: operator?.phone || '',
-});
+interface FormErrors {
+  full_name?: string;
+  phone?: string;
+}
 
 export function EditOperatorModal({ operator, open, onOpenChange }: EditOperatorModalProps) {
   const queryClient = useQueryClient();
-  const form = useForm<EditOperatorValues>({
-    resolver: zodResolver(editOperatorFormSchema),
-    defaultValues: doOperador(operator),
+  const [isLoading, setIsLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    full_name: '',
+    phone: '',
   });
-  const formData = useWatch({ control: form.control }) as EditOperatorValues;
-  const { errors, isSubmitting: isLoading } = form.formState;
-  const definir = (campo: keyof EditOperatorValues, valor: string) => {
-    form.setValue(campo, valor, { shouldDirty: true });
-    form.clearErrors(campo);
-  };
+  const [errors, setErrors] = useState<FormErrors>({});
 
   useEffect(() => {
-    if (operator) form.reset(doOperador(operator));
-  }, [operator, form]);
+    if (operator) {
+      setFormData({
+        full_name: operator.full_name || '',
+        phone: operator.phone || '',
+      });
+      setErrors({});
+    }
+  }, [operator]);
 
-  // A.18.43: edicao do cadastro do operador perdia o que foi digitado ao sair
-  // da tela, sem perguntar.
-  const descartar = () => form.reset(doOperador(operator));
-  useDirtyForm(open && form.formState.isDirty, descartar);
+  const validateForm = (): boolean => {
+    const newErrors: FormErrors = {};
 
-  const salvar = async (valores: EditOperatorValues) => {
-    if (!operator) return;
+    if (!formData.full_name.trim()) {
+      newErrors.full_name = 'Nome é obrigatório';
+    } else if (formData.full_name.trim().length < 3) {
+      newErrors.full_name = 'Nome deve ter pelo menos 3 caracteres';
+    }
+
+    if (formData.phone && !PHONE_REGEX.test(formData.phone.replace(/\s/g, ''))) {
+      newErrors.phone = 'Formato inválido. Use: (11) 99999-9999';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!validateForm() || !operator) {
+      return;
+    }
+
+    setIsLoading(true);
 
     try {
       const response = await supabase.functions.invoke('update-operator', {
         body: {
           operator_id: operator.user_id,
-          full_name: valores.full_name,
-          phone: valores.phone,
+          full_name: formData.full_name,
+          phone: formData.phone,
         },
       });
 
@@ -87,10 +85,16 @@ export function EditOperatorModal({ operator, open, onOpenChange }: EditOperator
       }
 
       toast.success('Operador atualizado com sucesso!');
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.OPERATORS });
+      queryClient.invalidateQueries({ queryKey: ['operators'] });
       onOpenChange(false);
     } catch (error: unknown) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao atualizar operador');
+      if (import.meta.env.DEV) {
+        console.error('Error updating operator:', error);
+      }
+      const errorMessage = error instanceof Error ? error.message : 'Erro ao atualizar operador';
+      toast.error(errorMessage);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -107,19 +111,22 @@ export function EditOperatorModal({ operator, open, onOpenChange }: EditOperator
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={form.handleSubmit(salvar)} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="edit_full_name">Nome Completo *</Label>
             <Input
               id="edit_full_name"
               value={formData.full_name}
-              onChange={(e) => definir('full_name', e.target.value)}
+              onChange={(e) => {
+                setFormData({ ...formData, full_name: e.target.value });
+                if (errors.full_name) setErrors({ ...errors, full_name: undefined });
+              }}
               placeholder="Nome do operador"
               disabled={isLoading}
               className={errors.full_name ? 'border-destructive' : ''}
             />
             {errors.full_name && (
-              <p className="text-sm text-destructive">{errors.full_name.message}</p>
+              <p className="text-sm text-destructive">{errors.full_name}</p>
             )}
           </div>
 
@@ -128,13 +135,16 @@ export function EditOperatorModal({ operator, open, onOpenChange }: EditOperator
             <Input
               id="edit_phone"
               value={formData.phone}
-              onChange={(e) => definir('phone', e.target.value)}
+              onChange={(e) => {
+                setFormData({ ...formData, phone: e.target.value });
+                if (errors.phone) setErrors({ ...errors, phone: undefined });
+              }}
               placeholder="(11) 99999-9999"
               disabled={isLoading}
               className={errors.phone ? 'border-destructive' : ''}
             />
             {errors.phone && (
-              <p className="text-sm text-destructive">{errors.phone.message}</p>
+              <p className="text-sm text-destructive">{errors.phone}</p>
             )}
           </div>
 
