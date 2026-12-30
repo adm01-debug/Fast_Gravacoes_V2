@@ -19,6 +19,7 @@ for (const line of envText.split("\n")) {
 import { assertEquals, assertExists, assert } from "https://deno.land/std@0.224.0/assert/mod.ts";
 
 const SUPABASE_URL = Deno.env.get("VITE_SUPABASE_URL")!;
+const SUPABASE_ANON_KEY = Deno.env.get("VITE_SUPABASE_PUBLISHABLE_KEY")!;
 
 // ============================================================
 // Import pure functions directly for unit testing
@@ -605,7 +606,7 @@ Deno.test("POL-002: lista branca tem conteudo e as RPCs proibidas estao fora", (
 });
 
 // Etapa 254 (SEG-04): a escrita neste caminho usa service-role, entao nao ha
-// RLS por baixo - o unico guarda e o papel. Se alguem trocar a regra para
+// RLS por baixo ? o unico guarda e o papel. Se alguem trocar a regra para
 // "qualquer autenticado", o teste reprova.
 Deno.test("POL-004: escrita na bridge so e liberada para admin", () => {
   for (const action of WRITE_ACTIONS) {
