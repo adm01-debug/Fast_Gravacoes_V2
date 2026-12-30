@@ -4,12 +4,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { History, CheckCircle2, AlertCircle, ArrowDownToLine, ArrowUpFromLine, Webhook, Filter, BarChart3, Clock, TrendingUp, Activity } from 'lucide-react';
+import { History, CheckCircle2, AlertCircle, AlertTriangle, ArrowDownToLine, ArrowUpFromLine, Webhook, Filter, BarChart3, Clock, TrendingUp, Activity } from 'lucide-react';
 import { formatDistanceToNow, format, subDays, parseISO, startOfDay, differenceInSeconds } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from '@/lib/recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
 
 interface SyncDetails {
   synced_ids?: string[];
@@ -40,7 +39,16 @@ export const Bitrix24SyncHistory = () => {
   const { data: history, isLoading } = useQuery({
     queryKey: ['bitrix24-sync-history'],
     queryFn: async () => {
-      const response = await edgeFunctionFetch('bitrix24-sync?action=history&limit=50');
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const response = await fetch(
+        `${supabaseUrl}/functions/v1/bitrix24-sync?action=history&limit=50`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          }
+        }
+      );
       const data = await response.json();
       return data.history as SyncHistoryItem[];
     },
@@ -102,7 +110,7 @@ export const Bitrix24SyncHistory = () => {
     let avgTimeSeconds = 0;
     if (completedSyncs.length > 0) {
       const totalSeconds = completedSyncs.reduce((acc, item) => {
-        const diff = differenceInSeconds(parseISO(item.completed_at ?? item.started_at), parseISO(item.started_at));
+        const diff = differenceInSeconds(parseISO(item.completed_at!), parseISO(item.started_at));
         return acc + Math.max(0, diff);
       }, 0);
       avgTimeSeconds = Math.round(totalSeconds / completedSyncs.length);
@@ -130,6 +138,18 @@ export const Bitrix24SyncHistory = () => {
     return secs > 0 ? `${minutes}m ${secs}s` : `${minutes}m`;
   };
 
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'success':
+        return <CheckCircle2 className="h-4 w-4 text-green-400" />;
+      case 'partial':
+        return <AlertTriangle className="h-4 w-4 text-yellow-400" />;
+      case 'error':
+        return <AlertCircle className="h-4 w-4 text-red-400" />;
+      default:
+        return null;
+    }
+  };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -299,29 +319,6 @@ export const Bitrix24SyncHistory = () => {
                 </BarChart>
               </ResponsiveContainer>
             </ChartContainer>
-        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-            Ver dados em tabela
-          </summary>
-          <div className="overflow-x-auto px-3 pb-3">
-            <table className="w-full text-[10px]">
-              <thead>
-                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Sucesso</th><th scope="col" className="py-1 text-right">Parcial</th><th scope="col" className="py-1 text-right">Erro</th></tr>
-              </thead>
-              <tbody>
-              {(dailyChartData || []).map((d, i) => (
-                <tr key={`tab-${i}`} className="border-t border-white/5">
-                  <th scope="row" className="py-1 text-left font-bold">{d.label}</th>
-                <td className="py-1 text-right">{d.success}</td>
-                <td className="py-1 text-right">{d.partial}</td>
-                <td className="py-1 text-right">{d.error}</td>
-                </tr>
-              ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
           </div>
         )}
 

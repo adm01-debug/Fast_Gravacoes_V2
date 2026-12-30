@@ -132,7 +132,7 @@ export function OperatorAuditHistory() {
             />
           </div>
           <Select value={actionFilter} onValueChange={setActionFilter}>
-            <SelectTrigger aria-label="Filtrar histórico por ação" className="w-full sm:w-[160px]">
+            <SelectTrigger className="w-full sm:w-[160px]">
               <SelectValue placeholder="Ação" />
             </SelectTrigger>
             <SelectContent>
@@ -158,7 +158,7 @@ export function OperatorAuditHistory() {
             </SelectContent>
           </Select>
           <Select value={periodFilter} onValueChange={setPeriodFilter}>
-            <SelectTrigger aria-label="Filtrar histórico por período" className="w-full sm:w-[140px]">
+            <SelectTrigger className="w-full sm:w-[140px]">
               <SelectValue placeholder="Período" />
             </SelectTrigger>
             <SelectContent>
@@ -169,7 +169,7 @@ export function OperatorAuditHistory() {
             </SelectContent>
           </Select>
           {hasActiveFilters && (
-            <Button variant="outline" size="icon" onClick={clearFilters} aria-label="Limpar filtros">
+            <Button variant="outline" size="icon" onClick={clearFilters}>
               <X className="h-4 w-4" />
             </Button>
           )}
