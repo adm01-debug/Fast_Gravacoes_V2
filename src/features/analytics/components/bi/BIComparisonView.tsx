@@ -7,7 +7,7 @@ import {
 import {
   BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
-} from 'recharts';
+} from '@/lib/recharts';
 import { cn } from '@/lib/utils';
 import { BIMetrics } from '@/features/analytics/types';
 
@@ -28,8 +28,7 @@ interface ComparisonViewProps {
 
 export function BIComparisonView({
   biMetrics, biMetrics2, getPeriodLabel, periodFilter2, customRange2,
-  getComparisonDelta, ComparisonKPICard
-}: ComparisonViewProps) {
+  getComparisonDelta}: ComparisonViewProps) {
   return (
     <>
       {/* Comparison Header */}
@@ -157,6 +156,15 @@ export function BIComparisonView({
                     </tr>
                   );
                 })}
+                {/* Etapas 110/271 (UI-23): sem OS no primeiro periodo a tabela
+                    mostrava so o cabecalho, e comparacao vazia nao se explica. */}
+                {biMetrics.machineUtilization.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="py-8 px-4 text-center text-muted-foreground">
+                      Nenhuma OS no primeiro período selecionado — sem base para comparar.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
