@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { useSPCParameters, useSPCMeasurements, useSPCAlerts, useSPCCapability, useSPCMutations, amostrasValidas, calculateCapabilityIndices, detectRunRules, SPCParameter, SPCMeasurement } from '@/features/analytics/hooks/useSPC';
+import { useSPCParameters, useSPCMeasurements, useSPCAlerts, useSPCCapability, useSPCMutations, calculateCapabilityIndices, detectRunRules, SPCParameter, SPCMeasurement } from '@/features/analytics/hooks/useSPC';
 import { SPCCreateParameterModal } from '@/features/analytics/components/spc/SPCCreateParameterModal';
 import { SPCParameterEditModal, type SPCParameterEditValues } from '@/features/analytics/components/spc/SPCParameterEditModal';
 import { SPCControlChart } from '@/features/analytics/components/spc/SPCControlChart';
@@ -38,9 +38,6 @@ export default function SPCDashboard() {
 
   const { data: parameters, isLoading: loadingParams, error: parametersError, refetch: refetchParameters } = useSPCParameters();
   const { data: measurements, error: measurementsError } = useSPCMeasurements(selectedParameter?.id || null, 50);
-  // A.9.9: amostra anulada continua no historico (riscada na tabela) mas fica
-  // fora do grafico, dos indices de capacidade e das contagens.
-  const amostrasValidasCalc = useMemo(() => amostrasValidas(measurements ?? []), [measurements]);
   const amostrasVirtual = useVirtualRows(measurements ?? [], 41);
   const { scrollRef: amostrasScrollRef, bodyStyle: amostrasBodyStyle, rowStyle: amostrasRowStyle, rows: amostrasRows } = amostrasVirtual;
 
@@ -56,36 +53,36 @@ export default function SPCDashboard() {
   const [motivoAnulacao, setMotivoAnulacao] = useState('');
 
   const chartData = useMemo(() => {
-    if (!selectedParameter) return [];
-    return [...amostrasValidasCalc].reverse().map((m) => ({
+    if (!measurements || !selectedParameter) return [];
+    return [...measurements].reverse().map((m) => ({
       sample: m.sample_number, mean: m.mean_value, range: m.range_value,
       ucl: selectedParameter.upper_control_limit, lcl: selectedParameter.lower_control_limit,
       usl: selectedParameter.upper_spec_limit, lsl: selectedParameter.lower_spec_limit,
       target: selectedParameter.target_value, inControl: m.is_in_control
     }));
-  }, [amostrasValidasCalc, selectedParameter]);
+  }, [measurements, selectedParameter]);
 
   const capability = useMemo(() => {
-    if (!selectedParameter || amostrasValidasCalc.length === 0) return null;
-    return calculateCapabilityIndices(amostrasValidasCalc, selectedParameter.upper_spec_limit, selectedParameter.lower_spec_limit);
-  }, [amostrasValidasCalc, selectedParameter]);
+    if (!measurements || !selectedParameter) return null;
+    return calculateCapabilityIndices(measurements, selectedParameter.upper_spec_limit, selectedParameter.lower_spec_limit);
+  }, [measurements, selectedParameter]);
 
   const runRuleViolations = useMemo(() => {
-    if (!selectedParameter || !selectedParameter.upper_control_limit || !selectedParameter.lower_control_limit) return [];
+    if (!measurements || !selectedParameter || !selectedParameter.upper_control_limit || !selectedParameter.lower_control_limit) return [];
     return detectRunRules(
-      amostrasValidasCalc,
+      measurements,
       selectedParameter.upper_control_limit,
       selectedParameter.lower_control_limit,
       selectedParameter.target_value
     );
-  }, [amostrasValidasCalc, selectedParameter]);
+  }, [measurements, selectedParameter]);
 
   const stats = {
     total: parameters?.length || 0,
     active: parameters?.filter(p => p.is_active).length || 0,
     alertCount: alerts?.length || 0,
-    inControl: amostrasValidasCalc.filter(m => m.is_in_control).length,
-    outOfControl: amostrasValidasCalc.filter(m => !m.is_in_control).length
+    inControl: measurements?.filter(m => m.is_in_control).length || 0,
+    outOfControl: measurements?.filter(m => !m.is_in_control).length || 0
   };
 
   const handleCreateParameter = () => {
@@ -449,34 +446,26 @@ export default function SPCDashboard() {
                     </TableHeader>
                     <TableBody style={amostrasBodyStyle}>
                       {amostrasRows.map(({ item: m, key: _key, ...row }) => (
-                        <TableRow key={m.id} style={amostrasRowStyle(row)} className={cn('bg-card', m.voided_at && 'opacity-60')}>
-                          <TableCell className={cn(m.voided_at && 'line-through')}>#{m.sample_number}</TableCell>
-                          <TableCell className={cn(m.voided_at && 'line-through')}>{m.mean_value} {selectedParameter.unit}</TableCell>
+                        <TableRow key={m.id} style={amostrasRowStyle(row)} className="bg-card">
+                          <TableCell>#{m.sample_number}</TableCell>
+                          <TableCell>{m.mean_value} {selectedParameter.unit}</TableCell>
                           <TableCell>{m.range_value}</TableCell>
                           <TableCell>{m.std_deviation}</TableCell>
                           <TableCell>
-                            {m.voided_at ? (
-                              <Badge variant="outline" title={m.void_reason ?? undefined}>Anulada</Badge>
-                            ) : (
-                              <Badge variant={m.is_in_control ? 'secondary' : 'destructive'}>
-                                {m.is_in_control ? 'No controle' : (m.out_of_control_type || 'Fora de controle')}
-                              </Badge>
-                            )}
+                            <Badge variant={m.is_in_control ? 'secondary' : 'destructive'}>
+                              {m.is_in_control ? 'No controle' : (m.out_of_control_type || 'Fora de controle')}
+                            </Badge>
                           </TableCell>
                           <TableCell className="text-right">
-                            {m.voided_at ? (
-                              <span className="text-xs text-muted-foreground">fora dos cálculos</span>
-                            ) : (
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="gap-1 text-destructive hover:text-destructive"
-                                aria-label={`Anular amostra ${m.sample_number}`}
-                                onClick={() => setAmostraParaAnular(m)}
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />Anular
-                              </Button>
-                            )}
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="gap-1 text-destructive hover:text-destructive"
+                              aria-label={`Anular amostra ${m.sample_number}`}
+                              onClick={() => setAmostraParaAnular(m)}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />Anular
+                            </Button>
                           </TableCell>
                         </TableRow>
                       ))}
