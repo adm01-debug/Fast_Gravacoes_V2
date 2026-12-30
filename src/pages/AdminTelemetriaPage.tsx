@@ -19,8 +19,7 @@ import { TelemetryCharts } from "@/features/admin/components/telemetry/Telemetry
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { TableScroll } from "@/components/ui/table-scroll";
-import { useVirtualRows } from "@/hooks/useVirtualRows";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface TelemetryRow {
   id: string;
@@ -185,6 +184,48 @@ export default function AdminTelemetriaPage() {
     enabled: activeTab === "performance",
   });
 
+  // Etapa 075 (UI-17): o bloco de Web Vitals mostrava valores fixos e dizia
+  // que eram amostras reais. Agora le a media das amostras gravadas por
+  // `main.tsx` em `telemetry_traces` (service_name 'web-vitals').
+  const { data: vitalAverages } = useQuery({
+    queryKey: ["web-vitals-averages", timeFilter, customDateFrom?.toISOString(), customDateTo?.toISOString()],
+    queryFn: async () => {
+      const { from, to } = getTimeThreshold();
+      const { data, error } = await supabase
+        .from("telemetry_traces")
+        .select("name, duration_ms")
+        .eq("service_name", "web-vitals")
+        .gte("created_at", from)
+        .lte("created_at", to)
+        .limit(1000);
+
+      if (error) {
+        logger.error('Falha ao buscar Web Vitals', error, 'AdminTelemetria');
+        throw error;
+      }
+
+      const acc = new Map<string, { sum: number; count: number }>();
+      for (const row of (data ?? []) as { name: string; duration_ms: number }[]) {
+        const vital = row.name.replace('web-vital:', '');
+        const prev = acc.get(vital) ?? { sum: 0, count: 0 };
+        acc.set(vital, { sum: prev.sum + Number(row.duration_ms), count: prev.count + 1 });
+      }
+
+      const average = (vital: string): number | null => {
+        const entry = acc.get(vital);
+        return entry && entry.count > 0 ? entry.sum / entry.count : null;
+      };
+
+      return {
+        LCP: average('LCP'),
+        FID: average('FID'),
+        CLS: average('CLS'),
+        samples: [...acc.values()].reduce((total, entry) => total + entry.count, 0),
+      };
+    },
+    enabled: activeTab === "performance",
+  });
+
   const { data: errorRows = [], refetch: refetchErrors } = useQuery<ErrorLog[]>({
     queryKey: ["error-logs", timeFilter, customDateFrom?.toISOString(), customDateTo?.toISOString()],
     queryFn: async () => {
@@ -225,17 +266,6 @@ export default function AdminTelemetriaPage() {
   const slow = queryRows.filter(r => r.severity === "slow").length;
   const errorsCount = queryRows.filter(r => r.severity === "error").length;
   const perfSummary = summarizePerformanceTraces(performanceRows);
-
-  // Etapa 154 (A.19.41): as consultas trazem ate 500 linhas cada; so as visiveis
-  // viram DOM.
-  const queryVirtual = useVirtualRows(queryRows, 41);
-  const performanceVirtual = useVirtualRows(performanceRows, 96);
-  const errorVirtual = useVirtualRows(errorRows, 320);
-  // Extraido antes do JSX: o lint so reconhece o uso do ref quando a propriedade
-  // e lida fora da arvore de elementos.
-  const { scrollRef: queryScrollRef, bodyStyle: queryBodyStyle, rowStyle: queryRowStyle, rows: queryVirtuais } = queryVirtual;
-  const { scrollRef: perfScrollRef, bodyStyle: perfBodyStyle, rowStyle: perfRowStyle } = performanceVirtual;
-  const { scrollRef: errorScrollRef, bodyStyle: errorBodyStyle, rowStyle: errorRowStyle } = errorVirtual;
 
   return (
     <MainLayout>
@@ -400,8 +430,7 @@ export default function AdminTelemetriaPage() {
                 </Select>
               </CardHeader>
               <CardContent>
-                <TableScroll>
-                  <div ref={queryScrollRef} className="h-[400px] overflow-auto">
+                <ScrollArea className="h-[400px]">
                   <table className="w-full text-xs">
                     <thead className="bg-muted sticky top-0 z-10">
                       <tr>
@@ -412,9 +441,18 @@ export default function AdminTelemetriaPage() {
                         <th className="p-3 text-center">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y" style={queryBodyStyle}>
-                      {queryVirtuais.map(({ item: r, ...row }) => (
-                        <tr key={r.id} style={queryRowStyle(row)} className="hover:bg-muted/30 transition-colors">
+                    <tbody className="divide-y">
+                      {/* Etapa 110 (UI-23): sem trace no filtro a tabela mostrava
+                          so o cabecalho, sem distinguir de falha de leitura. */}
+                      {queryRows.length === 0 && (
+                        <tr>
+                          <td colSpan={5} className="py-8 px-3 text-center text-muted-foreground">
+                            Nenhum registro de telemetria neste período e filtro.
+                          </td>
+                        </tr>
+                      )}
+                      {queryRows.map((r) => (
+                        <tr key={r.id} className="hover:bg-muted/30 transition-colors">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">{format(new Date(r.created_at), 'HH:mm:ss')}</td>
                           <td className="p-3 font-mono font-bold">{r.operation}</td>
                           <td className="p-3 text-muted-foreground truncate max-w-[150px]">{r.rpc_name || r.table_name || '-'}</td>
@@ -437,8 +475,7 @@ export default function AdminTelemetriaPage() {
                       ))}
                     </tbody>
                   </table>
-                  </div>
-                  </TableScroll>
+                </ScrollArea>
               </CardContent>
             </Card>
           </TabsContent>
@@ -471,15 +508,15 @@ export default function AdminTelemetriaPage() {
 
                     <div className="pt-2">
                       <p className="text-xs font-bold uppercase tracking-wider mb-4">Tempos de Renderização & Fetch (Frontend)</p>
-                      <div ref={perfScrollRef} className="h-[400px] overflow-auto">
-                        <div className="space-y-4" style={perfBodyStyle}>
+                      <ScrollArea className="h-[400px]">
+                        <div className="space-y-4">
                           {performanceRows.length > 0 ? (
-                            performanceVirtual.rows.map(({ item: p, ...row }) => (
-                              <div key={p.id} style={perfRowStyle(row)} className="p-4 border rounded-xl flex items-center justify-between hover:border-primary/30 transition-colors bg-card/50 bg-background">
+                            performanceRows.map((p) => (
+                              <div key={p.id} className="p-4 border rounded-xl flex items-center justify-between hover:border-primary/30 transition-colors bg-card/50">
                                 <div className="space-y-1">
                                   <div className="flex items-center gap-2">
                                     <span className="font-bold text-sm">{p.name}</span>
-                                    <Badge variant="outline" className="text-[11px] uppercase tracking-tighter">
+                                    <Badge variant="outline" className="text-[9px] uppercase tracking-tighter">
                                       {attrStr(p.attributes, 'type', 'trace')}
                                     </Badge>
                                   </div>
@@ -512,7 +549,7 @@ export default function AdminTelemetriaPage() {
                             </div>
                           )}
                         </div>
-                      </div>
+                      </ScrollArea>
                     </div>
                   </div>
                 </CardContent>
@@ -555,6 +592,30 @@ export default function AdminTelemetriaPage() {
                         Nenhum traço de performance no período selecionado.
                       </p>
                     )}
+                    <div className="border-t border-primary/10 my-2" />
+                    <div className="flex justify-between items-center border-b border-primary/10 pb-2">
+                      <span className="text-sm">LCP (Largest Contentful Paint)</span>
+                      <span className="font-bold text-green-500">
+                        {vitalAverages?.LCP != null ? `${(vitalAverages.LCP / 1000).toFixed(1)}s` : "-"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center border-b border-primary/10 pb-2">
+                      <span className="text-sm">FID (First Input Delay)</span>
+                      <span className="font-bold text-green-500">
+                        {vitalAverages?.FID != null ? `${vitalAverages.FID.toFixed(0)}ms` : "-"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center border-b border-primary/10 pb-2">
+                      <span className="text-sm">CLS (Cumulative Layout Shift)</span>
+                      <span className="font-bold text-green-500">
+                        {vitalAverages?.CLS != null ? vitalAverages.CLS.toFixed(2) : "-"}
+                      </span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground leading-tight pt-2">
+                      {vitalAverages && vitalAverages.samples > 0
+                        ? `Média de ${vitalAverages.samples} amostra(s) real(is) coletada(s) neste período.`
+                        : "Nenhuma amostra real coletada neste período."}
+                    </p>
                   </CardContent>
                 </Card>
               </div>
@@ -570,11 +631,11 @@ export default function AdminTelemetriaPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div ref={errorScrollRef} className="h-[600px] overflow-auto">
-                  <div className="space-y-4" style={errorBodyStyle}>
+                <ScrollArea className="h-[600px]">
+                  <div className="space-y-4">
                     {errorRows.length > 0 ? (
-                      errorVirtual.rows.map(({ item: err, ...row }) => (
-                        <div key={err.id} style={errorRowStyle(row)} className="border rounded-xl overflow-hidden bg-card/50 bg-background">
+                      errorRows.map((err) => (
+                        <div key={err.id} className="border rounded-xl overflow-hidden bg-card/50">
                           <div className="p-4 bg-muted/30 border-b flex items-start justify-between gap-4">
                             <div className="flex items-start gap-3">
                               <div className={cn(
@@ -593,7 +654,7 @@ export default function AdminTelemetriaPage() {
                                 </p>
                               </div>
                             </div>
-                            <Badge variant="outline" className="text-[11px] bg-background">
+                            <Badge variant="outline" className="text-[9px] bg-background">
                               {attrStr(err.metadata, 'level', 'error')}
                             </Badge>
                           </div>
@@ -623,7 +684,7 @@ export default function AdminTelemetriaPage() {
                       </div>
                     )}
                   </div>
-                </div>
+                </ScrollArea>
               </CardContent>
             </Card>
           </TabsContent>
