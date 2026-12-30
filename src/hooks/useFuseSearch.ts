@@ -13,19 +13,9 @@ export interface UseFuseSearchOptions<T> {
   findAllMatches?: boolean;
 }
 
-export interface FuseSearchResult<T> {
-  item: T;
-  score: number;
-  matches?: ReadonlyArray<{
-    key?: string;
-    value?: string;
-    indices: ReadonlyArray<[number, number]>;
-  }>;
-}
-
 /**
  * Hook for fuzzy searching with Fuse.js
- * 
+ *
  * @param items - Array of items to search through
  * @param searchTerm - Search query string
  * @param options - Fuse.js options with required 'keys' field
@@ -36,20 +26,10 @@ export function useFuseSearch<T>(
   searchTerm: string,
   options: UseFuseSearchOptions<T>
 ): T[] {
-  const fuse = useMemo(() => {
-    const fuseOptions: IFuseOptions<T> = {
-      threshold: options.threshold ?? 0.4,
-      distance: options.distance ?? 100,
-      minMatchCharLength: options.minMatchCharLength ?? 1,
-      includeScore: options.includeScore ?? true,
-      includeMatches: options.includeMatches ?? true,
-      ignoreLocation: options.ignoreLocation ?? true,
-      useExtendedSearch: options.useExtendedSearch ?? false,
-      findAllMatches: options.findAllMatches ?? true,
-      keys: options.keys as string[],
-    };
-    return new Fuse<T>(items, fuseOptions);
-  }, [items, options]);
+  const fuse = useMemo(
+    () => createFuseInstance<T>(items, options.keys, options),
+    [items, options]
+  );
 
   const results = useMemo((): T[] => {
     if (!searchTerm || searchTerm.trim() === '') {
@@ -64,52 +44,9 @@ export function useFuseSearch<T>(
 }
 
 /**
- * Hook for fuzzy searching with detailed results (including score and matches)
- */
-export function useFuseSearchWithDetails<T>(
-  items: T[],
-  searchTerm: string,
-  options: UseFuseSearchOptions<T>
-): FuseSearchResult<T>[] {
-  const fuse = useMemo(() => {
-    const fuseOptions: IFuseOptions<T> = {
-      threshold: options.threshold ?? 0.4,
-      distance: options.distance ?? 100,
-      minMatchCharLength: options.minMatchCharLength ?? 1,
-      includeScore: options.includeScore ?? true,
-      includeMatches: options.includeMatches ?? true,
-      ignoreLocation: options.ignoreLocation ?? true,
-      useExtendedSearch: options.useExtendedSearch ?? false,
-      findAllMatches: options.findAllMatches ?? true,
-      keys: options.keys as string[],
-    };
-    return new Fuse<T>(items, fuseOptions);
-  }, [items, options]);
-
-  const results = useMemo((): FuseSearchResult<T>[] => {
-    if (!searchTerm || searchTerm.trim() === '') {
-      return items.map(item => ({
-        item,
-        score: 0,
-        matches: undefined,
-      }));
-    }
-
-    const searchResults = fuse.search(searchTerm.trim());
-    return searchResults.map(result => ({
-      item: result.item,
-      score: result.score ?? 0,
-      matches: result.matches,
-    }));
-  }, [fuse, searchTerm, items]);
-
-  return results;
-}
-
-/**
  * Simple function to create a Fuse instance for one-time use
  */
-export function createFuseInstance<T>(
+function createFuseInstance<T>(
   items: T[],
   keys: (keyof T | string)[],
   customOptions?: Partial<UseFuseSearchOptions<T>>
