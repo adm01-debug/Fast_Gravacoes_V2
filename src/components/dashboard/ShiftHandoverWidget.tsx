@@ -14,10 +14,10 @@ import { useNavigate } from 'react-router-dom';
 
 export function ShiftHandoverWidget() {
   const navigate = useNavigate();
-  // A.8.72: rotulo do turno vem da configuracao, como na tela de passagem.
-  const { labels: shiftLabels } = useShiftSchedule();
   // A.18.73: o toque que troca de tela responde antes da rota montar.
   const { avancar: avancarImediato } = useNavFeedback();
+  // A.8.72: rotulo do turno vem da configuracao, como na tela de passagem.
+  const { labels: shiftLabels } = useShiftSchedule();
   const { data: handovers, isLoading: loadingHandovers } = useShiftHandovers({ limit: 1 });
   const { data: tasks, isLoading: loadingTasks } = useShiftPendingTasks();
 

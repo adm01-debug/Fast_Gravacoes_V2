@@ -171,8 +171,8 @@
       "rework": "Rework",
       "buffer": "Buffer",
       "packaging": "Packaging",
-      "waiting_art": "Waiting for artwork",
-      "waiting_material": "Waiting for material"
+      "waiting_art": "Waiting for Artwork",
+      "waiting_material": "Waiting for Material"
     },
     "lostPieces": "Lost Pieces",
     "producedQuantity": "Produced Quantity",

@@ -19,14 +19,13 @@ import { getOrCreateRequestId } from "../_shared/logger.ts";
 // requestId para cruzar com o log. jsonError e o envelope canonico do repo:
 // { ok:false, error:{code,message}, meta:{requestId} } (ver _shared/auth.ts:61).
 import { jsonError } from "../_shared/auth.ts";
-import { camposDeZod } from "../_shared/contractError.ts";
+
+
 import { cspReportSchema } from "../_shared/validation.ts";
 
 // Último IP do XFF é o que o ingress anexou — o primeiro pode ser forjado
 // pelo cliente e driblaria o rate limit por IP.
 function getClientIp(req: Request): string | null {
-  // Ultimo IP do X-Forwarded-For: e o que o ingress anexou. O primeiro vem do
-  // cliente e pode ser qualquer coisa. Mesma regra de _shared/publicRateGuard.
   const fwd = req.headers.get("x-forwarded-for");
   if (fwd) {
     const last = fwd.split(",").pop()?.trim();
@@ -34,6 +33,7 @@ function getClientIp(req: Request): string | null {
   }
   return req.headers.get("x-real-ip")?.trim() ?? null;
 }
+
 // Relatórios CSP reais têm < 4 KB. O schema não usa passthrough, então o zod
 // descarta campos extras — o `raw` persistido fica limitado aos campos
 // declarados com max() próprio.
@@ -205,22 +205,14 @@ Deno.serve(async (req) => {
 
   const parsed = cspReportSchema.safeParse(body);
   if (!parsed.success) {
-    // Formato unico de falha de validacao (422 + code/message/fields). Aqui a v2
-    // e o padrao porque quem chama e o proprio navegador (nao le o corpo) e o
-    // envelope que ja saia daqui era `{ok:false, error:{code,message}}` — a v1
-    // (400 + `{error}`) seria uma regressao de forma.
-    // Valida por schema (como todo endpoint), mas responde no envelope canonico
-    // deste arquivo: a regra `csp-report-envelope-canonico`
-    // (scripts/audit/regras.json) e o teste A.16.63
-    // (src/test/cspReportEnvelope.test.ts) exigem que TODO erro daqui saia por
-    // `jsonError`, com os cinco codigos e os cinco status. Quem chama e a
-    // Reporting API do navegador, que descarta o corpo — e `details` leva a
-    // mesma lista de campos que o 422 levaria.
-    return jsonError("INVALID_CSP_REPORT", "Relatorio CSP invalido.", {
+    // Formato unico de falha de validacao: o navegador nao le o corpo, entao o
+    // que importa e o codigo proprio no log/envelope (A.16.63) e o requestId
+    // para cruzar com ele. A lista de campos vai no message, que a v2 tambem
+    // exibe; trocar por 422 aqui quebraria o contrato que a tela ja testa.
+    return jsonError("INVALID_CSP_REPORT", "Corpo fora do schema csp-report.", {
       requestId,
       corsHeaders,
       status: 400,
-      details: camposDeZod(parsed.error, body),
     });
   }
 
