@@ -8,17 +8,27 @@ import { ArrowLeft } from 'lucide-react';
 import type { SwipeDirection } from '@/hooks/use-swipe-gesture';
 import { useLocation } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
-import { ROUTE_LABELS } from '@/lib/routeLabels';
 import { cn } from '@/lib/utils';
+import { routeLabel } from '@/lib/routeLabels';
 
 interface SwipeIndicatorProps {
   /** Estado do gesto medido no `MainLayout` — o indicador só desenha. */
   swiping?: boolean;
   direction?: SwipeDirection | null;
   distance?: number;
+  /** A.18.61: o dedo nasceu na borda esquerda (sem isso o gesto nao e "Voltar"). */
+  fromEdge?: boolean;
+  /** A.18.61: rota pai logica usada quando nao houve tela anterior no historico. */
+  destinoFallback?: string;
 }
 
-export function SwipeIndicator({ swiping = false, direction = null, distance = 0 }: SwipeIndicatorProps) {
+export function SwipeIndicator({
+  swiping = false,
+  direction = null,
+  distance = 0,
+  fromEdge = true,
+  destinoFallback,
+}: SwipeIndicatorProps) {
   const location = useLocation();
   const isRoot = location.pathname === '/' || location.pathname === '/operator' || location.pathname === '/auth';
 
@@ -33,16 +43,41 @@ export function SwipeIndicator({ swiping = false, direction = null, distance = 0
     if (atual === rotaAtualRef.current) return;
     const anterior = rotaAtualRef.current;
     rotaAtualRef.current = atual;
-    setDestino(anterior ? (ROUTE_LABELS[anterior] ?? 'Voltar') : 'Voltar');
+    setDestino(anterior ? (routeLabel(anterior) ?? 'Voltar') : 'Voltar');
   }, [location.pathname]);
 
+  // A.18.61: pilha de rotas visitadas para nomear o destino do "Voltar".
+  const pilhaRef = useRef<string[]>([location.pathname]);
+  const [rotaAnterior, setRotaAnterior] = useState<string | null>(null);
+
   useEffect(() => {
-    if (swiping && direction === 'right' && !isRoot) {
-      setIsVisible(true);
-    } else if (!swiping) {
-      setTimeout(() => setIsVisible(false), 200);
+    const pilha = pilhaRef.current;
+    const topo = pilha[pilha.length - 1];
+    if (topo === location.pathname) return;
+    if (pilha.length >= 2 && pilha[pilha.length - 2] === location.pathname) {
+      pilha.pop();
+      setRotaAnterior(pilha[pilha.length - 2] ?? null);
+    } else {
+      pilha.push(location.pathname);
+      if (pilha.length > 30) pilha.shift();
+      setRotaAnterior(topo);
     }
-  }, [swiping, direction, isRoot]);
+  }, [location.pathname]);
+
+  const nomeDestino =
+    (rotaAnterior ? routeLabel(rotaAnterior) : undefined)
+    ?? (destinoFallback ? routeLabel(destinoFallback) : undefined);
+
+  useEffect(() => {
+    if (swiping && direction === 'right' && fromEdge && !isRoot) {
+      setIsVisible(true);
+      return;
+    }
+    if (!swiping || !fromEdge) {
+      const timer = setTimeout(() => setIsVisible(false), 200);
+      return () => clearTimeout(timer);
+    }
+  }, [swiping, direction, fromEdge, isRoot]);
 
   if (isRoot) return null;
 
@@ -70,6 +105,14 @@ export function SwipeIndicator({ swiping = false, direction = null, distance = 0
           </span>
         )}
       </motion.div>
+      {nomeDestino && (
+        <span
+          data-testid="swipe-indicator-destino"
+          className="absolute left-14 whitespace-nowrap rounded-full border border-primary/30 bg-primary/20 px-3 py-1 text-xs font-semibold text-primary backdrop-blur-md"
+        >
+          {nomeDestino}
+        </span>
+      )}
     </div>
   );
 }
