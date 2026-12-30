@@ -1,16 +1,14 @@
 import { format } from 'date-fns';
-import { AlertTriangle, CheckCircle2, Wrench, Shield, Package, FileText, Image as ImageIcon } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock, Wrench, Shield, Package, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
-import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { ShiftOccurrence } from '@/hooks/useShiftHandover';
 
 const OCCURRENCE_TYPES: Record<string, { label: string; icon: typeof AlertTriangle; color: string }> = {
   incident: { label: 'Incidente', icon: AlertTriangle, color: 'text-red-500' },
   maintenance: { label: 'Manutenção', icon: Wrench, color: 'text-blue-500' },
   quality: { label: 'Qualidade', icon: CheckCircle2, color: 'text-green-500' },
-  safety: { label: 'Segurança', icon: Shield, color: 'text-warning' },
+  safety: { label: 'Segurança', icon: Shield, color: 'text-amber-500' },
   production: { label: 'Produção', icon: Package, color: 'text-purple-500' },
   other: { label: 'Outro', icon: FileText, color: 'text-slate-500' }
 };
@@ -60,25 +58,6 @@ export function OccurrenceItem({ occurrence: occ, onResolve }: OccurrenceItemPro
               <span>📅 {format(new Date(occ.occurred_at), "dd/MM/yyyy 'às' HH:mm")}</span>
               {occ.machine && <span>📍 {occ.machine.name}</span>}
             </div>
-            {occ.photos && occ.photos.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-3">
-                {occ.photos.map((photo, idx) => (
-                  <Dialog key={photo}>
-                    <DialogTrigger asChild>
-                      <button type="button" className="relative cursor-zoom-in group" aria-label={`Ampliar foto ${idx + 1}`}>
-                        <StoredEvidenceImage stored={photo} bucket="production-photos" alt={`Foto ${idx + 1} da ocorrência`} className="h-16 w-16 object-cover rounded-md border border-border/50 transition-transform group-hover:scale-105" />
-                        <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-md transition-opacity">
-                          <ImageIcon className="h-4 w-4 text-white" />
-                        </div>
-                      </button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-3xl p-1 bg-transparent border-none">
-                      <StoredEvidenceImage stored={photo} bucket="production-photos" alt={`Foto ${idx + 1} da ocorrência ampliada`} className="w-full h-auto rounded-lg shadow-2xl" />
-                    </DialogContent>
-                  </Dialog>
-                ))}
-              </div>
-            )}
             {occ.resolution && (
               <div className="mt-3 p-2 bg-green-500/10 rounded text-sm">
                 <p className="text-green-600 font-medium">Resolução:</p>
