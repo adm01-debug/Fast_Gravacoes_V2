@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import { memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -40,7 +40,7 @@ const KPIOverviewTabComponent = ({
           >
             <Card className="glass-card hover-scale relative overflow-hidden group">
               <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button variant="ghost" size="icon" className="h-6 w-6"><Settings2 className="h-3 w-3" /></Button>
+                <Button variant="ghost" size="icon" className="h-6 w-6" aria-label="Configurar indicador"><Settings2 className="h-3 w-3" /></Button>
               </div>
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
@@ -80,7 +80,7 @@ const KPIOverviewTabComponent = ({
           >
             <Card className="glass-card hover-scale group">
               <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button variant="ghost" size="icon" className="h-6 w-6"><Settings2 className="h-3 w-3" /></Button>
+                <Button variant="ghost" size="icon" className="h-6 w-6" aria-label="Configurar indicador"><Settings2 className="h-3 w-3" /></Button>
               </div>
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
@@ -118,7 +118,7 @@ const KPIOverviewTabComponent = ({
               onClick={() => handleDrillDown('TAXA DE PERDA', 'lost')}
             >
               <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button variant="ghost" size="icon" className="h-6 w-6"><Settings2 className="h-3 w-3" /></Button>
+                <Button variant="ghost" size="icon" className="h-6 w-6" aria-label="Configurar indicador"><Settings2 className="h-3 w-3" /></Button>
               </div>
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
@@ -126,7 +126,7 @@ const KPIOverviewTabComponent = ({
                     <p className="text-xs sm:text-sm text-muted-foreground">Índice de Perdas</p>
                     <p className={cn(
                       "text-2xl sm:text-3xl font-bold",
-                      kpis.lossRate > 5 ? "text-primary" : kpis.lossRate > 2 ? "text-amber-400" : "text-green-400"
+                      kpis.lossRate > 5 ? "text-primary" : kpis.lossRate > 2 ? "text-warning" : "text-green-400"
                     )}>
                       {kpis.lossRate.toFixed(2)}%
                     </p>
@@ -143,10 +143,10 @@ const KPIOverviewTabComponent = ({
                   </div>
                   <div className={cn(
                     "h-10 w-10 sm:h-12 sm:w-12 rounded-xl flex items-center justify-center flex-shrink-0",
-                    kpis.lossRate > 5 ? "bg-primary/20" : kpis.lossRate > 2 ? "bg-amber-500/20" : "bg-green-500/20"
+                    kpis.lossRate > 5 ? "bg-primary/20" : kpis.lossRate > 2 ? "bg-warning/20" : "bg-green-500/20"
                   )}>
                     {kpis.lossRate > 2 ? (
-                      <TrendingDown className={cn("h-5 w-5 sm:h-6 sm:w-6", kpis.lossRate > 5 ? "text-primary" : "text-amber-400")} />
+                      <TrendingDown className={cn("h-5 w-5 sm:h-6 sm:w-6", kpis.lossRate > 5 ? "text-primary" : "text-warning")} />
                     ) : (
                       <TrendingUp className="h-5 w-5 sm:h-6 sm:w-6 text-green-400" />
                     )}
@@ -247,6 +247,8 @@ const KPIOverviewTabComponent = ({
             </CardTitle>
           </CardHeader>
           <CardContent>
+            {/* Cores por status: o aria-label em cada Cell viaja para o setor do
+                Recharts (role="img"), que sem nome acessível cai em svg-img-alt. */}
             <ResponsiveContainer width="100%" height={250}>
               <PieChart>
                 <Pie
@@ -259,7 +261,11 @@ const KPIOverviewTabComponent = ({
                   dataKey="value"
                 >
                   {statusData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={entry.color}
+                      aria-label={`${entry.name}: ${entry.value}`}
+                    />
                   ))}
                 </Pie>
                 <RechartsTooltip
@@ -340,7 +346,7 @@ const KPIOverviewTabComponent = ({
             <div className="space-y-4">
               <div className="p-3 rounded-xl bg-muted/20 border border-border/50">
                 <div className="flex items-center gap-2 mb-2">
-                  <Zap className="h-4 w-4 text-amber-400" />
+                  <Zap className="h-4 w-4 text-warning" />
                   <span className="text-xs font-bold uppercase tracking-wider">Insight da Semana</span>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
