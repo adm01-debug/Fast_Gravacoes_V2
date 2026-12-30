@@ -62,7 +62,7 @@
 | tipo | PERMISSIVE |
 | roles | public |
 | USING |  |
-| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
+| WITH CHECK | `(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 
 
 ## Triggers

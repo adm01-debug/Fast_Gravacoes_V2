@@ -41,7 +41,7 @@
 | 23 | `adjustment_parameters` | `jsonb` | sim | `'{}'::jsonb` |  |  |
 | 24 | `checklist_version` | `integer` | sim |  |  |  |
 | 25 | `technical_sheet_version` | `integer` | sim |  |  |  |
-| 26 | `quality_responses` | `jsonb` | sim | `'[]'::jsonb` |  |  |
+| 26 | `quality_responses` | `jsonb` | sim | `'[]'::jsonb` |  | Checklist de qualidade da execucao (array de {item,status,notes}) gravado por complete_maintenance_record - A.4.114 |
 | 27 | `justification` | `text` | sim |  |  |  |
 | 28 | `override_justification` | `text` | sim |  |  |  |
 | 29 | `override_by` | `uuid` | sim |  |  |  |
@@ -123,6 +123,8 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | tr_maintenance_correction_notification | AFTER | UPDATE | ROW | enabled | public.handle_maintenance_correction_notification |
+| trg_freeze_tpm_execution_on_approval | AFTER | INSERT OR UPDATE | ROW | enabled | public.freeze_tpm_execution_on_approval |
+| trg_notify_tpm_email | AFTER | UPDATE | ROW | enabled | public.notify_tpm_email |
 | trigger_audit_tpm_execution | AFTER | UPDATE | ROW | enabled | public.audit_tpm_execution_changes |
 | trigger_save_checklist_snapshot | BEFORE | UPDATE | ROW | enabled | public.save_tpm_checklist_snapshot |
 

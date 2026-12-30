@@ -84,8 +84,8 @@
 | comando | UPDATE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `app_private.has_role(auth.uid(), 'operator'::app_role)` |
-| WITH CHECK | `app_private.has_role(auth.uid(), 'operator'::app_role)` |
+| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)` |
+| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)` |
 
 ### `Operador le tarefas de embalagem`
 
@@ -94,7 +94,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `app_private.has_role(auth.uid(), 'operator'::app_role)` |
+| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)` |
 | WITH CHECK |  |
 
 ### `Operators update their own packaging tasks`
@@ -154,6 +154,7 @@
 |---|---|---|---|---|---|
 | trg_audit_packaging_tasks | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.audit_trigger_func |
 | trg_enforce_pkg_checklist | BEFORE | UPDATE | ROW | enabled | public.enforce_packaging_checklist_before_ship |
+| trg_fast_evento_manuseio_concluido | AFTER | UPDATE | ROW | enabled | public.fast_evento_manuseio_concluido |
 | trg_notify_packaging_task_created | AFTER | INSERT | ROW | enabled | public.notify_packaging_task_created |
 | trg_packaging_ready_create_shipment | AFTER | UPDATE | ROW | enabled | public.on_packaging_ready_create_shipment |
 | trg_packaging_tasks_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |

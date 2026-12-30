@@ -24,6 +24,9 @@
 | public.energy_consumption | machine_id | public.machines | id | NO ACTION | NO ACTION |
 | public.energy_targets | machine_id | public.machines | id | NO ACTION | NO ACTION |
 | public.erp_api_keys | created_by | auth.users | id | NO ACTION | NO ACTION |
+| public.first_piece_approvals | decidido_por | auth.users | id | SET NULL | NO ACTION |
+| public.first_piece_approvals | job_id | public.jobs | id | CASCADE | NO ACTION |
+| public.first_piece_approvals | registrado_por | auth.users | id | SET NULL | NO ACTION |
 | public.geo_blocking_rules | created_by | auth.users | id | NO ACTION | NO ACTION |
 | public.geo_blocking_settings | updated_by | auth.users | id | NO ACTION | NO ACTION |
 | public.inventory_items | deactivated_by | auth.users | id | SET NULL | NO ACTION |
@@ -40,6 +43,7 @@
 | public.jobs | parent_job_id | public.jobs | id | SET NULL | NO ACTION |
 | public.jobs | product_category_id | public.product_categories | id | NO ACTION | NO ACTION |
 | public.jobs | shipment_id | public.shipments | id | NO ACTION | NO ACTION |
+| public.jobs | technical_sheet_id | public.technical_sheets | id | SET NULL | NO ACTION |
 | public.jobs | technique_id | public.techniques | id | NO ACTION | NO ACTION |
 | public.kpi_alerts | machine_id | public.machines | id | CASCADE | NO ACTION |
 | public.login_audit | user_id | auth.users | id | CASCADE | NO ACTION |
@@ -56,6 +60,9 @@
 | public.machine_event_audit | performed_by | auth.users | id | NO ACTION | NO ACTION |
 | public.machine_health_metrics | machine_id | public.machines | id | CASCADE | NO ACTION |
 | public.machine_predictions | machine_id | public.machines | id | CASCADE | NO ACTION |
+| public.machine_setting_profiles | created_by | auth.users | id | NO ACTION | NO ACTION |
+| public.machine_setting_profiles | machine_id | public.machines | id | SET NULL | NO ACTION |
+| public.machine_setting_profiles | technique_id | public.techniques | id | NO ACTION | NO ACTION |
 | public.machines | technique_id | public.techniques | id | NO ACTION | NO ACTION |
 | public.maintenance_alerts | machine_id | public.machines | id | NO ACTION | NO ACTION |
 | public.maintenance_alerts | schedule_id | public.maintenance_schedules | id | CASCADE | NO ACTION |
@@ -91,6 +98,7 @@
 | public.pre_production_checklists | job_id | public.jobs | id | CASCADE | NO ACTION |
 | public.prediction_history | machine_id | public.machines | id | NO ACTION | NO ACTION |
 | public.prediction_history | prediction_id | public.machine_predictions | id | CASCADE | NO ACTION |
+| public.production_inks | created_by | auth.users | id | NO ACTION | NO ACTION |
 | public.production_losses | job_id | public.jobs | id | RESTRICT | NO ACTION |
 | public.production_losses | operator_id | auth.users | id | NO ACTION | NO ACTION |
 | public.production_lots | deleted_by | auth.users | id | SET NULL | NO ACTION |
@@ -128,11 +136,15 @@
 | public.spc_measurements | lot_id | public.production_lots | id | SET NULL | NO ACTION |
 | public.spc_measurements | parameter_id | public.spc_control_parameters | id | CASCADE | NO ACTION |
 | public.technical_documents | technical_sheet_id | public.technical_sheets | id | CASCADE | NO ACTION |
+| public.technical_message_feedback | message_id | public.technical_messages | id | CASCADE | NO ACTION |
+| public.technical_message_feedback | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.technical_messages | conversation_id | public.technical_conversations | id | CASCADE | NO ACTION |
 | public.technical_sheet_audit | technical_sheet_id | public.technical_sheets | id | CASCADE | NO ACTION |
 | public.technical_sheet_audit | user_id | auth.users | id | NO ACTION | NO ACTION |
 | public.technical_sheet_audit_logs | technical_sheet_id | public.technical_sheets | id | CASCADE | NO ACTION |
 | public.technical_sheet_audit_logs | user_id | auth.users | id | NO ACTION | NO ACTION |
+| public.technical_sheet_checklist_progress | technical_sheet_id | public.technical_sheets | id | CASCADE | NO ACTION |
+| public.technical_sheet_checklist_progress | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.technical_sheet_favorites | technical_sheet_id | public.technical_sheets | id | CASCADE | NO ACTION |
 | public.technical_sheet_favorites | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.technical_sheet_materials | inventory_item_id | public.inventory_items | id | SET NULL | NO ACTION |
@@ -142,6 +154,8 @@
 | public.technical_sheet_versions | created_by | auth.users | id | NO ACTION | NO ACTION |
 | public.technical_sheet_versions | sheet_id | public.technical_sheets | id | CASCADE | NO ACTION |
 | public.technical_sheets | created_by | auth.users | id | NO ACTION | NO ACTION |
+| public.technical_sheets | ink_id | public.production_inks | id | NO ACTION | NO ACTION |
+| public.technical_sheets | machine_setting_profile_id | public.machine_setting_profiles | id | NO ACTION | NO ACTION |
 | public.technical_sheets | material_id | public.materials | id | NO ACTION | NO ACTION |
 | public.technical_sheets | product_category_id | public.product_categories | id | NO ACTION | NO ACTION |
 | public.technical_sheets | recommended_machine_id | public.machines | id | NO ACTION | NO ACTION |
@@ -152,6 +166,10 @@
 | public.tpm_execution_audit_logs | execution_id | public.maintenance_records | id | CASCADE | NO ACTION |
 | public.tpm_execution_parts | execution_id | public.maintenance_records | id | CASCADE | NO ACTION |
 | public.tpm_execution_supplies | execution_id | public.maintenance_records | id | CASCADE | NO ACTION |
+| public.tpm_executions | machine_id | public.machines | id | CASCADE | NO ACTION |
+| public.tpm_executions | schedule_id | public.maintenance_schedules | id | CASCADE | NO ACTION |
+| public.tpm_executions | technical_sheet_id | public.technical_sheets | id | NO ACTION | NO ACTION |
+| public.tpm_executions | technician_id | auth.users | id | NO ACTION | NO ACTION |
 | public.tpm_notification_logs | machine_id | public.machines | id | SET NULL | NO ACTION |
 | public.tpm_notification_logs | user_id | auth.users | id | SET NULL | NO ACTION |
 | public.tpm_notification_queue | machine_id | public.machines | id | CASCADE | NO ACTION |

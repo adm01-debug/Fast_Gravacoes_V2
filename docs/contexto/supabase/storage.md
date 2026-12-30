@@ -24,16 +24,16 @@ Policies de `storage.objects`/`storage.buckets` em `policies.md`. Contagens em `
   },
   "features": {
     "icebergCatalog": {
-      "enabled": false,
+      "enabled": true,
       "maxCatalogs": 2,
       "maxNamespaces": 10,
       "maxTables": 10
     },
     "imageTransformation": {
-      "enabled": false
+      "enabled": true
     },
     "purgeCache": {
-      "enabled": false
+      "enabled": true
     },
     "s3Protocol": {
       "enabled": true
@@ -45,6 +45,6 @@ Policies de `storage.objects`/`storage.buckets` em `policies.md`. Contagens em `
     }
   },
   "fileSizeLimit": 52428800,
-  "migrationVersion": "s3-multipart-uploads-parts-index"
+  "migrationVersion": "restore-storage-rls"
 }
 ```

@@ -35,6 +35,7 @@
 | inventory_movements_item_id_fkey | FOREIGN KEY | `FOREIGN KEY (item_id) REFERENCES inventory_items(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | inventory_movements_job_id_fkey | FOREIGN KEY | `FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | inventory_movements_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
+| inventory_movements_quantity_domain_check | CHECK | `CHECK ((type = ANY (ARRAY['ADJUST'::text, 'TRANSFER'::text])) AND quantity >= 0::numeric OR (type = ANY (ARRAY['IN'::text, 'OUT'::text])) AND quantity > 0::numeric) NOT VALID` |  |  | não |
 | inventory_movements_type_check | CHECK | `CHECK (type = ANY (ARRAY['IN'::text, 'OUT'::text, 'ADJUST'::text, 'TRANSFER'::text]))` |  |  | sim |
 | inventory_movements_user_id_fkey | FOREIGN KEY | `FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 

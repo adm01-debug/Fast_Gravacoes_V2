@@ -47,6 +47,7 @@
 |---|---|---|---|
 | public.maintenance_alerts | maintenance_alerts_schedule_id_fkey | schedule_id | CASCADE |
 | public.maintenance_records | maintenance_records_schedule_id_fkey | schedule_id | CASCADE |
+| public.tpm_executions | tpm_executions_schedule_id_fkey | schedule_id | CASCADE |
 
 
 ## Índices
@@ -87,8 +88,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | public |
-| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
-| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
+| USING | `(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| WITH CHECK | `(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 
 ### `Managers can manage maintenance schedules`
 
@@ -105,6 +106,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| audit_maintenance_schedules | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.audit_trigger_func |
 | update_maintenance_schedules_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 

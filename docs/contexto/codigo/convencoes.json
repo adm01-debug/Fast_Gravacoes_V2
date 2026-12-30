@@ -6,24 +6,24 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (443)",
-   "src/features (172)",
+   "src/components (446)",
+   "src/features (177)",
    "src/pages (57)"
   ],
   "hooks": [
-   "src/features (138)",
-   "src/hooks (83)",
+   "src/features (142)",
+   "src/hooks (88)",
    "src/components (14)"
   ],
   "servicos_logica": [
-   "src/lib (71)",
+   "src/lib (75)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (539)",
+   "co-localizado (*.test) (649)",
    "outro (23)",
-   "tests/ (20)"
+   "tests/ (22)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -41,13 +41,13 @@
  "nomenclatura": {
   "componentes": "PascalCase (92%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (98%)",
+  "servicos": "camelCase (97%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
- "barrels_index": 24,
+ "barrels_index": 23,
  "extensao_componentes": [
-  ".tsx (691)"
+  ".tsx (697)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "chore(inventario): regenera edges.json e rotas.json desatualizados (#737)",
-   "chore: remove modulos substituidos que ninguem importa (#732)",
-   "chore(deps): minimatch 11.0.10 fecha o aviso de seguranca do Dependabot (#731)",
-   "docs: prova que a cadeia de 434 migrations aplica em banco limpo (#728)",
-   "docs: post-mortem do Postgres fora por disco cheio em 12/12 (#724)"
+   "chore(deps): corrige 6 vulnerabilidades high do npm audit-gate (#1169)",
+   "fix(buffer): alvo do buffer espera a configuracao carregar (A.2.6) e fecha A.2.3/A.2.47/A.2.60 (#1163)",
+   "feat(navegacao): indicador de voltar mostra destino e so acende a partir da borda (A.18.61) (#1161)",
+   "fix(logger): mantem o dono da sessao e o resumo da janela de dedupe (A.20.61, A.23.4) (#1155)",
+   "fix(ux): dialogo de confirmacao do sistema passa a ser renderizado (A.18.41) (#1149)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

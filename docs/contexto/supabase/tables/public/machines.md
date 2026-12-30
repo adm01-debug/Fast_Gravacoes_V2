@@ -49,6 +49,7 @@
 | public.machine_event_audit | machine_event_audit_machine_id_fkey | machine_id | CASCADE |
 | public.machine_health_metrics | machine_health_metrics_machine_id_fkey | machine_id | CASCADE |
 | public.machine_predictions | machine_predictions_machine_id_fkey | machine_id | CASCADE |
+| public.machine_setting_profiles | machine_setting_profiles_machine_id_fkey | machine_id | SET NULL |
 | public.maintenance_alerts | maintenance_alerts_machine_id_fkey | machine_id | NO ACTION |
 | public.maintenance_records | maintenance_records_machine_id_fkey | machine_id | NO ACTION |
 | public.maintenance_schedules | maintenance_schedules_machine_id_fkey | machine_id | CASCADE |
@@ -61,6 +62,7 @@
 | public.shift_pending_tasks | shift_pending_tasks_machine_id_fkey | machine_id | NO ACTION |
 | public.spc_control_parameters | spc_control_parameters_machine_id_fkey | machine_id | SET NULL |
 | public.technical_sheets | technical_sheets_recommended_machine_id_fkey | recommended_machine_id | NO ACTION |
+| public.tpm_executions | tpm_executions_machine_id_fkey | machine_id | CASCADE |
 | public.tpm_notification_logs | tpm_notification_logs_machine_id_fkey | machine_id | SET NULL |
 | public.tpm_notification_queue | tpm_notification_queue_machine_id_fkey | machine_id | CASCADE |
 | public.tpm_severity_configs | tpm_severity_configs_machine_id_fkey | machine_id | CASCADE |
@@ -94,8 +96,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
-| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
+| USING | `(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| WITH CHECK | `(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 
 
 ## Triggers

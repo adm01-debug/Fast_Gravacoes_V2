@@ -6,12 +6,12 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 434,
+ "migrations": 453,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "71 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "74 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -121,6 +121,7 @@
   "process_audit_log_hashing",
   "process_tpm_notifications_cron",
   "production_losses_aplicar_contador",
+  "purge_cron_run_details",
   "purge_old_logs",
   "rate_limit_check_and_record",
   "rate_limit_check_and_record_pair",
@@ -132,6 +133,7 @@
   "release_login_lockout",
   "remove_operator",
   "remover_agendamento_sync",
+  "replace_abc_job_costs",
   "request_password_reset",
   "resgatar_recompensa",
   "resolve_kpi_alert",
@@ -823,6 +825,13 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "tr_touch_technical_sheet_checklist_progress",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "technical_sheet_checklist_progress",
+   "funcao": "update_updated_at_column"
+  },
+  {
    "nome": "on_technical_sheet_save",
    "quando": "after",
    "evento": "insert or update",
@@ -939,6 +948,11 @@
    "nome": "operator-achievements-daily",
    "agenda": "45 2 * * *",
    "migration": "20261207250000_a815_cron_das_conquistas.sql"
+  },
+  {
+   "nome": "purge-cron-run-details-daily",
+   "agenda": "15 7 * * *",
+   "migration": "20261214152000_a2003_poda_job_run_details.sql"
   },
   {
    "nome": "purge-old-logs-daily",
@@ -1437,7 +1451,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 3,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -1725,7 +1739,7 @@
      "nome": "Deny all changes to audit logs",
      "comando": "all",
      "para": "public",
-     "tipo": "permissive"
+     "tipo": "restrictive"
     }
    ],
    "indices": [
@@ -2131,17 +2145,16 @@
     "backup_id": "string",
     "created_at": "string",
     "id": "string",
-    "tables_backed_up": "Json"
+    "row_counts": "Json | null",
+    "storage_path": "string | null",
+    "tables_backed_up": "Json",
+    "truncated_tables": "string[] | null"
    },
    "drift": {
-    "so_na_migration": [
-     "storage_path",
-     "row_counts",
-     "truncated_tables"
-    ],
+    "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "backup-scheduler"
    ],
@@ -2240,7 +2253,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "bitrix24-sync"
    ],
@@ -2498,7 +2511,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "bitrix24-sync",
     "webhook-handler"
@@ -4872,6 +4885,110 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "first_piece_approvals": {
+   "colunas": {
+    "decidido_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "decidido_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "fotos": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "job_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "jobs"
+    },
+    "motivo_reprovacao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "observacao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "registrado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "registrado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'pendente'",
+     "ref": null
+    }
+   },
+   "rls": false,
+   "policies": [],
+   "indices": [],
+   "fks": [
+    "decidido_por->auth",
+    "job_id->jobs",
+    "registrado_por->auth"
+   ],
+   "criada_em": "20261216133000_fast17_primeira_peca_e_eventos.sql",
+   "colunas_types": {
+    "decidido_em": "string | null",
+    "decidido_por": "string | null",
+    "fotos": "string[]",
+    "id": "string",
+    "job_id": "string",
+    "motivo_reprovacao": "string | null",
+    "observacao": "string | null",
+    "registrado_em": "string",
+    "registrado_por": "string | null",
+    "status": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": true,
+   "nao_usada": false
+  },
   "gamification_rewards": {
    "colunas": {
     "color_class": {
@@ -6084,6 +6201,13 @@
      "default": "'medium'",
      "ref": null
     },
+    "priority_rank": {
+     "tipo": "smallint",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "produced_quantity": {
      "tipo": "integer",
      "nn": false,
@@ -6291,6 +6415,11 @@
      "unico": false
     },
     {
+     "nome": "idx_jobs_status_priority_rank",
+     "colunas": "status, priority_rank, created_at",
+     "unico": false
+    },
+    {
      "nome": "idx_jobs_status_scheduled",
      "colunas": "status, scheduled_date",
      "unico": false
@@ -6372,7 +6501,8 @@
    },
    "drift": {
     "so_na_migration": [
-     "technical_sheet_id"
+     "technical_sheet_id",
+     "priority_rank"
     ],
     "so_no_types": []
    },
@@ -7583,7 +7713,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 6,
+   "usada_no_front": 5,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -8132,7 +8262,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 6,
+   "usada_no_front": 8,
    "usada_em_edges": [],
    "triggers": [
     "on_maintenance_alert_insert"
@@ -8683,7 +8813,7 @@
      "tipo": "jsonb",
      "nn": false,
      "pk": false,
-     "default": "'[]'::jsonb",
+     "default": null,
      "ref": null
     },
     "schedule_id": {
@@ -8838,7 +8968,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 6,
+   "usada_no_front": 8,
    "usada_em_edges": [
     "ml-predictions",
     "send-loss-risk-alert",
@@ -9011,7 +9141,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 4,
+   "usada_no_front": 6,
    "usada_em_edges": [
     "daily-maintenance-summary",
     "ml-predictions",
@@ -9168,7 +9298,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -9701,7 +9831,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "update_operator_goals_updated_at"
@@ -9939,7 +10069,7 @@
     ],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [
     "calculate-rankings"
    ],
@@ -11220,7 +11350,7 @@
     {
      "nome": "Coordinators and managers can view all requests",
      "comando": "select",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -12088,7 +12218,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 4,
+   "usada_no_front": 5,
    "usada_em_edges": [
     "erp-api"
    ],
@@ -12212,12 +12342,14 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 24,
+   "usada_no_front": 26,
    "usada_em_edges": [
+    "_shared",
     "approve-password-reset",
     "create-operator",
     "erp-api",
     "health-check",
+    "send-push-notification",
     "update-operator"
    ],
    "triggers": [
@@ -12367,6 +12499,7 @@
    "usada_no_front": 1,
    "usada_em_edges": [
     "auto-promote-jobs",
+    "calculate-rankings",
     "cron-alert-email",
     "send-push-notification"
    ],
@@ -12459,7 +12592,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 3,
+   "usada_no_front": 4,
    "usada_em_edges": [
     "send-push-notification"
    ],
@@ -12988,7 +13121,9 @@
     "so_no_types": []
    },
    "usada_no_front": 1,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "_shared"
+   ],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
@@ -15943,6 +16078,113 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "technical_message_feedback": {
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "message_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "technical_messages"
+    },
+    "rating": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Usuario atualiza o proprio feedback",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Usuario grava o proprio feedback",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Usuario remove o proprio feedback",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Usuario ve o proprio feedback",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_technical_message_feedback_message",
+     "colunas": "message_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_technical_message_feedback_rating",
+     "colunas": "rating, created_at DESC",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "message_id->technical_messages",
+    "user_id->auth"
+   ],
+   "criada_em": "20261215120500_a11_18_feedback_resposta_ia.sql",
+   "colunas_types": {
+    "created_at": "string",
+    "id": "string",
+    "message_id": "string",
+    "rating": "string",
+    "updated_at": "string",
+    "user_id": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": false
+  },
   "technical_messages": {
    "colunas": {
     "content": {
@@ -16217,6 +16459,76 @@
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
+  },
+  "technical_sheet_checklist_progress": {
+   "colunas": {
+    "completed_items": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'",
+     "ref": null
+    },
+    "technical_sheet_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "technical_sheets"
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Gravar o proprio progresso do checklist",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Ver progresso do checklist",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [
+    "technical_sheet_id->technical_sheets",
+    "user_id->auth"
+   ],
+   "criada_em": "20261215000000_a1203_progresso_checklist_ficha.sql",
+   "colunas_types": {
+    "completed_items": "string[]",
+    "technical_sheet_id": "string",
+    "updated_at": "string",
+    "user_id": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "tr_touch_technical_sheet_checklist_progress"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
   },
   "technical_sheet_favorites": {
    "colunas": {
@@ -17215,7 +17527,8 @@
    },
    "usada_no_front": 5,
    "usada_em_edges": [
-    "auto-promote-jobs"
+    "auto-promote-jobs",
+    "erp-api"
    ],
    "triggers": [],
    "sem_rls": false,
@@ -19555,11 +19868,10 @@
    "usada_em_edges": [
     "_shared",
     "auto-promote-jobs",
-    "bitrix24-sync",
-    "calculate-inventory-intelligence",
     "cron-alert-email",
     "erp-api",
     "metrics-collector",
+    "query-telemetry",
     "send-email-report",
     "send-push-notification",
     "update-operator"
@@ -20113,6 +20425,11 @@
   },
   {
    "nome": "remover_agendamento_sync",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "replace_abc_job_costs",
    "definida": true,
    "usada_em": 1
   },
