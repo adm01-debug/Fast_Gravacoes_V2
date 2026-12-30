@@ -5990,7 +5990,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      apply_job_sort_order: { Args: { p_order: Json }; Returns: number }
       apply_job_sequence: { Args: { p_slots: Json }; Returns: number }
       approve_maintenance_record: {
         Args: {
