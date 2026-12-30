@@ -833,3 +833,49 @@ test('fecho por barrel: importa só o que o barrel expõe para os nomes pedidos;
   assert.ok(['tab_a', 'tab_b', 'tab_c', 'tab_d', 'tab_e'].every((x) => tab['/p6'].includes(x)), 'default sem nome conhecido também puxa tudo');
   assert.deepEqual(tab['/p7'], ['tab_g'], 'export * as ns puxa o módulo do namespace e não o resto do barrel');
 });
+
+test('qualidade: divida medida so no fonte, com o `any` vindo do portao do CI (etapa 121)', () => {
+  // Fixture propria e minima: a compartilhada e usada por outros testes que contam
+  // componentes, scripts e edge functions, e acrescentar arquivos nela quebraria eles.
+  const r2 = fs.mkdtempSync(path.join(os.tmpdir(), 'ctx-divida-'));
+  w(r2, 'package.json', JSON.stringify({ name: 'd', version: '1.0.0' }));
+  w(r2, '.any-baseline.json', JSON.stringify({ baseline: 7 }));
+  w(r2, 'src/lib/divida.ts', `export const a: any = 1;\nconsole.log('x');\n// @ts-ignore\n/* eslint-disable no-console */\n`);
+  w(r2, 'src/lib/divida.test.ts', `const b: any = 2; console.log('teste');\nit('x', () => {});`);
+  w(r2, 'scripts/ferramenta.mjs', `const c = {} as any; console.log('script');\n// @ts-ignore\n`);
+  w(r2, 'supabase/functions/alguma/index.ts', `const d: any = 3; console.log('edge');\n`);
+  execFileSync(process.execPath, [GERADOR, '--quiet'], { cwd: r2 });
+  const q = JSON.parse(fs.readFileSync(path.join(r2, 'inventario/ia/baseline.json'), 'utf8')).qualidade;
+
+  // O numero de `any` e o do portao (.any-baseline.json), nao uma contagem por regex
+  // deste gerador — era isso que publicava 194 contra um portao de 2.
+  assert.equal(q.any, 7, '`any` vem de .any-baseline.json');
+  assert.match(q.any_fonte, /\.any-baseline\.json/);
+
+  // Escopo: so `src/`, sem arquivo de teste. divida.ts conta; divida.test.ts nao;
+  // scripts/ e supabase/functions/ nao.
+  assert.equal(q.console_log, 1, 'so o console.log de src/lib/divida.ts');
+  assert.equal(q.ts_ignore, 1);
+  assert.equal(q.eslint_disable, 1);
+
+  // Nada desaparece: o que ficou fora e contado em separado, por pasta.
+  assert.equal(q.fora_de_src.console_log, 3, 'teste + script + edge function');
+  assert.ok(q.fora_de_src.any_regex >= 2, 'o `any` de fora segue contado em fora_de_src');
+  assert.ok(Object.keys(q.fora_de_src.por_pasta).length > 0, 'detalhe por pasta');
+  assert.match(q.escopo, /sem teste/);
+
+  fs.rmSync(r2, { recursive: true, force: true });
+});
+
+test('qualidade: sem .any-baseline.json o gerador nao inventa numero de `any` (etapa 121)', () => {
+  const r3 = fs.mkdtempSync(path.join(os.tmpdir(), 'ctx-divida-sem-'));
+  w(r3, 'package.json', JSON.stringify({ name: 'd', version: '1.0.0' }));
+  w(r3, 'src/lib/divida.ts', `export const a: any = 1;\n`);
+  execFileSync(process.execPath, [GERADOR, '--quiet'], { cwd: r3 });
+  const q = JSON.parse(fs.readFileSync(path.join(r3, 'inventario/ia/baseline.json'), 'utf8')).qualidade;
+
+  assert.equal(q.any, null);
+  assert.match(q.any_fonte, /sem \.any-baseline\.json/);
+
+  fs.rmSync(r3, { recursive: true, force: true });
+});
