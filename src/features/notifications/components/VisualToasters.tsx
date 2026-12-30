@@ -34,7 +34,7 @@ export function VisualToasters() {
   // (ex.: o 'Configuração salva automaticamente' do próprio switch ao religar).
   // Os dois toasters são `position: fixed`, o invólucro não afeta o layout.
   // A.18.54: só o sonner é montado; o toaster antigo virou ponte para ele
-  // (removido na AT.66), então dois avisos nunca aparecem empilhados.
+  // (src/hooks/use-toast.ts), então dois avisos nunca aparecem empilhados.
   return (
     <div hidden={!enabled}>
       <Sonner />

@@ -3,7 +3,6 @@
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { useSearchParams } from 'react-router-dom';
 import { useRBAC } from '@/features/auth';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -48,9 +47,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useAnuncioDeCarga } from '@/hooks/useLiveAnnounce';
 
 export default function InventoryPage() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('inventory', ['inventory', 'wms', 'abc', 'history']);
-  usePageTitle("Estoque", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
+  usePageTitle("Gestão de Materiais | Inventory Intelligence", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
   const {
     items, isLoading, error: inventoryError, refetch: refetchInventory, recordMovement, stats, canManageItems,
     createItem, isCreatingItem, updateItem, isUpdatingItem,
@@ -62,7 +59,7 @@ export default function InventoryPage() {
     rotulo: 'Estoque',
     quantidade: items.length,
   });
-  const { data: movements, error: movementsError, refetch: refetchMovements } = useInventoryMovements();
+  const { data: movements } = useInventoryMovements();
   // OS em producao: opcoes para vincular a saida de material ao lote que a
   // consumiu (inventory_movements.job_id).
   const { jobs } = useSchedulingData();
@@ -229,7 +226,7 @@ export default function InventoryPage() {
         <PageHeader
           showBreadcrumbs={false}
           title="Gestão de Materiais"
-          description="Controle de insumos, tintas, telas e solventes"
+          description="Inventory Intelligence & Controle de Insumos"
           actions={
             <>
              <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5" onClick={() => setIsAIPredictionModalOpen(true)}>
@@ -270,19 +267,8 @@ export default function InventoryPage() {
           />
         )}
 
-        {/* QA.080: a leitura das movimentacoes alimenta a sugestao de compra e
-            a validacao das previsoes; falhar em silencio escondia a causa. */}
-        {movementsError && (
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar as movimentações"
-            description="As sugestões de compra e a validação das previsões usam o histórico de saídas e ficam incompletas até a leitura voltar. Nada foi alterado."
-            action={{ label: 'Tentar novamente', onClick: () => void refetchMovements() }}
-          />
-        )}
-
         <SectionErrorBoundary section="Abas de Inventário">
-          <Tabs {...propriedadesAbas} className="space-y-6">
+          <Tabs defaultValue="inventory" className="space-y-6">
             <TabsList className="bg-muted/50 p-1">
 
             <TabsTrigger value="inventory" className="gap-2">
