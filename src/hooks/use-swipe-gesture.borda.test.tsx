@@ -55,9 +55,8 @@ describe('useSwipeGesture — sinal fromEdge (A.18.61)', () => {
     render(<AlvoSemBorda />);
     const el = screen.getByTestId('alvo-sem-borda');
     despertarTouch(el, 'touchstart', 120, 200);
-    // sem borda configurada fromEdge e sempre true (comportamento antigo preservado)
-    expect(el.textContent).toBe('true|');
-    despertarTouch(el, 'touchmove', 220, 205);
-    expect(el.textContent).toMatch(/right$/);
+    expect(el.textContent).toBe('false|');
+    despertarTouch(el, 'touchmove', 260, 205);
+    expect(el.textContent).toBe('false|right');
   });
 });
