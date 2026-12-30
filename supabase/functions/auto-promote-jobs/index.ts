@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0"
 import { requireCronSecret } from "../_shared/cronAuth.ts"
 
 
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 
 export const PRIORITY_RANK: Record<string, number> = { urgent: 0, high: 1, medium: 2, low: 3 }
 
@@ -108,8 +108,9 @@ export async function notifyStuckJobs(
 
 if (import.meta.main) {
   serve(async (req) => {
-    const preflight = handleCorsPreflight(req)
-    if (preflight) return preflight
+    if (req.method === 'OPTIONS') {
+      return new Response('ok', { headers: getCorsHeaders(req) })
+    }
 
     try {
       const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
