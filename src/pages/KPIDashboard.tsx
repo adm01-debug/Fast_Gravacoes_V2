@@ -172,12 +172,7 @@ export default function KPIDashboard() {
     return (
       <MainLayout>
         <div className="p-8 flex items-center justify-center h-[50vh]">
-          {/* A.18.81: vazio precisa dizer o proximo passo */}
-          <EmptyState
-            title="Ainda não há dados de produção"
-            description="Conclua uma OS no Kanban e os indicadores aparecem aqui automaticamente."
-            action={{ label: "Abrir o Kanban", onClick: () => { window.location.href = '/kanban'; } }}
-          />
+          <p className="text-muted-foreground">Nenhum dado disponível</p>
         </div>
       </MainLayout>
     );

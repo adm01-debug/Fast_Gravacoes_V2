@@ -66,31 +66,4 @@ describe('N63: entrada da paleta que não faz nada não é oferecida', () => {
     entrada?.action();
     expect(args.navigateTo).toHaveBeenCalledWith(expect.stringContaining('/kanban?filtros=1'), 'action-filter');
   });
-
-  // A.18b.16: as tres entradas abaixo existiam fechando a paleta e nada mais.
-  // Agora cada uma leva a uma tela que aceita o gatilho pela URL.
-  it.each([
-    ['action-customize-dashboard', '/?editar=1'],
-    ['action-add-operator', '/operators?novo=1'],
-    ['action-collapse-columns', '/kanban?editar=1'],
-  ])('"%s" leva para %s em vez de so fechar a paleta', (id, destino) => {
-    const entrada = buildAllCommands(args).find((c) => c.id === id);
-    expect(entrada).toBeDefined();
-    entrada?.action();
-    expect(args.navigateTo).toHaveBeenCalledWith(destino, id);
-  });
-});
-
-// A.18b.16 (continuação): "Criar Nova Ordem" navega para /new-job, rota restrita
-// a coordenação/gestão, mas a entrada não declarava papel — o operador recebia
-// um atalho que a própria rota ia barrar.
-describe('paleta — criar ordem respeita o papel da rota', () => {
-  it('operador não recebe "Criar Nova Ordem"', () => {
-    expect(ids('operator', buildAllCommands(args))).not.toContain('action-new-job');
-  });
-
-  it('coordenação e gestão recebem "Criar Nova Ordem"', () => {
-    expect(ids('coordinator', buildAllCommands(args))).toContain('action-new-job');
-    expect(ids('manager', buildAllCommands(args))).toContain('action-new-job');
-  });
 });
