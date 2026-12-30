@@ -1,4 +1,4 @@
-import { useState, useMemo, Suspense, useRef, useCallback } from 'react';
+import { useState, useMemo, Suspense, useRef, useCallback, useEffect } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { format, startOfWeek, endOfWeek, addWeeks, subWeeks, addDays, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -8,6 +8,7 @@ import { exportElementToPdf, downloadICalFeed } from '@/lib/calendarExports';
 import { CalendarDays, AlertTriangle, ChevronRight, ChevronDown, RefreshCw } from 'lucide-react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -17,12 +18,14 @@ const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/Calenda
 const UtilizationHeatmap = lazyWithRetry(() => import('@/components/scheduling/UtilizationHeatmap').then(m => ({ default: m.UtilizationHeatmap })));
 const CalendarFilters = lazyWithRetry(() => import('@/components/calendar/CalendarFilters').then(m => ({ default: m.CalendarFilters })));
 const CalendarToolbar = lazyWithRetry(() => import('@/components/calendar/CalendarToolbar').then(m => ({ default: m.CalendarToolbar })));
+const CalendarOnboarding = lazyWithRetry(() => import('@/components/calendar/CalendarOnboarding').then(m => ({ default: m.CalendarOnboarding })));
 import { JobQuickActions } from '@/components/calendar/JobQuickActions';
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
 import { MobileFAB } from '@/components/calendar/MobileFAB';
 import { statusColorsSolid, statusLabels } from '@/components/calendar/types';
 import { cn } from '@/lib/utils';
-import { useSchedulingData } from '@/features/jobs';
+import { useSchedulingData, useJobNavigation } from '@/features/jobs';
+import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
 import { useUpdateJobStatus } from '@/features/jobs';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarPreferences } from '@/hooks/useCalendarPreferences';
@@ -155,7 +158,28 @@ export default function WeeklyCalendar() {
   const activeJob = useMemo(() => jobs.find(j => j.id === activeId), [jobs, activeId]);
   const { mutate: updateStatus } = useUpdateJobStatus();
   const { conflicts } = useSchedulingConflicts();
-  const { prefs, setZoom, setGroupBy, toggleOverlay } = useCalendarPreferences('weekly');
+  const { prefs, setZoom, setGroupBy, toggleOverlay, completeOnboarding } =
+    useCalendarPreferences('weekly');
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+
+  // N23: o botao de ajuda do toolbar abria um modal vazio porque o callback era
+  // `() => {}`. Mesmo comportamento da visao diaria: nao reabre sozinho depois
+  // que o usuario concluiu.
+  useEffect(() => {
+    // Navegador automatizado (Playwright/e2e): o tour não abre sozinho — o
+    // overlay do Dialog intercepta cliques e quebra os testes de agenda.
+    if (typeof navigator !== 'undefined' && navigator.webdriver) return;
+
+    if (!prefs.onboardingDone) {
+      const t = setTimeout(() => setOnboardingOpen(true), 600);
+      return () => clearTimeout(t);
+    }
+  }, [prefs.onboardingDone]);
+
+  const handleOnboardingClose = () => {
+    setOnboardingOpen(false);
+    completeOnboarding();
+  };
 
   useCalendarHotkeys({ selectedDate, onDateChange: setSelectedDate, scope: 'weekly' });
   const {
@@ -279,10 +303,15 @@ export default function WeeklyCalendar() {
     return minutes / total;
   }, [todayIndex]);
 
-  const handleJobClick = (job: DbJob) => {
+  const handleJobClick = useCallback((job: DbJob) => {
     setSelectedJob(job);
     setIsModalOpen(true);
-  };
+  }, []);
+
+  // A.18.137: anterior/proxima dentro do detalhe, sobre as OS da semana exibida.
+  const jobNavigation = useJobNavigation(weekJobs, selectedJob, handleJobClick);
+  // A.18.138: ao fechar o detalhe, o bloco de origem na semana volta a receber foco e destaque.
+  useHighlightAfterClose(isModalOpen, selectedJob?.id);
 
   const renderRow = (machine: DbMachine, index: number) => {
     const technique = getTechniqueById(machine.technique_id);
@@ -347,7 +376,7 @@ export default function WeeklyCalendar() {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6">
-          <CalendarSkeleton />
+          <CalendarSkeleton title="Calendário Semanal" />
         </div>
       </MainLayout>
     );
@@ -359,6 +388,7 @@ export default function WeeklyCalendar() {
         <div className="p-4 sm:p-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar o calendário semanal"
             description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então a semana não representa a produção real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchJobs(), icon: <RefreshCw className="h-4 w-4" /> }}
@@ -369,7 +399,13 @@ export default function WeeklyCalendar() {
   }
   return (
     <MainLayout>
-      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
+      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} {...jobNavigation} />
+      <Suspense fallback={null}>
+        <CalendarOnboarding open={onboardingOpen} onClose={handleOnboardingClose} />
+      </Suspense>
+      {/* A.18.22: PullToRefresh ficou sem consumidor. No celular, o coordenador
+          puxa a semana para baixo e recarrega as ordens sem procurar botao. */}
+      <MobilePullToRefresh onRefresh={async () => { await refetchJobs(); }} className="min-h-full">
       <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up calendar-print-area" ref={printAreaRef}>
         <Breadcrumbs />
 
@@ -412,7 +448,7 @@ export default function WeeklyCalendar() {
               onToggleOverlay={toggleOverlay}
               onExportPdf={handleExportPdf}
               onExportICal={handleExportICal}
-              onShowOnboarding={() => {}}
+              onShowOnboarding={() => setOnboardingOpen(true)}
             />
           </Suspense></SectionErrorBoundary>
 
@@ -544,6 +580,7 @@ export default function WeeklyCalendar() {
 
       <CalendarLegend />
     </div>
+      </MobilePullToRefresh>
     <MobileFAB />
   </MainLayout>
 );
