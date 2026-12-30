@@ -825,37 +825,6 @@
       "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
     },
     {
-      "id": "ci-freio-atualizacoes",
-      "kind": "legacy",
-      "files": [
-        "scripts/ci/freio-atualizacoes.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/ci/freio-atualizacoes.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Executado por .github/workflows/freio-atualizacoes.yml. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "ci-freio-atualizacoes-unit",
-      "kind": "legacy",
-      "files": [
-        "scripts/ci/freio-atualizacoes.unit.mjs"
-      ],
-      "manual": [
-        "node",
-        "--test",
-        "scripts/ci/freio-atualizacoes.unit.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Executado por .github/workflows/freio-atualizacoes.yml. O dispatcher não executa esta operação."
-    },
-    {
       "id": "legacy-ci-settings-guard",
       "kind": "legacy",
       "files": [
@@ -1450,27 +1419,11 @@
         "manual"
       ],
       "reason": "Teste do baseline de export nao usado, roda com node --test; o dispatcher nao executa esta operacao."
-    },
-    {
-      "id": "edge-functions-contract",
-      "kind": "legacy",
-      "files": [
-        "scripts/ci/check-edge-functions-contract.mjs",
-        "scripts/ci/check-edge-functions-contract.test.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/ci/check-edge-functions-contract.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "A.24.59/A.24.43: OpenAPI (docs/operacoes), REGISTRY (supabase/functions) e as pastas de supabase/functions precisam listar as mesmas functions. Chamado por package.json (quality:edge-contract) e pelo job lint do CI."
     }
   ],
   "ci": [
     {
-      "file": ".github/workflows/ci.yml",
+      "file": ".github/workflows/automation-local.yml",
       "events": [
         "PR"
       ],
