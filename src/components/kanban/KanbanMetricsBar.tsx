@@ -4,7 +4,7 @@ import { DbJob } from '@/features/jobs';
 import { Clock, TrendingUp, AlertTriangle, BarChart3, Zap, Scale, Activity } from 'lucide-react';
 import { differenceInHours, differenceInDays } from 'date-fns';
 import { useSmartSequencing } from '@/features/jobs';
-import { useLoadBalancing } from '@/features/analytics/hooks/useLoadBalancing';
+import { useLoadBalancing } from '@/hooks/useLoadBalancing';
 
 interface KanbanMetricsBarProps {
   jobs: DbJob[];
@@ -23,8 +23,8 @@ export function KanbanMetricsBar({ jobs }: KanbanMetricsBarProps) {
         if (parsed.bottleneckRiskMinutes) {
           setThresholds({ bottleneckRiskMinutes: parsed.bottleneckRiskMinutes });
         }
-      } catch {
-        // Configuração corrompida no localStorage: mantém os limites padrão.
+      } catch (e) {
+
       }
     }
   }, []);
@@ -83,14 +83,14 @@ export function KanbanMetricsBar({ jobs }: KanbanMetricsBarProps) {
         icon={Activity}
         label="Gargalos Ativos"
         value={metrics.bottlenecks}
-        color={metrics.bottlenecks > 0 ? "text-red-500" : "text-success"}
+        color={metrics.bottlenecks > 0 ? "text-red-500" : "text-emerald-500"}
         alert={metrics.bottlenecks > 0}
       />
       <MetricChip
         icon={Zap}
         label="Setup Otimizável"
         value={`${totalSavings}min`}
-        color="text-warning"
+        color="text-amber-400"
         alert={totalSavings > 30}
       />
       <MetricChip

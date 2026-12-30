@@ -30,7 +30,7 @@ export const DraggableWidget = memo(function DraggableWidget({
   } = useSortable({ id, disabled: !isEditMode });
 
   const style = {
-    transform: transform ? CSS.Translate.toString(transform) : undefined,
+    transform: CSS.Translate.toString(transform),
     transition,
   };
 
