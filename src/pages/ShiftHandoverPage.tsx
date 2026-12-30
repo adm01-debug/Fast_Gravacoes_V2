@@ -31,10 +31,10 @@ import {
   useShiftPendingTasks,
   useShiftOccurrences,
   useShiftHandoverMutations,
-  SHIFT_TYPE_LABELS,
-  getCurrentShiftType,
   ShiftHandover
 } from '@/hooks/useShiftHandover';
+import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
+import { currentShift } from '@/hooks/shift-handover/shiftSchedule';
 import { supabase } from '@/integrations/supabase/client';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -44,6 +44,7 @@ import PendingTasksPanel from '@/components/shift/PendingTasksPanel';
 import OccurrencesPanel from '@/components/shift/OccurrencesPanel';
 import ChecklistTemplatesManager from '@/components/shift/ChecklistTemplatesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { useTabParam } from '@/hooks/use-tab-param';
 
 const STATUS_LABELS: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
   open: { label: 'Em andamento', variant: 'default' },
@@ -52,16 +53,13 @@ const STATUS_LABELS: Record<string, { label: string; variant: 'default' | 'secon
   cancelled: { label: 'Cancelada', variant: 'destructive' }
 };
 
-const SHIFT_LABELS: Record<string, string> = {
-  morning: 'Manhã',
-  afternoon: 'Tarde',
-  night: 'Noite'
-};
-
 export default function ShiftHandoverPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState('current');
+  // A.8.72: o turno passou a sair da configuracao editavel em Configuracoes.
+  const { schedule, labels: SHIFT_TYPE_LABELS } = useShiftSchedule();
+  // A.18.46 (onda 2): a aba aberta mora em ?tab=.
+  const [activeTab, setActiveTab] = useTabParam<'current' | 'history'>('current', ['current', 'history'] as const);
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [selectedMachine, setSelectedMachine] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -123,7 +121,7 @@ export default function ShiftHandoverPage() {
     recentOccurrences: occurrences?.filter(o => !o.resolved_at).length || 0
   }), [handovers, pendingTasks, occurrences]);
 
-  const currentShift = getCurrentShiftType();
+  const turnoAtual = currentShift(schedule);
 
   return (
     <MainLayout>
@@ -138,11 +136,11 @@ export default function ShiftHandoverPage() {
             Passagem de Turno
           </h1>
           <p className="text-muted-foreground">
-            Turno atual: {SHIFT_TYPE_LABELS[currentShift]} • {format(new Date(), "EEEE, dd 'de' MMMM", { locale: ptBR })}
+            Turno atual: {SHIFT_TYPE_LABELS[turnoAtual]} • {format(new Date(), "EEEE, dd 'de' MMMM", { locale: ptBR })}
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="icon" onClick={() => refetch()}>
+          <Button variant="outline" size="icon" onClick={() => refetch()} aria-label="Atualizar">
             <RefreshCw className="h-4 w-4" />
           </Button>
           <Button onClick={() => setShowCreateModal(true)} className="shadow-glow-primary active:scale-95 transition-all">
@@ -318,7 +316,7 @@ export default function ShiftHandoverPage() {
                   key={handover.id}
                   role="button"
                   tabIndex={0}
-                  aria-label={`Abrir passagem de plantão do turno ${SHIFT_LABELS[handover.shift_type]}`}
+                  aria-label={`Abrir passagem de plantão do turno ${SHIFT_TYPE_LABELS[handover.shift_type as keyof typeof SHIFT_TYPE_LABELS]}`}
                   className="cursor-pointer hover:bg-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => setSelectedHandover(handover)}
                   onKeyDown={(e) => {
@@ -345,9 +343,9 @@ export default function ShiftHandoverPage() {
                         </div>
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="font-semibold">
-                              Turno {SHIFT_LABELS[handover.shift_type]}
-                            </h3>
+                            <h2 className="font-semibold">
+                              Turno {SHIFT_TYPE_LABELS[handover.shift_type as keyof typeof SHIFT_TYPE_LABELS]}
+                            </h2>
                             <Badge variant={STATUS_LABELS[handover.status]?.variant || 'default'}>
                               {STATUS_LABELS[handover.status]?.label}
                             </Badge>
@@ -406,7 +404,7 @@ export default function ShiftHandoverPage() {
               <Card>
                 <CardContent className="py-12 text-center">
                   <ArrowRightLeft className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="font-semibold text-lg">Nenhuma passagem encontrada</h3>
+                  <h2 className="font-semibold text-lg">Nenhuma passagem encontrada</h2>
                   <p className="text-muted-foreground">
                     Não há passagens de turno para os filtros selecionados
                   </p>
@@ -469,7 +467,7 @@ export default function ShiftHandoverPage() {
                     >
                       <div className="flex items-center gap-3">
                         <Badge variant={STATUS_LABELS[handover.status]?.variant || 'default'}>
-                          {SHIFT_LABELS[handover.shift_type]}
+                          {SHIFT_TYPE_LABELS[handover.shift_type as keyof typeof SHIFT_TYPE_LABELS]}
                         </Badge>
                         <div>
                           <p className="font-medium">

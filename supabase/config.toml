@@ -46,6 +46,11 @@ additional_redirect_urls = [
   "https://*-adm01-debug.vercel.app/reset-password",
 ]
 
+# A.15.27/A.15.29: break-glass de MFA (usuario perdeu o celular).
+# Exige papel admin/coordinator/manager E aal2 do chamador.
+[functions.admin-reset-mfa]
+verify_jwt = true
+
 [functions.approve-password-reset]
 verify_jwt = true
 
@@ -54,15 +59,6 @@ verify_jwt = true
 
 [functions.backup-scheduler]
 verify_jwt = true
-
-[functions.bitrix24-sync]
-# verify_jwt = false: o callback OAuth do Bitrix chega do navegador sem Bearer
-# e seria rejeitado pelo gateway com 401 antes do handler. A function se
-# protege por action: webhook exige BITRIX24_WEBHOOK_SECRET, em verificação
-# única, aceito no cabeçalho x-bitrix-webhook-secret ou em ?token= — o webhook
-# de saída do Bitrix só permite configurar a URL, não cabeçalhos,
-# oauth-* exige credenciais próprias, push/sync exigem auth interna.
-verify_jwt = false
 
 [functions.calculate-inventory-intelligence]
 verify_jwt = true
@@ -190,4 +186,14 @@ verify_jwt = true
 # policy de INSERT. Única function sem JWT; qualquer outra adição precisa de
 # justificativa equivalente documentada aqui.
 [functions.csp-report]
+verify_jwt = false
+
+# Barramento de eventos (kit promo-tarefas). A autenticacao das duas e a
+# assinatura HMAC do kit, nao o JWT do Supabase — por isso verify_jwt = false.
+# A `eventos-inbox` recusa com 401 quem nao assinar corretamente; a
+# `eventos-despachante` so aceita chamada do cron, pelo header x-cron-secret.
+[functions.eventos-inbox]
+verify_jwt = false
+
+[functions.eventos-despachante]
 verify_jwt = false
