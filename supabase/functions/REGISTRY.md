@@ -33,10 +33,10 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | calculate-inventory-intelligence | frontend + pg_cron `calculate-inventory-intelligence-daily` (`20261204040000`, 06:20 UTC) | `src/` | `_shared` |
 | calculate-rankings | frontend + pg_cron `calculate-rankings-daily` (`20261204040000`, 06:10 UTC) | `src/` | própria |
 | check-login-lockout | frontend (pré-login) | `authService.ts` | `lockoutRequestSchema` |
-| cleanup-security-logs | pg_cron `cleanup-security-logs-daily` (`20261204040000`, 06:00 UTC) | — | própria |
+| cleanup-security-logs | pg_cron `cleanup-security-logs-daily` (`20261204040000`, 06:00 UTC; reagendado sem chave no comando em `20261215170000`) | — | própria |
 | create-operator | frontend (admin, AAL2) | `src/` | zod via `_shared` |
 | cron-alert-email | pg_cron (versionado em `20261126120000`, ver secção abaixo) | — | própria |
-| cron-cleanup | pg_cron `cron-cleanup-daily` (`20261205125000`, diário 06:50 UTC) | — | própria |
+| cron-cleanup | pg_cron `cron-cleanup-daily` (`20261205125000`, diário 06:50 UTC; reagendado sem chave no comando em `20261215170000`) | – | própria |
 | csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | zod própria (strip) |
 | daily-maintenance-summary | frontend + pg_cron `daily-maintenance-summary-daily` (`20261204040000`, 06:35 UTC) | `src/` | própria |
 | erp-api | externo (ERP/Bitrix24, `x-api-key`) | contrato em `src/test/erpApiContracts.test.ts` | `_shared/contracts` |
@@ -75,6 +75,9 @@ Versionados em `supabase/migrations/`:
   `app_private.functions_base_url()` e o secret é lido de
   `app_private.runtime_config` **na execução**, não no agendamento: nem a
   rotação de `CRON_SECRET` nem a troca de host exigem reagendar.
+- `cleanup-security-logs-daily` e `cron-cleanup-daily` só passaram a usar esse
+  formato em `20261215170000`: até então o comando do job guardava
+  `service_role_key` e `cron_secret` em texto dentro de `cron.job.command`.
 - `cleanup-security-logs-daily` (06:00 UTC), `calculate-rankings-daily`
   (06:10), `calculate-inventory-intelligence-daily` (06:20) e
   `daily-maintenance-summary-daily` (06:35) — `20261204040000` (etapa 063).

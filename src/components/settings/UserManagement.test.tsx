@@ -18,8 +18,13 @@ const insertSpy = vi.fn();
 
 const profiles = [
   { id: 'u-1', full_name: 'Ana Operadora', phone: '11 9', avatar_url: null, created_at: '2026-01-01' },
+  // O enum app_role tem 4 valores; 'admin' existe em producao.
+  { id: 'u-2', full_name: 'Bia Administradora', phone: '11 8', avatar_url: null, created_at: '2026-01-02' },
 ];
-const roles = [{ id: 'r-1', user_id: 'u-1', role: 'operator' as const }];
+const roles = [
+  { id: 'r-1', user_id: 'u-1', role: 'operator' as const },
+  { id: 'r-2', user_id: 'u-2', role: 'admin' as const },
+];
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
@@ -235,6 +240,27 @@ describe('UserManagement', () => {
         'Não foi possível criar o acesso: A senha deve ter no mínimo 8 caracteres',
       ),
     );
+  });
+
+  it('o papel admin aparece no cracha com rotulo em portugues', async () => {
+    renderScreen();
+
+    // Antes: roleLabels/roleColors nao tinham 'admin' e o cracha vinha sem texto.
+    expect(await screen.findByText('Administrador')).toBeInTheDocument();
+  });
+
+  it('o seletor de papel da edicao oferece Administrador e mantem o papel atual', async () => {
+    const user = userEvent.setup();
+    renderScreen();
+
+    await user.click(await screen.findByLabelText('Editar Bia Administradora'));
+    const seletor = screen.getAllByRole('combobox').pop()!;
+    // O seletor precisa mostrar o papel atual: em branco, o dono escolheria
+    // um dos outros tres e rebaixaria o administrador sem querer.
+    expect(seletor).toHaveTextContent('Administrador');
+
+    await user.click(seletor);
+    expect(await screen.findByRole('option', { name: 'Administrador' })).toBeInTheDocument();
   });
 
   it('papel diferente de operador e aplicado ao usuario recem-criado', async () => {

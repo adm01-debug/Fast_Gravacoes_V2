@@ -21,6 +21,7 @@ import { useJobs } from "@/features/jobs/hooks/useJobs";
 import { useTechnicalSheets } from "@/hooks/useTechnicalSheets";
 import { fichasComLimites } from "./parameterLimits";
 import { useMachines } from "@/features/production";
+import { useTechnicalMessageFeedback } from "@/hooks/useTechnicalMessageFeedback";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TechniqueSuggestion {
@@ -96,6 +97,10 @@ export function ChatArea({
   // cair no limite que a propria IA citou no texto (A.11.44).
   const { sheets } = useTechnicalSheets();
   const fichasDeLimites = useMemo(() => fichasComLimites(sheets), [sheets]);
+
+  // A.11.18: 👍/👎 das respostas ficava so na tela; agora volta marcado ao
+  // reabrir a conversa.
+  const { votos, votar } = useTechnicalMessageFeedback(selectedConversationId);
 
   // Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando
   // depois que o usuario troca de pagina).
@@ -388,6 +393,12 @@ export function ChatArea({
                       jobs={openJobs}
                       fichas={fichasDeLimites}
                       machines={machinesDoChat}
+                      rating={message.id ? (votos.get(message.id) ?? null) : null}
+                      onAvaliar={
+                        message.id
+                          ? (nota) => votar.mutate({ messageId: message.id, rating: nota })
+                          : undefined
+                      }
                     />
                   );
                 })}
