@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { AUTO_REFRESH_INTERVAL_MS, intervaloAuto } from '@/lib/queryConfig';
 import { DEFECT_TYPE_LABELS, type PackagingDefectType } from '../types/packaging.schema';
 
 export interface QualityKPIs {
@@ -95,5 +96,6 @@ export function usePackagingQuality(days = 30) {
       };
     },
     staleTime: 60_000,
+    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 }
