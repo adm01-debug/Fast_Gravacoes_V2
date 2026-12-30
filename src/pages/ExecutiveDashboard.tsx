@@ -137,6 +137,7 @@ export default function ExecutiveDashboard() {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6 lg:p-8 space-y-8">
+          <h1 className="sr-only">Painel Executivo</h1>
           <div className="flex justify-between items-center mb-6">
             <div className="space-y-2">
               <Skeleton className="h-10 w-64" />
@@ -160,6 +161,7 @@ export default function ExecutiveDashboard() {
         <div className="p-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Erro ao carregar o painel executivo"
             description="A leitura dos indicadores falhou, então os números não representam a produção real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetch(), icon: <RefreshCw className="h-4 w-4" /> }}
@@ -316,14 +318,14 @@ export default function ExecutiveDashboard() {
               </div>
 
               <div className="flex gap-1">
-                <Button onClick={handleExportPDF} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Exportar PDF" aria-label={"Exportar PDF"}>
+                <Button onClick={handleExportPDF} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Exportar PDF">
                   <FileDown className="h-4 w-4" />
                 </Button>
-                <Button onClick={handleExportExcel} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Exportar Excel" aria-label={"Exportar Excel"}>
+                <Button onClick={handleExportExcel} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Exportar Excel">
                   <FileSpreadsheet className="h-4 w-4" />
                 </Button>
                 {isManager && (
-                  <Button onClick={() => { setTempGoal(String(globalGoal)); setIsGoalDialogOpen(true); }} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Configurar Metas" aria-label={"Configurar Metas"}>
+                  <Button onClick={() => { setTempGoal(String(globalGoal)); setIsGoalDialogOpen(true); }} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Configurar Metas">
                     <Settings2 className="h-4 w-4" />
                   </Button>
                 )}

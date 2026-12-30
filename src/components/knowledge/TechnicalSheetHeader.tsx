@@ -107,24 +107,24 @@ export function TechnicalSheetHeader({ sheet, steps, isFavorite, onToggleFavorit
                 size="icon"
                 onClick={() => onToggleFavorite()}
                 className={isFavorite ? "text-warning fill-amber-500" : "text-muted-foreground"}
-                title={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"} aria-label={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+                title={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
               >
                 <Star className="h-4 w-4" />
               </Button>
               {onDuplicate && (
-                <Button variant="ghost" size="icon" onClick={onDuplicate} title="Duplicar ficha" aria-label={"Duplicar ficha"}>
+                <Button variant="ghost" size="icon" onClick={onDuplicate} title="Duplicar ficha">
                   <Copy className="h-4 w-4" />
                 </Button>
               )}
-              <Button variant="ghost" size="icon" onClick={onShowQR} title="QR Code" aria-label={"QR Code"}>
+              <Button variant="ghost" size="icon" onClick={onShowQR} title="QR Code">
                 <QrCode className="h-4 w-4" />
               </Button>
-              <Button variant="outline" size="sm" onClick={onExportPDF} className="gap-1.5">
+              <Button variant="outline" size="sm" onClick={onExportPDF} className="gap-1.5" aria-label="Exportar PDF">
                 <FileDown className="h-4 w-4" />
                 <span className="hidden sm:inline">PDF</span>
               </Button>
               {onEdit && (
-                <Button variant="outline" size="sm" onClick={onEdit} className="gap-1.5">
+                <Button variant="outline" size="sm" onClick={onEdit} className="gap-1.5" aria-label="Editar">
                   <Edit className="h-4 w-4" />
                   <span className="hidden sm:inline">Editar</span>
                 </Button>

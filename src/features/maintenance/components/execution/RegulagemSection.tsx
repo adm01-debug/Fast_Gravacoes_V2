@@ -92,9 +92,9 @@ export function RegulagemSection({
                 {/* Real-time Alerts Panel */}
                 {activeAlerts.length > 0 && (
                   <div className="space-y-3">
-                    <span className="text-xs font-bold text-destructive uppercase flex items-center gap-1">
+                    <Label className="text-xs font-bold text-destructive uppercase flex items-center gap-1">
                       <AlertTriangle className="h-3 w-3" /> Alertas de Risco Identificados
-                    </span>
+                    </Label>
                     <div className="space-y-2">
                       {activeAlerts.map((alert, idx) => (
                         <div key={idx} className="p-3 rounded-lg bg-destructive/5 border border-destructive/20 flex items-start justify-between gap-3">
@@ -143,9 +143,9 @@ export function RegulagemSection({
 
                 {selectedSheetId && technicalSheets.find(s => s.id === selectedSheetId)?.setup_instructions && (
                   <div className="p-4 rounded-lg bg-blue-500/5 border border-blue-500/10 space-y-2">
-                    <span className="text-xs text-blue-700 font-bold uppercase flex items-center gap-1">
+                    <Label className="text-xs text-blue-700 font-bold uppercase flex items-center gap-1">
                       <Info className="h-3 w-3" /> Setup e Preparação
-                    </span>
+                    </Label>
                     <p className="text-xs text-blue-800 whitespace-pre-wrap">
                       {technicalSheets.find(s => s.id === selectedSheetId)?.setup_instructions}
                     </p>
@@ -165,10 +165,10 @@ export function RegulagemSection({
 
                 {selectedSheetId && technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist && (technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist?.length || 0) > 0 && (
                   <div className="space-y-3 pt-2">
-                    <span className="text-sm font-semibold flex items-center gap-2">
+                    <Label className="text-sm font-semibold flex items-center gap-2">
                       <CheckSquare className="h-4 w-4 text-success" />
                       Checklist de Qualidade (Obrigatório)
-                    </span>
+                    </Label>
                     <div className="grid grid-cols-1 gap-3">
                       {technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist?.map((item) => (
                         <div key={item.id} className="space-y-2 p-3 rounded-lg bg-success/5 border border-success/10">

@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Clock } from 'lucide-react';
 import { useBusinessConfig } from '@/features/admin';
 import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
-import { toast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import {
   DEFAULT_SHIFT_SCHEDULE,
@@ -46,11 +46,7 @@ export function ShiftScheduleCard() {
   const salvar = async () => {
     const normalizado = normalizeShiftSchedule(rascunho);
     if (JSON.stringify(normalizado) !== JSON.stringify(rascunho)) {
-      toast({
-        title: 'Horários encadeados',
-        description: 'Cada turno precisa terminar exatamente quando o próximo começa.',
-        variant: 'destructive',
-      });
+      toast.error('Horários encadeados', { description: 'Cada turno precisa terminar exatamente quando o próximo começa.' });
       return;
     }
     try {
@@ -58,7 +54,7 @@ export function ShiftScheduleCard() {
         key: 'shift_schedule',
         value: normalizado as unknown as Record<string, { start: number; end: number; label: string }>,
       });
-      toast({ title: 'Turnos atualizados', description: 'Passagem de turno e OEE já usam os novos horários.' });
+      toast('Turnos atualizados', { description: 'Passagem de turno e OEE já usam os novos horários.' });
     } catch (erro) {
       showErrorToast(erro, 'Não foi possível salvar os turnos');
     }
@@ -85,7 +81,7 @@ export function ShiftScheduleCard() {
         {TURNOS.map(({ chave, nome }) => (
           <div key={chave} className="grid grid-cols-1 md:grid-cols-[1fr_auto_auto] items-end gap-3">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{nome}</span>
+              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{nome}</Label>
               <p className="text-xs text-muted-foreground">{shiftLabelWithHours(chave, rascunho)}</p>
             </div>
             <div className="space-y-1">

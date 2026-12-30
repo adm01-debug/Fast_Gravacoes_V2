@@ -100,7 +100,7 @@ export function NotificationPreferencesPanel() {
 
         <div className="space-y-3">
           <div className="space-y-0.5">
-            <span className="text-sm font-medium leading-none">Avisos em tempo real</span>
+            <Label>Avisos em tempo real</Label>
             <p className="text-sm text-muted-foreground">
               Disparam sino e push assim que o fato acontece no chao de fabrica.
             </p>
@@ -121,10 +121,10 @@ export function NotificationPreferencesPanel() {
 
         <div className="flex items-center justify-between gap-3">
           <div className="space-y-0.5">
-            <span className="text-sm font-medium leading-none flex items-center gap-2">
+            <Label className="flex items-center gap-2">
               <Moon className="h-4 w-4 text-primary" />
               Horário de silêncio
-            </span>
+            </Label>
             <p className="text-sm text-muted-foreground">
               Não exibir avisos de {String(preferences.dnd.startHour).padStart(2, '0')}:
               {String(preferences.dnd.startMinute).padStart(2, '0')} às{' '}

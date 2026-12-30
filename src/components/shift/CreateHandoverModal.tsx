@@ -28,11 +28,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useShiftHandoverMutations, useChecklistTemplates, SHIFT_TYPE_LABELS, getCurrentShiftType } from '@/hooks/useShiftHandover';
+import { useShiftHandoverMutations, useChecklistTemplates } from '@/hooks/useShiftHandover';
+import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
+import { currentShift } from '@/hooks/shift-handover/shiftSchedule';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { useAuth } from '@/features/auth';
-import { toast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
 
 const formSchema = z.object({
@@ -66,6 +68,8 @@ const DEFAULT_CHECKLIST = [
 export default function CreateHandoverModal({ open, onOpenChange, machines }: Props) {
   const { createHandover } = useShiftHandoverMutations();
   const { data: templates } = useChecklistTemplates();
+  // A.8.72: rotulos e turno corrente vem do turno configurado pelo gestor.
+  const { schedule, labels: shiftLabels } = useShiftSchedule();
   const [checklistItems, setChecklistItems] = useState<string[]>(DEFAULT_CHECKLIST);
   const [newItem, setNewItem] = useState('');
 
@@ -76,7 +80,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: draft?.values ?? {
-      shift_type: getCurrentShiftType(),
+      shift_type: currentShift(schedule),
       machine_id: '',
       general_notes: '',
       link_para_adicionar: ''
@@ -94,7 +98,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
   const sujo = form.formState.isDirty || contextLinks.length > 0 || !checklistPadrao;
   const descartar = useCallback(() => {
     form.reset({
-      shift_type: getCurrentShiftType(),
+      shift_type: currentShift(schedule),
       machine_id: '',
       general_notes: '',
       link_para_adicionar: '',
@@ -107,7 +111,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
     } catch {
       /* storage indisponivel */
     }
-  }, [form, clearDraft, DRAFT_LOCAL_KEY]);
+  }, [form, clearDraft, DRAFT_LOCAL_KEY, schedule]);
   useDirtyForm(open && sujo, descartar);
 
   // A.18.122: checklist e links tambem sao longos de digitar — vao no rascunho.
@@ -138,7 +142,12 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
   }, [checklistItems, contextLinks, DRAFT_LOCAL_KEY]);
 
   useEffect(() => {
-    if (draft) toast.info('Rascunho restaurado — continue de onde parou.');
+    // A.18.123: o aviso de rascunho restaurado oferece "Descartar".
+    if (draft) {
+      toast.info('Rascunho restaurado — continue de onde parou.', {
+        action: { label: 'Descartar', onClick: descartar },
+      });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -235,7 +244,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {Object.entries(SHIFT_TYPE_LABELS).map(([value, label]) => (
+                        {Object.entries(shiftLabels).map(([value, label]) => (
                           <SelectItem key={value} value={value}>{label}</SelectItem>
                         ))}
                       </SelectContent>
@@ -336,7 +345,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                         variant="ghost"
                         size="icon"
                         title="Remover link"
-                        onClick={() => setContextLinks(prev => prev.filter(l => l !== link))} aria-label={"Remover link"}
+                        onClick={() => setContextLinks(prev => prev.filter(l => l !== link))}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
@@ -376,9 +385,9 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={() => handleRemoveItem(index)} aria-label={'Remover item do checklist'}
-                    >
+                      className="opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => handleRemoveItem(index)}
+                     aria-label="Excluir">
                       <X className="h-3 w-3" />
                     </Button>
                   </div>
