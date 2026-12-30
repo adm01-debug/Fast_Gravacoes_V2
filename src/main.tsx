@@ -97,9 +97,6 @@ onINP(sendToSentry);
 // console do navegador: ela é correlacionada à release no Sentry.
 if (SENTRY_ENABLED) {
   window.addEventListener('securitypolicyviolation', (event) => {
-    // A biblioteca de validação testa se `eval` existe em toda abertura de página; a
-    // CSP bloqueia, como deve. Sem este filtro, cada visita gastaria a cota do Sentry.
-    if (event.blockedURI === 'eval') return;
     Sentry.captureMessage('CSP violation', {
       level: 'warning',
       tags: { directive: event.violatedDirective, disposition: event.disposition },
