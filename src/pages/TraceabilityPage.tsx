@@ -9,7 +9,6 @@ import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { format, differenceInDays } from 'date-fns';
 import { parseDateOnly } from '@/lib/dateUtils';
-import { sanitizeCsvCell } from '@/lib/csvSafety';
 import {
   Package, Search, Plus, Eye, GitBranch, 
   FileText, QrCode, Download, CheckSquare,
@@ -23,7 +22,6 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { JobsTruncationAlert } from '@/features/jobs/components/JobsTruncationAlert';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
@@ -70,11 +68,8 @@ export default function TraceabilityPage() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  // A.6.34: os dois estados existiam sem setter, entao o filtro de periodo
-  // nunca podia ser preenchido — as linhas 111-112 testavam string vazia para
-  // sempre. Agora a barra de filtros tem os dois campos de data.
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
+  const [dateFrom] = useState('');
+  const [dateTo] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedLot, setSelectedLot] = useState<ProductionLot | null>(null);
   const [showGenealogyView, setShowGenealogyView] = useState(false);
@@ -228,14 +223,6 @@ export default function TraceabilityPage() {
 
   const handleExportCSV = () => {
     const headers = ['Lote', 'Produto', 'Quantidade', 'Produzido', 'Status', 'Data Produção', 'Validade', 'Job'];
-    // A.6.24: `r.join(';')` cru quebrava a planilha quando o nome do produto
-    // tinha ponto e virgula, aspas ou quebra de linha — e nada barrava
-    // formula (nome com "=" virava formula no Excel). Mesmo escape do
-    // manifesto de embalagem (PackagingDashboard.tsx).
-    const escape = (v: unknown) => {
-      const str = sanitizeCsvCell(v === null || v === undefined ? '' : String(v));
-      return /[",;\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
-    };
     const rows = filteredAndSortedLots.map(l => [
       l.lot_number, l.product_name, l.quantity, l.produced_quantity,
       STATUS_CONFIG[l.status]?.label || l.status,
@@ -243,7 +230,7 @@ export default function TraceabilityPage() {
       l.expiration_date ? format(parseDateOnly(l.expiration_date) ?? new Date(), 'dd/MM/yyyy') : '',
       l.job?.order_number || ''
     ]);
-    const csv = [headers, ...rows].map(r => r.map(escape).join(';')).join('\n');
+    const csv = [headers, ...rows].map(r => r.join(';')).join('\n');
     const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -344,9 +331,6 @@ export default function TraceabilityPage() {
           </div>
         </div>
 
-        {/* Etapa 180 — a página lista os lotes das OS carregadas em conjunto. */}
-        <JobsTruncationAlert />
-
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div className="lg:col-span-3">
              <TraceabilityStatsCards lots={lots || []} />
@@ -397,29 +381,6 @@ export default function TraceabilityPage() {
                     <SelectItem value="blocked">Bloqueados</SelectItem>
                   </SelectContent>
                 </Select>
-                <Input
-                  type="date"
-                  aria-label="Produzido a partir de"
-                  title="Produzido a partir de"
-                  className="w-[145px]"
-                  value={dateFrom}
-                  max={dateTo || undefined}
-                  onChange={(e) => setDateFrom(e.target.value)}
-                />
-                <Input
-                  type="date"
-                  aria-label="Produzido até"
-                  title="Produzido até"
-                  className="w-[145px]"
-                  value={dateTo}
-                  min={dateFrom || undefined}
-                  onChange={(e) => setDateTo(e.target.value)}
-                />
-                {(dateFrom || dateTo) && (
-                  <Button variant="ghost" size="sm" onClick={() => { setDateFrom(''); setDateTo(''); }}>
-                    Limpar período
-                  </Button>
-                )}
               </div>
             </div>
           </CardHeader>
