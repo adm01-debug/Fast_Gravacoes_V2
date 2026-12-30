@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { createAppError, createMutationErrorHandler, showErrorToast } from '@/lib/errorHandling';
-import { QUERY_KEYS, STALE_TIMES } from '@/lib/queryConfig';
+import { AUTO_REFRESH_INTERVAL_MS, QUERY_KEYS, STALE_TIMES, intervaloAuto } from '@/lib/queryConfig';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { jobsService, ArchiveRefusedError } from '../services/jobsService';
 import type { Job, JobStatus } from '../services/jobsService';
@@ -93,6 +93,10 @@ export function useJobs() {
       }
     },
     staleTime: JOBS_STALE_TIME,
+    // Cadencia propria: o QueryClient nao poe mais toda consulta em poll, e as
+    // telas que leem daqui (EfficiencyDashboard, sequenciamento, balanceamento)
+    // precisam da lista de OS se atualizando sozinha.
+    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 
   // Shared realtime channel — see src/lib/realtimeChannel.ts. Multiple
@@ -118,9 +122,14 @@ export function useUpdateJobStatus() {
         throw createAppError(error, JOBS_ERROR_CONTEXT.hooks.updateStatus);
       }
     },
-    onSuccess: () => {
+    onSuccess: (_job, { jobId }) => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PAGINATED_JOBS });
+      // O detalhe da OS (JobDetailsModal) guarda a chave
+      // [QUERY_KEYS.JOBS, 'byId', id] - que e' um array aninhado, nao um
+      // prefixo de ['jobs']. Invalida-la explicitamente evita reabrir a OS com
+      // o status anterior depois de pausar, cancelar ou concluir.
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.JOBS, 'byId', jobId] });
     },
     onError: createMutationErrorHandler('Erro ao atualizar status do job'),
   });

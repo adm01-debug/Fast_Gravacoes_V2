@@ -75,6 +75,8 @@ const OperatorView = lazyWithRetry(() => import("@/pages/OperatorView"));
 const EfficiencyDashboard = lazyWithRetry(() => import("@/pages/EfficiencyDashboard"));
 const TechnicalAssistantPage = lazyWithRetry(() => import("@/pages/TechnicalAssistantPage"));
 const QRScannerPage = lazyWithRetry(() => import("@/pages/QRScannerPage"));
+const CrmPipelinePage = lazyWithRetry(() => import("@/pages/CrmPipelinePage"));
+const Bitrix24ConfigPage = lazyWithRetry(() => import("@/pages/Bitrix24ConfigPage"));
 const TechnicalKnowledgeBase = lazyWithRetry(() => import("@/pages/TechnicalKnowledgeBase"));
 const DesignSystemPage = lazyWithRetry(() => import("@/pages/DesignSystemPage"));
 const NewJobPage = lazyWithRetry(() => import("@/pages/NewJobPage"));
@@ -302,6 +304,9 @@ export function AnimatedRoutes() {
         <Route path="/gamification" element={<ProtectedPage direction={direction} fallback={<GamificationSkeleton />} requiredPermission="gamification:read"><GamificationPage /></ProtectedPage>} />
         <Route path="/notifications" element={<ProtectedPage direction={direction} fallback={<NotificationsPageSkeleton />}><NotificationsPage /></ProtectedPage>} />
 
+        {/* CRM */}
+        <Route path="/crm" element={<ProtectedPage direction={direction} fallback={<TablePageSkeleton />} allowedRoles={['coordinator', 'manager']}><CrmPipelinePage /></ProtectedPage>} />
+
         {/* Admin */}
         <Route path="/mfa-enrollment" element={<ProtectedPage direction={direction} fallback={<FormPageSkeleton />}><MfaEnrollmentPage /></ProtectedPage>} />
         <Route path="/settings" element={<ProtectedPage direction={direction} fallback={<FormPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SettingsPage /></ProtectedPage>} />
@@ -309,6 +314,11 @@ export function AnimatedRoutes() {
         <Route path="/audit" element={<ProtectedPage direction={direction} fallback={<AuditTrailSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="audit:read"><AuditTrailPage /></ProtectedPage>} />
         <Route path="/archived-jobs" element={<ProtectedPage direction={direction} fallback={<TablePageSkeleton />} allowedRoles={['coordinator', 'manager']}><ArchivedJobsPage /></ProtectedPage>} />
         <Route path="/master-api" element={<ProtectedPage direction={direction} fallback={<MasterAPISkeleton />} allowedRoles={['coordinator', 'manager']}><MasterAPIPage /></ProtectedPage>} />
+        {/* Configuracao da sincronizacao Bitrix24 (Bitrix24SyncPanel + historico +
+            mapeamento). A tela existia pronta e sem rota: o painel, o historico e o
+            dialogo de mapeamento so eram alcancaveis por import direto. Fica ao lado
+            do Master API porque ambos tratam credencial de integracao. */}
+        <Route path="/integracoes/bitrix24" element={<ProtectedPage direction={direction} fallback={<MasterAPISkeleton />} allowedRoles={['coordinator', 'manager']}><Bitrix24ConfigPage /></ProtectedPage>} />
         <Route path="/admin/telemetria" element={<ProtectedPage direction={direction} fallback={<AdminTelemetriaSkeleton />} allowedRoles={['coordinator', 'manager']}><AdminTelemetriaPage /></ProtectedPage>} />
         <Route path="/admin/monitoring" element={<ProtectedPage direction={direction} fallback={<SystemMonitoringSkeleton />} allowedRoles={['coordinator', 'manager']}><SystemMonitoringPage /></ProtectedPage>} />
         <Route path="/status" element={<ProtectedPage direction={direction} fallback={<SystemStatusSkeleton />}><SystemStatusPage /></ProtectedPage>} />
