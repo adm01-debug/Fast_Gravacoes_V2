@@ -163,6 +163,15 @@ export default function EnergyDashboard() {
                       <td className="py-2 px-2 text-center"><Badge variant={c.reading_type === 'automatic' ? 'default' : 'secondary'}>{c.reading_type === 'automatic' ? 'Auto' : 'Manual'}</Badge></td>
                     </tr>
                   ))}
+                  {/* Etapas 110/272 (UI-23): sem leitura a tabela mostrava so o
+                      cabecalho, sem dizer se faltava cadastro ou periodo. */}
+                  {consumption.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="py-8 px-2 text-center text-muted-foreground">
+                        Nenhuma leitura registrada neste período.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
