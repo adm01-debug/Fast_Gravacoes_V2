@@ -1,4 +1,4 @@
-import { z } from "npm:zod";
+import { z } from "https://esm.sh/zod@3.22.4";
 
 // --- Shared Types ---
 export const ErrorResponseSchema = z.object({
@@ -45,20 +45,10 @@ export const ERPJobResponseSchema = z.object({
   order_number: z.string(),
   client: z.string(),
   product: z.string(),
-  quantity: z.number().nonnegative(),
+  quantity: z.number(),
   status: z.string(),
   created_at: z.string(),
 });
-
-export const ERPJobPatchSchema = z.object({
-  status: z.enum(["queue", "ready", "scheduled", "production", "finished", "paused", "cancelled", "delayed", "rework"]).optional(),
-  machine_id: z.string().uuid().optional(),
-  scheduled_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  notes: z.string().optional(),
-  priority: z.enum(["low", "medium", "high", "urgent"]).optional(),
-  produced_quantity: z.number().nonnegative().finite().optional(),
-  lost_pieces: z.number().nonnegative().finite().optional(),
-}).strict();
 
 // Production Lots
 export const ERPLotRequestSchema = z.object({
