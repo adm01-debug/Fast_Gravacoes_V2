@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useState } from 'react';
 import { useAuth } from '@/features/auth';
 import { SheetCatalogManagerDialog } from '../SheetCatalogManagerDialog';
+import { ReferenceImageField } from './ReferenceImageField';
 import type { SheetCatalogKind } from '@/hooks/technical-sheets/useSheetCatalogMutations';
 
 export interface EditorFormData {
@@ -483,24 +484,20 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
             Padrões Visuais de Qualidade
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-24`}>URL da Imagem - Padrão de Ouro</Label>
-              <Input id={`${campoUid}-24`}
-                value={formData.gold_standard_image_url}
-                onChange={(e) => setFormData({ ...formData, gold_standard_image_url: e.target.value })}
-                placeholder="https://exemplo.com/imagem-ouro.jpg"
-              />
-              <p className="text-[10px] text-muted-foreground">URL da imagem que representa o resultado perfeito.</p>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-25`}>URL da Imagem - Padrão de Falha</Label>
-              <Input id={`${campoUid}-25`}
-                value={formData.failure_standard_image_url}
-                onChange={(e) => setFormData({ ...formData, failure_standard_image_url: e.target.value })}
-                placeholder="https://exemplo.com/imagem-falha.jpg"
-              />
-              <p className="text-[10px] text-muted-foreground">URL da imagem que representa erros a serem evitados.</p>
-            </div>
+            <ReferenceImageField
+              id={`${campoUid}-24`}
+              label="Imagem - Padrão de Ouro"
+              description="Imagem que representa o resultado perfeito."
+              value={formData.gold_standard_image_url}
+              onChange={(gold_standard_image_url) => setFormData({ ...formData, gold_standard_image_url })}
+            />
+            <ReferenceImageField
+              id={`${campoUid}-25`}
+              label="Imagem - Padrão de Falha"
+              description="Imagem que representa erros a serem evitados."
+              value={formData.failure_standard_image_url}
+              onChange={(failure_standard_image_url) => setFormData({ ...formData, failure_standard_image_url })}
+            />
           </div>
         </div>
 

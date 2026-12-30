@@ -318,6 +318,8 @@ Deno.serve(async (req) => {
       supabase as unknown as ConsultaDePerfis,
       {
         userIds: [auth.ctx.userId],
+        // Idempotência da porta: um envio por dispositivo, não por tentativa.
+        requestId: `novo-dispositivo-${deviceId}`,
         titulo: '🔐 Novo dispositivo na sua conta',
         corpo: [
           `Login detectado em ${deviceInfo.browser_name || 'navegador desconhecido'} / ${deviceInfo.os_name || 'sistema desconhecido'}.`,
