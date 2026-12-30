@@ -23,7 +23,7 @@ describe('check-login-lockout — timeout no security-alert (A.21.44)', () => {
   });
 
   it('falha do security-alert é registrada sem derrubar o bloqueio geográfico', () => {
-    expect(funcao).toContain('catch (erroAlerta)');
-    expect(funcao).toContain('security-alert nao respondeu a tempo');
+    expect(funcao).toContain("catch (geoEventErr)");
+    expect(funcao).toContain('erro ao registrar geo_bloqueado');
   });
 });
