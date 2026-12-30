@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo, ComponentType, useState, useEffect } from 'react';
+import { Suspense, lazy, useMemo, ComponentType, useState, useEffect, useCallback } from 'react';
 import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -131,6 +131,18 @@ const Index = () => {
     getWidgetsBySection,
   } = useDashboardLayout();
 
+  const handleToggleWidgetVisibility = useCallback((id: string) => {
+    toggleWidgetVisibility(id);
+  }, [toggleWidgetVisibility]);
+
+  const handleResetLayout = useCallback(() => {
+    resetLayout();
+  }, [resetLayout]);
+
+  const handleToggleEditMode = useCallback(() => {
+    setIsEditMode((prev: boolean) => !prev);
+  }, [setIsEditMode]);
+
   // Centralized filter for role-based widget visibility
   const filterWidgetsForRole = useMemo(() => {
     return (widgetsList: WidgetConfig[]) => {
@@ -149,7 +161,7 @@ const Index = () => {
   const efficiencyWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('efficiency')), [getWidgetsBySection, filterWidgetsForRole]);
   const bottomWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('bottom')), [getWidgetsBySection, filterWidgetsForRole]);
 
-  const renderWidget = (widgetId: string) => {
+  const renderWidget = useCallback((widgetId: string) => {
     const config = WIDGET_COMPONENTS[widgetId];
     if (!config) return null;
 
@@ -159,14 +171,14 @@ const Index = () => {
         key={widgetId}
         id={widgetId}
         isEditMode={isEditMode}
-        onToggleVisibility={() => toggleWidgetVisibility(widgetId)}
+        onToggleVisibility={() => handleToggleWidgetVisibility(widgetId)}
       >
         <Suspense fallback={<WidgetSkeleton className={config.skeletonHeight} />}>
           <Component />
         </Suspense>
       </DraggableWidget>
     );
-  };
+  }, [isEditMode, handleToggleWidgetVisibility]);
 
   // Activity log for tracking
   const { entries: activityEntries, addEntry: addActivityEntry } = useActivityLog();
@@ -178,9 +190,9 @@ const Index = () => {
   return (
     <MainLayout>
       <Helmet>
-        <title>Dashboard | Fast Gravações</title>
-        <meta name="description" content="Painel de controle principal do sistema Fast Gravações - Gestão de produção e agendamento." />
-        <meta property="og:title" content="Fast Gravações - Dashboard" />
+        <title>Dashboard | FAST GRAVAÇÕES</title>
+        <meta name="description" content="Painel de controle principal do sistema FAST GRAVAÇÕES - Gestão de produção e agendamento." />
+        <meta property="og:title" content="FAST GRAVAÇÕES - Dashboard" />
         <meta property="og:description" content="Sistema Inteligente de Gestão Industrial" />
         <meta property="og:type" content="website" />
       </Helmet>
@@ -224,9 +236,9 @@ const Index = () => {
             <DashboardEditControls
               isEditMode={isEditMode}
               widgets={filteredWidgetsForControls}
-              onToggleEditMode={() => setIsEditMode(!isEditMode)}
-              onResetLayout={resetLayout}
-              onToggleWidget={toggleWidgetVisibility}
+              onToggleEditMode={handleToggleEditMode}
+              onResetLayout={handleResetLayout}
+              onToggleWidget={handleToggleWidgetVisibility}
               className="no-export"
             />
           </div>
