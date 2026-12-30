@@ -1,19 +1,17 @@
-import { createClient } from 'npm:@supabase/supabase-js@2.120.0'
+import { createClient } from 'npm:@supabase/supabase-js'
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
 import { checkRateLimit } from '../_shared/rateLimit.ts'
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
 import { authenticate, requireElevatedAal2 } from '../_shared/auth.ts'
 
 /**
- * G-11: "Convidar Usuario" nao existia de verdade.
+ * G-11 / dossie de pendencias: "Convidar Usuario" nunca funcionou.
  *
  * `UserManagement.tsx` chamava `supabase.auth.admin.inviteUserByEmail` direto do
  * navegador. A API administrativa do Auth exige a `service_role`, que nao pode
  * existir no bundle -- a chamada sempre falhava e o `onError` mostrava
  * "Funcionalidade de convite requer configuracao adicional", escondendo o erro
- * e deixando a tela sem funcao. O caminho que sobrou (create-operator) obriga o
- * gestor a inventar uma senha e entregar por fora; o convite entrega o link e a
- * pessoa define a propria senha em /reset-password (type=invite).
+ * e deixando a tela sem funcao.
  *
  * Esta function faz o convite com a chave de servico e aplica o papel escolhido
  * na tela. O gatilho `on_auth_user_created` cria o perfil e vincula `operator`
@@ -87,8 +85,7 @@ Deno.serve(async (req) => {
     const papel = (role ?? 'operator') as Papel
     const nome = typeof full_name === 'string' && full_name.trim() ? full_name.trim() : null
 
-    // O link do convite cai na mesma tela de definicao de senha do reset
-    // (ResetPasswordPage aceita type=invite).
+    // O link do convite cai na mesma tela de definicao de senha do reset.
     const origin = req.headers.get('origin')
     const redirectTo = origin ? `${origin}/reset-password` : undefined
 

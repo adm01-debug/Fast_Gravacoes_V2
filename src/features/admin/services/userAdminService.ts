@@ -1,16 +1,13 @@
 import { supabase } from '@/integrations/supabase/client';
 
 /**
- * G-11: convidar usuario e operacao administrativa e precisa da `service_role`,
- * que nao pode existir no bundle do navegador.
+ * G-11: convidar e remover usuario sao operacoes administrativas e precisam da
+ * `service_role`, que nao pode existir no bundle do navegador.
  *
  * Antes desta camada a tela chamava `supabase.auth.admin.*` (que sempre falha
- * com a chave publica). O convite passa a ir pela edge function `invite-user`,
- * que confere papel e AAL2 no servidor e envia o link por email.
- *
- * A remocao de usuario NAO usa este servico: o hard delete proposto no G-11 foi
- * substituido na `main` por "Desativar acesso" (apaga os vinculos e preserva o
- * historico), que nao depende de `service_role`.
+ * com a chave publica) e apagava `profiles` sem policy de DELETE (zero linhas,
+ * sem erro -> sucesso falso). As duas passam a ir pelas edge functions
+ * `invite-user` e `remove-user`, que conferem papel e AAL2 no servidor.
  */
 export type PapelGerenciado = 'operator' | 'coordinator' | 'manager';
 
@@ -36,11 +33,7 @@ export interface ConviteUsuario {
   full_name?: string;
 }
 
-export async function convidarUsuario({
-  email,
-  role,
-  full_name,
-}: ConviteUsuario): Promise<{ id: string; email: string | undefined }> {
+export async function convidarUsuario({ email, role, full_name }: ConviteUsuario): Promise<{ id: string; email: string | undefined }> {
   const { data, error } = await supabase.functions.invoke('invite-user', {
     body: { email: email.trim(), role, full_name: full_name?.trim() || undefined },
   });
@@ -48,4 +41,12 @@ export async function convidarUsuario({
   const usuario = (data as { user?: { id?: string; email?: string } } | null)?.user;
   if (!usuario?.id) throw new Error('O servidor não confirmou o envio do convite. Tente novamente.');
   return { id: usuario.id, email: usuario.email };
+}
+
+export async function removerUsuario(userId: string, usuarioAtualId?: string | null): Promise<void> {
+  if (usuarioAtualId && userId === usuarioAtualId) {
+    throw new Error('Não é possível remover o seu próprio acesso.');
+  }
+  const { error } = await supabase.functions.invoke('remove-user', { body: { user_id: userId } });
+  if (error) throw new Error(await mensagemDaFunction(error, 'Não foi possível remover o usuário.'));
 }
