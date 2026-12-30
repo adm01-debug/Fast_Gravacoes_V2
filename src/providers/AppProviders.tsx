@@ -1,6 +1,6 @@
-import { ReactNode } from "react";
+import { ReactNode, memo } from "react";
 import { BrowserRouter } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ReauthProvider } from "@/contexts/ReauthContext";
@@ -14,6 +14,8 @@ import { FeedbackProvider } from "@/components/feedback/FeedbackProvider";
 import { NetworkStatusProvider } from "@/hooks/useNetworkStatus";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { NavigationListener } from "@/components/navigation/NavigationListener";
+import { InAppNotificationWatcher } from "@/components/notifications/InAppNotificationWatcher";
+import { SmartAlertsWatcher } from "@/components/notifications/SmartAlertsWatcher";
 
 // Contextos de infraestrutura
 import { BreadcrumbProvider } from "@/contexts/BreadcrumbContext";
@@ -27,7 +29,9 @@ import { ThemeContextProvider } from "@/contexts/ThemeContext";
 import { UserPreferencesProvider } from "@/contexts/UserPreferencesContext";
 import { WebSocketProvider } from "@/contexts/WebSocketContext";
 
-const queryClient = new QueryClient();
+import { createQueryClient } from "@/lib/queryConfig";
+
+const queryClient = createQueryClient();
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
@@ -53,6 +57,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
                                         <WebSocketProvider>
                                           <EfficiencyNotificationProvider>
                                             <RealtimeNotificationsProvider>
+                                              <InAppNotificationWatcher />
+                                              <SmartAlertsWatcher />
                                               <ProductDesignProvider
                                                 enableOnboarding={true}
                                                 enableCommandPalette={true}
