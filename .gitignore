@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+*.tsbuildinfo
 dist-ssr
 *.local
 
@@ -46,6 +47,7 @@ test-results/
 
 # Local architecture graphs and Python tooling (never ship in Vite/public).
 graphify-out/
+graphify-local-out/
 .graphify-cache/
 .graphify_cache/
 .venv-graphify/
@@ -65,10 +67,11 @@ docs/contexto/*
 docs/contexto/regras/*
 !docs/contexto/regras/manual/
 
-# Relatórios locais dos motores determinísticos
+# Relatórios gerados pelos scripts autofix/audit
 .autofix/
 .audit/
+.impeccable/
 
-# Estado local privado dos novos adaptadores de automação
-/.tools/repo-automation/
-/.tools/graphify/local-state/
+# Artefatos de execução local (scripts de sessão e PDFs gerados pelo app)
+/s.sh
+conversa-tecnica-*.pdf
