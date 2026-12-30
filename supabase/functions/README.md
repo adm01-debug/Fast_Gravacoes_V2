@@ -1,9 +1,12 @@
 # Edge Functions — inventário de autenticação
 
-33 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
+39 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
 (declarado explicitamente em `supabase/config.toml`, ver o comentário lá para
-o porquê) — exceto `csp-report` (`verify_jwt = false`, justificativa no
-config.toml e na linha dela abaixo). Esta tabela documenta a **camada 2** — a
+o porquê) — exceto quatro: `csp-report` (o report-uri do CSP chega sem Bearer),
+`auth-hooks-password-verification` (o hook de senha e chamado pelo servidor de
+Auth), `eventos-inbox` e `eventos-despachante` (chamadas pelo barramento
+interno). Cada uma se protege no handler — justificativa no config.toml e na
+linha dela abaixo. Esta tabela documenta a **camada 2** — a
 checagem feita pelo próprio código da function, por cima do gate de JWT do
 gateway — para que qualquer decisão futura sobre uma function específica não
 dependa de reler o código do zero.
@@ -34,7 +37,6 @@ Classificação:
 | approve-password-reset | user+role | `auth.getUser()` + checagem de papel do solicitante |
 | auto-promote-jobs | cron | `requireCronSecret` |
 | backup-scheduler | cron | `requireCronSecret({ failClosed: true })`; exporta tabelas completas |
-| bitrix24-sync | user + hmac | `auth.getUser()` para chamadas internas; valida assinatura do webhook Bitrix24 |
 | calculate-inventory-intelligence | user-or-cron | `requireUserOrCronSecret` |
 | calculate-rankings | cron | `requireCronSecret` |
 | check-login-lockout | rate-limit-only | `getUser()` opcional (contexto), fluxo de login pré-sessão |
@@ -45,16 +47,20 @@ Classificação:
 | csp-report | public-report | `verify_jwt = false` (browsers não enviam Authorization em report-uri); defesa = schema zod + rate limit por IP + insert service-role em tabela sem policy de INSERT |
 | daily-maintenance-summary | user-or-cron | `requireUserOrCronSecret` |
 | erp-api | user | `auth.getUser(token)` |
+| eventos-despachante | cron | `x-cron-secret` conferido por `eventos_cron_valido` (Vault); entrega a outbox assinada |
+| eventos-inbox | hmac | assinatura HMAC do emissor (`PROMO_EVENTOS_WEBHOOK_SECRETS`); grava em `evento_inbox` sem duplicar |
+| excel-export | user | `auth.getUser()` |
 | external-db-bridge | user | `auth.getUser(token)` |
 | health-check | public-stub | agregador de observabilidade, sem segredo próprio; não expõe segredos, só status/latência |
 | health-monitor | cron | `CRON_SECRET` (schedule a cada 5 min via pg_cron); chama outras functions com a service-role key |
+| image-optimizer | user | `_shared/auth.ts`: `authenticate` (qualquer papel ativo); reduz JPEG/PNG de até 12 MB |
 | metrics-collector | cron | `requireCronSecret({ failClosed: true })` |
 | ml-predictions | user | `auth.getUser(token)` |
 | new-device-alert | user | `auth.getUser()` |
 | pdf-generator | user | `auth.getUser()` |
 | security-alert | cron | `requireCronSecret` |
 | send-email-report | user | `auth.getUser()` |
-| send-loss-risk-alert | cron | `requireCronSecret({ failClosed: true })` (o trigger `notify_loss_risk()` manda o `CRON_SECRET`) |
+| send-loss-risk-alert | cron | `requireCronSecret({ failClosed: true })`; aceita adicionalmente service-role key ou `WEBHOOK_API_KEY` |
 | send-push-notification | user + hmac | `auth.getUser(providedKey)`; valida assinatura de push provider |
 | send-tpm-email | cron | `requireCronSecret({ failClosed: true })` |
 | technical-assistant | user | `auth.getUser()` |

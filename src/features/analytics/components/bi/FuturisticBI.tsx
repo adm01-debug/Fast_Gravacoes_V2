@@ -12,9 +12,7 @@ import {
 
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { useOperatorProductivity } from '@/features/production';
-import { useTPM } from '@/features/maintenance/hooks/useTPM';
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useNavigate } from 'react-router-dom';
 import { DrillDownDialog } from './drilldown/DrillDownDialog';
 import { LossesTable } from './losses/LossesTable';
@@ -32,14 +30,13 @@ import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
 import { BIJob, BIMetrics, BIProps } from './types';
 import { BIMetrics as BIPredictiveROIMetrics } from '@/features/analytics/types';
 import { Job } from '@/types/job';
+import { formatarNumero } from '@/lib/format';
 
 type MachineUtil = NonNullable<BIMetrics['machineUtilization']>[number];
 type StatusSlice = BIMetrics['statusDistribution'][number];
 
 export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
   const navigate = useNavigate();
-  const { operators } = useOperatorProductivity(30);
-  const { stats: tpmStats } = useTPM();
   const { handleExport: baseHandleExport } = useBIExport(biMetrics);
 
   const jobsWithLosses = useMemo(() => {
@@ -230,7 +227,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
         />
         <FuturisticStatCard
           title="Taxa de Perda"
-          value={`${(biMetrics.periodLossRate || 0).toFixed(2)}%`}
+          value={`${formatarNumero(biMetrics.periodLossRate, 2)}%`}
           subtitle="Quality Yield"
           icon={TrendingUp}
           gradient={GRADIENTS.primary}
@@ -259,28 +256,24 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
               <span className="text-title tracking-wider uppercase">Fluxo de Produção</span>
             </CardTitle>
             <div className="flex items-center gap-4 bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button onClick={() => toggleSeries('produced')} className={cn("flex items-center gap-2 transition-all", !visibleSeries.produced && "opacity-30 grayscale")}>
-                      <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CHART_COLORS.primary }} />
-                      <span className="text-[10px] font-bold text-white/70">PRODUZIDO</span>
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent>Visibilidade Produção</TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button onClick={() => toggleSeries('lost')} className={cn("flex items-center gap-2 transition-all", !visibleSeries.lost && "opacity-30 grayscale")}>
-                      <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CHART_COLORS.danger }} />
-                      <span className="text-[10px] font-bold text-white/70">PERDAS</span>
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent>Visibilidade Perdas</TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button onClick={() => toggleSeries('produced')} className={cn("flex items-center gap-2 transition-all", !visibleSeries.produced && "opacity-30 grayscale")}>
+                    <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CHART_COLORS.primary }} />
+                    <span className="text-[10px] font-bold text-white/70">PRODUZIDO</span>
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>Visibilidade Produção</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button onClick={() => toggleSeries('lost')} className={cn("flex items-center gap-2 transition-all", !visibleSeries.lost && "opacity-30 grayscale")}>
+                    <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CHART_COLORS.danger }} />
+                    <span className="text-[10px] font-bold text-white/70">PERDAS</span>
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>Visibilidade Perdas</TooltipContent>
+              </Tooltip>
             </div>
           </CardHeader>
           <CardContent>
@@ -356,6 +349,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
+                  <caption className="sr-only">Produzido e perdido por data</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Produzido</th><th scope="col" className="py-1 text-right">Perdido</th></tr>
                   </thead>
@@ -398,6 +392,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
+                  <caption className="sr-only">Quantidade por status</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Status</th><th scope="col" className="py-1 text-right">Qtd</th></tr>
                   </thead>
@@ -427,7 +422,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
         <Suspense fallback={<div className="h-full bg-black/20 animate-pulse rounded-2xl" />}>
           <BIAIInsights biMetrics={biMetrics} oeeData={oeeData} />
         </Suspense>
-        <BIPredictiveROI biMetrics={biMetrics as unknown as BIPredictiveROIMetrics} />
+        <BIPredictiveROI biMetrics={biMetrics as unknown as BIPredictiveROIMetrics} oeeMedido={oeeData?.overallOEE} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -465,6 +460,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
+                  <caption className="sr-only">Indicadores por percentual</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Indicador</th><th scope="col" className="py-1 text-right">%</th></tr>
                   </thead>
