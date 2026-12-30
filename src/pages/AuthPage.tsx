@@ -12,8 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
-import { Loader2, LogIn, UserPlus, Printer, Moon, Sun, KeyRound, Chrome } from 'lucide-react';
-import { lovable } from '@/integrations/lovable/index';
+import { Loader2, LogIn, UserPlus, Printer, Moon, Sun, KeyRound, Chrome, Github } from 'lucide-react';
 import { z } from 'zod';
 import { useTheme } from 'next-themes';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
@@ -66,13 +65,8 @@ export default function AuthPage() {
     }
   }, []);
 
-  useEffect(() => {
-    if (user) {
-      navigate('/', { replace: true });
-    }
-  }, [user, navigate]);
-
   if (user) {
+    navigate('/');
     return null;
   }
 
@@ -122,14 +116,17 @@ export default function AuthPage() {
     navigate('/');
   };
 
-  const handleGoogleLogin = async () => {
-    setSocialLoading('google');
+  const handleSocialLogin = async (provider: 'google' | 'github') => {
+    setSocialLoading(provider);
     try {
-      const result = await lovable.auth.signInWithOAuth('google', {
-        redirect_uri: window.location.origin,
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: `${window.location.origin}/`,
+        },
       });
-      if (result.error) {
-        toast.error('Erro ao conectar com Google');
+      if (error) {
+        toast.error(`Erro ao conectar com ${provider === 'google' ? 'Google' : 'GitHub'}`);
       }
     } catch {
       toast.error('Erro ao iniciar login social');
@@ -164,7 +161,7 @@ export default function AuthPage() {
       });
 
     if (error) {
-      if (import.meta.env.DEV) console.error('Error creating reset request:', error);
+      console.error('Error creating reset request:', error);
       toast.error(t('errors.generic'));
       setIsSendingReset(false);
       return;
@@ -330,21 +327,37 @@ export default function AuthPage() {
                     className="w-full"
                   />
 
-                   {/* Social Login Button */}
-                   <Button
-                     type="button"
-                     variant="outline"
-                     className="w-full h-11 gap-2"
-                     onClick={handleGoogleLogin}
-                     disabled={isLoading || !!socialLoading}
-                   >
-                     {socialLoading === 'google' ? (
-                       <Loader2 className="h-4 w-4 animate-spin" />
-                     ) : (
-                       <Chrome className="h-4 w-4" />
-                     )}
-                     Entrar com Google
-                   </Button>
+                  {/* Social Login Buttons */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full h-11 gap-2"
+                      onClick={() => handleSocialLogin('google')}
+                      disabled={isLoading || !!socialLoading}
+                    >
+                      {socialLoading === 'google' ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Chrome className="h-4 w-4" />
+                      )}
+                      Google
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full h-11 gap-2"
+                      onClick={() => handleSocialLogin('github')}
+                      disabled={isLoading || !!socialLoading}
+                    >
+                      {socialLoading === 'github' ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Github className="h-4 w-4" />
+                      )}
+                      GitHub
+                    </Button>
+                  </div>
 
                   <Button
                     type="button"

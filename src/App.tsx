@@ -144,7 +144,7 @@ function AnimatedRoutes() {
           </ProtectedRoute>
         } />
         <Route path="/kanban" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
+          <ProtectedRoute allowedRoles={['coordinator']}>
             <PageTransition>
               <Suspense fallback={<KanbanPageSkeleton />}>
                 <KanbanBoard />
@@ -223,7 +223,7 @@ function AnimatedRoutes() {
           </PageTransition>
         } />
         <Route path="/new-job" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
+          <ProtectedRoute allowedRoles={['coordinator']}>
             <PageTransition>
               <Suspense fallback={<DashboardPageSkeleton />}>
                 <NewJobPage />
@@ -232,7 +232,7 @@ function AnimatedRoutes() {
           </ProtectedRoute>
         } />
         <Route path="/machines" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
+          <ProtectedRoute allowedRoles={['coordinator']}>
             <PageTransition>
               <Suspense fallback={<ListPageSkeleton />}>
                 <MachinesPage />
@@ -241,7 +241,7 @@ function AnimatedRoutes() {
           </ProtectedRoute>
         } />
         <Route path="/operators" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
+          <ProtectedRoute allowedRoles={['coordinator']}>
             <PageTransition>
               <Suspense fallback={<ListPageSkeleton />}>
                 <OperatorsPage />
@@ -385,7 +385,7 @@ function AnimatedRoutes() {
           </ProtectedRoute>
         } />
         <Route path="/settings" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
+          <ProtectedRoute allowedRoles={['coordinator']}>
             <PageTransition>
               <Suspense fallback={<DashboardPageSkeleton />}>
                 <SettingsPage />

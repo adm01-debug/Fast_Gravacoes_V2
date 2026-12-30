@@ -47,7 +47,7 @@ export default function OperatorView() {
   // Cache data on mount for offline use
   useEffect(() => {
     cacheData();
-  }, [cacheData]);
+  }, []);
 
   const filteredJobs = useMemo(() => {
     if (!jobs) return [];
@@ -68,7 +68,7 @@ export default function OperatorView() {
       await updateStatus.mutateAsync({ jobId: job.id, status: 'production' });
       notifyStatusChange(job.client, job.status, 'production');
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error starting production:', error);
+      console.error('Error starting production:', error);
     }
   };
 
@@ -77,7 +77,7 @@ export default function OperatorView() {
       await updateStatus.mutateAsync({ jobId: job.id, status: 'paused' });
       notifyStatusChange(job.client, job.status, 'paused');
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error pausing production:', error);
+      console.error('Error pausing production:', error);
     }
   };
 
