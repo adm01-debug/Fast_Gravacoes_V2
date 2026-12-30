@@ -6057,6 +6057,10 @@ export type Database = {
           total_jobs: number
         }[]
       }
+      get_public_tracking: {
+        Args: { p_job_id: string | null; p_order_number: string | null }
+        Returns: Json
+      }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
@@ -6068,6 +6072,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      increment_packaging_rejected: {
+        Args: { p_task_id: string; p_quantity: number }
+        Returns: undefined
       }
       increment_sheet_view_count: {
         Args: { sheet_id: string }
