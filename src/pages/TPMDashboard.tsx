@@ -243,7 +243,7 @@ export default function TPMDashboard() {
               </Badge>
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300" aria-label="Configurações">
+                <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300">
                   <Settings className="h-4 w-4" />
                 </Button>
               </SheetTrigger>
