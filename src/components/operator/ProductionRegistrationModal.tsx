@@ -36,6 +36,7 @@ import {
 import { FirstPieceModal } from '@/components/operator/FirstPieceModal';
 import { useRBAC } from '@/features/auth/hooks/useRBAC';
 import { usePrimeiraPeca } from '@/features/jobs/hooks/useFirstPieceApproval';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 // Campos que operadores podem atualizar (conforme RLS policy)
 
@@ -121,6 +122,7 @@ export function ProductionRegistrationModal({
   });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { confirm } = useConfirmation();
   const queryClient = useQueryClient();
   const { isOnline, registerProductionOffline } = useOfflineSyncContext();
 
@@ -205,6 +207,7 @@ export function ProductionRegistrationModal({
   // Tirar do array nao apagava nada: a foto continuava no balde privado
   // (production-photos nao tinha policy de DELETE, migration 20261206121500).
   const handleRemovePhoto = async (photo: string) => {
+<<<<<<< HEAD
     const ok = await confirm({
       title: 'Excluir permanentemente esta foto do servidor?',
       description: 'A foto sai do servidor e não pode ser recuperada.',
@@ -213,6 +216,18 @@ export function ProductionRegistrationModal({
       variant: 'destructive',
     });
     if (!ok) return;
+=======
+    if (
+      !(await confirm({
+        title: 'Excluir esta foto?',
+        description: 'A foto sai do servidor de forma permanente e não pode ser recuperada.',
+        confirmLabel: 'Excluir foto',
+        variant: 'destructive',
+      }))
+    ) {
+      return;
+    }
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
     setRemovingPhoto(photo);
     try {
       await removeStoredFile(photo, 'production-photos');

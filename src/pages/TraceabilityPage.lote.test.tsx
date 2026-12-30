@@ -75,13 +75,19 @@ const mutate = vi.fn();
 function renderPage() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   return render(
+<<<<<<< HEAD
     <>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
       <QueryClientProvider client={queryClient}>
         <MemoryRouter>
           <TraceabilityPage />
         </MemoryRouter>
       </QueryClientProvider>
+<<<<<<< HEAD
     </>,
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
   );
 }
 

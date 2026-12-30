@@ -86,13 +86,19 @@ import LogisticsPage from './LogisticsPage';
 
 const renderWithProviders = () =>
   render(
+<<<<<<< HEAD
     <>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>
         <MemoryRouter>
           <LogisticsPage />
         </MemoryRouter>
       </QueryClientProvider>
+<<<<<<< HEAD
     </>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
   );
 
 describe('LogisticsPage - atalho "Marcar como Entregue" (F-010/Devin)', () => {

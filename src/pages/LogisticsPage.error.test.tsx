@@ -42,13 +42,19 @@ import LogisticsPage from './LogisticsPage';
 
 const renderizar = () =>
   render(
+<<<<<<< HEAD
     <>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <MemoryRouter>
           <LogisticsPage />
         </MemoryRouter>
       </QueryClientProvider>
+<<<<<<< HEAD
     </>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
   );
 
 describe('LogisticsPage — falha de leitura e botão de filtro morto', () => {

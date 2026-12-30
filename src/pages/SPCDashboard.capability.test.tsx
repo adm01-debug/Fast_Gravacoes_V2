@@ -82,13 +82,19 @@ const MEDICOES = [1, 2, 3, 4, 5, 6].map(i => medicao(i, 10 + i * 0.01));
 function renderPage() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   return render(
+<<<<<<< HEAD
     <>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
       <MemoryRouter>
         <QueryClientProvider client={queryClient}>
           <SPCDashboard />
         </QueryClientProvider>
       </MemoryRouter>
+<<<<<<< HEAD
     </>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
   );
 }
 
