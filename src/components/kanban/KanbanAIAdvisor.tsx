@@ -105,8 +105,7 @@ export function KanbanAIAdvisor() {
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
-            size="icon"
-            className="h-8 w-8 text-muted-foreground hover:text-primary"
+            size="icon" className="text-muted-foreground hover:text-primary"
             onClick={() => setShowSettings(true)}
           >
             <Settings className="h-4 w-4" />

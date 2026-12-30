@@ -39,8 +39,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
+                size="icon" className="text-muted-foreground hover:text-primary"
                 onClick={() => onExport('csv', 'Perdas_Por_Pedido')}
               >
                 <FileSpreadsheet className="h-4 w-4" />
@@ -53,8 +52,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
+                size="icon" className="text-muted-foreground hover:text-primary"
                 onClick={() => onExport('pdf', 'Perdas_Por_Pedido')}
               >
                 <FileText className="h-4 w-4" />
