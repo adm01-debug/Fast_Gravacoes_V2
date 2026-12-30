@@ -17,6 +17,12 @@ import { NetworkStatusProvider } from "@/hooks/useNetworkStatus";
 // OfflineProvider removed (redundant)
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { NavigationListener } from "@/components/navigation/NavigationListener";
+import { Suspense } from "react";
+import { lazyWithRetry } from "@/lib/lazyWithRetry";
+
+// Montado aqui (não no MainLayout) para cobrir também rotas públicas e
+// páginas sem layout — o guard é só DOM/history, não depende do layout.
+const DialogHistoryGuard = lazyWithRetry(() => import("@/components/navigation/DialogHistoryGuard").then(m => ({ default: m.DialogHistoryGuard })));
 import { InAppNotificationWatcher } from "@/features/notifications/components/InAppNotificationWatcher";
 import { SmartAlertsWatcher } from "@/features/notifications/components/SmartAlertsWatcher";
 import { BIAlertsWatcher } from "@/features/analytics/components/bi/BIAlertsWatcher";
@@ -25,13 +31,13 @@ import { BreadcrumbProvider } from "@/contexts/BreadcrumbContext";
 import { ConfirmationProvider } from "@/contexts/ConfirmationContext";
 import { FeatureFlagsProvider } from "@/contexts/FeatureFlagsContext";
 import { NotificationsProvider } from "@/contexts/NotificationsContext";
-import { PermissionsProvider } from "@/contexts/PermissionsContext";
 import { SearchProvider } from "@/contexts/SearchContext";
 import { SidebarProvider } from "@/contexts/SidebarContext";
 import { ThemeContextProvider } from "@/contexts/ThemeContext";
 import { UserPreferencesProvider } from "@/contexts/UserPreferencesContext";
 import { WebSocketProvider } from "@/contexts/WebSocketContext";
 import { TransitionConfigProvider } from "@/contexts/TransitionConfigContext";
+import { DirtyGuardProvider } from "@/contexts/DirtyFormContext";
 import { useAuth } from "@/features/auth";
 
 import { createQueryClient } from "@/lib/queryConfig";
@@ -77,7 +83,6 @@ const APP_PROVIDERS: ComponentType<{ children: ReactNode }>[] = [
   NotificationsProvider,
   AuthProvider,
   ReauthProvider,
-  PermissionsProvider,
   OfflineSyncProvider,
   NetworkStatusProvider,
   WebSocketProvider,
@@ -99,12 +104,19 @@ function ComposedProviders({ children }: { children: ReactNode }) {
 }
 
 function Observers() {
-  const { user, isLoading } = useAuth();
-  const isAuthenticated = Boolean(user?.id) && !isLoading;
+  const { user } = useAuth();
+  // Só depende de `user`, não de `isLoading` (mesmo raciocínio de
+  // ProductDesignFeatureProvider acima): nenhum dos 3 watchers consome
+  // role/profile, só `user?.id` — gatear em isLoading atrasaria a
+  // montagem deles em segundos após um hard refresh sem necessidade.
+  const isAuthenticated = Boolean(user?.id);
 
   return (
     <>
       <NavigationListener />
+      <Suspense fallback={null}>
+        <DialogHistoryGuard />
+      </Suspense>
       {isAuthenticated && (
         <>
           <InAppNotificationWatcher />
@@ -121,11 +133,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
     <HelmetProvider>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
-          <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-            <ComposedProviders>
-              <Observers />
-              {children}
-            </ComposedProviders>
+          <BrowserRouter>
+            <DirtyGuardProvider>
+              <ComposedProviders>
+                <Observers />
+                {children}
+              </ComposedProviders>
+            </DirtyGuardProvider>
           </BrowserRouter>
         </QueryClientProvider>
       </ErrorBoundary>
