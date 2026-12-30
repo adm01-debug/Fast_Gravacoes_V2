@@ -90,9 +90,6 @@ export const useTechnicalSheets = () => {
   return {
     sheets: sheetsQuery.data || [],
     isLoadingSheets: sheetsQuery.isLoading,
-    // Etapa 295: sem o erro aqui, a base de conhecimento mostrava a lista vazia
-    // quando a leitura falhava — igual a "nenhuma ficha cadastrada".
-    sheetsError: sheetsQuery.error,
     categories: categoriesQuery.data || [],
     materials: materialsQuery.data || [],
     refetchSheets: sheetsQuery.refetch
@@ -215,7 +212,7 @@ export const useTechnicalSheetAudit = (sheetId: string | null) => {
         .from('technical_sheet_audit')
         .select(`
           *,
-          profiles:user_id (full_name, avatar_url)
+          profiles:user_id (display_name, avatar_url)
         `)
         .eq('technical_sheet_id', sheetId)
         .order('created_at', { ascending: false });
