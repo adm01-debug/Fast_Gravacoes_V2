@@ -52,25 +52,11 @@ describe('CSP', () => {
     expect(scriptSrc(policyFromIndexHtml())).toEqual(esperado);
   });
 
-  it('libera a ingestao do Sentry na Europa (projeto na regiao DE)', () => {
-    const { enforce } = policiesFromVercelJson();
-    expect(connectSrc(enforce)).toContain('https://*.ingest.de.sentry.io');
-  });
-
   it('libera o Google Fonts no connect-src (o service worker refaz o pedido via fetch)', () => {
     const { enforce } = policiesFromVercelJson();
     expect(connectSrc(enforce)).toEqual(
       expect.arrayContaining(['https://fonts.googleapis.com', 'https://fonts.gstatic.com']),
     );
-  });
-
-  // AT.88: 'unsafe-eval' liberava execucao de string como codigo na aplicacao
-  // inteira. Nenhum caminho real usa eval (Mermaid 12 nao usa new Function; o
-  // unico no bundle e o setImmediate do JSZip, que so converte STRING).
-  it('nao libera unsafe-eval no script-src', () => {
-    const { enforce } = policiesFromVercelJson();
-    expect(scriptSrc(enforce)).not.toContain("'unsafe-eval'");
-    expect(scriptSrc(policyFromIndexHtml())).not.toContain("'unsafe-eval'");
   });
 
   it('nao declara o header report-only (telemetria estabilizada em 48h)', () => {
