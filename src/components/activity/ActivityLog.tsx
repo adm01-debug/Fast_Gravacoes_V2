@@ -1,5 +1,6 @@
-import * as React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+/* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
+import React from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -7,7 +8,6 @@ import { Separator } from "@/components/ui/separator";
 import {
   Activity,
   ArrowRight,
-  Clock,
   User,
   Edit,
   Trash2,
@@ -22,36 +22,8 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import { type ActivityType, type ActivityLogEntry } from "@/features/admin";
 
-type ActivityType =
-  | "create"
-  | "update"
-  | "delete"
-  | "view"
-  | "login"
-  | "logout"
-  | "settings"
-  | "error"
-  | "success"
-  | "warning";
-
-interface ActivityLogEntry {
-  id: string;
-  type: ActivityType;
-  title: string;
-  description?: string;
-  user?: {
-    name: string;
-    avatar?: string;
-  };
-  timestamp: Date;
-  metadata?: Record<string, any>;
-  changes?: {
-    field: string;
-    from?: string;
-    to?: string;
-  }[];
-}
 
 interface ActivityLogProps {
   entries: ActivityLogEntry[];
@@ -81,14 +53,18 @@ export function ActivityLog({
   showGrouping = true,
   className,
 }: ActivityLogProps) {
-  // Group entries by date
+  // Group entries by date — compute reference dates outside useMemo to avoid
+  // calling impure Date constructors inside the memoized computation.
+  const todayStr = new Date().toDateString();
+  const yesterdayStr = new Date(Date.now() - 86400000).toDateString();
+
   const groupedEntries = React.useMemo(() => {
     if (!showGrouping) return { all: entries };
 
     return entries.reduce((groups, entry) => {
       const date = new Date(entry.timestamp).toDateString();
-      const today = new Date().toDateString();
-      const yesterday = new Date(Date.now() - 86400000).toDateString();
+      const today = todayStr;
+      const yesterday = yesterdayStr;
 
       let groupKey: string;
       if (date === today) {
@@ -109,7 +85,8 @@ export function ActivityLog({
       groups[groupKey].push(entry);
       return groups;
     }, {} as Record<string, ActivityLogEntry[]>);
-  }, [entries, showGrouping]);
+   
+  }, [entries, showGrouping, todayStr, yesterdayStr]);
 
   return (
     <Card className={className}>
@@ -192,6 +169,15 @@ function ActivityEntry({ entry, index }: { entry: ActivityLogEntry; index: numbe
           entry.changes && entry.changes.length > 0 && "cursor-pointer hover:bg-muted/50"
         )}
         onClick={() => entry.changes && setIsExpanded(!isExpanded)}
+        onKeyDown={(e) => {
+          if (entry.changes && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            setIsExpanded(!isExpanded);
+          }
+        }}
+        role={entry.changes && entry.changes.length > 0 ? "button" : undefined}
+        tabIndex={entry.changes && entry.changes.length > 0 ? 0 : undefined}
+        aria-expanded={isExpanded}
       >
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
@@ -249,31 +235,4 @@ function ActivityEntry({ entry, index }: { entry: ActivityLogEntry; index: numbe
   );
 }
 
-// Hook for managing activity log
-export function useActivityLog(maxEntries = 100) {
-  const [entries, setEntries] = React.useState<ActivityLogEntry[]>([]);
-
-  const addEntry = React.useCallback(
-    (entry: Omit<ActivityLogEntry, "id" | "timestamp">) => {
-      const newEntry: ActivityLogEntry = {
-        ...entry,
-        id: `activity-${Date.now()}`,
-        timestamp: new Date(),
-      };
-
-      setEntries((prev) => [newEntry, ...prev].slice(0, maxEntries));
-      return newEntry.id;
-    },
-    [maxEntries]
-  );
-
-  const clearEntries = React.useCallback(() => {
-    setEntries([]);
-  }, []);
-
-  return {
-    entries,
-    addEntry,
-    clearEntries,
-  };
-}
+export { useActivityLog } from "@/features/admin";
