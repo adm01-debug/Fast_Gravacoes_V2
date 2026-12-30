@@ -52,11 +52,13 @@ function currentUserId(): string | null {
  */
 export function isSoundEnabled(): boolean {
   try {
+    const userId = currentUserId();
+    // 'user-preferences' é a chave que o UserPreferencesContext grava —
+    // é o opt-out explícito do usuário DESTE navegador e vale logado ou
+    // anônimo. 'app-settings-<uid>' é o opt-out por conta (SettingsPage).
+    // Qualquer um desligado silencia tudo.
     const prefs = localStorage.getItem('user-preferences');
     if (prefs && JSON.parse(prefs).soundEnabled === false) return false;
-    // `app-settings-<uid>` é por usuário — respeitar só o do usuário ativo
-    // (a preferência de outra conta no mesmo navegador não pode vazar).
-    const userId = currentUserId();
     if (userId) {
       const settings = JSON.parse(localStorage.getItem(`app-settings-${userId}`) ?? '{}');
       if (settings.sounds === false) return false;
