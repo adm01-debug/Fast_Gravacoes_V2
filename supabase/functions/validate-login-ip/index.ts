@@ -2,39 +2,18 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { parseOrError } from "../_shared/validate.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
-import { validateIPRequestSchema } from "../_shared/validation.ts";
+import { parseOrError, validateIPRequestSchema } from "../_shared/validation.ts";
+// Casa IP com entrada de allowlist/blocklist (IP solto ou CIDR), IPv4 e IPv6.
+import { ipMatchesCidr } from "../_shared/ipCidr.ts";
+import { getClientIp } from "../_shared/publicRateGuard.ts";
 
 // IPv4-only general-prefix CIDR match (any /0-/32, not just /8, /16, /24).
-function ipv4ToInt(ip: string): number | null {
-  const parts = ip.split('.').map(Number);
-  if (parts.length !== 4 || parts.some(p => Number.isNaN(p) || p < 0 || p > 255)) return null;
-  return ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0;
-}
-
-function ipMatchesCidr(ip: string, cidr: string): boolean {
-  if (!cidr.includes('/')) return ip === cidr;
-  const [network, bitsStr] = cidr.split('/');
-  const bits = parseInt(bitsStr, 10);
-  const ipInt = ipv4ToInt(ip);
-  const networkInt = ipv4ToInt(network);
-  if (ipInt === null || networkInt === null || Number.isNaN(bits) || bits < 0 || bits > 32) return false;
-  if (bits === 0) return true;
-  const mask = (0xffffffff << (32 - bits)) >>> 0;
-  return (ipInt & mask) === (networkInt & mask);
-}
-
 // The client cannot be trusted to report its own IP — that defeats the whole
 // point of an allowlist. Derive it from the platform-set forwarding header.
-function getClientIp(req: Request): string | null {
-  const forwardedFor = req.headers.get('x-forwarded-for');
-  if (forwardedFor) return forwardedFor.split(',')[0].trim();
-  const realIp = req.headers.get('x-real-ip');
-  if (realIp) return realIp.trim();
-  return null;
-}
+// Endereco do visitante: ultimo IP do X-Forwarded-For, o que o ingress anexou.
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -45,20 +24,15 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
-    const apiKey = Deno.env.get('WEBHOOK_API_KEY') || Deno.env.get('CRON_API_KEY');
-    if (!apiKey) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-    const provided = req.headers.get('x-api-key') || req.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
-    if (provided !== apiKey) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
+    // A.21.2/QA.019: a trava compara com WEBHOOK_API_KEY/CRON_API_KEY, que
+    // nunca existiram nos secrets — a function respondia 401 sempre. O guard
+    // padrao do repo e o CRON_SECRET (x-cron-secret ou Bearer), fail-closed
+    // porque escreve em login_audit com service role.
+    const semSegredo = requireCronSecret(req, {
+      failClosed: true,
+      corsHeaders: getCorsHeaders(req),
+    });
+    if (semSegredo) return semSegredo;
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 

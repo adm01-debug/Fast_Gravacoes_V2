@@ -23,6 +23,7 @@ import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
 import { checkRateLimit } from '../_shared/rateLimit.ts'
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
 import { authenticate, requireRole } from '../_shared/auth.ts'
+import { adminResetMfaSchema, parseOrError } from '../_shared/validation.ts'
 
 const PAPEIS_QUE_RESETAM = ['admin', 'coordinator', 'manager'] as const
 
@@ -115,11 +116,17 @@ if (import.meta.main) {
         return forbidden
       }
 
-      const corpo = await req.json().catch(() => null)
-      const email = typeof corpo?.email === 'string' ? corpo.email.trim().toLowerCase() : ''
-      if (!email) {
-        return json({ error: 'Informe o e-mail do usuario.', codigo: 'EMAIL_OBRIGATORIO' }, 400, cors)
-      }
+      // A tela de Usuarios lista `profiles`, que nao tem e-mail - o front so
+      // conhece o id. Aceita os dois: id (caminho da UI) e e-mail (suporte
+      // manual), para o runbook continuar valendo.
+      const corpoValidado = await parseOrError(adminResetMfaSchema, req, {
+        corsHeaders: cors,
+        requestId,
+        mensagemLegada: 'Informe o userId ou o e-mail do usuario.',
+      })
+      if (corpoValidado.response) return corpoValidado.response
+      const userIdRecebido = corpoValidado.data.userId ?? ''
+      const email = corpoValidado.data.email ?? ''
 
       const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
         auth: { autoRefreshToken: false, persistSession: false },
@@ -135,7 +142,9 @@ if (import.meta.main) {
       })
       if (limitado) return limitado
 
-      const alvo = await localizarUsuario(supabaseAdmin, email)
+      const alvo = userIdRecebido
+        ? { id: userIdRecebido }
+        : await localizarUsuario(supabaseAdmin as unknown as ClienteAdmin, email)
       if (!alvo) {
         return json(
           { error: 'Usuario nao encontrado.', codigo: 'ALVO_INEXISTENTE' },
@@ -155,7 +164,7 @@ if (import.meta.main) {
         return json({ error: decisao.erro, codigo: decisao.codigo }, decisao.status, cors)
       }
 
-      const removidos = await removerFatores(supabaseAdmin, alvo.id)
+      const removidos = await removerFatores(supabaseAdmin as unknown as ClienteAdmin, alvo.id, supabaseUrl, serviceRoleKey)
       if (removidos.falhas.length > 0) {
         return json(
           {
@@ -173,7 +182,7 @@ if (import.meta.main) {
       return json(
         {
           success: true,
-          email,
+          userId: alvo.id,
           fatoresRemovidos: removidos.ok,
           mensagem:
             removidos.ok === 0
@@ -190,7 +199,7 @@ if (import.meta.main) {
   })
 }
 
-type ClienteAdmin = ReturnType<typeof createClient>
+type ClienteAdmin = { auth: { admin: { listUsers: (o: { page: number; perPage: number }) => Promise<{ data: { users: unknown[] }; error: unknown }>; getUserById: (id: string) => Promise<{ data: { user: { factors?: Array<{ id: string; factor_type: string }> } | null }; error: unknown }> } } }
 
 /**
  * A API admin do GoTrue lista usuarios paginada. Percorrer em vez de confiar
@@ -218,6 +227,8 @@ async function localizarUsuario(
 async function removerFatores(
   supabaseAdmin: ClienteAdmin,
   userId: string,
+  supabaseUrl: string,
+  serviceRoleKey: string,
 ): Promise<{ ok: number; falhas: string[] }> {
   const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId)
   if (error) throw error
@@ -226,12 +237,24 @@ async function removerFatores(
   let ok = 0
   const falhas: string[] = []
   for (const fator of fatores) {
-    const { error: erroRemocao } = await supabaseAdmin.auth.admin.deleteFactor({
-      userId,
-      id: fator.id,
-    })
-    if (erroRemocao) falhas.push(`${fator.factor_type}:${fator.id}`)
-    else ok++
+    // O SDK 2.120 nao expoe deleteFactor; o endpoint REST do GoTrue e o mesmo
+    // que o painel usa: DELETE /admin/users/{id}/factors/{factor_id}.
+    const resposta = await fetch(
+      `${supabaseUrl}/auth/v1/admin/users/${userId}/factors/${fator.id}`,
+      {
+        method: 'DELETE',
+        headers: {
+          apikey: serviceRoleKey,
+          Authorization: `Bearer ${serviceRoleKey}`,
+        },
+      },
+    )
+    if (!resposta.ok) {
+      const corpo = await resposta.text().catch(() => '')
+      falhas.push(`${fator.factor_type}:${fator.id} (${resposta.status}) ${corpo.slice(0, 120)}`)
+    } else {
+      ok++
+    }
   }
   return { ok, falhas }
 }

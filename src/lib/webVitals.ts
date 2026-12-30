@@ -1,4 +1,4 @@
-import { onCLS, onFID, onINP, onLCP, onTTFB } from 'web-vitals';
+import { onCLS, onFCP, onINP, onLCP, onTTFB } from 'web-vitals';
 import { supabase } from '@/integrations/supabase/client';
 
 type VitalMetric = { name: string; value: number; id: string; delta: number; rating?: string };
@@ -36,7 +36,7 @@ const report = (metric: VitalMetric) => {
 export function initWebVitals() {
   onLCP(report);
   onINP(report);
-  onFID(report);
+  onFCP(report);
   onCLS(report);
   onTTFB(report);
 }
