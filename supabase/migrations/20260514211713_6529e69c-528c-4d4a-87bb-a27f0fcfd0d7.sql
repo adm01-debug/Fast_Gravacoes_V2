@@ -6,39 +6,39 @@ FOR INSERT
 WITH CHECK (auth.uid() IS NOT NULL);
 
 -- 2. Restrição de funções SECURITY DEFINER
-REVOKE EXECUTE ON FUNCTION public.audit_logistics_changes() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.audit_technical_sheet_changes() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.audit_tpm_execution_changes() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.check_job_overlap() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.create_technical_sheet_version() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.log_role_changes() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.log_security_violation() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.log_technical_sheet_change() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.notify_loss_risk() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.notify_tpm_email() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.trigger_auto_promotion() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.update_inventory_stock() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.validate_inventory_stock() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.verify_audit_chain() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.verify_audit_chain(integer) FROM PUBLIC;
-
-GRANT EXECUTE ON FUNCTION public.audit_logistics_changes() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.audit_technical_sheet_changes() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.audit_tpm_execution_changes() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.check_job_overlap() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.create_technical_sheet_version() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.handle_new_user() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.log_role_changes() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.log_security_violation() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.log_technical_sheet_change() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.notify_loss_risk() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.notify_tpm_email() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.trigger_auto_promotion() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.update_inventory_stock() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.validate_inventory_stock() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.verify_audit_chain() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.verify_audit_chain(integer) TO authenticated, service_role;
+-- Guarda de existencia (to_regprocedure): parte dessas funcoes foi criada a mao no
+-- ambiente legado e nao pertence a cadeia versionada. Sem a guarda, este arquivo
+-- falhava em banco limpo (staging, DR, dev local) no primeiro nome ausente e
+-- derrubava toda a cadeia de migrations.
+DO $$
+DECLARE
+  function_signature text;
+  signatures text[] := ARRAY[
+    'public.audit_logistics_changes()',
+    'public.audit_technical_sheet_changes()',
+    'public.audit_tpm_execution_changes()',
+    'public.check_job_overlap()',
+    'public.create_technical_sheet_version()',
+    'public.handle_new_user()',
+    'public.log_role_changes()',
+    'public.log_security_violation()',
+    'public.log_technical_sheet_change()',
+    'public.notify_loss_risk()',
+    'public.notify_tpm_email()',
+    'public.trigger_auto_promotion()',
+    'public.update_inventory_stock()',
+    'public.validate_inventory_stock()',
+    'public.verify_audit_chain()',
+    'public.verify_audit_chain(integer)'
+  ];
+BEGIN
+  FOREACH function_signature IN ARRAY signatures LOOP
+    IF to_regprocedure(function_signature) IS NOT NULL THEN
+      EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC', function_signature);
+      EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated, service_role', function_signature);
+    END IF;
+  END LOOP;
+END $$;
 
 -- 3. Constraints de integridade
 DO $$ 
