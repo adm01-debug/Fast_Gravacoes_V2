@@ -1,23 +1,11 @@
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
-import { validateFileMagicBytes } from '@/lib/file-validation';
 import type {
   PackagingTask,
   PackagingTaskStatus,
   DefectTriageForm,
   PackagingRegisterForm,
 } from '../types/packaging.schema';
-
-// Fotos de defeito de embalagem: mesma lista do accept do formulario, sem
-// HEIC porque o navegador nao entrega o tipo real dele em file-type.
-const DEFECT_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
-// Teto de tamanho da foto de defeito. E o mesmo limite do balde
-// `production-photos` (10 MB, migration 20261129260000_etapa023_limites_dos_buckets.sql:18):
-// sem esta checagem a foto subia inteira pela rede da fabrica para o storage
-// recusar no fim, e o operador via um erro do Supabase em vez de saber que a
-// foto e grande demais.
-export const MAX_DEFECT_PHOTO_BYTES = 10 * 1024 * 1024;
 
 // Supabase generated types don't include the new packaging tables yet.
 // Access them through a locally-typed handle to preserve type-safety at the call sites
@@ -29,7 +17,6 @@ type PgBuilder = {
   eq: (col: string, val: unknown) => PgBuilder;
   in: (col: string, vals: unknown[]) => PgBuilder;
   or: (filter: string) => PgBuilder;
-  limit: (count: number) => PgBuilder;
   maybeSingle: () => Promise<PgResult>;
   single: () => Promise<PgResult>;
   then: PromiseLike<PgResult>['then'];
@@ -69,13 +56,6 @@ export interface PackagingDefectRow {
   updated_at: string;
 }
 
-/**
- * A.7.3 ? teto explicito da fila de embalagem. Antes de `limit`, a resposta
- * vinha cortada no max-rows do projeto (~1000) sem ninguem saber: a fila
- * parecia ter menos tarefas do que tem. Mesmo tratamento de `getAll` de OS.
- */
-export const PACKAGING_QUEUE_LIMIT = 1000;
-
 export const packagingService = {
   async listTasks(filter?: { status?: PackagingTaskStatus | PackagingTaskStatus[] }): Promise<PackagingTaskWithJob[]> {
     let query = db
@@ -91,20 +71,12 @@ export const packagingService = {
       }
     }
 
-    const { data, error } = await query.limit(PACKAGING_QUEUE_LIMIT);
+    const { data, error } = await query;
     if (error) {
       logger.error('packagingService.listTasks failed', error, 'packagingService');
       throw error;
     }
     return (data ?? []) as PackagingTaskWithJob[];
-  },
-
-  /**
-   * A.7.3 ? a fila estourou o teto? Alimenta o aviso de lista parcial na tela
-   * (mesmo padrao de `JobsTruncationAlert`).
-   */
-  isQueueTruncated(tasks: PackagingTaskWithJob[] | undefined): boolean {
-    return (tasks?.length ?? 0) >= PACKAGING_QUEUE_LIMIT;
   },
 
   async getTask(id: string): Promise<PackagingTaskWithJob | null> {
@@ -121,9 +93,15 @@ export const packagingService = {
   },
 
   async assignToMe(taskId: string): Promise<void> {
-    // RPC atomica (F-010): assume a tarefa preservando on_hold (defeito critico
-    // aguardando coordenador) e valida papel ativo + autorizacao no banco.
-    const { error } = await supabase.rpc('assign_packaging_task', { p_task_id: taskId });
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error('Não autenticado');
+
+    // Optimistic lock: only take if unassigned or already mine.
+    const { error } = await db
+      .from('packaging_tasks')
+      .update({ assigned_to: user.id, status: 'in_triage', started_at: new Date().toISOString() })
+      .eq('id', taskId)
+      .or(`assigned_to.is.null,assigned_to.eq.${user.id}`);
     if (error) throw error;
   },
 
@@ -185,53 +163,47 @@ export const packagingService = {
     return (data ?? []) as PackagingDefectRow[];
   },
 
-  async recordDefect(
-    taskId: string,
-    form: DefectTriageForm & { requestId?: string },
-  ): Promise<void> {
-    // Operação única e atômica no banco: INSERT do defeito + incremento de
-    // rejected_quantity na mesma transação (evita duplicação em retry) com a
-    // mesma checagem de autorização da policy RLS (F-010). p_request_id é a
-    // chave de idempotência gerada no form; um retry do React Query com a
-    // mesma chave não registra defeito/quantidade duplicados.
-    const { error } = await supabase.rpc('record_packaging_defect', {
-      p_task_id: taskId,
-      p_quantity: form.quantity,
-      p_defect_type: form.defect_type,
-      p_severity: form.severity,
-      p_decision: form.decision,
-      p_photo_url: form.photo_url || undefined,
-      p_notes: form.notes ?? undefined,
-      p_loss_reason: form.loss_reason || undefined,
-      p_request_id: form.requestId || undefined,
-    });
-    if (error) throw error;
-  },
-
-  async uploadDefectPhoto(taskId: string, file: File): Promise<string> {
+  async recordDefect(taskId: string, form: DefectTriageForm): Promise<void> {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('Não autenticado');
 
-    // Validacao no cliente e conveniencia: quem manda e a restricao do balde.
-    // O envio ia direito para o storage, entao um .exe renomeado para .jpg
-    // passava (SEG-06).
-    const validation = await validateFileMagicBytes(file, DEFECT_PHOTO_TYPES);
-    if (!validation.isValid) {
-      throw new Error(validation.error ?? 'Arquivo inválido.');
-    }
+    const { error } = await db.from('packaging_defects').insert({
+      packaging_task_id: taskId,
+      quantity: form.quantity,
+      defect_type: form.defect_type,
+      severity: form.severity,
+      decision: form.decision,
+      photo_url: form.photo_url || null,
+      notes: form.notes ?? null,
+      reported_by: user.id,
+    });
+    if (error) throw error;
 
-    if (file.size > MAX_DEFECT_PHOTO_BYTES) {
-      throw new Error('Foto muito grande (máximo 10 MB). Tire outra com menos resolução.');
+    // Increment rejected count on parent task
+    const { data: task } = await db
+      .from('packaging_tasks')
+      .select('rejected_quantity')
+      .eq('id', taskId)
+      .single();
+    if (task) {
+      const current = (task as { rejected_quantity: number }).rejected_quantity ?? 0;
+      await db
+        .from('packaging_tasks')
+        .update({ rejected_quantity: current + form.quantity })
+        .eq('id', taskId);
     }
+  },
 
-    const path = `${user.id}/packaging/${taskId}/${crypto.randomUUID()}-${file.name}`;
+  async uploadDefectPhoto(taskId: string, file: File): Promise<string> {
+    const path = `packaging/${taskId}/${crypto.randomUUID()}-${file.name}`;
     const { error } = await supabase.storage.from('production-photos').upload(path, file, {
       cacheControl: '3600',
       upsert: false,
     });
     if (error) throw error;
-    // Devolve o caminho do objeto, nao a URL assinada: a assinatura expirava
-    // e a evidencia deixava de abrir (etapa 021).
-    return path;
+    const { data } = await supabase.storage
+      .from('production-photos')
+      .createSignedUrl(path, 60 * 60 * 24 * 30);
+    return data?.signedUrl ?? '';
   },
 };
