@@ -1,10 +1,30 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
-import { createClient } from "npm:@supabase/supabase-js"
+import { createClient } from "npm:@supabase/supabase-js@2.119.0"
 import { requireCronSecret } from "../_shared/cronAuth.ts"
 
-const BUFFER_TARGET = 3
 
 import { getCorsHeaders } from "../_shared/cors.ts";
+
+export const PRIORITY_RANK: Record<string, number> = { urgent: 0, high: 1, medium: 2, low: 3 }
+
+// Ordena por prioridade (urgent -> high -> medium -> low, depois FIFO) e
+// corta no tamanho do buffer que falta. Extraida para ser testada sem subir
+// a function: etapa 048 tentou priorizar urgente ordenando por `priority`
+// no banco, mas essa coluna e texto — ORDER BY alfabetico da high < low <
+// medium < urgent, o oposto do que o negocio quer, e com mais de 20 OS na
+// fila o LIMIT cortava antes desse sort em JS ver a OS urgente.
+export function pickJobsToPromote<T extends { priority: string; created_at: string }>(
+  queueJobs: T[],
+  neededCount: number,
+): T[] {
+  const sorted = [...queueJobs].sort((a, b) => {
+    const pA = PRIORITY_RANK[a.priority] ?? 2
+    const pB = PRIORITY_RANK[b.priority] ?? 2
+    if (pA !== pB) return pA - pB
+    return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+  })
+  return sorted.slice(0, neededCount)
+}
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -61,6 +81,49 @@ serve(async (req) => {
 
     console.log('Starting auto-promotion check...')
 
+        // F-009: honor an optional techniqueId from the body. A per-technique
+        // call (BufferStatusWidget -> promoteForTechnique) must only touch that
+        // technique; an absent/empty body means "rebalance all techniques"
+        // (cron / global button). A present-but-invalid techniqueId or malformed
+        // JSON is a contract violation -> 400, never a silent global rebalance.
+        let requestedTechniqueId: string | undefined
+        const rawBody = await req.json().catch(() => null)
+        if (rawBody) {
+          if (typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+            return new Response(JSON.stringify({ error: 'Body deve ser um objeto JSON' }), {
+              headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+              status: 400,
+            })
+          }
+          if ('techniqueId' in rawBody && (typeof rawBody.techniqueId !== 'string' || rawBody.techniqueId.trim() === '')) {
+            return new Response(JSON.stringify({ error: 'techniqueId invalido' }), {
+              headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+              status: 400,
+            })
+          }
+          requestedTechniqueId = typeof rawBody.techniqueId === 'string' ? rawBody.techniqueId.trim() : undefined
+        }
+
+    // Etapa 049: o alvo do buffer e um parametro de negocio (business_config.buffer_size),
+    // nao uma constante. Uma unica leitura por execucao; ausencia da linha mantem o
+    // comportamento anterior (3), senao a promocao pararia com a config incompleta.
+    const DEFAULT_BUFFER_TARGET = 3
+    let bufferTarget = DEFAULT_BUFFER_TARGET
+    const { data: bufferConfig, error: bufferConfigError } = await supabaseClient
+      .from('business_config')
+      .select('value')
+      .eq('key', 'buffer_size')
+      .maybeSingle()
+
+    if (bufferConfigError) {
+      console.error('Error reading business_config.buffer_size:', bufferConfigError)
+    } else {
+      const parsed = parseInt(String(bufferConfig?.value ?? ''), 10)
+      if (Number.isFinite(parsed) && parsed >= 1) {
+        bufferTarget = parsed
+      }
+    }
+
     // 1. Fetch all techniques
     const { data: techniques, error: techError } = await supabaseClient
       .from('techniques')
@@ -68,9 +131,20 @@ serve(async (req) => {
 
     if (techError) throw techError
 
+        if (requestedTechniqueId && !(techniques || []).some((t: { id: string }) => t.id === requestedTechniqueId)) {
+          return new Response(JSON.stringify({ error: 'Technique nao encontrada' }), {
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+            status: 404,
+          })
+        }
+
     const results = []
 
-    for (const technique of techniques || []) {
+        const targetTechniques = (techniques || []).filter((t: { id: string }) =>
+          requestedTechniqueId ? t.id === requestedTechniqueId : true
+        )
+
+        for (const technique of targetTechniques) {
       // 2. Count current 'ready' jobs for this technique
       const { count: readyCount, error: countError } = await supabaseClient
         .from('jobs')
@@ -83,20 +157,21 @@ serve(async (req) => {
         continue
       }
 
-      const neededCount = Math.max(0, BUFFER_TARGET - (readyCount || 0))
+      const neededCount = Math.max(0, bufferTarget - (readyCount || 0))
 
       if (neededCount > 0) {
         // 3. Fetch 'queue' jobs to promote
-        // Priority order: urgent (0), high (1), medium (2), low (3)
-        // We'll use a CASE statement in the order by if possible, or just fetch and sort in JS
-        // Since it's a small number of jobs to promote, fetching first 10-20 and sorting is fine
+        // Ordenar por created_at (FIFO) e nao por `priority`: essa coluna e
+        // texto, e ORDER BY alfabetico poria "high" antes de "urgent". O
+        // limite fica bem acima do tamanho real de fila por tecnica para que
+        // toda OS pendente entre no lote que pickJobsToPromote prioriza.
         const { data: queueJobs, error: queueError } = await supabaseClient
           .from('jobs')
           .select('id, priority, created_at, order_number')
           .eq('technique_id', technique.id)
           .eq('status', 'queue')
-          .order('created_at', { ascending: true }) // Default fallback
-          .limit(20)
+          .order('created_at', { ascending: true })
+          .limit(500)
 
         if (queueError) {
           console.error(`Error fetching queue jobs for ${technique.name}:`, queueError)
@@ -104,16 +179,7 @@ serve(async (req) => {
         }
 
         if (queueJobs && queueJobs.length > 0) {
-          // Sort by priority (urgent -> high -> medium -> low)
-          const priorityMap: Record<string, number> = { urgent: 0, high: 1, medium: 2, low: 3 }
-          const sortedJobs = queueJobs.sort((a, b) => {
-            const pA = priorityMap[a.priority as string] ?? 2
-            const pB = priorityMap[b.priority as string] ?? 2
-            if (pA !== pB) return pA - pB
-            return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-          })
-
-          const jobsToPromote = sortedJobs.slice(0, neededCount)
+          const jobsToPromote = pickJobsToPromote(queueJobs, neededCount)
           const jobIds = jobsToPromote.map(j => j.id)
 
           if (jobIds.length > 0) {
@@ -130,7 +196,29 @@ serve(async (req) => {
               .eq('status', 'queue')
 
             if (updateError) {
-              console.error(`Error promoting jobs for ${technique.name}:`, updateError)
+              // O gatilho de transicao do banco pode recusar o lote inteiro por
+              // causa de uma OS; nesse caso cada OS e tentada separadamente.
+              const promoted: string[] = []
+              for (const job of jobsToPromote) {
+                const { error: oneError } = await supabaseClient
+                  .from('jobs')
+                  .update({ status: 'ready', updated_at: new Date().toISOString() })
+                  .eq('id', job.id)
+                  .eq('status', 'queue')
+                if (oneError) {
+                  console.error(`Error promoting job ${job.order_number}:`, oneError)
+                } else {
+                  promoted.push(job.order_number)
+                }
+              }
+              if (promoted.length > 0) {
+                console.log(`Promoted ${promoted.length} jobs for ${technique.name} (one by one)`)
+                results.push({
+                  technique: technique.name,
+                  count: promoted.length,
+                  jobs: promoted,
+                })
+              }
             } else {
               console.log(`Promoted ${jobIds.length} jobs for ${technique.name}`)
               results.push({
