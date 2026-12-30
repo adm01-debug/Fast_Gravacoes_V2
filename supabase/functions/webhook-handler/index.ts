@@ -1,7 +1,6 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { WebhookPayloadSchema, WebhookResponseSchema, validateContract } from "../_shared/contracts.ts";
-import { validateWebhookData } from "../_shared/validation.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 
@@ -45,7 +44,7 @@ export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Res
     let payload;
     try {
       payload = JSON.parse(bodyText);
-    } catch {
+    } catch (_e) {
       log.warn("payload.invalid_json", { bytes: bodyText.length });
       return new Response(JSON.stringify({ error: "Invalid JSON payload", requestId }), {
         status: 400,
@@ -70,19 +69,6 @@ export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Res
     const { source, event, data } = validation.data;
     const sanitizedData = data;
     const scoped = log.child({ source, event });
-
-    const dataCheck = validateWebhookData(source, sanitizedData);
-    if (!dataCheck.success) {
-      scoped.warn("payload.data_invalid", { details: dataCheck.details });
-      return new Response(JSON.stringify({
-        error: dataCheck.error,
-        details: dataCheck.details,
-        requestId,
-      }), {
-        status: 400,
-        headers: jsonHeaders,
-      });
-    }
 
     const secret = Deno.env.get(`WEBHOOK_SECRET_${source.toUpperCase()}`);
     if (!secret) {
@@ -135,6 +121,9 @@ export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Res
     let result = { processed: true };
 
     switch (source) {
+      case "bitrix24":
+        result = await processBitrix24Webhook(supabase, event, sanitizedData, scoped);
+        break;
       case "stripe":
         result = await processStripeWebhook(supabase, event, sanitizedData, scoped);
         break;
@@ -178,6 +167,31 @@ interface ScopedLogger {
   info(m: string, e?: Record<string, unknown>): void;
   warn(m: string, e?: Record<string, unknown>): void;
   error(m: string, err?: unknown, e?: Record<string, unknown>): void;
+}
+
+async function processBitrix24Webhook(supabase: Supa, event: string, data: EventData, log: ScopedLogger) {
+  log.info("bitrix24.event_received");
+
+  const { error: logError } = await supabase.from("bitrix24_sync_history").insert({
+    sync_type: 'webhook',
+    status: 'partial',
+    triggered_by: 'webhook',
+    error_message: 'logged_only: endpoint legado — o mapeamento Bitrix24 → jobs roda em bitrix24-sync?action=webhook',
+    details: { event, data },
+    completed_at: new Date().toISOString(),
+  });
+  if (logError) {
+    log.error("bitrix24_sync_history.insert_failed", logError);
+  }
+
+  return {
+    source: "bitrix24",
+    event,
+    processed: false,
+    status: 'logged_only',
+    detail: 'endpoint legado — use bitrix24-sync?action=webhook (mapeia deals em jobs)',
+    timestamp: new Date().toISOString(),
+  };
 }
 
 async function processStripeWebhook(_supabase: Supa, event: string, _data: EventData, log: ScopedLogger) {
