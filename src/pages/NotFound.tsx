@@ -54,7 +54,7 @@ const NotFound = () => {
 
   useEffect(() => {
     // Update document title
-    document.title = 'Página não encontrada | FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO';
+    document.title = 'Página não encontrada | FAST GRAVAÇÕES';
   }, [location.pathname]);
 
   const handleBack = () => {
