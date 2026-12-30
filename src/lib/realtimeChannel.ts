@@ -5,6 +5,10 @@ import {
   RealtimePresenceState,
 } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import type { Database } from '@/integrations/supabase/types';
+
+/** Nome de tabela válido no schema `public` (AT.98). */
+export type TabelaPublica = keyof Database['public']['Tables'];
 
 type PgRow = Record<string, unknown>;
 export type RealtimeChangePayload = RealtimePostgresChangesPayload<PgRow>;
@@ -13,7 +17,9 @@ export type RealtimeListener = (payload: RealtimeChangePayload) => void;
 export interface PgBindSpec {
   event?: 'INSERT' | 'UPDATE' | 'DELETE' | '*';
   schema?: string;
-  table?: string;
+  // AT.98: `string` aceitava qualquer coisa — inclusive erro de digitação, que
+  // só apareceria como canal silenciosamente sem evento.
+  table?: TabelaPublica;
   filter?: string;
 }
 
@@ -21,6 +27,9 @@ interface Entry {
   channel: RealtimeChannel;
   refCount: number;
   listeners: Set<RealtimeListener>;
+  /** Ultimo status da inscricao ('SUBSCRIBED', 'CHANNEL_ERROR', ...). */
+  status: string;
+  statusListeners: Set<(status: string) => void>;
 }
 
 const registry = new Map<string, Entry>();
@@ -49,8 +58,11 @@ function buildAndSubscribe(name: string, specs: PgBindSpec[], fanout: (p: Realti
         ch = ch.on('postgres_changes', { event: '*', ...extra }, fanout);
     }
   }
-  const subscribed = ch.subscribe();
-  const entry: Entry = { channel: subscribed, refCount: 0, listeners: new Set() };
+  const entry: Entry = { channel: ch, refCount: 0, listeners: new Set(), status: 'CONNECTING', statusListeners: new Set() };
+  entry.channel = ch.subscribe((status: string) => {
+    entry.status = status;
+    entry.statusListeners.forEach((fn) => fn(status));
+  });
   registry.set(name, entry);
   return entry;
 }
@@ -73,6 +85,7 @@ function drop(name: string) {
   entry.refCount -= 1;
   if (entry.refCount <= 0) {
     entry.listeners.clear();
+    entry.statusListeners.clear();
     supabase.removeChannel(entry.channel);
     registry.delete(name);
   }
@@ -82,6 +95,11 @@ export function useRealtimeChannel(
   name: string | (() => string),
   specs: PgBindSpec[],
   onChange: RealtimeListener,
+  /**
+   * Status da inscricao, para a tela mostrar "tempo real conectado". Recebe
+   * tambem o status atual ao montar, senao quem chega depois nunca saberia.
+   */
+  onStatus?: (status: string) => void,
 ) {
   // Etapa 043 (EST-05): o nome e resolvido no render, nao dentro do efeito. Quem
   // passa `() => nome` (useNotifications, ScanHistory) cria uma funcao nova a
@@ -98,6 +116,16 @@ export function useRealtimeChannel(
       drop(resolvedName);
     };
   }, [resolvedName]); // eslint-disable-line react-hooks/exhaustive-deps -- `onChange`/`specs` sao frequentemente inline no caller; re-subscribing recriaria o canal compartilhado. A inscricao e idempotente por nome.
+
+  useEffect(() => {
+    if (!onStatus) return;
+    const entry = ensure(resolvedName, specs);
+    onStatus(entry.status);
+    entry.statusListeners.add(onStatus);
+    return () => {
+      entry.statusListeners.delete(onStatus);
+    };
+  }, [resolvedName]); // eslint-disable-line react-hooks/exhaustive-deps -- mesma razao do efeito acima
 }
 
 export function __resetRealtimeRegistryForTests() {
