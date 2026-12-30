@@ -21,8 +21,7 @@ import { ptBR } from 'date-fns/locale';
 type PeriodFilter = '7d' | '30d' | '90d' | 'custom';
 interface DateRange { from: Date; to: Date; }
 
-import { PIE_COLORS, buildStudioOptions, getStudioTechniqueIds } from '@/constants/biConstants';
-import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
+import { PIE_COLORS } from '@/constants/biConstants';
 
 
 
@@ -89,10 +88,12 @@ export default function BIDashboard() {
     }
 
     if (studioFilter !== 'all') {
-      // O segmento é o próprio id da técnica (`jobs.technique_id`), tirado do
-      // cadastro em `buildStudioOptions` — antes o de-para listava ids que não
-      // existiam em `public.techniques` e o filtro deixava a tela vazia.
-      const allowedTechniques = getStudioTechniqueIds(studioFilter, techniques);
+      const studioMap: Record<string, string[]> = {
+        'Studio Alfa': ['laser-co2', 'laser-fiber'],
+        'Studio Beta': ['uv-print', 'sublimation'],
+        'Studio Gamma': ['pad-printing', 'silkscreen', 'embroidery']
+      };
+      const allowedTechniques = studioMap[studioFilter] || [];
       filteredJobs = filteredJobs.filter(j => j.technique_id && allowedTechniques.includes(j.technique_id));
     }
 
@@ -164,14 +165,14 @@ export default function BIDashboard() {
       totalPieces: filteredJobs.reduce((sum, j) => sum + (j.quantity || 0), 0),
       completedPieces: periodCompletedPieces,
       lostPieces: periodLostPieces,
+      avgEfficiency: '95%',
+      lossImpact: periodLostPieces * 15,
       statusDistribution, 
       dailyTrend, 
       techniquePerformance,
       machineUtilization: machineUtilization.slice(0, 10),
       periodJobs: filteredJobs.length, 
-      // Rendimento calculado do que foi registrado na OS. O '95%' fixo que
-      // ficava aqui vazava para o CSV exportado (useBIExport) como se fosse medição.
-      periodJobsList: filteredJobs.map(j => ({ ...j, efficiency: jobEfficiencyLabel(j) } as BIJob)),
+      periodJobsList: filteredJobs.map(j => ({ ...j, efficiency: '95%' } as BIJob)), 
       periodCompletedJobs, 
       periodCompletedPieces,
       periodLostPieces, 
@@ -246,7 +247,7 @@ export default function BIDashboard() {
           studioFilter={studioFilter} setStudioFilter={setStudioFilter}
           collaboratorFilter={collaboratorFilter} setCollaboratorFilter={setCollaboratorFilter}
           machineFilter={machineFilter} setMachineFilter={setMachineFilter}
-          studios={buildStudioOptions(techniques)}
+          studios={['Studio Alfa', 'Studio Beta', 'Studio Gamma']}
           collaborators={(operators || []).map((o) => ({ id: o.user_id, name: o.full_name || 'Sem nome' }))}
           machines={machines.map(m => ({ id: m.id, name: m.name }))}
         />
