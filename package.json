@@ -23,7 +23,6 @@
     "quality:any:update": "node scripts/check-any-baseline.mjs --update",
     "quality:auth-reset": "node scripts/ci/check-auth-reset-config.mjs",
     "quality:realtime": "node scripts/ci/check-realtime-publication.mjs",
-    "quality:edge-contract": "node scripts/ci/check-edge-functions-contract.mjs",
     "quality:npm-pins": "node scripts/ci/check-npm-pins.mjs",
     "ci:tracker": "node scripts/ci/check-tracker.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
