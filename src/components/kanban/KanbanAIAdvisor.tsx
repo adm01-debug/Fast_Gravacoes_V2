@@ -4,39 +4,38 @@
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
 import * as React from 'react';
-import { useMemo, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { salvarLimitesDeAlerta } from '@/lib/alertThresholds';
 import {
   BrainCircuit, ArrowRight, Zap, AlertTriangle,
-  CheckCircle2, Sparkles, ChevronRight, Bell, Settings,
-  Clock, Info, LayoutList, Split, TrendingUp, ShieldCheck
-} from 'lucide-react';
+  Sparkles, ChevronRight, Bell, Settings,
+  Clock, Info, LayoutList, Split, TrendingUp } from 'lucide-react';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
   DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
 import {
   Sheet, SheetContent, SheetHeader, SheetTitle,
-  SheetDescription, SheetFooter, SheetTrigger
-} from '@/components/ui/sheet';
+  SheetDescription, SheetFooter } from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
-import { SequencingSuggestion, useSmartSequencingWithActions } from '@/features/jobs';
-import { useLoadBalancingWithActions, useBottleneckPrediction, LoadBalancingSuggestion } from '@/features/analytics';
+import { useSmartSequencingWithActions } from '@/features/jobs';
+import { useLoadBalancingWithActions, useBottleneckPrediction } from '@/features/analytics';
 
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 export function KanbanAIAdvisor() {
   const { suggestions: sequenceSuggestions, totalSavings, applySequencing, isApplying: isApplyingSequencing } = useSmartSequencingWithActions();
   const { suggestions: balancingSuggestions, applySuggestion: applyBalancingSuggestion, isApplying: isApplyingBalancing } = useLoadBalancingWithActions();
   const { alerts: bottleneckAlerts } = useBottleneckPrediction();
-  
+
   const [healthScore, setHealthScore] = useState(100);
 
   useEffect(() => {
@@ -44,10 +43,10 @@ export function KanbanAIAdvisor() {
     let score = 100;
     if (bottleneckAlerts.some(a => a.severity === 'critical')) score -= 30;
     else if (bottleneckAlerts.some(a => a.severity === 'warning')) score -= 15;
-    
+
     if (balancingSuggestions.length > 5) score -= 10;
     if (totalSavings > 120) score -= 5; // Indica que há muito setup a otimizar
-    
+
     setHealthScore(Math.max(0, score));
   }, [bottleneckAlerts, balancingSuggestions, totalSavings]);
 
@@ -96,9 +95,9 @@ export function KanbanAIAdvisor() {
               </Badge>
             </h2>
           </div>
-          
+
           <Separator orientation="vertical" className="h-4 bg-border/50" />
-          
+
           <div className="flex items-center gap-2">
             <TrendingUp className={cn(
               "h-3.5 w-3.5",
@@ -250,7 +249,7 @@ export function KanbanAIAdvisor() {
 
                   <div className="grid grid-cols-2 gap-3 items-center">
                     <div className="p-2 rounded bg-red-400/5 border border-red-400/20 text-center">
-                      <p className="text-[9px] text-muted-foreground uppercase mb-1">Origem (Sobrecarregada)</p>
+                      <p className="text-[11px] text-muted-foreground uppercase mb-1">Origem (Sobrecarregada)</p>
                       <p className="text-[10px] font-bold truncate">{s.currentMachineName}</p>
                       <p className="text-[10px] text-red-400 font-mono mt-1">{Math.round(s.currentLoad)}% Ocupação</p>
                     </div>
@@ -258,7 +257,7 @@ export function KanbanAIAdvisor() {
                       <ArrowRight className="h-4 w-4 text-muted-foreground absolute" />
                     </div>
                     <div className="p-2 rounded bg-green-400/5 border border-green-400/20 text-center">
-                      <p className="text-[9px] text-muted-foreground uppercase mb-1">Destino (Capacidade)</p>
+                      <p className="text-[11px] text-muted-foreground uppercase mb-1">Destino (Capacidade)</p>
                       <p className="text-[10px] font-bold truncate">{s.suggestedMachineName}</p>
                       <p className="text-[10px] text-green-400 font-mono mt-1">{Math.round(s.suggestedLoad)}% Ocupação</p>
                     </div>
@@ -360,10 +359,11 @@ export function KanbanAIAdvisor() {
           <DialogFooter>
             <Button variant="ghost" onClick={() => setShowSettings(false)}>Cancelar</Button>
             <Button onClick={() => {
-              try { localStorage.setItem('alert-thresholds', JSON.stringify({
+              // A.3.16: mescla com os limites de Configuracoes em vez de sobrescrever.
+              salvarLimitesDeAlerta({
                 bottleneckHigh: thresholds.bottleneckHigh,
-                bottleneckRiskMinutes: thresholds.bottleneckMedium // Sync with DroppableColumn key
-              })); } catch { /* quota exceeded */ }
+                bottleneckRiskMinutes: thresholds.bottleneckMedium, // Sync with DroppableColumn key
+              });
               toast.success("Configurações de alerta salvas!");
               setShowSettings(false);
               window.location.reload();
