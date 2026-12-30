@@ -41,8 +41,8 @@ export function useSessionManager() {
         return;
       }
 
-      if (!data.session) {
-        await signOut();
+      if (data.session) {
+        if (import.meta.env.DEV) console.log('Session refreshed successfully');
       }
     } catch (error) {
       if (import.meta.env.DEV) console.error('Session refresh error:', error);

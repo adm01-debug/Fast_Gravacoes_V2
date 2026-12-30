@@ -18,6 +18,9 @@ function sanitizeNumber(value: unknown, fallback = 0): number {
   return Math.max(0, value);
 }
 
+function clampPercentage(value: number): number {
+  return Math.min(100, Math.max(0, value));
+}
 
 export interface MachineOEE {
   machineId: string;
@@ -184,14 +187,10 @@ export function useOEE(daysBack: number = 30) {
       
       const plannedMinutes = Math.max(daysWithJobs * PLANNED_MINUTES_PER_DAY, totalEstimatedMinutes);
       
-      // AVAILABILITY = (Planned Time - Downtime) / Planned Time
-      // We'll estimate downtime based on delayed jobs and gaps in production
-      const delayedMinutes = machineJobs
-        .filter(j => j.status === 'delayed')
-        .reduce((acc, job) => acc + sanitizeNumber(job.estimated_duration, 30), 0);
-      
+      // AVAILABILITY = Operating Time / Planned Production Time
+      // If no planned time, consider 100% available
       const availability = plannedMinutes > 0 
-        ? Math.min(100, ((totalActualMinutes - (delayedMinutes * 0.5)) / plannedMinutes) * 100)
+        ? Math.min(100, (totalActualMinutes / plannedMinutes) * 100)
         : 100;
       
       // PERFORMANCE = Ideal Cycle Time / Actual Cycle Time
