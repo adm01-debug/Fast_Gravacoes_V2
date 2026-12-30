@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson, AlertTriangle } from "lucide-react";
+import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson } from "lucide-react";
 import { SafetyAlert } from './SafetyAlert';
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -70,7 +70,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
               <ReactMarkdown 
                 remarkPlugins={[remarkGfm]}
                 components={{
-                  code({ node, inline, className, children, ...props }: any) {
+                  code({ inline, className, children, ...props }: { inline?: boolean; className?: string; children?: React.ReactNode } & React.HTMLAttributes<HTMLElement>) {
                     const match = /language-(\w+)/.exec(className || '');
                     const codeContent = String(children).replace(/\n$/, '');
                     if (!inline && match && match[1] === 'mermaid') {
