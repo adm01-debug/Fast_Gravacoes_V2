@@ -3,7 +3,7 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import { useState, useEffect, useId } from 'react';
+import { useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -50,7 +50,6 @@ export function CreateScheduleModal({
   onOpenChange: propsOnOpenChange,
   schedule = null,
 }: CreateScheduleModalProps) {
-  const campoUid = useId();
   const isEditing = schedule !== null;
   const [internalOpen, setInternalOpen] = useState(false);
   const open = propsOpen !== undefined ? propsOpen : internalOpen;
@@ -127,12 +126,12 @@ export function CreateScheduleModal({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-1`}>Máquina *</Label>
+            <Label>Máquina *</Label>
             <Select
               value={formData.machine_id}
               onValueChange={(v) => setFormData(prev => ({ ...prev, machine_id: v }))}
             >
-              <SelectTrigger id={`${campoUid}-1`}>
+              <SelectTrigger>
                 <SelectValue placeholder="Selecione a máquina" />
               </SelectTrigger>
               <SelectContent>
@@ -147,7 +146,7 @@ export function CreateScheduleModal({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <Label htmlFor={`${campoUid}-2`}>Tipo de Manutenção *</Label>
+              <Label>Tipo de Manutenção *</Label>
               <MaintenanceTypesManagerDialog maintenanceTypes={maintenanceTypes} />
             </div>
             <Select
@@ -161,7 +160,7 @@ export function CreateScheduleModal({
                 }));
               }}
             >
-              <SelectTrigger id={`${campoUid}-2`}>
+              <SelectTrigger>
                 <SelectValue placeholder="Selecione o tipo" />
               </SelectTrigger>
               <SelectContent>
@@ -181,8 +180,8 @@ export function CreateScheduleModal({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-3`}>Nome da Manutenção *</Label>
-            <Input id={`${campoUid}-3`}
+            <Label>Nome da Manutenção *</Label>
+            <Input
               value={formData.name}
               onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
               placeholder="Ex: Troca de óleo, Calibração mensal..."
@@ -191,8 +190,8 @@ export function CreateScheduleModal({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-4`}>Descrição</Label>
-            <Textarea id={`${campoUid}-4`}
+            <Label>Descrição</Label>
+            <Textarea
               value={formData.description}
               onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
               placeholder="Detalhes da manutenção..."
@@ -202,8 +201,8 @@ export function CreateScheduleModal({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-5`}>Próxima Data *</Label>
-              <Input id={`${campoUid}-5`}
+              <Label>Próxima Data *</Label>
+              <Input
                 type="date"
                 value={formData.next_due_at}
                 onChange={(e) => setFormData(prev => ({ ...prev, next_due_at: e.target.value }))}
@@ -211,8 +210,8 @@ export function CreateScheduleModal({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-6`}>Intervalo (dias)</Label>
-              <Input id={`${campoUid}-6`}
+              <Label>Intervalo (dias)</Label>
+              <Input
                 type="number"
                 value={formData.interval_days}
                 onChange={(e) => setFormData(prev => ({ ...prev, interval_days: parseInt(e.target.value, 10) || 30 }))}
@@ -222,8 +221,8 @@ export function CreateScheduleModal({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-7`}>Duração Estimada (minutos)</Label>
-            <Input id={`${campoUid}-7`}
+            <Label>Duração Estimada (minutos)</Label>
+            <Input
               type="number"
               value={formData.estimated_duration_minutes}
               onChange={(e) => setFormData(prev => ({ ...prev, estimated_duration_minutes: parseInt(e.target.value, 10) || 60 }))}
