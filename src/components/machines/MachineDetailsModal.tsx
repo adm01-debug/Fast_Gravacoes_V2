@@ -1,22 +1,14 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Settings,
   Activity,
   History,
   ShieldAlert,
   Zap,
-  Info,
-  Clock,
-  Gauge
+  Info
 } from "lucide-react";
-import { useState, useCallback } from "react";
-import { useEntityAuditTrail } from "@/features/admin";
-import { useDataExport } from "@/features/admin";
-import { AuditEntryCard } from "@/features/admin/components/audit/AuditEntryCard";
-import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/features/admin/components/audit/HistoryPeriodFilter";
+import { MachineHistoryTab } from "./MachineHistoryTab";
 import { MachineReliabilityTab } from "./MachineReliabilityTab";
 import { Badge } from "@/components/ui/badge";
 import { calculateRealOEE } from "@/features/production";
@@ -37,11 +29,24 @@ interface MachineDetailsModalProps {
 }
 
 export function MachineDetailsModal({ machine, open, onOpenChange }: MachineDetailsModalProps) {
-  const { getTechniqueById } = useSchedulingData();
+  const { getTechniqueById, isLoadingTechniques } = useSchedulingData();
 
   if (!machine) return null;
 
   const technique = machine.technique_id ? getTechniqueById(machine.technique_id) : null;
+  // Técnica não resolvida não é "Não vinculada": pode estar carregando ou a
+  // consulta ter falhado. Afirmar o vínculo nesse estado é dado inventado.
+  const techniqueUnresolved = !!machine.technique_id && !technique;
+  const techniqueLabel = technique
+    ? technique.name
+    : techniqueUnresolved
+      ? (isLoadingTechniques ? 'Carregando…' : 'Indisponível')
+      : 'Não vinculada';
+  const setupLabel = technique
+    ? `${technique.setup_time} min`
+    : techniqueUnresolved && isLoadingTechniques
+      ? 'Carregando…'
+      : '—';
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -88,19 +93,9 @@ export function MachineDetailsModal({ machine, open, onOpenChange }: MachineDeta
                     <span className="text-xs text-muted-foreground flex items-center gap-1.5">
                       <Zap className="h-3 w-3" /> Setup Médio
                     </span>
-                    <span className="text-sm font-medium">{technique?.setup_time || 15} min</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-muted-foreground flex items-center gap-1.5">
-                      <Clock className="h-3 w-3" /> Turnos
+                    <span className="text-sm font-medium">
+                      {setupLabel}
                     </span>
-                    <span className="text-sm font-medium">1º e 2º</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-muted-foreground flex items-center gap-1.5">
-                      <Gauge className="h-3 w-3" /> Carga Atual
-                    </span>
-                    <span className="text-sm font-medium">Auto</span>
                   </div>
                 </div>
               </div>
@@ -109,17 +104,13 @@ export function MachineDetailsModal({ machine, open, onOpenChange }: MachineDeta
                 <p className="text-[10px] text-muted-foreground uppercase font-bold mb-2">Especificações</p>
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
-                    <span className="text-xs text-muted-foreground">Fabricante</span>
-                    <span className="text-sm font-medium">Indústria X</span>
-                  </div>
-                  <div className="flex justify-between items-center">
                     <span className="text-xs text-muted-foreground text-ellipsis overflow-hidden whitespace-nowrap mr-1">Técnica Principal</span>
                     <div className="flex items-center gap-2">
                       <div
                         className="w-2 h-2 rounded-full"
                         style={{ backgroundColor: technique?.color || '#888' }}
                       />
-                      <span className="text-sm font-medium">{technique?.name || 'Não vinculada'}</span>
+                      <span className="text-sm font-medium">{techniqueLabel}</span>
                     </div>
                   </div>
                 </div>
@@ -144,62 +135,22 @@ export function MachineDetailsModal({ machine, open, onOpenChange }: MachineDeta
   );
 }
 
-function MachineHistoryTab({ machineId }: { machineId: string }) {
-  const [period, setPeriod] = useState<HistoryPeriodValue>({ preset: 'all' });
-  const { data, isLoading, error } = useEntityAuditTrail('machines', machineId, {
-    fromDate: period.fromDate,
-    toDate: period.toDate,
-  });
-  const { exportAuditTrail } = useDataExport('machines');
-
-  const handleExport = useCallback(() => {
-    exportAuditTrail({
-      entityType: 'machines',
-      entityId: machineId,
-      fromDate: period.fromDate,
-      toDate: period.toDate,
-    }, `auditoria_maquina_${machineId.slice(0, 8)}`);
-  }, [machineId, period, exportAuditTrail]);
-
-  return (
-    <div className="mt-4">
-      <HistoryPeriodFilter
-        value={period}
-        onChange={setPeriod}
-        onExport={handleExport}
-        resultCount={data?.length}
-      />
-      {isLoading ? (
-        <div className="space-y-3">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-24 w-full" />
-        </div>
-      ) : error ? (
-        <div className="text-sm text-destructive p-4 border border-destructive/30 rounded-md bg-destructive/10">
-          Não foi possível carregar o histórico.
-        </div>
-      ) : !data || data.length === 0 ? (
-        <div className="text-sm text-muted-foreground text-center py-12 border border-dashed rounded-xl">
-          Nenhum registro encontrado no período selecionado.
-        </div>
-      ) : (
-        <ScrollArea className="h-[420px] pr-4">
-          <div className="space-y-3 pb-4">
-            {data.map((entry) => (
-              <AuditEntryCard key={entry.id} entry={entry} />
-            ))}
-          </div>
-        </ScrollArea>
-      )}
-    </div>
-  );
-}
-
 function MachineRealOEESection({ machineId }: { machineId: string }) {
-  const { jobs } = useSchedulingData();
+  const { jobs, isLoadingJobs, error } = useSchedulingData();
   const machineJobs = jobs.filter(j => j.machine_id === machineId);
-  const metrics = calculateRealOEE(machineJobs);
+  // calculateRealOEE devolve 100% em tudo quando não há job finalizado (é o
+  // contrato dele, consumido por outras telas). Aqui só se mede com base real:
+  // sem job 'finished' o painel mostra "--", como o cartão da lista.
+  const hasFinishedJob = machineJobs.some(j => j.status === 'finished');
+  const metrics = hasFinishedJob ? calculateRealOEE(machineJobs) : null;
+
+  const noDataReason = isLoadingJobs
+    ? 'Carregando apontamentos…'
+    : error
+      ? 'Não foi possível carregar os apontamentos desta máquina.'
+      : 'Sem job finalizado nesta máquina — nada a medir.';
+
+  const value = (n: number | undefined) => (metrics ? `${n}%` : '--');
 
   return (
     <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
@@ -209,26 +160,32 @@ function MachineRealOEESection({ machineId }: { machineId: string }) {
           Saúde em Tempo Real (OEE Real)
         </div>
         <Badge variant="outline" className="text-[10px] font-bold">
-          {metrics.oee}%
+          {value(metrics?.oee)}
         </Badge>
       </h4>
       <div className="grid grid-cols-3 gap-4">
         <div className="text-center">
           <p className="text-[9px] text-muted-foreground uppercase mb-1">Disponibilidade</p>
-          <p className="text-lg font-bold">{metrics.availability}%</p>
+          <p className="text-lg font-bold">{value(metrics?.availability)}</p>
         </div>
         <div className="text-center">
           <p className="text-[9px] text-muted-foreground uppercase mb-1">Performance</p>
-          <p className="text-lg font-bold">{metrics.performance}%</p>
+          <p className="text-lg font-bold">{value(metrics?.performance)}</p>
         </div>
         <div className="text-center">
           <p className="text-[9px] text-muted-foreground uppercase mb-1">Qualidade</p>
-          <p className="text-lg font-bold">{metrics.quality}%</p>
+          <p className="text-lg font-bold">{value(metrics?.quality)}</p>
         </div>
       </div>
       <div className="mt-3 pt-3 border-t border-primary/10 flex justify-between text-[10px] text-muted-foreground">
-        <span>Produção: {metrics.goodPieces} pçs</span>
-        <span>Perdas: {metrics.lostPieces} pçs</span>
+        {metrics ? (
+          <>
+            <span>Produção: {metrics.goodPieces} pçs</span>
+            <span>Perdas: {metrics.lostPieces} pçs</span>
+          </>
+        ) : (
+          <span role="status">{noDataReason}</span>
+        )}
       </div>
     </div>
   );

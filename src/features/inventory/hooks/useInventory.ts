@@ -9,7 +9,8 @@ import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { subDays, isAfter, parseISO } from 'date-fns';
 import { useMemo } from 'react';
-import { useAuth } from '@/features/auth';
+import { useAuth, useRBAC } from '@/features/auth';
+import { toInventoryItemRow, type InventoryItemFormData } from '../types/inventory.schema';
 
 
 export type InventoryCategory = 'ink' | 'screen' | 'solvent' | 'consumable' | 'other' | string;
@@ -47,6 +48,11 @@ export function useInventory() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
+  // A policy `Inventory items managed by managers/coordinators` so permite
+  // escrever com admin, manager ou coordinator. Oferecer o formulario a quem
+  // nao pode produziria erro de RLS no envio.
+  const { isAdmin, isManager, isCoordinator } = useRBAC();
+  const canManageItems = isAdmin || isManager || isCoordinator;
 
   const itemsQuery = useQuery({
     queryKey: ['inventory-items'],
@@ -75,6 +81,32 @@ export function useInventory() {
     },
   });
 
+  // Etapa 280: o catalogo era somente leitura — `InventoryPage` trazia o
+  // comentario "Botao Novo Item removido: nao havia acao/modal de criacao".
+  const createItemMutation = useMutation({
+    mutationFn: async (form: InventoryItemFormData) => {
+      // O insert volta sem erro e sem linha quando a policy esconde o registro:
+      // sem exigir o id de volta a tela confirmaria um cadastro que nao houve.
+      const { data, error } = await supabase
+        .from('inventory_items')
+        .insert([toInventoryItemRow(form)])
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhum item foi criado. Verifique sua permissão (admin, gestor ou coordenador).');
+      }
+      return data.id as string;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      toast.success('Item cadastrado. O saldo começa em zero e sobe pelas movimentações.');
+    },
+    onError: (error: unknown) => {
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao cadastrar item');
+    },
+  });
+
   const movementsQuery = useInventoryMovements();
   const movements = movementsQuery.data || [];
 
@@ -86,8 +118,42 @@ export function useInventory() {
     return { movementsCount24h: recentMovements.length, inventoryValue: totalValue };
   }, [movements, itemsQuery.data]);
 
+  // Edicao do item de catalogo (etapa 281, parte de editar). `current_stock`
+  // nao entra pelo mesmo motivo do cadastro: o saldo vem das movimentacoes.
+  const updateItemMutation = useMutation({
+    mutationFn: async ({ id, form }: { id: string; form: InventoryItemFormData }) => {
+      // Mesmo cuidado do insert: update escondido pela policy volta sem erro e
+      // sem linha, e a tela confirmaria uma edicao que nao houve.
+      const { data, error } = await supabase
+        .from('inventory_items')
+        .update(toInventoryItemRow(form))
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhum item foi alterado. Verifique sua permissão (admin, gestor ou coordenador).');
+      }
+      return data.id as string;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      toast.success('Item atualizado.');
+    },
+    onError: (error: unknown) => {
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao atualizar item');
+    },
+  });
+
   const createMovementMutation = useMutation({
     mutationFn: async (movement: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => {
+      // O gatilho do banco soma/subtrai `quantity`: uma quantidade negativa
+      // invertia o sentido da movimentacao (IN de -5 tirava 5 do saldo) e uma
+      // quantidade zero gravava um registro sem efeito.
+      if (!Number.isFinite(movement.quantity) || movement.quantity <= 0) {
+        throw new Error('Informe uma quantidade maior que zero.');
+      }
+
       // Validação de segurança: estoque insuficiente
       if (movement.type === 'OUT') {
         const { data: item, error: itemError } = await supabase
@@ -124,11 +190,20 @@ export function useInventory() {
 
   const deleteMovementMutation = useMutation({
     mutationFn: async (movementId: string) => {
-      const { error } = await supabase
+      // `delete` sem devolver a linha confirma sucesso mesmo quando a policy
+      // esconde o registro: o PostgREST apaga 0 linhas e nao devolve erro, e a
+      // tela anunciava "Movimentacao desfeita" sem ter desfeito nada. Mesmo
+      // cuidado do cadastro/edicao de item.
+      const { data, error } = await supabase
         .from('inventory_movements')
         .delete()
-        .eq('id', movementId);
+        .eq('id', movementId)
+        .select('id')
+        .maybeSingle();
       if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhuma movimentação foi desfeita. Verifique sua permissão.');
+      }
       return movementId;
     },
     onSuccess: () => {
@@ -144,36 +219,33 @@ export function useInventory() {
   const transferItemsMutation = useMutation({
     mutationFn: async ({ fromLocation, toLocation, itemIds }: { fromLocation: string, toLocation: string, itemIds: string[] }) => {
       if (!user?.id) throw new Error('Sessão expirada. Faça login novamente.');
-      if (itemIds.length === 0) return [];
+      if (itemIds.length === 0) return { itemIds, transferidos: 0 };
 
-      // Bulk UPDATE: single query instead of N individual updates
-      const { error: updateError } = await supabase
-        .from('inventory_items')
-        .update({ location: toLocation })
-        .in('id', itemIds);
-      if (updateError) throw updateError;
-
-      // Bulk INSERT: single query instead of N individual inserts
-      const movements = itemIds.map(itemId => ({
-        item_id: itemId,
-        user_id: user.id,
-        type: 'TRANSFER' as const,
-        quantity: 0,
-        from_location: fromLocation,
-        to_location: toLocation,
-        reason: `Transferência de ${fromLocation} para ${toLocation}`,
-      }));
-      const { error: movError } = await supabase.from('inventory_movements').insert(movements);
-      if (movError) throw movError;
-
-      return itemIds;
+      // F-150: o local dos itens e a movimentacao TRANSFER tem de ser gravados
+      // na mesma transacao. Feitos em duas chamadas do cliente, uma falha na
+      // segunda deixava o item noutro endereco sem historico; e um UPDATE
+      // barrado pela policy registrava transferencia que nao houve.
+      const { data, error } = await supabase.rpc(
+        'transfer_inventory_items',
+        { p_item_ids: itemIds, p_from_location: fromLocation, p_to_location: toLocation },
+      );
+      if (error) throw error;
+      return { itemIds, transferidos: Number(data ?? 0) };
     },
-    onSuccess: () => {
+    onSuccess: ({ transferidos }) => {
       queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
       queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
-      toast.success('Transferência concluída');
+      if (transferidos > 0) {
+        toast.success(transferidos === 1 ? '1 item transferido' : `${transferidos} itens transferidos`);
+      } else {
+        toast.info('Nenhum item estava no local de origem; nada foi transferido.');
+      }
     },
     onError: (error: unknown) => {
+      // A tela nao pode continuar mostrando o local antigo como verdade depois
+      // de uma falha do banco: revalida antes de avisar.
+      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
       showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao transferir itens');
     },
   });
@@ -181,6 +253,12 @@ export function useInventory() {
   return {
     items: itemsQuery.data || [],
     isLoading: itemsQuery.isLoading,
+    error: itemsQuery.error,
+    canManageItems,
+    createItem: createItemMutation.mutateAsync,
+    isCreatingItem: createItemMutation.isPending,
+    updateItem: updateItemMutation.mutateAsync,
+    isUpdatingItem: updateItemMutation.isPending,
     recordMovement: createMovementMutation.mutateAsync,
     deleteMovement: deleteMovementMutation.mutateAsync,
     transferItems: transferItemsMutation.mutateAsync,
