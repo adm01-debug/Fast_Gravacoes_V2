@@ -17,18 +17,27 @@ export default function SimulationDashboard() {
   const [progress, setProgress] = useState(0);
   const [totalScenarios, setTotalScenarios] = useState(1000);
   const [results, setResults] = useState<SimulationResult[]>([]);
+  const [simulationError, setSimulationError] = useState<string | null>(null);
 
   const handleStart = async () => {
     setIsLoading(true);
     setProgress(0);
     setResults([]);
-    
-    const res = await runSimulation(totalScenarios, 10, (current) => {
-      setProgress(Math.round((current / totalScenarios) * 100));
-    });
-    
-    setResults(res);
-    setIsLoading(false);
+    setSimulationError(null);
+
+    // Etapa 080: sem try/finally, uma falha da simulacao deixava a tela presa
+    // em "carregando" (isRunning true) e sem nenhuma explicacao ao operador.
+    try {
+      const res = await runSimulation(totalScenarios, 10, (current) => {
+        setProgress(Math.round((current / totalScenarios) * 100));
+      });
+
+      setResults(res);
+    } catch (err) {
+      setSimulationError(err instanceof Error ? err.message : 'Falha desconhecida na simulação');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const stats = {
@@ -53,7 +62,7 @@ export default function SimulationDashboard() {
       <div className="p-8 space-y-6 animate-fade-in">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl text-title font-bold">Simulador de Stress & Webhooks</h1>
+            <h1 className="text-3xl text-title font-bold">Simulador de Stress e Webhooks</h1>
             <p className="text-muted-foreground">Validação massiva de cenários de Edge Functions e Webhooks</p>
           </div>
           <div className="flex items-center gap-4">
@@ -84,6 +93,16 @@ export default function SimulationDashboard() {
               <span>{progress}%</span>
             </div>
             <Progress value={progress} className="h-2" />
+          </div>
+        )}
+
+        {simulationError && (
+          <div className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4">
+            <AlertTriangle className="h-5 w-5 text-destructive mt-0.5 shrink-0" />
+            <div className="space-y-1">
+              <p className="font-medium text-foreground">Não foi possível concluir a simulação</p>
+              <p className="text-sm text-muted-foreground">{simulationError}. Nenhum resultado foi gerado — ajuste os cenários e execute novamente.</p>
+            </div>
           </div>
         )}
 
