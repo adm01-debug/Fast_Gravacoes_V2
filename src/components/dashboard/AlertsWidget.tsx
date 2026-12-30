@@ -1,11 +1,9 @@
-import { AlertTriangle, Clock, AlertCircle, Calendar } from 'lucide-react';
+import { AlertTriangle, Clock, AlertCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { mockJobs } from '@/data/mockData';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
-import { useMemo, useState } from 'react';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { AlertScheduleModal } from './AlertScheduleModal';
+import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 interface Alert {
   id: string;
@@ -13,86 +11,84 @@ interface Alert {
   title: string;
   description: string;
   time: Date;
-  jobId?: string;
-  canSchedule?: boolean;
 }
 
+const alerts: Alert[] = [
+  {
+    id: '1',
+    type: 'delayed',
+    title: 'Job Atrasado',
+    description: 'OS-2024-0008 ultrapassou o prazo previsto em 45 min',
+    time: new Date(Date.now() - 1000 * 60 * 45),
+  },
+  {
+    id: '2',
+    type: 'conflict',
+    title: 'Conflito de Horário',
+    description: 'Máquina ST02 com sobreposição às 14:00',
+    time: new Date(Date.now() - 1000 * 60 * 15),
+  },
+  {
+    id: '3',
+    type: 'warning',
+    title: 'Baixa Ocupação',
+    description: 'Laser CO2 com apenas 23% de ocupação hoje',
+    time: new Date(Date.now() - 1000 * 60 * 120),
+  },
+];
+
 export function AlertsWidget() {
-  const { jobs, machines, refetchJobs: refetch } = useSchedulingData();
-  const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
-  const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
-
-  const alerts = useMemo(() => {
-    const alertList: Alert[] = [];
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-    jobs.filter(job => job.priority === 'urgent' && !job.scheduled_date && !['finished', 'cancelled'].includes(job.status)).forEach(job => {
-      alertList.push({ id: `urgent-${job.id}`, type: 'conflict', title: 'Urgente Sem Agendamento', description: `${job.order_number} (${job.client}) precisa ser agendado`, time: job.created_at ? new Date(job.created_at) : now, jobId: job.id, canSchedule: true });
-    });
-
-    jobs.filter(job => job.status === 'delayed').forEach(job => {
-      alertList.push({ id: `delayed-${job.id}`, type: 'delayed', title: 'Job Atrasado', description: `${job.order_number} ultrapassou o prazo previsto`, time: job.updated_at ? new Date(job.updated_at) : now });
-    });
-
-    jobs.filter(job => { if (!job.scheduled_date) return false; const jobDate = new Date(job.scheduled_date); return jobDate < today && !['finished', 'cancelled'].includes(job.status); }).forEach(job => {
-      alertList.push({ id: `overdue-${job.id}`, type: 'conflict', title: 'Job Vencido', description: `${job.order_number} passou da data agendada`, time: job.scheduled_date ? new Date(job.scheduled_date) : now });
-    });
-
-    jobs.filter(job => job.priority === 'high' && !job.scheduled_date && !['finished', 'cancelled'].includes(job.status)).forEach(job => {
-      alertList.push({ id: `high-priority-${job.id}`, type: 'warning', title: 'Alta Prioridade Sem Data', description: `${job.order_number} aguarda agendamento`, time: job.created_at ? new Date(job.created_at) : now, jobId: job.id, canSchedule: true });
-    });
-
-    const techniqueReadyCounts: Record<string, number> = {};
-    jobs.filter(job => job.status === 'ready').forEach(job => { techniqueReadyCounts[job.technique_id] = (techniqueReadyCounts[job.technique_id] || 0) + 1; });
-    Object.entries(techniqueReadyCounts).forEach(([techniqueId, count]) => {
-      if (count < 3) alertList.push({ id: `buffer-${techniqueId}`, type: 'warning', title: 'Buffer Baixo', description: `Técnica ${techniqueId} com apenas ${count} job(s) prontos`, time: now });
-    });
-
-    return alertList.slice(0, 6);
-  }, [jobs]);
-
-  const selectedJob = useMemo(() => selectedJobId ? jobs.find(j => j.id === selectedJobId) || null : null, [selectedJobId, jobs]);
-
-  const handleAlertClick = (alert: Alert) => {
-    if (alert.canSchedule && alert.jobId) { setSelectedJobId(alert.jobId); setIsScheduleModalOpen(true); }
+  const alertIcons = {
+    delayed: AlertTriangle,
+    conflict: AlertCircle,
+    warning: Clock,
   };
 
-  const alertIcons = { delayed: AlertTriangle, conflict: AlertCircle, warning: Clock };
-  const alertColors = { delayed: 'text-status-delayed bg-status-delayed/10', conflict: 'text-destructive bg-destructive/10', warning: 'text-status-ready bg-status-ready/10' };
+  const alertColors = {
+    delayed: 'text-status-delayed bg-status-delayed/10',
+    conflict: 'text-destructive bg-destructive/10',
+    warning: 'text-status-ready bg-status-ready/10',
+  };
 
   return (
-    <>
-      <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.15s]">
-        <CardHeader className="pb-2 pt-3 px-3">
-          <CardTitle className="text-sm font-display flex items-center gap-2">
-            <div className="w-6 h-6 rounded-lg bg-status-delayed/20 flex items-center justify-center"><AlertTriangle className="w-3 h-3 text-status-delayed" /></div>
-            <span className="gradient-text">Alertas</span>
-            {alerts.length > 0 && <Badge variant="outline" className="ml-auto text-[10px] h-5">{alerts.length}</Badge>}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-1.5 px-3 pb-3 max-h-[200px] overflow-y-auto scrollbar-thin">
-          {alerts.length === 0 ? (
-            <p className="text-xs text-muted-foreground text-center py-3">Nenhum alerta</p>
-          ) : (
-            alerts.slice(0, 5).map((alert) => {
-              const Icon = alertIcons[alert.type];
-              return (
-                <div key={alert.id} onClick={() => handleAlertClick(alert)} className={cn("flex items-center gap-2 p-2 rounded-lg bg-secondary/50 hover:bg-secondary/80 transition-all cursor-pointer border border-border/20", "hover:-translate-x-0.5 hover:border-primary/30", alert.canSchedule && "group")}>
-                  <div className={cn('w-6 h-6 rounded-lg flex items-center justify-center shrink-0', alertColors[alert.type])}><Icon className="w-3 h-3" /></div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium text-foreground truncate">{alert.title}</p>
-                    <p className="text-[10px] text-muted-foreground truncate">{alert.description}</p>
-                  </div>
-                  {alert.canSchedule && <Calendar className="w-3 h-3 text-primary opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />}
-                </div>
-              );
-            })
-          )}
-        </CardContent>
-      </Card>
-
-      <AlertScheduleModal open={isScheduleModalOpen} onOpenChange={setIsScheduleModalOpen} selectedJob={selectedJob} jobs={jobs} machines={machines} onScheduled={refetch} />
-    </>
+    <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.15s]">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-lg font-display flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-status-delayed/20 flex items-center justify-center animate-glow-pulse">
+            <AlertTriangle className="w-4 h-4 text-status-delayed" />
+          </div>
+          <span className="gradient-text">Alertas</span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {alerts.map((alert, index) => {
+          const Icon = alertIcons[alert.type];
+          
+          return (
+            <div 
+              key={alert.id}
+              className={cn(
+                "flex items-start gap-3 p-3 rounded-lg bg-secondary/50 hover:bg-secondary/80 transition-all cursor-pointer border border-border/20",
+                "hover:-translate-x-1 hover:border-primary/30"
+              )}
+            >
+              <div className={cn(
+                'w-8 h-8 rounded-lg flex items-center justify-center shrink-0',
+                alertColors[alert.type]
+              )}>
+                <Icon className="w-4 h-4" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-foreground">{alert.title}</p>
+                <p className="text-xs text-muted-foreground truncate">{alert.description}</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {formatDistanceToNow(alert.time, { addSuffix: true, locale: ptBR })}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </CardContent>
+    </Card>
   );
 }
