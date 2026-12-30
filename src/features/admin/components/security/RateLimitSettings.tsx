@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { useRateLimitSettings, useUpdateRateLimitSetting, useCreateRateLimitSetting, useDeleteRateLimitSetting } from '@/features/admin/hooks/useRateLimitLogs';
+import {
+  useRateLimitSettings,
+  useUpdateRateLimitSetting,
+  useCreateRateLimitSetting,
+  useDeleteRateLimitSetting
+} from '@/features/admin';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -219,7 +224,7 @@ export function RateLimitSettings() {
                   value={formData.max_requests}
                   onChange={(e) => setFormData(prev => ({
                     ...prev,
-                    max_requests: parseInt(e.target.value, 10) || 1
+                    max_requests: parseInt(e.target.value) || 1
                   }))}
                 />
               </div>
@@ -233,7 +238,7 @@ export function RateLimitSettings() {
                   value={formData.window_seconds}
                   onChange={(e) => setFormData(prev => ({
                     ...prev,
-                    window_seconds: parseInt(e.target.value, 10) || 60
+                    window_seconds: parseInt(e.target.value) || 60
                   }))}
                 />
               </div>
@@ -247,7 +252,7 @@ export function RateLimitSettings() {
                   value={formData.block_duration_minutes}
                   onChange={(e) => setFormData(prev => ({
                     ...prev,
-                    block_duration_minutes: parseInt(e.target.value, 10) || 15
+                    block_duration_minutes: parseInt(e.target.value) || 15
                   }))}
                 />
               </div>
