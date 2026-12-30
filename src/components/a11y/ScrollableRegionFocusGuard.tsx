@@ -1,5 +1,4 @@
-import { useCallback, useEffect } from "react";
-import { useThrottle } from "@/hooks/useThrottle";
+import { useEffect } from "react";
 
 /**
  * Guarda global do `scrollable-region-focusable` (axe / WCAG 2.1.1).
@@ -53,11 +52,6 @@ function sincronizar(el: HTMLElement): void {
 }
 
 export function ScrollableRegionFocusGuard() {
-  // A.18b.9: arrastar a janela dispara `resize` dezenas de vezes por segundo.
-  // O throttle segura a rajada; o timeout interno continua coalescendo o resto.
-  const aoRedimensionar = useCallback(() => {}, []);
-  const resizeThrottled = useThrottle(aoRedimensionar, 150);
-
   useEffect(() => {
     let agendado = 0;
 
@@ -71,13 +65,8 @@ export function ScrollableRegionFocusGuard() {
       agendado = window.setTimeout(varrer, 120);
     };
 
-    const aoRedimensionarJanela = () => {
-      resizeThrottled();
-      agendar();
-    };
-
     agendar();
-    window.addEventListener('resize', aoRedimensionarJanela);
+    window.addEventListener('resize', agendar);
     const observador = new MutationObserver(agendar);
     observador.observe(document.body, {
       childList: true,
@@ -91,10 +80,10 @@ export function ScrollableRegionFocusGuard() {
 
     return () => {
       window.clearTimeout(agendado);
-      window.removeEventListener('resize', aoRedimensionarJanela);
+      window.removeEventListener('resize', agendar);
       observador.disconnect();
     };
-  }, [resizeThrottled]);
+  }, []);
 
   return null;
 }

@@ -11,10 +11,7 @@ async function inventoryLoadedOrDenied(page: import('@playwright/test').Page): P
   let hasContent = false;
   let isDenied = false;
   await expect.poll(async () => {
-    // O título "Gestão de Materiais" aparece mais de uma vez na tela (cabeçalho
-    // da página e títulos internos); sem `.first()` o locator entra em strict
-    // mode e o teste falha por ambiguidade, não por regressão.
-    hasContent = await page.getByText('Gestão de Materiais').first().isVisible();
+    hasContent = await page.getByText('Gestão de Materiais').isVisible();
     isDenied = await page.getByText(/acesso negado|sem permiss[ãa]o|acesso restrito/i).first().isVisible();
     return hasContent || isDenied;
   }, { timeout: 15_000 }).toBe(true);
