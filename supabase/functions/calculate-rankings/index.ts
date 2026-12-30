@@ -17,56 +17,9 @@ serve(async (req: Request): Promise<Response> => {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-  const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-
-  // Accept CRON_API_KEY (scheduled jobs) or valid user JWT (frontend)
-  const cronApiKey = Deno.env.get("CRON_API_KEY");
-  const authHeader = req.headers.get("authorization") || req.headers.get("Authorization");
-  const providedKey = req.headers.get("x-api-key") || authHeader?.match(/^Bearer\s+(.+)$/i)?.[1];
-  const isCronKey = cronApiKey && providedKey === cronApiKey;
-  const hasBearer = authHeader?.startsWith("Bearer ");
-
-  if (!isCronKey && !hasBearer) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401,
-      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-    });
-  }
-
-  if (!isCronKey && hasBearer) {
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const userClient = createClient(supabaseUrl, anonKey);
-    const { data: { user }, error: authError } = await userClient.auth.getUser(
-      authHeader!.match(/^Bearer\s+(.+)$/i)?.[1]
-    );
-    if (authError || !user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-
-    // Restrict to admin, manager, or coordinator role
-    const serviceClient = createClient(supabaseUrl, supabaseServiceKey);
-    const { data: roleRows, error: roleError } = await serviceClient.from('user_roles')
-      .select('role').eq('user_id', user.id).in('role', ['admin', 'manager', 'coordinator']).limit(1);
-    if (roleError) {
-      console.error('[calculate-rankings] Role query error:', roleError.message);
-      return new Response(JSON.stringify({ error: 'Internal server error' }), {
-        status: 500,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-    if (!roleRows || roleRows.length === 0) {
-      return new Response(JSON.stringify({ error: 'Insufficient permissions' }), {
-        status: 403,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-  }
-
   try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     const authHeader = req.headers.get("Authorization");
@@ -144,7 +97,6 @@ serve(async (req: Request): Promise<Response> => {
         quantity,
         lost_pieces,
         machine_id,
-        operator_id,
         actual_end_time
       `)
       .eq("status", "finished")
@@ -176,14 +128,10 @@ serve(async (req: Request): Promise<Response> => {
     const operatorStats: Record<string, RankingResult> = {};
 
     (jobs || []).forEach((job) => {
-      // Only attribute jobs that have a recorded operator_id (written by updateStatus
-      // when production starts). Falling back to the current machine→operator map would
-      // silently misattribute credit when assignments change or operators share machines.
-      const operatorId = job.operator_id;
-      if (!operatorId) {
-        console.warn(`Job ${job.id} has no operator_id — skipping from rankings`);
-        return;
-      }
+      // Only attribute production to a real operator. Falling back to the
+      // machine id would fabricate phantom "operators" in the rankings.
+      const operatorId = machineToOperator[job.machine_id];
+      if (!operatorId) return;
 
       if (!operatorStats[operatorId]) {
         operatorStats[operatorId] = {

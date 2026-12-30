@@ -18,24 +18,12 @@ serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const webhookApiKey = Deno.env.get('WEBHOOK_API_KEY');
-    const authHeader = req.headers.get('authorization');
-    const providedKey = authHeader?.match(/^Bearer\s+(.+)$/i)?.[1] || req.headers.get('x-api-key');
-    const isServiceRole = providedKey === supabaseKey;
-    const isWebhookKey = webhookApiKey && providedKey === webhookApiKey;
-    if (!isServiceRole && !isWebhookKey) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-
     const resendApiKey = Deno.env.get('RESEND_API_KEY');
-
+    
     const supabase = createClient(supabaseUrl, supabaseKey);
     const payload = await req.json();
     
-    console.log('[send-tpm-email] Payload received:', payload?.event_type, 'machine_id:', payload?.record?.machine_id);
+    console.log('[send-tpm-email] Payload received:', payload);
     
     const { record, event_type } = payload;
     
@@ -75,21 +63,10 @@ serve(async (req) => {
       return new Response(JSON.stringify({ message: 'No matching subscribers for this alert' }), { status: 200 });
     }
 
-    // 3. Get subscriber emails — must paginate: default listUsers() returns only 50 rows
-    const subscriberIds = new Set(filteredSubscribers.map(s => s.user_id));
-    const emailById = new Map<string, string>();
-    const perPage = 1000;
-    for (let page = 1; ; page++) {
-      const { data: usersData, error: usersError } = await supabase.auth.admin.listUsers({ page, perPage });
-      if (usersError) throw usersError;
-      const users = usersData?.users ?? [];
-      for (const u of users) {
-        if (u.email && subscriberIds.has(u.id)) emailById.set(u.id, u.email);
-      }
-      if (users.length < perPage || emailById.size >= subscriberIds.size) break;
-    }
+    // 3. Get subscriber emails
+    const { data: users } = await supabase.auth.admin.listUsers();
     const subscriberEmails = filteredSubscribers
-      .map(s => emailById.get(s.user_id))
+      .map(s => users.users.find(u => u.id === s.user_id)?.email)
       .filter((email): email is string => !!email);
 
     if (subscriberEmails.length === 0) {
@@ -98,8 +75,8 @@ serve(async (req) => {
 
     // 4. Send email via Resend
     if (resendApiKey) {
-      const iconMap: Record<string, string> = { upcoming: '📅', due: '⚠️', overdue: '🔴', critical: '🚨' };
-      const titleMap: Record<string, string> = { upcoming: 'Manutenção Próxima', due: 'Manutenção Vencendo', overdue: 'Manutenção Atrasada', critical: 'ALERTA CRÍTICO' };
+      const iconMap = { upcoming: '📅', due: '⚠️', overdue: '🔴', critical: '🚨' };
+      const titleMap = { upcoming: 'Manutenção Próxima', due: 'Manutenção Vencendo', overdue: 'Manutenção Atrasada', critical: 'ALERTA CRÍTICO' };
 
       const htmlContent = `
         <div style="font-family: sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
