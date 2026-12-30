@@ -6,9 +6,11 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/hooks/use-toast';
 import { createAppError } from '@/lib/errorHandling';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 
 const FAVORITES_ERROR_CONTEXT = {
   fetch: { entity: 'user_favorites', operation: 'fetch' },
@@ -42,7 +44,7 @@ const AVAILABLE_SHORTCUTS: QuickFavorite[] = [
   { id: 'assistant', label: 'Assistente IA', href: '/assistant', icon: 'Bot' },
   { id: 'machines', label: 'Máquinas', href: '/machines', icon: 'Printer' },
   { id: 'operators', label: 'Operadores', href: '/operators', icon: 'Users' },
-  { id: 'new-job', label: 'Novo Agendamento', href: '/new-job', icon: 'Plus' },
+  { id: 'new-job', label: 'Novo Agendamento', href: ROUTE_PATHS.newJob, icon: 'Plus' },
 ];
 
 const MAX_FAVORITES = 6;
@@ -60,7 +62,7 @@ export function useQuickFavorites() {
   // por substituicao, a primeira edicao depois de uma falha SOBRESCREVIA os
   // favoritos reais da pessoa. Agora o erro sobe, a consulta fica em `isError`
   // e nenhuma gravacao parte de um estado inventado.
-  const { data: dbFavorites, isLoading, isFetched, isSuccess, error: favoritesError } = useQuery({
+  const { data: dbFavorites, isLoading, isFetched, isSuccess, isError, error: favoritesError, refetch: refetchFavorites } = useQuery({
     queryKey: ['user-favorites', user?.id],
     queryFn: async () => {
       if (!user?.id) return DEFAULT_FAVORITES;
@@ -142,40 +144,27 @@ export function useQuickFavorites() {
     setHasMigrated(true);
   }, [user?.id, isFetched, dbFavorites, hasMigrated, queryClient]);
 
-  // Real-time subscription for cross-tab/device sync
-  useEffect(() => {
-    if (!user?.id) return;
-
-    const channel = supabase
-      .channel(`user-favorites-${user.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'user_favorites',
-          filter: `user_id=eq.${user.id}`,
-        },
-        (payload) => {
-          if (payload.new && 'favorites' in payload.new) {
-            queryClient.setQueryData(
-              ['user-favorites', user.id],
-              payload.new.favorites as unknown as QuickFavorite[]
-            );
-            toast({
-              title: '🔄 Favoritos atualizados',
-              description: 'Seus atalhos foram sincronizados de outro dispositivo.',
-              duration: 3000,
-            });
-          }
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [user?.id, queryClient]);
+  // Canal compartilhado (registry): a barra de atalhos existe em varias telas
+  // ao mesmo tempo e cada copia abria um canal proprio por usuario.
+  useRealtimeChannel(
+    user?.id ? `user-favorites-${user.id}` : 'user-favorites-anonimo',
+    user?.id
+      ? [{ event: '*', table: 'user_favorites', filter: `user_id=eq.${user.id}` }]
+      : [],
+    (payload) => {
+      const linha = payload.new as Record<string, unknown> | undefined;
+      if (!user?.id || !linha || !('favorites' in linha)) return;
+      queryClient.setQueryData(
+        ['user-favorites', user.id],
+        linha.favorites as unknown as QuickFavorite[]
+      );
+      toast({
+        title: '🔄 Favoritos atualizados',
+        description: 'Seus atalhos foram sincronizados de outro dispositivo.',
+        duration: 3000,
+      });
+    },
+  );
 
   // Com a leitura em erro `dbFavorites` e undefined: a barra fica vazia em vez
   // de mostrar atalhos que podem nao ser os da pessoa.
@@ -278,6 +267,8 @@ export function useQuickFavorites() {
     favorites,
     /** Etapa 102: a tela precisa distinguir "sem favoritos" de "nao carregou". */
     error: favoritesError,
+    /** Etapa 102 / A.18.147: permite recarregar sem sair da tela. */
+    retryLoad: refetchFavorites,
     availableShortcuts: AVAILABLE_SHORTCUTS,
     addFavorite,
     removeFavorite,
@@ -287,5 +278,7 @@ export function useQuickFavorites() {
     maxFavorites: MAX_FAVORITES,
     isLoading,
     isSyncing: isSyncing || saveMutation.isPending,
+    /** A.18.147: verdadeiro quando a leitura falhou e nao ha base confiavel. */
+    isLoadFailed: isError || !isSuccess,
   };
 }
