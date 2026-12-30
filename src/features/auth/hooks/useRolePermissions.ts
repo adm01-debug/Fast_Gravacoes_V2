@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { logger } from '@/lib/logger';
 import { type AppRole } from '../index';
 import { ROLE_PERMISSIONS } from './useRBAC';
 
@@ -21,7 +22,7 @@ export function useRolePermissions(role: AppRole | null) {
       if (error) throw error;
       setPermissions((data || []).map(p => p.permission));
     } catch (error: unknown) {
-      console.error('Error fetching permissions:', error);
+      logger.error('Error fetching permissions', error, 'useRolePermissions');
       // Fallback to static permissions from useRBAC
       if (selectedRole && ROLE_PERMISSIONS[selectedRole]) {
         setPermissions(ROLE_PERMISSIONS[selectedRole]);
@@ -51,13 +52,15 @@ export function useRolePermissions(role: AppRole | null) {
         if (error) throw error;
         setPermissions(prev => prev.filter(p => p !== permissionStr));
       } else {
+        const [resource, action = 'read'] = permissionStr.split(':');
         const { error } = await supabase
           .from('role_permissions')
-          .insert({ 
-            role: targetRole, 
+          .insert({
+            role: targetRole,
             permission: permissionStr,
-            resource: permissionStr.split(':')[0]
-          } as any);
+            resource,
+            action,
+          });
         if (error) throw error;
         setPermissions(prev => [...prev, permissionStr]);
       }
