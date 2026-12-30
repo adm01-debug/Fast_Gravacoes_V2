@@ -1,11 +1,12 @@
 import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { defectTriageResolver } from '../types/defectPhotoRef';
 import {
+  defectTriageFormSchema,
   DEFECT_TYPE_LABELS,
   SEVERITY_LABELS,
   DECISION_LABELS,
@@ -32,9 +33,7 @@ interface Props {
 export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
   const [uploading, setUploading] = useState(false);
   const form = useForm<DefectTriageFormInput, unknown, DefectTriageForm>({
-    // Resolver local: o esquema compartilhado reprova o caminho do storage
-    // devolvido pelo upload (packaging.schema.ts:66) com "Invalid URL".
-    resolver: defectTriageResolver,
+    resolver: zodResolver(defectTriageFormSchema),
     defaultValues: {
       quantity: 1,
       defect_type: 'other',

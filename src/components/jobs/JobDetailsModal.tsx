@@ -41,7 +41,6 @@ import { JobTraceabilityTab } from "./JobTraceabilityTab";
 import { JobQualityTab } from "./JobQualityTab";
 import { JobLossesTab } from "./JobLossesTab";
 import { JobInstructionsTab } from "./JobInstructionsTab";
-import { JobTechnicalSheetLink } from "./JobTechnicalSheetLink";
 import { JobInfoGrid } from "./JobInfoGrid";
 import { JobQuickActions } from "./JobQuickActions";
 import { useState, useCallback, useEffect } from "react";
@@ -525,7 +524,6 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
           </TabsContent>
 
           <TabsContent value="instructions">
-            <JobTechnicalSheetLink jobId={job.id} techniqueId={job.technique_id} />
             <JobInstructionsTab techniqueId={job.technique_id} productCategoryId={job.product_category_id} />
           </TabsContent>
 
