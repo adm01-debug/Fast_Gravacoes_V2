@@ -19,10 +19,9 @@ import { useNotificationSounds } from '@/features/notifications';
 import { useNotifications } from '@/features/notifications';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { NotificationStatsCards } from '@/features/notifications/components/NotificationStatsCards';
 import { NotificationsList } from '@/features/notifications/components/NotificationsList';
-import { useUrlState } from '@/hooks/useUrlState';
 
 interface MaintenanceAlert {
   id: string; alert_type: string; message: string; is_resolved: boolean; is_read: boolean;
@@ -59,12 +58,10 @@ const MARCADOR_INTERNO = 'cron_email_sent';
 const ALERTA_DE_ROTINA = /^cron_/;
 
 const NotificationsPage = () => {
-  // A.18.149: aba, busca, severidade e periodo ficam na URL — recarregar ou
-  // mandar o link para outra pessoa abre a mesma visao.
-  const [activeTab, setActiveTab] = useUrlState('aba', 'all');
-  const [searchQuery, setSearchQuery] = useUrlState('q');
-  const [severityFilter, setSeverityFilter] = useUrlState('severidade', 'all');
-  const [dateRange, setDateRange] = useUrlState('periodo', '7');
+  const [activeTab, setActiveTab] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [severityFilter, setSeverityFilter] = useState('all');
+  const [dateRange, setDateRange] = useState('7');
   const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
   const [newNotificationsCount, setNewNotificationsCount] = useState(0);
   const [userId, setUserId] = useState<string | null>(null);
@@ -195,26 +192,28 @@ const NotificationsPage = () => {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6">
-        <PageHeader
-          showBreadcrumbs={false}
-          title="Central de Notificações"
-          description="Histórico unificado de alertas, predições e resumos"
-          actions={
-            <div className="flex flex-wrap items-center justify-end gap-2">
+        <Breadcrumbs />
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-3xl text-title font-bold"><span className="gradient-text">Central de Notificações</span></h1>
+            <div className="flex items-center gap-2">
+              <p className="text-muted-foreground">Histórico unificado de alertas, predições e resumos</p>
               <Badge variant={isRealtimeConnected ? "secondary" : "outline"} className={cn("gap-1 text-xs", isRealtimeConnected ? "bg-green-500/20 text-green-600 border-green-500/30" : "text-muted-foreground")}>
                 {isRealtimeConnected ? <><Wifi className="h-3 w-3" />Ao vivo</> : <><WifiOff className="h-3 w-3" />Offline</>}
               </Badge>
               {newNotificationsCount > 0 && <Badge variant="destructive" className="animate-pulse">{newNotificationsCount} nova{newNotificationsCount > 1 ? 's' : ''}</Badge>}
-              <Button variant="outline" size="sm" onClick={() => markAllAsRead()} className="gap-2">
-                <CheckCircle2 className="h-4 w-4" /> Marcar lidas
-              </Button>
-              {permission !== 'granted' && <Button variant="outline" size="sm" onClick={requestPermission} className="gap-2"><Bell className="h-4 w-4" />Ativar Push</Button>}
-              <Button variant="outline" size="sm" onClick={() => { setNewNotificationsCount(0); handleRefreshAll(); }} disabled={isLoading || isSummaryLoading} className="gap-2">
-                <RefreshCw className={cn("h-4 w-4", (isLoading || isSummaryLoading) && "animate-spin")} />Atualizar
-              </Button>
             </div>
-          }
-        />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" onClick={() => markAllAsRead()} className="gap-2">
+              <CheckCircle2 className="h-4 w-4" /> Marcar lidas
+            </Button>
+            {permission !== 'granted' && <Button variant="outline" size="sm" onClick={requestPermission} className="gap-2"><Bell className="h-4 w-4" />Ativar Push</Button>}
+            <Button variant="outline" size="sm" onClick={() => { setNewNotificationsCount(0); handleRefreshAll(); }} disabled={isLoading || isSummaryLoading} className="gap-2">
+              <RefreshCw className={cn("h-4 w-4", (isLoading || isSummaryLoading) && "animate-spin")} />Atualizar
+            </Button>
+          </div>
+        </div>
 
         <NotificationStatsCards stats={stats} />
 
