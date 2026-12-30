@@ -60,25 +60,25 @@ export function AIPredictionValidationModal({ open, onOpenChange, items, movemen
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card className="bg-primary/5 border-primary/20">
               <CardContent className="pt-4">
-                <p className="text-xs uppercase font-bold text-muted-foreground">Itens com previsão</p>
+                <p className="text-[10px] uppercase font-bold text-muted-foreground">Itens com previsão</p>
                 <p className="text-3xl font-black text-primary">{coverage}%</p>
-                <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+                <div className="flex items-center gap-1 text-[10px] text-muted-foreground mt-1">
                   <TrendingUp className="h-3 w-3" /> {withCoverage} de {totalItems} itens com consumo médio medido
                 </div>
               </CardContent>
             </Card>
             <Card className="bg-muted/50">
               <CardContent className="pt-4">
-                <p className="text-xs uppercase font-bold text-muted-foreground">Consumo por item / dia</p>
+                <p className="text-[10px] uppercase font-bold text-muted-foreground">Consumo por item / dia</p>
                 <p className="text-3xl font-black">{formatarNumero(consumptionPerItemPerDay, 2)}</p>
-                <p className="text-xs text-muted-foreground mt-1">Média real das saídas nos últimos {windowDays} dias</p>
+                <p className="text-[10px] text-muted-foreground mt-1">Média real das saídas nos últimos {windowDays} dias</p>
               </CardContent>
             </Card>
             <Card className="bg-muted/50">
               <CardContent className="pt-4">
-                <p className="text-xs uppercase font-bold text-muted-foreground">Saídas analisadas</p>
+                <p className="text-[10px] uppercase font-bold text-muted-foreground">Saídas analisadas</p>
                 <p className="text-3xl font-black">{analyzed}</p>
-                <p className="text-xs text-muted-foreground mt-1">Movimentações de saída no período</p>
+                <p className="text-[10px] text-muted-foreground mt-1">Movimentações de saída no período</p>
               </CardContent>
             </Card>
           </div>
@@ -102,7 +102,7 @@ export function AIPredictionValidationModal({ open, onOpenChange, items, movemen
                </div>
 
                <div className="space-y-2">
-                  <div className="flex justify-between text-xs font-bold uppercase text-muted-foreground">
+                  <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground">
                     <span>Cobertura da Previsão</span>
                     <span className="text-primary">{coverage}%</span>
                   </div>
@@ -111,7 +111,7 @@ export function AIPredictionValidationModal({ open, onOpenChange, items, movemen
 
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                   <div className={cn("p-3 rounded-lg border", semPrevisao.length === 0 ? "bg-success/5 border-success/20" : "bg-warning/5 border-warning/20")}>
-                    <p className={cn("text-xs font-bold uppercase", semPrevisao.length === 0 ? "text-success" : "text-warning")}>Itens sem previsão</p>
+                    <p className={cn("text-[10px] font-bold uppercase", semPrevisao.length === 0 ? "text-success" : "text-warning")}>Itens sem previsão</p>
                     <p className="text-[11px] text-muted-foreground mt-1">
                       {semPrevisao.length === 0
                         ? `Todos os itens ativos têm consumo médio e cobertura de estoque calculados.`
@@ -119,7 +119,7 @@ export function AIPredictionValidationModal({ open, onOpenChange, items, movemen
                     </p>
                   </div>
                   <div className={cn("p-3 rounded-lg border", ruptura.length === 0 ? "bg-success/5 border-success/20" : "bg-destructive/5 border-destructive/20")}>
-                    <p className={cn("text-xs font-bold uppercase", ruptura.length === 0 ? "text-success" : "text-destructive")}>Risco de Ruptura</p>
+                    <p className={cn("text-[10px] font-bold uppercase", ruptura.length === 0 ? "text-success" : "text-destructive")}>Risco de Ruptura</p>
                     <p className="text-[11px] text-muted-foreground mt-1">
                       {ruptura.length === 0
                         ? "Nenhum item ativo abaixo do estoque mínimo."

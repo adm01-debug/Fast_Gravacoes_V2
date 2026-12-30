@@ -111,7 +111,7 @@ export function OEEOverviewTab({ data, currentBenchmark }: OEEOverviewTabProps) 
                       {data.maintenanceAlerts.map((alert, idx) => (
                         <div key={idx} className="p-3 rounded-lg bg-background/50 border border-border/50 group hover:border-primary/20 transition-all">
                           <div className="flex justify-between items-start mb-1">
-                            <span className="text-xs font-black uppercase text-primary">{alert.machineName}</span>
+                            <span className="text-[10px] font-black uppercase text-primary">{alert.machineName}</span>
                             <Badge variant={alert.severity === 'high' ? 'destructive' : 'outline'} className="text-[11px] h-4">
                               {alert.severity.toUpperCase()}
                             </Badge>
@@ -144,21 +144,21 @@ export function OEEOverviewTab({ data, currentBenchmark }: OEEOverviewTabProps) 
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div className="space-y-2">
-                        <div className="flex justify-between text-xs font-black uppercase">
+                        <div className="flex justify-between text-[10px] font-black uppercase">
                           <span>Perda Disponibilidade</span>
                           <span className="text-destructive">{data.availabilityLosses.toFixed(1)}%</span>
                         </div>
                         <Progress value={data.availabilityLosses} className="h-1 bg-muted/50" variant="destructive" />
                       </div>
                       <div className="space-y-2">
-                        <div className="flex justify-between text-xs font-black uppercase">
+                        <div className="flex justify-between text-[10px] font-black uppercase">
                           <span>Perda Performance</span>
                           <span className="text-indicator-warning">{data.performanceLosses.toFixed(1)}%</span>
                         </div>
                         <Progress value={data.performanceLosses} className="h-1 bg-muted/50" variant="warning" />
                       </div>
                       <div className="space-y-2">
-                        <div className="flex justify-between text-xs font-black uppercase">
+                        <div className="flex justify-between text-[10px] font-black uppercase">
                           <span>Perda Qualidade</span>
                           <span className="text-accent-purple">{data.qualityLosses.toFixed(1)}%</span>
                         </div>
