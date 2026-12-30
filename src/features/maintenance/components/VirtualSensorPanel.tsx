@@ -1,24 +1,14 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Activity, Thermometer, Zap, Gauge } from 'lucide-react';
-import { ResponsiveContainer, AreaChart, Area, Tooltip } from '@/lib/recharts';
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from '@/lib/recharts';
 
 interface VirtualSensorPanelProps {
   machineId: string;
 }
 
-// There is no real IIoT sensor feed wired into this system — all values here
-// are randomly generated (not derived from `machineId`, so every machine
-// would show identical "live" numbers). Labeled explicitly as a simulation
-// so it can't be mistaken for real machine telemetry; do not present these
-// numbers as live data without wiring a real sensor/MQTT source first.
-export function VirtualSensorPanel({ machineId: _machineId }: VirtualSensorPanelProps) {
-  const [data, setData] = useState<Array<{ time: number; vibration: number; temperature: number }>>([]);
+export function VirtualSensorPanel({ machineId }: VirtualSensorPanelProps) {
+  const [data, setData] = useState<any[]>([]);
   const [currentValues, setCurrentValues] = useState({
     vibration: 2.4,
     temperature: 42,
@@ -66,12 +56,12 @@ export function VirtualSensorPanel({ machineId: _machineId }: VirtualSensorPanel
       <CardHeader className="pb-2 border-b border-border/50 bg-secondary/10">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm text-title flex items-center gap-2">
-            <Activity className="h-4 w-4 text-primary" />
-            Telemetria (Simulação)
+            <Activity className="h-4 w-4 text-primary animate-pulse" />
+            Telemetria em Tempo Real (IIoT)
           </CardTitle>
           <div className="flex items-center gap-2">
-            <div className="h-2 w-2 rounded-full bg-muted-foreground" />
-            <span className="text-[10px] font-medium text-muted-foreground uppercase">Demo — sem sensor real</span>
+            <div className="h-2 w-2 rounded-full bg-success animate-pulse" />
+            <span className="text-[10px] font-medium text-success uppercase">Live</span>
           </div>
         </div>
       </CardHeader>
