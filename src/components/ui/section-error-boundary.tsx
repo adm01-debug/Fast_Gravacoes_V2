@@ -1,4 +1,4 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { Button } from './button';
 import { logger } from '@/lib/logger';
@@ -24,6 +24,7 @@ interface State {
  * so the rest of the page remains functional.
  */
 export class SectionErrorBoundary extends Component<Props, State> {
+  public static readonly displayName = 'SectionErrorBoundary';
   constructor(props: Props) {
     super(props);
     this.state = { hasError: false, error: null };

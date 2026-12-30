@@ -2,7 +2,7 @@ import { useOperatorRankings } from '@/features/production';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Trophy, Medal, Star, TrendingUp, Package, Gauge, ShieldCheck } from 'lucide-react';
+import { Trophy, Medal, Package, Gauge, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useState } from 'react';
@@ -100,7 +100,7 @@ export function OperatorLeaderboard() {
 
                 <div className="text-right">
                   <p className="text-xl font-black text-primary leading-none">{ranking.totalPoints}</p>
-                  <p className="text-[8px] uppercase font-bold text-muted-foreground tracking-tighter mt-1">Pontos Totais</p>
+                  <p className="text-[11px] uppercase font-bold text-muted-foreground tracking-tighter mt-1">Pontos Totais</p>
                 </div>
               </div>
             ))}
