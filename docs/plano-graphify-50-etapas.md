@@ -392,7 +392,7 @@ Evidência: `test-contract-map.json` e fixture de imports/contratos; resolução
 ### Etapa 31 — Validar extração SQL histórica [P]
 
 Responsável: backend/DBA. Dependência: 11, 26.
-1. Instalar parser SQL e medir representação das migrations atuais.
+1. Instalar parser SQL e medir representação das 218 migrations atuais.
 2. Relacionar tabelas, funções e triggers quando o parser reconhecer a construção.
 3. Testar PL/pgSQL, SQL dinâmico e objetos condicionais.
 4. Distinguir CREATE, ALTER, DROP e ordem temporal.
@@ -511,7 +511,7 @@ Evidência: `journey-views.json` oferece filtros estáticos para auth, produçã
 
 ## E. CI, automação e homologação
 
-### Etapa 41 — Executar validação estrutural no CI [I]
+### Etapa 41 — Executar validação estrutural no CI [P]
 
 Responsável: plataforma. Dependência: 20–25.
 1. Criar workflow dedicado com actions pinadas por SHA.
@@ -521,11 +521,9 @@ Responsável: plataforma. Dependência: 20–25.
 5. Executar em uma PR real e registrar o SHA validado.
 
 Checkpoint: workflow remoto passa sobre o commit exato; configuração local não basta.
-Evidência: `graphify.yml` verde no GitHub (runs 37356507967–37360559734 sobre o
-HEAD do PR #85, 2026-10-05); exigência nas proteções de branch segue pendente
-(item "Ainda não certificado" da VALIDACAO).
+Evidência: workflow entregue; run remoto pendente.
 
-### Etapa 42 — Criar comparação entre base e PR [I]
+### Etapa 42 — Criar comparação entre base e PR [P]
 
 Responsável: plataforma e arquitetura. Dependência: 38, 41.
 1. Gerar snapshots separados de base/head.
@@ -535,7 +533,7 @@ Responsável: plataforma e arquitetura. Dependência: 38, 41.
 5. Produzir relatório de impacto com evidência de ambos os lados.
 
 Checkpoint: alteração, renomeação e exclusão conhecidas produzem diffs corretos.
-Evidência: `graph:diff -- --baseline outro/graph.json`, teste de diff idêntico e step `Diff graph against PR base` no `graphify.yml` — builda o grafo do merge-base via worktree (`fetch-depth: 0`) e difa nós/arestas contra o head, em modo informativo (não bloqueia merge). Casos de rename/exclusão são cobertos pelos testes unitários de `quality.graph_diff`; exercício remoto contínuo em todo PR que toca o corpus.
+Evidência: `graph:diff -- --baseline outro/graph.json` e teste de diff idêntico; integração com snapshots base/head do GitHub e casos de rename/exclusão pendem de CI remoto.
 
 ### Etapa 43 — Definir ratchets de arquitetura [P]
 
@@ -561,12 +559,6 @@ Responsável: experiência de desenvolvimento. Dependência: 17, 41.
 Checkpoint: dez commits/edições de teste não duplicam processos nem atrapalham commits.
 Evidência: ensaio em checkout isolado; automação não ativada nesta baseline.
 
-**Decisão (22/12/2026) — etapa encerrada como "não aplicável".** O build do grafo roda no
-CI (`graphify.yml`) a cada PR/push que toca os paths do grafo, e não localmente a cada commit.
-Não há hook pós-commit do Graphify; os hooks que existem são os da automação local
-(`npm run automation:install-hooks`). Construir watcher/hook local agora só duplicaria o custo
-do build sem mudar o resultado do PR. Estado real: `docs/graphify/VALIDACAO.md`.
-
 ### Etapa 45 — Medir utilidade e economia [P]
 
 Responsável: QA e arquitetura. Dependência: 26, 40–42.
@@ -591,11 +583,7 @@ Responsável: plataforma. Dependência: 21–25, 45.
 Checkpoint: cliente autorizado consulta o snapshot atual sem ampliar acesso ao sistema.
 Evidência: configuração revisada e teste de conexão; não instalado implicitamente.
 
-**Decisão (26/12/2026) — descartada.** O passo 1 foi respondido: os comandos `graph:*` e os dois
-hooks `PreToolUse` de `.claude/settings.json` (`hook-guard search` e `hook-guard read`) já atendem
-aos agentes. Não há `.mcp.json` nem dependência MCP no repositório, e nada será instalado.
-
-### Etapa 47 — Versionar evolução e rollback da ferramenta [I]
+### Etapa 47 — Versionar evolução e rollback da ferramenta [P]
 
 Responsável: plataforma. Dependência: 05, 20, 41.
 1. Atualizar versão somente em mudança isolada.
@@ -605,7 +593,7 @@ Responsável: plataforma. Dependência: 05, 20, 41.
 5. Ensaiar retorno à versão anterior com reconstrução das saídas.
 
 Checkpoint: upgrade e retorno exercitados sem depender de grafo gerado por outra versão.
-Evidência: ensaio completo em 02/10/2026 — upgrade isolado 0.9.48→0.9.77 (lock regerado, build com +722/−63 nós e +9.027/−75 arestas) seguido de rollback que reproduziu a baseline preservada com `graph:diff` 0/0. Detalhes em `docs/graphify/VALIDACAO.md` ("Ensaio de upgrade/rollback"). Adoção da 0.9.77 segue decisão pendente: altera as métricas do ratchet e exige revisão da baseline.
+Evidência: procedimento inicial documentado; ensaio de upgrade/rollback pendente.
 
 ### Etapa 48 — Homologar uso por outro desenvolvedor [F]
 
