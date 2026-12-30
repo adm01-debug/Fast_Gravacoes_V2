@@ -3,7 +3,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-import { authenticate } from "../_shared/auth.ts";
+import { authenticate, type UserClient } from "../_shared/auth.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 // Conhecimento técnico por técnica
 const techniqueKnowledge: Record<string, string> = {
@@ -409,7 +410,41 @@ const MAX_MESSAGES = 40;
 const MAX_MESSAGE_CHARS = 8000;
 const MAX_CUSTOM_KNOWLEDGE_CHARS = 20000;
 
-serve(async (req) => {
+// Teto de custo: cada pergunta vira uma chamada paga ao gateway de IA, e
+// autenticar sozinho não limita nada (um usuário logado podia fazer milhares
+// de perguntas). Janela fixa por USUÁRIO — nunca por IP: na fábrica vários
+// operadores saem pelo mesmo endereço e um limite por IP puniria o turno todo.
+const RATE_LIMIT_MAX = 30;
+const RATE_LIMIT_WINDOW_SECONDS = 3600;
+
+export interface HandlerDeps {
+  /** Injeção para teste: cliente de usuário usado por `authenticate`. */
+  createUserClient?: (url: string, anonKey: string, authHeader: string) => UserClient;
+  /** Injeção para teste: cliente service_role que conta em `rate_limit_logs`. */
+  // deno-lint-ignore no-explicit-any
+  createAdminClient?: () => any;
+}
+
+const ROLES_DO_CLIENTE: ReadonlySet<string> = new Set(["user", "assistant"]);
+
+/** Filtra o histórico recebido: só `user`/`assistant` com `content` string
+ * seguem para o gateway. Qualquer outro papel (system, tool, developer) ou
+ * formato inválido é descartado em silêncio. */
+export function normalizarMensagens(
+  messages: unknown[],
+): { role: "user" | "assistant"; content: string }[] {
+  const saida: { role: "user" | "assistant"; content: string }[] = [];
+  for (const bruta of messages) {
+    if (!bruta || typeof bruta !== "object") continue;
+    const { role, content } = bruta as { role?: unknown; content?: unknown };
+    if (typeof role !== "string" || !ROLES_DO_CLIENTE.has(role)) continue;
+    if (typeof content !== "string") continue;
+    saida.push({ role: role as "user" | "assistant", content });
+  }
+  return saida;
+}
+
+export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
@@ -428,10 +463,31 @@ serve(async (req) => {
       supabaseAnonKey: Deno.env.get("SUPABASE_ANON_KEY")!,
       requestId,
       corsHeaders: cors,
-    });
+    }, { createUserClient: deps.createUserClient });
     if (!auth.ok) {
       log.warn("auth.rejected");
       return auth.response;
+    }
+
+    // Teto por usuário, logo após a autenticação e ANTES de qualquer chamada
+    // paga: 30 perguntas/hora por pessoa.
+    const supabaseAdmin = deps.createAdminClient
+      ? deps.createAdminClient()
+      : createClient(
+        Deno.env.get("SUPABASE_URL") ?? "",
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      );
+    const rateLimited = await checkRateLimit(supabaseAdmin, {
+      endpoint: "technical-assistant",
+      identity: { userId: auth.ctx.userId, email: auth.ctx.email },
+      max: RATE_LIMIT_MAX,
+      windowSeconds: RATE_LIMIT_WINDOW_SECONDS,
+      corsHeaders: cors,
+      requestId,
+    });
+    if (rateLimited) {
+      log.warn("rate_limited", { userId: auth.ctx.userId });
+      return rateLimited;
     }
 
     const body = await req.json().catch(() => null);
@@ -466,6 +522,17 @@ serve(async (req) => {
       );
     }
 
+    // O cliente fala como user/assistant e nada mais: um `role: "system"` no
+    // corpo entra DEPOIS do prompt do sistema e passa a mandar no modelo, e um
+    // `role: "tool"` injeta resultado de ferramenta que nunca rodou.
+    const mensagensDoCliente = normalizarMensagens(messages);
+    if (!mensagensDoCliente.some((m) => m.role === "user")) {
+      return new Response(
+        JSON.stringify({ error: "'messages' must contain at least one user message" }),
+        { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
+      );
+    }
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
     if (!LOVABLE_API_KEY) {
@@ -473,8 +540,8 @@ serve(async (req) => {
     }
 
     // Detectar técnica na última mensagem do usuário
-    const lastUserMessage = messages.filter((m: any) => m && m.role === 'user').pop();
-    const detectedTechniques = lastUserMessage && typeof lastUserMessage.content === 'string'
+    const lastUserMessage = mensagensDoCliente.filter((m) => m.role === "user").pop();
+    const detectedTechniques = lastUserMessage
       ? detectTechnique(lastUserMessage.content)
       : [];
 
@@ -508,7 +575,7 @@ serve(async (req) => {
             role: "system",
             content: systemPrompt + contextualKnowledge
           },
-          ...messages,
+          ...mensagensDoCliente,
         ],
         stream: true,
       }),
@@ -545,4 +612,7 @@ serve(async (req) => {
       headers: { ...cors, "Content-Type": "application/json" },
     });
   }
-});
+};
+
+// Lambda em volta: `serve` passa ConnInfo no 2º argumento, que não é HandlerDeps.
+if (import.meta.main) serve((req) => handler(req));

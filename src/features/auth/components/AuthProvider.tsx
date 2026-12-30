@@ -7,7 +7,9 @@ import { useDeviceDetection } from '@/hooks/useDeviceDetection';
 import { toast } from 'sonner';
 import { AuthService } from '../services/authService';
 import { logger } from '@/lib/logger';
+import { logSecurityEvent } from '@/features/admin/hooks/useSecurityEvents';
 import { offlineStorage } from '@/lib/offlineStorage';
+import { assinarSaidaDeSessao, publicarSaidaDeSessao } from '@/lib/crossTabSync';
 import {
   AuthContext,
   type AuthContextType,
@@ -97,6 +99,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // T4: marca sessão criada pelo fluxo password (já passou pelo gate no signIn).
   // Sessões sem essa marca (OAuth, restauração) são re-gateadas no onAuthStateChange.
   const passwordSignInRef = useRef(false);
+  // A.15.9: saida de sessao iniciada em OUTRA aba. O BroadcastChannel e o
+  // localStorage do Supabase nao tem ordem garantida entre si, entao cada
+  // caminho precisa poder avisar sozinho (os dois refs evitam aviso duplo).
+  const saidaDeOutraAbaRef = useRef(false);
+  const saidaSemAvisoRef = useRef(false);
+  const avisoDeSaidaRef = useRef(false);
   // XyDD/YE4M/YE5U: user.id das sessões que JÁ passaram pelo gate (password ou
   // re-gate aprovado). O SDK re-emite SIGNED_IN no tab refocus
   // (_recoverAndRefresh) e o refresh de token troca o access_token — chavear
@@ -238,6 +246,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [user, updateActivity, isSessionActive, refreshSession]);
 
+  // A.15.9: outra aba encerrou a sessao. Se o SIGNED_OUT daqui ainda nao
+  // chegou, a marca resolve; se ja chegou, o aviso sai agora.
+  useEffect(() => {
+    return assinarSaidaDeSessao(() => {
+      saidaDeOutraAbaRef.current = true;
+      if (saidaSemAvisoRef.current) avisarSaidaEmOutraAba();
+    });
+  }, []);
+
   // Auth boot: onAuthStateChange é a ÚNICA fonte de verdade (dispara INITIAL_SESSION no mount).
   // Não usar async/await dentro do callback — bloqueia a fila interna de eventos do Supabase.
   useEffect(() => {
@@ -253,6 +270,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // cache e dados locais: sem isso o próximo login no mesmo navegador via
       // dados do usuário anterior.
       if (event === 'SIGNED_OUT') {
+        // A.15.9: so avisa quando a saida veio de outra aba — logout feito
+        // aqui ja tem a propria confirmacao na tela.
+        if (saidaDeOutraAbaRef.current) {
+          avisarSaidaEmOutraAba();
+        } else {
+          saidaSemAvisoRef.current = true;
+        }
         clearFormDrafts(lastUserIdRef.current ?? undefined);
         lastUserIdRef.current = null;
         admittedUsersRef.current.clear();
@@ -263,7 +287,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           logger.warn('Failed to clear offline storage on sign out', err, 'AuthProvider');
         });
       }
-      if (nextSession?.user) lastUserIdRef.current = nextSession.user.id;
+      if (nextSession?.user) {
+        lastUserIdRef.current = nextSession.user.id;
+        saidaDeOutraAbaRef.current = false;
+        saidaSemAvisoRef.current = false;
+        avisoDeSaidaRef.current = false;
+      }
 
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
@@ -405,6 +434,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const data = await AuthService.signIn(email, password);
       await AuthService.recordLoginAttempt(email, true);
 
+      // A.16.75: o helper logSecurityEvent existia sem nenhum chamador, entao
+      // login bem-sucedido nunca aparecia no painel de seguranca. Nao bloqueia
+      // o entrar: a trilha e' best-effort.
+      void logSecurityEvent('login_success', 'info', { origem: 'senha' }).catch(() => {});
+
       if (data.user) {
         // NÃO chamamos setSession/setUser/fetchUserData aqui — onAuthStateChange
         // dispara SIGNED_IN logo após signIn e é a única fonte de verdade.
@@ -442,7 +476,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // XP_W: falha no login com senha deixa o marker 'true' e um OAuth
           // posterior pularia o gate. Limpa para o gate valer na proxima sessao.
           passwordSignInRef.current = false;
-      const result = await AuthService.recordLoginAttempt(email, false);
+      // Etapa 058: manda a senha que falhou para a funcao conferir no Supabase
+      // Auth que ela e mesmo invalida antes de contar a tentativa.
+      const result = await AuthService.recordLoginAttempt(email, false, password);
+
+      // A.16.75: falha de login vira evento de seguranca com a contagem de
+      // tentativas restantes — e' o sinal de forca bruta no painel.
+      void logSecurityEvent(
+        'login_failed',
+        result.locked ? 'error' : 'warning',
+        { origem: 'senha', bloqueada: !!result.locked, tentativas_restantes: result.attempts_remaining ?? null },
+      ).catch(() => {});
 
       if (result.locked) {
         const lockoutError = new LockoutError(
@@ -467,8 +511,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: new Error('Cadastro público desabilitado. Solicite acesso ao gestor.') };
   };
 
+  const avisarSaidaEmOutraAba = () => {
+    if (avisoDeSaidaRef.current) return;
+    avisoDeSaidaRef.current = true;
+    toast.info('Sessão encerrada em outra aba', {
+      description: 'Esta janela foi desconectada porque a sessão foi encerrada em outra aba do navegador.',
+      duration: 8000,
+    });
+  };
+
   const signOut = async () => {
     authRequestSeqRef.current += 1;
+    // A.15.9: as outras abas perdem a sessao de qualquer forma (localStorage
+    // compartilhado); o aviso permite explicar o motivo em vez de a tela
+    // simplesmente voltar para o login.
+    publicarSaidaDeSessao();
     // A limpeza do cache (React Query), do IndexedDB e dos rascunhos acontece
     // no evento SIGNED_OUT, por onde TODAS as saídas passam — mantê-la aqui
     // deixava as outras saídas sem limpeza.
