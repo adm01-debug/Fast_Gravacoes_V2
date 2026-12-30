@@ -1,5 +1,9 @@
 # Lote 04 — Estoque, Rastreabilidade e Logística
 
+> **Histórico de varredura, não estado vigente.** Boa parte dos itens marcados
+> `🟨 IMPLEMENTADO_PARCIAL` / `🟦 SUGERIDO_OU_INICIADO` aqui já foi implementada
+> depois desta varredura. Antes de "corrigir" qualquer linha, confira
+> `docs/estado/REVERIFICACAO-2026-12-11.md` e o código no `main`.
 > Auditoria **estática de código** em `/home/user/fast-grava-es-v2` (branch de trabalho local).
 > **Sem acesso a runtime, banco de dados ou produção nesta sessão.** Nenhuma afirmação abaixo
 > descreve "uso real": toda checagem foi feita contra arquivos-fonte e migrations versionadas.
