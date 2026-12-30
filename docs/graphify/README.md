@@ -89,14 +89,14 @@ foi removido na limpeza de arquivos mortos — hoje existe só este snapshot.)
 | `GRAPH_REPORT.md` | Comunidades, coesão numérica, hubs, perguntas e limites. |
 | `health.json` | Relações não resolvidas, colapsos e arquivos sem representação. |
 | `relation-catalog.json` | Relações brutas resolvidas, endpoints não resolvidos e grupos paralelos; não colapsa a evidência. |
-| `architecture.json` | Rotas, providers, Edge Functions, consumidores e candidatos estáticos de dados/notificações/simulação. |
-| `security-map.json` | Guards e referências a service role no código, além de policies no histórico SQL. |
+| `architecture.json` | Rotas, providers, Edge Functions (CORS, logger, cron nas migrations), consumidores, `.from()`/`.rpc()` ligados ao snapshot, notificações e `Math.random()` classificado por uso. |
+| `security-map.json` | Guards e referências a service role no código, policies no histórico SQL e policies do snapshot de produção (`origin/contexto`). |
 | `sql-history.json` | Objetos, policies e agendamentos encontrados nas migrations — nunca o schema vivo. |
-| `cycle-report.json` | Componentes fortemente conexos e amostras de ciclos estruturais. |
-| `dead-code-candidates.json` | Arquivos sem importação AST resolvida; é fila de revisão, não ordem de remoção. |
-| `test-contract-map.json` | Imports de testes e menções explícitas a contratos; não é cobertura. |
+| `cycle-report.json` | Componentes fortemente conexos, classificados (importação, chamada ou misto) e amostras de ciclos. |
+| `dead-code-candidates.json` | Arquivos sem importação AST resolvida, com motivo e ação sugerida; é fila de revisão, não ordem de remoção. |
+| `test-contract-map.json` | Imports de testes (com o arquivo resolvido) e menções explícitas a contratos; não é cobertura. |
 | `requirements-traceability.json` | Checkpoints do plano de 50 etapas extraídos do documento versionado. |
-| `journey-views.json` | Filtros estáticos iniciais para auth, produção, TPM, offline e comunicação; não são fluxos executados. |
+| `journey-views.json`, `journey-<nome>.html` | Filtros estáticos iniciais para auth, produção, TPM, offline e comunicação, em JSON e HTML; não são fluxos executados. |
 | `benchmark.json` | Resultado do conjunto de perguntas controladas em `graphify-benchmark.json`. |
 | `overview.json` | Métricas agregadas dos artefatos estáticos. |
 | `manifest.json` | Perfil, hashes, commit, worktree sujo, versão, duração e custo AST. |
@@ -107,6 +107,11 @@ O HTML nativo carrega `vis-network@9.1.6` do CDN unpkg com hash de integridade
 fixado pelo Graphify. Portanto, a extração e as consultas são locais, mas a primeira
 abertura do HTML requer acesso a esse recurso externo. Uma distribuição totalmente
 offline do visualizador precisa de empacotamento adicional.
+
+As ligações com o banco vêm de `git show origin/contexto:docs/contexto/supabase/snapshot.json`; sem
+esse ref (checkout raso, CI) os campos saem com `snapshot_available: false`. O snapshot não entra na
+assinatura do build: depois de `git fetch origin contexto`, use `graph:build -- --rebuild`. A regra que
+barra ciclo de import novo é o teste `src/test/ciclosDeImport.test.ts`, não este relatório.
 
 O manifest é publicado por último; seus hashes permitem rejeitar uma publicação
 interrompida. Um lock global impede builds simultâneos de perfis que compartilham
