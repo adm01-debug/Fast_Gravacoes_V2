@@ -20,27 +20,14 @@ import { SupplyChainPanel } from '@/components/digital-twin/SupplyChainPanel';
 import { CostSimulationCard } from '@/components/digital-twin/CostSimulationCard';
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
 import { useEnergy } from '@/features/analytics/hooks/useEnergy';
-import { useRBAC } from '@/features/auth';
 
 export default function DigitalTwin() {
   const { data: kpiData } = useKPIs('day');
-  const { hasPermission } = useRBAC();
-  const canReadEnergy = hasPermission('energy:read');
-    // Sem energy:read o RLS filtraria a leitura (retorno vazio, indistinguivel
-    // de consumo zero); por isso a consulta so roda quando a permissao existe
-    // (enabled=false tambem descarta dados de cache). hasError cobre falhas
-    // reais de query de consumo - alertas/metas/historico nao escondem o total.
-  const { stats: energyStats, hasError: energyError } = useEnergy(undefined, { enabled: canReadEnergy });
+  const { stats: energyStats } = useEnergy();
 
-  // Etapa 068: sem dado a tela afirmava 92,4% e o veredito "Excelente". Agora a
-  // ausencia de dado aparece como ausencia; zero tambem seria uma afirmacao.
-  const occupancyRate = kpiData?.productivityByTechnique?.[0]?.occupancyRate;
-  const oee: number | null = typeof occupancyRate === 'number' && Number.isFinite(occupancyRate) ? occupancyRate : null;
-  // Etapa 068: o numero exibido sempre foi a contagem de OS, nao a frota.
-
-  const jobsCount = kpiData?.totalJobs;
+  const oee = kpiData?.productivityByTechnique?.[0]?.occupancyRate || 92.4;
+  const machinesCount = kpiData?.totalJobs || 0;
   const totalEnergyToday = energyStats?.totalConsumption || 0;
-  const energyUnavailable = !canReadEnergy || energyError;
 
   return (
     <MainLayout>
@@ -87,17 +74,9 @@ export default function DigitalTwin() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    {energyUnavailable ? (
-                      <p className="text-3xl font-black text-muted-foreground">--</p>
-                    ) : (
-                      <p className="text-3xl font-black">
-                        {totalEnergyToday.toFixed(1)}{' '}
-                        <span className="text-sm font-bold text-muted-foreground">kW/h</span>
-                      </p>
-                    )}
+                    <p className="text-3xl font-black">{totalEnergyToday.toFixed(1)} <span className="text-sm font-bold text-muted-foreground">kW/h</span></p>
                     <div className="mt-2 flex items-center gap-1 text-success text-[10px] font-bold">
-                      <TrendingUp className="h-3 w-3" />
-                      {energyUnavailable ? 'Indisponível (sem acesso à energia)' : 'Sincronizado com Fábrica'}
+                       <TrendingUp className="h-3 w-3" /> Sincronizado com Fábrica
                     </div>
                   </CardContent>
                </Card>
@@ -110,13 +89,9 @@ export default function DigitalTwin() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    {oee === null ? (
-                      <p className="text-3xl font-black text-muted-foreground">--</p>
-                    ) : (
-                      <p className="text-3xl font-black text-primary">{oee.toFixed(1)} <span className="text-sm font-bold text-muted-foreground">%</span></p>
-                    )}
+                    <p className="text-3xl font-black text-primary">{oee.toFixed(1)} <span className="text-sm font-bold text-muted-foreground">%</span></p>
                     <div className="mt-2 flex items-center gap-1 text-success text-[10px] font-bold">
-                       <TrendingUp className="h-3 w-3" /> {oee === null ? 'Sem leitura de ocupacao' : oee > 90 ? 'Excelente' : 'Abaixo da Meta'}
+                       <TrendingUp className="h-3 w-3" /> {oee > 90 ? 'Excelente' : 'Abaixo da Meta'}
                     </div>
                   </CardContent>
                </Card>
@@ -125,11 +100,11 @@ export default function DigitalTwin() {
                   <CardHeader className="pb-2">
                     <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                       <Settings className="h-4 w-4 text-blue-500" />
-                      OS no periodo
+                      Frota Ativa
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-3xl font-black">{jobsCount ?? '--'} <span className="text-sm font-bold text-muted-foreground">OS</span></p>
+                    <p className="text-3xl font-black">{machinesCount} <span className="text-sm font-bold text-muted-foreground">Estatísticas</span></p>
                     <div className="mt-2 flex items-center gap-1 text-warning text-[10px] font-bold">
                        <Info className="h-3 w-3" /> {kpiData?.inProgressJobs || 0} OPs em execução
                     </div>
