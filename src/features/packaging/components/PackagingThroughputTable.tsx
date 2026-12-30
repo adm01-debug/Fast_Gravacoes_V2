@@ -1,88 +1,24 @@
-import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Trophy as TrophyIcon, Users as UsersIcon, Download as DownloadIcon } from 'lucide-react';
-import { usePackagingThroughput, type OperatorThroughput } from '../hooks/usePackagingThroughput';
+import { Trophy as TrophyIcon, Users as UsersIcon } from 'lucide-react';
+import { usePackagingThroughput } from '../hooks/usePackagingThroughput';
 
 interface Props {
   days?: number;
 }
 
-const PERIODS = [
-  { value: '7', label: 'Últimos 7 dias' },
-  { value: '30', label: 'Últimos 30 dias' },
-  { value: '90', label: 'Últimos 90 dias' },
-] as const;
-
-function toCsv(rows: OperatorThroughput[]): string {
-  const header = ['Ranking', 'Operador', 'Tarefas', 'Aprovadas', 'Rejeitadas', 'Ciclo Médio (min)', '% Rejeição'];
-  const lines = rows.map((op, idx) => [
-    idx + 1,
-    `"${op.operatorName.replace(/"/g, '""')}"`,
-    op.tasksCompleted,
-    op.piecesApproved,
-    op.piecesRejected,
-    op.avgCycleMinutes !== null ? op.avgCycleMinutes.toFixed(1) : '',
-    (op.rejectionRate * 100).toFixed(2),
-  ].join(','));
-  return [header.join(','), ...lines].join('\n');
-}
-
-function downloadCsv(csv: string, filename: string) {
-  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
-
-export function PackagingThroughputTable({ days: initialDays = 30 }: Props) {
-  const [days, setDays] = useState(String(initialDays));
-  const daysNum = Number(days);
-  const { data, isLoading } = usePackagingThroughput(daysNum);
-
-  const handleExport = () => {
-    if (!data || data.length === 0) return;
-    const stamp = new Date().toISOString().slice(0, 10);
-    downloadCsv(toCsv(data), `packaging-throughput-${daysNum}d-${stamp}.csv`);
-  };
+export function PackagingThroughputTable({ days = 30 }: Props) {
+  const { data, isLoading } = usePackagingThroughput(days);
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 gap-2 flex-wrap">
+      <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <UsersIcon className="h-4 w-4 text-primary" />
-          Throughput por Operador
+          Throughput por Operador · Últimos {days} dias
         </CardTitle>
-        <div className="flex items-center gap-2">
-          <Select value={days} onValueChange={setDays}>
-            <SelectTrigger className="w-[180px] h-9">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {PERIODS.map((p) => (
-                <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={handleExport}
-            disabled={!data || data.length === 0}
-          >
-            <DownloadIcon className="h-4 w-4 mr-2" />
-            Exportar CSV
-          </Button>
-        </div>
       </CardHeader>
       <CardContent>
         {isLoading ? (
