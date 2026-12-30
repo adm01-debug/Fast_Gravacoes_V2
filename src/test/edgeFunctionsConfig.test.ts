@@ -162,3 +162,25 @@ describe('health-monitor/index.ts — continua recebendo o corpo detalhado', () 
     expect(HEALTH_MONITOR).toMatch(/requireCronSecret\(req, \{ failClosed: true/);
   });
 });
+
+describe('validate-login-ip/index.ts — usa o CRON_SECRET canônico (A.21.2/QA.019)', () => {
+  const VALIDATE_LOGIN_IP = readFileSync(
+    path.join(raiz, 'supabase/functions/validate-login-ip/index.ts'),
+    'utf8',
+  );
+
+  it('exige requireCronSecret com failClosed (não compara com chaves inexistentes)', () => {
+    expect(VALIDATE_LOGIN_IP).toContain('from "../_shared/cronAuth.ts"');
+    expect(VALIDATE_LOGIN_IP).toMatch(/requireCronSecret\(req, \{\s*failClosed: true/);
+    // Comparar com chave que não existe nos secrets = 401 em toda chamada.
+    expect(VALIDATE_LOGIN_IP).not.toMatch(/Deno\.env\.get\(['"](WEBHOOK_API_KEY|CRON_API_KEY)['"]\)/);
+  });
+
+  it('devolve o 401 do guard antes de tocar no banco', () => {
+    const guarda = VALIDATE_LOGIN_IP.indexOf('requireCronSecret(req');
+    const banco = VALIDATE_LOGIN_IP.indexOf('createClient(supabaseUrl, supabaseServiceKey)');
+    expect(guarda).toBeGreaterThan(-1);
+    expect(banco).toBeGreaterThan(guarda);
+    expect(VALIDATE_LOGIN_IP).toMatch(/if \(semSegredo\) return semSegredo;/);
+  });
+});
