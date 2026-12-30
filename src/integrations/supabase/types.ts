@@ -1593,18 +1593,23 @@ export type Database = {
           created_at: string
           downtime_minutes: number | null
           id: string
+          justification: string | null
           machine_id: string
           maintenance_type_id: string
           next_scheduled_date_after_approval: string | null
           notes: string | null
+          override_by: string | null
+          override_justification: string | null
           performed_by: string | null
           performed_by_name: string | null
           photos: string[] | null
+          quality_responses: Json | null
           schedule_id: string
           signature_url: string | null
           started_at: string
           status: string
           technical_sheet_id: string | null
+          technical_sheet_version: number | null
           total_cost: number | null
         }
         Insert: {
@@ -1619,18 +1624,23 @@ export type Database = {
           created_at?: string
           downtime_minutes?: number | null
           id?: string
+          justification?: string | null
           machine_id: string
           maintenance_type_id: string
           next_scheduled_date_after_approval?: string | null
           notes?: string | null
+          override_by?: string | null
+          override_justification?: string | null
           performed_by?: string | null
           performed_by_name?: string | null
           photos?: string[] | null
+          quality_responses?: Json | null
           schedule_id: string
           signature_url?: string | null
           started_at?: string
           status?: string
           technical_sheet_id?: string | null
+          technical_sheet_version?: number | null
           total_cost?: number | null
         }
         Update: {
@@ -1645,18 +1655,23 @@ export type Database = {
           created_at?: string
           downtime_minutes?: number | null
           id?: string
+          justification?: string | null
           machine_id?: string
           maintenance_type_id?: string
           next_scheduled_date_after_approval?: string | null
           notes?: string | null
+          override_by?: string | null
+          override_justification?: string | null
           performed_by?: string | null
           performed_by_name?: string | null
           photos?: string[] | null
+          quality_responses?: Json | null
           schedule_id?: string
           signature_url?: string | null
           started_at?: string
           status?: string
           technical_sheet_id?: string | null
+          technical_sheet_version?: number | null
           total_cost?: number | null
         }
         Relationships: [
@@ -3378,18 +3393,24 @@ export type Database = {
       }
       technical_sheets: {
         Row: {
+          challenges_notes: string | null
           created_at: string
           created_by: string | null
           description: string | null
           estimated_time_minutes: number | null
+          failure_scenarios: string | null
+          gap_specifications: string | null
           id: string
           ink_specifications: string | null
           is_active: boolean
           machine_settings: Json | null
           material_id: string | null
           product_category_id: string | null
+          quality_checklist: Json | null
+          quality_requirements: string | null
           recommended_machine_id: string | null
           settings_ranges: Json | null
+          setup_instructions: string | null
           technique_id: string
           title: string
           tooling_specifications: string | null
@@ -3398,18 +3419,24 @@ export type Database = {
           version: number | null
         }
         Insert: {
+          challenges_notes?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
           estimated_time_minutes?: number | null
+          failure_scenarios?: string | null
+          gap_specifications?: string | null
           id?: string
           ink_specifications?: string | null
           is_active?: boolean
           machine_settings?: Json | null
           material_id?: string | null
           product_category_id?: string | null
+          quality_checklist?: Json | null
+          quality_requirements?: string | null
           recommended_machine_id?: string | null
           settings_ranges?: Json | null
+          setup_instructions?: string | null
           technique_id: string
           title: string
           tooling_specifications?: string | null
@@ -3418,18 +3445,24 @@ export type Database = {
           version?: number | null
         }
         Update: {
+          challenges_notes?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
           estimated_time_minutes?: number | null
+          failure_scenarios?: string | null
+          gap_specifications?: string | null
           id?: string
           ink_specifications?: string | null
           is_active?: boolean
           machine_settings?: Json | null
           material_id?: string | null
           product_category_id?: string | null
+          quality_checklist?: Json | null
+          quality_requirements?: string | null
           recommended_machine_id?: string | null
           settings_ranges?: Json | null
+          setup_instructions?: string | null
           technique_id?: string
           title?: string
           tooling_specifications?: string | null
@@ -3494,6 +3527,59 @@ export type Database = {
           short_name?: string
         }
         Relationships: []
+      }
+      tpm_execution_alerts: {
+        Row: {
+          actual_value: string | null
+          alert_type: string
+          created_at: string | null
+          description: string | null
+          evidence_urls: string[] | null
+          execution_id: string
+          expected_range: string | null
+          id: string
+          is_critical: boolean | null
+          parameter_name: string | null
+          resolved: boolean | null
+          severity: string | null
+        }
+        Insert: {
+          actual_value?: string | null
+          alert_type: string
+          created_at?: string | null
+          description?: string | null
+          evidence_urls?: string[] | null
+          execution_id: string
+          expected_range?: string | null
+          id?: string
+          is_critical?: boolean | null
+          parameter_name?: string | null
+          resolved?: boolean | null
+          severity?: string | null
+        }
+        Update: {
+          actual_value?: string | null
+          alert_type?: string
+          created_at?: string | null
+          description?: string | null
+          evidence_urls?: string[] | null
+          execution_id?: string
+          expected_range?: string | null
+          id?: string
+          is_critical?: boolean | null
+          parameter_name?: string | null
+          resolved?: boolean | null
+          severity?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tpm_execution_alerts_execution_id_fkey"
+            columns: ["execution_id"]
+            isOneToOne: false
+            referencedRelation: "tpm_executions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       tpm_execution_audit_logs: {
         Row: {
@@ -3612,6 +3698,44 @@ export type Database = {
           },
         ]
       }
+      tpm_execution_supplies: {
+        Row: {
+          alternative_used: boolean | null
+          created_at: string | null
+          execution_id: string
+          id: string
+          name: string
+          original_recommended_id: string | null
+          quantity: string
+        }
+        Insert: {
+          alternative_used?: boolean | null
+          created_at?: string | null
+          execution_id: string
+          id?: string
+          name: string
+          original_recommended_id?: string | null
+          quantity: string
+        }
+        Update: {
+          alternative_used?: boolean | null
+          created_at?: string | null
+          execution_id?: string
+          id?: string
+          name?: string
+          original_recommended_id?: string | null
+          quantity?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tpm_execution_supplies_execution_id_fkey"
+            columns: ["execution_id"]
+            isOneToOne: false
+            referencedRelation: "tpm_executions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tpm_executions: {
         Row: {
           adjustment_parameters: Json | null
@@ -3619,10 +3743,12 @@ export type Database = {
           checklist_version: number | null
           created_at: string | null
           duration_minutes: number | null
+          failure_risk_detected: boolean | null
           finished_at: string | null
           id: string
           machine_id: string | null
           notes: string | null
+          quality_checklist_results: Json | null
           schedule_id: string | null
           signature_url: string | null
           started_at: string | null
@@ -3638,10 +3764,12 @@ export type Database = {
           checklist_version?: number | null
           created_at?: string | null
           duration_minutes?: number | null
+          failure_risk_detected?: boolean | null
           finished_at?: string | null
           id?: string
           machine_id?: string | null
           notes?: string | null
+          quality_checklist_results?: Json | null
           schedule_id?: string | null
           signature_url?: string | null
           started_at?: string | null
@@ -3657,10 +3785,12 @@ export type Database = {
           checklist_version?: number | null
           created_at?: string | null
           duration_minutes?: number | null
+          failure_risk_detected?: boolean | null
           finished_at?: string | null
           id?: string
           machine_id?: string | null
           notes?: string | null
+          quality_checklist_results?: Json | null
           schedule_id?: string | null
           signature_url?: string | null
           started_at?: string | null
@@ -3896,32 +4026,47 @@ export type Database = {
       tpm_parameter_alerts: {
         Row: {
           created_at: string | null
+          evidence_files: string[] | null
+          evidence_notes: string | null
+          evidence_url: string | null
           execution_id: string | null
           id: string
+          is_critical: boolean | null
           is_resolved: boolean | null
           parameter_name: string
           recommended_range: string | null
           recorded_value: string | null
+          risk_level: string | null
           severity: string | null
         }
         Insert: {
           created_at?: string | null
+          evidence_files?: string[] | null
+          evidence_notes?: string | null
+          evidence_url?: string | null
           execution_id?: string | null
           id?: string
+          is_critical?: boolean | null
           is_resolved?: boolean | null
           parameter_name: string
           recommended_range?: string | null
           recorded_value?: string | null
+          risk_level?: string | null
           severity?: string | null
         }
         Update: {
           created_at?: string | null
+          evidence_files?: string[] | null
+          evidence_notes?: string | null
+          evidence_url?: string | null
           execution_id?: string | null
           id?: string
+          is_critical?: boolean | null
           is_resolved?: boolean | null
           parameter_name?: string
           recommended_range?: string | null
           recorded_value?: string | null
+          risk_level?: string | null
           severity?: string | null
         }
         Relationships: [

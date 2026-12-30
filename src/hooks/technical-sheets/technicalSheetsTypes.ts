@@ -15,6 +15,13 @@ export interface TechnicalSheet {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  gap_specifications?: string | null;
+  challenges_notes?: string | null;
+  failure_scenarios?: string | null;
+  quality_requirements?: string | null;
+  quality_checklist?: Array<{ id: string; description: string; required: boolean }>;
+  setup_instructions?: string | null;
+  consumables?: Array<{ id: string; name: string; quantity: string; alternative?: string }>;
   techniques?: { id: string; name: string; color: string; short_name: string };
   product_categories?: { id: string; name: string };
   materials?: { id: string; name: string };
