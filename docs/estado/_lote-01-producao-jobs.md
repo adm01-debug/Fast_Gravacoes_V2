@@ -1,5 +1,9 @@
 # Lote 01 — Produção e Jobs
 
+> **Histórico de varredura, não estado vigente.** Boa parte dos itens marcados
+> `🟨 IMPLEMENTADO_PARCIAL` / `🟦 SUGERIDO_OU_INICIADO` aqui já foi implementada
+> depois desta varredura. Antes de "corrigir" qualquer linha, confira
+> `docs/estado/REVERIFICACAO-2026-12-11.md` e o código no `main`.
 > Auditoria de estado por leitura de código (sem acesso a runtime/banco/produção).
 > Todo comportamento em execução real está marcado como **NAO_VERIFICADO**.
 > Documentação `.md` do repo foi tratada como hipótese, não como fonte de verdade.
