@@ -8,11 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Truck,
+  Package,
   Search,
   Plus,
   Clock,
   CheckCircle2,
   AlertTriangle,
+  ArrowRight,
   ExternalLink,
   Filter,
   MoreVertical,
@@ -25,7 +27,7 @@ import {
   BarChart3,
   Activity
 } from 'lucide-react';
-import { useLogistics, DbShipment } from '@/features/inventory';
+import { useLogistics, DbShipment } from '@/hooks/useLogistics';
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -72,16 +74,8 @@ export default function LogisticsPage() {
     return shipments.data?.reduce((acc, s) => acc + (s.freight_cost || 0), 0) || 0;
   }, [shipments.data]);
 
-  // Single source for the tracking URL — URLSearchParams encodes order
-  // numbers with reserved characters (e.g. "A&B") for both copy and open.
-  const buildTrackingLink = (orderNumber?: string | null, jobId?: string | null) => {
-    const params: Record<string, string> = { q: orderNumber ?? '' };
-    if (jobId) params.j = jobId;
-    return `/track?${new URLSearchParams(params)}`;
-  };
-
-  const handleCopyLink = (orderNumber: string, jobId?: string | null) => {
-    const link = `${window.location.origin}${buildTrackingLink(orderNumber, jobId)}`;
+  const handleCopyLink = (orderNumber: string) => {
+    const link = `${window.location.origin}/track?q=${orderNumber}`;
     navigator.clipboard.writeText(link);
     toast.success(t('logistics.copyLink') + '!');
   };
@@ -97,7 +91,7 @@ export default function LogisticsPage() {
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl font-display font-bold flex items-center gap-2">
               <Truck className="h-8 w-8 text-primary" />
               <span className="gradient-text">Logística Inteligente 10/10</span>
             </h1>
@@ -145,12 +139,12 @@ export default function LogisticsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Custos Totais</p>
-                  <p className="text-2xl font-black mt-1 text-success">
+                  <p className="text-2xl font-black mt-1 text-emerald-500">
                     {totalFreightCost.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                   </p>
                 </div>
-                <div className="p-2 bg-success/20 rounded-lg">
-                  <DollarSign className="h-5 w-5 text-success" />
+                <div className="p-2 bg-emerald-500/20 rounded-lg">
+                  <DollarSign className="h-5 w-5 text-emerald-500" />
                 </div>
               </div>
             </CardContent>
@@ -275,7 +269,7 @@ export default function LogisticsPage() {
                         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-8">
                           <div className="text-right">
                             <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Custo Frete</p>
-                            <p className="font-bold text-sm text-success">
+                            <p className="font-bold text-sm text-emerald-500">
                               {(shipment.freight_cost || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                             </p>
                           </div>
@@ -290,7 +284,7 @@ export default function LogisticsPage() {
                               variant="ghost"
                               size="icon"
                               className="group-hover:text-primary"
-                              onClick={() => window.open(buildTrackingLink(shipment.job?.order_number, shipment.job_id ?? shipment.job?.id), '_blank')}
+                              onClick={() => window.open(`/track?q=${shipment.job?.order_number}`, '_blank')}
                             >
                               <ExternalLink className="h-4 w-4" />
                             </Button>
@@ -304,7 +298,7 @@ export default function LogisticsPage() {
                                 <DropdownMenuItem onClick={() => setEditingShipment(shipment)}>
                                   Editar Envio
                                 </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => shipment.job?.order_number && handleCopyLink(shipment.job.order_number, shipment.job_id ?? shipment.job?.id)}>
+                                <DropdownMenuItem onClick={() => handleCopyLink(shipment.job?.order_number)}>
                                   Copiar Link
                                 </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => handleStatusUpdate(shipment.id, 'delivered')}>
@@ -340,7 +334,7 @@ export default function LogisticsPage() {
               <Card className="glass-card lg:col-span-2">
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
-                    <DollarSign className="h-5 w-5 text-success" />
+                    <DollarSign className="h-5 w-5 text-emerald-500" />
                     Detalhamento de Custos Logísticos
                   </CardTitle>
                 </CardHeader>
@@ -354,7 +348,7 @@ export default function LogisticsPage() {
                             <p className="text-xs text-muted-foreground">{s.provider?.name || 'Transportadora Própria'}</p>
                           </div>
                           <div className="text-right">
-                            <p className="font-black text-success">
+                            <p className="font-black text-emerald-500">
                               {(s.freight_cost || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                             </p>
                             {s.insurance_cost !== null && s.insurance_cost > 0 && <p className="text-[10px] text-muted-foreground">Seguro: {s.insurance_cost.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>}
@@ -388,7 +382,7 @@ export default function LogisticsPage() {
                 <Card className="glass-card">
                   <CardHeader>
                     <CardTitle className="text-sm font-black uppercase flex items-center gap-2">
-                      <ShieldCheck className="h-4 w-4 text-success" />
+                      <ShieldCheck className="h-4 w-4 text-emerald-500" />
                       Conformidade Fiscal
                     </CardTitle>
                   </CardHeader>
@@ -400,7 +394,7 @@ export default function LogisticsPage() {
                       </div>
                       <div className="flex items-center justify-between text-xs">
                         <span className="text-muted-foreground">Divergências de Valor</span>
-                        <span className="font-bold text-success">Zero</span>
+                        <span className="font-bold text-emerald-500">Zero</span>
                       </div>
                     </div>
                   </CardContent>
