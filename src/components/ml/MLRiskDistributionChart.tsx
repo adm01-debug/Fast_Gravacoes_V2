@@ -1,7 +1,7 @@
 import { Brain, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell } from '@/lib/recharts';
-import { MachinePrediction } from '@/features/analytics/hooks/useMLPredictions';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell } from 'recharts';
+import { MachinePrediction } from '@/hooks/useMLPredictions';
 
 interface MLRiskDistributionChartProps {
   predictions: MachinePrediction[];
@@ -33,14 +33,14 @@ export function MLRiskDistributionChart({ predictions }: MLRiskDistributionChart
 
   const getTrendIcon = () => {
     if (highRiskPercentage > 30) return <TrendingUp className="h-4 w-4 text-primary" />;
-    if (highRiskPercentage > 15) return <Minus className="h-4 w-4 text-warning" />;
-    return <TrendingDown className="h-4 w-4 text-success" />;
+    if (highRiskPercentage > 15) return <Minus className="h-4 w-4 text-amber-500" />;
+    return <TrendingDown className="h-4 w-4 text-emerald-500" />;
   };
 
   return (
     <Card className="card-glass">
       <CardHeader className="pb-4">
-        <CardTitle className="flex items-center justify-between text-lg text-title">
+        <CardTitle className="flex items-center justify-between text-lg font-display">
           <span className="flex items-center gap-2">
             <Brain className="h-5 w-5 text-primary" />
             Distribuição de Risco
@@ -57,12 +57,12 @@ export function MLRiskDistributionChart({ predictions }: MLRiskDistributionChart
         <ResponsiveContainer width="100%" height={250}>
           <BarChart data={riskRanges} margin={{ top: 10, right: 10, left: 0, bottom: 20 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
-            <XAxis
-              dataKey="label"
+            <XAxis 
+              dataKey="label" 
               tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
               axisLine={{ stroke: 'hsl(var(--border))' }}
             />
-            <YAxis
+            <YAxis 
               tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
               axisLine={{ stroke: 'hsl(var(--border))' }}
             />
@@ -86,8 +86,8 @@ export function MLRiskDistributionChart({ predictions }: MLRiskDistributionChart
         <div className="flex flex-wrap justify-center gap-4 mt-4">
           {riskRanges.map((range) => (
             <div key={range.range} className="flex items-center gap-2">
-              <div
-                className="w-3 h-3 rounded-full"
+              <div 
+                className="w-3 h-3 rounded-full" 
                 style={{ backgroundColor: range.color }}
               />
               <span className="text-xs text-muted-foreground">
