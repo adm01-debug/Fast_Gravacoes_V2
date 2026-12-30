@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
 import type { ExecutiveKPIs, DateRange } from '@/features/analytics/hooks/useExecutiveDashboard';
+import { formatarMoeda } from "@/lib/format";
 
 
 interface jsPDFWithAutoTable {
@@ -55,7 +56,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 15;
-  let yPosition = margin;
+  let yPosition: number;
 
   // Header
   doc.setFillColor(15, 23, 42); // Dark blue
@@ -240,7 +241,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
     const performanceData = kpis.machinePerformance.map(m => [
       m.machine,
       `${m.utilization.toFixed(1)}%`,
-      `${m.oee.toFixed(1)}%`,
+          m.oee == null ? '—' : `${m.oee.toFixed(1)}%`,
     ]);
 
     autoTable(doc, {
@@ -392,7 +393,7 @@ export async function exportLossesReport(
     job.product_name || 'Produto',
     job.lost_pieces.toString(),
     job.loss_reason || 'Não informado',
-    `R$ ${(job.lost_pieces * avgUnitCost).toFixed(2)}`,
+    formatarMoeda(job.lost_pieces * avgUnitCost),
   ]);
 
   autoTable(doc, {
