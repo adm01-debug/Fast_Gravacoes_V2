@@ -10,7 +10,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
 import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { useQueryClient } from '@tanstack/react-query';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { DbJob, jobsService, JobConflictError } from '@/features/jobs';
@@ -18,6 +17,7 @@ import { compressImage, mapComLimite } from '@/lib/imageCompression';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { logger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errorHandling';
 import { validateFileMagicBytes } from '@/lib/file-validation';
@@ -103,6 +103,7 @@ export function ProductionRegistrationModal({
   open,
   onOpenChange
 }: ProductionRegistrationModalProps) {
+  const { confirm } = useConfirmation();
   const [producedQuantity, setProducedQuantity] = useState<number>(0);
   const [lostPieces, setLostPieces] = useState<number>(0);
   const [notes, setNotes] = useState('');
@@ -121,7 +122,6 @@ export function ProductionRegistrationModal({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
-  const { confirm } = useConfirmation();
   const { isOnline, registerProductionOffline } = useOfflineSyncContext();
 
   // FAST[17]: o registro de producao fecha a OS, e o banco recusa esse
@@ -206,9 +206,10 @@ export function ProductionRegistrationModal({
   // (production-photos nao tinha policy de DELETE, migration 20261206121500).
   const handleRemovePhoto = async (photo: string) => {
     const ok = await confirm({
-      title: 'Excluir esta foto do servidor?',
-      description: 'A imagem é apagada permanentemente e sai da OS.',
+      title: 'Excluir permanentemente esta foto do servidor?',
+      description: 'A foto sai do servidor e não pode ser recuperada.',
       confirmLabel: 'Excluir',
+      cancelLabel: 'Cancelar',
       variant: 'destructive',
     });
     if (!ok) return;
