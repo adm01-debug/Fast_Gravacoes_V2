@@ -25,6 +25,8 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 
 
 export default function ABCCostingDashboard() {
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
+  const { propriedadesAbas } = useTabDefault('overview', ['overview', 'jobs', 'config']);
   usePageTitle("Custeio ABC");
   const {
     activities,

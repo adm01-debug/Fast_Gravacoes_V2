@@ -1404,6 +1404,22 @@
         "manual"
       ],
       "reason": "Teste do baseline de export nao usado, roda com node --test; o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "edge-functions-contract",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-edge-functions-contract.mjs",
+        "scripts/ci/check-edge-functions-contract.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-edge-functions-contract.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "A.24.59/A.24.43: OpenAPI (docs/operacoes), REGISTRY (supabase/functions) e as pastas de supabase/functions precisam listar as mesmas functions. Chamado por package.json (quality:edge-contract) e pelo job lint do CI."
     }
   ],
   "ci": [
