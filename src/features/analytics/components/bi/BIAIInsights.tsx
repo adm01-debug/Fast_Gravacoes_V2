@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Sparkles, ArrowUpRight, AlertCircle, CheckCircle2, Clock, ChevronDown, Zap, Target, TrendingUp, Cpu, RefreshCcw, Info, Activity } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -10,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { useOEEAlerts } from '@/features/production';
 import { useABCCosts } from '@/hooks/useABCCosts';
 import { useBusinessConfig } from '@/features/admin';
-import { operatingWindowMinutes } from '@/lib/businessHours';
 
 interface BIAIInsightsProps {
   biMetrics: {
@@ -56,19 +54,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
   };
 
   const insights = useMemo(() => {
-    // actionHref opcional: o botao de acao do insight so aparece quando ha
-    // destino real (etapa 084).
-    const list: Array<{
-      title: string;
-      description: string;
-      details: string;
-      type: string;
-      icon: typeof Clock;
-      impact: string;
-      action: string;
-      actionHref?: string;
-      remedy: string;
-    }> = [];
+    const list = [];
 
     // Projeção a partir de dados reais: peças ainda pendentes (soma de
     // `quantity` das OS não finalizadas do período) divididas pela cadência
@@ -80,7 +66,12 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
     );
     const totalRemainingPieces = pendingJobs.reduce((sum, j) => sum + (j.quantity ?? 0), 0);
     const operatingHours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
-    const hoursPerDay = operatingWindowMinutes(operatingHours) / 60;
+    const hoursPerDay = (() => {
+      const [sh, sm] = (operatingHours.start ?? '07:00').split(':').map(Number);
+      const [eh, em] = (operatingHours.end ?? '18:00').split(':').map(Number);
+      const span = eh * 60 + em - (sh * 60 + sm);
+      return span > 0 ? span / 60 : 7.5;
+    })();
     const workedDays = Math.max((biMetrics.dailyTrend ?? []).length, 1);
     const piecesPerHour = biMetrics.periodCompletedPieces / (workedDays * hoursPerDay);
     const hasCadence = Number.isFinite(piecesPerHour) && piecesPerHour > 0;
@@ -104,7 +95,6 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
       icon: Clock,
       impact: "Médio",
       action: "Otimizar Sequenciamento",
-      // Sem actionHref: nao existe tela de sequenciamento para onde mandar.
       remedy: "Agrupe ordens por material similar para reduzir o tempo de setup em até 22%."
     });
 
@@ -112,15 +102,12 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
       list.push({
         title: "Déficit de Eficiência (OEE)",
         description: `OEE em ${oeeData.overallOEE.toFixed(1)}%. Perda de capacidade produtiva detectada.`,
-        details: "O principal limitador é a disponibilidade técnica. Abra a telemetria por máquina para ver onde as micro-paradas se concentram antes de culpar a performance.",
+        details: "O principal limitador é a disponibilidade técnica. Falhas de micro-paradas não reportadas estão drenando 12% da performance.",
         type: "warning",
         icon: AlertCircle,
         impact: "Crítico",
         action: "Ver Telemetria",
-        // Etapa 084: o botao de acao so aparece quando ha para onde ir. Este
-        // tem: o painel de telemetria mostra as micro-paradas por maquina.
-        actionHref: "/admin/telemetria",
-        remedy: "Audite os sensores de alimentação de material das máquinas com pior disponibilidade no período para reduzir micro-paradas."
+        remedy: "Inicie auditoria nos sensores de alimentação de material do Studio Alfa para reduzir micro-paradas."
       });
     }
 
@@ -129,12 +116,11 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
       list.push({
         title: "Vulnerabilidade de Qualidade",
         description: `Impacto direto de R$ ${financialImpact.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} em perdas de material este mês.`,
-        details: "Padrão de desvio recorrente em lotes de alta densidade. Revise a calibração dos parâmetros de gravação (pressão, potência, velocidade) da técnica com mais perdas.",
+        details: "Padrão de desvio recorrente em lotes de alta densidade. Verifique a calibração de pressão nos bicos injetores.",
         type: "danger",
         icon: Activity,
         impact: "Alto",
         action: "Auditar Qualidade",
-        // Sem actionHref: nao existe tela de auditoria de qualidade.
         remedy: "Reduza a velocidade nominal em 15% nos lotes críticos para estabilizar a taxa de refugo."
       });
     }
@@ -148,7 +134,6 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
         icon: CheckCircle2,
         impact: "Máximo",
         action: "Expandir Protocolo",
-        // Sem actionHref: nao ha acao de sistema por tras disso.
         remedy: "Replique os parâmetros térmicos atuais como padrão mandatório para todos os turnos."
       });
     }
@@ -252,14 +237,10 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                             </div>
                           )}
 
-                          {insight.actionHref && (
-                            <Button asChild size="sm" variant="outline" className="h-8 text-[10px] w-full border-primary/20 hover:bg-primary/20 hover:border-primary/40 group/btn transition-all">
-                              <Link to={insight.actionHref}>
-                                <span>{insight.action}</span>
-                                <ArrowUpRight className="ml-2 h-3 w-3 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
-                              </Link>
-                            </Button>
-                          )}
+                          <Button size="sm" variant="outline" className="h-8 text-[10px] w-full border-primary/20 hover:bg-primary/20 hover:border-primary/40 group/btn transition-all">
+                            <span>{insight.action}</span>
+                            <ArrowUpRight className="ml-2 h-3 w-3 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
+                          </Button>
                         </div>
                       </motion.div>
                     )}

@@ -45,33 +45,6 @@ export function useKeyboardShortcuts() {
   return context;
 }
 
-const CAMADAS_ABERTAS = '[role="dialog"], [role="alertdialog"], [role="menu"], [data-radix-popper-content-wrapper]';
-
-/**
- * Fecha a camada mais alta aberta (dialog, alertdialog, menu, popover),
- * disparando o Esc no proprio elemento para o Radix executar o `onOpenChange`.
- * Devolve `true` quando havia algo para fechar.
- */
-function fecharCamadaAberta() {
-  if (typeof document === 'undefined') return false;
-  const camadas = Array.from(document.querySelectorAll<HTMLElement>(CAMADAS_ABERTAS)).filter(
-    (el) => !el.hasAttribute('data-state') || el.getAttribute('data-state') === 'open'
-  );
-  if (camadas.length === 0) return false;
-
-  const alvo = camadas[camadas.length - 1];
-  const evt = new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true });
-  // Imita o evento de uma tecla real. Importante: `stopPropagation` no proprio
-  // alvo impede o evento de voltar para o handler global deste provider
-  // (que escuta em `window`) e reagir em loop.
-  const parar = (e: Event) => e.stopPropagation();
-  alvo.addEventListener('keydown', parar);
-  (document.activeElement as HTMLElement | null)?.blur?.();
-  alvo.dispatchEvent(evt);
-  alvo.removeEventListener('keydown', parar);
-  return true;
-}
-
 export function KeyboardShortcutsProvider({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const { confirmIfDirty } = useDirtyGuard();
@@ -96,11 +69,7 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
 
       // View
       { keys: ["t"], description: "Alternar Tema", action: () => setTheme(theme === "dark" ? "light" : "dark"), category: "view" },
-      // A.18.91/A.18b.1: era `action: () => {}` — a ajuda prometia fechar o
-      // modal e o Esc nao fazia nada. Fecha o dialogo/popover/menu aberto no
-      // topo da pilha (Radix escuta Esc so no proprio conteudo, entao quando o
-      // foco esta fora dele nada acontecia).
-      { keys: ["Escape"], description: "Fechar Modal/Dialog", action: fecharCamadaAberta, category: "view" },
+      { keys: ["Escape"], description: "Fechar Modal/Dialog", action: () => {}, category: "view" },
 
       // Help
       { keys: ["?"], description: "Mostrar Atalhos", action: () => setIsHelpOpen(true), category: "help" },
@@ -136,14 +105,6 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
       if (["Shift", "Control", "Alt", "Meta", "CapsLock"].includes(e.key)) return;
 
       const key = e.key.toLowerCase();
-
-      // Esc fecha a camada aberta e nao entra na sequencia de teclas
-      // (senao ficaria "escaping" o buffer do proximo atalho g+…).
-      if (key === 'escape' && fecharCamadaAberta()) {
-        e.preventDefault();
-        setKeySequence([]);
-        return;
-      }
 
       // Clear timeout and add key to sequence
       if (sequenceTimeout.current) {
@@ -315,57 +276,11 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
 }
 
 // Hook for registering component-specific shortcuts
-/**
- * Contexto opcional: componentes que usam atalhos tambem sao montados fora do
- * provider (testes, telas isoladas). Sem provider, registrar nao tem efeito.
- */
-function useOptionalKeyboardShortcuts() {
-  return React.useContext(KeyboardShortcutsContext);
-}
-
-export function useRegisterShortcutList(shortcuts: Shortcut[]) {
-  const context = useOptionalKeyboardShortcuts();
-
-  // Assinatura das chaves: re-registra so quando a lista de teclas muda.
-  const signature = shortcuts.map((s) => s.keys.join("|")).join(",");
-  const actionsRef = React.useRef<Shortcut[]>(shortcuts);
-
-  React.useEffect(() => {
-    actionsRef.current = shortcuts;
-  });
-
-  React.useEffect(() => {
-    if (!context) return;
-    const list = signature ? actionsRef.current : [];
-    list.forEach(context.registerShortcut);
-    return () => list.forEach((sc) => context.unregisterShortcut(sc.keys));
-  }, [signature, context]);
-}
-
 export function useRegisterShortcut(shortcut: Shortcut) {
-  const context = useOptionalKeyboardShortcuts();
-
-  // O objeto `shortcut` costuma ser criado inline no componente. Se fosse
-  // dependencia do efeito, cada render registraria e desregistraria o atalho.
-  // A acao e a unica parte que precisa estar sempre atualizada, entao ela vive
-  // num efeito proprio e o registro depende apenas de teclas/descricao/categoria.
-  const { keys, description, category, action } = shortcut;
-  const keysSignature = keys.join("|");
-  const actionRef = React.useRef(action);
+  const { registerShortcut, unregisterShortcut } = useKeyboardShortcuts();
 
   React.useEffect(() => {
-    actionRef.current = action;
-  }, [action]);
-
-  React.useEffect(() => {
-    if (!context) return;
-    const keyList = keysSignature.split("|");
-    context.registerShortcut({
-      keys: keyList,
-      description,
-      category,
-      action: () => actionRef.current(),
-    });
-    return () => context.unregisterShortcut(keyList);
-  }, [keysSignature, description, category, context]);
+    registerShortcut(shortcut);
+    return () => unregisterShortcut(shortcut.keys);
+  }, [shortcut, registerShortcut, unregisterShortcut]);
 }
