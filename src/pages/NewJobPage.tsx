@@ -7,16 +7,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Plus, ArrowLeft } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { CalendarIcon, Plus, ArrowLeft, Lightbulb } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { supabase } from '@/integrations/supabase/client';
+import { calculateEstimatedTime } from '@/hooks/useKPIs';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { MachineSuggestionPanel } from '@/components/scheduling/MachineSuggestionPanel';
+import { useMachineSuggestion } from '@/hooks/useMachineSuggestion';
 export default function NewJobPage() {
   const navigate = useNavigate();
   const { techniques, machines, getMachinesByTechnique, refetchJobs } = useSchedulingData();
@@ -41,6 +45,8 @@ export default function NewJobPage() {
     ? getMachinesByTechnique(formData.technique_id)
     : [];
 
+  const { bestMachine, suggestions } = useMachineSuggestion(formData.technique_id || null);
+
   const handleChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     
@@ -61,6 +67,13 @@ export default function NewJobPage() {
     setIsSubmitting(true);
     
     try {
+      // Calculate estimated duration based on technique setup time and quantity
+      const selectedTechnique = techniques.find(t => t.id === formData.technique_id);
+      const estimatedDuration = calculateEstimatedTime({
+        quantity: parseInt(formData.quantity),
+        techniqueSetupTime: selectedTechnique?.setup_time ?? 10,
+      });
+
       const { error } = await supabase.from('jobs').insert({
         order_number: formData.order_number,
         client: formData.client,
@@ -75,6 +88,7 @@ export default function NewJobPage() {
         priority: formData.priority,
         gravure_color: formData.gravure_color || null,
         status: 'queue',
+        estimated_duration: estimatedDuration,
       });
 
       if (error) throw error;
@@ -83,7 +97,7 @@ export default function NewJobPage() {
       refetchJobs();
       navigate('/');
     } catch (error) {
-      console.error('Error creating job:', error);
+      if (import.meta.env.DEV) console.error('Error creating job:', error);
       toast.error('Erro ao criar job');
     } finally {
       setIsSubmitting(false);
@@ -93,6 +107,8 @@ export default function NewJobPage() {
   return (
     <MainLayout>
       <div className="space-y-6 max-w-3xl mx-auto">
+        <Breadcrumbs />
+        
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
             <ArrowLeft className="h-5 w-5" />
@@ -160,41 +176,49 @@ export default function NewJobPage() {
               </div>
 
               {/* Row 3 - Technique & Machine */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Técnica *</Label>
-                  <Select value={formData.technique_id} onValueChange={(v) => handleChange('technique_id', v)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Selecione a técnica" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {techniques.map((tech) => (
-                        <SelectItem key={tech.id} value={tech.id}>
-                          {tech.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Técnica *</Label>
+                    <Select value={formData.technique_id} onValueChange={(v) => handleChange('technique_id', v)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione a técnica" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {techniques.map((tech) => (
+                          <SelectItem key={tech.id} value={tech.id}>
+                            {tech.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Máquina</Label>
+                    <Select 
+                      value={formData.machine_id} 
+                      onValueChange={(v) => handleChange('machine_id', v)}
+                      disabled={!formData.technique_id}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder={formData.technique_id ? "Selecione a máquina" : "Selecione uma técnica primeiro"} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableMachines.map((machine) => (
+                          <SelectItem key={machine.id} value={machine.id}>
+                            {machine.code} - {machine.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label>Máquina</Label>
-                  <Select 
-                    value={formData.machine_id} 
-                    onValueChange={(v) => handleChange('machine_id', v)}
-                    disabled={!formData.technique_id}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder={formData.technique_id ? "Selecione a máquina" : "Selecione uma técnica primeiro"} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableMachines.map((machine) => (
-                        <SelectItem key={machine.id} value={machine.id}>
-                          {machine.code} - {machine.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+
+                {/* AI-Driven Machine Suggestion Panel */}
+                <MachineSuggestionPanel 
+                  techniqueId={formData.technique_id} 
+                  onSelectMachine={(id) => handleChange('machine_id', id)}
+                />
               </div>
 
               {/* Row 4 - Date & Times */}
