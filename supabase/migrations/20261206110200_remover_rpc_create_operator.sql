@@ -1,0 +1,12 @@
+-- Remove o atalho public.create_operator(_email, _password, _full_name, _phone, _role).
+--
+-- A funcao era SECURITY DEFINER e inseria direto em auth.users com a senha em
+-- hash bcrypt, criando login fora do unico caminho que a aplicacao usa: a edge
+-- function create-operator (src/components/operators/CreateOperatorModal.tsx:86),
+-- que exige papel coordinator/admin e sessao AAL2. Nenhum codigo chama a RPC
+-- (grep em src/ e supabase/functions/ fora de types.ts gerado: 0 ocorrencias) e
+-- em producao o EXECUTE era so de service_role, mas enquanto a funcao existe
+-- basta um GRANT para transformar criacao de login com senha em RPC publica.
+--
+-- Forward-only: desfazer isso exige migration nova, nao edicao desta.
+DROP FUNCTION IF EXISTS public.create_operator(text, text, text, text, text);
