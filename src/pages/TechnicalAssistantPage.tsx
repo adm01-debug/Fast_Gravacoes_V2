@@ -92,14 +92,19 @@ const TechnicalAssistantPage = () => {
   const streamChat = async (
     userMessages: { role: string; content: string }[],
     documento?: DocumentoAnalisado | null,
+    diagnostico?: boolean,
   ) => {
     const resp = await edgeFunctionFetch("technical-assistant", {
       method: "POST",
-      body: JSON.stringify(
-        documento
-          ? { messages: userMessages, customKnowledge: `DOCUMENTO ANEXADO: ${documento.nome}\n\n${documento.conteudo}` }
-          : { messages: userMessages },
-      ),
+      body: JSON.stringify({
+        messages: userMessages,
+        ...(documento
+          ? { customKnowledge: `DOCUMENTO ANEXADO: ${documento.nome}\n\n${documento.conteudo}` }
+          : {}),
+        // A.11.31: o toggle "Diagnostic Mode" so trocava className. Agora ele
+        // chega a funcao e muda o roteiro da resposta.
+        ...(diagnostico ? { modo: 'diagnostico' } : {}),
+      }),
     });
     if (!resp.ok || !resp.body) throw new Error("Falha ao conectar com o assistente");
 
@@ -136,7 +141,7 @@ const TechnicalAssistantPage = () => {
     return assistantContent;
   };
 
-  const sendMessage = async (text?: string, documento?: DocumentoAnalisado | null) => {
+  const sendMessage = async (text?: string, documento?: DocumentoAnalisado | null, diagnostico?: boolean) => {
     const messageText = text || input.trim() || (documento ? `Analise o documento anexado: ${documento.nome}` : '');
     if (!messageText || !selectedConversationId) return;
     
@@ -162,9 +167,10 @@ const TechnicalAssistantPage = () => {
       const assistantResponse = await streamChat(
         [...localMessages, userMsg].map(m => ({ role: m.role, content: m.content })),
         documento,
+        diagnostico,
       );
       await addMessage.mutateAsync({ role: "assistant", content: assistantResponse });
-    } catch (error) {
+    } catch {
       toast.error("Erro no processamento");
     } finally { 
       setIsStreaming(false); 
@@ -189,7 +195,10 @@ const TechnicalAssistantPage = () => {
             </Badge>
             <div className="flex items-center gap-1.5">
               <span className={cn("w-2 h-2 rounded-full", isOnline ? "bg-success motion-safe:animate-pulse" : "bg-destructive")} aria-hidden="true"></span>
-              <span className="text-[11px] font-bold text-muted-foreground uppercase">{isOnline ? "Sincronizado com SPC" : "Sem conexao com o servidor"}</span>
+              {/* A.11.47: o rotulo fixo antigo afirmava sincronia com o servidor
+                  sem checar nada. O texto agora diz so o que o navegador sabe:
+                  se ha conexao de rede. */}
+              <span className="text-[11px] font-bold text-muted-foreground uppercase">{isOnline ? "Conexão com a internet ativa" : "Sem conexão com a internet"}</span>
             </div>
           </div>
           <div className="flex items-center gap-2">
