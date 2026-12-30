@@ -39,8 +39,21 @@ próprio cenário do incidente `migrate-helper` — ver Etapa 2/3 do plano de 24
 exec_sql TO authenticated` for aplicado por engano no futuro, a superfície volta a ser crítica. Recomendação:
 manter a função (é infraestrutura em uso), mas travar contra regressão do grant — ver Etapa 1 revisada.
 
-**Regressão em CI não implementada nesta sessão:** exigiria credencial de conexão direta ao Postgres
-disponível no pipeline de CI, o que hoje não existe (a Etapa 6 do plano de 24/09 — secrets em GitHub
-Environments — é pré-requisito real para isso, não estava mapeada como dependência no plano original).
-Até lá, esta consulta deve ser reexecutada manualmente a cada auditoria periódica (ver Etapa 48, calendário
-de manutenção).
+## Regressão de 03/12/2026 (A.20.97) — o risco residual aconteceu
+
+A migration `20261203170000_f236_revogar_anon_funcoes_privilegiadas.sql` devolveu `EXECUTE` a
+`authenticated` em **todas** as funções de `public` (a intenção era fechar só o `anon`), e o snapshot de
+produção (`docs/contexto/supabase/functions.md:69`) passou a mostrar
+`public.exec_sql(text)` executável por `authenticated, service_role`. Como o corpo é `SECURITY DEFINER` e não
+confere papel, qualquer usuário logado conseguia rodar SQL arbitrário como dono do banco via
+`/rest/v1/rpc/exec_sql`. Nenhum teste percebeu — exatamente a lacuna apontada acima.
+
+Correção: `supabase/migrations/20261221090000_a2097_exec_sql_sem_usuario_logado.sql` revoga `EXECUTE` de
+`PUBLIC`, `anon` e `authenticated` em toda sobrecarga de `exec_sql` e reafirma `service_role`. Provado em
+Postgres 16 descartável, com a ACL no estado da f236: `has_function_privilege('authenticated', …)` passa de
+`true` para `false`, `service_role` continua `true` e a segunda execução da migration não altera nada.
+
+Regressão em CI (A.20.98 / A.22b.42): `scripts/rls-regression.mjs` agora sonda `rpc('exec_sql')` **com a
+sessão do operador E2E** antes da prova de RLS. Se a RPC executar (200), o gate reprova; se o PostgREST
+barrar (`42501` ou `PGRST202`), passa; qualquer outro erro é inconclusivo e também reprova. Não requer
+credencial de conexão direta ao Postgres: o próprio token da sessão é a prova.
