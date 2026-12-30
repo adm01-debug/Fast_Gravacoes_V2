@@ -1,27 +1,20 @@
 import { useState, useRef } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
-import { QUERY_KEYS } from '@/lib/queryConfig';
-import { DbJob } from '@/features/jobs';
-import { canTransition } from '@/features/jobs/services/jobStateMachine';
-import { JobStatus } from '@/types/scheduling';
+import { DbJob } from '@/hooks/useJobs';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
-import { validateFileMagicBytes } from '@/lib/file-validation';
-import { safeParseInt, safeParseFloat } from '@/lib/utils';
-import {
-  Camera,
-  Upload,
-  X,
-  CheckCircle2,
+import { 
+  Camera, 
+  Upload, 
+  X, 
+  CheckCircle2, 
   AlertTriangle,
   Package,
   Trash2,
@@ -42,7 +35,6 @@ type AllowedField = typeof ALLOWED_OPERATOR_FIELDS[number];
 
 // Tipo para o payload sanitizado
 interface SanitizedPayload {
-  status?: string;
   produced_quantity?: number;
   lost_pieces?: number;
   actual_start_time?: string;
@@ -56,7 +48,6 @@ interface SanitizedPayload {
  * Isso é uma camada adicional de segurança além do RLS no banco de dados.
  */
 function sanitizeOperatorPayload(data: {
-  status?: string;
   produced_quantity?: number;
   lost_pieces?: number;
   actual_start_time?: string;
@@ -66,10 +57,7 @@ function sanitizeOperatorPayload(data: {
   [key: string]: unknown;
 }): SanitizedPayload {
   const sanitized: SanitizedPayload = {};
-
-  if (data.status !== undefined) {
-    sanitized.status = data.status;
-  }
+  
   if (data.produced_quantity !== undefined) {
     sanitized.produced_quantity = data.produced_quantity;
   }
@@ -88,7 +76,7 @@ function sanitizeOperatorPayload(data: {
   if (data.notes !== undefined) {
     sanitized.notes = data.notes;
   }
-
+  
   return sanitized;
 }
 
@@ -98,10 +86,10 @@ interface ProductionRegistrationModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export function ProductionRegistrationModal({
-  job,
-  open,
-  onOpenChange
+export function ProductionRegistrationModal({ 
+  job, 
+  open, 
+  onOpenChange 
 }: ProductionRegistrationModalProps) {
   const [producedQuantity, setProducedQuantity] = useState<number>(0);
   const [lostPieces, setLostPieces] = useState<number>(0);
@@ -109,15 +97,6 @@ export function ProductionRegistrationModal({
   const [photos, setPhotos] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-
-  // Checklist de Qualidade (Hyper-Excellence)
-  const [qualityChecks, setQualityChecks] = useState({
-    color: false,
-    burrs: false,
-    packaging: false,
-    dimensions: false
-  });
-
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
 
@@ -128,12 +107,6 @@ export function ProductionRegistrationModal({
       setLostPieces(job.lost_pieces || 0);
       setNotes(job.notes || '');
       setPhotos([]);
-      setQualityChecks({
-        color: false,
-        burrs: false,
-        packaging: false,
-        dimensions: false
-      });
     }
     onOpenChange(open);
   };
@@ -148,21 +121,15 @@ export function ProductionRegistrationModal({
       const uploadedUrls: string[] = [];
 
       for (const file of Array.from(files)) {
-        // Validação por Magic Bytes (Segurança 10/10)
-        const validation = await validateFileMagicBytes(file);
-        if (!validation.isValid) {
-          toast.error(`Arquivo inválido: ${file.name}. ${validation.error}`);
-          continue;
-        }
-
         const fileExt = file.name.split('.').pop();
         const fileName = `${job.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
-        const { error: uploadError } = await supabase.storage
+        const { error: uploadError, data } = await supabase.storage
           .from('production-photos')
           .upload(fileName, file);
 
         if (uploadError) {
+          console.error('Upload error:', uploadError);
           toast.error(`Erro ao enviar foto: ${file.name}`);
           continue;
         }
@@ -177,6 +144,7 @@ export function ProductionRegistrationModal({
       setPhotos(prev => [...prev, ...uploadedUrls]);
       toast.success(`${uploadedUrls.length} foto(s) enviada(s)`);
     } catch (error) {
+      console.error('Error uploading photos:', error);
       toast.error('Erro ao enviar fotos');
     } finally {
       setIsUploading(false);
@@ -198,40 +166,29 @@ export function ProductionRegistrationModal({
       toast.error('Quantidades não podem ser negativas');
       return;
     }
-    if (producedQuantity > job.quantity * 3) {
-      toast.error(`Quantidade produzida muito alta (máximo ${(job.quantity * 3).toLocaleString()})`);
-      return;
-    }
-    // Build finalNotes first so the length check covers the full string
-    const checklistStr = `[Protocolo Qualidade: ${qualityChecks.color ? 'COR OK, ' : 'COR PENDENTE, '}${qualityChecks.burrs ? 'REBARBA OK, ' : 'REBARBA PENDENTE, '}${qualityChecks.dimensions ? 'DIMENSÕES OK, ' : 'DIMENSÕES PENDENTE, '}${qualityChecks.packaging ? 'EMBALAGEM OK' : 'EMBALAGEM PENDENTE'}]`;
-    const finalNotes = notes ? `${notes}\n\n${checklistStr}` : checklistStr;
-
-    if (finalNotes.length > 2000) {
-      toast.error('Observações excedem o limite de 2000 caracteres');
-      return;
-    }
-
-    if (!canTransition(job.status as JobStatus, 'finished')) {
-      toast.error(`Job não pode ser finalizado no estado atual: "${job.status}"`);
-      return;
-    }
 
     setIsSaving(true);
 
     try {
-
       // Montar payload com todos os campos desejados
       const rawPayload = {
-        status: 'finished',
         actual_end_time: new Date().toISOString(),
         lost_pieces: lostPieces,
-        notes: finalNotes,
+        notes: notes || null,
         produced_quantity: producedQuantity,
         production_photos: photos.length > 0 ? photos : null,
+        // Campos que NÃO devem ser atualizados por operadores (serão filtrados)
+        status: 'finished', // Será removido pelo sanitizer
       };
 
       // SANITIZAR: garantir que apenas campos permitidos sejam enviados
       const sanitizedPayload = sanitizeOperatorPayload(rawPayload);
+
+      // Log em desenvolvimento para debugging
+      if (import.meta.env.DEV) {
+        console.log('Raw payload:', rawPayload);
+        console.log('Sanitized payload (allowed fields only):', sanitizedPayload);
+      }
 
       const { error } = await supabase
         .from('jobs')
@@ -240,13 +197,17 @@ export function ProductionRegistrationModal({
 
       if (error) throw error;
 
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SCHEDULING_DATA });
+      queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      queryClient.invalidateQueries({ queryKey: ['scheduling-data'] });
       toast.success('Produção finalizada com sucesso!');
       onOpenChange(false);
     } catch (error) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao salvar registro de produção');
+      const message = error instanceof Error ? error.message : 'Erro desconhecido';
+      toast.error(`Erro ao salvar registro de produção: ${message}`);
+      
+      if (import.meta.env.DEV) {
+        console.error('Error saving production:', error);
+      }
     } finally {
       setIsSaving(false);
     }
@@ -255,7 +216,7 @@ export function ProductionRegistrationModal({
   if (!job) return null;
 
   const lossPercentage = job.quantity > 0 ? ((lostPieces / job.quantity) * 100).toFixed(1) : '0';
-  const isHighLoss = safeParseFloat(lossPercentage) > 5;
+  const isHighLoss = parseFloat(lossPercentage) > 5;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -265,9 +226,6 @@ export function ProductionRegistrationModal({
             <CheckCircle2 className="h-5 w-5 text-green-500" />
             Registro de Produção
           </DialogTitle>
-          <DialogDescription>
-            Informe a quantidade produzida, refugos e observações para finalizar este trabalho.
-          </DialogDescription>
         </DialogHeader>
 
         <ScrollArea className="max-h-[70vh] pr-4">
@@ -292,9 +250,8 @@ export function ProductionRegistrationModal({
                 id="produced"
                 type="number"
                 min={0}
-                max={job.quantity * 3}
                 value={producedQuantity}
-                onChange={(e) => setProducedQuantity(safeParseInt(e.target.value, 0))}
+                onChange={(e) => setProducedQuantity(parseInt(e.target.value) || 0)}
                 className="bg-background"
               />
             </div>
@@ -316,62 +273,12 @@ export function ProductionRegistrationModal({
                 min={0}
                 max={job.quantity}
                 value={lostPieces}
-                onChange={(e) => setLostPieces(safeParseInt(e.target.value, 0))}
+                onChange={(e) => setLostPieces(parseInt(e.target.value) || 0)}
                 className="bg-background"
               />
               <p className="text-xs text-muted-foreground">
                 Índice de perda: <span className={isHighLoss ? 'text-destructive font-medium' : ''}>{lossPercentage}%</span>
               </p>
-            </div>
-
-            {/* Quality Checklist (Hyper-Excellence) */}
-            <div className="space-y-4 p-4 rounded-xl bg-primary/5 border border-primary/20 shadow-inner">
-              <Label className="text-xs font-black uppercase tracking-widest text-primary flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4" />
-                Protocolo de Qualidade 5.0
-              </Label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="check-color"
-                    checked={qualityChecks.color}
-                    onCheckedChange={(checked) => setQualityChecks(prev => ({ ...prev, color: !!checked }))}
-                  />
-                  <label htmlFor="check-color" className="text-xs font-bold leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                    Conformidade de Cor
-                  </label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="check-burrs"
-                    checked={qualityChecks.burrs}
-                    onCheckedChange={(checked) => setQualityChecks(prev => ({ ...prev, burrs: !!checked }))}
-                  />
-                  <label htmlFor="check-burrs" className="text-xs font-bold leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                    Ausência de Rebarbas
-                  </label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="check-dimensions"
-                    checked={qualityChecks.dimensions}
-                    onCheckedChange={(checked) => setQualityChecks(prev => ({ ...prev, dimensions: !!checked }))}
-                  />
-                  <label htmlFor="check-dimensions" className="text-xs font-bold leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                    Dimensões Conferidas
-                  </label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="check-packaging"
-                    checked={qualityChecks.packaging}
-                    onCheckedChange={(checked) => setQualityChecks(prev => ({ ...prev, packaging: !!checked }))}
-                  />
-                  <label htmlFor="check-packaging" className="text-xs font-bold leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                    Embalagem Padrão
-                  </label>
-                </div>
-              </div>
             </div>
 
             {/* Notes */}
@@ -382,7 +289,6 @@ export function ProductionRegistrationModal({
                 placeholder="Adicione observações sobre a produção..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                maxLength={2000}
                 className="bg-background min-h-[80px]"
               />
             </div>
