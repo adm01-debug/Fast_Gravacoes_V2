@@ -10,7 +10,6 @@ import { toast } from 'sonner';
 import { Loader2, KeyRound, Check, Eye, EyeOff } from 'lucide-react';
 import { z } from 'zod';
 import { newPasswordSchema } from '@/lib/passwordPolicy';
-import { PasswordStrengthIndicator } from '@/components/auth/PasswordStrengthIndicator';
 import { SkipLinks } from '@/components/accessibility';
 
 export default function ResetPasswordPage() {
@@ -45,9 +44,7 @@ export default function ResetPasswordPage() {
       const accessToken = hashParams.get('access_token');
       const type = hashParams.get('type');
 
-      // `invite` e o tipo do link do convite de usuario (painel de Auth do
-      // Supabase): o convidado define a primeira senha nesta mesma tela.
-      if ((type === 'recovery' || type === 'invite') && accessToken) {
+      if (type === 'recovery' && accessToken) {
         // Set the session from the recovery token
         const { error } = await supabase.auth.setSession({
           access_token: accessToken,
@@ -113,49 +110,49 @@ export default function ResetPasswordPage() {
 
   if (isCheckingSession) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5">
         <div className="text-center space-y-4">
           <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
           <p className="text-muted-foreground">{t('common.loading')}</p>
         </div>
-      </main>
+      </div>
     );
   }
 
   if (!isValidSession) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6 text-center">
             <p className="text-muted-foreground">{t('auth.invalidResetLink', 'Link inválido ou expirado')}</p>
           </CardContent>
         </Card>
-      </main>
+      </div>
     );
   }
 
   if (isSuccess) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6">
             <div className="text-center space-y-4">
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30">
                 <Check className="h-8 w-8 text-green-600 dark:text-green-400" />
               </div>
-              <h1 className="text-xl font-semibold">{t('auth.passwordUpdated', 'Senha atualizada!')}</h1>
+              <h2 className="text-xl font-semibold">{t('auth.passwordUpdated', 'Senha atualizada!')}</h2>
               <p className="text-muted-foreground">
                 {t('auth.redirectingToLogin', 'Redirecionando para o login...')}
               </p>
             </div>
           </CardContent>
         </Card>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4 relative overflow-hidden">
       {/* A.18.90: rota publica fora do MainLayout — sem skip link quem usa
           teclado tabulava os enfeites de fundo antes de achar o formulario. */}
       <SkipLinks links={[{ id: 'skip-main', label: 'Ir para o formulário de nova senha', target: '#main-content' }]} />
@@ -171,7 +168,7 @@ export default function ResetPasswordPage() {
             <KeyRound className="h-7 w-7 text-white" />
           </div>
           {/* A.18.38: CardTitle era h3; a pagina nao tinha h1. */}
-          <CardTitle as="h1">{t('auth.resetPassword')}</CardTitle>
+          <CardTitle><h1>{t('auth.resetPassword')}</h1></CardTitle>
           <CardDescription>
             {t('auth.enterNewPassword', 'Digite sua nova senha')}
           </CardDescription>
@@ -196,7 +193,7 @@ export default function ResetPasswordPage() {
                   size="icon"
                   className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
                   onClick={() => setShowPassword(!showPassword)}
-                 aria-label="Ocultar">
+                >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4 text-muted-foreground" />
                   ) : (
@@ -210,10 +207,6 @@ export default function ResetPasswordPage() {
               <p className="text-xs text-muted-foreground">
                 {t('auth.passwordRequirements', 'Mínimo 8 caracteres, 1 minúscula, 1 maiúscula e 1 número')}
               </p>
-              {/* A.15.43: mesma tela de criar operador mostra a forca da senha;
-                  aqui, onde a senha e definida sem ninguem ao lado, ficava so
-                  uma regra em texto. */}
-              <PasswordStrengthIndicator password={password} />
             </div>
 
             <div className="space-y-2">
@@ -234,7 +227,7 @@ export default function ResetPasswordPage() {
                   size="icon"
                   className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                 aria-label="Ocultar">
+                >
                   {showConfirmPassword ? (
                     <EyeOff className="h-4 w-4 text-muted-foreground" />
                   ) : (
@@ -272,6 +265,6 @@ export default function ResetPasswordPage() {
           </form>
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 }

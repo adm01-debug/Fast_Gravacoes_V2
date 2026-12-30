@@ -10,7 +10,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useState } from 'react';
 import { useAuth } from '@/features/auth';
 import { SheetCatalogManagerDialog } from '../SheetCatalogManagerDialog';
-import { ReferenceImageField } from './ReferenceImageField';
 import type { SheetCatalogKind } from '@/hooks/technical-sheets/useSheetCatalogMutations';
 
 export interface EditorFormData {
@@ -375,12 +374,12 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                  className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
                   onClick={() => {
                     const newList = formData.quality_checklist.filter((_, i) => i !== index);
                     setFormData({ ...formData, quality_checklist: newList });
                   }}
-                 aria-label="Excluir">
+                >
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
@@ -463,12 +462,12 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="text-destructive hover:text-destructive hover:bg-destructive/10 self-end"
+                  className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10 self-end"
                   onClick={() => {
                     const newList = formData.consumables.filter((_, i) => i !== index);
                     setFormData({ ...formData, consumables: newList });
                   }}
-                 aria-label="Excluir">
+                >
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
@@ -484,20 +483,24 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
             Padrões Visuais de Qualidade
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <ReferenceImageField
-              id={`${campoUid}-24`}
-              label="Imagem - Padrão de Ouro"
-              description="Imagem que representa o resultado perfeito."
-              value={formData.gold_standard_image_url}
-              onChange={(gold_standard_image_url) => setFormData({ ...formData, gold_standard_image_url })}
-            />
-            <ReferenceImageField
-              id={`${campoUid}-25`}
-              label="Imagem - Padrão de Falha"
-              description="Imagem que representa erros a serem evitados."
-              value={formData.failure_standard_image_url}
-              onChange={(failure_standard_image_url) => setFormData({ ...formData, failure_standard_image_url })}
-            />
+            <div className="space-y-2">
+              <Label htmlFor={`${campoUid}-24`}>URL da Imagem - Padrão de Ouro</Label>
+              <Input id={`${campoUid}-24`}
+                value={formData.gold_standard_image_url}
+                onChange={(e) => setFormData({ ...formData, gold_standard_image_url: e.target.value })}
+                placeholder="https://exemplo.com/imagem-ouro.jpg"
+              />
+              <p className="text-[10px] text-muted-foreground">URL da imagem que representa o resultado perfeito.</p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={`${campoUid}-25`}>URL da Imagem - Padrão de Falha</Label>
+              <Input id={`${campoUid}-25`}
+                value={formData.failure_standard_image_url}
+                onChange={(e) => setFormData({ ...formData, failure_standard_image_url: e.target.value })}
+                placeholder="https://exemplo.com/imagem-falha.jpg"
+              />
+              <p className="text-[10px] text-muted-foreground">URL da imagem que representa erros a serem evitados.</p>
+            </div>
           </div>
         </div>
 
