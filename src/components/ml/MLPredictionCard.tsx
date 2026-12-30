@@ -45,7 +45,7 @@ export function MLPredictionCard({
             </p>
           </div>
           <Badge 
-            variant={riskLevel.color as "default" | "secondary" | "destructive" | "outline"}
+            variant={riskLevel.color as any}
             className={`${isHighRisk ? 'animate-pulse' : ''}`}
           >
             {riskLevel.label}
