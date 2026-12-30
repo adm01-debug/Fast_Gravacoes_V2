@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSPCParameters, useSPCMeasurements, useSPCMutations } from '@/features/analytics/hooks/useSPC';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,8 +8,6 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
-  CheckCircle2,
-  AlertTriangle,
   Activity,
   Plus,
   ChevronRight,
@@ -19,7 +17,6 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 
 interface JobQualityTabProps {
   jobId: string;
@@ -193,7 +190,7 @@ export function JobQualityTab({ jobId, techniqueId, machineId }: JobQualityTabPr
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-xs font-mono font-bold">Média: {m.mean_value.toFixed(3)}</span>
                         <Badge className={cn(
-                          "h-4 text-[8px] uppercase px-1",
+                          "h-4 text-[11px] uppercase px-1",
                           m.is_in_control ? "bg-success/20 text-success border-success/30" : "bg-destructive/20 text-destructive border-destructive/30"
                         )}>
                           {m.is_in_control ? 'Estável' : 'Fora de Controle'}
