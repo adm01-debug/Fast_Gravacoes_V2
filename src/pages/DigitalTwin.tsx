@@ -142,42 +142,11 @@ export default function DigitalTwin() {
             <SupplyChainPanel />
             <CostSimulationCard />
 
-            <Card className="glass-card border-primary/20 bg-primary/5 relative overflow-hidden group">
-               <CardHeader>
-                  <CardTitle className="text-sm font-black uppercase flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-primary" />
-                    Insight Espacial IA
-                  </CardTitle>
-               </CardHeader>
-               <CardContent className="space-y-4">
-                  <div className="p-3 rounded-lg bg-background/50 border border-border/50 text-[11px] leading-relaxed">
-                     <p className="font-bold text-primary mb-1">Otimização de Layout</p>
-                     A IA identificou que mover o <strong>Almoxarifado de Tintas</strong> 5 metros para a esquerda reduzirá o tempo de deslocamento em 12%.
-                  </div>
-                  <Button variant="outline" size="sm" className="w-full text-[10px] font-bold uppercase h-8 border-primary/30">
-                     Ver Detalhes do Estudo
-                  </Button>
-               </CardContent>
-            </Card>
-
-            <Card className="glass-card">
-               <CardHeader>
-                  <CardTitle className="text-sm font-black uppercase flex items-center gap-2">
-                    Alertas de Espelhamento
-                  </CardTitle>
-               </CardHeader>
-               <CardContent className="space-y-3">
-                  {[1, 2].map(i => (
-                    <div key={i} className="flex items-center justify-between p-2 rounded-lg bg-secondary/20 border border-border/30">
-                       <div className="flex flex-col">
-                          <span className="text-[10px] font-black">MÁQUINA {i + 2}</span>
-                          <span className="text-[9px] text-muted-foreground">Variação térmica detectada</span>
-                       </div>
-                       <Badge variant="outline" className="text-[8px] h-4">SINCRO OK</Badge>
-                    </div>
-                  ))}
-               </CardContent>
-            </Card>
+            {/* Etapa 069 (UI-11): os cards "Insight Espacial IA" (movimentacao de
+                Almoxarifado de Tintas com ganho de 12%) e "Alertas de Espelhamento"
+                (variacao termica em maquina fixa) eram maquete: texto escrito no codigo,
+                sem origem no banco. Removidos para a tela nao apresentar alerta que nunca
+                aconteceu. Religar so quando houver alerta real de maintenance_alerts. */}
           </div>
         </div>
       </div>

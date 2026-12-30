@@ -39,12 +39,63 @@ const MAX_HISTORY = 50;
 // the flush never re-enters the logger.
 type ErrorLogRow = Database['public']['Tables']['error_logs']['Insert'];
 
+// Buffer compartilhado: declarado antes da funcao que enfileira para nao cair na
+// zona morta temporal (const/let so existem depois da linha que os declara).
 const persistQueue: ErrorLogRow[] = [];
 const MAX_QUEUE = 100; // hard cap to bound memory if offline / DB unavailable
 const FLUSH_DEBOUNCE_MS = 2000;
 const FLUSH_AT_SIZE = 25;
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 let isFlushing = false;
+
+// --- Deduplicacao por janela ----------------------------------------------
+// Uma falha que se repete N vezes gerava N linhas identicas. Medido em producao
+// (etapa 027): 1.014.036 linhas de um unico aviso de validacao e 35.863 do mesmo
+// `Failed to fetch`. Agora, dentro da janela, a mesma chave (componente + nivel +
+// mensagem normalizada) grava UMA linha com `occurrences` e a primeira/ultima vez
+// em que aconteceu; o que importa para o diagnostico continua la, sem o volume.
+const DEDUP_WINDOW_MS = 60_000;
+const DEDUP_MAX_KEYS = 200;
+const dedupWindow = new Map<string, { row: ErrorLogRow; occurrences: number }>();
+
+function normalizeMessage(message: string): string {
+  return message
+    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '<id>')
+    .replace(/(^|\D)\d+/g, '$1<n>')
+    .slice(0, 160);
+}
+
+function enqueue(row: ErrorLogRow, level: LogLevel, message: string, context: string | undefined): void {
+  // Chave curta e estavel: componente + nivel + mensagem sem ids nem numeros, para
+  // que 'Job validation failed for ID <uuid>' de duas OS diferentes seja a mesma linha.
+  const key = `${context || 'global'}|${level}|${normalizeMessage(message)}`;
+  const now = new Date().toISOString();
+  const seen = dedupWindow.get(key);
+  // A fila ainda contem a linha? Se a descarga ja a levou, a ocorrencia seguinte
+  // precisa de uma linha nova para nao se perder a contagem.
+  if (seen && persistQueue.some((r) => r.message === seen.row.message && r.component_name === seen.row.component_name)) {
+    seen.occurrences += 1;
+    const meta = (seen.row.metadata ?? {}) as Record<string, unknown>;
+    seen.row.metadata = { ...meta, occurrences: seen.occurrences, last_seen: now } as never;
+    scheduleFlush();
+    return;
+  }
+  if (dedupWindow.size >= DEDUP_MAX_KEYS && !dedupWindow.has(key)) {
+    const oldest = dedupWindow.keys().next().value;
+    if (oldest !== undefined) dedupWindow.delete(oldest);
+  }
+  persistQueue.push(row);
+  dedupWindow.set(key, { row, occurrences: 1 });
+  // Janela expirada: a proxima ocorrencia abre linha nova em vez de somar.
+  setTimeout(() => {
+    const atual = dedupWindow.get(key);
+    if (atual && atual.row === row) dedupWindow.delete(key);
+  }, DEDUP_WINDOW_MS);
+  if (persistQueue.length > MAX_QUEUE) {
+    persistQueue.splice(0, persistQueue.length - MAX_QUEUE);
+  }
+  scheduleFlush();
+}
 
 async function flushLogs(): Promise<void> {
   if (isFlushing || persistQueue.length === 0) return;
@@ -98,22 +149,22 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 function enqueuePersist(level: LogLevel, message: string, context: string | undefined, data: unknown): void {
   const rawStack = data instanceof Error ? data.stack ?? null : (data !== undefined ? safeStringify(data) : null);
   const rawData = data instanceof Error ? { name: data.name, message: data.message } : data;
-  persistQueue.push({
-    message: redactString(message),
-    stack: rawStack ? redactString(rawStack) : null,
-    component_name: context || 'global',
-    url: typeof window !== 'undefined' ? redactUrl(window.location.href) : '',
-    metadata: {
-      level,
-      severity: SEVERITY_MAP[level],
-      data: redactDeep(rawData) as never,
+  enqueue(
+    {
+      message: redactString(message),
+      stack: rawStack ? redactString(rawStack) : null,
+      component_name: context || 'global',
+      url: typeof window !== 'undefined' ? redactUrl(window.location.href) : '',
+      metadata: {
+        level,
+        severity: SEVERITY_MAP[level],
+        data: redactDeep(rawData) as never,
+      },
     },
-  });
-  // Bound memory: drop the oldest entries if the DB is unreachable for a while.
-  if (persistQueue.length > MAX_QUEUE) {
-    persistQueue.splice(0, persistQueue.length - MAX_QUEUE);
-  }
-  scheduleFlush();
+    level,
+    message,
+    context,
+  );
 }
 
 
