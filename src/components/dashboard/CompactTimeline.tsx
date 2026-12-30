@@ -4,7 +4,8 @@ import { Badge } from '@/components/ui/badge';
 import { Clock } from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
 import { cn } from '@/lib/utils';
-import { parseISO, isToday } from 'date-fns';
+import { format, parseISO, isToday } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 export function CompactTimeline() {
   const { jobs } = useSchedulingData();
