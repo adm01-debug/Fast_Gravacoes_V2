@@ -57,16 +57,13 @@ export default function ArchivedJobsPage() {
   useAnuncioDeCarga({ carregando: isLoading, erro: Boolean(error), rotulo: 'OS arquivadas', quantidade: total });
 
   const handleRestaurar = async (job: ArchivedJob) => {
-    // Arquivar so move: a linha continua valida em archived_jobs. Restaurar e'
-    // reinserir em jobs com os mesmos campos e apagar do arquivo, na ordem
-    // inversa — se o insert falhar, o historico permanece intacto.
+    // AT.47: reinserir em jobs e apagar do arquivo eram duas chamadas; se a
+    // segunda falhasse, a mesma OS passava a existir nas duas tabelas. A RPC
+    // faz as duas escritas na mesma transacao.
     setRestaurando(job.id);
     try {
-      const { archived_at: _a, children: _c, ...campos } = job;
-      const { error: erroInsert } = await supabase.from('jobs').insert(campos);
-      if (erroInsert) throw erroInsert;
-      const { error: erroDelete } = await supabase.from('archived_jobs').delete().eq('id', job.id);
-      if (erroDelete) throw erroDelete;
+      const { error } = await supabase.rpc('restaurar_job_arquivado', { p_job_id: job.id });
+      if (error) throw error;
       toast.success(`OS ${job.order_number} restaurada para a operação.`);
       await Promise.all([refetch(), refetchAtivas(), paginados.refetch()]);
     } catch (e) {
