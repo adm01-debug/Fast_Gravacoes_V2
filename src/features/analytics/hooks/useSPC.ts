@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 
 export interface SPCParameter {
   id: string;
@@ -172,7 +173,7 @@ export function useSPCMutations() {
       queryClient.invalidateQueries({ queryKey: ['spc-parameters'] });
       toast.success('Parâmetro SPC criado');
     },
-    onError: (error) => toast.error('Erro: ' + error.message)
+    onError: (error) => showErrorToast(error, 'Erro')
   });
 
   const addMeasurement = useMutation({
@@ -185,9 +186,10 @@ export function useSPCMutations() {
       notes?: string;
     }) => {
       // Calculate statistics
-      const values = data.values;
+      const values = data.values.filter(v => Number.isFinite(v));
+      if (values.length === 0) throw new Error('Nenhum valor finito fornecido para medição');
       const mean = values.reduce((a, b) => a + b, 0) / values.length;
-      const range = Math.max(...values) - Math.min(...values);
+      const range = values.length > 1 ? Math.max(...values) - Math.min(...values) : 0;
       const variance = values.reduce((sum, v) => sum + Math.pow(v - mean, 2), 0) / values.length;
       const stdDev = Math.sqrt(variance);
 
@@ -222,7 +224,7 @@ export function useSPCMutations() {
         .insert({
           parameter_id: data.parameter_id,
           sample_number: (count || 0) + 1,
-          values: data.values,
+          values: values,
           mean_value: mean,
           range_value: range,
           std_deviation: stdDev,
@@ -253,7 +255,7 @@ export function useSPCMutations() {
       queryClient.invalidateQueries({ queryKey: ['spc-alerts'] });
       toast.success('Medição registrada');
     },
-    onError: (error) => toast.error('Erro: ' + error.message)
+    onError: (error) => showErrorToast(error, 'Erro')
   });
 
   const acknowledgeAlert = useMutation({
@@ -273,7 +275,7 @@ export function useSPCMutations() {
       queryClient.invalidateQueries({ queryKey: ['spc-alerts'] });
       toast.success('Alerta reconhecido');
     },
-    onError: (error) => toast.error('Erro: ' + error.message)
+    onError: (error) => showErrorToast(error, 'Erro')
   });
 
   const calculateControlLimits = useMutation({
@@ -327,14 +329,41 @@ export function useSPCMutations() {
       queryClient.invalidateQueries({ queryKey: ['spc-parameters'] });
       toast.success('Limites de controle calculados');
     },
-    onError: (error) => toast.error('Erro: ' + error.message)
+    onError: (error) => showErrorToast(error, 'Erro')
+  });
+
+  // Persiste o Cp/Cpk calculado no período analisado. Sem essa gravação a
+  // tabela spc_capability_history nunca recebe linha e a tela de SPC fica sem
+  // histórico de capacidade (só o cálculo em memória da sessão atual).
+  const saveCapabilitySnapshot = useMutation({
+    mutationFn: async (data: {
+      parameter_id: string;
+      period_start: string;
+      period_end: string;
+      sample_count: number;
+      mean: number;
+      std_deviation: number;
+      cp: number | null;
+      cpk: number | null;
+    }) => {
+      const { error } = await supabase
+        .from('spc_capability_history')
+        .insert(data);
+      if (error) throw error;
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['spc-capability', variables.parameter_id] });
+      toast.success('Capacidade registrada no histórico');
+    },
+    onError: (error) => showErrorToast(error, 'Erro')
   });
 
   return {
     createParameter,
     addMeasurement,
     acknowledgeAlert,
-    calculateControlLimits
+    calculateControlLimits,
+    saveCapabilitySnapshot
   };
 }
 
