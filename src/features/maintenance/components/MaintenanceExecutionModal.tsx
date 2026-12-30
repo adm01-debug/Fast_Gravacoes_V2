@@ -263,10 +263,9 @@ export function MaintenanceExecutionModal({
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `execution-evidences/${fileName}`;
 
-      // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
-      const upload = await uploadOwnedFile('tpm-evidences', filePath, file);
+      const signedUrl = await uploadOwnedFile('tpm-evidences', filePath, file);
 
-      handleResponseUpdate(itemId, { photo_url: upload.path });
+      handleResponseUpdate(itemId, { photo_url: signedUrl });
       toast.success('Foto enviada com sucesso');
     } catch (error) {
       toast.error('Erro ao enviar foto');
@@ -282,11 +281,10 @@ export function MaintenanceExecutionModal({
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `execution-alerts/${fileName}`;
 
-      // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
-      const upload = await uploadOwnedFile('execution-evidence', filePath, file);
+      const signedUrl = await uploadOwnedFile('execution-evidence', filePath, file);
 
       const newAlerts = [...activeAlerts];
-      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, upload.path];
+      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, signedUrl];
       setActiveAlerts(newAlerts);
 
       toast.success('Evidência anexada com sucesso');
