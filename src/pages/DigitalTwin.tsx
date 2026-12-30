@@ -18,8 +18,8 @@ import {
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { SupplyChainPanel } from '@/components/digital-twin/SupplyChainPanel';
 import { CostSimulationCard } from '@/components/digital-twin/CostSimulationCard';
-import { useKPIs } from '@/hooks/useKPIs';
-import { useEnergy } from '@/hooks/useEnergy';
+import { useKPIs } from '@/features/analytics/hooks/useKPIs';
+import { useEnergy } from '@/features/analytics/hooks/useEnergy';
 
 export default function DigitalTwin() {
   const { data: kpiData } = useKPIs('day');
@@ -32,7 +32,7 @@ export default function DigitalTwin() {
   return (
     <MainLayout>
       <Helmet>
-        <title>Digital Twin - Gêmeo Digital | Sistema de Produção</title>
+        <title>Digital Twin - Gêmeo Digital | Qualidade + Velocidade</title>
       </Helmet>
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-8 animate-fade-in">
