@@ -130,7 +130,7 @@ export function BatchApprovalPreviewModal({
         </div>
 
         <div className="flex-1 overflow-auto py-4">
-          <Table>
+          <Table caption="Pre-visualizacao das execucoes em lote">
             <TableHeader>
               <TableRow>
                 <TableHead>Máquina</TableHead>

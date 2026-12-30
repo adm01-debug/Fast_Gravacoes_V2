@@ -141,6 +141,7 @@ export function TelemetryCharts({ rows, timeFilter }: TelemetryChartsProps) {
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
               <table className="w-full text-[10px]">
+                <caption className="sr-only">Chamadas por periodo</caption>
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase">
               <th scope="col" className="py-1">Período</th>
@@ -193,6 +194,7 @@ export function TelemetryCharts({ rows, timeFilter }: TelemetryChartsProps) {
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
               <table className="w-full text-[10px]">
+                <caption className="sr-only">Tempo de resposta por periodo</caption>
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase">
               <th scope="col" className="py-1">Período</th>
@@ -242,6 +244,7 @@ export function TelemetryCharts({ rows, timeFilter }: TelemetryChartsProps) {
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
               <table className="w-full text-[10px]">
+                <caption className="sr-only">Alertas por tabela</caption>
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase">
               <th scope="col" className="py-1">Tabela</th>
