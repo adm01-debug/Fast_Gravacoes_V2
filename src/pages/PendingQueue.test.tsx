@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import PendingQueue from './PendingQueue';
 import { bulkDeleteBlocker, selectBulkDeleteTargets, selectHiddenDeleteTargets } from '@/features/jobs/lib/pending-queue';
 
@@ -31,6 +32,33 @@ vi.mock('@/features/jobs', async (importOriginal) => {
   };
 });
 
+// A tabela da fila pagina no servidor (etapa 180). O simulado devolve a pagina
+// com as mesmas OS pendentes da lista carregada, como o banco faria.
+const paginatedState: { error: Error | null; page: number } = { error: null, page: 1 };
+const goToPage = vi.fn();
+const contagensState: { data?: { total: number; urgent: number; delayed: number; stuck: number } } = {};
+vi.mock('@/features/jobs/hooks/usePaginatedJobs', () => ({
+  useQueueCounts: () => ({ data: contagensState.data, refetch: vi.fn() }),
+  usePaginatedJobs: () => {
+    const pendentes = ['queue', 'ready', 'scheduled', 'delayed', 'rework'];
+    const data = ((schedulingState.jobs as Array<{ status: string }>) ?? []).filter(j => pendentes.includes(j.status));
+    return {
+      // Como o hook real: pagina que falhou nao tem linhas nem total.
+      data: paginatedState.error ? undefined : data,
+      totalCount: paginatedState.error ? undefined : data.length,
+      isLoading: false,
+      error: paginatedState.error,
+      refetch: vi.fn(),
+      options: { page: paginatedState.page, pageSize: 20 },
+      goToPage,
+      setPageSize: vi.fn(),
+      setSearch: vi.fn(),
+      setFilters: vi.fn(),
+      setSort: vi.fn(),
+    };
+  },
+}));
+
 vi.mock('@/features/admin', async (importOriginal) => {
   const actual = await importOriginal<any>();
   return { ...actual, useDataExport: () => ({ exportData: vi.fn(), isExporting: false }) };
@@ -47,8 +75,8 @@ vi.mock('@tanstack/react-virtual', () => ({
 }));
 
 vi.mock('@/components/planning/pending-queue/PendingJobsView', () => ({
-  PendingJobsView: ({ onSelectAll }: { onSelectAll: () => void }) => (
-    <div data-testid="pending-jobs-view">
+  PendingJobsView: ({ onSelectAll, tableContainerRef }: { onSelectAll: () => void; tableContainerRef: React.RefObject<HTMLDivElement> }) => (
+    <div data-testid="pending-jobs-view" ref={tableContainerRef}>
       <button type="button" onClick={onSelectAll}>selecionar todos</button>
     </div>
   ),
@@ -112,7 +140,9 @@ vi.mock('sonner', () => ({
 
 const page = () => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })}>
-    <PendingQueue />
+    <MemoryRouter>
+      <PendingQueue />
+    </MemoryRouter>
   </QueryClientProvider>
 );
 
@@ -123,6 +153,15 @@ describe('PendingQueue - estado de erro da fila (etapa 260)', () => {
     refetchAll.mockClear();
     schedulingState.jobs = [];
     schedulingState.error = null;
+    contagensState.data = undefined;
+  });
+
+  it('o cabecalho usa a contagem do banco, nao a da lista carregada', () => {
+    contagensState.data = { total: 1234, urgent: 7, delayed: 0, stuck: 0 };
+    renderPage();
+
+    expect(screen.getByText(/7 urgentes/)).toBeInTheDocument();
+    expect(screen.getByText(/1234 jobs na fila/)).toBeInTheDocument();
   });
 
   it('mostra bloco de erro com ação de tentar novamente no lugar da fila', () => {
@@ -162,6 +201,45 @@ describe('PendingQueue - estado de erro da fila (etapa 260)', () => {
     expect(screen.getByText('Fila de Produção')).toBeInTheDocument();
     expect(screen.getByTestId('pending-jobs-view')).toBeInTheDocument();
     expect(screen.queryByText('Não foi possível carregar a fila')).not.toBeInTheDocument();
+  });
+
+  it('falha na pagina do servidor mostra erro no lugar da tabela, nao fila zerada (etapa 180)', () => {
+    paginatedState.error = new Error('range falhou');
+    try {
+      renderPage();
+      expect(screen.getByText('Não foi possível carregar esta página da fila')).toBeInTheDocument();
+      expect(screen.queryByTestId('pending-jobs-view')).not.toBeInTheDocument();
+    } finally {
+      paginatedState.error = null;
+    }
+  });
+
+  it('trocar de página volta a tabela ao topo', () => {
+    schedulingState.jobs = [{ id: 'j1', order_number: 'OS-1', client: 'C', status: 'queue', priority: 'medium', technique_id: 't', quantity: 1 }];
+    contagensState.data = { total: 45, urgent: 0, delayed: 0, stuck: 0 };
+    try {
+      const { rerender } = renderPage();
+      screen.getByTestId('pending-jobs-view').scrollTop = 300;
+      paginatedState.page = 2;
+      rerender(page());
+      expect(screen.getByTestId('pending-jobs-view').scrollTop).toBe(0);
+    } finally {
+      paginatedState.page = 1;
+    }
+  });
+
+  it('erro numa pagina alem da primeira mantem o rodape para voltar', () => {
+    paginatedState.error = new Error('range falhou');
+    paginatedState.page = 2;
+    contagensState.data = { total: 45, urgent: 0, delayed: 0, stuck: 0 };
+    try {
+      renderPage();
+      fireEvent.click(screen.getByRole('button', { name: 'Página anterior' }));
+      expect(goToPage).toHaveBeenCalledWith(1);
+    } finally {
+      paginatedState.error = null;
+      paginatedState.page = 1;
+    }
   });
 
   it('com jobs renderiza a fila normal', () => {
