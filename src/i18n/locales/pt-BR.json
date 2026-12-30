@@ -73,8 +73,7 @@
     "piecesShort": "PCS",
     "close": "Fechar",
     "finish": "Finalizar",
-    "skip": "Pular",
-    "average": "média"
+    "skip": "Pular"
   },
   "intelligence": {
     "title": "Inteligência"
@@ -129,9 +128,6 @@
     "recentJobs": "Jobs Recentes",
     "topOperators": "Top Operadores",
     "machineStatus": "Status das Máquinas",
-    "machineOccupancy": "Ocupação das Máquinas",
-    "noOccupancyData": "Nenhuma máquina com dados de ocupação",
-    "smartLogistics": "Logística Inteligente",
     "overview": "Visão Geral",
     "timeline": "Timeline"
   },
@@ -180,8 +176,7 @@
     "deleteJob": "Excluir Job",
     "deleteConfirmation": "Tem certeza que deseja excluir o job {{order}}? Esta ação não pode ser desfeita.",
     "detailsFor": "Detalhes do trabalho {{order}}",
-    "instructions": "Instruções",
-    "noJobsFound": "Nenhum job encontrado"
+    "instructions": "Instruções"
   },
   "operators": {
     "title": "Operadores",
@@ -437,27 +432,5 @@
     "noRedemptions": "Nenhum resgate realizado ainda",
     "redemptionSuccess": "Resgate solicitado com sucesso! Aguardando aprovação.",
     "recentAchievements": "Conquistas Recentes"
-  },
-  "onboarding": {
-    "welcome": {
-      "title": "Bem-vindo ao FAST GRAVAÇÕES!",
-      "content": "Vamos fazer um tour rápido para você conhecer as principais funcionalidades da sua nova Fábrica Autônoma."
-    },
-    "navigation": {
-      "title": "Menu Principal",
-      "content": "Aqui você acessa todos os módulos do sistema: Produção, Inventário, OEE e muito mais."
-    },
-    "dashboard": {
-      "title": "Dashboard",
-      "content": "Nesta área você visualiza os principais indicadores de performance em tempo real."
-    },
-    "toolbar": {
-      "title": "Ações Rápidas",
-      "content": "Atalhos para favoritos, status de rede, notificações e troca de tema."
-    },
-    "newJob": {
-      "title": "Agendamentos",
-      "content": "Crie novos jobs e agende produções diretamente por aqui."
-    }
   }
 }
