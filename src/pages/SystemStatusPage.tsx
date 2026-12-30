@@ -70,7 +70,7 @@ export default function SystemStatusPage() {
     <div className="container mx-auto max-w-3xl space-y-4 p-4 md:p-6">
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold flex items-center gap-2">
-          <ActivityIcon className="h-5 w-5" /> Status do sistema
+          <ActivityIcon className="h-5 w-5" /> Status do Sistema
         </h1>
         <p className="text-sm text-muted-foreground">
           Saúde consolidada das rotinas automáticas e das funções de servidor nas últimas 24 horas.
