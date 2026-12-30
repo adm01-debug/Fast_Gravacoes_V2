@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { Calculator, DollarSign, TrendingUp, Package, RotateCcw, Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,12 +21,16 @@ import { AIFinancialAdvisor } from '@/components/abc/AIFinancialAdvisor';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { EmptyState } from '@/components/ui/empty-state';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useTabParam } from '@/hooks/use-tab-param';
 
+
+
+// A.18.46 onda 2: a aba aberta mora em ?tab= para o link compartilhado abrir direto nela.
+type AbasCusto = 'overview' | 'jobs' | 'config';
+const ABAS_ABASCUSTO: readonly AbasCusto[] = ['overview','jobs','config'];
 
 export default function ABCCostingDashboard() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('overview', ['overview', 'jobs', 'config']);
-  usePageTitle("Custeio ABC");
+  usePageTitle("FAST GRAVAÇÕES | Financial Intelligence");
   const {
     activities,
     costPools,
@@ -58,6 +61,7 @@ export default function ABCCostingDashboard() {
   } = useABCCosts();
 
   const [catalogoAberto, setCatalogoAberto] = useState(false);
+  const [abaDaUrl, setAbaDaUrl] = useTabParam<AbasCusto>('overview', ABAS_ABASCUSTO);
 
   const jobSummaries = jobs
     .map(job => getJobCostSummary(job.id))
@@ -66,7 +70,8 @@ export default function ABCCostingDashboard() {
   const techniqueSummaries = getTechniqueCostSummary();
 
   if (isLoading) {
-    return (
+
+  return (
       <MainLayout>
         <div className="space-y-6 p-6">
           <div className="flex flex-col gap-2 mb-8">
@@ -105,11 +110,11 @@ export default function ABCCostingDashboard() {
           <div>
             <div className="flex items-center gap-3">
                 <h1 className="text-3xl text-title font-black tracking-tighter uppercase">
-                  <span className="gradient-text animate-pulse-glow">Custeio ABC</span>
+                  <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
                 </h1>
             </div>
             <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
-              Custo por atividade de cada OS
+              QUALIDADE + VELOCIDADE
             </p>
           </div>
         </div>
@@ -186,7 +191,7 @@ export default function ABCCostingDashboard() {
         </div>
 
         {/* Main Content */}
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs value={abaDaUrl} onValueChange={(v) => setAbaDaUrl(v as AbasCusto)} className="space-y-6">
           <TabsList className="bg-muted/50">
             <TabsTrigger value="overview">Visão Geral</TabsTrigger>
             <TabsTrigger value="jobs">Custos por Job</TabsTrigger>
