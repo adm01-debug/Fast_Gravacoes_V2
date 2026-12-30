@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
+import { useBusinessConfig } from '@/features/admin';
 import { toast } from 'sonner';
 
 export interface BufferPromotionResult {
@@ -34,7 +34,7 @@ export function useAutoBufferPromotion(options?: { showToasts?: boolean }) {
       if (data?.promoted?.length > 0) {
         queryClient.invalidateQueries({ queryKey: ['jobs'] });
         if (showToasts) {
-          const totalPromoted = data.promoted.reduce((sum: number, r: { count: number }) => sum + r.count, 0);
+          const totalPromoted = data.promoted.reduce((sum: number, r: any) => sum + r.count, 0);
           toast.success(`${totalPromoted} job(s) promovido(s) automaticamente`, {
             description: 'O buffer de produção foi reabastecido pelo servidor.',
           });
