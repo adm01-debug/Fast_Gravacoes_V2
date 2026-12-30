@@ -56,8 +56,6 @@ const statusOrder: Record<JobStatus, number> = {
   'cancelled': 8,
   'buffer': 9,
   'packaging': 10,
-  'waiting_art': 11,
-  'waiting_material': 12,
 };
 
 const WIP_LIMITS = KANBAN_WIP_LIMITS;
