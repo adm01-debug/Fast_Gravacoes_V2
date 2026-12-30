@@ -1,6 +1,6 @@
 # Estratégia de testes por camada
 
-O que cada camada protege, onde roda hoje (`.github/workflows/ci.yml`) e a meta. "Hoje" foi conferido em
+O que cada camada protege, onde roda hoje (`.github/workflows/`, sobretudo `ci.yml`) e a meta. "Hoje" foi conferido em
 2026-12-25; "meta" é proposta e só vale como portão quando estiver no CI.
 
 | Camada | Onde ficam | Roda no CI | Bloqueia merge | Meta |
@@ -10,7 +10,7 @@ O que cada camada protege, onde roda hoje (`.github/workflows/ci.yml`) e a meta.
 | Edge Functions (Deno) | `supabase/functions/_shared/*.test.ts`, `supabase/functions/*/index.test.ts` | job `deno-tests` (`check` + `test`, `--frozen`) | sim | toda function com `index.test.ts` cobrindo autenticação/recusa e payload inválido |
 | RLS | `scripts/rls-regression.mjs` (contra o banco real) | job `rls-regression` | sim | hoje é um único caso negativo (INSERT em nome de outro); ampliar para um negativo por tabela sensível (papéis, custos, auditoria) |
 | E2E (Playwright) | `tests/e2e/*.spec.ts` (`chromium` e `mobile-chrome`) | job `e2e`, só em push na `main`, `chromium` | **não** (fora do `Quality Gate`) | fluxos críticos (login/MFA, OS, produção, manutenção, offline) verdes; então voltar ao portão |
-| Ferramentas do repo | `scripts/**/*.test.mjs`, `*.unit.mjs` | `scripts/ci/*.unit.mjs` no job `lint` (`ci:test`); `scripts/*.test.mjs` só no `deploy.yml`, depois do merge | só `scripts/ci` | todo gate novo nasce com teste |
+| Ferramentas do repo | `scripts/**/*.test.mjs`, `*.unit.mjs` | `scripts/ci/*.unit.mjs` no job `lint` (`ci:test`); as suítes de `testSuites` em `scripts/automation.config.json` no check `Contratos da automação local`; os demais `*.test.mjs` só no `deploy.yml`, depois do merge | sim para o que roda na PR | todo gate novo nasce com teste |
 | Graphify (Python) | `scripts/graphify/tests` | workflow `graphify.yml` | não é check obrigatório | `npm run graph:test` verde |
 
 ## Regras
@@ -26,4 +26,5 @@ O que cada camada protege, onde roda hoje (`.github/workflows/ci.yml`) e a meta.
 
 - E2E não roda em PR: regressão de tela só aparece depois do merge.
 - RLS tem um único caso automatizado.
-- `npm run test:scripts` (`scripts/*.test.mjs`) não roda em PR, só no `deploy.yml`.
+- `npm run test:scripts` (`scripts/*.test.mjs` e `scripts/ci/*.test.mjs`) não roda em PR, só no
+  `deploy.yml`; a exceção é `autofix.test.mjs`, listado em `testSuites`.

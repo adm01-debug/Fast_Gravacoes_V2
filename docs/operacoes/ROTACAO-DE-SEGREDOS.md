@@ -20,7 +20,7 @@ Settings → Secrets and variables → Actions. Front: variáveis do projeto na 
 |---|---|---|
 | `SUPABASE_SERVICE_ROLE_KEY` (chave do servidor) | Supabase (origem); GitHub secret de mesmo nome; `app_private.runtime_config` chave `service_role_key` | crons que chamam functions em `cron-runs.md` e no painel `/admin/monitoring` |
 | Chave publishable/anon | Supabase (origem); Vercel `VITE_SUPABASE_PUBLISHABLE_KEY`; GitHub `VITE_SUPABASE_PUBLISHABLE_KEY` | login no front após o deploy |
-| Senha do banco | Supabase (origem); GitHub `SUPABASE_DB_PASSWORD` e `SUPABASE_DB_URL` | disparar `db-backup.yml` e ver sucesso |
+| Senha do banco | Supabase (origem); GitHub `SUPABASE_DB_PASSWORD` e `SUPABASE_DB_URL` | disparar `db-backup.yml` (usa a senha) e `contexto.yml` (usa a URL; o log diz `conectado: secret SUPABASE_DB_URL`) |
 | `SUPABASE_ACCESS_TOKEN` | conta Supabase (origem); GitHub secret | `db-backup.yml` |
 | `CRON_SECRET` | edge secret **e** `runtime_config` chave `cron_secret`; o `db-admin.yml` (`mode: apply`, só `main`) gera e grava os dois | nenhuma resposta 401 nos crons |
 | `RESEND_API_KEY` | Resend (origem); edge secret | disparar um relatório por e-mail |

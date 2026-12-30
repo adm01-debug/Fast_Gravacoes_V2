@@ -5,8 +5,8 @@ coletado em 2026-12-24). É uma foto: para o estado de hoje e para colunas, leia
 `docs/contexto/supabase/tables/public/<tabela>.md`.
 
 Mostra as 121 chaves estrangeiras entre tabelas do schema `public`. Ficam de fora as FKs para
-`auth.users` e as tabelas sem FK nenhuma (51 de 144). `|o` = coluna aceita nulo;
-`||` = obrigatória.
+`auth.users` e as 51 (de 144) tabelas sem FK de ou para outra tabela de `public`. `|o` = coluna aceita
+nulo; `||` = obrigatória.
 
 ## Ordens de serviço e produção
 
