@@ -1,14 +1,13 @@
 import { useState, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { DbMachine } from '@/features/jobs';
 import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
 
 
 import { MainLayout } from '@/components/layout/MainLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import {
-  Map as MapIcon, Search, FileDown, Plus
+  
+  Map as MapIcon, Search, FileDown
 } from 'lucide-react';
 import { TargetArrowIcon } from '@/components/icons/TargetArrowIcon';
 import { useSchedulingData } from '@/features/jobs';
@@ -25,6 +24,8 @@ import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 import { useMTBFMTTR } from '@/features/production';
 import { useDataExport } from '@/features/admin';
+import { supabase } from '@/integrations/supabase/client';
+import { useQueryClient } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import { MachineStatsCards } from '@/components/machines/MachineStatsCards';
 import { MachinesByTechniqueList } from '@/components/machines/MachinesByTechniqueList';
@@ -33,19 +34,13 @@ import { MachineProfileDialog } from '@/components/machines/MachineProfileDialog
 import { MachineDetailsModal } from '@/components/machines/MachineDetailsModal';
 import { FactoryHeatmap } from '@/components/machines/FactoryHeatmap';
 import { MachineBulkActions } from '@/components/machines/MachineBulkActions';
-import { MachineFormDialog } from '@/components/machines/MachineFormDialog';
-import { MachineFiltersBar } from '@/components/machines/MachineFiltersBar';
 import { useBulkActions } from '@/hooks/useBulkActions';
 import { useOEE } from '@/features/production';
-import { useMachineMutations } from '@/features/production/hooks/useMachineMutations';
-import type { MachineInput } from '@/features/production/services/machinesService';
 
 export default function MachinesPage() {
   const { machines, techniques, isLoadingMachines, getTechniqueById, error: erroMaquinas, refetchAll } = useSchedulingData();
-    const { user, profile, isCoordinator, isManager, isAdmin } = useAuth();
-  // A policy "Coordinators can manage machines" libera a escrita para esses
-  // papeis; mostrar o botao para quem nao pode gravar so geraria erro de RLS.
-  const podeGerenciarMaquinas = isCoordinator || isManager || isAdmin;
+  const queryClient = useQueryClient();
+  const { user, profile } = useAuth();
   const {
     schedules,
     maintenanceTypes,
@@ -65,9 +60,6 @@ export default function MachinesPage() {
   const [createScheduleModalOpen, setCreateScheduleModalOpen] = useState(false);
   const [selectedSchedule, setSelectedSchedule] = useState<MaintenanceSchedule | null>(null);
   const [currentRecordId, setCurrentRecordId] = useState<string | null>(null);
-  const [formOpen, setFormOpen] = useState(false);
-  const [maquinaEmEdicao, setMaquinaEmEdicao] = useState<DbMachine | null>(null);
-  const { create: createMachine, update: updateMachine, remove: removeMachine } = useMachineMutations();
 
   // Lote de maquinas via useBulkActions: o hook fatia em blocos de 50, relata
   // quantas falharam (antes o catch engolia a causa) e invalida a lista.
@@ -77,10 +69,7 @@ export default function MachinesPage() {
     deselectAll,
     bulkUpdate,
   } = useBulkActions<DbMachine>('machines');
-  // A.11.5: /machines?maquina=<nome> chega do chat do assistente tecnico e abre
-  // a lista ja filtrada pela maquina citada.
-  const [searchParams] = useSearchParams();
-  const [searchTerm, setSearchTerm] = useState(() => searchParams.get('maquina') ?? "");
+  const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
 
   const handleStartMaintenance = (scheduleId: string) => {
@@ -117,35 +106,6 @@ export default function MachinesPage() {
         setSelectedSchedule(null);
         setCurrentRecordId(null);
       }
-    });
-  };
-
-  const handleAbrirNovaMaquina = () => {
-    setMaquinaEmEdicao(null);
-    setFormOpen(true);
-  };
-
-  const handleSubmitMaquina = (input: MachineInput) => {
-    if (maquinaEmEdicao) {
-      updateMachine.mutate({ id: maquinaEmEdicao.id, ...input }, {
-        onSuccess: () => setFormOpen(false),
-      });
-      return;
-    }
-    createMachine.mutate(input, { onSuccess: () => setFormOpen(false) });
-  };
-
-  const handleRemoverMaquina = () => {
-    if (!maquinaEmEdicao) return;
-    removeMachine.mutate(maquinaEmEdicao.id, {
-      onSuccess: (resultado) => {
-        toast[resultado === 'deleted' ? 'success' : 'info'](
-          resultado === 'deleted'
-            ? 'Máquina removida'
-            : 'Máquina desativada — já tem histórico de produção e foi preservado',
-        );
-        setFormOpen(false);
-      },
     });
   };
 
@@ -221,27 +181,19 @@ export default function MachinesPage() {
           onCancel={deselectAll}
         />
 
-        {/* A.18.36: titulo e acao primaria no mesmo lugar (PageHeader). */}
-        <PageHeader
-          showBreadcrumbs={false}
-          title="Máquinas"
-          description="Orquestração e monitoramento de equipamentos industriais"
-          actions={
-            <>
-              {podeGerenciarMaquinas && (
-                <Button size="sm" className="gap-2" onClick={handleAbrirNovaMaquina}>
-                  <Plus className="h-4 w-4" />
-                  Nova máquina
-                </Button>
-              )}
-              <Button variant="outline" size="sm" className="gap-2" onClick={() => exportData()}>
-                <FileDown className="h-4 w-4" />
-                Exportar
-              </Button>
-              <VoiceButton />
-            </>
-          }
-        />
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl text-title font-bold gradient-text">Máquinas</h1>
+            <p className="text-muted-foreground">Orquestração e monitoramento de equipamentos industriais</p>
+          </div>
+          <div className="flex items-center gap-3">
+             <Button variant="outline" size="sm" className="gap-2" onClick={() => exportData()}>
+               <FileDown className="h-4 w-4" />
+               Exportar
+             </Button>
+             <VoiceButton />
+          </div>
+        </div>
 
         <MachineStatsCards machines={machines} isLoadingReliability={isLoadingReliability} reliabilitySummary={reliabilitySummary} />
         <Tabs defaultValue="list" className="space-y-6">
@@ -267,13 +219,6 @@ export default function MachinesPage() {
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
-              <MachineFiltersBar
-                filters={{ searchTerm, statusFilter }}
-                onApply={({ searchTerm: busca, statusFilter: status }) => {
-                  setSearchTerm(busca);
-                  setStatusFilter(status);
-                }}
-              />
               <Button
                 variant={statusFilter === 'all' ? 'outline' : 'secondary'}
                 size="sm"
@@ -316,31 +261,12 @@ export default function MachinesPage() {
         />
         {/* Machine Details (specs, OEE real, confiabilidade, histórico) */}
         <MachineDetailsModal
-          onRestaurarVersao={(maquina, snapshot) => {
-            setMachineForDetails(null);
-            setMaquinaEmEdicao({ ...maquina, ...(snapshot as Partial<DbMachine>) } as DbMachine);
-            setFormOpen(true);
-          }}
           machine={machineForDetails}
           open={!!machineForDetails}
           onOpenChange={(open) => {
             if (!open) setMachineForDetails(null);
           }}
         />
-        {/* Cadastro/edição de máquina (A.4.6). O modal só monta com o formulário
-            ja preenchido — evita sincronizar estado por efeito. */}
-        {formOpen && (
-        <MachineFormDialog
-          open
-          onOpenChange={setFormOpen}
-          machine={maquinaEmEdicao}
-          techniques={techniques}
-          isSubmitting={createMachine.isPending || updateMachine.isPending}
-          onSubmit={handleSubmitMaquina}
-          onDelete={handleRemoverMaquina}
-          isDeleting={removeMachine.isPending}
-        />
-        )}
         {/* Machine Profile / TPM Dialog */}
         <MachineProfileDialog
           machine={selectedMachine}
