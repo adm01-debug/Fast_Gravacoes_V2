@@ -5,7 +5,7 @@ import { QUERY_KEYS, STALE_TIMES } from '@/lib/queryConfig';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { jobsService, ArchiveRefusedError } from '../services/jobsService';
 import type { Job, JobStatus } from '../services/jobsService';
-import { useTechniques } from '../index';
+import { useTechniques } from './useTechniques';
 import type { Technique } from '../services/techniquesService';
 
 // Error context for debugging
