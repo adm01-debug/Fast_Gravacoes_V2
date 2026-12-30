@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { useInventory, type InventoryItem } from '@/features/inventory';
+import { useRBAC } from '@/features/auth/hooks/useRBAC';
 
 interface WarehouseMapProps {
   items: InventoryItem[];
@@ -21,6 +22,10 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
   const [isTransferring, setIsTransferring] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
   const { transferItems, isTransferring: isApiProcessing } = useInventory();
+  // A0545: a transferencia de local nao tinha gate de permissao — qualquer
+  // perfil ativo abria o dialog e a RPC so exigia has_any_active_role().
+  const { hasPermission } = useRBAC();
+  const podeTransferir = hasPermission('inventory:transfer');
 
   // Grade padrao do almoxarifado. Nao existe tabela de locais: os corredores e
   // niveis sao fixos (A-D x 1-4), e o que estiver fora dessa grade precisa
@@ -43,6 +48,10 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
   };
 
   const handleTransferInit = (location: string) => {
+    if (!podeTransferir) {
+      toast.error('Seu perfil não pode transferir itens de estoque');
+      return;
+    }
     const locationItems = items.filter(item => item.location === location);
     if (locationItems.length === 0) {
       toast.error('Não existem itens nesta posição para transferir');
@@ -123,7 +132,8 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
                           onClick={() => handleTransferInit(`${area}${level}`)}
                           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleTransferInit(`${area}${level}`); } }}
                           className={cn(
-                          "h-12 border rounded-md flex items-center justify-center transition-all cursor-pointer relative group active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                          "h-12 border rounded-md flex items-center justify-center transition-all relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                          podeTransferir ? "cursor-pointer active:scale-95" : "cursor-not-allowed",
                           locationItems.length > 0 ? "bg-primary/5 border-primary/20" : "bg-muted/10 border-border/30 opacity-50",
                           isLow && "bg-destructive/10 border-destructive/30"
                         )}>
@@ -146,6 +156,9 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
                       <TooltipContent side="right">
                         <div className="space-y-1">
                           <p className="font-bold text-[10px] uppercase">Posição {area}{level}</p>
+                          {!podeTransferir && (
+                            <p className="text-[10px] italic text-muted-foreground">Transferência restrita a admin, gestor ou coordenador.</p>
+                          )}
                           {locationItems.length > 0 ? (
                             locationItems.map(item => (
                               <div key={item.id} className="flex items-center justify-between gap-4 text-[10px]">
@@ -181,8 +194,10 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
                     key={location}
                     type="button"
                     onClick={() => handleTransferInit(location)}
+                    aria-disabled={!podeTransferir}
                     className={cn(
-                      "px-3 py-2 rounded-md border text-left transition-colors active:scale-95",
+                      "px-3 py-2 rounded-md border text-left transition-colors",
+                      podeTransferir ? "active:scale-95 cursor-pointer" : "cursor-not-allowed opacity-60",
                       baixo ? "bg-destructive/10 border-destructive/30" : "bg-primary/5 border-primary/20",
                     )}
                   >

@@ -9,6 +9,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { useInventory, useInventoryMovements } from '@/features/inventory/hooks/useInventory';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useRBAC } from '@/features/auth/hooks/useRBAC';
 
 export function InventoryHistoryTable() {
   const campoUid = useId();
@@ -17,6 +19,13 @@ export function InventoryHistoryTable() {
   const { data: movements, isLoading } = useInventoryMovements();
   const { deleteMovement } = useInventory();
   const [rollbackId, setRollbackId] = useState<string | null>(null);
+  // A0545: o rollback nao tinha gate de permissao. A policy de DELETE em
+  // inventory_movements exige role ativa E user_id = auth.uid() — por isso o
+  // botao so aparece para quem tem inventory:delete e para a propria
+  // movimentacao; nas demais linhas o clique sempre terminava em erro.
+  const { user } = useAuth();
+  const { hasPermission } = useRBAC();
+  const podeDesfazer = hasPermission('inventory:delete');
 
   const filteredMovements = useMemo(() => {
     if (!movements) return [];
@@ -172,14 +181,16 @@ export function InventoryHistoryTable() {
                   {m.profiles?.full_name || 'Sistema'}
                 </td>
                 <td className="p-4 text-right">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
-                    onClick={() => setRollbackId(m.id)}
-                  >
-                    <History className="h-4 w-4" />
-                  </Button>
+                  {podeDesfazer && m.user_id === user?.id && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => setRollbackId(m.id)}
+                    >
+                      <History className="h-4 w-4" />
+                    </Button>
+                  )}
                 </td>
               </tr>
             ))}
