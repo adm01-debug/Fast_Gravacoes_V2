@@ -32,6 +32,20 @@ const ERROR_CONTEXT = {
 export function useSchedulingData() {
   const queryClient = useQueryClient();
 
+  // Fetch operator profiles
+  const profilesQuery = useQuery({
+    queryKey: ['operator-profiles'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name, avatar_url');
+      
+      if (error) throw error;
+      return data;
+    },
+    staleTime: STATIC_DATA_STALE_TIME,
+  });
+
   // Fetch techniques with longer stale time (they change infrequently)
   const techniquesQuery = useQuery({
     queryKey: ['techniques'],
@@ -65,7 +79,7 @@ export function useSchedulingData() {
         const { data, error } = await supabase
           .from('machines')
           .select('*')
-          .eq('is_active', true)
+          // .eq('is_active', true) // Removido para permitir ver todas as máquinas e seu status de técnica
           .order('code');
         
         if (error) {
@@ -148,6 +162,11 @@ export function useSchedulingData() {
   }, [machinesQuery.data]);
 
   // Helper functions using O(1) Map lookups
+  const getOperatorById = useCallback((id: string | null) => {
+    if (!id) return undefined;
+    return (profilesQuery.data || []).find(p => p.id === id);
+  }, [profilesQuery.data]);
+
   const getTechniqueById = useCallback((id: string): DbTechnique | undefined => {
     return techniquesMap.get(id);
   }, [techniquesMap]);
@@ -181,7 +200,7 @@ export function useSchedulingData() {
     const result = {
       total: jobs.length,
       completed: 0, inProgress: 0, delayed: 0, queue: 0,
-      ready: 0, scheduled: 0, paused: 0, rework: 0,
+      ready: 0, scheduled: 0, paused: 0, rework: 0, buffer: 0,
       todayScheduled: 0, todayCompleted: 0, todayInProgress: 0, todayDelayed: 0,
       totalPieces: 0, completedPieces: 0, lostPieces: 0,
     };
@@ -214,6 +233,7 @@ export function useSchedulingData() {
         case 'scheduled': result.scheduled++; break;
         case 'paused': result.paused++; break;
         case 'rework': result.rework++; break;
+        case 'buffer': result.buffer++; break;
       }
     }
 
@@ -225,7 +245,8 @@ export function useSchedulingData() {
     jobs: jobsQuery.data || [],
     techniques: techniquesQuery.data || [],
     machines: machinesQuery.data || [],
-    
+    profiles: profilesQuery.data || [],
+
     // Loading states
     isLoading: jobsQuery.isLoading || techniquesQuery.isLoading || machinesQuery.isLoading,
     isLoadingJobs: jobsQuery.isLoading,
@@ -236,6 +257,7 @@ export function useSchedulingData() {
     error: jobsQuery.error || techniquesQuery.error || machinesQuery.error,
     
     // Helper functions
+    getOperatorById,
     getTechniqueById,
     getMachineById,
     getMachinesByTechnique,

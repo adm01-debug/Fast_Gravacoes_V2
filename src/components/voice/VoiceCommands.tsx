@@ -41,7 +41,7 @@ export function useVoiceCommands({
       recognitionRef.current.interimResults = true;
       recognitionRef.current.lang = language;
 
-      recognitionRef.current.onresult = (event: SpeechRecognitionEvent) => {
+      recognitionRef.current.onresult = (event: any) => {
         const current = event.resultIndex;
         const result = event.results[current];
         const transcriptText = result[0].transcript.toLowerCase();
@@ -61,7 +61,7 @@ export function useVoiceCommands({
         }
       };
 
-      recognitionRef.current.onerror = (event: SpeechRecognitionErrorEvent) => {
+      recognitionRef.current.onerror = (event: any) => {
         if (import.meta.env.DEV) console.error('Speech recognition error:', event.error);
         setIsListening(false);
         toast({
@@ -172,6 +172,22 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
         onCommand?.('query:jobs_in_production');
       },
       description: 'Consultar jobs ativos',
+    },
+    {
+      pattern: /(?:ativar mapa de carga|ver carga)/i,
+      action: () => {
+        setLastCommand('Ativando visão de carga nominal no mapa.');
+        onCommand?.('heatmap:load');
+      },
+      description: 'Ativar mapa de carga',
+    },
+    {
+      pattern: /(?:ativar mapa térmico|ver temperatura)/i,
+      action: () => {
+        setLastCommand('Ativando visão de stress térmico no mapa.');
+        onCommand?.('heatmap:temp');
+      },
+      description: 'Ativar mapa térmico',
     },
     {
       pattern: /(?:ajuda|help|comandos)/i,

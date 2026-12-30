@@ -11,7 +11,8 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { useGamification } from '@/hooks/useGamification';
-import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Clock } from 'lucide-react';
+import { toast } from 'sonner';
+import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Clock, Sparkles, Loader2, History } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -30,16 +31,30 @@ const achievementIcons: Record<string, React.ElementType> = {
 export default function GamificationPage() {
   const navigate = useNavigate();
   const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('weekly');
-  const [activeTab, setActiveTab] = useState<'ranking' | 'rewards'>('ranking');
-  const { rankings, achievements, isLoading, periodStart, periodEnd } = useGamification(period);
+  const [activeTab, setActiveTab] = useState<'ranking' | 'rewards' | 'history'>('ranking');
+  const { 
+    rankings, 
+    achievements, 
+    rewards, 
+    balance, 
+    isLoading, 
+    periodStart, 
+    periodEnd,
+    redeemReward,
+    redemptionsQuery // Need to add this to useGamification hook or fetch here
+  } = useGamification(period);
 
-  const rewards = [
-    { id: 1, name: 'Folga de Meio Período', cost: 2500, icon: Clock, color: 'bg-blue-500/10 text-blue-600', description: 'Ganhe 4 horas de folga remunerada.' },
-    { id: 2, name: 'Vale Presente R$ 50', cost: 1500, icon: Package, color: 'bg-green-500/10 text-green-600', description: 'Cartão presente para uso em parceiros.' },
-    { id: 3, name: 'Prioridade de Turno', cost: 3000, icon: Zap, color: 'bg-amber-500/10 text-amber-600', description: 'Escolha seu turno preferencial por 1 semana.' },
-    { id: 4, name: 'Café com a Diretoria', cost: 1000, icon: Star, color: 'bg-purple-500/10 text-purple-600', description: 'Apresente suas ideias diretamente aos diretores.' },
-    { id: 5, name: 'Bônus de Produtividade', cost: 5000, icon: TrendingUp, color: 'bg-rose-500/10 text-rose-600', description: 'Bônus em dinheiro no próximo fechamento.' },
-  ];
+  const handleRedeem = (reward: any) => {
+    if (balance >= reward.cost_points) {
+      redeemReward.mutate(reward);
+    } else {
+      toast.error('Saldo de pontos insuficiente');
+    }
+  };
+
+  const getRewardIcon = (iconName: string) => {
+    return achievementIcons[iconName] || Trophy;
+  };
 
   if (isLoading) {
     return (
@@ -79,6 +94,16 @@ export default function GamificationPage() {
               {format(periodStart, "dd 'de' MMMM", { locale: ptBR })} - {format(periodEnd, "dd 'de' MMMM", { locale: ptBR })}
             </p>
           </div>
+          
+          <div className="flex items-center gap-4 p-3 bg-primary/5 border border-primary/20 rounded-2xl animate-pulse-glow">
+            <div className="p-2 rounded-lg bg-primary/20">
+              <Zap className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-widest text-primary/70">Seu Saldo</p>
+              <p className="text-xl font-black text-primary">{balance.toLocaleString()} PTS</p>
+            </div>
+          </div>
 
           <div className="flex items-center gap-3">
             <VoiceButton />
@@ -86,14 +111,25 @@ export default function GamificationPage() {
             <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
               <Command className="h-3 w-3" />K para buscar
             </Badge>
-            <Tabs value={period} onValueChange={(v) => setPeriod(v as 'daily' | 'weekly' | 'monthly')}>
-              <TabsList>
-                <TabsTrigger value="daily" onClick={() => setActiveTab('ranking')}>Diário</TabsTrigger>
-                <TabsTrigger value="weekly" onClick={() => setActiveTab('ranking')}>Semanal</TabsTrigger>
-                <TabsTrigger value="monthly" onClick={() => setActiveTab('ranking')}>Mensal</TabsTrigger>
-                <TabsTrigger value="rewards" onClick={() => setActiveTab('rewards')} className="bg-primary/10 text-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+            <Tabs value={activeTab === 'ranking' ? period : activeTab} onValueChange={(v) => {
+              if (['daily', 'weekly', 'monthly'].includes(v)) {
+                setPeriod(v as any);
+                setActiveTab('ranking');
+              } else {
+                setActiveTab(v as any);
+              }
+            }}>
+              <TabsList className="bg-muted/50 p-1 rounded-xl">
+                <TabsTrigger value="daily">Hoje</TabsTrigger>
+                <TabsTrigger value="weekly">Semanal</TabsTrigger>
+                <TabsTrigger value="monthly">Mensal</TabsTrigger>
+                <TabsTrigger value="rewards" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                   <Star className="h-4 w-4 mr-2" />
-                  Loja de Recompensas
+                  Loja
+                </TabsTrigger>
+                <TabsTrigger value="history" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                  <History className="h-4 w-4 mr-2" />
+                  Resgates
                 </TabsTrigger>
               </TabsList>
             </Tabs>
@@ -101,36 +137,110 @@ export default function GamificationPage() {
         </div>
 
         {/* Main Content Area */}
-        {activeTab === 'rewards' ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {rewards.map((reward) => (
-              <Card key={reward.id} className="glass-card group hover:border-primary/50 transition-all overflow-hidden border-2 border-transparent">
-                <CardHeader className={cn("pb-2", reward.color)}>
-                  <div className="flex justify-between items-start">
-                    <div className="p-2 rounded-lg bg-white/20">
-                      <reward.icon className="h-6 w-6" />
-                    </div>
-                    <Badge variant="secondary" className="bg-white/30 text-current border-none font-bold">
-                      {reward.cost} PTS
-                    </Badge>
+        {activeTab === 'rewards' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in-up">
+            {rewards.map((reward) => {
+              const Icon = getRewardIcon(reward.icon);
+              return (
+                <Card key={reward.id} className="glass-card group hover:border-primary/50 transition-all overflow-hidden border-2 border-transparent relative">
+                  <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                    <Icon className="h-24 w-24" />
                   </div>
-                  <CardTitle className="mt-4 text-xl">{reward.name}</CardTitle>
-                </CardHeader>
-                <CardContent className="pt-4">
-                  <p className="text-sm text-muted-foreground mb-6 h-10 line-clamp-2">
-                    {reward.description}
-                  </p>
-                  <Button className="w-full group-hover:scale-[1.02] transition-transform" disabled={true}>
-                    Resgatar Recompensa
-                  </Button>
-                  <p className="text-[10px] text-center text-muted-foreground mt-3 uppercase font-bold tracking-tighter">
-                    Saldo insuficiente para resgate
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
+                  <CardHeader className={cn("pb-2", reward.color_class)}>
+                    <div className="flex justify-between items-start">
+                      <div className="p-3 rounded-2xl bg-white/20 backdrop-blur-md shadow-lg">
+                        <Icon className="h-6 w-6 text-white" />
+                      </div>
+                      <Badge variant="secondary" className="bg-white/30 text-white border-none font-black px-3 py-1 text-xs">
+                        {reward.cost_points.toLocaleString()} PTS
+                      </Badge>
+                    </div>
+                    <CardTitle className="mt-6 text-xl font-black text-white">{reward.name}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="pt-6">
+                    <p className="text-sm text-muted-foreground mb-8 h-12 line-clamp-2 leading-relaxed">
+                      {reward.description}
+                    </p>
+                    <Button 
+                      className={cn(
+                        "w-full h-12 rounded-xl font-bold transition-all duration-300",
+                        balance >= reward.cost_points ? "gradient-primary shadow-lg shadow-primary/20" : "bg-muted"
+                      )} 
+                      disabled={balance < reward.cost_points || redeemReward.isPending}
+                      onClick={() => handleRedeem(reward)}
+                    >
+                      {redeemReward.isPending && redeemReward.variables?.id === reward.id ? (
+                        <Loader2 className="h-5 w-5 animate-spin mr-2" />
+                      ) : (
+                        <Zap className="h-4 w-4 mr-2" />
+                      )}
+                      {redeemReward.isPending && redeemReward.variables?.id === reward.id ? 'Processando...' : 'Resgatar Agora'}
+                    </Button>
+                    <div className="mt-4 flex items-center justify-between text-[10px] font-black uppercase tracking-widest">
+                      <span className={balance < reward.cost_points ? 'text-destructive' : 'text-emerald-500'}>
+                        {balance < reward.cost_points ? 'Faltam ' + (reward.cost_points - balance).toLocaleString() + ' pts' : 'Saldo Suficiente'}
+                      </span>
+                      <span className="text-muted-foreground">Estoque: {reward.stock || '∞'}</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
-        ) : (
+        )}
+
+        {activeTab === 'history' && (
+          <Card className="glass-card animate-fade-in-up">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <History className="h-5 w-5 text-primary" />
+                Histórico de Resgates
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {redemptionsQuery.data?.map((redemption: any) => (
+                  <div key={redemption.id} className="flex items-center justify-between p-4 rounded-xl bg-muted/30 border border-border/50 group hover:bg-muted/50 transition-all">
+                    <div className="flex items-center gap-4">
+                      <div className={cn("p-2 rounded-lg bg-primary/10", redemption.reward?.color_class)}>
+                        {(() => {
+                          const Icon = getRewardIcon(redemption.reward?.icon);
+                          return <Icon className="h-5 w-5" />;
+                        })()}
+                      </div>
+                      <div>
+                        <p className="font-bold">{redemption.reward?.name || 'Recompensa Excluída'}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {format(new Date(redemption.created_at), "dd 'de' MMMM 'às' HH:mm", { locale: ptBR })}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <Badge className={cn(
+                        "font-black text-[10px] uppercase",
+                        redemption.status === 'pending' ? 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20' :
+                        redemption.status === 'approved' ? 'bg-green-500/10 text-green-500 border-green-500/20' :
+                        'bg-red-500/10 text-red-500 border-red-500/20'
+                      )}>
+                        {redemption.status === 'pending' ? 'Pendente' : 
+                         redemption.status === 'approved' ? 'Aprovado' : 'Cancelado'}
+                      </Badge>
+                      <p className="text-xs font-bold mt-1">-{redemption.points_spent} PTS</p>
+                    </div>
+                  </div>
+                ))}
+                {(!redemptionsQuery.data || redemptionsQuery.data.length === 0) && (
+                  <div className="text-center py-20">
+                    <History className="h-12 w-12 mx-auto mb-4 opacity-20" />
+                    <p className="text-muted-foreground">Nenhum resgate realizado ainda.</p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {activeTab === 'ranking' && (
           <>
             {/* Podium */}
         <Card className="glass-card overflow-hidden">
