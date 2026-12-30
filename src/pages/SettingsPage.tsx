@@ -25,7 +25,10 @@ import {
   UserPlus,
   Mail,
   Save,
-  RotateCcw
+  RotateCcw,
+  Accessibility,
+  FileUp,
+  FileDown
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useState, useEffect } from 'react';
@@ -34,6 +37,14 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { usePushSubscription } from '@/hooks/usePushSubscription';
+import { UserManagement } from '@/components/settings/UserManagement';
+import { PasswordResetRequests } from '@/components/settings/PasswordResetRequests';
+import { TwoFactorSetup } from '@/components/settings/TwoFactorSetup';
+import { IPAllowlist } from '@/components/settings/IPAllowlist';
+import { LoginAuditLog } from '@/components/settings/LoginAuditLog';
+import { AutoThemeToggle } from '@/components/settings/AutoThemeToggle';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import IntegrationHub from '@/components/integrations/IntegrationHub';
 
 // Settings persistence hook
 function usePersistedSettings() {
@@ -172,18 +183,22 @@ export default function SettingsPage() {
   return (
     <MainLayout>
       <div className="space-y-6">
+        <Breadcrumbs />
+        
         <div>
           <h1 className="text-2xl font-display font-bold gradient-text">Configurações Avançadas</h1>
           <p className="text-muted-foreground">Gerencie todas as configurações do sistema</p>
         </div>
 
         <Tabs defaultValue="general" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-7">
             <TabsTrigger value="general">Geral</TabsTrigger>
+            <TabsTrigger value="security">Segurança</TabsTrigger>
             <TabsTrigger value="notifications">Notificações</TabsTrigger>
             <TabsTrigger value="alerts">Alertas</TabsTrigger>
             <TabsTrigger value="users">Usuários</TabsTrigger>
             <TabsTrigger value="backup">Backup</TabsTrigger>
+            <TabsTrigger value="integrations">Integrações</TabsTrigger>
           </TabsList>
 
           {/* General Tab */}
@@ -213,6 +228,8 @@ export default function SettingsPage() {
                   />
                 </div>
                 <Separator />
+                <AutoThemeToggle compact />
+                <Separator />
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label className="flex items-center gap-2">
@@ -230,6 +247,8 @@ export default function SettingsPage() {
                 </div>
               </CardContent>
             </Card>
+            
+            
 
             <div className="grid gap-4 md:grid-cols-2">
               <Card className="glass-card">
@@ -260,6 +279,13 @@ export default function SettingsPage() {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* Security Tab */}
+          <TabsContent value="security" className="space-y-4">
+            <TwoFactorSetup />
+            <IPAllowlist />
+            <LoginAuditLog />
           </TabsContent>
 
           {/* Notifications Tab */}
@@ -427,48 +453,8 @@ export default function SettingsPage() {
 
           {/* Users Tab */}
           <TabsContent value="users" className="space-y-4">
-            <Card className="glass-card">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="h-5 w-5 text-primary" />
-                  Gerenciamento de Usuários
-                </CardTitle>
-                <CardDescription>Visualize e gerencie usuários do sistema</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {usersLoading ? (
-                  <div className="text-center py-8 text-muted-foreground">Carregando...</div>
-                ) : users.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground">Nenhum usuário encontrado</div>
-                ) : (
-                  <div className="space-y-3">
-                    {users.map((u) => (
-                      <div key={u.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                            <span className="text-sm font-medium">
-                              {u.full_name?.charAt(0) || '?'}
-                            </span>
-                          </div>
-                          <div>
-                            <p className="font-medium">{u.full_name || 'Sem nome'}</p>
-                            <p className="text-sm text-muted-foreground">{u.phone || 'Sem telefone'}</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Badge variant={getUserRole(u.id) === 'manager' ? 'default' : 'secondary'}>
-                            {getUserRole(u.id)}
-                          </Badge>
-                          {u.id === user?.id && (
-                            <Badge variant="outline">Você</Badge>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+            <UserManagement />
+            <PasswordResetRequests />
           </TabsContent>
 
           {/* Backup Tab */}
@@ -496,9 +482,9 @@ export default function SettingsPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Plug className="h-5 w-5 text-primary" />
-                  Integrações
+                  Status das Integrações
                 </CardTitle>
-                <CardDescription>Status das integrações configuradas</CardDescription>
+                <CardDescription>Veja o status das integrações configuradas</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
@@ -541,6 +527,11 @@ export default function SettingsPage() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* Integrations Tab */}
+          <TabsContent value="integrations" className="space-y-4">
+            <IntegrationHub />
           </TabsContent>
         </Tabs>
       </div>
