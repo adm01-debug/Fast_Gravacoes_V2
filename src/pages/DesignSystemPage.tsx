@@ -284,6 +284,9 @@ export default function DesignSystemPage() {
             <TabsTrigger value="theme" className="data-[state=active]:gradient-primary data-[state=active]:text-white">
               Theme Toggle
             </TabsTrigger>
+            <TabsTrigger value="changelog" className="data-[state=active]:gradient-primary data-[state=active]:text-white">
+              Changelog
+            </TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
@@ -2030,6 +2033,12 @@ export default function DesignSystemPage() {
           <TabsContent value="theme" className="space-y-6">
             <BackToOverviewButton onNavigate={setActiveTab} />
             <ThemeToggleSection />
+          </TabsContent>
+
+          {/* Changelog Tab */}
+          <TabsContent value="changelog" className="space-y-6">
+            <BackToOverviewButton onNavigate={setActiveTab} />
+            <ChangelogSection />
           </TabsContent>
         </Tabs>
       </div>
@@ -6266,6 +6275,168 @@ function AnimationsSection() {
           </div>
         </CardContent>
       </Card>
+
+      {/* New Interactive Animations */}
+      <Card className="card-interactive">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-primary" />
+            Novas Animações Interativas
+            <Badge className="ml-2 bg-primary/20 text-primary border-primary/30">Novo</Badge>
+          </CardTitle>
+          <CardDescription>Animações importadas do projeto TASK GIFTS - clique para testar</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-8">
+          {/* Bounce In */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Bounce In</h4>
+            <div className="flex items-center gap-6">
+              <div key={animationKey + 10} className="h-20 w-20 rounded-xl bg-primary flex items-center justify-center animate-bounce-in text-primary-foreground font-bold">
+                Bounce
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-medium">Entrada com efeito elástico</p>
+                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.animate-bounce-in</code></p>
+                <p className="text-xs text-muted-foreground">Ideal para cards e modais aparecendo</p>
+              </div>
+            </div>
+            <CodeBlock 
+              code={'<div className="animate-bounce-in">\n  Conteúdo com bounce\n</div>'} 
+              label="Bounce In"
+            />
+          </div>
+
+          {/* Wiggle */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Wiggle</h4>
+            <div className="flex items-center gap-6">
+              <Button 
+                variant="outline" 
+                className="wiggle-infinite border-warning text-warning hover:bg-warning/10"
+              >
+                <AlertTriangle className="h-4 w-4 mr-2" />
+                Atenção!
+              </Button>
+              <div className="space-y-1">
+                <p className="text-sm font-medium">Balanço para chamar atenção</p>
+                <p className="text-xs text-muted-foreground">Classes: <code className="text-primary">.wiggle</code> (único) ou <code className="text-primary">.wiggle-infinite</code></p>
+                <p className="text-xs text-muted-foreground">Ideal para alertas e badges urgentes</p>
+              </div>
+            </div>
+            <CodeBlock 
+              code={'<Badge className="wiggle-infinite">\n  Urgente\n</Badge>'} 
+              label="Wiggle Infinite"
+            />
+          </div>
+
+          {/* Pulse Ring */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Pulse Ring</h4>
+            <div className="flex items-center gap-6">
+              <div className="relative flex items-center gap-3">
+                <span className="h-3 w-3 rounded-full bg-success pulse-ring" />
+                <span className="text-sm font-medium text-success">Online</span>
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-medium">Anel pulsante com ondas</p>
+                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.pulse-ring</code></p>
+                <p className="text-xs text-muted-foreground">Ideal para indicadores de status online/conectado</p>
+              </div>
+            </div>
+            <CodeBlock 
+              code={'<span className="h-3 w-3 rounded-full bg-success pulse-ring" />'} 
+              label="Pulse Ring"
+            />
+          </div>
+
+          {/* Bounce Attention */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Bounce Attention</h4>
+            <div className="flex items-center gap-6">
+              <div className="p-3 rounded-xl bg-destructive/20 animate-bounce-attention">
+                <AlertCircle className="h-6 w-6 text-destructive" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-medium">Pulo suave para atenção</p>
+                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.animate-bounce-attention</code></p>
+                <p className="text-xs text-muted-foreground">Ideal para ícones de alertas críticos</p>
+              </div>
+            </div>
+            <CodeBlock 
+              code={'<div className="animate-bounce-attention">\n  <AlertIcon />\n</div>'} 
+              label="Bounce Attention"
+            />
+          </div>
+
+          {/* Pop */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Pop</h4>
+            <div className="flex items-center gap-6">
+              <div key={animationKey + 11} className="animate-pop">
+                <Badge className="bg-success text-success-foreground">
+                  <CheckCircle className="h-3 w-3 mr-1" />
+                  Sucesso
+                </Badge>
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-medium">Entrada com elasticidade rápida</p>
+                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.animate-pop</code></p>
+                <p className="text-xs text-muted-foreground">Ideal para badges e notificações que mudam</p>
+              </div>
+            </div>
+            <CodeBlock 
+              code={'<Badge className="animate-pop">\n  Novo!\n</Badge>'} 
+              label="Pop"
+            />
+          </div>
+
+          {/* Press Scale */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Press Scale (Feedback Tátil)</h4>
+            <div className="flex items-center gap-6">
+              <Button className="press-scale">
+                Clique e segure
+              </Button>
+              <div className="space-y-1">
+                <p className="text-sm font-medium">Escala ao pressionar</p>
+                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.press-scale</code></p>
+                <p className="text-xs text-muted-foreground">Já aplicado em todos os botões por padrão</p>
+              </div>
+            </div>
+            <CodeBlock 
+              code={'<button className="press-scale">\n  Botão com feedback\n</button>'} 
+              label="Press Scale"
+            />
+          </div>
+
+          {/* Interactive Demo */}
+          <div className="space-y-3 pt-4 border-t border-border">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Demo Interativo</h4>
+            <p className="text-xs text-muted-foreground mb-4">Clique no botão "Replay Animações" acima para ver todas as animações novamente</p>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div key={animationKey + 20} className="h-16 rounded-lg bg-primary/20 flex items-center justify-center animate-bounce-in text-xs font-medium" style={{ animationDelay: '0s' }}>
+                bounce-in
+              </div>
+              <div className="h-16 rounded-lg bg-warning/20 flex items-center justify-center text-xs font-medium wiggle-infinite">
+                wiggle
+              </div>
+              <div className="h-16 rounded-lg bg-success/20 flex items-center justify-center text-xs font-medium">
+                <span className="h-2 w-2 rounded-full bg-success pulse-ring mr-2" />
+                pulse-ring
+              </div>
+              <div className="h-16 rounded-lg bg-destructive/20 flex items-center justify-center text-xs font-medium animate-bounce-attention">
+                bounce-att
+              </div>
+              <div key={animationKey + 21} className="h-16 rounded-lg bg-info/20 flex items-center justify-center text-xs font-medium animate-pop" style={{ animationDelay: '0.2s' }}>
+                pop
+              </div>
+              <div className="h-16 rounded-lg bg-muted flex items-center justify-center text-xs font-medium press-scale cursor-pointer hover:bg-muted/80 active:scale-95">
+                press-scale
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -8529,6 +8700,357 @@ html, body, .bg-background, .bg-card {
   );
 }
 
+// Changelog Section Component
+function ChangelogSection() {
+  const versions = [
+    {
+      version: '2.0.0',
+      date: 'Dezembro 2024',
+      isLatest: true,
+      type: 'major' as const,
+      highlights: [
+        'Redesign completo do tema claro com tons de cinza suaves',
+        'Refinamento do tema escuro com bordas e glows aprimorados',
+        'Transições cinematográficas de tema com overlay e som',
+        'Novas animações interativas importadas do TASK GIFTS'
+      ],
+      changes: [
+        { type: 'new', category: 'Animations', description: 'bounce-in - Entrada com efeito elástico para cards' },
+        { type: 'new', category: 'Animations', description: 'wiggle / wiggle-infinite - Balanço para chamar atenção' },
+        { type: 'new', category: 'Animations', description: 'pulse-ring - Anel pulsante para indicadores de status' },
+        { type: 'new', category: 'Animations', description: 'bounce-attention - Pulo suave para alertas críticos' },
+        { type: 'new', category: 'Animations', description: 'pop - Entrada rápida com elasticidade para badges' },
+        { type: 'new', category: 'Animations', description: 'press-scale - Feedback tátil em todos os botões' },
+        { type: 'new', category: 'Cards', description: 'Variantes stat e premium adicionadas' },
+        { type: 'new', category: 'Buttons', description: 'Variantes warning, subtle e tamanho icon-xs' },
+        { type: 'new', category: 'Utilities', description: 'Classes hover-lift-sm, hover-scale, gradient-text-success' },
+        { type: 'new', category: 'Typography', description: 'Font-family Outfit para headers (.text-display)' },
+        { type: 'improved', category: 'Theme', description: 'Modo claro com tons mais quentes e contraste melhorado' },
+        { type: 'improved', category: 'Theme', description: 'Modo escuro com refinamento de bordas e glows' },
+        { type: 'improved', category: 'ThemeToggle', description: 'Animações cinematográficas com overlay radial' },
+        { type: 'improved', category: 'ThemeToggle', description: 'Feedback sonoro integrado (Web Audio API)' },
+        { type: 'improved', category: 'Overview', description: 'Cards interativos com ripple, confetti e explosões' },
+        { type: 'improved', category: 'StatusBadge', description: 'Animação pop automática ao mudar status' },
+        { type: 'improved', category: 'StatsCard', description: 'Animação bounce-in na entrada' },
+        { type: 'improved', category: 'RealtimeIndicator', description: 'Pulse-ring quando conectado' },
+        { type: 'improved', category: 'AlertsDashboard', description: 'Bounce-attention em alertas críticos' },
+        { type: 'improved', category: 'Documentation', description: 'CodeBlocks copiáveis em todas as seções' },
+        { type: 'fixed', category: 'Colors', description: 'Contraste de texto secundário no modo claro' },
+        { type: 'fixed', category: 'Focus', description: 'Estados de foco mais elegantes e consistentes' },
+      ]
+    },
+    {
+      version: '1.5.0',
+      date: 'Novembro 2024',
+      type: 'minor' as const,
+      highlights: [
+        'Seção Novidades com animações staggered',
+        'Badge v2.0 com shimmer e glow pulsante',
+        'Documentação expandida de Error States'
+      ],
+      changes: [
+        { type: 'new', category: 'Overview', description: 'Seção Novidades destacando atualizações recentes' },
+        { type: 'new', category: 'Animations', description: 'Animações staggered para listas e grids' },
+        { type: 'new', category: 'Badges', description: 'Efeito shimmer e glow pulsante' },
+        { type: 'new', category: 'Error States', description: 'Páginas de erro HTTP (404, 500, 403, 503)' },
+        { type: 'new', category: 'Error States', description: 'Estados inline e críticos documentados' },
+        { type: 'improved', category: 'Overview', description: 'Navegação direta via cards de categoria' },
+        { type: 'improved', category: 'Tables', description: 'Exemplos com seleção, paginação e ações' },
+      ]
+    },
+    {
+      version: '1.4.0',
+      date: 'Outubro 2024',
+      type: 'minor' as const,
+      highlights: [
+        'Componentes de Loading expandidos',
+        'Empty States contextuais',
+        'Seção de navegação completa'
+      ],
+      changes: [
+        { type: 'new', category: 'Loading', description: 'Spinners, progress bars e estados de botão' },
+        { type: 'new', category: 'Loading', description: 'Loading de página inteira com overlay' },
+        { type: 'new', category: 'Empty States', description: 'Estados vazios contextuais (dados, busca, notificações)' },
+        { type: 'new', category: 'Navigation', description: 'Breadcrumbs, Tabs e menus documentados' },
+        { type: 'improved', category: 'Feedback', description: 'Alerts, Toast e Skeleton refinados' },
+      ]
+    },
+    {
+      version: '1.3.0',
+      date: 'Setembro 2024',
+      type: 'minor' as const,
+      highlights: [
+        'Sistema de animações completo',
+        'Efeitos hover e glow padronizados',
+        'Suporte a prefers-reduced-motion'
+      ],
+      changes: [
+        { type: 'new', category: 'Animations', description: 'Keyframes para fade, scale, slide e accordion' },
+        { type: 'new', category: 'Animations', description: 'Classes de stagger (stagger-1 a stagger-6)' },
+        { type: 'new', category: 'Hover Effects', description: 'hover-lift, hover-scale, hover-glow' },
+        { type: 'new', category: 'Glow Effects', description: 'glow-primary, glow-success, card-glow' },
+        { type: 'improved', category: 'Accessibility', description: 'Respeito a prefers-reduced-motion' },
+      ]
+    },
+    {
+      version: '1.2.0',
+      date: 'Agosto 2024',
+      type: 'minor' as const,
+      highlights: [
+        'Cards com 6 variantes distintas',
+        'Sistema de tipografia hierárquico',
+        'Formulários completos documentados'
+      ],
+      changes: [
+        { type: 'new', category: 'Cards', description: 'Variantes default, elevated, interactive, glass, ghost, outline' },
+        { type: 'new', category: 'Typography', description: 'Hierarquia h1-h4 com Plus Jakarta Sans' },
+        { type: 'new', category: 'Forms', description: 'Inputs, selects, checkboxes, radios, switches, sliders' },
+        { type: 'new', category: 'Modals', description: 'Dialog, AlertDialog e Sheet documentados' },
+        { type: 'improved', category: 'Buttons', description: 'Variantes gradient, glow e glass' },
+      ]
+    },
+    {
+      version: '1.1.0',
+      date: 'Julho 2024',
+      type: 'minor' as const,
+      highlights: [
+        'Tema escuro elegante implementado',
+        'Sistema de cores com tokens semânticos',
+        'Badges para gamificação'
+      ],
+      changes: [
+        { type: 'new', category: 'Theme', description: 'Tema escuro com gradientes e glassmorphism' },
+        { type: 'new', category: 'Colors', description: 'Tokens semânticos (primary, secondary, accent, etc.)' },
+        { type: 'new', category: 'Badges', description: 'Variantes XP, coins, streak, gold, silver, bronze' },
+        { type: 'new', category: 'Progress', description: 'Barras de progresso com gradientes' },
+      ]
+    },
+    {
+      version: '1.0.0',
+      date: 'Junho 2024',
+      type: 'major' as const,
+      highlights: [
+        'Lançamento inicial do Design System',
+        'Componentes base do shadcn/ui',
+        'Estrutura de documentação estabelecida'
+      ],
+      changes: [
+        { type: 'new', category: 'Core', description: 'Setup inicial com Tailwind CSS e shadcn/ui' },
+        { type: 'new', category: 'Buttons', description: 'Variantes default, outline, destructive, ghost' },
+        { type: 'new', category: 'Inputs', description: 'Campos de texto, password e textarea' },
+        { type: 'new', category: 'Cards', description: 'Card básico com header, content e footer' },
+        { type: 'new', category: 'Tables', description: 'Componentes de tabela responsivos' },
+      ]
+    },
+  ];
+
+  const getTypeStyles = (type: string) => {
+    switch (type) {
+      case 'new': return 'bg-success/10 text-success border-success/20';
+      case 'improved': return 'bg-info/10 text-info border-info/20';
+      case 'fixed': return 'bg-warning/10 text-warning border-warning/20';
+      case 'removed': return 'bg-destructive/10 text-destructive border-destructive/20';
+      default: return 'bg-muted/10 text-muted-foreground border-muted/20';
+    }
+  };
+
+  const getTypeLabel = (type: string) => {
+    switch (type) {
+      case 'new': return 'Novo';
+      case 'improved': return 'Melhorado';
+      case 'fixed': return 'Corrigido';
+      case 'removed': return 'Removido';
+      default: return type;
+    }
+  };
+
+  const getVersionBadgeStyle = (type: 'major' | 'minor' | 'patch') => {
+    switch (type) {
+      case 'major': return 'bg-gradient-to-r from-primary to-accent text-primary-foreground';
+      case 'minor': return 'bg-secondary text-secondary-foreground';
+      case 'patch': return 'bg-muted text-muted-foreground';
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <Card variant="glass" className="overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
+        <CardHeader className="relative">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center animate-scale-in">
+                <FileText className="h-6 w-6 text-white" />
+              </div>
+              <div className="animate-fade-in" style={{ animationDelay: '100ms' }}>
+                <CardTitle className="text-display text-2xl">Histórico de Versões</CardTitle>
+                <CardDescription>
+                  Acompanhe a evolução do Design System
+                </CardDescription>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 animate-fade-in" style={{ animationDelay: '200ms' }}>
+              <Badge className="bg-gradient-to-r from-primary to-accent text-white">
+                {versions.length} versões
+              </Badge>
+              <Badge variant="outline">
+                Última: v{versions[0].version}
+              </Badge>
+            </div>
+          </div>
+        </CardHeader>
+      </Card>
+
+      {/* Timeline */}
+      <div className="relative">
+        {/* Timeline line */}
+        <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gradient-to-b from-primary via-accent to-muted hidden md:block" />
+
+        <div className="space-y-6">
+          {versions.map((version, versionIndex) => (
+            <Card 
+              key={version.version} 
+              variant={version.isLatest ? 'premium' : 'elevated'}
+              className={`relative ml-0 md:ml-14 animate-fade-in ${version.isLatest ? 'ring-2 ring-primary/50' : ''}`}
+              style={{ animationDelay: `${versionIndex * 100}ms` }}
+            >
+              {/* Timeline dot */}
+              <div className={`absolute -left-[3.25rem] top-6 hidden md:flex h-4 w-4 rounded-full border-2 ${
+                version.isLatest 
+                  ? 'bg-primary border-primary animate-pulse' 
+                  : 'bg-background border-muted-foreground/30'
+              }`} />
+
+              <CardHeader className="pb-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Badge 
+                    className={`text-sm font-bold ${getVersionBadgeStyle(version.type)}`}
+                    style={{ animationDelay: `${versionIndex * 100 + 50}ms` }}
+                  >
+                    v{version.version}
+                  </Badge>
+                  {version.isLatest && (
+                    <Badge variant="success" className="animate-pulse">
+                      <Sparkles className="h-3 w-3 mr-1" />
+                      Atual
+                    </Badge>
+                  )}
+                  <span className="text-sm text-muted-foreground flex items-center gap-1">
+                    <Calendar className="h-3.5 w-3.5" />
+                    {version.date}
+                  </span>
+                  <Badge variant="outline" className="capitalize">
+                    {version.type === 'major' ? 'Major' : version.type === 'minor' ? 'Minor' : 'Patch'}
+                  </Badge>
+                </div>
+
+                {/* Highlights */}
+                <div className="mt-4 space-y-2">
+                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Destaques</span>
+                  <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {version.highlights.map((highlight, hIndex) => (
+                      <li 
+                        key={hIndex} 
+                        className="flex items-start gap-2 text-sm animate-fade-in"
+                        style={{ animationDelay: `${versionIndex * 100 + hIndex * 50 + 100}ms` }}
+                      >
+                        <Star className="h-4 w-4 text-warning shrink-0 mt-0.5" />
+                        <span>{highlight}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </CardHeader>
+
+              <CardContent>
+                <div className="space-y-3">
+                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Alterações</span>
+                  <div className="grid gap-2">
+                    {version.changes.map((change, cIndex) => (
+                      <div 
+                        key={cIndex} 
+                        className="flex items-start gap-3 p-2 rounded-lg bg-muted/20 hover:bg-muted/40 transition-colors animate-fade-in"
+                        style={{ animationDelay: `${versionIndex * 100 + cIndex * 30 + 200}ms` }}
+                      >
+                        <Badge 
+                          variant="outline" 
+                          className={`text-xs shrink-0 ${getTypeStyles(change.type)}`}
+                        >
+                          {getTypeLabel(change.type)}
+                        </Badge>
+                        <div className="flex-1 min-w-0">
+                          <span className="text-xs font-medium text-primary">{change.category}</span>
+                          <p className="text-sm text-muted-foreground">{change.description}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      {/* Legend */}
+      <Card variant="ghost" className="border border-dashed animate-fade-in" style={{ animationDelay: '800ms' }}>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm">Legenda</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-4">
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className={getTypeStyles('new')}>Novo</Badge>
+              <span className="text-xs text-muted-foreground">Funcionalidade adicionada</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className={getTypeStyles('improved')}>Melhorado</Badge>
+              <span className="text-xs text-muted-foreground">Aprimoramento existente</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className={getTypeStyles('fixed')}>Corrigido</Badge>
+              <span className="text-xs text-muted-foreground">Bug resolvido</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge className="bg-gradient-to-r from-primary to-accent text-white text-xs">Major</Badge>
+              <span className="text-xs text-muted-foreground">Mudanças significativas</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant="secondary" className="text-xs">Minor</Badge>
+              <span className="text-xs text-muted-foreground">Novas funcionalidades</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Code Example */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">Referência de Versionamento</CardTitle>
+          <CardDescription>Seguimos o padrão Semantic Versioning (SemVer)</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <CodeBlock 
+            label="Formato de Versão"
+            code={`MAJOR.MINOR.PATCH
+
+MAJOR - Mudanças incompatíveis com versões anteriores
+MINOR - Novas funcionalidades compatíveis
+PATCH - Correções de bugs compatíveis
+
+Exemplos:
+v1.0.0 → v2.0.0  // Breaking changes (redesign completo)
+v1.0.0 → v1.1.0  // Nova funcionalidade (novo componente)
+v1.0.0 → v1.0.1  // Bug fix (correção de cor)`}
+            showLineNumbers
+          />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
 // Back to Overview Button Component
 function BackToOverviewButton({ onNavigate }: { onNavigate: (tabId: string) => void }) {
   return (
@@ -8549,8 +9071,180 @@ interface OverviewSectionProps {
   onNavigate: (tabId: string) => void;
 }
 
+type ConfettiShape = 'circle' | 'square' | 'rectangle' | 'star';
+
+interface ConfettiParticle {
+  id: number;
+  x: number;
+  y: number;
+  color: string;
+  angle: number;
+  velocity: number;
+  size: number;
+  rotation: number;
+  shape: ConfettiShape;
+  duration: number;
+}
+
+const getConfettiShapeStyle = (shape: ConfettiShape, size: number, color: string): React.CSSProperties => {
+  const trailShadow = `
+    0 2px 4px ${color}80,
+    0 4px 8px ${color}60,
+    0 8px 12px ${color}40,
+    0 12px 16px ${color}20
+  `;
+  
+  switch (shape) {
+    case 'circle':
+      return { 
+        borderRadius: '50%',
+        boxShadow: trailShadow,
+      };
+    case 'square':
+      return { 
+        borderRadius: '2px',
+        boxShadow: trailShadow,
+      };
+    case 'rectangle':
+      return { 
+        width: size * 0.5, 
+        height: size * 1.5, 
+        borderRadius: '1px',
+        boxShadow: trailShadow,
+      };
+    case 'star':
+      return {
+        width: 0,
+        height: 0,
+        backgroundColor: 'transparent',
+        borderLeft: `${size * 0.5}px solid transparent`,
+        borderRight: `${size * 0.5}px solid transparent`,
+        borderBottom: `${size}px solid currentColor`,
+        clipPath: 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)',
+        filter: `drop-shadow(0 4px 6px ${color}60)`,
+      };
+    default:
+      return {};
+  }
+};
+
+const confettiShapes: ConfettiShape[] = ['circle', 'square', 'rectangle', 'star'];
+
 function OverviewSection({ onNavigate }: OverviewSectionProps) {
   const [animatedValues, setAnimatedValues] = useState({ categories: 0, components: 0, variants: 0, copiable: 0 });
+  const [ripples, setRipples] = useState<{ id: number; x: number; y: number; color: string }[]>([]);
+  const [confetti, setConfetti] = useState<ConfettiParticle[]>([]);
+  const [explosionFlash, setExplosionFlash] = useState<{ id: number; x: number; y: number } | null>(null);
+
+  const confettiColors = [
+    'hsl(var(--primary))',
+    'hsl(var(--success))',
+    'hsl(var(--warning))',
+    'hsl(var(--info))',
+    'hsl(var(--destructive))',
+    '#FFD700',
+    '#FF6B6B',
+    '#4ECDC4',
+    '#A855F7',
+    '#F472B6',
+  ];
+
+  const handleRipple = (e: React.MouseEvent<HTMLDivElement>, color: string) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const id = Date.now();
+    
+    setRipples(prev => [...prev, { id, x, y, color }]);
+    setTimeout(() => {
+      setRipples(prev => prev.filter(r => r.id !== id));
+    }, 600);
+
+    // Generate confetti particles
+    const particles: ConfettiParticle[] = [];
+    const particleCount = 40;
+    
+    for (let i = 0; i < particleCount; i++) {
+      // Vary velocity more dramatically for organic movement
+      const baseVelocity = 50 + Math.random() * 120;
+      const velocityVariation = Math.random() > 0.7 ? 1.5 : 1; // Some particles go faster
+      
+      particles.push({
+        id: id + i,
+        x,
+        y,
+        color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+        angle: (Math.PI * 2 / particleCount) * i + (Math.random() - 0.5) * 0.8,
+        velocity: baseVelocity * velocityVariation,
+        size: 3 + Math.random() * 8,
+        rotation: Math.random() * 360,
+        shape: confettiShapes[Math.floor(Math.random() * confettiShapes.length)],
+        duration: 0.8 + Math.random() * 0.8, // 0.8s to 1.6s
+      });
+    }
+    
+    setConfetti(prev => [...prev, ...particles]);
+    
+    // Trigger explosion flash
+    setExplosionFlash({ id, x, y });
+    setTimeout(() => setExplosionFlash(null), 400);
+    
+    // Play confetti sound
+    playConfettiSound();
+    
+    setTimeout(() => {
+      setConfetti(prev => prev.filter(p => p.id < id || p.id >= id + particleCount));
+    }, 1600);
+  };
+
+  const playConfettiSound = () => {
+    try {
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const now = audioContext.currentTime;
+      
+      // Create multiple quick ascending notes for celebration effect
+      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51]; // C5, E5, G5, C6, E6
+      
+      notes.forEach((freq, i) => {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.type = 'triangle';
+        oscillator.frequency.setValueAtTime(freq, now + i * 0.04);
+        
+        gainNode.gain.setValueAtTime(0, now + i * 0.04);
+        gainNode.gain.linearRampToValueAtTime(0.15, now + i * 0.04 + 0.02);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, now + i * 0.04 + 0.2);
+        
+        oscillator.start(now + i * 0.04);
+        oscillator.stop(now + i * 0.04 + 0.25);
+      });
+      
+      // Add a sparkle effect with high frequency
+      for (let i = 0; i < 6; i++) {
+        const sparkle = audioContext.createOscillator();
+        const sparkleGain = audioContext.createGain();
+        
+        sparkle.connect(sparkleGain);
+        sparkleGain.connect(audioContext.destination);
+        
+        sparkle.type = 'sine';
+        sparkle.frequency.setValueAtTime(2000 + Math.random() * 2000, now + i * 0.05);
+        
+        sparkleGain.gain.setValueAtTime(0, now + i * 0.05);
+        sparkleGain.gain.linearRampToValueAtTime(0.05, now + i * 0.05 + 0.01);
+        sparkleGain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.15);
+        
+        sparkle.start(now + i * 0.05);
+        sparkle.stop(now + i * 0.05 + 0.2);
+      }
+    } catch (e) {
+      console.log('Audio not supported');
+    }
+  };
 
   useEffect(() => {
     const duration = 1500;
@@ -8602,7 +9296,7 @@ function OverviewSection({ onNavigate }: OverviewSectionProps) {
     { id: 'typography', icon: Type, title: 'Tipografia', description: 'Hierarquia tipográfica e fontes', count: 6 },
     { id: 'spacing', icon: Ruler, title: 'Spacing', description: 'Escala de espaçamentos e gaps', count: 12 },
     { id: 'shadows', icon: Layers, title: 'Sombras', description: 'Sombras e elevações para cards', count: 5 },
-    { id: 'animations', icon: Play, title: 'Animações', description: 'Entry, hover, stagger e glow effects', count: 20 },
+    { id: 'animations', icon: Play, title: 'Animações', description: 'Entry, hover, stagger, glow e interativas', count: 26 },
     { id: 'colors', icon: Palette, title: 'Cores', description: 'Paleta de cores semânticas do sistema', count: 16 },
     { id: 'feedback', icon: Bell, title: 'Feedback', description: 'Alerts, Toasts e Skeletons', count: 6 },
     { id: 'loading', icon: Loader2, title: 'Loading', description: 'Spinners, progress e estados de loading', count: 5 },
@@ -8612,38 +9306,448 @@ function OverviewSection({ onNavigate }: OverviewSectionProps) {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative">
+      {/* Floating Particles */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {[...Array(24)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute rounded-full animate-float"
+            style={{
+              width: `${Math.random() * 12 + 6}px`,
+              height: `${Math.random() * 12 + 6}px`,
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              background: `hsl(var(--${['primary', 'success', 'warning', 'info'][i % 4]}))`,
+              opacity: 0.15 + Math.random() * 0.15,
+              filter: `blur(${Math.random() * 2 + 1}px)`,
+              animationDelay: `${i * 0.2}s`,
+              animationDuration: `${3 + Math.random() * 3}s`,
+            }}
+          />
+        ))}
+      </div>
+      
       {/* Stats Overview */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <Card variant="stat" className="hover-lift-sm group relative overflow-hidden">
+        <Card variant="stat" className="hover-lift-sm group relative overflow-hidden cursor-pointer" onClick={(e) => handleRipple(e, 'primary')}>
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/10 bg-[length:200%_200%] animate-[gradient-shift_4s_ease_infinite]" />
           <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-          <CardContent className="p-4 text-center relative">
-            <div className="text-3xl font-bold text-primary tabular-nums">{animatedValues.categories}</div>
-            <p className="text-sm text-muted-foreground">Categorias</p>
+          {ripples.filter(r => r.color === 'primary').map(ripple => (
+            <span
+              key={ripple.id}
+              className="absolute rounded-full bg-primary/30 animate-ripple pointer-events-none"
+              style={{ left: ripple.x, top: ripple.y, width: 20, height: 20, marginLeft: -10, marginTop: -10 }}
+            />
+          ))}
+          {explosionFlash && (
+            <>
+              <span
+                className="absolute rounded-full bg-white pointer-events-none animate-explosion-flash z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 20, height: 20 }}
+              />
+              <span
+                className="absolute rounded-full border-white/60 pointer-events-none animate-shockwave z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 40, height: 40, borderStyle: 'solid' }}
+              />
+              <span
+                className="absolute rounded-full border-primary/40 pointer-events-none animate-shockwave z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 60, height: 60, borderStyle: 'solid', animationDelay: '0.1s' }}
+              />
+            </>
+          )}
+          {confetti.map(particle => (
+            <span
+              key={particle.id}
+              className="absolute pointer-events-none"
+              style={{
+                left: particle.x,
+                top: particle.y,
+                width: particle.size,
+                height: particle.size,
+                backgroundColor: particle.shape === 'star' ? 'transparent' : particle.color,
+                color: particle.color,
+                transform: `translate(-50%, -50%)`,
+                animation: `confetti-burst ${particle.duration}s ease-out forwards`,
+                '--confetti-x': `${Math.cos(particle.angle) * particle.velocity}px`,
+                '--confetti-y': `${Math.sin(particle.angle) * particle.velocity - 50}px`,
+                '--confetti-rotation': `${particle.rotation + 720}deg`,
+                '--confetti-glow': particle.color,
+                ...getConfettiShapeStyle(particle.shape, particle.size, particle.color),
+              } as React.CSSProperties}
+            />
+          ))}
+          <CardContent className="p-4 relative">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_20px_hsl(var(--primary)/0.4)]">
+                <LayoutGrid className="h-5 w-5 text-primary transition-transform duration-300 group-hover:rotate-12" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-primary tabular-nums drop-shadow-[0_0_10px_hsl(var(--primary)/0.5)] animate-[glow-pulse_2s_ease-in-out_infinite]">{animatedValues.categories}</div>
+                <p className="text-xs text-muted-foreground">Categorias</p>
+              </div>
+            </div>
           </CardContent>
         </Card>
-        <Card variant="stat" className="hover-lift-sm group relative overflow-hidden">
+        <Card variant="stat" className="hover-lift-sm group relative overflow-hidden cursor-pointer" onClick={(e) => handleRipple(e, 'success')}>
+          <div className="absolute inset-0 bg-gradient-to-br from-success/5 via-transparent to-success/10 bg-[length:200%_200%] animate-[gradient-shift_4s_ease_infinite]" />
           <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-          <CardContent className="p-4 text-center relative">
-            <div className="text-3xl font-bold text-success tabular-nums">{animatedValues.components}+</div>
-            <p className="text-sm text-muted-foreground">Componentes</p>
+          {ripples.filter(r => r.color === 'success').map(ripple => (
+            <span
+              key={ripple.id}
+              className="absolute rounded-full bg-success/30 animate-ripple pointer-events-none"
+              style={{ left: ripple.x, top: ripple.y, width: 20, height: 20, marginLeft: -10, marginTop: -10 }}
+            />
+          ))}
+          {explosionFlash && (
+            <>
+              <span
+                className="absolute rounded-full bg-white pointer-events-none animate-explosion-flash z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 20, height: 20 }}
+              />
+              <span
+                className="absolute rounded-full border-white/60 pointer-events-none animate-shockwave z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 40, height: 40, borderStyle: 'solid' }}
+              />
+              <span
+                className="absolute rounded-full border-success/40 pointer-events-none animate-shockwave z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 60, height: 60, borderStyle: 'solid', animationDelay: '0.1s' }}
+              />
+            </>
+          )}
+          {confetti.map(particle => (
+            <span
+              key={particle.id}
+              className="absolute pointer-events-none"
+              style={{
+                left: particle.x,
+                top: particle.y,
+                width: particle.size,
+                height: particle.size,
+                backgroundColor: particle.shape === 'star' ? 'transparent' : particle.color,
+                color: particle.color,
+                transform: `translate(-50%, -50%)`,
+                animation: `confetti-burst ${particle.duration}s ease-out forwards`,
+                '--confetti-x': `${Math.cos(particle.angle) * particle.velocity}px`,
+                '--confetti-y': `${Math.sin(particle.angle) * particle.velocity - 50}px`,
+                '--confetti-rotation': `${particle.rotation + 720}deg`,
+                '--confetti-glow': particle.color,
+                ...getConfettiShapeStyle(particle.shape, particle.size, particle.color),
+              } as React.CSSProperties}
+            />
+          ))}
+          <CardContent className="p-4 relative">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-lg bg-success/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_20px_hsl(var(--success)/0.4)]">
+                <Layers className="h-5 w-5 text-success transition-transform duration-300 group-hover:rotate-12" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-success tabular-nums drop-shadow-[0_0_10px_hsl(var(--success)/0.5)] animate-[glow-pulse_2s_ease-in-out_infinite]">{animatedValues.components}+</div>
+                <p className="text-xs text-muted-foreground">Componentes</p>
+              </div>
+            </div>
           </CardContent>
         </Card>
-        <Card variant="stat" className="hover-lift-sm group relative overflow-hidden">
+        <Card variant="stat" className="hover-lift-sm group relative overflow-hidden cursor-pointer" onClick={(e) => handleRipple(e, 'warning')}>
+          <div className="absolute inset-0 bg-gradient-to-br from-warning/5 via-transparent to-warning/10 bg-[length:200%_200%] animate-[gradient-shift_4s_ease_infinite]" />
           <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-          <CardContent className="p-4 text-center relative">
-            <div className="text-3xl font-bold text-warning tabular-nums">{animatedValues.variants}+</div>
-            <p className="text-sm text-muted-foreground">Variantes</p>
+          {ripples.filter(r => r.color === 'warning').map(ripple => (
+            <span
+              key={ripple.id}
+              className="absolute rounded-full bg-warning/30 animate-ripple pointer-events-none"
+              style={{ left: ripple.x, top: ripple.y, width: 20, height: 20, marginLeft: -10, marginTop: -10 }}
+            />
+          ))}
+          {explosionFlash && (
+            <>
+              <span
+                className="absolute rounded-full bg-white pointer-events-none animate-explosion-flash z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 20, height: 20 }}
+              />
+              <span
+                className="absolute rounded-full border-white/60 pointer-events-none animate-shockwave z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 40, height: 40, borderStyle: 'solid' }}
+              />
+              <span
+                className="absolute rounded-full border-warning/40 pointer-events-none animate-shockwave z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 60, height: 60, borderStyle: 'solid', animationDelay: '0.1s' }}
+              />
+            </>
+          )}
+          {explosionFlash && (
+            <>
+              <span
+                className="absolute rounded-full bg-white pointer-events-none animate-explosion-flash z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 20, height: 20 }}
+              />
+              <span
+                className="absolute rounded-full border-white/60 pointer-events-none animate-shockwave z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 40, height: 40, borderStyle: 'solid' }}
+              />
+              <span
+                className="absolute rounded-full border-info/40 pointer-events-none animate-shockwave z-10"
+                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 60, height: 60, borderStyle: 'solid', animationDelay: '0.1s' }}
+              />
+            </>
+          )}
+          {confetti.map(particle => (
+            <span
+              key={particle.id}
+              className="absolute pointer-events-none"
+              style={{
+                left: particle.x,
+                top: particle.y,
+                width: particle.size,
+                height: particle.size,
+                backgroundColor: particle.shape === 'star' ? 'transparent' : particle.color,
+                color: particle.color,
+                transform: `translate(-50%, -50%)`,
+                animation: `confetti-burst ${particle.duration}s ease-out forwards`,
+                '--confetti-x': `${Math.cos(particle.angle) * particle.velocity}px`,
+                '--confetti-y': `${Math.sin(particle.angle) * particle.velocity - 50}px`,
+                '--confetti-rotation': `${particle.rotation + 720}deg`,
+                '--confetti-glow': particle.color,
+                ...getConfettiShapeStyle(particle.shape, particle.size, particle.color),
+              } as React.CSSProperties}
+            />
+          ))}
+          <CardContent className="p-4 relative">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-lg bg-warning/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_20px_hsl(var(--warning)/0.4)]">
+                <Sparkles className="h-5 w-5 text-warning transition-transform duration-300 group-hover:rotate-12" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-warning tabular-nums drop-shadow-[0_0_10px_hsl(var(--warning)/0.5)] animate-[glow-pulse_2s_ease-in-out_infinite]">{animatedValues.variants}+</div>
+                <p className="text-xs text-muted-foreground">Variantes</p>
+              </div>
+            </div>
           </CardContent>
         </Card>
-        <Card variant="stat" className="hover-lift-sm group relative overflow-hidden">
+        <Card variant="stat" className="hover-lift-sm group relative overflow-hidden cursor-pointer" onClick={(e) => handleRipple(e, 'info')}>
+          <div className="absolute inset-0 bg-gradient-to-br from-info/5 via-transparent to-info/10 bg-[length:200%_200%] animate-[gradient-shift_4s_ease_infinite]" />
           <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-          <CardContent className="p-4 text-center relative">
-            <div className="text-3xl font-bold text-info tabular-nums">{animatedValues.copiable}%</div>
-            <p className="text-sm text-muted-foreground">Copiável</p>
+          {ripples.filter(r => r.color === 'info').map(ripple => (
+            <span
+              key={ripple.id}
+              className="absolute rounded-full bg-info/30 animate-ripple pointer-events-none"
+              style={{ left: ripple.x, top: ripple.y, width: 20, height: 20, marginLeft: -10, marginTop: -10 }}
+            />
+          ))}
+          {confetti.map(particle => (
+            <span
+              key={particle.id}
+              className="absolute pointer-events-none"
+              style={{
+                left: particle.x,
+                top: particle.y,
+                width: particle.size,
+                height: particle.size,
+                backgroundColor: particle.shape === 'star' ? 'transparent' : particle.color,
+                color: particle.color,
+                transform: `translate(-50%, -50%)`,
+                animation: `confetti-burst ${particle.duration}s ease-out forwards`,
+                '--confetti-x': `${Math.cos(particle.angle) * particle.velocity}px`,
+                '--confetti-y': `${Math.sin(particle.angle) * particle.velocity - 50}px`,
+                '--confetti-rotation': `${particle.rotation + 720}deg`,
+                '--confetti-glow': particle.color,
+                ...getConfettiShapeStyle(particle.shape, particle.size, particle.color),
+              } as React.CSSProperties}
+            />
+          ))}
+          <CardContent className="p-4 relative">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-lg bg-info/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_20px_hsl(var(--info)/0.4)]">
+                <Copy className="h-5 w-5 text-info transition-transform duration-300 group-hover:rotate-12" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-info tabular-nums drop-shadow-[0_0_10px_hsl(var(--info)/0.5)] animate-[glow-pulse_2s_ease-in-out_infinite]">{animatedValues.copiable}%</div>
+                <p className="text-xs text-muted-foreground">Copiável</p>
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>
+
+      {/* What's New Section */}
+      <Card variant="glass" className="border-primary/20 relative overflow-hidden animate-fade-in">
+        <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-primary/10 to-transparent rounded-bl-full" />
+        <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-success/10 to-transparent rounded-tr-full" />
+        <CardHeader className="animate-fade-in" style={{ animationDelay: '100ms' }}>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-primary animate-pulse" />
+              Novidades
+              <Badge 
+                variant="default" 
+                className="ml-2 text-xs animate-scale-in relative overflow-hidden group/badge" 
+                style={{ animationDelay: '300ms' }}
+              >
+                {/* Shimmer effect */}
+                <span className="absolute inset-0 -translate-x-full group-hover/badge:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+                {/* Glow pulse animation */}
+                <span className="absolute inset-0 rounded-md animate-[glow-pulse_2s_ease-in-out_infinite] opacity-60" style={{ boxShadow: '0 0 12px hsl(var(--primary) / 0.6)' }} />
+                <span className="relative z-10">v2.0</span>
+              </Badge>
+            </CardTitle>
+            <span className="text-xs text-muted-foreground animate-fade-in" style={{ animationDelay: '400ms' }}>Dezembro 2024</span>
+          </div>
+          <CardDescription className="animate-fade-in" style={{ animationDelay: '200ms' }}>
+            Últimas adições e melhorias no Design System
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4 relative">
+          {/* New Variants */}
+          <div className="space-y-3 animate-fade-in" style={{ animationDelay: '300ms' }}>
+            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Plus className="h-4 w-4 text-success" />
+              Novas Variantes
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {/* Card Variants */}
+              <div className="p-3 rounded-lg bg-card/50 border border-border/50 space-y-2 animate-fade-in hover-lift-sm transition-all" style={{ animationDelay: '400ms' }}>
+                <div className="flex items-center gap-2">
+                  <Square className="h-4 w-4 text-primary" />
+                  <span className="text-sm font-medium">Cards</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '500ms' }}>
+                    <code>stat</code> - KPIs e dashboards
+                  </Badge>
+                  <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '550ms' }}>
+                    <code>premium</code> - Destaque dourado
+                  </Badge>
+                </div>
+              </div>
+              
+              {/* Button Variants */}
+              <div className="p-3 rounded-lg bg-card/50 border border-border/50 space-y-2 animate-fade-in hover-lift-sm transition-all" style={{ animationDelay: '450ms' }}>
+                <div className="flex items-center gap-2">
+                  <Zap className="h-4 w-4 text-warning" />
+                  <span className="text-sm font-medium">Botões</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '600ms' }}>
+                    <code>warning</code> - Alertas
+                  </Badge>
+                  <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '650ms' }}>
+                    <code>subtle</code> - Discreto
+                  </Badge>
+                  <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '700ms' }}>
+                    <code>icon-xs</code> - Ícone mini
+                  </Badge>
+                </div>
+              </div>
+            </div>
+            
+            {/* Animation Variants */}
+            <div className="p-3 rounded-lg bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/30 space-y-2 animate-fade-in hover-lift-sm transition-all" style={{ animationDelay: '500ms' }}>
+              <div className="flex items-center gap-2">
+                <Play className="h-4 w-4 text-primary animate-bounce-attention" />
+                <span className="text-sm font-medium">Novas Animações</span>
+                <Badge className="text-xs bg-primary/20 text-primary border-primary/30 wiggle-infinite">TASK GIFTS</Badge>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '600ms' }}>
+                  <code>bounce-in</code>
+                </Badge>
+                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '650ms' }}>
+                  <code>wiggle</code>
+                </Badge>
+                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '700ms' }}>
+                  <code>pulse-ring</code>
+                </Badge>
+                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '750ms' }}>
+                  <code>bounce-attention</code>
+                </Badge>
+                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '800ms' }}>
+                  <code>pop</code>
+                </Badge>
+                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '850ms' }}>
+                  <code>press-scale</code>
+                </Badge>
+              </div>
+            </div>
+          </div>
+
+          {/* Design Improvements */}
+          <div className="space-y-3 animate-fade-in" style={{ animationDelay: '500ms' }}>
+            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-info" />
+              Melhorias de Design
+            </h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {[
+                'Light mode com tons mais quentes',
+                'Dark mode refinado com glows',
+                'Transições de tema cinematográficas',
+                'Typography com Outfit para headers',
+                'Focus states elegantes com glow',
+                'Melhor contraste de texto secundário',
+              ].map((item, index) => (
+                <div 
+                  key={item}
+                  className="flex items-center gap-2 text-xs text-muted-foreground animate-fade-in"
+                  style={{ animationDelay: `${600 + index * 80}ms` }}
+                >
+                  <Check className="h-3 w-3 text-success shrink-0" />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* New Utilities */}
+          <div className="space-y-3 animate-fade-in" style={{ animationDelay: '800ms' }}>
+            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Wand2 className="h-4 w-4 text-accent" />
+              Novas Utilities
+            </h4>
+            <div className="flex flex-wrap gap-2">
+              {[
+                '.animate-bounce-in',
+                '.wiggle-infinite',
+                '.pulse-ring',
+                '.animate-bounce-attention',
+                '.animate-pop',
+                '.press-scale',
+                '.hover-lift-sm',
+                '.hover-scale',
+                '.gradient-text-success',
+              ].map((utility, index) => (
+                <code 
+                  key={utility}
+                  className="text-xs bg-muted px-2 py-1 rounded animate-scale-in hover:bg-primary/20 transition-colors cursor-default"
+                  style={{ animationDelay: `${900 + index * 60}ms` }}
+                >
+                  {utility}
+                </code>
+              ))}
+            </div>
+          </div>
+
+          {/* Quick Preview */}
+          <div className="pt-3 border-t border-border/50 animate-fade-in" style={{ animationDelay: '1100ms' }}>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-xs text-muted-foreground">Preview:</span>
+              <Card variant="stat" className="p-2 inline-flex items-center gap-2 animate-bounce-in hover-lift-sm" style={{ animationDelay: '1200ms' }}>
+                <TrendingUp className="h-3 w-3 text-success" />
+                <span className="text-xs font-medium">Stat Card</span>
+              </Card>
+              <Card variant="premium" className="p-2 inline-flex items-center gap-2 animate-bounce-in hover-lift-sm" style={{ animationDelay: '1250ms' }}>
+                <Coins className="h-3 w-3 text-amber-500" />
+                <span className="text-xs font-medium">Premium</span>
+              </Card>
+              <div className="flex items-center gap-1.5 animate-fade-in" style={{ animationDelay: '1300ms' }}>
+                <span className="h-2 w-2 rounded-full bg-success pulse-ring" />
+                <span className="text-xs text-success">Online</span>
+              </div>
+              <Badge className="animate-pop wiggle-infinite bg-warning/20 text-warning border-warning/30" style={{ animationDelay: '1350ms' }}>Urgente</Badge>
+              <Button variant="warning" size="sm" className="animate-scale-in" style={{ animationDelay: '1400ms' }}>Warning</Button>
+              <Button size="icon-xs" variant="outline" className="animate-scale-in" style={{ animationDelay: '1450ms' }}><Star className="h-3 w-3" /></Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Categories Grid */}
       <Card variant="elevated">
