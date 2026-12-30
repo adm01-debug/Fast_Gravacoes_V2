@@ -194,16 +194,22 @@ const TechnicalAssistantPage = () => {
   // A.11.47/A.11.48: status do assistente vem do health real da edge, nao do
   // simples fato de o navegador ter rede.
   const { saude: saudeAssistente } = useSaudeAssistente();
-  const assistenteOk = isOnline && saudeAssistente === 'operacional';
+  const assistenteOk = saudeAssistente === 'operacional';
+  const iaSemProvedor = saudeAssistente === 'sem-provedor';
+  const iaInstavel = saudeAssistente === 'indisponivel';
   const rotuloStatusAssistente = !isOnline
     ? "Status: Offline"
-    : saudeAssistente === 'verificando'
-      ? "Status: Verificando"
-      : saudeAssistente === 'sem-provedor'
-        ? "IA Indisponível"
-        : assistenteOk
-          ? "Status: Online"
-          : "Status: Instável";
+    : assistenteOk
+      ? "Status: Online"
+      : "Status: Verificando";
+  // Placa ao lado do status: sem rede, a IA nao responde hoje e o usuario
+  // precisa saber que a falha e o servidor, nao a consulta que ele digitou.
+  const placaAssistente = !isOnline
+    ? "IA Indisponível"
+    : iaSemProvedor || iaInstavel
+      ? "Status: Instável"
+      : null;
+  const variantePlaca = !isOnline ? 'destructive' as const : iaInstavel ? 'destructive' as const : 'secondary' as const;
   const detalheStatusAssistente = !isOnline
     ? "Sem conexão com o servidor"
     : saudeAssistente === 'verificando'
@@ -228,6 +234,11 @@ const TechnicalAssistantPage = () => {
             <Badge variant="outline" className={cn("text-[11px] font-black uppercase tracking-widest", assistenteOk ? "text-primary border-primary/30 bg-primary/10" : "text-destructive border-destructive/40 bg-destructive/10")}>
               {rotuloStatusAssistente}
             </Badge>
+            {placaAssistente && (
+              <Badge variant={variantePlaca} className="text-[11px] font-black uppercase tracking-widest">
+                {placaAssistente}
+              </Badge>
+            )}
             <div className="flex items-center gap-1.5">
               <span className={cn("w-2 h-2 rounded-full", assistenteOk ? "bg-success motion-safe:animate-pulse" : "bg-destructive")} aria-hidden="true"></span>
               {/* A.11.47: o rotulo fixo antigo afirmava sincronia com o servidor

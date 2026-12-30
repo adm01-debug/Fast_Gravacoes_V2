@@ -332,29 +332,29 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
       {onQuickAction && (
         <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-0.5">
           {job.status === 'scheduled' && (
-            <Button size="icon" variant="ghost" title="Iniciar produção" onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'start'); }}>
+            <Button size="icon-sm" variant="ghost" title="Iniciar produção" onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'start'); }}>
               <Play className="h-3 w-3 text-green-400" />
             </Button>
           )}
           {job.status === 'production' && (
             <>
-              <Button size="icon" variant="ghost" title="Pausar" onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'pause'); }}>
+              <Button size="icon-sm" variant="ghost" title="Pausar" onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'pause'); }}>
                 <Pause className="h-3 w-3 text-orange-400" />
               </Button>
-              <Button size="icon" variant="ghost" title="Finalizar" onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'finish'); }}>
+              <Button size="icon-sm" variant="ghost" title="Finalizar" onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'finish'); }}>
                 <CheckCircle2 className="h-3 w-3 text-green-400" />
               </Button>
             </>
           )}
           {job.status === 'paused' && (
-            <Button size="icon" variant="ghost" title="Retomar" onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'resume'); }}>
+            <Button size="icon-sm" variant="ghost" title="Retomar" onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'resume'); }}>
               <Play className="h-3 w-3 text-cyan-400" />
             </Button>
           )}
           {allowedMoves.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button size="icon" variant="ghost" title="Mover para…" aria-label="Mover a OS para outra etapa" onClick={(e) => e.stopPropagation()}>
+                <Button size="icon-sm" variant="ghost" title="Mover para…" aria-label="Mover a OS para outra etapa" onClick={(e) => e.stopPropagation()}>
                   <ArrowRightLeft className="h-3 w-3 text-slate-300" />
                 </Button>
               </DropdownMenuTrigger>

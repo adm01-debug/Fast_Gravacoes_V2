@@ -100,13 +100,13 @@ export function EditorStepsSection({ steps, sheetId, onAddStep, onUpdateStep, on
             </div>
           )}
           {editingId !== step.id && (
-            <Button variant="ghost" size="icon" aria-label={`Editar passo ${step.step_number}: ${step.title}`} onClick={() => startEdit(step)}>
+            <Button variant="ghost" size="icon-sm" aria-label={`Editar passo ${step.step_number}: ${step.title}`} onClick={() => startEdit(step)}>
               <Pencil className="h-4 w-4" />
             </Button>
           )}
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label={`Remover passo ${step.step_number}: ${step.title}`}>
+              <Button variant="ghost" size="icon-sm" aria-label={`Remover passo ${step.step_number}: ${step.title}`}>
                 <Trash2 className="h-4 w-4 text-destructive" />
               </Button>
             </AlertDialogTrigger>

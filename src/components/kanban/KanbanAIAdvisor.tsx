@@ -105,7 +105,7 @@ export function KanbanAIAdvisor() {
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             className="text-muted-foreground hover:text-primary"
             onClick={() => setShowSettings(true)}
            aria-label="Configurações">

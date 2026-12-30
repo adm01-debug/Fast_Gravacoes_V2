@@ -23,6 +23,34 @@ export interface ApplySuggestionResult {
   toMachine: string;
 }
 
+function toResult(suggestion: LoadBalancingSuggestion, success: boolean): ApplySuggestionResult {
+  return {
+    success,
+    jobId: suggestion.jobId,
+    orderNumber: suggestion.orderNumber,
+    fromMachine: suggestion.currentMachineName,
+    toMachine: suggestion.suggestedMachineName,
+  };
+}
+
+// Caminho unico de escrita (individual e em lote). Sem upsert: `authenticated`
+// so tem UPDATE por coluna em jobs (42501).
+async function moveJob(
+  suggestion: LoadBalancingSuggestion,
+  context: Record<string, unknown>,
+): Promise<ApplySuggestionResult> {
+  const { data, error } = await supabase
+    .from('jobs')
+    .update({ machine_id: suggestion.suggestedMachineId })
+    .eq('id', suggestion.jobId)
+    .select('id');
+
+  // UPDATE barrado pela RLS volta sem erro e com 0 linhas.
+  if (error || !data?.length) throw createAppError(error ?? { code: '42501' }, context);
+
+  return toResult(suggestion, true);
+}
+
 export function useLoadBalancingWithActions(targetDate?: Date) {
   const { data: jobs } = useJobs();
   const { data: machines } = useMachines();
@@ -39,22 +67,8 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
 
   // Mutation to apply a single suggestion
   const applySuggestionMutation = useMutation({
-    mutationFn: async (suggestion: LoadBalancingSuggestion): Promise<ApplySuggestionResult> => {
-      const { error } = await supabase
-        .from('jobs')
-        .update({ machine_id: suggestion.suggestedMachineId })
-        .eq('id', suggestion.jobId);
-
-      if (error) throw createAppError(error, LOAD_BALANCING_ERROR_CONTEXT.applySuggestion);
-
-      return {
-        success: true,
-        jobId: suggestion.jobId,
-        orderNumber: suggestion.orderNumber,
-        fromMachine: suggestion.currentMachineName,
-        toMachine: suggestion.suggestedMachineName,
-      };
-    },
+    mutationFn: (suggestion: LoadBalancingSuggestion): Promise<ApplySuggestionResult> =>
+      moveJob(suggestion, LOAD_BALANCING_ERROR_CONTEXT.applySuggestion),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
       queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
@@ -67,36 +81,46 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
     },
   });
 
-  // Mutation to apply multiple suggestions — single upsert instead of N individual updates
+  // Mutation to apply multiple suggestions — one update per job, partial failures are reported
   const applyMultipleSuggestionsMutation = useMutation({
     mutationFn: async (suggestions: LoadBalancingSuggestion[]): Promise<ApplySuggestionResult[]> => {
       if (suggestions.length === 0) return [];
 
-      // Single upsert: one round-trip for all job reassignments
-      const { error } = await supabase
-        .from('jobs')
-        .upsert(
-          suggestions.map(s => ({ id: s.jobId, machine_id: s.suggestedMachineId })) as never,
-          { onConflict: 'id' }
-        );
+      // Um de cada vez: o trigger check_job_overlap so enxerga o update anterior
+      // depois do commit; em paralelo duas OS cairiam no mesmo horario da maquina.
+      const results: ApplySuggestionResult[] = [];
+      let firstError: unknown;
+      for (const s of suggestions) {
+        try {
+          results.push(await moveJob(s, LOAD_BALANCING_ERROR_CONTEXT.applyMultiple));
+        } catch (error) {
+          firstError ??= error;
+          results.push(toResult(s, false));
+        }
+      }
 
-      if (error) throw createAppError(error, LOAD_BALANCING_ERROR_CONTEXT.applyMultiple);
+      // Nada gravado: cai no onError em vez de resolver como sucesso
+      if (results.every(r => !r.success)) throw firstError;
 
-      return suggestions.map(s => ({
-        success: true,
-        jobId: s.jobId,
-        orderNumber: s.orderNumber,
-        fromMachine: s.currentMachineName,
-        toMachine: s.suggestedMachineName,
-      }));
+      return results;
     },
     onSuccess: (results) => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
       queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
-      toast.success(`${results.length} job(s) redistribuído(s) com sucesso`);
+      const failed = results.filter(r => !r.success);
+      if (failed.length === 0) {
+        toast.success(`${results.length} job(s) redistribuído(s) com sucesso`);
+        return;
+      }
+      toast.warning(`${results.length - failed.length} job(s) redistribuído(s), ${failed.length} com falha`, {
+        description: `Não movidos: ${failed.map(r => r.orderNumber).join(', ')}`,
+      });
     },
-    onError: (error) => {
-      showErrorToast(error, 'Erro ao redistribuir jobs');
+    onError: (error, suggestions) => {
+      showErrorToast(
+        error,
+        `Erro ao redistribuir: nenhum dos ${suggestions.length} job(s) foi movido (${suggestions.map(s => s.orderNumber).join(', ')})`,
+      );
     },
   });
 
@@ -183,6 +207,10 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
           .filter(m => m.occupancyRate < avgOccupancy - 15 && m.availableMinutes > 60)
           .sort((a, b) => a.occupancyRate - b.occupancyRate);
 
+        // Minutos livres de cada destino, descontando o que ja foi sugerido para
+        // ele: "aplicar todas" nao pode passar da capacidade do dia.
+        const freeMinutes = new Map(underloaded.map(m => [m.machine.id, m.availableMinutes]));
+
         overloaded.forEach(overMachine => {
           // Get movable jobs (not in production, not urgent priority)
           const movableJobs = overMachine.jobs.filter(j =>
@@ -192,10 +220,14 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
 
           movableJobs.forEach(job => {
             const bestTarget = underloaded.find(m =>
-              m.availableMinutes >= job.estimated_duration
+              (freeMinutes.get(m.machine.id) ?? 0) >= job.estimated_duration
             );
 
             if (bestTarget) {
+              freeMinutes.set(
+                bestTarget.machine.id,
+                (freeMinutes.get(bestTarget.machine.id) ?? 0) - job.estimated_duration,
+              );
               suggestions.push({
                 id: `suggestion-${++suggestionCounter}`,
                 jobId: job.id,

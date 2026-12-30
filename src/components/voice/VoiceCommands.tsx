@@ -323,7 +323,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
   return (
     <div className={cn('relative', className)}>
       <Button
-        size="icon"
+        size="icon-sm"
         variant={isListening ? 'default' : 'outline'}
         aria-label={isListening ? 'Parar comando de voz' : 'Ativar comando de voz'}
         aria-pressed={isListening}
@@ -445,7 +445,7 @@ export function VoiceFeedbackButton({ text }: { text: string }) {
   };
 
   return (
-    <Button size="icon" variant="ghost" onClick={handleClick} title={isSpeaking ? 'Parar' : 'Ouvir'}>
+    <Button size="icon-sm" variant="ghost" onClick={handleClick} title={isSpeaking ? 'Parar' : 'Ouvir'}>
       <Volume2 className={cn('h-4 w-4', isSpeaking && 'text-primary motion-safe:animate-pulse')} />
     </Button>
   );

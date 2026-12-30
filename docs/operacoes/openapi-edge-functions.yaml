@@ -507,7 +507,8 @@ paths:
                     description: >-
                       Chaves hoje: database:read, storage:list, auth:session,
                       queue:tpm_notifications (backlog > 500 = warn) e
-                      config:secrets (secret crítico ausente = fail, sem expor valores).
+                      config:secrets (secret crítico ausente = fail, sem expor valores) e
+                      config:email (sem chave de envio = warn).
   /functions/v1/delete-user-account:
     post:
       summary: >-
