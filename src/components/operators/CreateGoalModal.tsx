@@ -215,8 +215,8 @@ export function CreateGoalModal({ open, onOpenChange, defaultOperatorId }: Creat
 
           {/* Period Presets */}
           <div className="space-y-2">
-            <Label>Período</Label>
-            <div className="flex gap-2">
+            <span id="goal-period-label" className="text-sm font-medium leading-none">Período</span>
+            <div role="group" aria-labelledby="goal-period-label" className="flex gap-2">
               <Button type="button" variant="outline" size="sm" onClick={() => handlePeriodPreset('current')}>
                 Mês Atual
               </Button>

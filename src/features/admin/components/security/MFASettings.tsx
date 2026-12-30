@@ -120,8 +120,8 @@ export function MFASettings() {
                     variant="ghost"
                     size="icon"
                     className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                    onClick={() => setFactorToRemove(factor.id)}
-                   aria-label="Excluir">
+                    onClick={() => setFactorToRemove(factor.id)} aria-label={'Remover fator de autenticação'}
+                  >
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>

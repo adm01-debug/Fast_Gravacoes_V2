@@ -21,7 +21,6 @@ import { ptBR } from 'date-fns/locale';
 import { Stepper, type StepperStep } from '@/components/ui/stepper';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { FlowOnboarding } from '@/components/onboarding/FlowOnboarding';
 import { MachineSuggestionPanel } from '@/components/scheduling/MachineSuggestionPanel';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -463,8 +462,6 @@ export default function NewJobPage() {
           showBreadcrumbs={false}
         />
 
-        <FlowOnboarding flow="new-job" />
-
         {/* Stepper de progresso */}
         {/* A.18.121: leitor de tela não tinha noção de progresso — o stepper
             mostra bolinhas numeradas, mas nada anunciava "está na 1 de 2". */}
@@ -616,10 +613,11 @@ export default function NewJobPage() {
                 <>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-2">
-                      <Label>Data Agendada</Label>
+                      <Label htmlFor="scheduled-date">Data Agendada</Label>
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button
+                            id="scheduled-date"
                             type="button"
                             variant="outline"
                             className={cn(
