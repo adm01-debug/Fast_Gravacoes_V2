@@ -14,7 +14,7 @@ import {
   EfficiencyPageSkeleton,
   AuthPageSkeleton,
   TablePageSkeleton,
-} from "@/components/ui/page-skeletons";
+} from "@/components/loading";
 
 // Lazy load all pages
 const Index = lazy(() => import("@/pages/Index"));
@@ -64,6 +64,8 @@ const OperatorHistoryPage = lazy(() => import("@/pages/OperatorHistoryPage"));
 const AdminTelemetriaPage = lazy(() => import("@/pages/AdminTelemetriaPage"));
 const AuditTrailPage = lazy(() => import("@/pages/AuditTrailPage"));
 const DigitalTwin = lazy(() => import("@/pages/DigitalTwin"));
+const LogisticsPage = lazy(() => import("@/pages/LogisticsPage"));
+const PublicTrackingPage = lazy(() => import("@/pages/PublicTrackingPage"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 // Helper para rotas protegidas com Suspense
@@ -105,9 +107,10 @@ export function AnimatedRoutes() {
         <Route path="/reset-password" element={<PublicPage fallback={<AuthPageSkeleton />}><ResetPasswordPage /></PublicPage>} />
         <Route path="/design-system" element={<PublicPage fallback={<DashboardPageSkeleton />}><DesignSystemPage /></PublicPage>} />
         <Route path="/install" element={<PublicPage fallback={<DashboardPageSkeleton />}><InstallAppPage /></PublicPage>} />
+        <Route path="/track" element={<PublicPage fallback={<DashboardPageSkeleton />}><PublicTrackingPage /></PublicPage>} />
 
-        {/* Dashboard */}
-        <Route path="/" element={<ProtectedPage fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']}><Index /></ProtectedPage>} />
+        {/* Dashboard - Accessible by all roles, but useOperatorDashboardData filters content */}
+        <Route path="/" element={<ProtectedPage fallback={<DashboardPageSkeleton />}><Index /></ProtectedPage>} />
 
         {/* Calendar */}
         <Route path="/calendar/daily" element={<ProtectedPage fallback={<CalendarPageSkeleton />} allowedRoles={['coordinator', 'manager']}><DailyCalendar /></ProtectedPage>} />
@@ -117,7 +120,7 @@ export function AnimatedRoutes() {
         {/* Operations */}
         <Route path="/pending" element={<ProtectedPage fallback={<ListPageSkeleton />} allowedRoles={['coordinator']}><PendingQueue /></ProtectedPage>} />
         <Route path="/alerts" element={<ProtectedPage fallback={<DashboardPageSkeleton />}><AlertsDashboard /></ProtectedPage>} />
-        <Route path="/kanban" element={<ProtectedPage fallback={<KanbanPageSkeleton />} allowedRoles={['coordinator', 'manager']}><KanbanBoard /></ProtectedPage>} />
+        <Route path="/kanban" element={<ProtectedPage fallback={<KanbanPageSkeleton />} allowedRoles={['coordinator', 'manager', 'operator']}><KanbanBoard /></ProtectedPage>} />
         <Route path="/new-job" element={<ProtectedPage fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']}><NewJobPage /></ProtectedPage>} />
 
         {/* KPIs & Analytics */}
@@ -153,6 +156,7 @@ export function AnimatedRoutes() {
 
         {/* Quality & Traceability */}
         <Route path="/traceability" element={<ProtectedPage fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><TraceabilityPage /></ProtectedPage>} />
+        <Route path="/logistics" element={<ProtectedPage fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><LogisticsPage /></ProtectedPage>} />
 
         {/* Knowledge & Documents */}
         <Route path="/assistant" element={<ProtectedPage fallback={<DashboardPageSkeleton />}><TechnicalAssistantPage /></ProtectedPage>} />
