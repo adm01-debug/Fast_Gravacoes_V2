@@ -1,7 +1,6 @@
 import { ReactNode, Suspense, useEffect } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useLocation, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Bell } from 'lucide-react';
 import { AppSidebar } from './AppSidebar';
 import { ThemeToggle } from './ThemeToggle';
@@ -53,7 +52,7 @@ interface MainLayoutProps {
 const EmptyFallback = null;
 
 export function MainLayout({ children }: MainLayoutProps) {
-  const { isMobile, prefersReducedMotion } = useDevice();
+  const { isMobile } = useDevice();
   const location = useLocation();
   const { unreadCount } = useNotifications();
   const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
@@ -91,8 +90,10 @@ export function MainLayout({ children }: MainLayoutProps) {
         if (container?.contains(active)) {
           attempts += 1;
           if (attempts < 10) timer = window.setTimeout(tryFocusHeading, 200);
+          return;
         }
-        return;
+        // Foco no chrome persistente (sidebar/header): é o controle que
+        // disparou a navegação — segue para anunciar a página nova no h1.
       }
       const heading = document.querySelector<HTMLElement>('#main-content-scroll h1');
       if (heading) {
@@ -123,7 +124,6 @@ export function MainLayout({ children }: MainLayoutProps) {
 
 
 
-  const shouldAnimate = !prefersReducedMotion;
 
   return (
     <SessionProvider>
