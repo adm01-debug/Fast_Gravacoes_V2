@@ -19,6 +19,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { useDirtyStateGuard } from '@/hooks/use-dirty-state-guard';
 
 /**
  * Guard de formulário sujo para navegação interna. O app usa <Routes>
@@ -153,6 +154,10 @@ export function useDirtyGuard() {
  * Deve ser chamado dentro do provider (MainLayout).
  */
 export function useDirtyForm(isDirty: boolean, onDiscard?: () => void) {
+  // Fechar/recarregar a aba e a unica saida que o guard de navegacao nao
+  // alcanca: useDirtyStateGuard cobre o beforeunload do navegador.
+  useDirtyStateGuard(isDirty);
+
   useEffect(() => {
     dirtyRegistry = isDirty;
     return () => {
