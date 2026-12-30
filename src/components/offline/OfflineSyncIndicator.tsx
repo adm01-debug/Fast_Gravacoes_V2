@@ -1,41 +1,114 @@
-import { useOfflineSync } from '@/hooks/useOfflineSync';
+import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { 
-  Wifi, 
-  WifiOff, 
-  Cloud, 
-  CloudOff, 
+import {
+  Wifi,
+  WifiOff,
+  Cloud,
+  CloudOff,
   RefreshCw,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Trash2,
+  ListChecks
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { 
-  Tooltip, 
-  TooltipContent, 
-  TooltipTrigger 
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger
 } from '@/components/ui/tooltip';
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import type { PendingAction } from '@/lib/offline/offlineQueue';
+
+/** A.19.10: o operador precisa ver o que está na fila, não só quantos itens. */
+const ROTULO_ACAO: Record<PendingAction['type'], string> = {
+  update_job: 'Atualizar OS',
+  register_production: 'Registrar produção',
+  qr_scan: 'Leitura de QR',
+};
+
+const ROTULO_MOTIVO = {
+  conflict: 'Conflito com alteração feita por outra pessoa',
+  exhausted: 'Tentativas esgotadas',
+} as const;
+
+function FilaItem({
+  acao,
+  estado,
+  motivo,
+  quando,
+  aoDescartar,
+  aoReenviar,
+}: {
+  acao: PendingAction;
+  estado: 'aguardando' | 'enviando' | 'falhou';
+  motivo?: string;
+  quando: string;
+  aoDescartar?: () => void;
+  aoReenviar?: () => void;
+}) {
+  const cor = estado === 'falhou' ? 'text-destructive' : estado === 'enviando' ? 'text-primary' : 'text-warning';
+  return (
+    <li className="flex items-start gap-2 py-1.5 border-b border-border/40 last:border-0" data-estado={estado}>
+      <div className="flex-1 min-w-0">
+        <p className="text-xs font-medium truncate">
+          {ROTULO_ACAO[acao.type] ?? acao.type}
+          <span className={cn('ml-1.5 font-normal', cor)}>· {estado}</span>
+        </p>
+        <p className="text-[11px] text-muted-foreground">
+          {quando}
+          {motivo && <span className="block">{motivo}</span>}
+        </p>
+      </div>
+      {aoReenviar && (
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          aria-label={`Tentar de novo ${ROTULO_ACAO[acao.type] ?? acao.type}`}
+          onClick={aoReenviar}
+        >
+          <RefreshCw className="h-3 w-3" />
+        </Button>
+      )}
+      {aoDescartar && (
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          className="text-destructive hover:text-destructive"
+          aria-label={`Descartar ${ROTULO_ACAO[acao.type] ?? acao.type}`}
+          onClick={aoDescartar}
+        >
+          <Trash2 className="h-3 w-3" />
+        </Button>
+      )}
+    </li>
+  );
+}
 
 interface OfflineSyncIndicatorProps {
   variant?: 'minimal' | 'full';
   className?: string;
 }
 
-export function OfflineSyncIndicator({ 
+export function OfflineSyncIndicator({
   variant = 'minimal',
-  className 
+  className
 }: OfflineSyncIndicatorProps) {
-  const { 
-    isOnline, 
-    isSyncing, 
-    pendingActionsCount, 
+  const {
+    isOnline,
+    isSyncing,
+    pendingActions,
+    pendingActionsCount,
+    failedActions,
+    failedActionsCount,
     lastSyncedAt,
     forceSync,
-    hasCachedData
-  } = useOfflineSync();
+    hasCachedData,
+    clearFailedActions,
+    retryFailedAction
+  } = useOfflineSyncContext();
 
   if (variant === 'minimal') {
     return (
@@ -48,9 +121,9 @@ export function OfflineSyncIndicator({
               <WifiOff className="w-4 h-4 text-destructive" />
             )}
             {pendingActionsCount > 0 && (
-              <Badge 
-                variant="secondary" 
-                className="h-5 px-1.5 text-xs bg-amber-500/20 text-amber-500"
+              <Badge
+                variant="secondary"
+                className="h-5 px-1.5 text-xs bg-warning/20 text-warning"
               >
                 {pendingActionsCount}
               </Badge>
@@ -69,9 +142,9 @@ export function OfflineSyncIndicator({
             )}
             {lastSyncedAt && (
               <p className="text-xs text-muted-foreground">
-                Última sincronização: {formatDistanceToNow(lastSyncedAt, { 
-                  addSuffix: true, 
-                  locale: ptBR 
+                Última sincronização: {formatDistanceToNow(lastSyncedAt, {
+                  addSuffix: true,
+                  locale: ptBR
                 })}
               </p>
             )}
@@ -84,15 +157,15 @@ export function OfflineSyncIndicator({
   return (
     <div className={cn(
       'flex items-center gap-3 p-3 rounded-lg border',
-      isOnline 
-        ? 'bg-green-500/5 border-green-500/20' 
-        : 'bg-amber-500/5 border-amber-500/20',
+      isOnline
+        ? 'bg-green-500/5 border-green-500/20'
+        : 'bg-warning/5 border-warning/20',
       className
     )}>
       {/* Status Icon */}
       <div className={cn(
         'w-10 h-10 rounded-lg flex items-center justify-center',
-        isOnline ? 'bg-green-500/10' : 'bg-amber-500/10'
+        isOnline ? 'bg-green-500/10' : 'bg-warning/10'
       )}>
         {isOnline ? (
           isSyncing ? (
@@ -101,7 +174,7 @@ export function OfflineSyncIndicator({
             <Cloud className="w-5 h-5 text-green-500" />
           )
         ) : (
-          <CloudOff className="w-5 h-5 text-amber-500" />
+          <CloudOff className="w-5 h-5 text-warning" />
         )}
       </div>
 
@@ -110,7 +183,7 @@ export function OfflineSyncIndicator({
         <div className="flex items-center gap-2">
           <p className={cn(
             'font-medium text-sm',
-            isOnline ? 'text-green-500' : 'text-amber-500'
+            isOnline ? 'text-green-500' : 'text-warning'
           )}>
             {isOnline ? (isSyncing ? 'Sincronizando...' : 'Conectado') : 'Modo Offline'}
           </p>
@@ -124,7 +197,7 @@ export function OfflineSyncIndicator({
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {pendingActionsCount > 0 ? (
-            <span className="flex items-center gap-1 text-amber-500">
+            <span className="flex items-center gap-1 text-warning">
               <AlertCircle className="w-3 h-3" />
               {pendingActionsCount} ação(ões) pendente(s)
             </span>
@@ -136,9 +209,9 @@ export function OfflineSyncIndicator({
             <>
               <span>•</span>
               <span>
-                Sync: {formatDistanceToNow(lastSyncedAt, { 
-                  addSuffix: true, 
-                  locale: ptBR 
+                Sync: {formatDistanceToNow(lastSyncedAt, {
+                  addSuffix: true,
+                  locale: ptBR
                 })}
               </span>
             </>
