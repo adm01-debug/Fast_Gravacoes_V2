@@ -41,13 +41,11 @@ export const useSchedulingConflicts = () => {
       job.machine_id
     );
 
-    // Group jobs by machine and date using a compound key
-    // Use a separator that won't appear in UUIDs or dates
-    const KEY_SEPARATOR = '|||';
+    // Group jobs by machine and date
     const jobsByMachineAndDate = new Map<string, typeof activeJobs>();
     
     activeJobs.forEach(job => {
-      const key = `${job.machine_id}${KEY_SEPARATOR}${job.scheduled_date}`;
+      const key = `${job.machine_id}-${job.scheduled_date}`;
       const existing = jobsByMachineAndDate.get(key) || [];
       existing.push(job);
       jobsByMachineAndDate.set(key, existing);
@@ -57,16 +55,14 @@ export const useSchedulingConflicts = () => {
     jobsByMachineAndDate.forEach((groupJobs, key) => {
       if (groupJobs.length < 2) return;
 
-      // Safely split using our separator
-      const parts = key.split(KEY_SEPARATOR);
-      if (parts.length !== 2) return;
+      const [machineId, dateStr] = key.split('-').slice(0, 2);
+      const actualMachineId = key.substring(0, key.lastIndexOf('-' + dateStr.split('-')[0]));
+      const actualDateStr = key.substring(actualMachineId.length + 1);
       
-      const [machineId, dateStr] = parts;
-      
-      const machine = machines.find(m => m.id === machineId);
+      const machine = machines.find(m => m.id === actualMachineId);
       if (!machine) return;
 
-      const date = parseISO(dateStr);
+      const date = parseISO(actualDateStr);
       if (!isValid(date)) return;
 
       const conflictingJobs: ConflictingJob[] = [];
@@ -116,7 +112,7 @@ export const useSchedulingConflicts = () => {
               }
             }
           } catch (e) {
-            if (import.meta.env.DEV) console.error('Error parsing times for conflict detection:', e);
+            console.error('Error parsing times for conflict detection:', e);
           }
         }
       }
@@ -126,8 +122,8 @@ export const useSchedulingConflicts = () => {
         const hasProductionConflict = conflictingJobs.some(j => j.status === 'production');
         
         detectedConflicts.push({
-          id: `conflict-${machineId}-${dateStr}`,
-          machineId: machineId,
+          id: `conflict-${actualMachineId}-${actualDateStr}`,
+          machineId: actualMachineId,
           machineName: machine.name,
           machineCode: machine.code,
           date,

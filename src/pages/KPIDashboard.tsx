@@ -1,27 +1,21 @@
-import { useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useKPIs, formatDuration } from '@/hooks/useKPIs';
-import { useOperatorProductivity } from '@/hooks/useOperatorProductivity';
-import { useGoalAlerts } from '@/hooks/useGoalAlerts';
-import { useBIExport } from '@/hooks/useBIExport';
 import { 
   BarChart, 
   Bar, 
   XAxis, 
   YAxis, 
   CartesianGrid, 
-  Tooltip as RechartsTooltip, 
+  Tooltip, 
   ResponsiveContainer,
   PieChart,
   Pie,
   Cell,
-  Legend,
-  AreaChart,
-  Area
+  Legend
 } from 'recharts';
 import { 
   TrendingUp, 
@@ -32,42 +26,12 @@ import {
   Clock,
   Percent,
   Factory,
-  Target,
-  Users,
-  Cpu,
-  Settings2,
-  Calendar,
-  Search,
-  ArrowUpRight,
-  Download,
-  Filter
+  Target
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
-import { VoiceButton } from '@/components/voice/VoiceCommands';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { 
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-  DropdownMenuLabel
-} from '@/components/ui/dropdown-menu';
 
 export default function KPIDashboard() {
-  const [activeTab, setActiveTab] = useState('overview');
-  const { data: kpis, isLoading: isLoadingKPIs } = useKPIs();
-  const { operators, isLoading: isLoadingOperators } = useOperatorProductivity('all');
-  const { goalAlerts } = useGoalAlerts({ enableNotifications: false });
-  const { handleExport } = useBIExport({ periodJobsList: [] });
-  const [searchTerm, setSearchTerm] = useState('');
-
-  const isLoading = isLoadingKPIs || isLoadingOperators;
+  const { data: kpis, isLoading } = useKPIs();
 
   if (isLoading) {
     return (
@@ -80,13 +44,12 @@ export default function KPIDashboard() {
             ))}
           </div>
           <Skeleton className="h-80" />
-          <Skeleton className="h-80" />
         </div>
       </MainLayout>
     );
   }
 
-  if (!kpis || !operators) {
+  if (!kpis) {
     return (
       <MainLayout>
         <div className="p-8 flex items-center justify-center h-[50vh]">
@@ -103,569 +66,292 @@ export default function KPIDashboard() {
   const statusData = [
     { name: 'Finalizados', value: kpis.completedJobs, color: '#10B981' },
     { name: 'Em Produção', value: kpis.inProgressJobs, color: '#06B6D4' },
-    { name: 'Atrasados', value: kpis.delayedJobs, color: 'hsl(25, 95%, 53%)' }, // Orange instead of red
+    { name: 'Atrasados', value: kpis.delayedJobs, color: '#EF4444' },
     { name: 'Outros', value: kpis.totalJobs - kpis.completedJobs - kpis.inProgressJobs - kpis.delayedJobs, color: '#6B7280' },
   ].filter(d => d.value > 0);
 
   return (
     <MainLayout>
-      <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 animate-fade-in-up">
-        <Breadcrumbs />
-        
+      <div className="p-8 space-y-6 animate-fade-in-up">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-display font-bold">
-              <span className="gradient-text">Dashboard de KPIs</span>
-            </h1>
-            <p className="text-muted-foreground text-sm sm:text-base">
-              Monitoramento estratégico de produtividade e eficiência global
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-2 glass-button">
-                  <Download className="h-4 w-4" />
-                  Exportar
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuLabel>Formato do Relatório</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => handleExport('csv', 'Indicadores_KPI', kpis)}>
-                  CSV (.csv)
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleExport('pdf', 'Relatorio_Geral_KPI', kpis)}>
-                  PDF (.pdf)
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            
-            <Button variant="outline" size="sm" className="gap-2 glass-button hidden sm:flex">
-              <Calendar className="h-4 w-4" />
-              Últimos 7 dias
-            </Button>
-            <Button variant="outline" size="icon" className="glass-button h-9 w-9">
-              <Filter className="h-4 w-4" />
-            </Button>
-            <VoiceButton />
-          </div>
+        <div>
+          <h1 className="text-3xl font-display font-bold">
+            <span className="gradient-text">Dashboard de KPIs</span>
+          </h1>
+          <p className="text-muted-foreground">
+            Métricas de produtividade e performance
+          </p>
         </div>
 
-        <div id="kpi-dashboard-content" className="space-y-6">
-
-        <Tabs defaultValue="overview" className="w-full" onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4 mb-6">
-            <TabsTrigger value="overview">Visão Geral</TabsTrigger>
-            <TabsTrigger value="machines">Máquinas</TabsTrigger>
-            <TabsTrigger value="operators">Operadores</TabsTrigger>
-            <TabsTrigger value="alerts">Alertas & Desvios</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="overview" className="space-y-6">
-            {/* Main Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-              <KPITooltip 
-                title="Taxa de Conclusão" 
-                description="Percentual de jobs finalizados em relação ao total."
-                formula="Jobs Concluídos / Total de Jobs"
-                target="≥ 95%"
-              >
-                <Card className="glass-card hover-scale relative overflow-hidden group">
-                  <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Button variant="ghost" size="icon" className="h-6 w-6"><Settings2 className="h-3 w-3" /></Button>
-                  </div>
-                  <CardContent className="pt-4 sm:pt-6">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs sm:text-sm text-muted-foreground">Taxa de Conclusão</p>
-                        <p className="text-2xl sm:text-3xl font-bold">{completionRate.toFixed(1)}%</p>
-                        <p className="text-xs text-muted-foreground mt-1 truncate">
-                          {kpis.completedJobs} de {kpis.totalJobs} jobs
-                        </p>
-                      </div>
-                      <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl bg-green-500/20 flex items-center justify-center flex-shrink-0">
-                        <CheckCircle2 className="h-5 w-5 sm:h-6 sm:w-6 text-green-400" />
-                      </div>
-                    </div>
-                    <Progress value={completionRate} className="mt-3 h-2 [&>div]:bg-green-500" />
-                  </CardContent>
-                </Card>
-              </KPITooltip>
-
-              <KPITooltip 
-                title="Ocupação Média" 
-                description="Percentual médio de utilização das máquinas."
-                formula="Tempo em Uso / Tempo Disponível"
-                target="≥ 80%"
-              >
-                <Card className="glass-card hover-scale group">
-                  <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Button variant="ghost" size="icon" className="h-6 w-6"><Settings2 className="h-3 w-3" /></Button>
-                  </div>
-                  <CardContent className="pt-4 sm:pt-6">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs sm:text-sm text-muted-foreground">Ocupação Média</p>
-                        <p className="text-2xl sm:text-3xl font-bold">{kpis.averageOccupancy.toFixed(1)}%</p>
-                        <p className="text-xs text-muted-foreground mt-1">das máquinas em uso</p>
-                      </div>
-                      <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl bg-cyan-500/20 flex items-center justify-center flex-shrink-0">
-                        <Factory className="h-5 w-5 sm:h-6 sm:w-6 text-cyan-400" />
-                      </div>
-                    </div>
-                    <Progress value={kpis.averageOccupancy} className="mt-3 h-2 [&>div]:bg-cyan-500" />
-                  </CardContent>
-                </Card>
-              </KPITooltip>
-
-              <KPITooltip {...KPI_DEFINITIONS.lossRate}>
-                <Card className="glass-card hover-scale group">
-                  <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Button variant="ghost" size="icon" className="h-6 w-6"><Settings2 className="h-3 w-3" /></Button>
-                  </div>
-                  <CardContent className="pt-4 sm:pt-6">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs sm:text-sm text-muted-foreground">Índice de Perdas</p>
-                        <p className={cn(
-                          "text-2xl sm:text-3xl font-bold",
-                          kpis.lossRate > 5 ? "text-primary" : kpis.lossRate > 2 ? "text-amber-400" : "text-green-400"
-                        )}>
-                          {kpis.lossRate.toFixed(2)}%
-                        </p>
-                        <p className="text-xs text-muted-foreground mt-1 truncate">
-                          {kpis.lostPieces.toLocaleString()} peças perdidas
-                        </p>
-                      </div>
-                      <div className={cn(
-                        "h-10 w-10 sm:h-12 sm:w-12 rounded-xl flex items-center justify-center flex-shrink-0",
-                        kpis.lossRate > 5 ? "bg-primary/20" : kpis.lossRate > 2 ? "bg-amber-500/20" : "bg-green-500/20"
-                      )}>
-                        {kpis.lossRate > 2 ? (
-                          <TrendingDown className={cn("h-5 w-5 sm:h-6 sm:w-6", kpis.lossRate > 5 ? "text-primary" : "text-amber-400")} />
-                        ) : (
-                          <TrendingUp className="h-5 w-5 sm:h-6 sm:w-6 text-green-400" />
-                        )}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </KPITooltip>
-
-              <Card className="glass-card hover-scale">
-                <CardContent className="pt-4 sm:pt-6">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs sm:text-sm text-muted-foreground">Jobs Atrasados</p>
-                      <p className={cn(
-                        "text-2xl sm:text-3xl font-bold",
-                        kpis.delayedJobs > 0 ? "text-primary" : "text-green-400"
-                      )}>
-                        {kpis.delayedJobs}
-                      </p>
-                      <p className="text-xs text-muted-foreground mt-1">requerem atenção</p>
-                    </div>
-                    <div className={cn(
-                      "h-10 w-10 sm:h-12 sm:w-12 rounded-xl flex items-center justify-center flex-shrink-0",
-                      kpis.delayedJobs > 0 ? "bg-primary/20" : "bg-green-500/20"
-                    )}>
-                      <AlertTriangle className={cn("h-5 w-5 sm:h-6 sm:w-6", kpis.delayedJobs > 0 ? "text-primary" : "text-green-400")} />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Performance Evolution (Historical) */}
-            <Card className="glass-card">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <TrendingUp className="h-5 w-5 text-green-400" />
-                      Histórico de Performance
-                    </CardTitle>
-                    <CardDescription>Evolução semanal de eficiência e produtividade</CardDescription>
-                  </div>
-                  <Badge variant="outline" className="text-xs font-mono">LIVE TRACKING</Badge>
+        {/* Main Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+          <Card className="glass-card">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Taxa de Conclusão</p>
+                  <p className="text-3xl font-bold">{completionRate.toFixed(1)}%</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {kpis.completedJobs} de {kpis.totalJobs} jobs
+                  </p>
                 </div>
-              </CardHeader>
-              <CardContent>
-                <div className="h-[300px] w-full mt-4">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={kpis.performanceHistory}>
-                      <defs>
-                        <linearGradient id="colorEff" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#10B981" stopOpacity={0.3}/>
-                          <stop offset="95%" stopColor="#10B981" stopOpacity={0}/>
-                        </linearGradient>
-                        <linearGradient id="colorProd" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#06B6D4" stopOpacity={0.3}/>
-                          <stop offset="95%" stopColor="#06B6D4" stopOpacity={0}/>
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                      <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
-                      <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
-                      <RechartsTooltip 
-                        contentStyle={{ 
-                          backgroundColor: 'hsl(var(--card))', 
-                          border: '1px solid hsl(var(--border))',
-                          borderRadius: '8px'
-                        }} 
-                      />
-                      <Area type="monotone" dataKey="efficiency" stroke="#10B981" fillOpacity={1} fill="url(#colorEff)" name="Eficiência (%)" />
-                      <Area type="monotone" dataKey="productivity" stroke="#06B6D4" fillOpacity={1} fill="url(#colorProd)" name="Produtividade (peças)" />
-                    </AreaChart>
-                  </ResponsiveContainer>
+                <div className="h-12 w-12 rounded-xl bg-green-500/20 flex items-center justify-center">
+                  <CheckCircle2 className="h-6 w-6 text-green-400" />
                 </div>
-              </CardContent>
-            </Card>
-
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-              {/* Status Distribution */}
-              <Card className="glass-card">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Target className="h-5 w-5 text-purple-400" />
-                    Distribuição de Status
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ResponsiveContainer width="100%" height={250}>
-                    <PieChart>
-                      <Pie
-                        data={statusData}
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={60}
-                        outerRadius={85}
-                        paddingAngle={5}
-                        dataKey="value"
-                      >
-                        {statusData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <RechartsTooltip 
-                        contentStyle={{ 
-                          backgroundColor: 'hsl(var(--card))', 
-                          border: '1px solid hsl(var(--border))',
-                          borderRadius: '8px'
-                        }} 
-                      />
-                      <Legend verticalAlign="bottom" height={36}/>
-                    </PieChart>
-                  </ResponsiveContainer>
-                </CardContent>
-              </Card>
-
-              {/* Today Summary */}
-              <Card className="glass-card border-primary/20">
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Clock className="h-5 w-5 text-primary" />
-                    Volume de Produção (Hoje)
-                  </CardTitle>
-                  <CardDescription>Resumo de jobs processados nas últimas 24h</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="p-4 rounded-xl bg-muted/20 flex flex-col items-center justify-center text-center">
-                      <p className="text-3xl font-bold text-primary">{kpis.todayStats.scheduled}</p>
-                      <p className="text-sm text-muted-foreground font-medium">Agendados</p>
-                    </div>
-                    <div className="p-4 rounded-xl bg-cyan-500/10 flex flex-col items-center justify-center text-center">
-                      <p className="text-3xl font-bold text-cyan-400">{kpis.todayStats.inProgress}</p>
-                      <p className="text-sm text-muted-foreground font-medium">Em Produção</p>
-                    </div>
-                    <div className="p-4 rounded-xl bg-green-500/10 flex flex-col items-center justify-center text-center">
-                      <p className="text-3xl font-bold text-green-400">{kpis.todayStats.completed}</p>
-                      <p className="text-sm text-muted-foreground font-medium">Concluídos</p>
-                    </div>
-                    <div className="p-4 rounded-xl bg-primary/10 flex flex-col items-center justify-center text-center">
-                      <p className="text-3xl font-bold text-primary">{kpis.todayStats.delayed}</p>
-                      <p className="text-sm text-muted-foreground font-medium">Atrasados</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="machines" className="space-y-6">
-            <Card className="glass-card">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <Cpu className="h-5 w-5 text-cyan-400" />
-                      Produtividade por Máquina
-                    </CardTitle>
-                    <CardDescription>Comparativo de performance e ocupação entre equipamentos</CardDescription>
-                  </div>
-                  <div className="relative w-64">
-                    <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input 
-                      placeholder="Filtrar máquinas..." 
-                      className="pl-8 h-9" 
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b border-border/50">
-                        <th className="text-left py-4 px-4 text-sm font-medium text-muted-foreground">Máquina</th>
-                        <th className="text-center py-4 px-4 text-sm font-medium text-muted-foreground">Jobs</th>
-                        <th className="text-center py-4 px-4 text-sm font-medium text-muted-foreground">Peças</th>
-                        <th className="text-center py-4 px-4 text-sm font-medium text-muted-foreground">Perdas</th>
-                        <th className="text-center py-4 px-4 text-sm font-medium text-muted-foreground">OEE Estimado</th>
-                        <th className="text-right py-4 px-4 text-sm font-medium text-muted-foreground">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {kpis.productivityByMachine
-                        .filter(m => m.machineName.toLowerCase().includes(searchTerm.toLowerCase()))
-                        .map((machine) => (
-                        <tr key={machine.machineId} className="border-b border-border/30 hover:bg-muted/10 transition-colors">
-                          <td className="py-4 px-4">
-                            <div className="flex flex-col">
-                              <span className="font-medium text-sm">{machine.machineName}</span>
-                              <span className="text-xs text-muted-foreground uppercase">{machine.machineId.split('-')[0]}</span>
-                            </div>
-                          </td>
-                          <td className="text-center py-4 px-4">
-                            <Badge variant="secondary" className="bg-muted/30">{machine.jobCount}</Badge>
-                          </td>
-                          <td className="text-center py-4 px-4 text-sm">{machine.totalPieces.toLocaleString()}</td>
-                          <td className="text-center py-4 px-4">
-                            <span className={cn(
-                              "text-sm font-medium",
-                              machine.lossRate > 5 ? "text-primary" : machine.lossRate > 0 ? "text-amber-400" : "text-green-400"
-                            )}>
-                              {machine.lossRate.toFixed(1)}%
-                            </span>
-                          </td>
-                          <td className="py-4 px-4">
-                            <div className="flex items-center justify-center gap-2">
-                              <Progress value={85 - (machine.lossRate * 2)} className="w-20 h-2" />
-                              <span className="text-xs font-medium">{(85 - (machine.lossRate * 2)).toFixed(0)}%</span>
-                            </div>
-                          </td>
-                          <td className="text-right py-4 px-4">
-                            <div className="flex items-center justify-end gap-1.5">
-                              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                              <span className="text-xs font-medium text-green-400">Ativa</span>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="operators" className="space-y-6">
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-              <div className="xl:col-span-2">
-                <Card className="glass-card h-full">
-                  <CardHeader>
-                    <CardTitle className="text-lg flex items-center gap-2">
-                      <Users className="h-5 w-5 text-amber-400" />
-                      Ranking de Produtividade (Operadores)
-                    </CardTitle>
-                    <CardDescription>Top performers por score de eficiência e qualidade</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      {operators.slice(0, 5).map((op, idx) => (
-                        <div key={op.operatorId} className="flex items-center justify-between p-3 rounded-xl bg-muted/10 hover:bg-muted/20 transition-all group">
-                          <div className="flex items-center gap-4">
-                            <div className="font-display font-bold text-muted-foreground w-4 text-center">
-                              {idx + 1}
-                            </div>
-                            <Avatar className="h-10 w-10 border-2 border-primary/20">
-                              <AvatarImage src={op.avatarUrl || undefined} />
-                              <AvatarFallback>{op.operatorName.substring(0, 2).toUpperCase()}</AvatarFallback>
-                            </Avatar>
-                            <div>
-                              <p className="font-semibold text-sm">{op.operatorName}</p>
-                              <div className="flex items-center gap-2">
-                                <span className="text-xs text-muted-foreground">{op.totalJobsCompleted} jobs finalizados</span>
-                                <span className="text-[10px] py-0.5 px-1.5 rounded-full bg-primary/10 text-primary uppercase font-bold tracking-wider">
-                                  {op.efficiencyScore > 90 ? 'Master' : 'Pro'}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <div className="flex items-center gap-2 mb-1">
-                              <span className="text-lg font-bold gradient-text">{op.efficiencyScore.toFixed(0)}%</span>
-                              <TrendingUp className="h-3 w-3 text-green-400" />
-                            </div>
-                            <Progress value={op.efficiencyScore} className="h-1.5 w-24" />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
               </div>
+              <Progress value={completionRate} className="mt-3 h-2 [&>div]:bg-green-500" />
+            </CardContent>
+          </Card>
 
-              <div className="space-y-6">
-                <Card className="glass-card">
-                  <CardHeader>
-                    <CardTitle className="text-base">Tempo Médio de Produção</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {kpis.productivityByTechnique.slice(0, 4).map(tech => (
-                      <div key={tech.techniqueId} className="flex items-center justify-between">
-                        <div className="flex flex-col">
-                          <span className="text-sm font-medium">{tech.techniqueName}</span>
-                          <span className="text-xs text-muted-foreground">{tech.jobCount} execuções</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Clock className="h-4 w-4 text-muted-foreground" />
-                          <span className="font-mono text-sm">{formatDuration(Math.round(tech.avgDuration))}</span>
-                        </div>
-                      </div>
+          <Card className="glass-card">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Ocupação Média</p>
+                  <p className="text-3xl font-bold">{kpis.averageOccupancy.toFixed(1)}%</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    das máquinas em uso
+                  </p>
+                </div>
+                <div className="h-12 w-12 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+                  <Factory className="h-6 w-6 text-cyan-400" />
+                </div>
+              </div>
+              <Progress value={kpis.averageOccupancy} className="mt-3 h-2 [&>div]:bg-cyan-500" />
+            </CardContent>
+          </Card>
+
+          <Card className="glass-card">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Índice de Perdas</p>
+                  <p className={cn(
+                    "text-3xl font-bold",
+                    kpis.lossRate > 5 ? "text-red-400" : kpis.lossRate > 2 ? "text-amber-400" : "text-green-400"
+                  )}>
+                    {kpis.lossRate.toFixed(2)}%
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {kpis.lostPieces.toLocaleString()} peças perdidas
+                  </p>
+                </div>
+                <div className={cn(
+                  "h-12 w-12 rounded-xl flex items-center justify-center",
+                  kpis.lossRate > 5 ? "bg-red-500/20" : kpis.lossRate > 2 ? "bg-amber-500/20" : "bg-green-500/20"
+                )}>
+                  {kpis.lossRate > 2 ? (
+                    <TrendingDown className={cn("h-6 w-6", kpis.lossRate > 5 ? "text-red-400" : "text-amber-400")} />
+                  ) : (
+                    <TrendingUp className="h-6 w-6 text-green-400" />
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="glass-card">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Jobs Atrasados</p>
+                  <p className={cn(
+                    "text-3xl font-bold",
+                    kpis.delayedJobs > 0 ? "text-red-400" : "text-green-400"
+                  )}>
+                    {kpis.delayedJobs}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    requerem atenção
+                  </p>
+                </div>
+                <div className={cn(
+                  "h-12 w-12 rounded-xl flex items-center justify-center",
+                  kpis.delayedJobs > 0 ? "bg-red-500/20" : "bg-green-500/20"
+                )}>
+                  <AlertTriangle className={cn("h-6 w-6", kpis.delayedJobs > 0 ? "text-red-400" : "text-green-400")} />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Charts Row */}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          {/* Status Distribution */}
+          <Card className="glass-card">
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Target className="h-5 w-5 text-purple-400" />
+                Distribuição de Status
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={250}>
+                <PieChart>
+                  <Pie
+                    data={statusData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60}
+                    outerRadius={100}
+                    paddingAngle={2}
+                    dataKey="value"
+                  >
+                    {statusData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
-                  </CardContent>
-                </Card>
+                  </Pie>
+                  <Tooltip 
+                    contentStyle={{ 
+                      backgroundColor: 'hsl(var(--card))', 
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px'
+                    }} 
+                  />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
 
-                <Card className="glass-card bg-primary/5 border-primary/20 overflow-hidden relative">
-                  <div className="absolute -right-4 -bottom-4 opacity-10">
-                    <Target className="h-32 w-32" />
-                  </div>
-                  <CardHeader>
-                    <CardTitle className="text-base">Meta Global de Qualidade</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex flex-col items-center justify-center text-center space-y-2">
-                      <div className="relative h-24 w-24">
-                        <svg className="h-24 w-24 transform -rotate-90">
-                          <circle cx="48" cy="48" r="40" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-muted/20" />
-                          <circle 
-                            cx="48" cy="48" r="40" stroke="currentColor" strokeWidth="8" fill="transparent" 
-                            strokeDasharray={251.2} 
-                            strokeDashoffset={251.2 * (1 - (100 - kpis.lossRate) / 100)} 
-                            className="text-green-500" 
+          {/* Productivity by Technique */}
+          <Card className="glass-card">
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Percent className="h-5 w-5 text-cyan-400" />
+                Ocupação por Técnica
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={250}>
+                <BarChart data={kpis.productivityByTechnique} layout="vertical">
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis type="number" domain={[0, 100]} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis 
+                    dataKey="techniqueName" 
+                    type="category" 
+                    width={120} 
+                    stroke="hsl(var(--muted-foreground))"
+                    tick={{ fontSize: 12 }}
+                  />
+                  <Tooltip 
+                    contentStyle={{ 
+                      backgroundColor: 'hsl(var(--card))', 
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px'
+                    }}
+                    formatter={(value: number) => [`${value.toFixed(1)}%`, 'Ocupação']}
+                  />
+                  <Bar dataKey="occupancyRate" radius={[0, 4, 4, 0]}>
+                    {kpis.productivityByTechnique.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Productivity Table */}
+        <Card className="glass-card">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Package className="h-5 w-5 text-amber-400" />
+              Produtividade por Técnica
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-border/50">
+                    <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Técnica</th>
+                    <th className="text-center py-3 px-4 text-sm font-medium text-muted-foreground">Jobs</th>
+                    <th className="text-center py-3 px-4 text-sm font-medium text-muted-foreground">Concluídos</th>
+                    <th className="text-center py-3 px-4 text-sm font-medium text-muted-foreground">Peças</th>
+                    <th className="text-center py-3 px-4 text-sm font-medium text-muted-foreground">Perdas</th>
+                    <th className="text-center py-3 px-4 text-sm font-medium text-muted-foreground">Tempo Médio</th>
+                    <th className="text-center py-3 px-4 text-sm font-medium text-muted-foreground">Ocupação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {kpis.productivityByTechnique.map((tech) => (
+                    <tr key={tech.techniqueId} className="border-b border-border/30 hover:bg-muted/20">
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2">
+                          <div 
+                            className="w-3 h-3 rounded-full" 
+                            style={{ backgroundColor: tech.color }} 
                           />
-                        </svg>
-                        <div className="absolute inset-0 flex items-center justify-center flex-col">
-                          <span className="text-xl font-bold">{(100 - kpis.lossRate).toFixed(1)}%</span>
+                          <span className="font-medium">{tech.techniqueName}</span>
                         </div>
-                      </div>
-                      <p className="text-sm font-medium mt-2">Índice de Peças Boas</p>
-                      <Badge variant="outline" className="border-green-500/50 text-green-400">DENTRO DA META</Badge>
-                    </div>
-                  </CardContent>
-                </Card>
+                      </td>
+                      <td className="text-center py-3 px-4">{tech.jobCount}</td>
+                      <td className="text-center py-3 px-4">
+                        <Badge variant="outline" className="border-green-500/50 text-green-400">
+                          {tech.completedJobs}
+                        </Badge>
+                      </td>
+                      <td className="text-center py-3 px-4">{tech.totalPieces.toLocaleString()}</td>
+                      <td className="text-center py-3 px-4">
+                        <span className={tech.lostPieces > 0 ? "text-red-400" : "text-muted-foreground"}>
+                          {tech.lostPieces}
+                        </span>
+                      </td>
+                      <td className="text-center py-3 px-4">
+                        <div className="flex items-center justify-center gap-1 text-muted-foreground">
+                          <Clock className="h-3 w-3" />
+                          {formatDuration(Math.round(tech.avgDuration))}
+                        </div>
+                      </td>
+                      <td className="text-center py-3 px-4">
+                        <div className="flex items-center justify-center gap-2">
+                          <Progress 
+                            value={tech.occupancyRate} 
+                            className="w-16 h-2"
+                          />
+                          <span className="text-sm">{tech.occupancyRate.toFixed(0)}%</span>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Today Stats */}
+        <Card className="glass-card border-primary/20">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Clock className="h-5 w-5 text-primary" />
+              Resumo do Dia
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="text-center p-4 rounded-lg bg-muted/20">
+                <p className="text-2xl font-bold text-primary">{kpis.todayStats.scheduled}</p>
+                <p className="text-sm text-muted-foreground">Agendados</p>
+              </div>
+              <div className="text-center p-4 rounded-lg bg-cyan-500/10">
+                <p className="text-2xl font-bold text-cyan-400">{kpis.todayStats.inProgress}</p>
+                <p className="text-sm text-muted-foreground">Em Produção</p>
+              </div>
+              <div className="text-center p-4 rounded-lg bg-green-500/10">
+                <p className="text-2xl font-bold text-green-400">{kpis.todayStats.completed}</p>
+                <p className="text-sm text-muted-foreground">Concluídos</p>
+              </div>
+              <div className="text-center p-4 rounded-lg bg-red-500/10">
+                <p className="text-2xl font-bold text-red-400">{kpis.todayStats.delayed}</p>
+                <p className="text-sm text-muted-foreground">Atrasados</p>
               </div>
             </div>
-          </TabsContent>
-
-          <TabsContent value="alerts" className="space-y-6">
-            {goalAlerts.length > 0 && (
-              <Card className="glass-card border-amber-500/20 bg-amber-500/5">
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2 text-amber-500">
-                    <Target className="h-5 w-5" />
-                    Alertas de Metas de Operadores
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {goalAlerts.map(alert => (
-                    <div key={alert.goalId} className={cn(
-                      "p-4 rounded-xl border flex items-center justify-between",
-                      alert.riskLevel === 'critical' ? "bg-red-500/10 border-red-500/20" : "bg-amber-500/10 border-amber-500/20"
-                    )}>
-                      <div>
-                        <p className="font-bold text-sm">{alert.operatorName}</p>
-                        <p className="text-xs text-muted-foreground">{alert.message}</p>
-                      </div>
-                      <div className="text-right">
-                        <span className={cn(
-                          "text-lg font-bold",
-                          alert.riskLevel === 'critical' ? "text-red-500" : "text-amber-500"
-                        )}>
-                          {alert.progressPercentage.toFixed(0)}%
-                        </span>
-                        <Progress value={alert.progressPercentage} className="h-1 w-16 mt-1" />
-                      </div>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-            )}
-
-            <Card className="glass-card">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <AlertTriangle className="h-5 w-5 text-primary" />
-                  Alertas de Desvio & Anomalias
-                </CardTitle>
-                <CardDescription>Detecção automática de gargalos e quedas de performance</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {kpis.delayedJobs > 0 && (
-                    <div className="flex items-start gap-4 p-4 rounded-xl border border-primary/20 bg-primary/5">
-                      <div className="p-2 rounded-lg bg-primary/20">
-                        <AlertTriangle className="h-5 w-5 text-primary" />
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between">
-                          <h4 className="font-bold text-sm">Gargalo Detectado: Jobs Atrasados</h4>
-                          <span className="text-[10px] text-muted-foreground uppercase">Há 12 min</span>
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          Existem {kpis.delayedJobs} jobs com status de atraso que podem impactar a meta diária de entrega.
-                        </p>
-                        <Button variant="link" size="sm" className="h-auto p-0 text-primary text-xs mt-2">
-                          Ver jobs afetados <ArrowUpRight className="h-3 w-3 ml-1" />
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-
-                  {kpis.lossRate > 3 && (
-                    <div className="flex items-start gap-4 p-4 rounded-xl border border-amber-500/20 bg-amber-500/5">
-                      <div className="p-2 rounded-lg bg-amber-500/20">
-                        <TrendingDown className="h-5 w-5 text-amber-400" />
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between">
-                          <h4 className="font-bold text-sm">Aumento na Taxa de Perdas</h4>
-                          <span className="text-[10px] text-muted-foreground uppercase">Há 45 min</span>
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          A taxa de perdas subiu para {kpis.lossRate.toFixed(2)}%, ultrapassando o limite crítico de 3%.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="flex items-center justify-center py-12 border-2 border-dashed border-muted/20 rounded-xl">
-                    <div className="text-center">
-                      <p className="text-sm text-muted-foreground italic">Fim do histórico de alertas recentes</p>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-        </div>
+          </CardContent>
+        </Card>
       </div>
     </MainLayout>
   );
