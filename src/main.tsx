@@ -12,6 +12,10 @@ import { logger } from "./lib/logger";
 
 // Initialize i18n
 import "./i18n";
+// A.18b.63: mensagens de validacao (zod) no mesmo idioma do produto.
+import { configurarValidacaoEmPortugues } from "@/lib/zodPtBr";
+
+configurarValidacaoEmPortugues();
 
 // Import global providers
 import { AccessibilityProvider } from "./components/accessibility/AccessibilityProvider";

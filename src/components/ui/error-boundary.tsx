@@ -1,7 +1,7 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home, Activity } from 'lucide-react';
 import { Button } from './button';
-import { supabase } from '@/integrations/supabase/client';
+import { registrarErroNoBanco, reportarErroDeBoundary } from '@/components/error/boundaryTelemetry';
 
 interface Props {
   children: ReactNode;
@@ -56,25 +56,18 @@ export class ErrorBoundary extends Component<Props, State> {
       // best-effort; nunca deve mascarar o erro original.
     }
 
-    // Automatically log error to database
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
+    // A.18b.38 — este limite é o que envolve o app no AppProviders; passa a
+    // reportar ao monitoramento externo igual aos demais (antes só gravava no
+    // console/localStorage/error_logs e nada saía para o Sentry).
+    reportarErroDeBoundary(
+      'component-error-boundary',
+      error,
+      errorInfo,
+      this.props.componentName ? `componente ${this.props.componentName}` : undefined,
+    );
 
-      await supabase.from('error_logs').insert({
-        message: error.message,
-        stack: error.stack,
-        component_name: this.props.componentName || 'Unknown Component',
-        url: window.location.href,
-        user_id: user?.id,
-        metadata: {
-          componentStack: errorInfo.componentStack,
-          userAgent: navigator.userAgent,
-          timestamp: new Date().toISOString()
-        }
-      });
-    } catch {
-      // Persistir o log de erro é best-effort; nunca deve mascarar o erro original.
-    }
+    // Automatically log error to database
+    await registrarErroNoBanco(this.props.componentName || 'Unknown Component', error, errorInfo);
   }
 
   handleReload = (): void => {

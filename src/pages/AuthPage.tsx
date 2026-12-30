@@ -5,7 +5,6 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { useAuth, useAuthenticatorAssuranceLevel } from '@/features/auth';
 import { classificarErroLogin, type AuthErrorLike } from '@/features/auth/services/classificarErroLogin';
@@ -27,12 +26,16 @@ import { AuthErrorBoundary } from '@/components/auth/AuthErrorBoundary';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { SkipLinks } from '@/components/accessibility';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 
 
 export default function AuthPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  usePageTitle(`${t('auth.login')} | FAST GRAVAÇÕES`, {
+    description: 'Acesse o sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO para gerenciar sua produção industrial.',
+  });
   const { signIn, signOut, user } = useAuth();
   const { theme, setTheme } = useTheme();
 
@@ -205,11 +208,6 @@ export default function AuthPage() {
 
   return (
     <AuthErrorBoundary>
-      <Helmet>
-        <title>{t('auth.login')} | FAST GRAVAÇÕES</title>
-        <meta name="description" content="Acesse o sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO para gerenciar sua produção industrial." />
-      </Helmet>
-
       {/* A.18b.53: a tela de login nunca teve atalho de teclado para o
           formulario — quem navega por teclado tabulava a pagina inteira. */}
       <SkipLinks links={[{ id: "skip-main", label: "Ir para o formulário de acesso", target: "#main-content" }]} />
@@ -240,6 +238,13 @@ export default function AuthPage() {
                 FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO: Monitoramento de OEE e KPIs em uma plataforma unificada.
               </motion.p>
             </div>
+
+            {/* Achado A0440: estes tres numeros sao metas de operacao, nao medicao
+                em tempo real desta instalacao — a tela de login nao tem sessao para
+                ler producao. O rotulo abaixo deixa a origem explicita. */}
+            <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.35 }} className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              Metas de operação
+            </motion.p>
 
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4 }} className="grid grid-cols-3 gap-4 xl:gap-6">
               {[

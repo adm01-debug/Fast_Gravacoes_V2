@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { StoredEvidenceLink } from '@/components/common/StoredEvidenceLink';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -27,16 +29,25 @@ interface Props {
 }
 
 export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
-  const { task, defects, isLoading, assign, changeStatus, registerPackaging, recordDefect } = usePackagingTask(taskId);
+  const { task, defects, isLoading, assign, changeStatus, releaseHold, registerPackaging, recordDefect } = usePackagingTask(taskId);
   const { isCoordinator, isManager, isAdmin } = useAuth();
   const { toast } = useToast();
   const { data: settings } = usePackagingSettings();
   const { data: overrides } = usePackagingSlaOverrides();
   const [showLabel, setShowLabel] = useState(false);
   const [showDelay, setShowDelay] = useState(false);
+  const [releaseNote, setReleaseNote] = useState('');
+  const canRelease = isCoordinator || isManager || isAdmin;
 
   const sla = task && settings ? computeSla(task, settings, overrides) : null;
   const isOverdue = sla?.level === 'overdue';
+
+  const handleRelease = (status: 'in_triage' | 'packaging') => {
+    releaseHold.mutate(
+      { status, notes: releaseNote },
+      { onSuccess: () => setReleaseNote('') },
+    );
+  };
 
   const handleReadyToShip = () => {
     if (isOverdue) {
@@ -74,16 +85,43 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
               </div>
             </div>
 
-            {!task.assigned_to && task.status !== 'on_hold' && (
+            {!task.assigned_to && (task.status !== 'on_hold' || canRelease) && (
               <Button className="w-full" onClick={() => assign.mutate()} disabled={assign.isPending}>
                 Assumir tarefa
               </Button>
             )}
-            {!task.assigned_to && task.status === 'on_hold' && (
-              isCoordinator || isManager || isAdmin ? (
-                <Button className="w-full" onClick={() => assign.mutate()} disabled={assign.isPending}>
-                  Assumir tarefa
-                </Button>
+            {task.status === 'on_hold' && (
+              canRelease ? (
+                <div className="space-y-2 rounded-md border border-amber-500/40 p-3">
+                  <p className="text-sm font-medium">Tarefa em espera</p>
+                  <Label htmlFor="release-note" className="text-xs text-muted-foreground">
+                    Observação obrigatória: por que a tarefa pode voltar ao fluxo?
+                  </Label>
+                  <Textarea
+                    id="release-note"
+                    value={releaseNote}
+                    onChange={(e) => setReleaseNote(e.target.value)}
+                    placeholder="Ex.: peças com defeito crítico separadas e pedido de retrabalho aberto."
+                    rows={3}
+                  />
+                  <div className="flex gap-2">
+                    <Button
+                      className="flex-1"
+                      onClick={() => handleRelease('in_triage')}
+                      disabled={!releaseNote.trim() || releaseHold.isPending}
+                    >
+                      Liberar para triagem
+                    </Button>
+                    <Button
+                      className="flex-1"
+                      variant="secondary"
+                      onClick={() => handleRelease('packaging')}
+                      disabled={!releaseNote.trim() || releaseHold.isPending}
+                    >
+                      Retomar embalagem
+                    </Button>
+                  </div>
+                </div>
               ) : (
                 <p className="text-sm text-muted-foreground">
                   Tarefa em espera — aguardando coordenador.
@@ -116,47 +154,55 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
               </TabsContent>
 
               <TabsContent value="packaging" className="pt-4">
-                <PackagingRegisterForm
-                  received={task.received_quantity}
-                  submitting={registerPackaging.isPending}
-                  onSubmit={async (values) => { await registerPackaging.mutateAsync(values); }}
-                  onScaleWeight={async () => {
-                    try {
-                      const peso = await lerPesoDaBalanca();
-                      toast({ title: 'Peso lido da balança', description: `${peso.toFixed(3)} kg` });
-                      return peso;
-                    } catch (erro) {
-                      // Cancelar o dialogo do navegador nao e' falha: nao avisa nada.
-                      if (erro instanceof BalancaError && erro.motivo === 'cancelado') {
-                        throw erro;
-                      }
-                      const mensagem = erro instanceof Error ? erro.message : 'Falha ao ler a balança.';
-                      toast({ title: 'Não deu para ler a balança', description: mensagem, variant: 'destructive' });
-                      throw erro;
-                    }
-                  }}
-                />
-                <div className="mt-4 flex flex-col gap-2">
-                  {task.approved_quantity > 0 && (
-                    <Button
-                      variant="outline"
-                      className="w-full gap-2"
-                      onClick={() => setShowLabel(true)}
-                    >
-                      <Printer className="h-4 w-4" /> Imprimir etiqueta térmica
-                    </Button>
-                  )}
-                  {task.status === 'packaging' && (
-                    <Button
-                      className="w-full"
-                      variant={isOverdue ? 'destructive' : 'secondary'}
-                      onClick={handleReadyToShip}
-                      disabled={changeStatus.isPending}
-                    >
-                      {isOverdue ? 'Registrar motivo e liberar envio' : 'Marcar como pronto para envio'}
-                    </Button>
-                  )}
-                </div>
+                {task.status === 'on_hold' ? (
+                  <p className="text-sm text-muted-foreground">
+                    Tarefa em espera. Registrar embalagem só depois da liberação por coordenador, gerente ou administrador.
+                  </p>
+                ) : (
+                  <>
+                    <PackagingRegisterForm
+                      received={task.received_quantity}
+                      submitting={registerPackaging.isPending}
+                      onSubmit={async (values) => { await registerPackaging.mutateAsync(values); }}
+                      onScaleWeight={async () => {
+                        try {
+                          const peso = await lerPesoDaBalanca();
+                          toast({ title: 'Peso lido da balança', description: `${peso.toFixed(3)} kg` });
+                          return peso;
+                        } catch (erro) {
+                          // Cancelar o dialogo do navegador nao e' falha: nao avisa nada.
+                          if (erro instanceof BalancaError && erro.motivo === 'cancelado') {
+                            throw erro;
+                          }
+                          const mensagem = erro instanceof Error ? erro.message : 'Falha ao ler a balança.';
+                          toast({ title: 'Não deu para ler a balança', description: mensagem, variant: 'destructive' });
+                          throw erro;
+                        }
+                      }}
+                    />
+                    <div className="mt-4 flex flex-col gap-2">
+                      {task.approved_quantity > 0 && (
+                        <Button
+                          variant="outline"
+                          className="w-full gap-2"
+                          onClick={() => setShowLabel(true)}
+                        >
+                          <Printer className="h-4 w-4" /> Imprimir etiqueta térmica
+                        </Button>
+                      )}
+                      {task.status === 'packaging' && (
+                        <Button
+                          className="w-full"
+                          variant={isOverdue ? 'destructive' : 'secondary'}
+                          onClick={handleReadyToShip}
+                          disabled={changeStatus.isPending}
+                        >
+                          {isOverdue ? 'Registrar motivo e liberar envio' : 'Marcar como pronto para envio'}
+                        </Button>
+                      )}
+                    </div>
+                  </>
+                )}
               </TabsContent>
 
               <TabsContent value="defects" className="pt-4 space-y-3">
