@@ -266,9 +266,101 @@ export function useTPMLifecycleMutations({ schedules, alerts }: UseTPMMutationsP
     },
   });
 
+  /**
+   * Etapa 282 — nao havia como corrigir data nem periodicidade: um agendamento
+   * criado errado ficava para sempre gerando alerta.
+   *
+   * Reagendar para o futuro encerra os alertas pendentes do agendamento, como
+   * a geracao de alertas ja faz ao substituir alerta de severidade menor
+   * (`useTPMAlertMutations`): sem isso o aviso de "vencida" continuaria na tela
+   * com a data nova no banco. Alerta preditivo nao e tocado — ele nao vem da
+   * data e sim do risco da maquina.
+   */
+  const updateSchedule = useMutation({
+    mutationFn: async ({ id, ...data }: {
+      id: string;
+      machine_id: string;
+      maintenance_type_id: string;
+      name: string;
+      description?: string;
+      interval_days: number;
+      next_due_at: string;
+      estimated_duration_minutes: number;
+    }) => {
+      // O update numa linha escondida pela policy volta sem erro e sem linha:
+      // sem exigir o id de volta a tela confirmaria uma edicao que nao houve.
+      const { data: atualizado, error } = await supabase
+        .from('maintenance_schedules')
+        .update(data)
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!atualizado) {
+        throw new Error('Nenhum agendamento foi alterado. Verifique sua permissão (admin, gestor ou coordenador).');
+      }
+
+      if (new Date(data.next_due_at).getTime() > Date.now()) {
+        const { error: alertError } = await supabase
+          .from('maintenance_alerts')
+          .update({ is_resolved: true, resolved_at: new Date().toISOString() })
+          .eq('schedule_id', id)
+          .eq('is_resolved', false)
+          .neq('alert_type', 'predictive');
+        if (alertError) throw alertError;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
+      queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
+      toast.success('Agendamento atualizado');
+    },
+    onError: (error) => {
+      showErrorToast(error, 'Erro ao atualizar agendamento', TPM_ERROR_CONTEXT.schedules);
+    },
+  });
+
+  /**
+   * Etapa 283 — desativa em vez de apagar: as execucoes
+   * (`maintenance_records.schedule_id`) apontam para o agendamento, e excluir
+   * perderia o historico. Os alertas pendentes dele sao encerrados no mesmo
+   * passo, senao o agendamento desativado seguiria avisando "vencida".
+   */
+  const deactivateSchedule = useMutation({
+    mutationFn: async (id: string) => {
+      const { data: atualizado, error } = await supabase
+        .from('maintenance_schedules')
+        .update({ is_active: false })
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!atualizado) {
+        throw new Error('Nenhum agendamento foi desativado. Verifique sua permissão (admin, gestor ou coordenador).');
+      }
+
+      const { error: alertError } = await supabase
+        .from('maintenance_alerts')
+        .update({ is_resolved: true, resolved_at: new Date().toISOString() })
+        .eq('schedule_id', id)
+        .eq('is_resolved', false);
+      if (alertError) throw alertError;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
+      queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
+      toast.success('Agendamento desativado. O histórico de execuções foi preservado.');
+    },
+    onError: (error) => {
+      showErrorToast(error, 'Erro ao desativar agendamento', TPM_ERROR_CONTEXT.schedules);
+    },
+  });
+
   // Approve maintenance mutation
   return {
     createSchedule,
+    updateSchedule,
+    deactivateSchedule,
     startMaintenance,
     completeMaintenance
   };
