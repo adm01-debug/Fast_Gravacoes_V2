@@ -1,6 +1,4 @@
 /* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { useEffect, useState, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   Trophy,
   Star,
@@ -8,6 +6,7 @@ import {
   CheckCircle2,
   Sparkles,
   PartyPopper,
+  Medal,
   Target
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
