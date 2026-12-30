@@ -18,9 +18,8 @@ describe('QA.295 ? estado de erro de qualidade e inspecoes do lote', () => {
     expect(modal).toMatch(/\{!inspectionsFailed && inspections && inspections\.length > 0 && <QualityDashboardCards/);
   });
 
-  // O bloco de erro saiu do modal para a aba em 368c22b3 (#1033), junto da acao de tentar de novo.
-  it('o bloco de erro com nova tentativa aparece na aba de inspecoes', () => {
-    expect(aba).toMatch(/erroLeitura \? \(\s*\n\s*<EmptyState\s*\n\s*variant="error"/);
+  it('o modal mostra bloco de erro com nova tentativa', () => {
+    expect(modal).toMatch(/inspectionsFailed && \(\s*\n\s*<EmptyState\s*\n\s*variant="error"/);
     expect(modal).toMatch(/refetchInspections\(\)/);
   });
 

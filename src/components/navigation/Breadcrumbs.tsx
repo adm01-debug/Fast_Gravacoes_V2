@@ -13,7 +13,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 // Máximo de itens visíveis antes de colapsar em "..."
 // Estrutura visível: Home > primeiro > ... > penúltimo > último
@@ -33,15 +38,15 @@ interface BreadcrumbItem {
 export function Breadcrumbs({ className }: { className?: string }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { avancar, voltar: feedbackVoltar } = useNavFeedback();
+  const { avancar } = useNavFeedback();
   const { voltar } = useBackNavigation({ origin: 'breadcrumb' });
   const { items: contextItems } = useBreadcrumbContext();
   const pathnames = location.pathname.split('/').filter(Boolean);
 
   const handleBack = useCallback(() => {
-    feedbackVoltar();
+    avancar();
     voltar();
-  }, [feedbackVoltar, voltar]);
+  }, [avancar, voltar]);
 
   // Don't show breadcrumbs on home page or specific utility pages
   if (pathnames.length === 0 || ['/auth', '/reset-password', '/install', '/track'].includes(location.pathname)) {
@@ -93,6 +98,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
   const fullPathLabel = breadcrumbs.map((b) => b.label).join(' › ');
 
   return (
+    <TooltipProvider delayDuration={300}>
       <nav
         aria-label="Trilha de navegação"
         className={cn(
@@ -103,12 +109,11 @@ export function Breadcrumbs({ className }: { className?: string }) {
         <div className="flex items-center gap-1 overflow-x-auto scrollbar-none whitespace-nowrap px-1 scroll-smooth mask-fade-right max-w-full">
           {/* Voltar: mesma sequencia do BackButton (dialogo > form sujo > historico) */}
           <div className="flex items-center gap-1">
-            <Tooltip delayDuration={300}>
+            <Tooltip>
               <TooltipTrigger asChild>
                 <button
                   type="button"
                   onClick={handleBack}
-                  onPointerDown={feedbackVoltar}
                   className="flex items-center justify-center h-8 w-8 rounded-md hover:bg-primary/15 hover:text-foreground transition-all hover:scale-110 active:scale-95 shadow-sm border border-transparent hover:border-primary/30 group/back"
                   aria-label="Voltar para a tela anterior"
                 >
@@ -121,7 +126,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
 
           {/* Home Item */}
           <div className="flex items-center gap-1">
-            <Tooltip delayDuration={300}>
+            <Tooltip>
               <TooltipTrigger asChild>
                 <Link
                   to="/"
@@ -143,7 +148,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
               <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 opacity-40 text-muted-foreground/60" />
               <div className="flex items-center gap-1">
                 <DropdownMenu>
-                  <Tooltip delayDuration={300}>
+                  <Tooltip>
                     <TooltipTrigger asChild>
                       <DropdownMenuTrigger asChild>
                         <button
@@ -188,7 +193,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
               <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 opacity-40 text-muted-foreground/60" />
 
               {item.href ? (
-                <Tooltip delayDuration={300}>
+                <Tooltip>
                   <TooltipTrigger asChild>
                     <Link
                       to={item.href}
@@ -211,7 +216,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
                   {truncateLabel(item.label)}
                 </span>
               ) : (
-                <Tooltip delayDuration={300}>
+                <Tooltip>
                   <TooltipTrigger asChild>
                     <span
                       aria-current="page"
@@ -230,5 +235,6 @@ export function Breadcrumbs({ className }: { className?: string }) {
           ))}
         </div>
       </nav>
+    </TooltipProvider>
   );
 }
