@@ -1,31 +1,25 @@
-import { memo, useMemo, useState } from 'react';
+import { memo, useMemo } from 'react';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { useOperatorDashboardData } from '@/features/production';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { JobStatus } from '@/types/scheduling';
-import { DbJob, DbTechnique, DbMachine } from '@/features/jobs';
-import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
-import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
-import { useTranslation } from 'react-i18next';
-import { useOverflowing } from '@/hooks/use-overflowing';
+import { DbJob, DbTechnique, DbMachine } from '@/hooks/useJobs';
 
 interface JobRowProps {
   job: DbJob;
   technique: DbTechnique | undefined;
   machine: DbMachine | undefined;
-  onClick: () => void;
-  isLoading?: boolean;
 }
 
-const JobRow = memo(function JobRow({ job, technique, machine, onClick, isLoading }: JobRowProps) {
+const JobRow = memo(function JobRow({ job, technique, machine }: JobRowProps) {
   return (
-    <TableRow
-      className={`border-border/20 hover:bg-secondary/50 transition-all hover:-translate-x-0.5 cursor-pointer ${isLoading ? 'opacity-60 pointer-events-none animate-pulse' : ''}`}
-      onClick={onClick}
+    <TableRow 
+      className="border-border/20 hover:bg-secondary/50 transition-all hover:-translate-x-0.5 cursor-pointer"
     >
       <TableCell className="font-mono text-sm font-medium text-primary">
         {job.order_number}
@@ -61,53 +55,13 @@ const JobRow = memo(function JobRow({ job, technique, machine, onClick, isLoadin
 JobRow.displayName = 'JobRow';
 
 function RecentJobsTableComponent() {
-  const { t } = useTranslation();
-  const { jobs, isLoading, getTechniqueById, getMachineById, refetchAll } = useOperatorDashboardData();
-  const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [loadingJobId, setLoadingJobId] = useState<string | null>(null);
-  // A tabela tem largura minima de 700px: em telas estreitas quem rola e o
-  // CardContent, que precisa virar parada de Tab so quando houver transbordo.
-  const { ref: scrollRef, overflowing } = useOverflowing<HTMLDivElement>();
+  const { jobs, isLoadingJobs, getTechniqueById, getMachineById } = useSchedulingData();
 
-  const recentJobs = useMemo(() => jobs.slice(0, 10), [jobs]);
+  const recentJobs = useMemo(() => jobs.slice(0, 6), [jobs]);
 
-  const handleJobClick = (job: DbJob) => {
-    setLoadingJobId(job.id);
-    setTimeout(() => {
-      setSelectedJob(job);
-      setIsModalOpen(true);
-      setLoadingJobId(null);
-    }, 100);
-  };
-
-  const handleStatusChange = async (jobId: string, newStatus: DbJob['status']) => {
-    try {
-      const updateData: Partial<DbJob> = { status: newStatus };
-
-      if (newStatus === 'production') {
-        updateData.actual_start_time = new Date().toISOString();
-      } else if (newStatus === 'finished') {
-        updateData.actual_end_time = new Date().toISOString();
-      }
-
-      const { error } = await supabase
-        .from('jobs')
-        .update(updateData)
-        .eq('id', jobId);
-
-      if (error) throw error;
-
-      toast.success(t('jobs.statusUpdated', { status: newStatus }));
-      refetchAll();
-    } catch (error) {
-      toast.error(t('common.error'));
-    }
-  };
-
-  if (isLoading) {
+  if (isLoadingJobs) {
     return (
-      <Card className="col-span-3 glass-card">
+      <Card className="col-span-3 glass-card card-interactive animate-fade-in-up">
         <CardHeader className="pb-2">
           <Skeleton className="h-6 w-32" />
         </CardHeader>
@@ -123,62 +77,47 @@ function RecentJobsTableComponent() {
   }
 
   return (
-    <>
-      <Card className="col-span-3 glass-card">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-title gradient-text">{t('dashboard.recentJobs', 'Jobs Recentes')}</CardTitle>
-        </CardHeader>
-        <CardContent
-          ref={scrollRef}
-          tabIndex={overflowing ? 0 : undefined}
-          className="overflow-x-auto"
-        >
-          <div className="min-w-[700px]">
-            <Table>
-              <TableHeader>
-                <TableRow className="border-border/30 hover:bg-transparent">
-                  <TableHead className="w-[100px] text-muted-foreground">{t('jobs.orderNumber', 'OS')}</TableHead>
-                  <TableHead className="text-muted-foreground">{t('jobs.client', 'Cliente')}</TableHead>
-                  <TableHead className="text-muted-foreground hidden sm:table-cell">{t('jobs.product', 'Produto')}</TableHead>
-                  <TableHead className="text-center text-muted-foreground">{t('jobs.quantity', 'Qtd')}</TableHead>
-                  <TableHead className="text-muted-foreground">{t('jobs.technique', 'Técnica')}</TableHead>
-                  <TableHead className="text-muted-foreground hidden lg:table-cell">{t('jobs.machine', 'Máquina')}</TableHead>
-                  <TableHead className="text-muted-foreground hidden md:table-cell">{t('common.time', 'Horário')}</TableHead>
-                  <TableHead className="text-muted-foreground">{t('common.status', 'Status')}</TableHead>
+    <Card className="col-span-3 glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.15s]">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-lg font-display gradient-text">Jobs Recentes</CardTitle>
+      </CardHeader>
+      <CardContent className="overflow-x-auto">
+        <div className="min-w-[700px]">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-border/30 hover:bg-transparent">
+                <TableHead className="w-[100px] text-muted-foreground">OS</TableHead>
+                <TableHead className="text-muted-foreground">Cliente</TableHead>
+                <TableHead className="text-muted-foreground hidden sm:table-cell">Produto</TableHead>
+                <TableHead className="text-center text-muted-foreground">Qtd</TableHead>
+                <TableHead className="text-muted-foreground">Técnica</TableHead>
+                <TableHead className="text-muted-foreground hidden lg:table-cell">Máquina</TableHead>
+                <TableHead className="text-muted-foreground hidden md:table-cell">Horário</TableHead>
+                <TableHead className="text-muted-foreground">Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {recentJobs.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
+                    Nenhum job encontrado
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {recentJobs.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
-                      {t('jobs.noJobsFound', 'Nenhum job encontrado')}
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  recentJobs.map((job) => (
-                    <JobRow
-                      key={job.id}
-                      job={job}
-                      technique={getTechniqueById(job.technique_id)}
-                      machine={getMachineById(job.machine_id)}
-                      onClick={() => handleJobClick(job)}
-                      isLoading={loadingJobId === job.id}
-                    />
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-      </Card>
-
-      <JobDetailsModal
-        job={selectedJob}
-        open={isModalOpen}
-        onOpenChange={setIsModalOpen}
-        onStatusChange={handleStatusChange}
-      />
-    </>
+              ) : (
+                recentJobs.map((job) => (
+                  <JobRow
+                    key={job.id}
+                    job={job}
+                    technique={getTechniqueById(job.technique_id)}
+                    machine={getMachineById(job.machine_id)}
+                  />
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
