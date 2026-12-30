@@ -67,15 +67,6 @@ export async function edgeFunctionFetch(path: string, init: RequestInit = {}): P
       // 5xx = funcao fora do ar: conta para o breaker. 4xx e resposta valida
       // do servidor (validacao, permissao) e nao deve derrubar o circuito.
       if (response.status >= 500) {
-        // 503 com corpo de saude responde a pergunta que o chamador fez (ex.:
-        // "o assistente tem provedor?"). Antes o erro era lancado antes de
-        // alguem ler o corpo e a tela dizia "Instavel" em vez de "sem IA".
-        const detalhe = await response.clone().json().catch(() => null) as
-          | { provedor_configurado?: unknown; ok?: unknown }
-          | null;
-        if (typeof detalhe?.provedor_configurado === 'boolean' || typeof detalhe?.ok === 'boolean') {
-          return response;
-        }
         throw new Error(`Edge function ${path} respondeu ${response.status}`);
       }
       // A.13.80: 429 com Retry-After curto (limite temporario) e repetido uma

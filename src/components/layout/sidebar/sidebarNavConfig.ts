@@ -111,9 +111,6 @@ export const navGroups: NavGroup[] = [
       { icon: Shield, label: ROUTE_LABELS['/security'], href: '/security', allowedRoles: STAFF_ONLY },
       { icon: QrCode, label: ROUTE_LABELS['/scanner'], href: '/scanner', allowedRoles: ALL_ROLES, flag: 'qrScanner' },
       { icon: Code2, label: ROUTE_LABELS['/master-api'], href: '/master-api', allowedRoles: STAFF_ONLY },
-      // A tela de configuracao da sincronizacao Bitrix24 existia pronta e sem
-      // entrada: sem item no menu, o painel e o historico nao eram alcancaveis.
-      { icon: ArrowRightLeft, label: ROUTE_LABELS['/integracoes/bitrix24'], href: '/integracoes/bitrix24', allowedRoles: STAFF_ONLY },
       // Etapa 099: a rota /status nao restringe papel, entao entra para todos.
       // Mostra so agregados; o detalhe fica em /admin/monitoring, ja no menu.
       { icon: Activity, label: ROUTE_LABELS['/status'], href: '/status', allowedRoles: ALL_ROLES },

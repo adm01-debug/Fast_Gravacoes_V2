@@ -109,7 +109,6 @@ describe('supabase/functions/README.md — inventario bate com o disco', () => {
     const semJwt = pastasDeFunction().filter((nome) => verifyJwtDe(nome) === 'false');
     expect(semJwt.sort()).toEqual([
       'auth-hooks-password-verification',
-      'bitrix24-sync',
       'csp-report',
       'eventos-despachante',
       'eventos-inbox',
@@ -118,7 +117,7 @@ describe('supabase/functions/README.md — inventario bate com o disco', () => {
     for (const nome of semJwt) {
       expect(topo, `${nome} nao citada no topo do README`).toContain('`' + nome + '`');
     }
-    expect(topo).toMatch(/exceto cinco:/);
+    expect(topo).toMatch(/exceto quatro:/);
   });
 });
 
