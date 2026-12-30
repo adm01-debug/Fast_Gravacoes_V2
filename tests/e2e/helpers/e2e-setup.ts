@@ -31,11 +31,42 @@ export async function login(page: Page): Promise<void> {
   const mfaInput = page.locator('#mfa-code');
   let isMfaChallenge = false;
   let navigated = false;
-  await expect.poll(async () => {
-    isMfaChallenge = await mfaInput.isVisible();
-    navigated = !page.url().includes('/auth');
-    return isMfaChallenge || navigated;
-  }, { timeout: 15_000 }).toBe(true);
+
+  const waitForAuthSignal = async (timeout: number): Promise<boolean> => {
+    try {
+      await expect.poll(async () => {
+        isMfaChallenge = await mfaInput.isVisible();
+        navigated = !page.url().includes('/auth');
+        return isMfaChallenge || navigated;
+      }, { timeout }).toBe(true);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  if (!(await waitForAuthSignal(15_000))) {
+    // Latência do Auth (ou limite de tentativas do endpoint de token) pode
+    // engolir o primeiro envio: nenhum dos dois sinais aparece. Reenviar as
+    // credenciais com o formulário ainda na tela resolve a lentidão transitória;
+    // se falhar de novo, o erro mostra o que a UI exibiu em vez de um timeout
+    // opaco.
+    if (page.url().includes('/auth')) {
+      await page.fill('#login-email', E2E_EMAIL).catch(() => undefined);
+      await page.fill('#login-password', E2E_PASSWORD).catch(() => undefined);
+      await page.click('button[type="submit"]').catch(() => undefined);
+    }
+    if (!(await waitForAuthSignal(20_000))) {
+      const uiError = await page
+        .locator('[role="alert"], .text-destructive')
+        .first()
+        .textContent({ timeout: 1_000 })
+        .catch(() => null);
+      throw new Error(
+        `Login E2E não concluiu: MFA não apareceu e a URL continuou em /auth. UI mostrou: ${uiError?.trim() || 'nada'}`,
+      );
+    }
+  }
 
   if (isMfaChallenge) {
     if (!E2E_TOTP_SECRET) {

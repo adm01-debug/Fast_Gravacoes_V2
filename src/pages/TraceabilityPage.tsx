@@ -1,12 +1,13 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useState, useRef, useMemo, useCallback } from 'react';
+import { useUrlState } from '@/hooks/useUrlState';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useOverflowing } from '@/hooks/use-overflowing';
 import { useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { EmptyState } from '@/components/ui/empty-state';
 import { format, differenceInDays } from 'date-fns';
 import { parseDateOnly } from '@/lib/dateUtils';
 import { sanitizeCsvCell } from '@/lib/csvSafety';
@@ -46,6 +47,7 @@ import { BlockchainIntegrityCard } from '@/components/traceability/BlockchainInt
 import { ElectronicSignatureDialog } from '@/components/traceability/ElectronicSignatureDialog';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 const STATUS_CONFIG: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
   active: { label: 'Ativo', variant: 'default' },
@@ -67,14 +69,16 @@ type SortField = 'lot_number' | 'product_name' | 'quantity' | 'production_date' 
 type SortDir = 'asc' | 'desc';
 
 export default function TraceabilityPage() {
+  usePageTitle("Rastreabilidade | Qualidade + Velocidade");
   const navigate = useNavigate();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  // A.18.49: filtros na URL (recarregar/Voltar/colar link preserva o filtro).
+  const [searchTerm, setSearchTerm] = useUrlState('q');
+  const [statusFilter, setStatusFilter] = useUrlState('status', 'all');
   // A.6.34: os dois estados existiam sem setter, entao o filtro de periodo
   // nunca podia ser preenchido — as linhas 111-112 testavam string vazia para
   // sempre. Agora a barra de filtros tem os dois campos de data.
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
+  const [dateFrom, setDateFrom] = useUrlState('de');
+  const [dateTo, setDateTo] = useUrlState('ate');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedLot, setSelectedLot] = useState<ProductionLot | null>(null);
   const [showGenealogyView, setShowGenealogyView] = useState(false);
@@ -97,7 +101,7 @@ export default function TraceabilityPage() {
   });
 
 
-  const { data: lots } = useProductionLots();
+  const { data: lots, isError: lotsError, refetch: refetchLots } = useProductionLots();
   const { data: jobs } = useJobs();
   const { createLot } = useTraceabilityMutations();
     const queryClient = useQueryClient();
@@ -290,12 +294,19 @@ export default function TraceabilityPage() {
 
   return (
     <MainLayout>
-      <Helmet>
-        <title>Rastreabilidade | Qualidade + Velocidade</title>
-      </Helmet>
-
       <div className="space-y-6 pb-20">
         <Breadcrumbs />
+
+        {/* A.18.4: sem isto, leitura de lote falha aparecia como "nenhum lote
+            encontrado" — o rastreio parecia limpo quando estava sem dado. */}
+        {lotsError && (
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os lotes"
+            description="A rastreabilidade está vazia porque a leitura falhou, não porque não há lote. Tente novamente."
+            action={{ label: 'Tentar novamente', onClick: () => void refetchLots() }}
+          />
+        )}
 
         <ElectronicSignatureDialog
           open={signatureModal.open}
@@ -426,7 +437,7 @@ export default function TraceabilityPage() {
           <CardContent className="p-0">
             {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- regiao rolavel precisa ser alcancavel por teclado (axe scrollable-region-focusable) */}
             <div className="relative h-[600px] overflow-auto scrollbar-thin" ref={parentRef} tabIndex={listaRolavel ? 0 : undefined}>
-              <Table>
+              <Table caption="Lotes rastreados, ordenáveis por coluna">
                 <TableHeader className="sticky top-0 z-20 bg-card">
                   <TableRow className="bg-muted/30 border-b">
                     <TableHead className="w-10 pl-6"><Checkbox checked={selectedIds.size === filteredAndSortedLots.length && filteredAndSortedLots.length > 0} onCheckedChange={selectAll} /></TableHead>
@@ -507,9 +518,9 @@ interface SortableHeadProps {
   onSort: (field: SortField) => void;
 }
 
-function SortableHead({ label, field, current, onSort }: SortableHeadProps) {
+function SortableHead({ label, field, current, dir, onSort }: SortableHeadProps) {
   return (
-    <TableHead>
+    <TableHead aria-sort={current === field ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
       <Button variant="ghost" size="sm" className="h-auto p-0 font-black uppercase text-[10px] tracking-widest hover:bg-transparent" onClick={() => onSort(field)}>
         {label} <ArrowUpDown className={`ml-1 h-3 w-3 ${current === field ? 'text-primary' : 'text-muted-foreground/30'}`} />
       </Button>
