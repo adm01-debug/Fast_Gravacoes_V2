@@ -31,16 +31,11 @@ i18n
   .init({
     resources,
     lng: 'pt-BR', // Idioma padrão
-    fallbackLng: {
-      'pt': ['pt-BR'],
-      'default': ['pt-BR']
-    },
+    fallbackLng: 'pt-BR',
     supportedLngs: ['pt-BR', 'en-US', 'es-ES'],
-    nonExplicitSupportedLngs: true,
-    load: 'currentOnly',
     ns: ['translation'],
     defaultNS: 'translation',
-
+    
     detection: {
       order: ['localStorage', 'navigator', 'htmlTag'],
       caches: ['localStorage'],
@@ -54,7 +49,7 @@ i18n
     react: {
       useSuspense: false,
     },
-
+    
     // Debug em dev
     debug: import.meta.env.DEV,
   });
