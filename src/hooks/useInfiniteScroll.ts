@@ -1,7 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps --
-   Dependências intencionalmente omitidas: incluí-las causaria loops
-   infinitos, invalidação excessiva de cache ou recomputação em cada
-   render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -37,8 +33,7 @@ export function useInfiniteScroll<T = Record<string, unknown>>({
       const from = (pageParam as number) * pageSize;
       const to = from + pageSize - 1;
 
-      // Casting to never to bypass deep type checks for dynamic table names while remaining safer than any
-      let q = supabase.from(tableName as never).select(select);
+      let q = supabase.from(tableName).select(select);
 
       if (filters) {
         Object.entries(filters).forEach(([key, value]) => {
