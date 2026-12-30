@@ -1,5 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useState, useMemo } from 'react';
 import { format, isToday, addDays, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Clock } from 'lucide-react';
@@ -13,51 +12,25 @@ import { CalendarFilters } from '@/components/calendar/CalendarFilters';
 import { CalendarTimeline } from '@/components/calendar/CalendarTimeline';
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
 import { DensityMinimap } from '@/components/calendar/DensityMinimap';
-import { CalendarToolbar } from '@/components/calendar/CalendarToolbar';
-import { CalendarOnboarding } from '@/components/calendar/CalendarOnboarding';
-import { CalendarEmptyState } from '@/components/calendar/CalendarEmptyState';
-import { MobileFAB } from '@/components/calendar/MobileFAB';
-import { OptimizationAssistant } from '@/components/calendar/OptimizationAssistant';
-import { PlanningEfficiencyDashboard } from '@/components/planning/PlanningEfficiencyDashboard';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
-import { useCalendarPreferences } from '@/hooks/useCalendarPreferences';
-import { useCalendarHotkeys } from '@/hooks/useCalendarHotkeys';
 import { useSchedulingConflicts } from '@/hooks/useSchedulingConflicts';
-import { useMachineUtilization } from '@/hooks/useMachineUtilization';
 import { DbJob } from '@/hooks/useJobs';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { useDevice } from '@/hooks/use-device';
-import { exportElementToPdf, downloadICalFeed } from '@/lib/calendarExports';
-import { toast } from 'sonner';
-import '@/components/calendar/calendar-print.css';
 
 const START_HOUR = 7;
 const END_HOUR = 21;
 
 export default function DailyCalendar() {
-  const [searchParams] = useSearchParams();
-  const initialDate = useMemo(() => {
-    const q = searchParams.get('date');
-    if (q) {
-      const d = new Date(q);
-      if (!isNaN(d.getTime())) return d;
-    }
-    return new Date();
-  }, [searchParams]);
-
-  const [selectedDate, setSelectedDate] = useState<Date>(initialDate);
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'timeline' | 'agenda'>('timeline');
-  const [onboardingOpen, setOnboardingOpen] = useState(false);
-  const printAreaRef = useRef<HTMLDivElement>(null);
   const { isMobile } = useDevice();
 
   const { jobs, techniques, machines, getTechniqueById } = useSchedulingData();
   const { conflicts } = useSchedulingConflicts();
-  const { prefs, setZoom, setGroupBy, toggleOverlay, completeOnboarding } =
-    useCalendarPreferences('daily');
   const {
     filters,
     updateFilter,
@@ -66,16 +39,6 @@ export default function DailyCalendar() {
     activeCount,
     applyFilters,
   } = useCalendarFilters('daily-calendar-filters-v1');
-
-  // Show onboarding once
-  useEffect(() => {
-    if (!prefs.onboardingDone) {
-      const t = setTimeout(() => setOnboardingOpen(true), 600);
-      return () => clearTimeout(t);
-    }
-  }, [prefs.onboardingDone]);
-
-  useCalendarHotkeys({ selectedDate, onDateChange: setSelectedDate, scope: 'daily' });
 
   const effectiveViewMode = isMobile ? 'agenda' : viewMode;
 
@@ -109,11 +72,6 @@ export default function DailyCalendar() {
     return grouped;
   }, [dayJobs]);
 
-  const utilizationByMachine = useMachineUtilization(dayJobs, {
-    startHour: START_HOUR,
-    endHour: END_HOUR,
-  });
-
   const dayKey = format(selectedDate, 'yyyy-MM-dd');
   const dayConflicts = useMemo(
     () => conflicts.filter((c) => format(c.date, 'yyyy-MM-dd') === dayKey),
@@ -139,44 +97,11 @@ export default function DailyCalendar() {
     setIsModalOpen(true);
   };
 
-  const handleExportPdf = async () => {
-    if (!printAreaRef.current) return;
-    try {
-      toast.loading('Gerando PDF…', { id: 'pdf' });
-      await exportElementToPdf(
-        printAreaRef.current,
-        `agenda-${format(selectedDate, 'yyyy-MM-dd')}.pdf`
-      );
-      toast.success('PDF gerado com sucesso', { id: 'pdf' });
-    } catch {
-      toast.error('Falha ao gerar PDF', { id: 'pdf' });
-    }
-  };
-
-  const handleExportICal = () => {
-    downloadICalFeed(
-      dayJobs,
-      machines,
-      `agenda-${format(selectedDate, 'yyyy-MM-dd')}.ics`,
-      `Fast Gravações — ${format(selectedDate, 'dd MMM yyyy', { locale: ptBR })}`
-    );
-    toast.success('Calendário iCal exportado');
-  };
-
-  const handleOnboardingClose = () => {
-    setOnboardingOpen(false);
-    completeOnboarding();
-  };
-
   return (
     <MainLayout>
       <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
-      <CalendarOnboarding open={onboardingOpen} onClose={handleOnboardingClose} />
-
-      <div ref={printAreaRef} className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up calendar-print-area">
+      <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up">
         <Breadcrumbs />
-
-        <PlanningEfficiencyDashboard />
 
         <CalendarHeader
           title="Calendário Diário"
@@ -205,33 +130,7 @@ export default function DailyCalendar() {
           }
         />
 
-        <div className="hidden sm:flex print:hidden">
-          <CalendarToolbar
-            zoom={prefs.zoom}
-            onZoomChange={setZoom}
-            groupBy={prefs.groupBy}
-            onGroupByChange={setGroupBy}
-            overlays={prefs.overlays}
-            onToggleOverlay={toggleOverlay}
-            onExportPdf={handleExportPdf}
-            onExportICal={handleExportICal}
-            onShowOnboarding={() => setOnboardingOpen(true)}
-            extraSlot={
-              <OptimizationAssistant 
-                utilizationByMachine={utilizationByMachine} 
-                machineCount={filteredMachines.length}
-              />
-            }
-          />
-        </div>
-
-        {dayJobs.length === 0 ? (
-          <Card className="bg-card border border-border/40 rounded-xl">
-            <CardContent>
-              <CalendarEmptyState hasFilters={activeCount > 0} onClearFilters={clearFilters} />
-            </CardContent>
-          </Card>
-        ) : effectiveViewMode === 'agenda' ? (
+        {effectiveViewMode === 'agenda' ? (
           <Card className="bg-card border border-border/40 rounded-xl">
             <CardHeader className="border-b border-border/40 pb-3 px-3 sm:px-6">
               <div className="flex items-center justify-between">
@@ -257,24 +156,22 @@ export default function DailyCalendar() {
         ) : (
           <Card className="bg-card border border-border/40 rounded-xl overflow-hidden">
             <CardHeader className="border-b border-border/40 pb-3 px-3 sm:px-6">
-              <CardTitle className="text-sm sm:text-lg font-display gradient-text flex items-center gap-2">
-                <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                <span className="hidden sm:inline">
-                  {format(selectedDate, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
-                </span>
-                <span className="sm:hidden">
-                  {format(selectedDate, 'EEEE, dd MMM', { locale: ptBR })}
-                </span>
-              </CardTitle>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <CardTitle className="text-sm sm:text-lg font-display gradient-text flex items-center gap-2">
+                  <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                  <span className="hidden sm:inline">
+                    {format(selectedDate, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+                  </span>
+                  <span className="sm:hidden">
+                    {format(selectedDate, 'EEEE, dd MMM', { locale: ptBR })}
+                  </span>
+                </CardTitle>
+              </div>
             </CardHeader>
             <CardContent className="p-0">
               <DensityMinimap jobs={dayJobs} startHour={START_HOUR} endHour={END_HOUR} />
-              <div aria-live="polite" className="sr-only">
-                {dayJobs.length} agendamentos · {dayConflicts.length} conflitos
-              </div>
               <CalendarTimeline
                 machines={filteredMachines}
-                techniques={techniques}
                 jobsByMachine={jobsByMachine}
                 conflictJobIds={conflictJobIds}
                 startHour={START_HOUR}
@@ -282,10 +179,6 @@ export default function DailyCalendar() {
                 currentTimePosition={currentTimePosition}
                 getTechniqueById={getTechniqueById as (id: string) => ReturnType<typeof getTechniqueById>}
                 onJobClick={handleJobClick}
-                zoom={prefs.zoom}
-                groupBy={prefs.groupBy}
-                overlays={prefs.overlays}
-                utilizationByMachine={utilizationByMachine}
               />
             </CardContent>
           </Card>
@@ -293,8 +186,6 @@ export default function DailyCalendar() {
 
         <CalendarLegend />
       </div>
-
-      <MobileFAB />
     </MainLayout>
   );
 }

@@ -9,21 +9,16 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { CalendarHeader } from '@/components/calendar/CalendarHeader';
-import { UtilizationHeatmap } from '@/components/scheduling/UtilizationHeatmap';
 import { CalendarFilters } from '@/components/calendar/CalendarFilters';
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
-import { CalendarEmptyState } from '@/components/calendar/CalendarEmptyState';
-import { MobileFAB } from '@/components/calendar/MobileFAB';
 import { statusColorsSolid, statusLabels } from '@/components/calendar/types';
 import { cn } from '@/lib/utils';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
-import { useCalendarHotkeys } from '@/hooks/useCalendarHotkeys';
 import { useSchedulingConflicts } from '@/hooks/useSchedulingConflicts';
 import { DbJob } from '@/hooks/useJobs';
 import { JobStatus } from '@/types/scheduling';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import '@/components/calendar/calendar-print.css';
 
 export default function WeeklyCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -32,7 +27,6 @@ export default function WeeklyCalendar() {
 
   const { jobs, techniques, machines, getTechniqueById } = useSchedulingData();
   const { conflicts } = useSchedulingConflicts();
-  useCalendarHotkeys({ selectedDate, onDateChange: setSelectedDate, scope: 'weekly' });
   const {
     filters,
     updateFilter,
@@ -108,39 +102,34 @@ export default function WeeklyCalendar() {
   return (
     <MainLayout>
       <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
-      <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up calendar-print-area">
+      <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up">
         <Breadcrumbs />
 
-        <div className="space-y-4">
-          <CalendarHeader
-            title="Calendário Semanal"
-            subtitle="Visualização panorâmica da semana por máquina"
-            selectedDate={selectedDate}
-            onDateChange={setSelectedDate}
-            onPrev={() => setSelectedDate(subWeeks(selectedDate, 1))}
-            onNext={() => setSelectedDate(addWeeks(selectedDate, 1))}
-            onToday={() => setSelectedDate(new Date())}
-            conflictCount={weekConflicts.length}
-            jobCount={weekJobs.length}
-            rangeLabel={`${format(weekStart, 'dd MMM', { locale: ptBR })} - ${format(weekEnd, 'dd MMM', { locale: ptBR })}`}
-            todayLabel="Esta Semana"
-            filtersSlot={
-              <CalendarFilters
-                filters={filters}
-                jobs={jobs}
-                techniques={techniques}
-                machines={machines}
-                activeCount={activeCount}
-                onToggle={toggleArrayValue}
-                onUpdate={updateFilter}
-                onClear={clearFilters}
-              />
-            }
-          />
-          <Card className="p-3 bg-card/50 border-border/40">
-             <UtilizationHeatmap jobs={weekJobs} machines={filteredMachines} />
-          </Card>
-        </div>
+        <CalendarHeader
+          title="Calendário Semanal"
+          subtitle="Visualização panorâmica da semana por máquina"
+          selectedDate={selectedDate}
+          onDateChange={setSelectedDate}
+          onPrev={() => setSelectedDate(subWeeks(selectedDate, 1))}
+          onNext={() => setSelectedDate(addWeeks(selectedDate, 1))}
+          onToday={() => setSelectedDate(new Date())}
+          conflictCount={weekConflicts.length}
+          jobCount={weekJobs.length}
+          rangeLabel={`${format(weekStart, 'dd MMM', { locale: ptBR })} - ${format(weekEnd, 'dd MMM', { locale: ptBR })}`}
+          todayLabel="Esta Semana"
+          filtersSlot={
+            <CalendarFilters
+              filters={filters}
+              jobs={jobs}
+              techniques={techniques}
+              machines={machines}
+              activeCount={activeCount}
+              onToggle={toggleArrayValue}
+              onUpdate={updateFilter}
+              onClear={clearFilters}
+            />
+          }
+        />
 
         <Card className="bg-card border border-border/40 rounded-xl overflow-hidden">
           <CardHeader className="border-b border-border/40 pb-3 px-3 sm:px-6">
