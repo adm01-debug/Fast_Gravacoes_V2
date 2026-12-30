@@ -10,7 +10,7 @@ const holder = vi.hoisted(() => ({
   realtime: null as RealtimeMock | null,
 }));
 
-vi.mock('../services/machinesService', () => ({
+vi.mock('../index', () => ({
   machinesService: { getActive: (...args: unknown[]) => holder.getActiveMock(...args) },
 }));
 
@@ -32,10 +32,6 @@ describe('useMachines — Realtime invalidation', () => {
     holder.getActiveMock.mockReset();
     holder.getActiveMock.mockResolvedValue([{ id: 'm1', name: 'Laser-01', is_active: true }]);
     assertNonNull(holder.realtime, 'realtime').removeChannel.mockClear();
-    // Discard handlers captured by a previous test in this file — the mock
-    // never simulates real unsubscription, so stale handlers would otherwise
-    // double-fire alongside this test's own handler (see RealtimeMock.reset).
-    assertNonNull(holder.realtime, 'realtime').reset();
   });
 
   it('chama removeChannel no unmount e ignora eventos posteriores', async () => {
@@ -65,17 +61,8 @@ describe('useMachines — Realtime invalidation', () => {
     expect(holder.getActiveMock).toHaveBeenCalledTimes(1);
 
     expect(assertNonNull(holder.realtime, 'realtime').hasHandler).toBe(true);
-
-    // Asserção determinística: o evento deve disparar AO MENOS um refetch.
-    // Assertar contagem exata (toHaveBeenCalledTimes(2)) é flaky — o React Query
-    // pode legitimamente emitir refetches extras (coalescência/focus), o que
-    // quebrou o CI em 2026-08-28 ("expected 2 times, but got 3 times").
-    // O contrato testado é "evento realtime → refetch", não o nº exato de calls.
-    const callsBefore = holder.getActiveMock.mock.calls.length;
     act(() => assertNonNull(holder.realtime, 'realtime').emit({ eventType: 'UPDATE' }));
 
-    await waitFor(() =>
-      expect(holder.getActiveMock.mock.calls.length).toBeGreaterThan(callsBefore)
-    );
+    await waitFor(() => expect(holder.getActiveMock).toHaveBeenCalledTimes(2));
   });
 });
