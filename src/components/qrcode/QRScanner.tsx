@@ -3,19 +3,20 @@ import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Camera, 
-  CameraOff, 
-  Play, 
-  Pause, 
-  CheckCircle2, 
+import { logger } from "@/lib/logger";
+import {
+  Camera,
+  CameraOff,
+  Play,
+  Pause,
+  CheckCircle2,
   Loader2,
   QrCode
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
-import { useOfflineSync } from "@/hooks/useOfflineSync";
+import { useAuth } from "@/features/auth";
+import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
 
 interface ScannedJob {
   id: string;
@@ -30,7 +31,7 @@ interface ScannedJob {
 
 export const QRScanner = () => {
   const { user } = useAuth();
-  const { isOnline, recordQRScanOffline, updateJobOffline, getCachedJobs } = useOfflineSync();
+  const { isOnline, recordQRScanOffline, updateJobOffline, getCachedJobs } = useOfflineSyncContext();
   const [isScanning, setIsScanning] = useState(false);
   const [scannedJob, setScannedJob] = useState<ScannedJob | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -44,14 +45,14 @@ export const QRScanner = () => {
       const deviceInfo = navigator.userAgent;
       await recordQRScanOffline(jobId, user.id, action, deviceInfo);
     } catch (error) {
-      if (import.meta.env.DEV) console.error("Error recording scan:", error);
+      logger.warn('Falha ao registrar leitura de QR offline', error, 'QRScanner');
     }
   };
 
   useEffect(() => {
     return () => {
       if (scannerRef.current?.isScanning) {
-        scannerRef.current.stop().catch(() => {});
+        scannerRef.current.stop().catch((e) => logger.debug('Parada do scanner no cleanup', e, 'QRScanner'));
       }
     };
   }, []);
@@ -82,30 +83,82 @@ export const QRScanner = () => {
       }
       setIsScanning(false);
     } catch (error) {
-      if (import.meta.env.DEV) console.error("Error stopping scanner:", error);
+      logger.warn('Falha ao parar o leitor de QR', error, 'QRScanner');
     }
   };
 
   const onScanSuccess = async (decodedText: string) => {
     try {
-      const data = JSON.parse(decodedText);
-      if (data.type !== "job" || !data.id) {
-        toast.error("QR Code inválido");
-        return;
+      // JobQRCode emite a URL `${origin}/track?q=<orderNumber>&j=<jobId>`;
+      // o formato legado é JSON {"type":"job","id":...}.
+      // `j=` tem prioridade: identifica o job exato. `q=` (QRs antigos) cai
+      // na busca por order_number, que pode casar com mais de um job.
+      let jobId: string | null = null;
+      let orderNumber: string | null = null;
+      try {
+        const data = JSON.parse(decodedText);
+        if (data.type !== "job" || !data.id) {
+          toast.error("QR Code inválido");
+          return;
+        }
+        jobId = data.id;
+      } catch {
+        const jMatch = decodedText.match(/[?&]j=([^&]+)/);
+        if (jMatch) {
+          jobId = decodeURIComponent(jMatch[1]);
+        } else {
+          const match = decodedText.match(/[?&]q=([^&]+)/);
+          if (!match) {
+            toast.error("QR Code inválido");
+            return;
+          }
+          orderNumber = decodeURIComponent(match[1]);
+        }
       }
+
       await stopScanner();
       setIsLoading(true);
 
       let job;
       if (isOnline) {
-        const { data: res, error } = await supabase.from("jobs").select("*").eq("id", data.id).maybeSingle();
-        if (error) throw error;
-        job = res;
+        if (jobId) {
+          const { data: res, error } = await supabase.from("jobs").select("*").eq("id", jobId).maybeSingle();
+          if (error) throw error;
+          job = res;
+        } else {
+          // order_number não é único: dois jobs podem dividir o mesmo
+          // pedido. QR legado ambíguo é rejeitado em vez de escolher um.
+          const { data: res, error } = await supabase
+            .from("jobs")
+            .select("*")
+            .eq("order_number", orderNumber ?? "")
+            .order("created_at", { ascending: false })
+            .limit(2);
+          if (error) throw error;
+          if (res && res.length > 1) {
+            // QR legado sem `j=` é ambíguo: escolher um job arbitrário
+            // poderia levar o operador a iniciar/pausar o job errado.
+            toast.error(`Pedido ${orderNumber} tem ${res.length}+ jobs — escaneie a etiqueta da máquina (com j=) ou selecione o job manualmente`);
+            setIsLoading(false);
+            return;
+          }
+          job = res?.[0] ?? null;
+        }
       } else {
-        const cached = getCachedJobs() as ScannedJob[];
-        job = cached.find(j => j.id === data.id);
+        const cached = getCachedJobs() as unknown as ScannedJob[];
+        if (jobId) {
+          job = cached.find(j => j.id === jobId);
+        } else {
+          const matches = cached.filter(j => j.order_number === orderNumber);
+          if (matches.length > 1) {
+            toast.error(`Pedido ${orderNumber} tem ${matches.length}+ jobs — sem desambiguação offline; selecione o job manualmente`);
+            setIsLoading(false);
+            return;
+          }
+          job = matches[0] ?? null;
+        }
       }
-      
+
       if (!job) {
         toast.error("Job não encontrado");
         setIsLoading(false);
@@ -126,8 +179,8 @@ export const QRScanner = () => {
     if (!scannedJob) return;
     setActionLoading(true);
     try {
-      await updateJobOffline(scannedJob.id, { 
-        status, 
+      await updateJobOffline(scannedJob.id, {
+        status,
         ...(status === "production" ? { actual_start_time: new Date().toISOString() } : {}),
         ...(status === "finished" ? { actual_end_time: new Date().toISOString() } : {})
       });
