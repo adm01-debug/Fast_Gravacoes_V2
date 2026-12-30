@@ -1,9 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps, react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -78,8 +72,6 @@ interface MaintenanceExecutionModalProps {
     execution_alerts?: ExecutionAlert[];
     failure_risk_detected?: boolean;
   }) => void;
-  /** True while the parent's completeMaintenance mutation is in flight — disables the confirm button to prevent duplicate submissions on rapid clicks. */
-  isSubmitting?: boolean;
 }
 
 export function MaintenanceExecutionModal({
@@ -88,7 +80,6 @@ export function MaintenanceExecutionModal({
   schedule,
   recordId,
   onComplete,
-  isSubmitting = false,
 }: MaintenanceExecutionModalProps) {
   const { checklists } = useTPM();
   const { sheets: technicalSheets } = useTechnicalSheets();
@@ -127,7 +118,7 @@ export function MaintenanceExecutionModal({
     notes?: string;
     photo_url?: string;
   }>>({});
-  const [parts, setParts] = useState<Array<{ _key: string; name: string; code: string; quantity: number }>>([]);
+  const [parts, setParts] = useState<Array<{ name: string; code: string; quantity: number }>>([]);
   const [signature, setSignature] = useState('');
   const [isUploading, setIsUploading] = useState(false);
 
@@ -153,7 +144,7 @@ export function MaintenanceExecutionModal({
     if (selectedSheetId) {
       const sheet = technicalSheets.find(s => s.id === selectedSheetId);
       if (sheet?.machine_settings) {
-        const settings = sheet.machine_settings;
+        const settings = sheet.machine_settings as any;
         setAdjustmentParams({
           squeegee_passes: settings.squeegee_passes || '',
           pressure: settings.pressure || '',
@@ -163,13 +154,8 @@ export function MaintenanceExecutionModal({
       }
 
       if (sheet?.consumables) {
-        const initialSupplies: Record<string, {
-          quantity: string;
-          alternative_used: boolean;
-          name: string;
-          is_checked: boolean;
-        }> = {};
-        sheet.consumables.forEach((c) => {
+        const initialSupplies: Record<string, any> = {};
+        sheet.consumables.forEach((c: any) => {
           initialSupplies[c.id] = {
             name: c.name,
             quantity: c.quantity,
@@ -189,10 +175,10 @@ export function MaintenanceExecutionModal({
     const sheet = technicalSheets.find(s => s.id === selectedSheetId);
     if (!sheet) return;
 
-    const ranges = sheet?.settings_ranges || {};
+    const ranges = (sheet?.settings_ranges as any) || {};
     const newAlerts: typeof activeAlerts = [];
 
-    const checkRange = (name: string, value: string, range: { min?: string; max?: string } | undefined) => {
+    const checkRange = (name: string, value: string, range: any, paramKey: string) => {
       if (!range || (!range.min && !range.max)) return;
       const val = parseFloat(value.replace(/[^0-9.]/g, ''));
       if (isNaN(val) && value !== '') return;
@@ -217,22 +203,17 @@ export function MaintenanceExecutionModal({
       }
     };
 
-    checkRange('Passadas de Rodo', adjustmentParams.squeegee_passes, ranges.squeegee_passes);
-    checkRange('Pressão', adjustmentParams.pressure, ranges.pressure);
-    checkRange('Velocidade', adjustmentParams.speed, ranges.speed);
-    checkRange('Temperatura', adjustmentParams.temperature, ranges.temperature);
+    checkRange('Passadas de Rodo', adjustmentParams.squeegee_passes, ranges.squeegee_passes, 'squeegee_passes');
+    checkRange('Pressão', adjustmentParams.pressure, ranges.pressure, 'pressure');
+    checkRange('Velocidade', adjustmentParams.speed, ranges.speed, 'speed');
+    checkRange('Temperatura', adjustmentParams.temperature, ranges.temperature, 'temperature');
 
     setActiveAlerts(newAlerts);
   }, [adjustmentParams, selectedSheetId, technicalSheets]);
 
   useEffect(() => {
     if (checklist?.items) {
-      const initialResponses: Record<string, {
-        is_checked: boolean;
-        measurement_value?: number;
-        notes?: string;
-        photo_url?: string;
-      }> = {};
+      const initialResponses: Record<string, any> = {};
       checklist.items.forEach(item => {
         initialResponses[item.id] = {
           is_checked: false,
@@ -244,12 +225,7 @@ export function MaintenanceExecutionModal({
     }
   }, [checklist]);
 
-  const handleResponseUpdate = (itemId: string, updates: Partial<{
-    is_checked: boolean;
-    measurement_value: number;
-    notes: string;
-    photo_url: string;
-  }>) => {
+  const handleResponseUpdate = (itemId: string, updates: any) => {
     setResponses(prev => ({
       ...prev,
       [itemId]: { ...prev[itemId], ...updates }
@@ -257,16 +233,16 @@ export function MaintenanceExecutionModal({
   };
 
   const handleAddPart = () => {
-    setParts([...parts, { _key: crypto.randomUUID(), name: '', code: '', quantity: 1 }]);
+    setParts([...parts, { name: '', code: '', quantity: 1 }]);
   };
 
   const handleRemovePart = (index: number) => {
     setParts(parts.filter((_, i) => i !== index));
   };
 
-  const handleUpdatePart = (index: number, field: keyof typeof parts[0], value: string | number) => {
+  const handleUpdatePart = (index: number, field: string, value: any) => {
     const newParts = [...parts];
-    newParts[index] = { ...newParts[index], [field]: value } as typeof parts[0];
+    newParts[index] = { ...newParts[index], [field]: value };
     setParts(newParts);
   };
 
@@ -410,8 +386,8 @@ export function MaintenanceExecutionModal({
       })),
       adjustment_parameters: {
         ...adjustmentParams,
-        recommended: selectedSheetId ? (technicalSheets.find(s => s.id === selectedSheetId)?.machine_settings || undefined) : undefined,
-        ranges: selectedSheetId ? (technicalSheets.find(s => s.id === selectedSheetId)?.settings_ranges || undefined) : undefined
+        recommended: selectedSheetId ? (technicalSheets.find(s => s.id === selectedSheetId)?.machine_settings as any) : null,
+        ranges: selectedSheetId ? (technicalSheets.find(s => s.id === selectedSheetId)?.settings_ranges as any) : null
       },
       supplies_used: Object.entries(suppliesUsed)
         .filter(([_, data]) => data.is_checked)
@@ -464,7 +440,7 @@ export function MaintenanceExecutionModal({
                 </div>
               </div>
             ) : (
-              <div className="flex items-center gap-3 p-4 rounded-lg bg-warning/10 border border-warning/20 text-warning">
+              <div className="flex items-center gap-3 p-4 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700">
                 <AlertTriangle className="h-5 w-5" />
                 <p className="text-sm">Nenhum checklist configurado para este tipo de manutenção.</p>
               </div>
@@ -480,7 +456,7 @@ export function MaintenanceExecutionModal({
             {/* Technical Sheet & Adjustments */}
             <div className="space-y-4 pt-4 border-t border-border/50">
               <h3 className="text-lg font-semibold flex items-center gap-2">
-                <Zap className="h-5 w-5 text-warning" />
+                <Zap className="h-5 w-5 text-amber-500" />
                 Regulagem Técnica
               </h3>
               <div className="space-y-4">
@@ -595,12 +571,12 @@ export function MaintenanceExecutionModal({
                 {selectedSheetId && technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist && (technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist?.length || 0) > 0 && (
                   <div className="space-y-3 pt-2">
                     <Label className="text-sm font-semibold flex items-center gap-2">
-                      <CheckSquare className="h-4 w-4 text-success" />
+                      <CheckSquare className="h-4 w-4 text-emerald-500" />
                       Checklist de Qualidade (Obrigatório)
                     </Label>
                     <div className="grid grid-cols-1 gap-3">
                       {technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist?.map((item) => (
-                        <div key={item.id} className="space-y-2 p-3 rounded-lg bg-success/5 border border-success/10">
+                        <div key={item.id} className="space-y-2 p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/10">
                           <div className="flex items-center gap-3">
                             <Checkbox
                               id={`quality-${item.id}`}
@@ -647,7 +623,7 @@ export function MaintenanceExecutionModal({
                   <Input
                     type="number"
                     value={downtime}
-                    onChange={(e) => setDowntime(parseInt(e.target.value, 10) || 0)}
+                    onChange={(e) => setDowntime(parseInt(e.target.value) || 0)}
                   />
                 </div>
                 <div className="space-y-2">
@@ -699,10 +675,10 @@ export function MaintenanceExecutionModal({
         </ScrollArea>
 
         <DialogFooter className="mt-6">
-          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>Cancelar</Button>
-          <Button onClick={handleComplete} disabled={isSubmitting} className="gap-2">
+          <Button variant="outline" onClick={onClose}>Cancelar</Button>
+          <Button onClick={handleComplete} className="gap-2">
             <CheckCircle2 className="h-4 w-4" />
-            {isSubmitting ? 'Salvando...' : 'Concluir Manutenção'}
+            Concluir Manutenção
           </Button>
         </DialogFooter>
       </DialogContent>
