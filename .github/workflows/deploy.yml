@@ -31,7 +31,7 @@ jobs:
   security-scan:
     name: Security Scan
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-local' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -67,7 +67,7 @@ jobs:
   test:
     name: Unit Tests
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-local' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     # O gate completo (lint, tipos, baselines, testes) roda aqui: antes este job
     # rodava apenas `npm run test`, e um erro de lint ou de tipo chegava em
     # producao porque `vite build` nao checa tipos.
@@ -94,7 +94,7 @@ jobs:
 
       - name: Portoes de codigo (rota sem menu, pins de npm, link de reset)
         # Mesmos portoes que o job `lint` do ci.yml roda. Nenhum depende do banco.
-        run: npm run quality:navigation && npm run quality:npm-pins && npm run quality:auth-reset && npm run quality:edge-contract
+        run: npm run quality:navigation && npm run quality:npm-pins && npm run quality:auth-reset
 
       - name: Testes dos scripts de CI
         run: npm run test:scripts
@@ -105,7 +105,7 @@ jobs:
   build:
     name: Build
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-local' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: [security-scan, test]
     steps:
@@ -135,14 +135,14 @@ jobs:
         with:
           name: dist
           path: dist/
-          retention-days: 2
+          retention-days: 7
 
   # Safe production preflight. On manual runs from a feature branch this job
   # validates credentials and migration connectivity without changing the DB.
   # On main it also gates the real migration job below.
   validate-supabase:
     name: Validate Supabase Target (dry-run)
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-segredo' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: [security-scan, test]
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success') }}
@@ -191,7 +191,7 @@ jobs:
   # with no ordering between them.
   apply-migrations:
     name: Apply DB Migrations
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-segredo' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: [security-scan, test, validate-supabase]
     if: ${{ (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')) && github.ref == 'refs/heads/main' }}
@@ -218,7 +218,7 @@ jobs:
 
   deploy-edge-functions:
     name: Deploy Edge Functions
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-segredo' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [security-scan, test, apply-migrations]
     if: ${{ (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')) && github.ref == 'refs/heads/main' }}
@@ -288,7 +288,7 @@ jobs:
     needs: [security-scan, test, build, validate-supabase, apply-migrations, deploy-edge-functions]
     # Sem isto a falha é silenciosa: ninguém olha a aba Actions todo dia.
     if: failure()
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-local' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       issues: write

@@ -95,35 +95,6 @@ export const AuthService = {
     }
   },
 
-  // A.15.41: gate pre-OAuth (Google). Antes de abrir a sessao no provedor nao
-  // ha e-mail ainda — o servidor avalia IP bloqueado, allowlist global,
-  // rate limit e geo-blocking (e-mail vazio em action=check). O re-gate
-  // pos-login com o e-mail real continua no AuthProvider.
-  async checkPreAuthGate(): Promise<LockoutStatus> {
-    try {
-      const { data, error } = await supabase.functions.invoke('check-login-lockout', {
-        body: { email: '', action: 'check' },
-      });
-      if (error) {
-        const status = (error as { context?: { status?: number } })?.context?.status;
-        if (status === 429) {
-          return {
-            locked: true,
-            rate_limited: true,
-            block_reason: 'Muitas tentativas a partir desta rede. Tente novamente em 1 minuto.',
-            message: 'Muitas tentativas a partir desta rede. Tente novamente em 1 minuto.',
-          };
-        }
-        logger.warn('Pre-auth gate returned error — OAuth follows without geo/IP check', { error }, 'authService');
-        return { locked: false };
-      }
-      return data;
-    } catch (err) {
-      logger.warn('Pre-auth gate threw exception — OAuth follows without geo/IP check', { error: String(err) }, 'authService');
-      return { locked: false };
-    }
-  },
-
   // Etapa 058: o que impede um estranho de travar a conta alheia e a senha
   // enviada junto com a falha — a funcao confere no Supabase Auth que ela esta
   // mesmo errada antes de incrementar o contador. Sem a senha, a funcao
