@@ -1,5 +1,4 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { intervaloAuto } from '@/lib/queryConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -32,7 +31,7 @@ export function TPMNotificationQueue() {
       if (error) throw error;
       return data;
     },
-    refetchInterval: () => intervaloAuto(30_000)
+    refetchInterval: 30000
   });
 
   const retryMutation = useMutation({
@@ -208,10 +207,9 @@ export function TPMNotificationQueue() {
                     {item.status === 'failed' && (
                       <Button
                         variant="ghost"
-                        size="icon"
-                        className="text-primary"
+                        size="icon" className="text-primary"
                         onClick={() => retryMutation.mutate(item.id)}
-                        title="Tentar novamente" aria-label={"Tentar novamente"}
+                        title="Tentar novamente"
                       >
                         <PlayCircle className="h-4 w-4" />
                       </Button>
