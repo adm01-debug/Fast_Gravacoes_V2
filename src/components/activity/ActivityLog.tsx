@@ -8,6 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import {
   Activity,
   ArrowRight,
+  Clock,
   User,
   Edit,
   Trash2,
@@ -53,18 +54,14 @@ export function ActivityLog({
   showGrouping = true,
   className,
 }: ActivityLogProps) {
-  // Group entries by date — compute reference dates outside useMemo to avoid
-  // calling impure Date constructors inside the memoized computation.
-  const todayStr = new Date().toDateString();
-  const yesterdayStr = new Date(Date.now() - 86400000).toDateString();
-
+  // Group entries by date
   const groupedEntries = React.useMemo(() => {
     if (!showGrouping) return { all: entries };
 
     return entries.reduce((groups, entry) => {
       const date = new Date(entry.timestamp).toDateString();
-      const today = todayStr;
-      const yesterday = yesterdayStr;
+      const today = new Date().toDateString();
+      const yesterday = new Date(Date.now() - 86400000).toDateString();
 
       let groupKey: string;
       if (date === today) {
@@ -85,8 +82,7 @@ export function ActivityLog({
       groups[groupKey].push(entry);
       return groups;
     }, {} as Record<string, ActivityLogEntry[]>);
-   
-  }, [entries, showGrouping, todayStr, yesterdayStr]);
+  }, [entries, showGrouping]);
 
   return (
     <Card className={className}>
