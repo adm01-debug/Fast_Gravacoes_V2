@@ -16,3 +16,17 @@ export interface Notification {
     /** `data` cru do push: a Central usa `type`/`jobid` para dispensar alerta de rotina sem perder o registro de dedupe. */
     metadata?: Record<string, unknown>;
 }
+
+export interface NotificationSettings {
+  id: string;
+  user_id: string;
+  email_enabled: boolean;
+  push_enabled: boolean;
+  desktop_enabled: boolean;
+  in_app_enabled: boolean;
+  quiet_hours_start: string | null;
+  quiet_hours_end: string | null;
+  categories: Record<string, boolean>;
+  created_at: string;
+  updated_at: string;
+}
