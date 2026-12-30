@@ -1,5 +1,4 @@
 import { useState, useMemo, useCallback } from 'react';
-import { DbMachine } from '@/hooks/useJobs';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
@@ -54,8 +53,8 @@ export default function MachinesPage() {
   const { exportData } = useDataExport('machines');
   const { data: oeeData } = useOEE(30);
 
-  const [selectedMachine, setSelectedMachine] = useState<DbMachine | null>(null);
-  const [machineForQR, setMachineForQR] = useState<DbMachine | null>(null);
+  const [selectedMachine, setSelectedMachine] = useState<any>(null);
+  const [machineForQR, setMachineForQR] = useState<any>(null);
   const [executionModalOpen, setExecutionModalOpen] = useState(false);
   const [createScheduleModalOpen, setCreateScheduleModalOpen] = useState(false);
   const [selectedSchedule, setSelectedSchedule] = useState<any>(null);
@@ -86,7 +85,7 @@ export default function MachinesPage() {
     });
   };
 
-  const handleCompleteMaintenance = (data: Parameters<NonNullable<React.ComponentProps<typeof MaintenanceExecutionModal>['onComplete']>>[0]) => {
+  const handleCompleteMaintenance = (data: any) => {
     if (!currentRecordId) return;
 
     completeMaintenance.mutate({
@@ -292,7 +291,7 @@ export default function MachinesPage() {
                 </motion.div>
               ) : (
                 Object.entries(machinesByTechnique).map(([techniqueId, techMachines]) => {
-                  const technique = techniqueId ? getTechniqueById(techniqueId) : undefined;
+                  const technique = getTechniqueById(techniqueId);
                   return (
                     <motion.div
                       layout
@@ -436,7 +435,7 @@ export default function MachinesPage() {
                     {selectedMachine?.code}
                   </DialogTitle>
                   <DialogDescription>
-                    {selectedMachine?.name} • {selectedMachine?.technique_id ? getTechniqueById(selectedMachine.technique_id)?.name : 'Técnica não definida'}
+                    {selectedMachine?.name} • {getTechniqueById(selectedMachine?.technique_id)?.name}
                   </DialogDescription>
                 </div>
               </div>

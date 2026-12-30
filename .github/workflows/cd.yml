@@ -8,9 +8,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: production
-      url: https://promobrindes.com.br # URL de exemplo para o ambiente de produção
+    environment: production
     
     steps:
       - uses: actions/checkout@v4
