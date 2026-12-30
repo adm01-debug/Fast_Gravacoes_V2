@@ -4,9 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, X, QrCode, Calendar, AlertTriangle, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useDevice } from '@/hooks/use-device';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
-import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 
 interface QuickAction {
   id: string;
@@ -45,7 +44,6 @@ export function MobileQuickActions() {
   const { isMobile } = useDevice();
   const { role } = useAuth();
   const { trigger } = useHapticFeedback();
-  const { confirmIfDirty } = useDirtyGuard();
 
   const actions = role === 'operator'
     ? operatorActions
@@ -60,13 +58,9 @@ export function MobileQuickActions() {
 
   const handleAction = useCallback((action: QuickAction) => {
     trigger('light');
-    // Sair da página respeita o dirty-guard — mantém o menu aberto se o
-    // usuário cancelar a saída no AlertDialog.
-    confirmIfDirty(() => {
-      setIsOpen(false);
-      navigate(action.href);
-    });
-  }, [navigate, trigger, confirmIfDirty]);
+    setIsOpen(false);
+    navigate(action.href);
+  }, [navigate, trigger]);
 
   if (!isMobile) return null;
 
