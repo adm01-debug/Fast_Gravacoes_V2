@@ -538,6 +538,51 @@
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-68daadd1e43393d0",
+      "kind": "legacy",
+      "files": [
+        "scripts/graphify/tests/test_alias_real.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/graphify/tests/test_alias_real.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-c730c80a75da7501",
+      "kind": "legacy",
+      "files": [
+        "scripts/graphify/tests/test_classificacao.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/graphify/tests/test_classificacao.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-c61016990e3726c6",
+      "kind": "legacy",
+      "files": [
+        "scripts/graphify/tests/test_sql_parser.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/graphify/tests/test_sql_parser.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-6add96711eef222b",
       "kind": "legacy",
       "files": [
@@ -823,6 +868,37 @@
         "manual"
       ],
       "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "ci-freio-atualizacoes",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/freio-atualizacoes.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/freio-atualizacoes.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Executado por .github/workflows/freio-atualizacoes.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "ci-freio-atualizacoes-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/freio-atualizacoes.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/freio-atualizacoes.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Executado por .github/workflows/freio-atualizacoes.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-ci-settings-guard",
@@ -1419,11 +1495,58 @@
         "manual"
       ],
       "reason": "Teste do baseline de export nao usado, roda com node --test; o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "edge-functions-contract",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-edge-functions-contract.mjs",
+        "scripts/ci/check-edge-functions-contract.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-edge-functions-contract.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "A.24.59/A.24.43: OpenAPI (docs/operacoes), REGISTRY (supabase/functions) e as pastas de supabase/functions precisam listar as mesmas functions. Chamado por package.json (quality:edge-contract) e pelo job lint do CI."
+    },
+    {
+      "id": "legacy-check-ui-db-imports",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-ui-db-imports.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-ui-db-imports.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Ratchet de import do client Supabase na UI (AT.13); o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-check-ui-db-imports-test",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-ui-db-imports.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/check-ui-db-imports.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Teste do ratchet de import do client na UI, roda com node --test; o dispatcher nao executa esta operacao."
     }
   ],
   "ci": [
     {
-      "file": ".github/workflows/automation-local.yml",
+      "file": ".github/workflows/ci.yml",
       "events": [
         "PR"
       ],
