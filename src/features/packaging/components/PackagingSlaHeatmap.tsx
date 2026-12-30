@@ -1,10 +1,9 @@
-import { Fragment, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePackagingSettings } from '../hooks/usePackagingSettings';
 import { usePackagingSlaHeatmap, HEATMAP_WEEKDAYS } from '../hooks/usePackagingSlaHeatmap';
-import { usePackagingSlaOverrides } from '../hooks/usePackagingSlaOverrides';
 
 const PERIODS = [
   { value: '7', label: 'Últimos 7 dias' },
@@ -15,8 +14,7 @@ const PERIODS = [
 export function PackagingSlaHeatmap() {
   const [days, setDays] = useState('30');
   const { data: settings } = usePackagingSettings();
-  const { data: slaOverrides } = usePackagingSlaOverrides();
-  const { data, isLoading } = usePackagingSlaHeatmap(settings, Number(days), slaOverrides);
+  const { data, isLoading } = usePackagingSlaHeatmap(settings, Number(days));
 
   const grid = useMemo(() => {
     if (!data) return null;
@@ -64,8 +62,8 @@ export function PackagingSlaHeatmap() {
                   </div>
                 ))}
                 {HEATMAP_WEEKDAYS.map((label, d) => (
-                  <Fragment key={`row-${d}`}>
-                    <div className="text-xs text-muted-foreground pr-2 py-1 flex items-center">
+                  <>
+                    <div key={`lbl-${d}`} className="text-xs text-muted-foreground pr-2 py-1 flex items-center">
                       {label}
                     </div>
                     {Array.from({ length: 24 }, (_, h) => {
@@ -83,7 +81,7 @@ export function PackagingSlaHeatmap() {
                         />
                       );
                     })}
-                  </Fragment>
+                  </>
                 ))}
               </div>
               <div className="flex items-center gap-2 mt-3 text-[11px] text-muted-foreground">
