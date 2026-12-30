@@ -1,5 +1,5 @@
-import { Helmet } from 'react-helmet';
-import { Calculator, DollarSign, TrendingUp, Package } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
+import { Calculator, DollarSign, TrendingUp, Package, RotateCcw } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -13,6 +13,7 @@ import { ABCActivityRatesCard } from '@/components/abc/ABCActivityRatesCard';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { AIFinancialAdvisor } from '@/components/abc/AIFinancialAdvisor';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { EmptyState } from '@/components/ui/empty-state';
 
 
 export default function ABCCostingDashboard() {
@@ -23,6 +24,8 @@ export default function ABCCostingDashboard() {
     jobCosts,
     jobs,
     isLoading,
+    error,
+    refetchAll,
     getJobCostSummary,
     getTechniqueCostSummary,
     totalBudget,
@@ -54,6 +57,22 @@ export default function ABCCostingDashboard() {
     );
   }
 
+  // Etapa 166: falha de leitura zerava os custos e a tela dizia "sem custo apurado".
+  if (error) {
+    return (
+      <MainLayout>
+        <div className="space-y-6 p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os custos"
+            description="A leitura das atividades, dos centros de custo ou das ordens de serviço falhou, então os valores desta tela não representam o custo real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
+
   return (
     <MainLayout>
       <Helmet>
@@ -67,7 +86,7 @@ export default function ABCCostingDashboard() {
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-3">
-                <h1 className="text-3xl font-display font-black tracking-tighter uppercase">
+                <h1 className="text-3xl text-title font-black tracking-tighter uppercase">
                   <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
                 </h1>
             </div>
@@ -87,7 +106,7 @@ export default function ABCCostingDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Orçamento Mensal</p>
-                  <p className="text-2xl font-bold font-display">
+                  <p className="text-2xl font-bold text-title">
                     {totalBudget.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                   </p>
                 </div>
@@ -103,7 +122,7 @@ export default function ABCCostingDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Custo Alocado</p>
-                  <p className="text-2xl font-bold font-display text-success">
+                  <p className="text-2xl font-bold text-title text-success">
                     {totalAllocatedCost.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                   </p>
                 </div>
@@ -119,7 +138,7 @@ export default function ABCCostingDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Custo Unitário Médio</p>
-                  <p className="text-2xl font-bold font-display text-warning">
+                  <p className="text-2xl font-bold text-title text-warning">
                     {averageUnitCost.toLocaleString('pt-BR', {
                       style: 'currency',
                       currency: 'BRL',
@@ -139,7 +158,7 @@ export default function ABCCostingDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Jobs Custeados</p>
-                  <p className="text-2xl font-bold font-display text-purple-500">
+                  <p className="text-2xl font-bold text-title text-purple-500">
                     {jobSummaries.length}
                   </p>
                 </div>
