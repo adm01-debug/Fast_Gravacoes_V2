@@ -45,7 +45,8 @@ vi.mock('@/components/inventory/InventoryStats', () => ({
 }));
 
 // Mock useDebounce para retornar o valor imediatamente nos testes
-vi.mock('@/hooks/useDebounce', () => ({
+vi.mock('@/hooks/useDebounce', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/useDebounce')>()),
   useDebounce: (val: any) => val,
 }));
 

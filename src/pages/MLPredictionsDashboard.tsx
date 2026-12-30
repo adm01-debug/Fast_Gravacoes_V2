@@ -34,6 +34,12 @@ export default function MLPredictionsDashboard() {
     getRiskLevel,
     getPredictionTypeLabel,
   } = useMLPredictions();
+
+  // A.11.35: a linha fixava 'v1.0-lovable-ai', mas o fallback heurístico da edge
+  // grava 'heuristica-metricas' — a tela mentia sobre o modelo que gerou o dado.
+  const versoesDoModelo = Array.from(
+    new Set(predictions.map((p) => p.model_version).filter(Boolean))
+  );
   // A policy de prediction_history exige coordinator e app_private.has_role e
   // estrito: admin nao herda o papel, por isso nao serve o isCoordinator.
   const { role } = useAuth();
@@ -317,7 +323,7 @@ export default function MLPredictionsDashboard() {
                       <li>Tempo desde última manutenção</li>
                     </ul>
                     <p className="mt-3 text-xs">
-                      Versão: v1.0-lovable-ai
+                      Versão: {versoesDoModelo.length > 0 ? versoesDoModelo.join(' · ') : 'nenhuma previsão carregada'}
                     </p>
                   </div>
                 </CardContent>

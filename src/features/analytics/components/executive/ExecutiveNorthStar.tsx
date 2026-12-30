@@ -10,10 +10,11 @@ export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
   // A.9.64/A.9.84: os dois primeiros cartões traziam números fixos (15% acima
   // da média, ganho de até 4,2%, pico em 48h) sem cálculo nenhum. Agora leem
   // só o que o período mediu; sem máquina medida, o cartão não aparece.
-  const melhorMaquina = kpis.machinePerformance[0];
-  const piorMaquina = [...kpis.machinePerformance]
-    .filter(m => m.oee !== null)
-    .sort((a, b) => (a.oee ?? 0) - (b.oee ?? 0))[0];
+  // So entra na comparacao maquina com OEE medido: a lista vem na ordem do
+  // cadastro, entao o "melhor" precisa ser o maior OEE, nao o primeiro item.
+  const maquinasMedidas = kpis.machinePerformance.filter(m => m.oee !== null);
+  const melhorMaquina = [...maquinasMedidas].sort((a, b) => (b.oee ?? 0) - (a.oee ?? 0))[0];
+  const piorMaquina = [...maquinasMedidas].sort((a, b) => (a.oee ?? 0) - (b.oee ?? 0))[0];
   const tecnicaLider = kpis.techniqueDistribution[0];
   return (
     <>
@@ -118,6 +119,22 @@ export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
                 </div>
               </div>
 
+              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-start gap-4 hover:bg-emerald-500/15 transition-all duration-300">
+                <div className="h-10 w-10 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                  <Clock className="h-5 w-5 text-emerald-600" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm">Tempo de ciclo</h4>
+                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                    {kpis.averageCycleTime > 0 ? (
+                      <>Cada OS concluída levou em média <span className="text-foreground font-semibold">{kpis.averageCycleTime.toFixed(0)} min</span>, medido do início ao fim das {kpis.totalJobsCompleted.toFixed(0)} OS do período.</>
+                    ) : (
+                      <>Tempo de ciclo não medido: nenhuma OS do período tem início e fim registrados. Sem as duas marcações o sistema não estima o número.</>
+                    )}
+                  </p>
+                </div>
+              </div>
+
               <div className="p-4 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-start gap-4 hover:bg-purple-500/15 transition-all duration-300">
                 <div className="h-10 w-10 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
                   <ShieldCheck className="h-5 w-5 text-purple-600" />
@@ -125,7 +142,7 @@ export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
                 <div>
                   <h4 className="font-bold text-sm">Qualidade no período</h4>
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    Taxa de qualidade de <span className="text-foreground font-semibold">{kpis.qualityRate.toFixed(1)}%</span> e {kpis.totalPiecesLost.toFixed(0)} pe\u00e7as perdidas em {kpis.totalJobsCompleted.toFixed(0)} OS conclu\u00eddas. Indicadores calculados sobre os registros de produ\u00e7\u00e3o do per\u00edodo, n\u00e3o sobre uma proje\u00e7\u00e3o fixa.
+                    Taxa de qualidade de <span className="text-foreground font-semibold">{kpis.qualityRate.toFixed(1)}%</span> e {kpis.totalPiecesLost.toFixed(0)} peças perdidas em {kpis.totalJobsCompleted.toFixed(0)} OS concluídas. Indicadores calculados sobre os registros de produção do período, não sobre uma projeção fixa.
                   </p>
                 </div>
               </div>

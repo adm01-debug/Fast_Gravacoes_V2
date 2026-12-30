@@ -1,4 +1,5 @@
 import { logger } from "./logger";
+import { foiReportado } from "./crashReporting";
 
 /**
  * Ponte unica entre o aplicativo e o monitoramento externo (Sentry).
@@ -101,6 +102,9 @@ export function captureException(error: unknown, context: ErrorContext): void {
   const fingerprint = errorFingerprint(error, context.boundary);
   // O mesmo erro atravessa o limite da interface e o tratador global: envia uma vez.
   if (alreadySent(fingerprint)) return;
+  // O limite de erro também passa por `reportException` (crashReporting): o mesmo
+  // objeto de erro não vai duas vezes ao Sentry por canais diferentes.
+  if (foiReportado(error)) return;
 
   if (!forwarder) void loadSentry();
 

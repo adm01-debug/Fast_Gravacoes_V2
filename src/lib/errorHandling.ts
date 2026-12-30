@@ -172,6 +172,29 @@ export function categorizeError(error: unknown): ErrorCode {
 /**
  * Creates a standardized AppError from any error
  */
+
+/**
+ * Traduz o erro do banco/servidor para a mensagem em portugues mantendo o
+ * objeto original (code, originalError, contexto) para quem captura acima —
+ * o toast da mutation usa o code original, nao a mensagem traduzida.
+ */
+export function traduzirErroParaUsuario(error: unknown, context?: Record<string, unknown>): Error {
+  // Mensagem de regra de negocio ja nasce pronta para o usuario: traduzir
+  // trocaria "Nenhuma maquina foi removida" por "erro inesperado".
+  const erro = error instanceof Error ? error : new Error(String(error));
+  if (categorizeError(error) === ErrorCodes.UNKNOWN_ERROR) return erro;
+  const traduzido = createAppError(error, context);
+  const causa = error as { code?: unknown; details?: unknown; hint?: unknown } | null;
+  return Object.assign(new Error(traduzido.message), {
+    code: causa?.code,
+    details: causa?.details,
+    hint: causa?.hint,
+    severity: traduzido.severity,
+    retryable: traduzido.retryable,
+    originalError: error,
+    context,
+  });
+}
 export function createAppError(
   error: unknown,
   context?: Record<string, unknown>

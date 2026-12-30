@@ -39,6 +39,7 @@ const routeModules: Record<string, () => Promise<unknown>> = {
   '/operator-history': () => import('@/pages/OperatorHistoryPage'),
   '/inventory': () => import('@/pages/InventoryPage'),
   '/tpm': () => import('@/pages/TPMDashboard'),
+  [ROUTE_PATHS.manutencaoAutonoma]: () => import('@/pages/ManutencaoAutonomaPage'),
 };
 
 export { routeModules };

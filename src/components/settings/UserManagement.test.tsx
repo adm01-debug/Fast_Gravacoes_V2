@@ -104,6 +104,40 @@ describe('UserManagement', () => {
     );
   });
 
+  it('N60: exportar dados do titular chama export_user_data e baixa o JSON', async () => {
+    rpc.mockResolvedValue({ data: { titular_id: 'u-1', perfil: { id: 'u-1' } }, error: null });
+    const criar = vi.fn(() => 'blob:dados');
+    const revogar = vi.fn();
+    Object.assign(URL, { createObjectURL: criar, revokeObjectURL: revogar });
+    const user = userEvent.setup();
+    renderScreen();
+
+    await user.click(await screen.findByLabelText('Exportar dados pessoais de Ana Operadora'));
+
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith('export_user_data', { p_user_id: 'u-1' }));
+    await waitFor(() => expect(criar).toHaveBeenCalledTimes(1));
+    expect(revogar).toHaveBeenCalledWith('blob:dados');
+    await waitFor(() =>
+      expect(toastSuccess).toHaveBeenCalledWith('Arquivo com os dados do titular gerado.'),
+    );
+  });
+
+  it('N60: falha do servidor na exportacao mostra erro e nao baixa nada', async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: 'MFA_REQUIRED' } });
+    const criar = vi.fn(() => 'blob:dados');
+    Object.assign(URL, { createObjectURL: criar, revokeObjectURL: vi.fn() });
+    const user = userEvent.setup();
+    renderScreen();
+
+    await user.click(await screen.findByLabelText('Exportar dados pessoais de Ana Operadora'));
+
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith(expect.stringContaining('verificação em duas etapas')),
+    );
+    expect(criar).not.toHaveBeenCalled();
+    expect(toastSuccess).not.toHaveBeenCalled();
+  });
+
   it('erro do servidor nao vira mensagem de sucesso', async () => {
     rpc.mockResolvedValue({ data: null, error: { message: 'usuario nao possui vinculo ativo para desativar' } });
     const user = userEvent.setup();
