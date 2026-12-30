@@ -15,7 +15,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   showSubtitle = true 
 }) => {
   const sizes = {
-    sm: { icon: 28, fontMain: "text-xs", fontSub: "text-[9px]", gap: "gap-2" },
+    sm: { icon: 28, fontMain: "text-xs", fontSub: "text-[11px]", gap: "gap-2" },
     md: { icon: 40, fontMain: "text-sm", fontSub: "text-[10px]", gap: "gap-2.5" },
     lg: { icon: 56, fontMain: "text-lg", fontSub: "text-xs", gap: "gap-3" },
     xl: { icon: 80, fontMain: "text-2xl", fontSub: "text-sm", gap: "gap-4" },
