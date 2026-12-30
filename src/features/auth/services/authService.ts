@@ -87,12 +87,17 @@ export const AuthService = {
     }
   },
 
-  async recordLoginAttempt(email: string, success: boolean): Promise<LockoutStatus> {
+  // Etapa 058: o que impede um estranho de travar a conta alheia e a senha
+  // enviada junto com a falha — a funcao confere no Supabase Auth que ela esta
+  // mesmo errada antes de incrementar o contador. Sem a senha, a funcao
+  // recusa (400). O navegador so tem a senha de quem acabou de digitar.
+  async recordLoginAttempt(email: string, success: boolean, password?: string): Promise<LockoutStatus> {
     try {
       const { data, error } = await supabase.functions.invoke('check-login-lockout', {
         body: {
           email,
-          action: success ? 'record_success' : 'record_failure'
+          action: success ? 'record_success' : 'record_server_failure',
+          ...(success ? {} : { password }),
         }
       });
       if (error) {
