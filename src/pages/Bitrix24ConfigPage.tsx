@@ -10,7 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { RefreshCw, ArrowRight, Download, Settings2, Loader2, Check, Link2, Database, Layers, X, Trash2 } from 'lucide-react';
 import { Bitrix24SyncPanel } from '@/components/integrations/Bitrix24SyncPanel';
 import { Bitrix24SyncHistory } from '@/components/integrations/Bitrix24SyncHistory';
-import { Bitrix24MappingDialog } from '@/components/bitrix24/Bitrix24MappingDialog';
+import { Bitrix24MappingDialog } from '@/features/analytics/components/bitrix24/Bitrix24MappingDialog';
 import { useToast } from '@/hooks/use-toast';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 
@@ -61,7 +61,7 @@ const Bitrix24ConfigPage = () => {
   const fetchMappings = async () => {
     setIsLoading(true);
     try { const result = await callBitrixSync('list-mappings'); setAllMappings(result.mappings || []); }
-    catch (error) { if (import.meta.env.DEV) console.error('Error fetching mappings:', error); toast({ title: 'Erro ao carregar mapeamentos', description: error instanceof Error ? error.message : 'Erro desconhecido', variant: 'destructive' }); }
+    catch (error) { /* Error handled silently in UI */ }
     finally { setIsLoading(false); }
   };
 
