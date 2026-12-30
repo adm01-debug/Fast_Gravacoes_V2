@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -13,8 +12,9 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Activity, AlertTriangle, Clock, Database, RefreshCw, Zap,
-  Trash2, CalendarIcon, Layout, Monitor, Bug
+  Trash2, Download, FileText, CalendarIcon, Layout, Monitor, Bug
 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { TelemetryCharts } from "@/features/admin/components/telemetry/TelemetryCharts";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -121,7 +121,7 @@ export default function AdminTelemetriaPage() {
     return { from: new Date(now.getTime() - offset).toISOString(), to };
   };
 
-  const { data: queryRows = [], refetch: refetchQueries } = useQuery<TelemetryRow[]>({
+  const { data: queryRows = [], isLoading: isLoadingQueries, refetch: refetchQueries } = useQuery<TelemetryRow[]>({
     queryKey: ["query-telemetry", severityFilter, timeFilter, customDateFrom?.toISOString(), customDateTo?.toISOString()],
     queryFn: async () => {
       const { from, to } = getTimeThreshold();
@@ -142,12 +142,12 @@ export default function AdminTelemetriaPage() {
         logger.error('Falha ao buscar telemetria de queries', error, 'AdminTelemetria');
         throw error;
       }
-      return data ?? [];
+      return (data as unknown as TelemetryRow[]) || [];
     },
     refetchInterval: realtimeEnabled ? 10000 : false, // Auto-refresh every 10s if realtime is enabled
   });
 
-  const { data: performanceRows = [], refetch: refetchPerf } = useQuery<PerformanceTrace[]>({
+  const { data: performanceRows = [], isLoading: isLoadingPerf, refetch: refetchPerf } = useQuery<PerformanceTrace[]>({
     queryKey: ["performance-telemetry", timeFilter, customDateFrom?.toISOString(), customDateTo?.toISOString()],
     queryFn: async () => {
       const { from, to } = getTimeThreshold();
@@ -168,7 +168,7 @@ export default function AdminTelemetriaPage() {
     enabled: activeTab === "performance",
   });
 
-  const { data: errorRows = [], refetch: refetchErrors } = useQuery<ErrorLog[]>({
+  const { data: errorRows = [], isLoading: isLoadingErrors, refetch: refetchErrors } = useQuery<ErrorLog[]>({
     queryKey: ["error-logs", timeFilter, customDateFrom?.toISOString(), customDateTo?.toISOString()],
     queryFn: async () => {
       const { from, to } = getTimeThreshold();
@@ -562,8 +562,8 @@ export default function AdminTelemetriaPage() {
                             <div className="flex items-center justify-between text-[10px]">
                               <span className="font-mono text-muted-foreground truncate max-w-[300px]">{err.url}</span>
                               <Button variant="link" size="sm" className="h-auto p-0 text-[10px] font-bold" onClick={() => {
-                                logger.info('Error log metadata inspected', err.metadata, 'AdminTelemetriaPage');
-                                toast.info('Metadata registrado nos logs para depuração');
+                                console.log('Metadata:', err.metadata);
+                                toast.info('Metadata logado no console para depuração');
                               }}>
                                 Ver Metadata
                               </Button>
