@@ -198,7 +198,7 @@ export function PermissionGate({
 
   if (isPermissionLoading) return null;
 
-  let hasAccess: boolean;
+  let hasAccess = false;
 
   if (permission) {
     hasAccess = hasPermission(permission);
