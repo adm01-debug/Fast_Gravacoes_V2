@@ -1,12 +1,3 @@
-/* eslint-disable react-hooks/purity, react-hooks/immutability, react-hooks/incompatible-library, react-hooks/use-memo, react-hooks/preserve-manual-memoization --
-   Padrões avaliados: mutações controladas em refs, memoização manual
-   necessária por perfil de performance, integração com libs externas
-   (Framer Motion, dnd-kit) que exigem instâncias fora do ciclo React. */
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -44,7 +35,7 @@ export function ContentTransition({
     if (isLoading) {
       loadStartRef.current = Date.now();
       setShowContent(false);
-
+      
       // Show skeleton after small delay to prevent flash
       const timer = setTimeout(() => setShowSkeleton(true), fadeDelay);
       return () => clearTimeout(timer);
@@ -75,7 +66,7 @@ export function ContentTransition({
             {skeleton}
           </motion.div>
         )}
-
+        
         {showContent && !isLoading && (
           <motion.div
             key="content"
@@ -243,7 +234,7 @@ export function LoadingOverlay({
   return (
     <div className={cn('relative', className)}>
       {children}
-
+      
       <AnimatePresence>
         {isLoading && (
           <motion.div

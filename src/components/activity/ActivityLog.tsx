@@ -1,7 +1,3 @@
-/* eslint-disable react-hooks/purity, react-hooks/immutability, react-hooks/incompatible-library, react-hooks/use-memo, react-hooks/preserve-manual-memoization --
-   Padrões avaliados: mutações controladas em refs, memoização manual
-   necessária por perfil de performance, integração com libs externas
-   (Framer Motion, dnd-kit) que exigem instâncias fora do ciclo React. */
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,8 +22,36 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
-import { type ActivityType, type ActivityLogEntry } from "@/features/admin";
 
+type ActivityType = 
+  | "create" 
+  | "update" 
+  | "delete" 
+  | "view" 
+  | "login" 
+  | "logout"
+  | "settings"
+  | "error"
+  | "success"
+  | "warning";
+
+interface ActivityLogEntry {
+  id: string;
+  type: ActivityType;
+  title: string;
+  description?: string;
+  user?: {
+    name: string;
+    avatar?: string;
+  };
+  timestamp: Date;
+  metadata?: Record<string, any>;
+  changes?: {
+    field: string;
+    from?: string;
+    to?: string;
+  }[];
+}
 
 interface ActivityLogProps {
   entries: ActivityLogEntry[];
@@ -168,15 +192,6 @@ function ActivityEntry({ entry, index }: { entry: ActivityLogEntry; index: numbe
           entry.changes && entry.changes.length > 0 && "cursor-pointer hover:bg-muted/50"
         )}
         onClick={() => entry.changes && setIsExpanded(!isExpanded)}
-        onKeyDown={(e) => {
-          if (entry.changes && (e.key === "Enter" || e.key === " ")) {
-            e.preventDefault();
-            setIsExpanded(!isExpanded);
-          }
-        }}
-        role={entry.changes && entry.changes.length > 0 ? "button" : undefined}
-        tabIndex={entry.changes && entry.changes.length > 0 ? 0 : undefined}
-        aria-expanded={isExpanded}
       >
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
@@ -234,4 +249,31 @@ function ActivityEntry({ entry, index }: { entry: ActivityLogEntry; index: numbe
   );
 }
 
-export { useActivityLog } from "@/features/admin";
+// Hook for managing activity log
+export function useActivityLog(maxEntries = 100) {
+  const [entries, setEntries] = React.useState<ActivityLogEntry[]>([]);
+
+  const addEntry = React.useCallback(
+    (entry: Omit<ActivityLogEntry, "id" | "timestamp">) => {
+      const newEntry: ActivityLogEntry = {
+        ...entry,
+        id: `activity-${Date.now()}`,
+        timestamp: new Date(),
+      };
+
+      setEntries((prev) => [newEntry, ...prev].slice(0, maxEntries));
+      return newEntry.id;
+    },
+    [maxEntries]
+  );
+
+  const clearEntries = React.useCallback(() => {
+    setEntries([]);
+  }, []);
+
+  return {
+    entries,
+    addEntry,
+    clearEntries,
+  };
+}
