@@ -4,7 +4,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Activity as ActivityIcon } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { cn } from "@/lib/utils";
-import { useDocumentVisible } from "@/hooks/useDocumentVisible";
 import {
   deriveCronStatus,
   deriveEdgeStatus,
@@ -60,8 +59,7 @@ function Metric({ label, value }: { label: string; value: number | string }) {
  * papel ativo. Mostra apenas agregados; detalhes ficam em /admin/monitoring.
  */
 export default function SystemStatusPage() {
-  const documentVisible = useDocumentVisible();
-  const { data, isLoading, error } = useSystemStatusSummary(documentVisible);
+  const { data, isLoading, error } = useSystemStatusSummary();
   const summary = data ?? null;
   const status = deriveOverallStatus(summary);
   const cronStatus = deriveCronStatus(summary);

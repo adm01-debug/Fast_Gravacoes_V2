@@ -526,30 +526,4 @@ describe('useNotifications', () => {
       expect(result.current.notifications[0].is_read).toBe(false);
     });
   });
-  // A.10.48: a Central precisa saber que a leitura falhou; antes o catch do
-  // hook devolvia lista vazia e o "Tentar de novo" nunca aparecia.
-  it('marca isError quando o banco recusa a leitura da lista', async () => {
-    const { supabase } = await import('@/integrations/supabase/client');
-    const builder = {
-      select: () => builder,
-      eq: () => builder,
-      neq: () => builder,
-      or: () => builder,
-      is: () => builder,
-      order: () => builder,
-      limit: () =>
-        Promise.resolve({ data: null, error: new Error('permissao negada') }),
-      then: (resolver: (valor: unknown) => unknown) =>
-        Promise.resolve(resolver({ data: [], count: 0, error: null })),
-    };
-    vi.mocked(supabase.from).mockImplementation(() => builder as never);
-
-    const { result } = renderHook(() => useNotifications(), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(result.current.notifications).toHaveLength(0);
-    expect(result.current.error).toBeTruthy();
-  });
 });

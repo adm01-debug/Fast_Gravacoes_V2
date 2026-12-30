@@ -200,20 +200,6 @@ export interface ContextoDeResposta {
   contractVersion?: ContractVersion;
 }
 
-/**
- * Lê uma variável de ambiente sem citar `Deno` como global.
- *
- * Este arquivo chega ao `tsc` do Quality Gate: `src/test/webhookFuzz.test.ts`
- * importa `_shared/contracts.ts`, que importa este módulo, e
- * `tsconfig.app.json` inclui `src` — então o typecheck roda aqui sem os tipos
- * do Deno e acusa `TS2304: Cannot find name 'Deno'`. O acesso por `globalThis`
- * atravessa os dois mundos: no Deno devolve o valor, no navegador, undefined.
- */
-function lerEnv(nome: string): string | undefined {
-  const g = globalThis as { Deno?: { env?: { get(n: string): string | undefined } } };
-  return g.Deno?.env?.get(nome);
-}
-
 function cabecalhos(ctx: ContextoDeResposta, versao: ContractVersion): Record<string, string> {
   const base: Record<string, string> = {
     ...ctx.corsHeaders,
@@ -224,7 +210,7 @@ function cabecalhos(ctx: ContextoDeResposta, versao: ContractVersion): Record<st
   if (versao === 1) {
     // RFC 9745: a v1 segue atendida, mas está marcada como a caminho da saída.
     base["Deprecation"] = "true";
-    const sunset = lerEnv("CONTRACT_V1_SUNSET");
+    const sunset = Deno.env.get("CONTRACT_V1_SUNSET");
     if (sunset) base["Sunset"] = sunset;
   }
   return base;
