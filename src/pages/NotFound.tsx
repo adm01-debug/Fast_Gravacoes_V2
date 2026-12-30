@@ -110,11 +110,11 @@ const NotFound = () => {
           </motion.div>
 
           <div className="space-y-2">
-            <h1 className="text-2xl md:text-3xl text-title font-bold text-foreground">
+            <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">
               Página não encontrada
             </h1>
             <p className="text-muted-foreground">
-              A página <span className="font-mono text-sm text-foreground bg-muted px-1.5 py-0.5 rounded">{location.pathname}</span> não existe.
+              A página <span className="font-mono text-sm bg-muted px-1.5 py-0.5 rounded">{location.pathname}</span> não existe.
             </p>
           </div>
 
@@ -203,10 +203,8 @@ const NotFound = () => {
             </Button>
             <Button asChild variant="gradient" className="gap-2">
               <Link to="/">
-                <span className="inline-flex items-center gap-2">
-                  <Home className="w-4 h-4" />
-                  Ir para Dashboard
-                </span>
+                <Home className="w-4 h-4" />
+                Ir para Dashboard
               </Link>
             </Button>
           </div>
