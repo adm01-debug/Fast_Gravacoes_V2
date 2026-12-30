@@ -19,6 +19,8 @@ import { AlertJobCard } from "@/components/alerts/AlertJobCard";
 import { AlertStatsGrid } from "@/components/alerts/AlertStatsGrid";
 import { JobsViewAll, BottleneckViewAll, LoadBalancingViewAll, StuckJobsViewAll } from "@/components/alerts/AlertViewAllModals";
 import { StuckJobsCard, DataIntegrityCard, BottleneckCard, LoadBalancingCard, CriticalSummaryCard } from "@/components/alerts/AlertSpecialCards";
+// Caminho direto: `@/features/admin` nao exporta o cartao de parametros.
+import { BusinessConfigCard } from "@/features/admin/components/BusinessConfigCard";
 
 type ViewAllModalType = 'jobs' | 'bottleneck' | 'loadBalancing' | 'stuckJobs' | null;
 
@@ -165,6 +167,8 @@ export default function AlertsDashboard() {
         <BottleneckCard alerts={bottleneckAlerts} onViewAll={() => setViewAllModal({ type: 'bottleneck', title: 'Previsão de Gargalos', bottleneckAlerts })} />
         <LoadBalancingCard suggestions={loadBalancingSuggestions} onViewAll={() => setViewAllModal({ type: 'loadBalancing', title: 'Desbalanceamento de Carga', loadBalancingSuggestions })} />
         <CriticalSummaryCard totalAlerts={totalAlerts} criticalJobs={alertData.delayed.length + alertData.overdue.length} criticalBottlenecks={criticalCount ?? 0} stuckCriticalCount={stuckCritical} />
+        {/* Limites que os alertas de OEE e o buffer automatico leem de business_config. */}
+        <BusinessConfigCard />
       </div>
     </div>
     </MainLayout>
