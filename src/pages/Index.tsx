@@ -9,7 +9,6 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { DraggableWidget } from '@/components/dashboard/DraggableWidget';
 import { DashboardEditControls } from '@/components/dashboard/DashboardEditControls';
 import { SortableWidgetSection } from '@/components/dashboard/SortableWidgetSection';
-import { DailySummaryCard } from '@/components/notifications/DailySummaryCard';
 import { Badge } from '@/components/ui/badge';
 import { 
   Calendar, 
@@ -195,7 +194,7 @@ const Index = () => {
                 value={stats.delayed.toString()}
                 subtitle={stats.delayed > 0 ? "Atenção necessária" : "Tudo em dia"}
                 icon={AlertTriangle}
-                variant="orange"
+                variant="purple"
                 className="stagger-4"
               />
             </>
@@ -217,10 +216,7 @@ const Index = () => {
           </div>
 
           {/* Right - Sidebar widgets */}
-          <div className="xl:col-span-2 space-y-6">
-            {/* Daily Summary Card - visible to all */}
-            <DailySummaryCard />
-            
+          <div className="xl:col-span-2">
             <SortableWidgetSection
               widgets={sidebarWidgets}
               section="sidebar"
