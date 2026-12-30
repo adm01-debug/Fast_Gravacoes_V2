@@ -3,7 +3,7 @@
 // camera, Supabase e estado React). Aqui fica so a decisao "o que este texto
 // quer dizer", que da para exercitar caso a caso.
 
-export type QrPayloadKind = 'operator_badge' | 'inventory' | 'job_id' | 'job_order' | 'invalid';
+export type QrPayloadKind = 'operator_badge' | 'inventory' | 'lot' | 'job_id' | 'job_order' | 'invalid';
 
 export interface QrPayload {
   kind: QrPayloadKind;
@@ -21,6 +21,7 @@ const idFromQuery = (text: string, key: 'j' | 'q'): string | null => {
  * Formatos aceitos:
  * - JSON `{"type":"operator_badge","id":...}` (cracha de operador)
  * - JSON `{"type":"inventory","id":...}` (etiqueta de estoque)
+ * - JSON `{"type":"LOT","id":...}` (etiqueta de lote, gerada por LotQRCode)
  * - JSON `{"type":"job","id":...}` (formato legado)
  * - URL `${origin}/track?q=<pedido>&j=<jobId>` (JobQRCode) — `j=` vence `q=`
  *   porque identifica o job exato, enquanto `order_number` pode repetir.
@@ -36,6 +37,9 @@ export function parseQrPayload(decodedText: string): QrPayload {
     }
     if (data?.type === 'inventory' && data.id) {
       return { kind: 'inventory', id: data.id };
+    }
+    if (data?.type === 'LOT' && data.id) {
+      return { kind: 'lot', id: data.id };
     }
     if (data?.type === 'job' && data.id) {
       return { kind: 'job_id', id: data.id };

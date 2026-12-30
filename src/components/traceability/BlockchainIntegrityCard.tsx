@@ -66,7 +66,7 @@ export function BlockchainIntegrityCard() {
               </p>
             </div>
             {semHash > 0 && (
-              <Badge variant="outline" className="text-[9px]">
+              <Badge variant="outline" className="text-[11px]">
                 {semHash} registro(s) do lote sem hash — anteriores à trilha encadeada
               </Badge>
             )}
