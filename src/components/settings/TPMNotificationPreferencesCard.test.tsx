@@ -46,10 +46,10 @@ describe('TPMNotificationPreferencesCard', () => {
   it('grava a preferencia desligada para os avisos disparados fora do React', async () => {
     render(<TPMNotificationPreferencesCard />);
 
-    fireEvent.click(screen.getByRole('switch', { name: 'Manutenção atrasada' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Manutencao atrasada' }));
 
     await waitFor(() => expect(lerSalvo().overdueMaintenance).toBe(false));
-    expect(screen.getByRole('switch', { name: 'Manutenção atrasada' })).toHaveAttribute('data-state', 'unchecked');
+    expect(screen.getByRole('switch', { name: 'Manutencao atrasada' })).toHaveAttribute('data-state', 'unchecked');
     // As outras continuam ligadas: desligar uma nao afeta as demais
     expect(lerSalvo().upcomingMaintenance).toBe(true);
     expect(lerSalvo().criticalAlerts).toBe(true);
@@ -60,8 +60,8 @@ describe('TPMNotificationPreferencesCard', () => {
 
     render(<TPMNotificationPreferencesCard />);
 
-    expect(screen.getByRole('switch', { name: 'Manutenção atrasada' })).toHaveAttribute('data-state', 'unchecked');
-    expect(screen.getByRole('switch', { name: 'Som nos avisos críticos' })).toHaveAttribute('data-state', 'unchecked');
-    expect(screen.getByRole('switch', { name: 'Manutenção vencendo' })).toHaveAttribute('data-state', 'checked');
+    expect(screen.getByRole('switch', { name: 'Manutencao atrasada' })).toHaveAttribute('data-state', 'unchecked');
+    expect(screen.getByRole('switch', { name: 'Som nos avisos criticos' })).toHaveAttribute('data-state', 'unchecked');
+    expect(screen.getByRole('switch', { name: 'Manutencao vencendo' })).toHaveAttribute('data-state', 'checked');
   });
 });
