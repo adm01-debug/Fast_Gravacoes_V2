@@ -13,6 +13,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { DbJob } from '@/features/jobs';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
+import { jobsService } from '@/features/jobs/services/jobsService';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
@@ -217,12 +218,10 @@ export function ProductionRegistrationModal({
       // SANITIZAR: garantir que apenas campos permitidos sejam enviados
       const sanitizedPayload = sanitizeOperatorPayload(rawPayload);
 
-      const { error } = await supabase
-        .from('jobs')
-        .update(sanitizedPayload)
-        .eq('id', job.id);
-
-      if (error) throw error;
+      // Etapa 048 (RN-01): a finalizacao vai pelo servico, que valida a
+      // transicao contra o status real do banco; um update so para o payload.
+      const { status: _statusIgnorado, ...semStatus } = sanitizedPayload;
+      await jobsService.update(job.id, { ...semStatus, status: 'finished' } as Parameters<typeof jobsService.update>[1]);
 
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
