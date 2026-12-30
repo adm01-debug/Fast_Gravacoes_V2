@@ -1,15 +1,15 @@
-import { useMemo } from 'react';
+import { useMemo, memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useOperatorDashboardData } from '@/hooks/useOperatorDashboardData';
-import { Cpu, Play, Pause, Clock, CheckCircle2, Zap, BrainCircuit, User } from 'lucide-react';
-import { useMLPredictions } from '@/hooks/useMLPredictions';
+import { useOperatorDashboardData } from '@/features/production';
+import { Cpu, Play, Clock, Zap, BrainCircuit, User } from 'lucide-react';
+import { useMLPredictions } from '@/features/analytics/hooks/useMLPredictions';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { differenceInMinutes } from 'date-fns';
-import { useOperatorPresence } from '@/hooks/useOperatorPresence';
+import { useOperatorPresence } from '@/features/production';
 import { useOperatorMachines } from '@/features/production';
 import { useOperators } from '@/features/production';
 
@@ -39,7 +39,7 @@ interface MachineStatus {
   };
 }
 
-export function LiveMachineStatusPanel() {
+export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
   const { jobs, machines, isLoading: loadingDash, getTechniqueById } = useOperatorDashboardData();
   const { predictions, getRiskLevel } = useMLPredictions();
   const { isOnline } = useOperatorPresence();
@@ -51,10 +51,10 @@ export function LiveMachineStatusPanel() {
   const machineStatuses = useMemo<MachineStatus[]>(() => {
     if (!machines || !jobs) return [];
 
-    return machines.map(machine => {
+    return machines.map((machine) => {
       const technique = getTechniqueById(machine.technique_id);
-      const activeJob = jobs.find(j => j.machine_id === machine.id && j.status === 'production');
-      const pausedJob = jobs.find(j => j.machine_id === machine.id && j.status === 'paused');
+      const activeJob = jobs.find((j) => j.machine_id === machine.id && j.status === 'production');
+      const pausedJob = jobs.find((j) => j.machine_id === machine.id && j.status === 'paused');
       const currentJob = activeJob || pausedJob;
 
       // Find assigned operator
@@ -114,7 +114,7 @@ export function LiveMachineStatusPanel() {
     <Card className="glass-card">
       <CardHeader className="pb-2 pt-3 px-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-display flex items-center gap-2">
+          <CardTitle className="text-sm text-title flex items-center gap-2">
             <Cpu className="h-4 w-4 text-primary animate-float" />
             <span className="gradient-text font-black uppercase tracking-tighter">Status das Máquinas 12/10</span>
           </CardTitle>
@@ -164,20 +164,35 @@ export function LiveMachineStatusPanel() {
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <div className="flex items-center">
-                              <BrainCircuit className={cn(
-                                "h-3 w-3",
-                                getRiskLevel(predictions.find(p => p.machine_id === machine.machineId)!.risk_score).color === 'destructive' ? 'text-red-400 animate-pulse' : 'text-primary/70'
-                              )} />
+                              {(() => {
+                                const pred = predictions.find(p => p.machine_id === machine.machineId);
+                                const score = pred?.risk_score ?? 0;
+                                return (
+                                  <BrainCircuit className={cn(
+                                    "h-3 w-3",
+                                    getRiskLevel(score).color === 'destructive' ? 'text-red-400 animate-pulse' : 'text-primary/70'
+                                  )} />
+                                );
+                              })()}
                             </div>
                           </TooltipTrigger>
                           <TooltipContent className="glass-card">
-                            <p className="text-xs font-bold">Saúde Preditiva (ML): {100 - predictions.find(p => p.machine_id === machine.machineId)!.risk_score}%</p>
-                            <p className="text-[10px] text-muted-foreground">{getRiskLevel(predictions.find(p => p.machine_id === machine.machineId)!.risk_score).label} risco de falha</p>
+                            {(() => {
+                              const pred = predictions.find(p => p.machine_id === machine.machineId);
+                              const score = pred?.risk_score ?? 0;
+                              return (
+                                <>
+                                  <p className="text-xs font-bold">Saúde Preditiva (ML): {100 - score}%</p>
+                                  <p className="text-[10px] text-muted-foreground">{getRiskLevel(score).label} risco de falha</p>
+                                </>
+                              );
+                            })()}
                           </TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
                     )}
                   </div>
+
                   <div className="flex gap-1">
                     {machine.status === 'producing' && (
                       <Badge className="bg-green-500/20 text-green-400 border-green-500/50 text-[9px] px-1.5 h-4 font-bold uppercase">
@@ -278,5 +293,5 @@ export function LiveMachineStatusPanel() {
       </CardContent>
     </Card>
   );
-}
+});
 
