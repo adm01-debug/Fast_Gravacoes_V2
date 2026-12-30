@@ -23,7 +23,7 @@ describe('jobStateMachine', () => {
     });
 
     it('permite cancelamento a partir de qualquer estado não-terminal', () => {
-      const nonTerminal = ['queue', 'scheduled', 'ready', 'production', 'paused', 'delayed', 'rework', 'buffer'] as const;
+      const nonTerminal = ['queue', 'scheduled', 'ready', 'production', 'paused', 'delayed', 'rework'] as const;
       for (const s of nonTerminal) {
         expect(canTransition(s, 'cancelled')).toBe(true);
       }
@@ -34,16 +34,29 @@ describe('jobStateMachine', () => {
       expect(canTransition('cancelled', 'production')).toBe(false);
     });
 
-    it('finished só permite avançar para packaging (fluxo de embalagem)', () => {
-      expect(getValidTransitions('finished')).toEqual(['packaging']);
-      expect(canTransition('finished', 'packaging')).toBe(true);
+    it('finished é terminal: nem packaging segue depois dele (Etapa 109)', () => {
+      expect(getValidTransitions('finished')).toEqual([]);
+      expect(canTransition('finished', 'packaging')).toBe(false);
     });
 
-    it('packaging pode finalizar, retrabalhar ou cancelar', () => {
-      expect(canTransition('packaging', 'finished')).toBe(true);
-      expect(canTransition('packaging', 'rework')).toBe(true);
-      expect(canTransition('packaging', 'cancelled')).toBe(true);
-      expect(canTransition('packaging', 'queue')).toBe(false);
+    it('buffer e packaging não são destino de nenhum status (Etapa 109)', () => {
+      const todos = [
+        'queue', 'scheduled', 'ready', 'production', 'paused',
+        'delayed', 'rework', 'finished', 'cancelled', 'buffer', 'packaging',
+      ] as const;
+      for (const from of todos) {
+        expect(canTransition(from, 'buffer')).toBe(false);
+        expect(canTransition(from, 'packaging')).toBe(false);
+      }
+    });
+
+    it('buffer e packaging não são origem de nenhuma transição (Etapa 109)', () => {
+      expect(getValidTransitions('buffer')).toEqual([]);
+      expect(getValidTransitions('packaging')).toEqual([]);
+      expect(canTransition('buffer', 'ready')).toBe(false);
+      expect(canTransition('buffer', 'cancelled')).toBe(false);
+      expect(canTransition('packaging', 'finished')).toBe(false);
+      expect(canTransition('packaging', 'cancelled')).toBe(false);
     });
 
     it('production pode pausar, atrasar, retrabalhar ou finalizar', () => {
@@ -61,7 +74,13 @@ describe('jobStateMachine', () => {
 
     it('lança mensagem clara em transição inválida', () => {
       expect(() => assertTransition('finished', 'queue')).toThrow(/Transição inválida/);
-      expect(() => assertTransition('finished', 'queue')).toThrow(/packaging/);
+      expect(() => assertTransition('finished', 'queue')).toThrow(/nenhuma \(estado terminal\)/);
+    });
+
+    it('recusa transição para buffer e para packaging (Etapa 109)', () => {
+      expect(() => assertTransition('finished', 'packaging')).toThrow(/"finished" → "packaging"/);
+      expect(() => assertTransition('production', 'packaging')).toThrow(/Transição inválida/);
+      expect(() => assertTransition('ready', 'buffer')).toThrow(/Transição inválida/);
     });
 
     it('mensagem lista transições válidas disponíveis', () => {
