@@ -292,7 +292,7 @@ export function ChatArea({
           </div>
           <div className="flex items-center gap-2">
             {selectedConversationId && messages.length > 0 && (
-                <Button size="icon" variant="ghost" className="hover:text-primary transition-colors" onClick={() => setMessageSearchActive(true)}>
+                <Button size="icon" variant="ghost" className="hover:text-primary transition-colors" onClick={() => setMessageSearchActive(true)} aria-label="Buscar">
                   <Search className="h-4 w-4" />
                 </Button>
             )}

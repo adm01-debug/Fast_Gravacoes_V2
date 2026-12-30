@@ -11,7 +11,9 @@ describe('assistente tecnico avisa quando perde a rede', () => {
   it('usa o status real da conexao em vez de afirmar Online fixo', () => {
     expect(pagina).toContain('useNetworkStatus');
     expect(pagina).toContain('isOnline ? "Status: Online" : "Status: Offline"');
-    expect(pagina).toContain('isOnline ? "Sincronizado com SPC" : "Sem conexao com o servidor"');
+    // A.11.47: "Sincronizado com SPC" era afirmacao fixa sem checagem real.
+    expect(pagina).not.toContain('Sincronizado com SPC');
+    expect(pagina).toContain('Conexão com a internet ativa');
   });
 
   it('monta o OfflineOverlay com botao de tentar novamente', () => {

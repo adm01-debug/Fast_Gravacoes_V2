@@ -39,7 +39,7 @@ export function DailySummaryCard() {
                 Ativar alertas
               </Button>
             )}
-            <Button variant="ghost" size="icon" onClick={manualRefresh} disabled={isLoading}>
+            <Button variant="ghost" size="icon" onClick={manualRefresh} disabled={isLoading} aria-label="Atualizar">
               <RefreshCw className={`h-3 w-3 ${isLoading ? 'animate-spin' : ''}`} />
             </Button>
           </div>
