@@ -1,8 +1,8 @@
-import React, { Suspense, lazy, useState, useEffect, useRef, useMemo } from "react";
+import React, { Suspense, lazy, useState, useEffect } from "react";
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import { type AppRole } from "@/features/auth";
+import { type AppRole } from "@/contexts/AuthContext";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { useRoutePrefetch } from "@/hooks/useRoutePrefetch";
 import {
@@ -66,7 +66,6 @@ const AuditTrailPage = lazy(() => import("@/pages/AuditTrailPage"));
 const DigitalTwin = lazy(() => import("@/pages/DigitalTwin"));
 const LogisticsPage = lazy(() => import("@/pages/LogisticsPage"));
 const PublicTrackingPage = lazy(() => import("@/pages/PublicTrackingPage"));
-const SimulationDashboard = lazy(() => import("@/pages/SimulationDashboard"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 // Helper to determine transition direction based on path depth
@@ -127,7 +126,6 @@ export function AnimatedRoutes() {
   
   useRoutePrefetch();
 
-  // Optimized navigation direction update
   useEffect(() => {
     if (location.pathname !== prevPath) {
       const newDirection = getNavigationDirection(prevPath, location.pathname);
@@ -215,7 +213,6 @@ export function AnimatedRoutes() {
         <Route path="/master-api" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MasterAPIPage /></ProtectedPage>} />
         <Route path="/code-quality" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><CodeQualityDashboard /></ProtectedPage>} />
         <Route path="/admin/telemetria" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><AdminTelemetriaPage /></ProtectedPage>} />
-        <Route path="/simulation" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SimulationDashboard /></ProtectedPage>} />
 
         {/* Kiosk */}
         <Route path="/kiosk" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><KioskPage /></ProtectedPage>} />
