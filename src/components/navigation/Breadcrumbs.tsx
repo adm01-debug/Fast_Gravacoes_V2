@@ -72,7 +72,6 @@ const routeLabels: Record<string, string> = {
   'assistant': 'Assistente Técnico',
   'knowledge': 'Base de Conhecimento',
   'design-system': 'Design System',
-  'code-quality': 'Qualidade de Código',
   'integrations': 'Integrações',
   'bitrix24': 'Bitrix24',
   'install': 'Instalar App',

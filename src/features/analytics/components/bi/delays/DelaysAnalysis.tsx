@@ -31,6 +31,7 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
             variant="ghost"
             size="icon"
             className="h-8 w-8 text-muted-foreground hover:text-primary"
+            aria-label="Exportar atrasos em CSV"
             onClick={() => onExport('csv', 'Analise_Atrasos')}
           >
             <FileSpreadsheet className="h-4 w-4" />
@@ -39,6 +40,7 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
             variant="ghost"
             size="icon"
             className="h-8 w-8 text-muted-foreground hover:text-primary"
+            aria-label="Exportar atrasos em PDF"
             onClick={() => onExport('pdf', 'Analise_Atrasos')}
           >
             <FileText className="h-4 w-4" />
@@ -64,7 +66,11 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
                 <TableBody>
                   {delayedJobs.length > 0 ? (
                     delayedJobs.map((job: Job) => (
-                      <TableRow key={job.id} className="border-white/5 hover:bg-white/5 cursor-pointer" >
+                      <TableRow
+                        key={job.id}
+                        className="border-white/5 hover:bg-white/5 cursor-pointer"
+                        onClick={() => navigate(`/alerts?focus=${job.id}`)}
+                      >
                         <TableCell className="text-xs font-medium">
                           {job.order_number || `OS-${job.id.slice(0, 5)}`}
                           <div className="text-[10px] text-muted-foreground">{job.product_name}</div>
