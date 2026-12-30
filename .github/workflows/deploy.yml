@@ -40,7 +40,7 @@ jobs:
 
       - name: Check for secrets in code
         # Pinned to v3 tag for supply-chain safety.
-        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
+        uses: trufflesecurity/trufflehog@3bd2b5887eb0efb8fa18bfd1d296032924e4ffdc # v3.99.9
         with:
           path: ./
           # Fallback to HEAD~1 for workflow_dispatch (github.event.before is empty)
@@ -139,10 +139,7 @@ jobs:
             exit 1
           fi
 
-          # --include-all: migrations cujo timestamp fica atrás da última
-          # aplicada no remoto (mergeadas fora de ordem cronológica) passam
-          # a ser aplicadas em vez de travar o pipeline indefinidamente.
-          supabase db push --dry-run --include-all --remote="$SUPABASE_PROJECT_ID"
+          supabase db push --dry-run --remote="$SUPABASE_PROJECT_ID"
 
   # Migrations apply before functions deploy — a function expecting a new
   # column/table that hasn't landed yet would error on live traffic during
@@ -171,7 +168,7 @@ jobs:
           : "${SUPABASE_ACCESS_TOKEN:?SUPABASE_ACCESS_TOKEN não configurado}"
           : "${SUPABASE_PROJECT_ID:?SUPABASE_PROJECT_ID não configurado}"
           : "${SUPABASE_DB_PASSWORD:?SUPABASE_DB_PASSWORD não configurado}"
-          supabase db push --include-all --remote="$SUPABASE_PROJECT_ID" --yes
+          supabase db push --remote="$SUPABASE_PROJECT_ID" --yes
 
   deploy-edge-functions:
     name: Deploy Edge Functions
