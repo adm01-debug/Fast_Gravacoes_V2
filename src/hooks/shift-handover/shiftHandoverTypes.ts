@@ -1,5 +1,3 @@
-import { currentShift, shiftLabels } from './shiftSchedule';
-
 export interface ShiftHandover {
   id: string;
   shift_date: string;
@@ -81,17 +79,15 @@ export interface ChecklistTemplate {
   updated_at: string;
 }
 
-// A.8.72: os horários deixaram de ser constantes fixas. A fonte única passou a
-// ser `business_config.shift_schedule` (editável), lida por `useShiftSchedule`;
-// estes atalhos só existem para quem não tem a config em mãos e delegam ao
-// mesmo módulo de normalização.
-export const SHIFT_TYPE_LABELS = shiftLabels();
+export const SHIFT_TYPE_LABELS = {
+  morning: 'Manhã (06:00 - 14:00)',
+  afternoon: 'Tarde (14:00 - 22:00)',
+  night: 'Noite (22:00 - 06:00)'
+};
 
-export {
-  DEFAULT_SHIFT_SCHEDULE as SHIFT_HOUR_BOUNDS,
-  shiftOfHour as shiftTypeOfHour,
-} from './shiftSchedule';
-
-export function getCurrentShiftType(schedule?: Parameters<typeof currentShift>[0]): 'morning' | 'afternoon' | 'night' {
-  return currentShift(schedule);
+export function getCurrentShiftType(): 'morning' | 'afternoon' | 'night' {
+  const hour = new Date().getHours();
+  if (hour >= 6 && hour < 14) return 'morning';
+  if (hour >= 14 && hour < 22) return 'afternoon';
+  return 'night';
 }

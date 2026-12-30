@@ -4,10 +4,9 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { Moon, RefreshCw, Database, Shield, Palette, AlertTriangle, HelpCircle, Vibrate, Keyboard, Contrast } from 'lucide-react';
-import { restartOnboarding } from '@/components/onboarding/onboardingStorage';
-import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
-import { useUserPreferences } from '@/contexts/UserPreferencesContext';
+import { Moon, RefreshCw, Database, Shield, Palette, AlertTriangle, HelpCircle } from 'lucide-react';
+import { restartOnboarding } from '@/components/onboarding/SystemOnboarding';
+import { useTheme } from 'next-themes';
 import { AutoThemeToggle } from '@/components/settings/AutoThemeToggle';
 import { useMemo, useState } from 'react';
 import {
@@ -16,8 +15,6 @@ import {
 import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
 import { toast } from 'sonner';
 import { useSystemHealth } from './useSystemStatus';
-import { ShiftScheduleCard } from './ShiftScheduleCard';
-import { PricePerPieceCard } from './PricePerPieceCard';
 
 interface SettingsGeneralTabProps {
   settings: { autoRefresh: boolean };
@@ -26,7 +23,6 @@ interface SettingsGeneralTabProps {
 
 export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGeneralTabProps) {
   const { theme, setTheme } = useTheme();
-  const { preferences, updatePreference } = useUserPreferences();
   const health = useSystemHealth();
   const { getConfig, updateConfig, isUpdating } = useBusinessConfig();
   const thresholdsSalvos = getConfig<unknown>('bottleneck_thresholds', null);
@@ -84,63 +80,20 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label htmlFor="config-tema-escuro" className="flex items-center gap-2"><Moon className="h-4 w-4" />Tema Escuro</Label>
+              <Label className="flex items-center gap-2"><Moon className="h-4 w-4" />Tema Escuro</Label>
               <p className="text-sm text-muted-foreground">Alterna entre modo claro e escuro</p>
             </div>
-            <Switch id="config-tema-escuro" checked={theme === 'dark'} onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')} aria-label="Tema Escuro" />
+            <Switch checked={theme === 'dark'} onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')} />
           </div>
           <Separator />
           <AutoThemeToggle compact />
           <Separator />
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label htmlFor="config-atualizacao-automatica" className="flex items-center gap-2"><RefreshCw className="h-4 w-4" />Atualização Automática</Label>
+              <Label className="flex items-center gap-2"><RefreshCw className="h-4 w-4" />Atualização Automática</Label>
               <p className="text-sm text-muted-foreground">Atualizar dados em tempo real</p>
             </div>
-            <Switch id="config-atualizacao-automatica" aria-label="Atualização Automática" checked={settings.autoRefresh} onCheckedChange={(checked) => onSettingChange('autoRefresh', checked)} />
-          </div>
-          <Separator />
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <Label htmlFor="config-vibracao" className="flex items-center gap-2"><Vibrate className="h-4 w-4" />Vibração ao tocar</Label>
-              <p className="text-sm text-muted-foreground">Resposta tátil nos botões (só em celular compatível)</p>
-            </div>
-            <Switch
-              id="config-vibracao"
-              aria-label="Vibração ao tocar"
-              checked={preferences.hapticEnabled}
-              onCheckedChange={(checked) => updatePreference('hapticEnabled', checked)}
-            />
-          </div>
-          <Separator />
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <Label htmlFor="config-atalhos" className="flex items-center gap-2"><Keyboard className="h-4 w-4" />Atalhos de teclado</Label>
-              <p className="text-sm text-muted-foreground">
-                Teclas rápidas de navegação e ação (a ajuda com ? continua funcionando)
-              </p>
-            </div>
-            <Switch
-              id="config-atalhos"
-              aria-label="Atalhos de teclado"
-              checked={preferences.shortcutsEnabled}
-              onCheckedChange={(checked) => updatePreference('shortcutsEnabled', checked)}
-            />
-          </div>
-          <Separator />
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <Label htmlFor="config-alto-contraste" className="flex items-center gap-2"><Contrast className="h-4 w-4" />Alto contraste</Label>
-              <p className="text-sm text-muted-foreground">
-                Bordas e textos mais fortes para leitura em tela com muita luz
-              </p>
-            </div>
-            <Switch
-              id="config-alto-contraste"
-              aria-label="Alto contraste"
-              checked={preferences.highContrastEnabled}
-              onCheckedChange={(checked) => updatePreference('highContrastEnabled', checked)}
-            />
+            <Switch checked={settings.autoRefresh} onCheckedChange={(checked) => onSettingChange('autoRefresh', checked)} />
           </div>
           <Separator />
           <div className="flex items-center justify-between">
@@ -173,7 +126,7 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
         <CardContent className="space-y-8">
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <Label htmlFor="config-aviso-carga" className="text-xs font-bold uppercase tracking-wider text-warning/80">
+              <Label className="text-xs font-bold uppercase tracking-wider text-warning/80">
                 Aviso de Carga (Médio)
               </Label>
               <span className="text-sm font-mono font-bold bg-warning/10 text-warning px-2 py-0.5 rounded">
@@ -181,7 +134,6 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
               </span>
             </div>
             <Slider
-              id="config-aviso-carga"
               value={[warningValue]}
               min={50}
               max={criticalValue - 5}
@@ -193,7 +145,7 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
 
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <Label htmlFor="config-alerta-critico" className="text-xs font-bold uppercase tracking-wider text-red-500/80">
+              <Label className="text-xs font-bold uppercase tracking-wider text-red-500/80">
                 Alerta Crítico (Alto)
               </Label>
               <span className="text-sm font-mono font-bold bg-red-500/10 text-red-500 px-2 py-0.5 rounded">
@@ -201,7 +153,6 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
               </span>
             </div>
             <Slider
-              id="config-alerta-critico"
               value={[criticalValue]}
               min={warningValue + 5}
               max={100}
@@ -220,11 +171,6 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
           </Button>
         </CardContent>
       </Card>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <ShiftScheduleCard />
-        <PricePerPieceCard />
-      </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="glass-card">
