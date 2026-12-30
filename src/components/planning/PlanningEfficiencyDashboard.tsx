@@ -8,9 +8,10 @@ import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
-  BarChart3, Target, Zap, Clock, 
+  BarChart3, Target, Zap, Clock, TrendingUp,
   ArrowUpRight, AlertTriangle, Sparkles, ChevronDown, ChevronUp, Activity,
-  LayoutGrid, BrainCircuit} from 'lucide-react';
+  LayoutGrid, BrainCircuit, History
+} from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
 import { useSmartSequencingWithActions } from '@/features/jobs';
 import { useLoadBalancingWithActions } from '@/features/analytics/hooks/useLoadBalancingWithActions';
