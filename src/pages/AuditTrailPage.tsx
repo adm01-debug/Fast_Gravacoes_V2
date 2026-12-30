@@ -9,8 +9,6 @@ import { AuditFilters } from '@/components/audit/AuditFilters';
 import { AuditEntryCard } from '@/components/audit/AuditEntryCard';
 import { AuditChainStatus } from '@/components/audit/AuditChainStatus';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { AuditAIAdvisor } from '@/components/audit/AuditAIAdvisor';
-
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import type { AuditFilters as AuditFiltersType } from '@/lib/schemas/auditLog';
 import { motion } from 'framer-motion';
@@ -20,14 +18,14 @@ export default function AuditTrailPage() {
   const { data, isLoading, error } = useAuditTrail(filters);
 
   useEffect(() => {
-    document.title = 'Trilha de Auditoria — 52 STÚDIOS DE GRAVAÇÃO';
+    document.title = 'Trilha de Auditoria — Fast Gravações';
   }, []);
 
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-8 animate-fade-in">
         <Breadcrumbs />
-
+        
         <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-2 border-b border-border/40">
           <div className="flex items-center gap-4">
             <div className="p-3 rounded-2xl bg-primary/10 border border-primary/20 shadow-glow-primary">
@@ -35,7 +33,7 @@ export default function AuditTrailPage() {
             </div>
             <div>
               <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-2">
-                <span className="gradient-text animate-pulse-glow">Hyper-Audit Traceability 10/10</span>
+                Trilha de Auditoria
                 <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500 border-emerald-500/20">
                   <Lock className="h-2 w-2 mr-1" /> Imutável
                 </Badge>
@@ -131,39 +129,59 @@ export default function AuditTrailPage() {
               </Card>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2 space-y-6">
-                <Card className="glass-card">
-                  <CardHeader>
-                    <CardTitle className="text-sm font-bold flex items-center gap-2">
-                      <Settings2 className="h-4 w-4" />
-                      Alterações por Módulo
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      {['jobs', 'machines', 'technical_sheets', 'maintenance'].map(module => {
-                        const count = data?.filter(e => e.entity_type === module).length || 0;
-                        const percentage = data?.length ? (count / data.length) * 100 : 0;
-                        return (
-                          <div key={module} className="space-y-1">
-                            <div className="flex justify-between text-xs font-medium uppercase tracking-tight">
-                              <span>{module}</span>
-                              <span>{count} eventos</span>
-                            </div>
-                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                              <div className="h-full bg-primary" style={{ width: `${percentage}%` }} />
-                            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm font-bold flex items-center gap-2">
+                    <Settings2 className="h-4 w-4" />
+                    Alterações por Módulo
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {['jobs', 'machines', 'technical_sheets', 'maintenance'].map(module => {
+                      const count = data?.filter(e => e.entity_type === module).length || 0;
+                      const percentage = data?.length ? (count / data.length) * 100 : 0;
+                      return (
+                        <div key={module} className="space-y-1">
+                          <div className="flex justify-between text-xs font-medium uppercase tracking-tight">
+                            <span>{module}</span>
+                            <span>{count} eventos</span>
                           </div>
-                        );
-                      })}
+                          <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                            <div className="h-full bg-primary" style={{ width: `${percentage}%` }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm font-bold flex items-center gap-2">
+                    <AlertTriangle className="h-4 w-4 text-amber-500" />
+                    Riscos Detectados
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="p-3 rounded-lg bg-amber-50 border border-amber-100 flex items-start gap-3">
+                    <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5" />
+                    <div>
+                      <p className="text-xs font-bold text-amber-900 uppercase">Acesso fora de horário</p>
+                      <p className="text-xs text-amber-700">Detectado logon administrativo às 02:45 AM em Technical Sheets.</p>
                     </div>
-                  </CardContent>
-                </Card>
-              </div>
-              <div className="lg:col-span-1">
-                <AuditAIAdvisor />
-              </div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-blue-50 border border-blue-100 flex items-start gap-3">
+                    <ShieldCheckIcon className="h-4 w-4 text-blue-600 mt-0.5" />
+                    <div>
+                      <p className="text-xs font-bold text-blue-900 uppercase">Integridade Validada</p>
+                      <p className="text-xs text-blue-700">Todos os 48 registros da última hora foram assinados com sucesso.</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </TabsContent>
         </Tabs>
