@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { TablesUpdate } from '@/integrations/supabase/types';import { bulkDeleteBlocker, pendingStatuses, priorityOrder, selectBulkDeleteTargets, selectHiddenDeleteTargets, type SortField, type SortDirection } from '@/features/jobs/lib/pending-queue';
+import { bulkDeleteBlocker, pendingStatuses, priorityOrder, selectBulkDeleteTargets, selectHiddenDeleteTargets, type SortField, type SortDirection } from '@/features/jobs/lib/pending-queue';
 import { jobsService } from '@/features/jobs/services/jobsService';
 import { PendingJobsView } from '@/components/planning/pending-queue/PendingJobsView';
 import { SmartSuggestionsSection, type PendingQueueAISelection } from '@/components/planning/pending-queue/SmartSuggestionsSection';
@@ -291,17 +291,17 @@ export default function PendingQueue() {
           return;
         }
 
-        const updateData: TablesUpdate<'jobs'> = {
-          status: action,
-          updated_at: new Date().toISOString()
-        };
-        if (action === 'production') {
-          updateData.actual_start_time = new Date().toISOString();
-      }
+        // Etapa 051: o carimbo de inicio, a atribuicao do operador e a
+        // validacao de transicao vivem em jobsService.updateStatus. A copia
+        // que existia aqui nao atribuia operador nem respeitava a retomada.
 
-        await Promise.all(
-          selectedJobsList.map(j => supabase.from('jobs').update(updateData).eq('id', j.id))
+        const results = await Promise.allSettled(
+          selectedJobsList.map(j => jobsService.updateStatus(j.id, targetStatus))
         );
+        const failed = results.filter(r => r.status === 'rejected') as PromiseRejectedResult[];
+        if (failed.length > 0) {
+          throw failed[0].reason;
+        }
         toast.success(`${selectedJobs.size} jobs movidos para "${action === 'production' ? 'Em Produção' : 'No Jeito'}"`);
 
       setSelectedJobs(new Set());

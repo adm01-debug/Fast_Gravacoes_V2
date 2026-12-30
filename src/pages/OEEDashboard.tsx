@@ -79,6 +79,8 @@ import { Input } from '@/components/ui/input';
 import { useDashboardPresets, DashboardPreset } from '@/features/admin';
 
 import { KPIPageSkeleton, ChartSkeleton, TableSkeleton } from '@/components/loading';
+import { useTPM } from '@/features/maintenance/hooks/useTPM';
+import { CreateScheduleModal } from '@/features/maintenance/components/CreateScheduleModal';
 
 // Lazy load heavy dashboard components
 const OEEMachineTable = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEMachineTable').then(m => ({ default: m.OEEMachineTable })));
@@ -166,6 +168,17 @@ const OEEDashboard = memo(function OEEDashboard() {
   const [showConfig, setShowSimulatorLocal] = useState(false);
   const [showAudit, setShowAudit] = useState(false);
   const [industryBenchmark, setIndustryBenchmark] = useState('world_class');
+  // Etapa 082: os botões "Agendar Manutenção" e "Ignorar" dos alertas
+  // preditivos existiam habilitados e sem ação. Agora abrem o agendamento
+  // com a máquina pré-selecionada e dispensam o alerta em manutenção.
+  const [scheduleMachine, setScheduleMachine] = useState<{ id: string; name: string } | null>(null);
+  const {
+    machines: tpmMachines,
+    maintenanceTypes: tpmMaintenanceTypes,
+    alerts: tpmAlerts,
+    createSchedule: tpmCreateSchedule,
+    resolveAlert: tpmResolveAlert,
+  } = useTPM();
   const { trigger: haptic } = useHapticFeedback();
 
   const currentBenchmark = INDUSTRY_BENCHMARKS[industryBenchmark];
@@ -433,7 +446,26 @@ const OEEDashboard = memo(function OEEDashboard() {
         {/* Predictive Maintenance & Health Insights */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <SectionErrorBoundary compact><Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
-            <PredictiveAlerts alerts={data.maintenanceAlerts} />
+            <PredictiveAlerts
+              alerts={data.maintenanceAlerts}
+              onScheduleMaintenance={(machineId, machineName) => setScheduleMachine({ id: machineId, name: machineName })}
+              onDismiss={(machineId, message) => {
+                const pending = tpmAlerts.filter(
+                  (a) => a.machine_id === machineId && !a.is_resolved && a.message === message,
+                );
+                if (pending.length === 0) {
+                  toast.info('Este alerta preditivo ainda não foi registrado em Manutenção', {
+                    description: 'Abra a tela de Manutenção para dispensá-lo depois de gerar os alertas.',
+                  });
+                  return;
+                }
+                pending.forEach((alert) => tpmResolveAlert.mutate(alert.id));
+              }}
+              isDismissing={(machineId, message) =>
+                tpmResolveAlert.isPending &&
+                tpmAlerts.some((a) => a.machine_id === machineId && !a.is_resolved && a.message === message)
+              }
+            />
           </Suspense></SectionErrorBoundary>
           <SectionErrorBoundary compact><Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
             <OEERecommendations data={data} />
@@ -597,6 +629,17 @@ const OEEDashboard = memo(function OEEDashboard() {
           </CardContent>
         </Card>
       </div>
+      {scheduleMachine && (
+        <CreateScheduleModal
+          machines={tpmMachines}
+          maintenanceTypes={tpmMaintenanceTypes}
+          onSubmit={(payload) => tpmCreateSchedule.mutate(payload)}
+          isSubmitting={tpmCreateSchedule.isPending}
+          initialMachineId={scheduleMachine.id}
+          isOpen
+          onOpenChange={(open) => { if (!open) setScheduleMachine(null); }}
+        />
+      )}
     </MainLayout>
   );
 });

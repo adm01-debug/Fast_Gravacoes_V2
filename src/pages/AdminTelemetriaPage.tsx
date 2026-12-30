@@ -1,5 +1,4 @@
-/* eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { StackTrace } from "@/components/error/StackTrace";
 import { format } from "date-fns";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -79,33 +78,9 @@ export default function AdminTelemetriaPage() {
   const [activeTab, setActiveTab] = useState("queries");
   const [realtimeEnabled, setRealtimeEnabled] = useState(true);
 
-  useEffect(() => {
-    if (!realtimeEnabled) return;
-
-    const channel = supabase
-      .channel('admin-telemetry-realtime')
-      .on('postgres_changes', { event: 'INSERT', table: 'error_logs', schema: 'public' }, (payload) => {
-        toast.error(`Novo erro detectado: ${payload.new.message.substring(0, 50)}...`, {
-          description: payload.new.component_name || 'Global',
-          duration: 5000,
-        });
-        refetchErrors();
-      })
-      .on('postgres_changes', { event: 'INSERT', table: 'query_telemetry', schema: 'public' }, (payload) => {
-        if (payload.new.severity === 'very_slow' || payload.new.severity === 'error') {
-          toast.warning(`Performance Crítica: ${payload.new.operation} em ${payload.new.table_name || 'RPC'}`, {
-            description: `${payload.new.duration_ms}ms`,
-            duration: 5000,
-          });
-        }
-        refetchQueries();
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [realtimeEnabled]);
+  // Etapa 042: sem assinatura de tempo real nestas tabelas, que ficaram fora da
+  // republicacao (etapa 041) por serem log puro. A atualizacao vem do refetchInterval
+  // das consultas abaixo (10 s e 15 s), que ja existia. Nao "consertar" de volta.
 
   const getTimeThreshold = (): { from: string; to: string } => {
     const now = new Date();
