@@ -68,7 +68,7 @@ export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
       // First get user_roles
       const { data: roles, error: rolesError } = await supabase
         .from('user_roles')
-        .select('user_id, role')
+        .select('user_id, role, is_active')
         .eq('role', 'operator');
 
       if (rolesError) throw rolesError;
@@ -158,27 +158,20 @@ export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
         .filter((name): name is string => !!name);
 
       // Get jobs on operator's machines that are finished (using filtered jobs)
-      // Also include jobs without machine_id if operator has no machine assignments (fallback)
-      const operatorJobs = filteredJobs.filter(j => {
-        if (j.status !== 'finished') return false;
-        // If operator has machines assigned, filter by those machines
-        if (machineIds.length > 0) {
-          return j.machine_id && machineIds.includes(j.machine_id);
-        }
-        // If no machine assignments, don't count any jobs for this operator
-        return false;
-      });
+      const operatorJobs = filteredJobs.filter(j => 
+        j.machine_id && 
+        machineIds.includes(j.machine_id) && 
+        j.status === 'finished'
+      );
 
-      const inProgressJobs = filteredJobs.filter(j => {
-        if (j.status !== 'production') return false;
-        if (machineIds.length > 0) {
-          return j.machine_id && machineIds.includes(j.machine_id);
-        }
-        return false;
-      });
+      const inProgressJobs = filteredJobs.filter(j =>
+        j.machine_id &&
+        machineIds.includes(j.machine_id) &&
+        j.status === 'production'
+      );
 
-      // Calculate production metrics - use produced_quantity when available, fallback to quantity - lost_pieces
-      const totalPiecesProduced = operatorJobs.reduce((sum, j) => sum + (j.produced_quantity ?? (j.quantity - (j.lost_pieces || 0))), 0);
+      // Calculate production metrics (quantity - lost_pieces = produced)
+      const totalPiecesProduced = operatorJobs.reduce((sum, j) => sum + (j.quantity - (j.lost_pieces || 0)), 0);
       const totalPiecesLost = operatorJobs.reduce((sum, j) => sum + (j.lost_pieces || 0), 0);
       const totalPiecesAttempted = totalPiecesProduced + totalPiecesLost;
       const lossRate = totalPiecesAttempted > 0 ? (totalPiecesLost / totalPiecesAttempted) * 100 : 0;
@@ -193,8 +186,7 @@ export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
           const startTime = new Date(job.actual_start_time).getTime();
           const endTime = new Date(job.actual_end_time).getTime();
           const durationMinutes = (endTime - startTime) / (1000 * 60);
-          // Allow durations up to 72h for multi-shift jobs; only reject negative or unreasonably long
-          if (durationMinutes > 0 && durationMinutes < 4320) {
+          if (durationMinutes > 0 && durationMinutes < 1440) { // Ignore invalid durations (> 24h)
             totalProductionTimeMinutes += durationMinutes;
             jobsWithActualTime++;
           }
@@ -211,15 +203,10 @@ export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
         : 1;
 
       // Calculate efficiency score (0-100)
-      // Based on: loss rate (lower is better), time efficiency (asymmetric: reward speed, penalize slowness)
+      // Based on: loss rate (lower is better), time efficiency (closer to estimate is better)
       const lossScore = Math.max(0, 100 - lossRate * 5); // -5 points per 1% loss
-      // Asymmetric time score: faster than estimated gets bonus, slower gets full penalty
-      const timeDeviation = 1 - estimatedVsActualRatio; // positive = faster, negative = slower
-      const timeScore = estimatedVsActualRatio > 0
-        ? Math.max(0, Math.min(100, timeDeviation > 0
-            ? 100 - timeDeviation * 25  // Gentle penalty for being faster (only -25 per 100% faster)
-            : 100 + timeDeviation * 50   // Full penalty for being slower (-50 per 100% slower)
-          ))
+      const timeScore = estimatedVsActualRatio > 0 
+        ? Math.max(0, Math.min(100, 100 - Math.abs(1 - estimatedVsActualRatio) * 50))
         : 100;
       const efficiencyScore = (lossScore * 0.6 + timeScore * 0.4); // 60% weight on quality, 40% on time
 
@@ -237,8 +224,8 @@ export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
       return {
         operatorId,
         operatorName: profile?.full_name || 'Sem nome',
-        avatarUrl: profile?.avatar_url ?? null,
-        isActive: true,
+        avatarUrl: profile?.avatar_url,
+        isActive: op.is_active,
         
         totalJobsCompleted: operatorJobs.length,
         totalJobsInProgress: inProgressJobs.length,
