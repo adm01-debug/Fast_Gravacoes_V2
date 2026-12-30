@@ -17,9 +17,6 @@ import { CalendarToolbar } from '@/components/calendar/CalendarToolbar';
 import { CalendarOnboarding } from '@/components/calendar/CalendarOnboarding';
 import { CalendarEmptyState } from '@/components/calendar/CalendarEmptyState';
 import { MobileFAB } from '@/components/calendar/MobileFAB';
-import { OptimizationAssistant } from '@/components/calendar/OptimizationAssistant';
-import { ConflictResolutionPanel } from '@/components/calendar/ConflictResolutionPanel';
-import { PlanningEfficiencyDashboard } from '@/components/planning/PlanningEfficiencyDashboard';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarPreferences } from '@/hooks/useCalendarPreferences';
@@ -55,7 +52,7 @@ export default function DailyCalendar() {
   const printAreaRef = useRef<HTMLDivElement>(null);
   const { isMobile } = useDevice();
 
-  const { jobs, techniques, machines, getTechniqueById, refetchJobs } = useSchedulingData();
+  const { jobs, techniques, machines, getTechniqueById } = useSchedulingData();
   const { conflicts } = useSchedulingConflicts();
   const { prefs, setZoom, setGroupBy, toggleOverlay, completeOnboarding } =
     useCalendarPreferences('daily');
@@ -177,8 +174,6 @@ export default function DailyCalendar() {
       <div ref={printAreaRef} className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up calendar-print-area">
         <Breadcrumbs />
 
-        <PlanningEfficiencyDashboard />
-
         <CalendarHeader
           title="Calendário Diário"
           subtitle="Visualização completa da agenda por máquina"
@@ -217,18 +212,8 @@ export default function DailyCalendar() {
             onExportPdf={handleExportPdf}
             onExportICal={handleExportICal}
             onShowOnboarding={() => setOnboardingOpen(true)}
-            extraSlot={
-              <OptimizationAssistant 
-                utilizationByMachine={utilizationByMachine} 
-                machineCount={filteredMachines.length}
-              />
-            }
           />
         </div>
-
-        {dayConflicts.length > 0 && (
-          <ConflictResolutionPanel conflicts={dayConflicts} onResolved={() => refetchJobs()} />
-        )}
 
         {dayJobs.length === 0 ? (
           <Card className="bg-card border border-border/40 rounded-xl">
