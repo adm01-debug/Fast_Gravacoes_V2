@@ -15,28 +15,25 @@ export function QuickActions() {
   return (
     <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.2s]">
       <CardHeader className="pb-2">
-        <CardTitle className="text-title gradient-text">Ações Rápidas</CardTitle>
+        <CardTitle className="text-lg font-display gradient-text">Ações Rápidas</CardTitle>
       </CardHeader>
       <CardContent className="grid grid-cols-2 gap-3">
         {actions.map((action, index) => {
           const Icon = action.icon;
           return (
-            // Etapa 274 (UI-24): asChild evita <a><button> aninhado.
-            <Button
-              key={action.href}
-              asChild
-              variant="outline"
-              className={cn(
-                "w-full h-auto py-4 flex-col gap-2 border-border/30 transition-all group press-scale",
-                "hover:border-primary/50 hover:-translate-y-1 hover:shadow-lg",
-                action.primary && "gradient-primary border-0 text-primary-foreground hover:opacity-90 animate-glow-pulse"
-              )}
-            >
-              <Link to={action.href}>
+            <Link key={action.href} to={action.href}>
+              <Button
+                variant="outline"
+                className={cn(
+                  "w-full h-auto py-4 flex-col gap-2 border-border/30 transition-all group press-scale",
+                  "hover:border-primary/50 hover:-translate-y-1 hover:shadow-lg",
+                  action.primary && "gradient-primary border-0 text-primary-foreground hover:opacity-90 animate-glow-pulse"
+                )}
+              >
                 <Icon className="w-5 h-5 transition-transform group-hover:scale-110" />
                 <span className="text-xs font-medium">{action.label}</span>
-              </Link>
-            </Button>
+              </Button>
+            </Link>
           );
         })}
       </CardContent>
