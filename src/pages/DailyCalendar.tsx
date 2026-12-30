@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect, lazy, Suspense } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { format, isToday, addDays, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -7,10 +7,10 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
-const AgendaView = lazy(() => import('@/components/calendar/AgendaView').then(m => ({ default: m.AgendaView })));
-const CalendarHeader = lazy(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
+import { AgendaView } from '@/components/calendar/AgendaView';
+import { CalendarHeader } from '@/components/calendar/CalendarHeader';
 import { CalendarFilters } from '@/components/calendar/CalendarFilters';
-const CalendarTimeline = lazy(() => import('@/components/calendar/CalendarTimeline').then(m => ({ default: m.CalendarTimeline })));
+import { CalendarTimeline } from '@/components/calendar/CalendarTimeline';
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
 import { DensityMinimap } from '@/components/calendar/DensityMinimap';
 import { CalendarToolbar } from '@/components/calendar/CalendarToolbar';
@@ -19,7 +19,6 @@ import { CalendarEmptyState } from '@/components/calendar/CalendarEmptyState';
 import { MobileFAB } from '@/components/calendar/MobileFAB';
 import { OptimizationAssistant } from '@/components/calendar/OptimizationAssistant';
 import { ConflictResolutionPanel } from '@/components/calendar/ConflictResolutionPanel';
-import { QuickJobDrawer } from '@/components/calendar/QuickJobDrawer';
 import { PlanningEfficiencyDashboard } from '@/components/planning/PlanningEfficiencyDashboard';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
@@ -53,9 +52,6 @@ export default function DailyCalendar() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'timeline' | 'agenda'>('timeline');
   const [onboardingOpen, setOnboardingOpen] = useState(false);
-  const [quickJobOpen, setQuickJobOpen] = useState(false);
-  const [quickJobMachineId, setQuickJobMachineId] = useState<string>();
-  const [quickJobTime, setQuickJobTime] = useState<{ hour: number; minute: number }>();
   const printAreaRef = useRef<HTMLDivElement>(null);
   const { isMobile } = useDevice();
 
@@ -173,25 +169,9 @@ export default function DailyCalendar() {
     completeOnboarding();
   };
 
-  const handleSlotClick = (machineId: string, hour: number, minute: number) => {
-    setQuickJobMachineId(machineId);
-    setQuickJobTime({ hour, minute });
-    setQuickJobOpen(true);
-  };
-
   return (
     <MainLayout>
       <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
-      <QuickJobDrawer
-        open={quickJobOpen}
-        onOpenChange={setQuickJobOpen}
-        selectedDate={selectedDate}
-        selectedMachineId={quickJobMachineId}
-        selectedTime={quickJobTime}
-        machines={machines}
-        techniques={techniques}
-        onSuccess={refetchJobs}
-      />
       <CalendarOnboarding open={onboardingOpen} onClose={handleOnboardingClose} />
 
       <div ref={printAreaRef} className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up calendar-print-area">
@@ -199,41 +179,32 @@ export default function DailyCalendar() {
 
         <PlanningEfficiencyDashboard />
 
-        {dayConflicts.length > 0 && (
-          <ConflictResolutionPanel
-            conflicts={dayConflicts}
-            onResolved={() => refetchJobs()}
-          />
-        )}
-
-        <Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
-          <CalendarHeader
-            title="Calendário Diário"
-            subtitle="Visualização completa da agenda por máquina"
-            selectedDate={selectedDate}
-            onDateChange={setSelectedDate}
-            onPrev={() => setSelectedDate(subDays(selectedDate, 1))}
-            onNext={() => setSelectedDate(addDays(selectedDate, 1))}
-            onToday={() => setSelectedDate(new Date())}
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-            showViewToggle={!isMobile}
-            conflictCount={dayConflicts.length}
-            jobCount={dayJobs.length}
-            filtersSlot={
-              <CalendarFilters
-                filters={filters}
-                jobs={jobs}
-                techniques={techniques}
-                machines={machines}
-                activeCount={activeCount}
-                onToggle={toggleArrayValue}
-                onUpdate={updateFilter}
-                onClear={clearFilters}
-              />
-            }
-          />
-        </Suspense>
+        <CalendarHeader
+          title="Calendário Diário"
+          subtitle="Visualização completa da agenda por máquina"
+          selectedDate={selectedDate}
+          onDateChange={setSelectedDate}
+          onPrev={() => setSelectedDate(subDays(selectedDate, 1))}
+          onNext={() => setSelectedDate(addDays(selectedDate, 1))}
+          onToday={() => setSelectedDate(new Date())}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          showViewToggle={!isMobile}
+          conflictCount={dayConflicts.length}
+          jobCount={dayJobs.length}
+          filtersSlot={
+            <CalendarFilters
+              filters={filters}
+              jobs={jobs}
+              techniques={techniques}
+              machines={machines}
+              activeCount={activeCount}
+              onToggle={toggleArrayValue}
+              onUpdate={updateFilter}
+              onClear={clearFilters}
+            />
+          }
+        />
 
         <div className="hidden sm:flex print:hidden">
           <CalendarToolbar
@@ -247,8 +218,8 @@ export default function DailyCalendar() {
             onExportICal={handleExportICal}
             onShowOnboarding={() => setOnboardingOpen(true)}
             extraSlot={
-              <OptimizationAssistant
-                utilizationByMachine={utilizationByMachine}
+              <OptimizationAssistant 
+                utilizationByMachine={utilizationByMachine} 
                 machineCount={filteredMachines.length}
               />
             }
@@ -279,15 +250,13 @@ export default function DailyCalendar() {
               </div>
             </CardHeader>
             <CardContent className="p-3 sm:p-4">
-              <Suspense fallback={<div className="h-80 bg-muted animate-pulse rounded-lg" />}>
-                <AgendaView
-                  jobs={dayJobs}
-                  machines={filteredMachines}
-                  techniques={techniques}
-                  selectedDate={selectedDate}
-                  onJobClick={handleJobClick}
-                />
-              </Suspense>
+              <AgendaView
+                jobs={dayJobs}
+                machines={filteredMachines}
+                techniques={techniques}
+                selectedDate={selectedDate}
+                onJobClick={handleJobClick}
+              />
             </CardContent>
           </Card>
         ) : (
@@ -308,26 +277,21 @@ export default function DailyCalendar() {
               <div aria-live="polite" className="sr-only">
                 {dayJobs.length} agendamentos · {dayConflicts.length} conflitos
               </div>
-              <Suspense fallback={<div className="h-80 bg-muted animate-pulse rounded-lg" />}>
-                <CalendarTimeline
-                  machines={filteredMachines}
-                  techniques={techniques}
-                  jobsByMachine={jobsByMachine}
-                  conflictJobIds={conflictJobIds}
-                  startHour={START_HOUR}
-                  endHour={END_HOUR}
-                  currentTimePosition={currentTimePosition}
-                  getTechniqueById={getTechniqueById as (id: string) => ReturnType<typeof getTechniqueById>}
-                  onJobClick={handleJobClick}
-                  onSlotClick={handleSlotClick}
-                  zoom={prefs.zoom}
-                  groupBy={prefs.groupBy}
-                  overlays={prefs.overlays}
-                  utilizationByMachine={utilizationByMachine}
-                  onRefresh={refetchJobs}
-                  allJobs={jobs}
-                />
-              </Suspense>
+              <CalendarTimeline
+                machines={filteredMachines}
+                techniques={techniques}
+                jobsByMachine={jobsByMachine}
+                conflictJobIds={conflictJobIds}
+                startHour={START_HOUR}
+                endHour={END_HOUR}
+                currentTimePosition={currentTimePosition}
+                getTechniqueById={getTechniqueById as (id: string) => ReturnType<typeof getTechniqueById>}
+                onJobClick={handleJobClick}
+                zoom={prefs.zoom}
+                groupBy={prefs.groupBy}
+                overlays={prefs.overlays}
+                utilizationByMachine={utilizationByMachine}
+              />
             </CardContent>
           </Card>
         )}
