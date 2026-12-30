@@ -14,6 +14,7 @@ import {
 import { useSmartSequencingWithActions as useSmartSequencing, SequencingSuggestion } from '@/features/jobs';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { useQueryClient } from '@tanstack/react-query';
 
 /** Âncora usada por quem precisa levar o operador até este painel (ex.: botão "IA Otimizar"). */
 export const SMART_SEQUENCING_PANEL_ID = 'smart-sequencing-panel';
@@ -157,7 +158,6 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
                   size="sm"
                   variant="outline"
                   className="h-8 px-2 border-primary/20 hover:bg-primary/5 text-primary"
-                  aria-label="Ver explicação da sugestão"
                   onClick={(e) => {
                     e.stopPropagation();
                     if (onExplain) {
