@@ -405,6 +405,7 @@
     "trackingButton": "Searching...",
     "orderNotFound": "No order found with this code.",
     "errorFetching": "Error fetching order. Try again.",
+    "tooManyRequests": "Too many searches in a row. Wait a few seconds and try again.",
     "orderNumber": "Order OS",
     "client": "Client",
     "product": "Product",
