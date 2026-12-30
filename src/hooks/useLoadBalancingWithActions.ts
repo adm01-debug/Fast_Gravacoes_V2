@@ -3,7 +3,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useJobs, useMachines, useTechniques, DbJob, DbMachine, DbTechnique } from './useJobs';
 import { toast } from 'sonner';
-import { parseISO, format, isValid } from 'date-fns';
+import { format, isValid as isValidDate } from 'date-fns';
+import { showErrorToast, createAppError } from '@/lib/errorHandling';
+
+const LOAD_BALANCING_ERROR_CONTEXT = {
+  applySuggestion: { entity: 'jobs', operation: 'apply_load_balancing' },
+  applyMultiple: { entity: 'jobs', operation: 'apply_multiple_load_balancing' },
+};
 
 export interface MachineLoad {
   machine: DbMachine;
@@ -60,20 +66,25 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
   // Mutation to apply a single suggestion
   const applySuggestionMutation = useMutation({
     mutationFn: async (suggestion: LoadBalancingSuggestion): Promise<ApplySuggestionResult> => {
-      const { error } = await supabase
-        .from('jobs')
-        .update({ machine_id: suggestion.suggestedMachineId })
-        .eq('id', suggestion.jobId);
-      
-      if (error) throw error;
-      
-      return {
-        success: true,
-        jobId: suggestion.jobId,
-        orderNumber: suggestion.orderNumber,
-        fromMachine: suggestion.currentMachineName,
-        toMachine: suggestion.suggestedMachineName,
-      };
+      try {
+        const { error } = await supabase
+          .from('jobs')
+          .update({ machine_id: suggestion.suggestedMachineId })
+          .eq('id', suggestion.jobId);
+
+        if (error) throw error;
+
+        return {
+          success: true,
+          jobId: suggestion.jobId,
+          orderNumber: suggestion.orderNumber,
+          fromMachine: suggestion.currentMachineName,
+          toMachine: suggestion.suggestedMachineName,
+        };
+      } catch (error) {
+        const appError = createAppError(error, LOAD_BALANCING_ERROR_CONTEXT.applySuggestion);
+        throw error;
+      }
     },
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
@@ -82,52 +93,51 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
       });
     },
     onError: (error, suggestion) => {
-      toast.error(`Erro ao mover job ${suggestion.orderNumber}`, {
-        description: error instanceof Error ? error.message : 'Erro desconhecido',
-      });
+      showErrorToast(error, `Erro ao mover job ${suggestion.orderNumber}`);
     },
   });
 
-  // Mutation to apply multiple suggestions
+  // Mutation to apply multiple suggestions (parallel execution)
   const applyMultipleSuggestionsMutation = useMutation({
     mutationFn: async (suggestions: LoadBalancingSuggestion[]): Promise<ApplySuggestionResult[]> => {
-      const results: ApplySuggestionResult[] = [];
-      
-      for (const suggestion of suggestions) {
-        try {
-          const { error } = await supabase
-            .from('jobs')
-            .update({ machine_id: suggestion.suggestedMachineId })
-            .eq('id', suggestion.jobId);
-          
-          if (error) throw error;
-          
-          results.push({
-            success: true,
-            jobId: suggestion.jobId,
-            orderNumber: suggestion.orderNumber,
-            fromMachine: suggestion.currentMachineName,
-            toMachine: suggestion.suggestedMachineName,
-          });
-        } catch (error) {
-          results.push({
-            success: false,
-            jobId: suggestion.jobId,
-            orderNumber: suggestion.orderNumber,
-            fromMachine: suggestion.currentMachineName,
-            toMachine: suggestion.suggestedMachineName,
-          });
-        }
-      }
-      
+      const results = await Promise.all(
+        suggestions.map(async (suggestion): Promise<ApplySuggestionResult> => {
+          try {
+            const { error } = await supabase
+              .from('jobs')
+              .update({ machine_id: suggestion.suggestedMachineId })
+              .eq('id', suggestion.jobId);
+
+            if (error) throw error;
+
+            return {
+              success: true,
+              jobId: suggestion.jobId,
+              orderNumber: suggestion.orderNumber,
+              fromMachine: suggestion.currentMachineName,
+              toMachine: suggestion.suggestedMachineName,
+            };
+          } catch (error) {
+            const appError = createAppError(error, LOAD_BALANCING_ERROR_CONTEXT.applyMultiple);
+            return {
+              success: false,
+              jobId: suggestion.jobId,
+              orderNumber: suggestion.orderNumber,
+              fromMachine: suggestion.currentMachineName,
+              toMachine: suggestion.suggestedMachineName,
+            };
+          }
+        })
+      );
+
       return results;
     },
     onSuccess: (results) => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      
+
       const successful = results.filter(r => r.success).length;
       const failed = results.filter(r => !r.success).length;
-      
+
       if (successful > 0 && failed === 0) {
         toast.success(`${successful} job(s) redistribuído(s) com sucesso`);
       } else if (successful > 0 && failed > 0) {
@@ -136,6 +146,9 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
         toast.error('Nenhum job foi redistribuído');
       }
     },
+    onError: (error) => {
+      showErrorToast(error, 'Erro ao redistribuir jobs');
+    },
   });
 
   const analysis = useMemo(() => {
@@ -143,7 +156,8 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
       return { byTechnique: [], suggestions: [], isLoading: true };
     }
 
-    const date = targetDate || new Date();
+    // Validate and use targetDate, fallback to today if invalid
+    const date = targetDate && isValidDate(targetDate) ? targetDate : new Date();
     const dateStr = format(date, 'yyyy-MM-dd');
 
     // Calculate load per machine
@@ -153,11 +167,13 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
       const technique = techniques.find(t => t.id === machine.technique_id);
       if (!technique) return;
 
+      const dailyCapacity = technique.medium_threshold || DAILY_CAPACITY_MINUTES;
+
       machineLoads.set(machine.id, {
         machine,
         technique,
         scheduledMinutes: 0,
-        availableMinutes: DAILY_CAPACITY_MINUTES,
+        availableMinutes: dailyCapacity,
         occupancyRate: 0,
         jobCount: 0,
         jobs: []
@@ -182,8 +198,9 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
 
     // Calculate occupancy rates
     machineLoads.forEach(load => {
-      load.occupancyRate = Math.min(100, (load.scheduledMinutes / DAILY_CAPACITY_MINUTES) * 100);
-      load.availableMinutes = Math.max(0, DAILY_CAPACITY_MINUTES - load.scheduledMinutes);
+      const dailyCapacity = load.technique.medium_threshold || DAILY_CAPACITY_MINUTES;
+      load.occupancyRate = Math.min(100, (load.scheduledMinutes / dailyCapacity) * 100);
+      load.availableMinutes = Math.max(0, dailyCapacity - load.scheduledMinutes);
     });
 
     // Group by technique and find imbalances
@@ -217,13 +234,13 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
 
         overloaded.forEach(overMachine => {
           // Get movable jobs (not in production, not urgent priority)
-          const movableJobs = overMachine.jobs.filter(j => 
-            !['production', 'finished'].includes(j.status) && 
+          const movableJobs = overMachine.jobs.filter(j =>
+            !['production', 'finished'].includes(j.status) &&
             j.priority !== 'urgent'
           );
 
           movableJobs.forEach(job => {
-            const bestTarget = underloaded.find(m => 
+            const bestTarget = underloaded.find(m =>
               m.availableMinutes >= job.estimated_duration
             );
 
