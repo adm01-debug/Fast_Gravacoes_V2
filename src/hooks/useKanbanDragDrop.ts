@@ -86,60 +86,42 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
     overJobId: string, 
     status: JobStatus
   ) => {
-    // Get jobs in this column, sorted by priority then date
+    // Reordering within a column updates the sort_order in the database
     const columnJobs = jobs
-      .filter(job => job.status === status)
-      .sort((a, b) => {
-        // First by priority
-        const priorityDiff = (priorityOrder[b.priority] || 0) - (priorityOrder[a.priority] || 0);
-        if (priorityDiff !== 0) return priorityDiff;
-        // Then by created date
-        return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-      });
-    
-    const oldIndex = columnJobs.findIndex(job => job.id === activeJobId);
-    const newIndex = columnJobs.findIndex(job => job.id === overJobId);
-    
-    if (oldIndex === -1 || newIndex === -1 || oldIndex === newIndex) return;
-    
-    const reorderedJobs = arrayMove(columnJobs, oldIndex, newIndex);
-    
+      .filter(j => j.status === status)
+      .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+
+    const oldIndex = columnJobs.findIndex(j => j.id === activeJobId);
+    const newIndex = columnJobs.findIndex(j => j.id === overJobId);
+
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    const newOrder = arrayMove(columnJobs, oldIndex, newIndex);
+
     setIsUpdating(true);
-    
     try {
-      // Update priorities based on new order
-      // Jobs at the top get higher priority
-      const priorityValues = ['urgent', 'high', 'medium', 'low'];
-      const updates = reorderedJobs.map((job, index) => {
-        // Calculate new priority based on position
-        // Top positions get urgent/high, bottom get medium/low
-        const totalJobs = reorderedJobs.length;
-        const priorityIndex = Math.min(
-          Math.floor((index / totalJobs) * priorityValues.length),
-          priorityValues.length - 1
-        );
-        const newPriority = priorityValues[priorityIndex];
-        
-        return supabase
-          .from('jobs')
-          .update({ 
-            priority: newPriority,
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', job.id);
-      });
-      
-      await Promise.all(updates);
-      
-      toast.success('Cards reordenados', {
-        description: 'A ordem dos jobs foi atualizada'
+      // Update sort_order for all affected jobs in the column
+      const updates = newOrder.map((job, index) => ({
+        ...job,
+        sort_order: index,
+        updated_at: new Date().toISOString(),
+      }));
+
+      const { error } = await supabase
+        .from('jobs')
+        .upsert(updates);
+
+      if (error) throw error;
+
+      toast.success('Ordem atualizada', {
+        description: 'A nova sequência foi salva com sucesso.'
       });
       
       onJobsUpdate();
     } catch (error) {
-      console.error('Error reordering jobs:', error);
+      if (import.meta.env.DEV) console.error('Error reordering jobs:', error);
       toast.error('Erro ao reordenar', {
-        description: 'Não foi possível reordenar os cards. Tente novamente.'
+        description: 'Não foi possível salvar a nova ordem.'
       });
     } finally {
       setIsUpdating(false);
@@ -202,7 +184,7 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       
       onJobsUpdate();
     } catch (error) {
-      console.error('Error updating job status:', error);
+      if (import.meta.env.DEV) console.error('Error updating job status:', error);
       toast.error('Erro ao atualizar status', {
         description: 'Não foi possível mover o job. Tente novamente.'
       });
