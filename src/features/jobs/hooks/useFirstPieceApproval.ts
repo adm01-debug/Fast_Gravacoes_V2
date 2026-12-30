@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { QUERY_KEYS, AUTO_REFRESH_INTERVAL_MS, intervaloAuto } from '@/lib/queryConfig';
+import { QUERY_KEYS } from '@/lib/queryConfig';
 import { toast } from 'sonner';
 
 /**
@@ -58,7 +58,7 @@ export function useFilaPrimeiraPeca() {
       const { data, error } = await supabase
         .from('first_piece_approvals')
         // O embed so carrega dado: o tipo gerado ja reconhece a FK do job_id.
-        .select('id, job_id, fotos, observacao, registrado_em, jobs(order_number, product, client, status)')
+        .select('id, fotos, observacao, registrado_em, jobs(order_number, product, client, status)')
         .eq('status', 'pendente')
         .order('registrado_em', { ascending: true });
       if (error) throw error;
@@ -67,7 +67,6 @@ export function useFilaPrimeiraPeca() {
       })[];
     },
     staleTime: 15_000,
-    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 }
 
