@@ -3,9 +3,13 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ProductCategory, Material } from '@/hooks/useTechnicalSheets';
-import { Info, Plus, Trash2, CheckSquare, AlertTriangle, Package, Maximize2 } from 'lucide-react';
+import { Info, Plus, Trash2, CheckSquare, AlertTriangle, Package, Maximize2, Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useState } from 'react';
+import { useAuth } from '@/features/auth';
+import { SheetCatalogManagerDialog } from '../SheetCatalogManagerDialog';
+import type { SheetCatalogKind } from '@/hooks/technical-sheets/useSheetCatalogMutations';
 
 export interface EditorFormData {
   technique_id: string;
@@ -51,6 +55,13 @@ interface EditorBasicInfoProps {
 }
 
 export function EditorBasicInfo({ formData, setFormData, techniques, categories, materials, machines }: EditorBasicInfoProps) {
+  const { role } = useAuth();
+  // A policy de `materials`/`product_categories` exige o papel coordinator e
+  // `app_private.has_role` nao herda: admin NAO passa. Por isso nao usamos
+  // `isCoordinator` do AuthProvider, que soma coordinator OU admin.
+  const podeGerenciarCatalogo = role === 'coordinator';
+  const [catalogoAberto, setCatalogoAberto] = useState<SheetCatalogKind | null>(null);
+
   return (
     <div className="space-y-4">
       <h3 className="text-sm font-semibold">Informações Básicas</h3>
@@ -73,7 +84,21 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
           </Select>
         </div>
         <div className="space-y-2">
-          <Label>Categoria de Produto</Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label>Categoria de Produto</Label>
+            {podeGerenciarCatalogo && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-6 gap-1 px-2 text-xs"
+                aria-label="Gerenciar categorias de produto"
+                onClick={() => setCatalogoAberto('product-categories')}
+              >
+                <Settings2 className="h-3 w-3" /> Gerenciar
+              </Button>
+            )}
+          </div>
           <Select value={formData.product_category_id} onValueChange={(v) => setFormData({ ...formData, product_category_id: v })}>
             <SelectTrigger><SelectValue placeholder="Selecione a categoria" /></SelectTrigger>
             <SelectContent>
@@ -85,7 +110,21 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label>Material</Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label>Material</Label>
+            {podeGerenciarCatalogo && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-6 gap-1 px-2 text-xs"
+                aria-label="Gerenciar materiais"
+                onClick={() => setCatalogoAberto('materials')}
+              >
+                <Settings2 className="h-3 w-3" /> Gerenciar
+              </Button>
+            )}
+          </div>
           <Select value={formData.material_id} onValueChange={(v) => setFormData({ ...formData, material_id: v })}>
             <SelectTrigger><SelectValue placeholder="Selecione o material" /></SelectTrigger>
             <SelectContent>
@@ -513,6 +552,16 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
         </div>
       </div>
       </div>
+
+      {catalogoAberto && (
+        <SheetCatalogManagerDialog
+          kind={catalogoAberto}
+          open
+          onOpenChange={(aberto) => {
+            if (!aberto) setCatalogoAberto(null);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -129,12 +129,31 @@ describe('SPCDashboard — histórico de capacidade', () => {
     const payload = mutate.mock.calls[0][0];
     expect(payload.parameter_id).toBe('param-1');
     expect(payload.sample_count).toBe(MEDICOES.length);
-    expect(payload.period_start).toBe('2026-02-01T08:00:00Z');
-    expect(payload.period_end).toBe('2026-02-06T08:00:00Z');
+    // period_start/period_end são DATE no banco: dia puro, não timestamp ISO.
+    expect(payload.period_start).toBe('2026-02-01');
+    expect(payload.period_end).toBe('2026-02-06');
     expect(typeof payload.mean).toBe('number');
     expect(typeof payload.std_deviation).toBe('number');
     expect(typeof payload.cp).toBe('number');
     expect(typeof payload.cpk).toBe('number');
+  });
+
+  // Furo 4: medição das 23h em Brasília (UTC-3) já é o dia seguinte em UTC. O
+  // dia gravado tem que ser o dia local do usuário.
+  it('usa o dia LOCAL da medição no período, não o dia em UTC', async () => {
+    const madrugada = MEDICOES.map((m, i) => ({
+      ...m,
+      measured_at: i === 0 ? '2026-02-01T02:00:00Z' : m.measured_at,
+    }));
+    vi.mocked(useSPCMeasurements).mockReturnValue({ data: madrugada } as never);
+
+    renderPage();
+    fireEvent.click(screen.getByLabelText('Selecionar parâmetro Diâmetro base'));
+    fireEvent.click(screen.getByRole('button', { name: /Registrar capacidade atual/i }));
+
+    await waitFor(() => expect(mutate).toHaveBeenCalledTimes(1));
+    // 2026-02-01T02:00:00Z = 31/01/2026 23:00 em São Paulo (TZ fixo dos testes).
+    expect(mutate.mock.calls[0][0].period_start).toBe('2026-01-31');
   });
 
   it('exibe o último registro persistido quando existe histórico', () => {
