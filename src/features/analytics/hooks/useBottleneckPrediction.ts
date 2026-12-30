@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
-import { useJobs, useMachines, useTechniques, DbJob, DbTechnique } from '@/features/jobs';
-import { format, addDays, parseISO, isValid } from 'date-fns';
+import { useJobs, useTechniques, DbJob } from '@/features/jobs';
+import { useMachines } from '@/features/production';
+import { format, addDays } from 'date-fns';
+import { BottleneckAlert, TechniqueCapacity } from '../types';
 
 // Data validation helpers
 function isValidJob(job: DbJob): boolean {
@@ -12,45 +14,16 @@ function isValidJob(job: DbJob): boolean {
   );
 }
 
-function sanitizeNumber(value: any, fallback = 0): number {
+function sanitizeNumber(value: unknown, fallback = 0): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
   return Math.max(0, value);
-}
-
-export interface BottleneckAlert {
-  id: string;
-  techniqueId: string;
-  techniqueName: string;
-  techniqueColor: string;
-  severity: 'critical' | 'warning' | 'info';
-  date: Date;
-  dateLabel: string;
-  currentCapacity: number; // percentage used
-  projectedCapacity: number; // percentage if pending jobs added
-  machineCount: number;
-  jobCount: number;
-  pendingJobCount: number;
-  message: string;
-  recommendation: string;
-}
-
-export interface TechniqueCapacity {
-  technique: DbTechnique;
-  date: Date;
-  totalCapacityMinutes: number;
-  usedMinutes: number;
-  pendingMinutes: number;
-  occupancyRate: number;
-  projectedOccupancy: number;
-  machineCount: number;
-  scheduledJobs: number;
-  pendingJobs: number;
 }
 
 const DAILY_CAPACITY_MINUTES = 11 * 60; // 07:00 - 18:00
 let CRITICAL_THRESHOLD = 90;
 let WARNING_THRESHOLD = 75;
 const DAYS_AHEAD = 14;
+
 
 export function setBottleneckThresholds(warning: number, critical: number) {
   WARNING_THRESHOLD = warning;
@@ -75,9 +48,6 @@ export function useBottleneckPrediction() {
     const validTechniques = techniques.filter(t =>
       typeof t.id === 'string' && typeof t.name === 'string'
     );
-
-    if (validJobs.length === 0 && jobs.length > 0) {
-    }
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
