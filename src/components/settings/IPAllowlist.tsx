@@ -258,7 +258,7 @@ export function IPAllowlist() {
               </div>
             </div>
 
-            <Table caption="IPs da lista de permissao">
+            <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>IP</TableHead>

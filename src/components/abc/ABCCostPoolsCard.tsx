@@ -129,7 +129,7 @@ export function ABCCostPoolsCard({
                         onChange={(e) => setEditValue(e.target.value)}
                         className="w-32 h-8 text-sm"
                       />
-                      <Button size="icon-sm" variant="ghost" onClick={() => handleSave(pool.id)}>
+                      <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleSave(pool.id)}>
                         <Save className="h-4 w-4" />
                       </Button>
                     </div>
