@@ -1,0 +1,42 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { navGroups, adminNavItems } from './sidebarNavConfig';
+
+// Etapa 099 / NAV-03: tela registrada no roteador precisa de porta de entrada
+// na interface. O teste lê o roteador de verdade para não depender de uma
+// cópia dos papéis.
+const ROTEADOR = readFileSync(resolve(process.cwd(), 'src/routes/AppRoutes.tsx'), 'utf8');
+
+const TELAS = ['/logistics', '/simulation', '/status', '/admin/monitoring'] as const;
+
+/** Papéis que a rota exige, lidos de AppRoutes.tsx. `null` = qualquer papel. */
+function papeisDaRota(href: string): string[] | null {
+  const linha = ROTEADOR.split('\n').find((l) => l.includes(`path="${href}"`));
+  expect(linha, `rota ${href} não existe mais em AppRoutes.tsx`).toBeTruthy();
+  const match = /allowedRoles=\{\[([^\]]*)\]\}/.exec(linha as string);
+  if (!match) return null;
+  return match[1].split(',').map((r) => r.trim().replace(/^'|'$/g, '')).filter(Boolean);
+}
+
+const itensDoMenu = [...navGroups.flatMap((g) => g.items), ...adminNavItems];
+
+describe('entradas de menu das telas acessíveis só por URL (etapa 099)', () => {
+  it.each(TELAS)('%s tem item de menu', (href) => {
+    expect(itensDoMenu.map((i) => i.href)).toContain(href);
+  });
+
+  it.each(TELAS)('%s não aparece para papel que a rota barra', (href) => {
+    const item = itensDoMenu.find((i) => i.href === href);
+    expect(item, `sem item de menu para ${href}`).toBeTruthy();
+    expect(item?.allowedRoles, `${href} sem allowedRoles no menu`).toBeTruthy();
+
+    const daRota = papeisDaRota(href);
+    if (!daRota) return; // rota aberta a qualquer papel autenticado
+    // 'admin' passa por bypass em ProtectedRoute.tsx:169, então não é barrado.
+    const barrados = (item?.allowedRoles ?? []).filter(
+      (r) => r !== 'admin' && !daRota.includes(r),
+    );
+    expect(barrados, `${href} ofereceria a tela a ${barrados.join(', ')}`).toEqual([]);
+  });
+});
