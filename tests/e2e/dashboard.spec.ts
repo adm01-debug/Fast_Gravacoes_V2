@@ -1,24 +1,20 @@
 import { test, expect } from '@playwright/test';
-import { E2E_EMAIL, E2E_PASSWORD } from './helpers/credentials';
+import { login } from './helpers/e2e-setup';
 
 test.describe('Dashboard de KPIs', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/auth');
-    await page.fill('input[type="email"]', E2E_EMAIL);
-    await page.fill('input[type="password"]', E2E_PASSWORD);
-    await page.click('button[type="submit"]');
-    await page.waitForURL(url => !url.pathname.startsWith('/auth'), { timeout: 15_000 });
+    await login(page);
   });
 
   test('deve carregar o dashboard de KPIs e navegar entre abas', async ({ page }) => {
     await page.goto('/kpis');
 
-    // Página renderiza com heading OU estado de acesso negado
-    const heading = page.locator('h1, h2').first();
-    const denied = page.getByText(/acesso negado|sem permiss/i).first();
-    await expect(heading.or(denied).first()).toBeVisible({ timeout: 15_000 });
-
-    if (await denied.isVisible().catch(() => false)) return;
+    // Etapa 211: a conta da suíte tem coordinator, que alcança toda rota
+    // protegida — negação aqui é falha, não um resultado aceitável. Antes este
+    // bloco aceitava os dois e dava `return` na negação, então a suíte ficava
+    // verde justamente quando a permissão quebrava.
+    await expect(page.locator('h1, h2').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/acesso negado|sem permiss/i).first()).toBeHidden();
 
     // Verifica que ALGUM card de estatística OU estado vazio está presente
     const statsCard = page.locator('[class*="card"], [class*="stat"], [data-testid*="stat"]').first();
@@ -42,17 +38,22 @@ test.describe('Dashboard de KPIs', () => {
   test('deve permitir alterar o período do dashboard', async ({ page }) => {
     await page.goto('/kpis');
 
-    // Procura QUALQUER botão que possa ser um seletor de período
-    const periodButton = page.locator('button').filter({
-      hasText: /per[íi]odo|hoje|7 dias|30 dias|semana|m[êe]s/i
-    }).first();
+    // A.22b.14: este teste fazia `if (periodButton.isVisible())` e, dentro,
+    // `expect(...)` SEM `await` — a asserção nunca era aguardada, o `if`
+    // pulava em silêncio quando o botão não existia e o teste passava
+    // sem validar nada. O seletor de período é parte fixa do dashboard:
+    // a ausência é falha.
+    const periodButton = page
+      .locator('button')
+      .filter({ hasText: /per[íi]odo|hoje|7 dias|30 dias|semana|m[êe]s/i })
+      .first();
+    await expect(periodButton).toBeVisible({ timeout: 10_000 });
 
-    if (await periodButton.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await periodButton.click();
-      // Verifica que algum dropdown/opção apareceu OU o botão mudou
-      await page.waitForTimeout(500);
-      // Não exige texto específico — apenas que a UI respondeu
-      expect(page.locator('button').first()).toBeVisible();
-    }
+    await periodButton.click();
+    // KPIDashboard.tsx:249-252 — o clique abre o DropdownMenu com as opções reais.
+    // Antes o teste só esperava 500 ms e dava uma asserção sem `await`.
+    await expect(
+      page.getByRole('menuitem', { name: /últimos 7 dias/i }),
+    ).toBeVisible({ timeout: 5_000 });
   });
 });
