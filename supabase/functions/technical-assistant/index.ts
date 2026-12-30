@@ -1,10 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-import {
-  mensagemLegadaTechnicalAssistant,
-  parseOrError,
-  technicalAssistantSchema,
-} from "../_shared/validation.ts";
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
@@ -431,6 +426,9 @@ function detectTechnique(message: string): string[] {
   return techniques;
 }
 
+const MAX_MESSAGES = 40;
+const MAX_MESSAGE_CHARS = 8000;
+const MAX_CUSTOM_KNOWLEDGE_CHARS = 20000;
 
 // Teto de custo: cada pergunta vira uma chamada paga ao gateway de IA, e
 // autenticar sozinho não limita nada (um usuário logado podia fazer milhares
@@ -490,26 +488,6 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
       return auth.response;
     }
 
-    // A.11.47/A.11.48: a tela mostrava "Sincronizado com SPC" so porque a rede
-    // do navegador respondia — a funcao podia estar sem provedor de IA e toda
-    // pergunta falhava em silencio. Este endpoint responde o estado real da
-    // funcao sem gastar chamada paga (nao toca o gateway).
-    if (new URL(req.url).searchParams.get("action") === "health") {
-      const provedorConfigurado = Boolean(Deno.env.get("LOVABLE_API_KEY"));
-      return new Response(
-        JSON.stringify({
-          ok: provedorConfigurado,
-          provedor: "lovable-ai",
-          provedor_configurado: provedorConfigurado,
-          checked_at: new Date().toISOString(),
-        }),
-        {
-          status: provedorConfigurado ? 200 : 503,
-          headers: { ...cors, "Content-Type": "application/json" },
-        }
-      );
-    }
-
     // Teto por usuário, logo após a autenticação e ANTES de qualquer chamada
     // paga: 30 perguntas/hora por pessoa.
     const supabaseAdmin = deps.createAdminClient
@@ -531,38 +509,53 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
       return rateLimited;
     }
 
-    // Os quatro `if` que conferiam tamanho e formato à mão viraram
-    // `technicalAssistantSchema`: mesmos limites, mesma mensagem na v1, mas a
-    // recusa agora sai no formato único (422 + code/message/fields) e a regra
-    // ficou testável fora do handler. `mensagemLegada` preserva campo a campo o
-    // texto que o painel já lia.
-    const validado = await parseOrError(technicalAssistantSchema, req, {
-      corsHeaders: cors,
-      requestId,
-      mensagemLegada: mensagemLegadaTechnicalAssistant,
-    });
-    if (validado.response) return validado.response;
-    const { messages, customKnowledge, modo } = validado.data;
+    const body = await req.json().catch(() => null);
+    const { messages, customKnowledge, modo } = body ?? {};
+
+    // Validate the request body up front so malformed input returns 400, not 500.
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return new Response(
+        JSON.stringify({ error: "'messages' must be a non-empty array" }),
+        { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
+      );
+    }
+    if (messages.length > MAX_MESSAGES) {
+      return new Response(
+        JSON.stringify({ error: `'messages' must contain at most ${MAX_MESSAGES} entries` }),
+        { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
+      );
+    }
+    const oversizedMessage = messages.some(
+      (m: any) => typeof m?.content === "string" && m.content.length > MAX_MESSAGE_CHARS
+    );
+    if (oversizedMessage) {
+      return new Response(
+        JSON.stringify({ error: `Each message must be at most ${MAX_MESSAGE_CHARS} characters` }),
+        { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
+      );
+    }
+    if (typeof customKnowledge === "string" && customKnowledge.length > MAX_CUSTOM_KNOWLEDGE_CHARS) {
+      return new Response(
+        JSON.stringify({ error: `'customKnowledge' must be at most ${MAX_CUSTOM_KNOWLEDGE_CHARS} characters` }),
+        { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
+      );
+    }
 
     // O cliente fala como user/assistant e nada mais: um `role: "system"` no
     // corpo entra DEPOIS do prompt do sistema e passa a mandar no modelo, e um
-    // `role: "tool"` injeta resultado de ferramenta que nunca rodou. O schema já
-    // recusa esses papéis; `normalizarMensagens` continua como rede de baixo.
+    // `role: "tool"` injeta resultado de ferramenta que nunca rodou.
     const mensagensDoCliente = normalizarMensagens(messages);
+    if (!mensagensDoCliente.some((m) => m.role === "user")) {
+      return new Response(
+        JSON.stringify({ error: "'messages' must contain at least one user message" }),
+        { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
+      );
+    }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
     if (!LOVABLE_API_KEY) {
-      // A.11.47: 500 com texto tecnico virava "Erro no processamento" na tela.
-      // 503 nomeia a causa para o usuario e para o health check da UI.
-      log.error("provider.not_configured");
-      return new Response(
-        JSON.stringify({
-          error: "O assistente esta sem provedor de IA configurado. Avise o administrador.",
-          codigo: "PROVEDOR_NAO_CONFIGURADO",
-        }),
-        { status: 503, headers: { ...cors, "Content-Type": "application/json" } }
-      );
+      throw new Error("LOVABLE_API_KEY is not configured");
     }
 
     // Detectar técnica na última mensagem do usuário
