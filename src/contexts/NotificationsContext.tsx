@@ -1,64 +1,65 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 
-interface Notification {
+export interface AppNotification {
   id: string;
-  type: 'info' | 'success' | 'warning' | 'error';
   title: string;
   message: string;
-  timestamp: Date;
+  type: 'info' | 'success' | 'warning' | 'error';
   read: boolean;
+  createdAt: string;
+  href?: string;
 }
 
 interface NotificationsContextType {
-  notifications: Notification[];
+  notifications: AppNotification[];
   unreadCount: number;
-  addNotification: (notification: Omit<Notification, 'id' | 'timestamp' | 'read'>) => void;
+  add: (notification: Omit<AppNotification, 'id' | 'read' | 'createdAt'>) => void;
   markAsRead: (id: string) => void;
   markAllAsRead: () => void;
-  removeNotification: (id: string) => void;
-  clearAll: () => void;
+  remove: (id: string) => void;
+  clear: () => void;
 }
 
 const NotificationsContext = createContext<NotificationsContextType | undefined>(undefined);
 
 export function NotificationsProvider({ children }: { children: ReactNode }) {
-  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
 
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
-  const addNotification = useCallback((notification: Omit<Notification, 'id' | 'timestamp' | 'read'>) => {
-    const newNotification: Notification = {
-      ...notification,
+  const add = useCallback((n: Omit<AppNotification, 'id' | 'read' | 'createdAt'>) => {
+    const notification: AppNotification = {
+      ...n,
       id: crypto.randomUUID(),
-      timestamp: new Date(),
       read: false,
+      createdAt: new Date().toISOString(),
     };
-    setNotifications(prev => [newNotification, ...prev]);
+    setNotifications((prev) => [notification, ...prev]);
   }, []);
 
   const markAsRead = useCallback((id: string) => {
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
   }, []);
 
   const markAllAsRead = useCallback(() => {
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   }, []);
 
-  const removeNotification = useCallback((id: string) => {
-    setNotifications(prev => prev.filter(n => n.id !== id));
+  const remove = useCallback((id: string) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
   }, []);
 
-  const clearAll = useCallback(() => setNotifications([]), []);
+  const clear = useCallback(() => setNotifications([]), []);
 
   return (
-    <NotificationsContext.Provider value={{ notifications, unreadCount, addNotification, markAsRead, markAllAsRead, removeNotification, clearAll }}>
+    <NotificationsContext.Provider value={{ notifications, unreadCount, add, markAsRead, markAllAsRead, remove, clear }}>
       {children}
     </NotificationsContext.Provider>
   );
 }
 
 export function useNotificationsContext() {
-  const context = useContext(NotificationsContext);
-  if (!context) throw new Error('useNotificationsContext must be used within NotificationsProvider');
-  return context;
+  const ctx = useContext(NotificationsContext);
+  if (!ctx) throw new Error('useNotificationsContext must be used within NotificationsProvider');
+  return ctx;
 }
