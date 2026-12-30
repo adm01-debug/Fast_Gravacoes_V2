@@ -2,6 +2,7 @@ export * from './hooks/useJobs';
 export * from './hooks/useTechniques';
 export * from './hooks/useSchedulingData';
 export * from './hooks/usePaginatedJobs';
+export * from './hooks/usePaginatedArchivedJobs';
 export * from './hooks/useStuckJobsDetection';
 export * from './hooks/useDailyDragDrop';
 export * from './hooks/useWeeklyDragDrop';
@@ -13,12 +14,14 @@ export * from './hooks/useSmartSequencingWithActions';
 export * from './hooks/useDuplicateJob';
 export * from './hooks/useJobStatusHistory';
 export * from './hooks/useJobInventoryCheck';
+export * from './hooks/useJobNavigation';
 export * from './hooks/usePriorityEscalation';
 export * from './services/jobsService';
 export * from './services/techniquesService';
 export * from './services/jobStateMachine';
 export * from './services/scheduling';
 export * from './types/job.schema';
+export * from './types/kanbanColumns';
 export * from './types/sequencing';
 
 // Re-export machines from production for convenience (deprecated - use @/features/production instead)
