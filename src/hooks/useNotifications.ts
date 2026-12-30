@@ -40,33 +40,28 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
           .eq('user_id', user.id)
           .order('created_at', { ascending: false })
           .limit(limit);
-
+        
         if (!data || data.length === 0) {
           return EMPTY_NOTIFICATIONS;
         }
 
         // Transform push_notifications to Notification format
-        return data.map(n => {
-          const metadata = (n.data as any) || {};
-          return {
-            id: `push-${n.id}`,
-            title: n.title,
-            message: n.body,
-            type: (metadata.severity === 'critical' ? 'urgent' :
-                   metadata.severity === 'warning' ? 'warning' :
-                   metadata.severity === 'success' ? 'success' : 'info') as any,
-            category: metadata.type || null,
-            source_system: metadata.source || 'push',
-            is_read: n.status === 'read',
-            read_at: n.status === 'read' ? n.created_at : null,
-            action_url: metadata.route || null,
-            action_label: metadata.action_label || null,
-            priority: metadata.priority || 1,
-            group_count: 1,
-            is_grouped: false,
-            created_at: n.created_at,
-          };
-        });
+        return data.map(n => ({
+          id: n.id,
+          title: n.title,
+          message: n.body,
+          type: 'info' as const,
+          category: null,
+          source_system: 'push',
+          is_read: n.status === 'read',
+          read_at: null,
+          action_url: null,
+          action_label: null,
+          priority: 1,
+          group_count: 1,
+          is_grouped: false,
+          created_at: n.created_at,
+        }));
       } catch {
         return EMPTY_NOTIFICATIONS;
       }
@@ -85,7 +80,7 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
           .select('*', { count: 'exact', head: true })
           .eq('user_id', user.id)
           .neq('status', 'read');
-
+        
         return count || 0;
       } catch (error) {
         return 0;
@@ -134,11 +129,11 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
 
   useEffect(() => {
     let channel: ReturnType<typeof supabase.channel> | null = null;
-
+    
     const setupRealtime = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
-
+      
       channel = supabase.channel('notifications-realtime').on('postgres_changes', {
         event: 'INSERT', schema: 'public', table: 'push_notifications', filter: `user_id=eq.${user.id}`,
       }, (payload) => {
@@ -148,7 +143,7 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
       }).subscribe();
     };
     setupRealtime();
-
+    
     return () => {
       if (channel) supabase.removeChannel(channel);
     };
@@ -162,10 +157,8 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
 }
 
 // Helper function for status change notifications
-export function notifyStatusChange(clientName: string, oldStatus: string, newStatus: string) {
-  // Logic shifted to database triggers + InAppNotificationWatcher
-  // This helper can be used for manual client-side triggers if needed
-  if (process.env.NODE_ENV === 'development') {
-    console.log(`[Status Notification] ${clientName}: ${oldStatus} -> ${newStatus}`);
-  }
+export function notifyStatusChange(jobId: string, oldStatus: string, newStatus: string) {
+  if (import.meta.env.DEV) console.log(`Job ${jobId} status changed from ${oldStatus} to ${newStatus}`);
+  // This would typically trigger a toast or notification
+  // Using a simple console.log for now as the full notification system is available via useNotifications hook
 }
