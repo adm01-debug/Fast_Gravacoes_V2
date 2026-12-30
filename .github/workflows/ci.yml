@@ -19,11 +19,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: Install dependencies
@@ -46,20 +46,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci --legacy-peer-deps --no-fund
 
-      - name: Dependency vulnerability audit
-        # HIGH includes secrets in env var names, path traversal in dev tools etc.
-        # CRITICAL alone misses known HIGH vulnerabilities (e.g. vite path traversal).
-        run: npm audit --audit-level=high
+      - name: Dependency vulnerability audit (allowlist documentada)
+        # Gate forte + exceções explícitas: advisories não-aplicáveis ao contexto
+        # (ex.: SSR-only em SPA Vite) vivem no ALLOWED_PACKAGES com justificativa
+        # e plano de remoção — ver scripts/audit-gate.mjs.
+        run: node scripts/audit-gate.mjs
 
       - name: Secret scanning (TruffleHog)
         # Pinned to v3 tag for supply-chain safety. Update periodically.
@@ -80,11 +81,11 @@ jobs:
     timeout-minutes: 20
     needs: [lint]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: Install dependencies
@@ -125,11 +126,11 @@ jobs:
     timeout-minutes: 20
     needs: [lint]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: Install dependencies
@@ -165,11 +166,11 @@ jobs:
     timeout-minutes: 20
     needs: [security, unit-tests, simulation-tests]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: Install dependencies
@@ -220,7 +221,7 @@ jobs:
       actions: read
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Download current PR bundle report
         uses: actions/download-artifact@v4
@@ -264,11 +265,11 @@ jobs:
     needs: [build]
     if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: Install dependencies
@@ -283,9 +284,37 @@ jobs:
           name: dist-${{ github.sha }}
           path: dist/
 
+      # The E2E suite logs into a LIVE Supabase instance with a seeded test
+      # user. Without the Supabase secrets the SPA cannot even boot
+      # (createClient throws), so every test fails at the login form — a
+      # permanently-red gate that verifies nothing. Run the suite only when
+      # the required secrets are configured; surface a loud notice otherwise
+      # so the skip is a conscious, visible state rather than silent.
+      - name: Check E2E prerequisites
+        id: e2e-prereq
+        env:
+          SUPABASE_URL_SECRET: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_KEY_SECRET: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          E2E_EMAIL_SECRET: ${{ secrets.E2E_EMAIL }}
+          E2E_PASSWORD_SECRET: ${{ secrets.E2E_PASSWORD }}
+        run: |
+          if [ -n "$SUPABASE_URL_SECRET" ] && [ -n "$SUPABASE_KEY_SECRET" ] && [ -n "$E2E_EMAIL_SECRET" ] && [ -n "$E2E_PASSWORD_SECRET" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=E2E skipped::Secrets VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY / E2E_EMAIL / E2E_PASSWORD are not all configured — E2E tests require a live Supabase instance and a seeded test user. Configure the secrets to activate this gate."
+            echo "## ⏭️ E2E skipped — required secrets not configured" >> "$GITHUB_STEP_SUMMARY"
+            echo "The suite logs into a live Supabase instance and needs \`VITE_SUPABASE_URL\`, \`VITE_SUPABASE_ANON_KEY\`, \`E2E_EMAIL\` and \`E2E_PASSWORD\`." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Run E2E tests
+        if: steps.e2e-prereq.outputs.enabled == 'true'
         env:
           PLAYWRIGHT_BASE_URL: http://localhost:8080
+          # Credentials for the seeded live-instance test user — required;
+          # the credentials helper fails fast when they are absent.
+          E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
         # CI: chromium only + 2 workers to fit within the time budget.
         # mobile-chrome and full parallelism are covered by local dev runs.
         run: npm run test:e2e -- --project=chromium --workers=2 --reporter=html --reporter=list
@@ -293,7 +322,7 @@ jobs:
 
 
       - name: Upload Playwright report
-        if: always()
+        if: always() && steps.e2e-prereq.outputs.enabled == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report-${{ github.sha }}
