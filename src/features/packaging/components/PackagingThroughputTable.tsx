@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
+import { TableRowSkeleton } from '@/components/loading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Trophy as TrophyIcon, Users as UsersIcon, Download as DownloadIcon } from 'lucide-react';
 import { usePackagingThroughput, type OperatorThroughput } from '../hooks/usePackagingThroughput';
+import { formatarNumero } from '@/lib/format';
 
 interface Props {
   days?: number;
@@ -27,7 +28,7 @@ function toCsv(rows: OperatorThroughput[]): string {
     op.piecesApproved,
     op.piecesRejected,
     op.avgCycleMinutes !== null ? op.avgCycleMinutes.toFixed(1) : '',
-    (op.rejectionRate * 100).toFixed(2),
+    formatarNumero(op.rejectionRate * 100, 2),
   ].join(','));
   return [header.join(','), ...lines].join('\n');
 }
@@ -86,17 +87,30 @@ export function PackagingThroughputTable({ days: initialDays = 30 }: Props) {
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <div className="space-y-2">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-          </div>
+          <Table caption="Produtividade por operador na embalagem">
+            <TableHeader>
+              <TableRow>
+                <TableHead>#</TableHead>
+                <TableHead>Operador</TableHead>
+                <TableHead className="text-right">Tarefas</TableHead>
+                <TableHead className="text-right">Aprovadas</TableHead>
+                <TableHead className="text-right">Rejeitadas</TableHead>
+                <TableHead className="text-right">Ciclo Médio</TableHead>
+                <TableHead className="text-right">% Rejeição</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {[1, 2, 3].map((linha) => (
+                <TableRowSkeleton key={linha} columns={7} />
+              ))}
+            </TableBody>
+          </Table>
         ) : !data || data.length === 0 ? (
           <p className="text-sm text-muted-foreground py-6 text-center">
             Nenhuma tarefa concluída no período.
           </p>
         ) : (
-          <Table>
+          <Table caption="Produtividade por operador na embalagem">
             <TableHeader>
               <TableRow>
                 <TableHead>#</TableHead>
