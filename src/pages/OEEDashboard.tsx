@@ -3,7 +3,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { jsPDF } from 'jspdf';
 import { useTranslation } from 'react-i18next';
-import { Helmet } from 'react-helmet-async';
+import { Helmet } from 'react-helmet';
 import { cn } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -58,7 +58,6 @@ import {
 import { useOEE, WORLD_CLASS_OEE, getOEEColor, useOEEAlerts, useProductionLosses } from '@/features/production';
 import { useOEEDashboardFilters } from '@/features/analytics/hooks/useOEEDashboardFilters';
 import { STUDIOS, INDUSTRY_BENCHMARKS } from '@/features/analytics/constants/oee';
-import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 import { Slider } from '@/components/ui/slider';
 import { Progress } from '@/components/ui/progress';
 import { Label } from '@/components/ui/label';
@@ -393,7 +392,7 @@ const OEEDashboard = memo(function OEEDashboard() {
                     ) : (
                       presets?.map((preset) => (
                         <div key={preset.id} className="flex items-center justify-between p-2 rounded-md bg-muted/50 hover:bg-muted transition-colors">
-                          <span role="button" tabIndex={0} aria-label={`Aplicar preset ${preset.name}`} className="text-xs font-medium truncate flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => applyPreset(preset)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); applyPreset(preset); } }}>{preset.name}</span>
+                          <span className="text-xs font-medium truncate flex-1 cursor-pointer" onClick={() => applyPreset(preset)}>{preset.name}</span>
                           <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive" onClick={() => deletePreset(preset.id)}>
                             <Trash2 className="h-3 w-3" />
                           </Button>
@@ -535,12 +534,12 @@ const OEEDashboard = memo(function OEEDashboard() {
         
         {/* Predictive Maintenance & Health Insights */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <SectionErrorBoundary compact><Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
+          <Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
             <PredictiveAlerts alerts={data.maintenanceAlerts} />
-          </Suspense></SectionErrorBoundary>
-          <SectionErrorBoundary compact><Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
+          </Suspense>
+          <Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
             <OEERecommendations data={data} />
-          </Suspense></SectionErrorBoundary>
+          </Suspense>
         </div>
 
         <div className="flex flex-col lg:flex-row gap-4">
@@ -787,10 +786,10 @@ const OEEDashboard = memo(function OEEDashboard() {
 
               <div className="mt-8 space-y-6">
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-center text-primary/60">Detalhamento por Unidade</p>
-                <SectionErrorBoundary compact><Suspense fallback={<div className="h-48 animate-pulse bg-muted rounded-xl" />}>
+                <Suspense fallback={<div className="h-48 animate-pulse bg-muted rounded-xl" />}>
                   {machineId !== 'all' ? (
                     <OEECalculationAudit 
-                      machine={data.byMachine.find(m => m.machineId === machineId) as (typeof data.byMachine)[number]} 
+                      machine={data.byMachine.find(m => m.machineId === machineId)!} 
                     />
                   ) : (
                     <OEECalculationAudit 
@@ -818,7 +817,7 @@ const OEEDashboard = memo(function OEEDashboard() {
                       }} 
                     />
                   )}
-                </Suspense></SectionErrorBoundary>
+                </Suspense>
               </div>
 
               <div className="mt-4 p-4 rounded-lg bg-muted/30 border border-border/50">
@@ -876,9 +875,9 @@ const OEEDashboard = memo(function OEEDashboard() {
           </Card>
         )}
 
-        <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
+        <Suspense fallback={<ChartSkeleton />}>
           <HyperInsights />
-        </Suspense></SectionErrorBoundary>
+        </Suspense>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="bg-background/50 border border-primary/20 p-1 flex-wrap h-auto">
@@ -903,14 +902,14 @@ const OEEDashboard = memo(function OEEDashboard() {
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6 focus-visible:outline-none outline-none">
-            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
+            <Suspense fallback={<ChartSkeleton />}>
               <StudioHealthMonitor studios={data.byStudio.filter(s => s.maintenanceStatus !== 'optimal') || []} />
-            </Suspense></SectionErrorBoundary>
+            </Suspense>
 
 
-            <SectionErrorBoundary compact><Suspense fallback={<div className="h-48 animate-pulse bg-muted rounded-xl" />}>
+            <Suspense fallback={<div className="h-48 animate-pulse bg-muted rounded-xl" />}>
               <StudioEfficiencyGrid studios={data.byStudio || []} />
-            </Suspense></SectionErrorBoundary>
+            </Suspense>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <OEEGaugeCard 
@@ -953,17 +952,17 @@ const OEEDashboard = memo(function OEEDashboard() {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                <div className="lg:col-span-2 space-y-6">
-                 <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
+                 <Suspense fallback={<ChartSkeleton />}>
                     <OEETrendChart data={data.trendData} worldClassBenchmark={data.worldClassBenchmark} />
-                 </Suspense></SectionErrorBoundary>
+                 </Suspense>
                  
-                 <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
+                 <Suspense fallback={<ChartSkeleton />}>
                     <OEEHeatmap data={data.heatmapData.length > 0 ? data.heatmapData : data.byMachine.map(m => ({
                       machineId: m.machineId,
                       machineName: m.machineName,
                       data: data.trendData
                     }))} />
-                 </Suspense></SectionErrorBoundary>
+                 </Suspense>
                </div>
                
                <div className="space-y-6">
@@ -1036,20 +1035,20 @@ const OEEDashboard = memo(function OEEDashboard() {
                </div>
             </div>
 
-            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
+            <Suspense fallback={<ChartSkeleton />}>
                <OEERecommendations data={data} />
-            </Suspense></SectionErrorBoundary>
+            </Suspense>
 
 
           </TabsContent>
 
           <TabsContent value="studios" className="space-y-6 focus-visible:outline-none outline-none">
-            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
+            <Suspense fallback={<ChartSkeleton />}>
               <StudioHealthMonitor studios={data.byStudio || []} />
-            </Suspense></SectionErrorBoundary>
-            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
+            </Suspense>
+            <Suspense fallback={<ChartSkeleton />}>
               <StudioEfficiencyGrid studios={data.byStudio || []} />
-            </Suspense></SectionErrorBoundary>
+            </Suspense>
 
 
 
@@ -1130,9 +1129,9 @@ const OEEDashboard = memo(function OEEDashboard() {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2">
-                 <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
+                 <Suspense fallback={<ChartSkeleton />}>
                     <MaterialEfficiencyChart materials={data.byMaterial || []} />
-                 </Suspense></SectionErrorBoundary>
+                 </Suspense>
               </div>
               <div className="space-y-6">
                  <Card className="bg-primary/5 border-primary/20 h-full flex flex-col justify-center items-center p-8 text-center relative overflow-hidden">
@@ -1211,26 +1210,26 @@ const OEEDashboard = memo(function OEEDashboard() {
           <TabsContent value="losses" className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 space-y-6">
-                <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEELossDrilldown filters={lossFilters} /></Suspense></SectionErrorBoundary>
-                <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEELossesChart availabilityLosses={data.availabilityLosses} performanceLosses={data.performanceLosses} qualityLosses={data.qualityLosses} overallOEE={data.overallOEE} /></Suspense></SectionErrorBoundary>
+                <Suspense fallback={<ChartSkeleton />}><OEELossDrilldown filters={lossFilters} /></Suspense>
+                <Suspense fallback={<ChartSkeleton />}><OEELossesChart availabilityLosses={data.availabilityLosses} performanceLosses={data.performanceLosses} qualityLosses={data.qualityLosses} overallOEE={data.overallOEE} /></Suspense>
               </div>
               <div className="space-y-6">
-                <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><ParetoLossesChart losses={losses || []} /></Suspense></SectionErrorBoundary>
+                <Suspense fallback={<ChartSkeleton />}><ParetoLossesChart losses={losses || []} /></Suspense>
               </div>
             </div>
           </TabsContent>
 
           <TabsContent value="machines" className="space-y-6">
-            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
+            <Suspense fallback={<ChartSkeleton />}>
               <OEERankingGap machines={data.byMachine} techniques={data.byTechnique} targetOEE={currentBenchmark.target} />
-            </Suspense></SectionErrorBoundary>
-            <SectionErrorBoundary compact><Suspense fallback={<TableSkeleton />}><OEEMachineTable machines={data.byMachine} /></Suspense></SectionErrorBoundary>
-            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEETechniqueComparison techniques={data.byTechnique} worldClassBenchmark={data.worldClassBenchmark} /></Suspense></SectionErrorBoundary>
+            </Suspense>
+            <Suspense fallback={<TableSkeleton />}><OEEMachineTable machines={data.byMachine} /></Suspense>
+            <Suspense fallback={<ChartSkeleton />}><OEETechniqueComparison techniques={data.byTechnique} worldClassBenchmark={data.worldClassBenchmark} /></Suspense>
           </TabsContent>
 
           <TabsContent value="heatmap" className="space-y-6">
-            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEETrendChart data={data.trendData} worldClassBenchmark={data.worldClassBenchmark} comparison={data.comparison} /></Suspense></SectionErrorBoundary>
-            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEEHeatmap data={data.heatmapData} /></Suspense></SectionErrorBoundary>
+            <Suspense fallback={<ChartSkeleton />}><OEETrendChart data={data.trendData} worldClassBenchmark={data.worldClassBenchmark} comparison={data.comparison} /></Suspense>
+            <Suspense fallback={<ChartSkeleton />}><OEEHeatmap data={data.heatmapData} /></Suspense>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Card className="bg-success/5 border-success/20"><CardContent className="pt-6"><h3 className="font-bold">Resíduos Evitados</h3><p className="text-3xl font-black text-success">{(data.overallQuality * 100).toFixed(0)} kg</p></CardContent></Card>
               <Card className="bg-indicator-info/5 border-indicator-info/20"><CardContent className="pt-6"><h3 className="font-bold">Otimização</h3><p className="text-3xl font-black text-indicator-info">{(data.overallPerformance * 1.2).toFixed(1)}%</p></CardContent></Card>
@@ -1239,9 +1238,9 @@ const OEEDashboard = memo(function OEEDashboard() {
           </TabsContent>
           
           <TabsContent value="shifts" className="space-y-6">
-            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
+            <Suspense fallback={<ChartSkeleton />}>
               <OEEShiftComparison shifts={data.byShift || []} />
-            </Suspense></SectionErrorBoundary>
+            </Suspense>
           </TabsContent>
         </Tabs>
 

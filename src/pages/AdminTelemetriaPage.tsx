@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -127,7 +126,7 @@ export default function AdminTelemetriaPage() {
     queryFn: async () => {
       const { from, to } = getTimeThreshold();
       let query = supabase
-        .from("query_telemetry")
+        supabase.from("query_telemetry")
         .select("*")
         .gte("created_at", from)
         .lte("created_at", to)
@@ -153,7 +152,7 @@ export default function AdminTelemetriaPage() {
     queryFn: async () => {
       const { from, to } = getTimeThreshold();
       const { data, error } = await supabase
-        .from("telemetry_traces")
+        supabase.from("telemetry_traces")
         .select("*")
         .gte("created_at", from)
         .lte("created_at", to)
@@ -194,7 +193,7 @@ export default function AdminTelemetriaPage() {
   const handleCleanup = async () => {
     const threshold = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
     const { error } = await supabase
-      .from("query_telemetry")
+      supabase.from("query_telemetry")
       .delete()
       .lt("created_at", threshold);
     
@@ -563,8 +562,8 @@ export default function AdminTelemetriaPage() {
                             <div className="flex items-center justify-between text-[10px]">
                               <span className="font-mono text-muted-foreground truncate max-w-[300px]">{err.url}</span>
                               <Button variant="link" size="sm" className="h-auto p-0 text-[10px] font-bold" onClick={() => {
-                                logger.info('Error log metadata inspected', err.metadata, 'AdminTelemetriaPage');
-                                toast.info('Metadata registrado nos logs para depuração');
+                                console.log('Metadata:', err.metadata);
+                                toast.info('Metadata logado no console para depuração');
                               }}>
                                 Ver Metadata
                               </Button>
