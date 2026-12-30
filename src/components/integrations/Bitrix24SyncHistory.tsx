@@ -4,12 +4,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { History, CheckCircle2, AlertCircle, ArrowDownToLine, ArrowUpFromLine, Webhook, Filter, BarChart3, Clock, TrendingUp, Activity } from 'lucide-react';
+import { History, CheckCircle2, AlertCircle, AlertTriangle, ArrowDownToLine, ArrowUpFromLine, Webhook, Filter, BarChart3, Clock, TrendingUp, Activity } from 'lucide-react';
 import { formatDistanceToNow, format, subDays, parseISO, startOfDay, differenceInSeconds } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from '@/lib/recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
 
 interface SyncDetails {
   synced_ids?: string[];
@@ -37,21 +36,21 @@ export const Bitrix24SyncHistory = () => {
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
-  const { data: history, isLoading, isError, error } = useQuery({
+  const { data: history, isLoading } = useQuery({
     queryKey: ['bitrix24-sync-history'],
     queryFn: async () => {
-      const response = await edgeFunctionFetch('bitrix24-sync?action=history&limit=50');
-      const payload = (await response.json().catch(() => null)) as
-        | { history?: SyncHistoryItem[]; error?: string }
-        | null;
-
-      // Sem esta checagem, 401/403/500/503 cairiam no estado vazio e a falha de
-      // integração apareceria como "Nenhuma sincronização registrada ainda".
-      if (!response.ok) {
-        throw new Error(payload?.error || `Falha ao carregar o histórico (HTTP ${response.status})`);
-      }
-
-      return payload?.history ?? [];
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+      const response = await fetch(
+        `https://${projectId}.supabase.co/functions/v1/bitrix24-sync?action=history&limit=50`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          }
+        }
+      );
+      const data = await response.json();
+      return data.history as SyncHistoryItem[];
     },
     refetchInterval: 30000
   });
@@ -111,7 +110,7 @@ export const Bitrix24SyncHistory = () => {
     let avgTimeSeconds = 0;
     if (completedSyncs.length > 0) {
       const totalSeconds = completedSyncs.reduce((acc, item) => {
-        const diff = differenceInSeconds(parseISO(item.completed_at ?? item.started_at), parseISO(item.started_at));
+        const diff = differenceInSeconds(parseISO(item.completed_at!), parseISO(item.started_at));
         return acc + Math.max(0, diff);
       }, 0);
       avgTimeSeconds = Math.round(totalSeconds / completedSyncs.length);
@@ -139,6 +138,18 @@ export const Bitrix24SyncHistory = () => {
     return secs > 0 ? `${minutes}m ${secs}s` : `${minutes}m`;
   };
 
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'success':
+        return <CheckCircle2 className="h-4 w-4 text-green-400" />;
+      case 'partial':
+        return <AlertTriangle className="h-4 w-4 text-yellow-400" />;
+      case 'error':
+        return <AlertCircle className="h-4 w-4 text-red-400" />;
+      default:
+        return null;
+    }
+  };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -285,20 +296,20 @@ export const Bitrix24SyncHistory = () => {
             <ChartContainer config={chartConfig} className="h-[160px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={dailyChartData} barSize={16}>
-                  <XAxis
-                    dataKey="label"
+                  <XAxis 
+                    dataKey="label" 
                     tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
                     axisLine={false}
                     tickLine={false}
                   />
-                  <YAxis
+                  <YAxis 
                     tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
                     axisLine={false}
                     tickLine={false}
                     allowDecimals={false}
                   />
                   <Tooltip content={<ChartTooltipContent />} />
-                  <Legend
+                  <Legend 
                     wrapperStyle={{ fontSize: '11px' }}
                     formatter={(value) => chartConfig[value as keyof typeof chartConfig]?.label || value}
                   />
@@ -311,29 +322,13 @@ export const Bitrix24SyncHistory = () => {
           </div>
         )}
 
-        {/* Banner, e nao ramo exclusivo: uma falha no refetch de 30s mantem os
-            registros ja carregados, que continuam valendo mais que uma tela em branco. */}
-        {isError && (
-          <div className="py-4 px-3 rounded-lg bg-red-500/10 border border-red-500/30 text-center">
-            <AlertCircle className="h-4 w-4 text-red-400 mx-auto mb-2" />
-            <p className="text-sm font-medium text-red-400">
-              Não foi possível carregar o histórico de sincronização.
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {error instanceof Error ? error.message : 'Erro desconhecido na integração Bitrix24.'}
-            </p>
-          </div>
-        )}
-
         {isLoading ? (
           <div className="text-center py-4 text-muted-foreground">Carregando...</div>
         ) : !filteredHistory || filteredHistory.length === 0 ? (
           <div className="text-center py-4 text-muted-foreground">
-            {history && history.length > 0
+            {history && history.length > 0 
               ? 'Nenhum registro encontrado com os filtros selecionados.'
-              : isError
-                ? 'Sem histórico para exibir enquanto a integração não responder.'
-                : 'Nenhuma sincronização registrada ainda.'
+              : 'Nenhuma sincronização registrada ainda.'
             }
           </div>
         ) : (
@@ -354,7 +349,7 @@ export const Bitrix24SyncHistory = () => {
                       {formatDistanceToNow(new Date(item.started_at), { addSuffix: true, locale: ptBR })}
                     </span>
                   </div>
-
+                  
                   <div className="flex items-center gap-4 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <CheckCircle2 className="h-3 w-3 text-green-400" />
