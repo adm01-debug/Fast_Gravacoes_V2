@@ -17,7 +17,7 @@ export function ProgressSection() {
               <CardContent className="space-y-8">
                 {/* Standard Progress */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Padrão</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Padrão</h3>
                   <div className="space-y-3">
                     <div className="space-y-1">
                       <div className="flex justify-between text-sm">
@@ -31,7 +31,7 @@ export function ProgressSection() {
 
                 {/* XP Progress */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">XP (Experiência)</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">XP (Experiência)</h3>
                   <div className="space-y-3">
                     <div className="space-y-1">
                       <div className="flex justify-between text-sm">
@@ -48,7 +48,7 @@ export function ProgressSection() {
 
                 {/* Success Progress */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Sucesso</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Sucesso</h3>
                   <div className="space-y-3">
                     <div className="space-y-1">
                       <div className="flex justify-between text-sm">
@@ -65,7 +65,7 @@ export function ProgressSection() {
 
                 {/* Warning Progress */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Atenção</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Atenção</h3>
                   <div className="space-y-3">
                     <div className="space-y-1">
                       <div className="flex justify-between text-sm">
@@ -82,7 +82,7 @@ export function ProgressSection() {
 
                 {/* Destructive Progress */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Crítico</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Crítico</h3>
                   <div className="space-y-3">
                     <div className="space-y-1">
                       <div className="flex justify-between text-sm">
@@ -99,7 +99,7 @@ export function ProgressSection() {
 
                 {/* Code Examples */}
                 <div className="space-y-3 pt-4 border-t border-border">
-                  <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
+                  <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <CodeBlock
                       code={'<Progress value={65} />'}
