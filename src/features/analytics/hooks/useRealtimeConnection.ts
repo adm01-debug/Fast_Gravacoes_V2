@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { RealtimeChannel } from '@supabase/supabase-js';
 
@@ -14,26 +14,9 @@ interface UseRealtimeConnectionReturn {
 export function useRealtimeConnection(): UseRealtimeConnectionReturn {
   const [status, setStatus] = useState<ConnectionStatus>('connecting');
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
-  // Track the active channel so reconnects can dispose the previous one
-  // instead of leaking a RealtimeChannel on every reconnect.
-  const channelRef = useRef<RealtimeChannel | null>(null);
-  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const setupChannel = useCallback(() => {
     setStatus('connecting');
-
-    // Cancel any pending auto-reconnect timer so a manual reconnect (or a
-    // re-setup) doesn't trigger a second, duplicate reconnect cycle.
-    if (reconnectTimerRef.current) {
-      clearTimeout(reconnectTimerRef.current);
-      reconnectTimerRef.current = null;
-    }
-
-    // Remove any previously active channel before opening a new one.
-    if (channelRef.current) {
-      supabase.removeChannel(channelRef.current);
-      channelRef.current = null;
-    }
 
     const channelId = `realtime-status-monitor-${Math.random().toString(36).substring(7)}`;
     const newChannel = supabase
@@ -64,44 +47,32 @@ export function useRealtimeConnection(): UseRealtimeConnectionReturn {
               id: 'realtime-error'
             });
           });
-          if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
-          reconnectTimerRef.current = setTimeout(() => {
-            reconnectRef.current?.();
+          const timer = setTimeout(() => {
+            reconnect();
           }, 5000);
+          return () => clearTimeout(timer);
         }
       });
 
-    channelRef.current = newChannel;
     return newChannel;
   }, []);
 
-  // Keep a stable ref to the latest reconnect so setupChannel (deps []) can
-  // call it without capturing a stale/undefined binding.
-  const reconnectRef = useRef<(() => void) | null>(null);
-
-  const reconnect = useCallback(() => {
-    setStatus('connecting');
-    setupChannel();
-  }, [setupChannel]);
-
   useEffect(() => {
-    reconnectRef.current = reconnect;
-  }, [reconnect]);
-
-  useEffect(() => {
+    let ch: RealtimeChannel;
     try {
-      setupChannel();
+      ch = setupChannel();
     } catch (e) {
       setStatus('error');
     }
 
     return () => {
-      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
-      if (channelRef.current) {
-        supabase.removeChannel(channelRef.current);
-        channelRef.current = null;
-      }
+      if (ch) supabase.removeChannel(ch);
     };
+  }, [setupChannel]);
+
+  const reconnect = useCallback(() => {
+    setStatus('connecting');
+    setupChannel();
   }, [setupChannel]);
 
   return {

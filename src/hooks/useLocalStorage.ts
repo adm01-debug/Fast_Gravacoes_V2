@@ -49,7 +49,7 @@ interface PendingAction {
   id: string;
   type: 'create' | 'update' | 'delete';
   entity: string;
-  data: unknown;
+  data: any;
   timestamp: string;
   retries: number;
 }
