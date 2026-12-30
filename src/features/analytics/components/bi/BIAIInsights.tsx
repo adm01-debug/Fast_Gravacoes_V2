@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/badge';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { useNavigate } from 'react-router-dom';
 
 import { useOEEAlerts } from '@/features/production';
 import { useABCCosts } from '@/hooks/useABCCosts';
@@ -37,7 +36,6 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
   useOEEAlerts(); // Activate real-time OEE threshold monitoring while viewing BI
   const { averageUnitCost } = useABCCosts();
   const { getConfig } = useBusinessConfig();
-  const navigate = useNavigate();
   const [expandedInsight, setExpandedInsight] = useState<number | null>(null);
   const [isSimulating, setIsSimulating] = useState(false);
   const [simulationResult, setSimulationResult] = useState<{ oee: number; productionCost: number; risk: string } | null>(null);
@@ -97,7 +95,6 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
       icon: Clock,
       impact: "Médio",
       action: "Otimizar Sequenciamento",
-      actionHref: "/efficiency",
       remedy: "Agrupe ordens por material similar para reduzir o tempo de setup em até 22%."
     });
 
@@ -110,7 +107,6 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
         icon: AlertCircle,
         impact: "Crítico",
         action: "Ver Telemetria",
-        actionHref: "/admin/telemetria",
         remedy: "Inicie auditoria nos sensores de alimentação de material do Studio Alfa para reduzir micro-paradas."
       });
     }
@@ -125,7 +121,6 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
         icon: Activity,
         impact: "Alto",
         action: "Auditar Qualidade",
-        actionHref: "/traceability",
         remedy: "Reduza a velocidade nominal em 15% nos lotes críticos para estabilizar a taxa de refugo."
       });
     }
@@ -139,7 +134,6 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
         icon: CheckCircle2,
         impact: "Máximo",
         action: "Expandir Protocolo",
-        actionHref: "/simulation",
         remedy: "Replique os parâmetros térmicos atuais como padrão mandatório para todos os turnos."
       });
     }
@@ -243,12 +237,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                             </div>
                           )}
 
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => insight.actionHref && navigate(insight.actionHref)}
-                            className="h-8 text-[10px] w-full border-primary/20 hover:bg-primary/20 hover:border-primary/40 group/btn transition-all"
-                          >
+                          <Button size="sm" variant="outline" className="h-8 text-[10px] w-full border-primary/20 hover:bg-primary/20 hover:border-primary/40 group/btn transition-all">
                             <span>{insight.action}</span>
                             <ArrowUpRight className="ml-2 h-3 w-3 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
                           </Button>
