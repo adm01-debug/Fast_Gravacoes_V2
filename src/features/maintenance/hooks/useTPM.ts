@@ -18,7 +18,6 @@ export function useTPM() {
     alerts,
     machines,
     isLoading,
-    isError,
     fetchRecordDetails,
   } = useTPMData();
 
@@ -51,8 +50,6 @@ export function useTPM() {
 
     // Loading
     isLoading,
-    // Etapa 295: falha de leitura propagada para a tela.
-    isError,
     fetchRecordDetails,
 
     // Helpers
