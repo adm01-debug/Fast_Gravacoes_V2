@@ -23,9 +23,9 @@ import {
   BarChart3, PieChart, LineChart, ArrowUp, ArrowDown, Minus,
   Gauge, Activity, ArrowRight, Package, Layout
 } from 'lucide-react';
-import {
+import { 
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
-  LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid,
+  LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid, 
   Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
 import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO, differenceInDays } from 'date-fns';
@@ -35,7 +35,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DelaysAnalysis } from '@/components/bi/delays/DelaysAnalysis';
 import { LossesTable } from '@/components/bi/losses/LossesTable';
 
-import { BIMetrics, BIJob } from '@/types/bi';
 type PeriodFilter = '7d' | '30d' | '90d' | 'custom';
 interface DateRange { from: Date; to: Date; }
 
@@ -58,7 +57,7 @@ export default function BIDashboard() {
   const [machineFilter, setMachineFilter] = useState<string>('all');
   const [drillDownOpen, setDrillDownOpen] = useState(false);
   const [drillDownTitle, setDrillDownTitle] = useState('');
-  const [drillDownJobs, setDrillDownJobs] = useState<BIJob[]>([]);
+  const [drillDownJobs, setDrillDownJobs] = useState<any[]>([]);
 
   const periodDays = useMemo(() => {
     if (periodFilter === 'custom') return differenceInDays(customRange.to, customRange.from) || 30;
@@ -85,7 +84,7 @@ export default function BIDashboard() {
     return { from: subDays(endDate, days), to: endDate };
   }, [periodFilter2, customRange2, dateRange.from]);
 
-  const calculatePeriodMetrics = useCallback((range: DateRange): BIMetrics | null => {
+  const calculatePeriodMetrics = useCallback((range: DateRange) => {
     if (!jobs || !machines || !techniques) return null;
     let periodJobs = jobs.filter(j => {
       if (!j.created_at) return false;
@@ -97,7 +96,7 @@ export default function BIDashboard() {
     if (machineFilter !== 'all') {
       periodJobs = periodJobs.filter(j => j.machine_id === machineFilter);
     }
-
+    
     if (collaboratorFilter !== 'all') {
       // Find machines assigned to this collaborator
       const assignedMachineIds = assignments
@@ -168,10 +167,7 @@ export default function BIDashboard() {
     const periodCompletedJobs = periodJobs.filter(j => j.status === 'finished').length;
     const periodCompletedPieces = periodJobs.filter(j => j.status === 'finished').reduce((sum, j) => sum + (j.produced_quantity ?? j.quantity ?? 0), 0);
     const periodLostPieces = periodJobs.reduce((sum, j) => sum + (j.lost_pieces ?? 0), 0);
-
-    // Updated calculation for real-time accuracy: Total Attempted = Produced + Lost
-    const totalAttempted = periodCompletedPieces + periodLostPieces;
-    const periodLossRate = totalAttempted > 0 ? (periodLostPieces / totalAttempted) * 100 : 0;
+    const periodLossRate = (periodCompletedPieces + periodLostPieces) > 0 ? (periodLostPieces / (periodCompletedPieces + periodLostPieces)) * 100 : 0;
 
     return {
       statusDistribution, dailyTrend, techniquePerformance,
@@ -248,16 +244,14 @@ export default function BIDashboard() {
     );
   };
 
-  const handleDrillDown = (title: string, jobs: BIJob[]) => {
+  const handleDrillDown = (title: string, jobs: any[]) => {
     setDrillDownTitle(title);
     setDrillDownJobs(jobs.map(j => ({
       ...j,
       order_number: j.order_number || `OS-${j.id.substring(0, 5).toUpperCase()}`,
       product: j.product_name || 'Produto genérico',
-      efficiency: j.status === 'finished' ? '98.5%' : '---',
-      produced_quantity: j.produced_quantity ?? 0,
-      lost_pieces: j.lost_pieces ?? 0
-    } as BIJob)));
+      efficiency: j.status === 'finished' ? '98.5%' : '---'
+    })));
     setDrillDownOpen(true);
   };
 
@@ -266,7 +260,7 @@ export default function BIDashboard() {
       title: "Exportação iniciada",
       description: `O arquivo ${format.toUpperCase()} está sendo gerado e o download começará em instantes.`,
     });
-
+    
     // Simulating export logic
     setTimeout(() => {
       toast({
@@ -283,17 +277,17 @@ export default function BIDashboard() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <BIHeader comparisonMode={comparisonMode} setComparisonMode={setComparisonMode} onNavigate={(path) => navigate(path)} />
           <div className="flex items-center gap-2 bg-muted/50 p-1 rounded-lg">
-            <Button
-              variant={viewMode === 'classic' ? 'secondary' : 'ghost'}
-              size="sm"
+            <Button 
+              variant={viewMode === 'classic' ? 'secondary' : 'ghost'} 
+              size="sm" 
               onClick={() => setViewMode('classic')}
               className="gap-2"
             >
               <Layout className="h-4 w-4" /> Clássico
             </Button>
-            <Button
-              variant={viewMode === 'futuristic' ? 'secondary' : 'ghost'}
-              size="sm"
+            <Button 
+              variant={viewMode === 'futuristic' ? 'secondary' : 'ghost'} 
+              size="sm" 
               onClick={() => setViewMode('futuristic')}
               className="gap-2"
             >
@@ -371,38 +365,38 @@ export default function BIDashboard() {
         ) : (
           <>
             {viewMode === 'futuristic' ? (
-              <FuturisticBI biMetrics={biMetrics} kpis={kpis} oeeData={oeeData} isLoading={isLoading} />
+              <FuturisticBI biMetrics={biMetrics} kpis={kpis} oeeData={oeeData} />
             ) : (
-              <BINormalView
-                biMetrics={biMetrics}
-                kpis={kpis}
-                oeeData={oeeData}
+              <BINormalView 
+                biMetrics={biMetrics} 
+                kpis={kpis} 
+                oeeData={oeeData} 
                 getPeriodLabel={getPeriodLabel}
                 onDrillDown={(title, segment) => {
                   setDrillDownTitle(title);
-
+                  
                   if (biMetrics.periodJobsList) {
-                    const filtered = biMetrics.periodJobsList.filter((j: BIJob) => {
+                    const filtered = biMetrics.periodJobsList.filter((j: any) => {
                       if (segment === 'all') return true;
                       const s = segment.toLowerCase();
-
+                      
                       return (
-                        j.status === s ||
-                        j.machine_id === segment ||
+                        j.status === s || 
+                        j.machine_id === segment || 
                         j.technique_id === segment ||
                         (s === 'lost' && (j.lost_pieces || 0) > 0) ||
                         (s === 'delayed' && j.status === 'delayed') ||
                         (s === 'queue' && (j.status === 'scheduled' || j.status === 'queue')) ||
                         (s === 'production' && j.status === 'production')
                       );
-                    }).map((j: BIJob) => ({
-                      ...j,
+                    }).map((j: any) => ({
+                      id: j.id,
                       order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
                       product: j.product_name || 'Produto',
-                      efficiency: (j.produced_quantity || 0) > 0 ? ((((j.produced_quantity || 0) - (j.lost_pieces || 0)) / (j.produced_quantity || 1)) * 100).toFixed(1) + '%' : '--',
-                      produced_quantity: j.produced_quantity ?? 0,
-                      lost_pieces: j.lost_pieces ?? 0
-                    } as BIJob));
+                      status: j.status,
+                      quantity: j.quantity,
+                      efficiency: j.produced_quantity > 0 ? (((j.produced_quantity - (j.lost_pieces || 0)) / j.produced_quantity) * 100).toFixed(1) + '%' : '--'
+                    }));
                     setDrillDownJobs(filtered);
                   } else {
                     setDrillDownJobs([]);
@@ -413,11 +407,11 @@ export default function BIDashboard() {
             )}
           </>
         )}
-        <DrillDownDialog
-          open={drillDownOpen}
-          onOpenChange={setDrillDownOpen}
-          title={drillDownTitle}
-          jobs={drillDownJobs}
+        <DrillDownDialog 
+          open={drillDownOpen} 
+          onOpenChange={setDrillDownOpen} 
+          title={drillDownTitle} 
+          jobs={drillDownJobs} 
           onExport={handleExport}
         />
       </div>
