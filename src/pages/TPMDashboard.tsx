@@ -42,7 +42,8 @@ export default function TPMDashboard() {
     machines,
     stats,
     isLoading,
-    isError,
+    error,
+    refetchAll,
     createSchedule,
     updateSchedule,
     deactivateSchedule,
@@ -99,21 +100,6 @@ export default function TPMDashboard() {
     });
   };
 
-  if (isError) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6 lg:p-8">
-          <EmptyState
-            variant="error"
-            title="Nao foi possivel carregar a manutencao"
-            description="A leitura dos agendamentos, registros e alertas falhou, entao este painel nao mostra a situacao real das maquinas. Nada foi alterado: recarregue a pagina para tentar de novo."
-            action={{ label: 'Tentar novamente', onClick: () => { window.location.reload(); }, icon: <RefreshCw className="h-4 w-4" /> }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
-
   if (isLoading) {
     return (
       <MainLayout>
@@ -123,6 +109,24 @@ export default function TPMDashboard() {
             {[...Array(5)].map((_, i: number) => <Skeleton key={i} className="h-28" />)}
           </div>
           <Skeleton className="h-[400px]" />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  // Etapa 295: sem este bloco, falha de leitura deixava o painel com zero em
+  // todos os cartoes de manutencao, e maquina parada nao aparecia em lugar
+  // nenhum — o gestor concluia que a planta estava em dia.
+  if (error) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar a manutenção"
+            description="A leitura dos agendamentos, alertas e registros falhou, então os números desta tela não representam a planta. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: 'Tentar novamente', onClick: () => void refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
+          />
         </div>
       </MainLayout>
     );

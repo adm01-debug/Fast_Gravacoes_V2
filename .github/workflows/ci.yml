@@ -70,6 +70,38 @@ jobs:
       - name: Any Ratchet — impedir regressão de 'any'
         run: npm run quality:any
 
+      - name: Navigation gate — rota sem menu e link sem rota
+        # Etapa 299: rotas existiam sem entrada na interface e links apontavam
+        # para rotas inexistentes. Exceções ficam em scripts/check-navigation.mjs.
+        # Etapa 299 (NAV-01/NAV-03): rotas protegidas existiam sem entrada na
+        # interface e links apontavam para rotas inexistentes. As excecoes
+        # ficam em scripts/check-navigation.mjs para aparecerem no diff.
+        run: npm run quality:navigation
+
+      - name: Auth reset config - link de recuperacao na allowlist
+        # Etapa 297 (AUT-01): se o redirectTo nao estiver na allowlist do
+        # provedor, o Supabase troca o link pelo site_url e o usuario cai na
+        # tela errada sem aviso.
+        run: npm run quality:auth-reset
+
+      - name: Realtime publication - assinatura viva no banco
+        # Etapa 298 (EST-01): 26 de 27 assinaturas mortas sem erro na tela.
+        run: npm run quality:realtime
+
+      # Etapa 137: scripts de CI sao codigo. Sem estes jobs, um script quebrado
+      # atravessava o pipeline verde (quality:gate ja os rodava localmente, mas
+      # nenhum job do CI os executava). O tracker tambem ja foi commitado com
+      # marcador de conflito de merge e com uma etapa planejada sem linha - um
+      # script quebrado atravessava o CI verde.
+      - name: Portao do tracker de execucao
+        run: npm run ci:tracker
+
+      - name: Testes dos scripts de CI
+        run: npm run test:scripts
+
+      - name: Testes das ferramentas de CI
+        run: npm run ci:test
+
       - name: AGENTS.md integrity guard
         run: |
           git fetch --no-tags --depth=1 origin main
@@ -105,7 +137,7 @@ jobs:
 
       - name: Secret scanning (TruffleHog)
         # Pinned to v3 tag for supply-chain safety. Update periodically.
-        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
+        uses: trufflesecurity/trufflehog@3bd2b5887eb0efb8fa18bfd1d296032924e4ffdc # v3.99.9
         with:
           path: ./
           base: ${{ github.event.before || 'HEAD~1' }}
@@ -200,6 +232,13 @@ jobs:
         with:
           deno-version: v2.9.5
 
+      - name: Imports npm das Edge Functions batem com o package.json
+        # Etapa 299: em 05/12 este job morreu aqui - 27 arquivos pediam
+        # supabase-js 2.119.0 enquanto o lockfile resolve 2.120.0. Passava na
+        # maquina de quem ja tinha o tarball antigo no cache do Deno e falhava
+        # no runner limpo. A trava roda antes do check, sem depender do cache.
+        run: node scripts/ci/check-npm-pins.mjs
+
       - name: Check Edge Function types with frozen imports
         # 17/09 (Lote 3): as 33 functions + _shared/auth.ts sao type-checkadas.
         # Historico: ja houve SyntaxError (const duplicada) e 29 erros TS
@@ -212,29 +251,38 @@ jobs:
           done
           deno check --frozen $FILES
 
-      - name: Run shared Edge Function tests with frozen imports
+      - name: Run all Edge Function tests with frozen imports
+        # Etapa 208: antes so _shared/ e a cadeia de alerta rodavam, entao
+        # webhook-handler, external-db-bridge, auto-promote-jobs,
+        # technical-assistant e tpm-notifications nunca eram testados. Para
+        # isso os `serve`/`Deno.serve` dessas funcoes foram para dentro de
+        # `if (import.meta.main)` (mesmo padrao de cron-alert-email).
         # --allow-read scoped to _shared/: cors.test.ts dynamically re-imports
-        # cors.ts per env-var combination (module-level consts read env once),
-        # which needs read access to that one file even though it's a local
-        # relative import.
-        run: deno test --frozen --allow-env --allow-read=supabase/functions/_shared supabase/functions/_shared/*.test.ts
+        # cors.ts per env-var combination; nenhuma suite abre socket.
+        run: |
+          mapfile -t FILES < <(find supabase/functions -name '*.test.ts' | sort)
+          deno test --frozen --allow-env --allow-read=supabase/functions/_shared "${FILES[@]}"
 
-      - name: Run Edge Function contract tests
-        # Etapa 300: os testes por function (webhook-handler, auto-promote-jobs,
-        # technical-assistant, tpm-notifications) existiam mas nunca rodavam —
-        # o passo acima cobria so _shared/ e o webhook-handler ficou com 2
-        # falhas silenciosas desde o hardening de HMAC. As envs sao valores de
-        # teste; nenhum desses testes toca servico real.
+      - name: Run automation alert chain tests
+        # Etapa 213: as duas funções que avisam quando uma rotina automática
+        # falha ficaram sem teste. Rodam sem rede — banco e provedor são dublês.
+        run: deno test --frozen --allow-env supabase/functions/cron-alert-email supabase/functions/health-monitor
+
+      - name: Run Edge Function tests with frozen imports
+        # O passo anterior cobria só _shared/: os 8 testes das funções em si
+        # (webhook-handler, external-db-bridge, auto-promote-jobs, ...) nunca
+        # rodavam. Aqui rodam todos. As variáveis são de teste e servem para o
+        # módulo carregar (createClient) e para o handler escolher o caminho;
+        # sem elas o erro seria de ambiente, não de código.
+        # --allow-net=0.0.0.0:8000: importar index.ts executa serve(), que abre
+        # essa porta. Nenhuma saída de rede é permitida.
         env:
           SUPABASE_URL: http://127.0.0.1:54321
           SUPABASE_ANON_KEY: test-anon-key
           SUPABASE_SERVICE_ROLE_KEY: test-service-role-key
           CRON_SECRET: test-cron-secret
           RESEND_API_KEY: test-resend-key
-        run: |
-          deno test --frozen --allow-env --allow-read=supabase/functions \
-            --allow-net=0.0.0.0:8000 \
-            supabase/functions/*/index.test.ts
+        run: deno test --frozen --allow-env --allow-read=supabase/functions --allow-net=0.0.0.0:8000 "supabase/functions/**/*.test.ts"
 
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 4: Simulation tests (webhook/ERP/fuzz/load — most comprehensive)
@@ -608,7 +656,42 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           E2E_OPERATOR_EMAIL: ${{ secrets.E2E_OPERATOR_EMAIL }}
           E2E_OPERATOR_PASSWORD: ${{ secrets.E2E_OPERATOR_PASSWORD }}
-        run: node scripts/rls-regression.mjs 2>&1 | tee rls-regression.out
+          # verify_audit_chain exige papel coordinator/manager (a rota /audit
+          # tambem). Sem estes secrets a sonda e declarada como nao executada.
+          RLS_AUDITOR_EMAIL: ${{ secrets.RLS_AUDITOR_EMAIL }}
+          RLS_AUDITOR_PASSWORD: ${{ secrets.RLS_AUDITOR_PASSWORD }}
+        run: node scripts/rls-regression.mjs
+
+      # Etapas 252 e 253: os gatilhos de public.jobs (auditoria de status e
+      # bloqueio de exclusao com producao) so existem no banco, entao so um
+      # teste de comportamento pega a regressao. Mesma conta, mesmos secrets:
+      # cria a OS, mexe, confere e apaga dentro do proprio script.
+      - name: Run job triggers check
+        if: steps.rls-prereq.outputs.enabled == 'true'
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          E2E_OPERATOR_EMAIL: ${{ secrets.E2E_OPERATOR_EMAIL }}
+          E2E_OPERATOR_PASSWORD: ${{ secrets.E2E_OPERATOR_PASSWORD }}
+        run: node scripts/job-triggers.mjs
+
+      # Etapas 252 e 253: os gatilhos de public.jobs (auditoria de status e
+      # bloqueio de exclusao com producao) so existem no banco, entao so um
+      # teste de comportamento pega a regressao. Mesma conta, mesmos secrets:
+      # cria a OS, mexe, confere e apaga dentro do proprio script.
+      - name: Run job triggers check
+        if: steps.rls-prereq.outputs.enabled == 'true'
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          E2E_OPERATOR_EMAIL: ${{ secrets.E2E_OPERATOR_EMAIL }}
+          E2E_OPERATOR_PASSWORD: ${{ secrets.E2E_OPERATOR_PASSWORD }}
+        # Sem `pipefail` o status de saída é o do `tee`, que sempre dá 0:
+        # o passo ficava verde mesmo com o script reprovando. `set -o pipefail`
+        # devolve o status real do node.
+        run: |
+          set -o pipefail
+          node scripts/job-triggers.mjs 2>&1 | tee job-triggers.out
 
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 8: Quality gate summary — fails the PR if critical gates failed
@@ -617,31 +700,51 @@ jobs:
     name: Quality Gate ✅
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    # `e2e` NAO entra em `needs`. Dois motivos, ambos medidos neste repo:
-    #  (1) o E2E esta em quarentena e nunca bloqueou o merge (o loop abaixo ja
-    #      o tratava como advisory);
-    #  (2) o job E2E tem concurrency `ci-e2e-global` com cancel-in-progress
-    #      false, entao a run cancelada continua segurando a fila global e este
-    #      gate — que so depende de `needs` — ficava `queued` para sempre
-    #      (runs 47337834882, 47339103646, 47337632937 em 04/12/2026).
-    # O E2E continua rodando e aparece como check proprio na PR.
-    needs: [lint, security, unit-tests, deno-tests, simulation-tests, build, rls-regression]
+    needs: [lint, security, unit-tests, deno-tests, simulation-tests, build, e2e, rls-regression]
     if: always()
+    permissions:
+      # A quarentena do E2E registra o que ficou sem provar numa issue: o painel
+      # de Actions ninguém olha.
+      contents: read
+      issues: write
+      actions: read
     steps:
       - name: Check all gates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref }}
+          RES_LINT: ${{ needs.lint.result }}
+          RES_SECURITY: ${{ needs.security.result }}
+          RES_UNIT: ${{ needs.unit-tests.result }}
+          RES_DENO: ${{ needs.deno-tests.result }}
+          RES_SIM: ${{ needs.simulation-tests.result }}
+          RES_BUILD: ${{ needs.build.result }}
+          RES_RLS: ${{ needs.rls-regression.result }}
         run: |
+          set -uo pipefail
           echo "## Quality Gate Results" >> $GITHUB_STEP_SUMMARY
-          echo "ℹ️ E2E (Playwright) não entra neste gate: roda em paralelo, em quarentena, e aparece como check próprio." >> $GITHUB_STEP_SUMMARY
 
-          declare -A gates=(
-            ["lint"]="${{ needs.lint.result }}"
-            ["security"]="${{ needs.security.result }}"
-            ["unit-tests"]="${{ needs.unit-tests.result }}"
-            ["deno-tests"]="${{ needs.deno-tests.result }}"
-            ["simulation-tests"]="${{ needs.simulation-tests.result }}"
-            ["build"]="${{ needs.build.result }}"
-            ["rls-regression"]="${{ needs.rls-regression.result }}"
-
+          # Cada job dependente: se `needs` do job está em `prepare` (o GitHub
+          # executa os `needs` sequencialmente e um pode nem ter sido agendado),
+          # o result sai "skipped" sem que ninguém tenha falhado. Era assim que
+          # um job quebrado passava batido: para não reprovar merge legítimo,
+          # "skipped" era contado como aprovado.
+          # Agora "skipped" só é aceito quando a própria run foi substituída por
+          # um push mais novo (cancel-in-progress de topo). Qualquer outro
+          # skipped — dependência que falhou, condição `if:` que barrou o job,
+          # erro no job — reprova o portão.
+          RESULTADOS=(
+            "lint=$RES_LINT"
+            "security=$RES_SECURITY"
+            "unit-tests=$RES_UNIT"
+            "deno-tests=$RES_DENO"
+            "simulation-tests=$RES_SIM"
+            "build=$RES_BUILD"
+            "e2e=$RES_E2E"
+            "rls-regression=$RES_RLS"
           )
 
           # Banco fora do ar (5xx do Supabase) nao e defeito do codigo: o gate
@@ -649,31 +752,98 @@ jobs:
           # deixa a PR verde-de-codigo, continua bloqueando o merge e grita no
           # resumo em vez de derrubar toda PR por causa de infraestrutura.
           DB_DOWN=0
-          if [ "${{ needs.rls-regression.result }}" = "failure" ] && [ -f rls-regression.out ]; then
+          if [ "$RES_RLS" = "failure" ] && [ -f rls-regression.out ]; then
             if grep -q "Service Unavailable (status 503)\|status 502\|ECONNREFUSED\|fetch failed" rls-regression.out; then
               DB_DOWN=1
             fi
           fi
 
           FAILED=0
-          for gate in "${!gates[@]}"; do
-            status="${gates[$gate]}"
+          E2E_ADVISORY=0
+          AVISOS=""
+
+          for par in "${RESULTADOS[@]}"; do
+            gate="${par%%=*}"
+            status="${par#*=}"
             if [ "$gate" = "rls-regression" ] && [ "$status" = "failure" ] && [ "$DB_DOWN" = "1" ]; then
-              echo "⚠️ $gate: banco indisponivel (5xx) — o gate de RLS nao rodou; a cobertura de RLS fica NAO VERIFICADA nesta PR" >> $GITHUB_STEP_SUMMARY
+              echo "?? $gate: banco indisponivel (5xx) ? o gate de RLS nao rodou; a cobertura de RLS fica NAO VERIFICADA nesta PR" >> $GITHUB_STEP_SUMMARY
               continue
             fi
-            if [ "$status" = "success" ]; then
-              echo "✅ $gate: $status" >> $GITHUB_STEP_SUMMARY
-            elif [ "$status" = "skipped" ] || [ "$status" = "cancelled" ] || [ "$status" = "abandoned" ]; then
-              # "abandoned" é o resultado que o GitHub atribui a jobs que nunca
-              # iniciaram quando a run é cancelada/substituída por concorrência —
-              # mesmo tratamento de "cancelled": a run nova é quem decide.
-              echo "⏭️ $gate: $status (superseded by newer push)" >> $GITHUB_STEP_SUMMARY
-            else
-              echo "❌ $gate: $status" >> $GITHUB_STEP_SUMMARY
-              FAILED=1
-            fi
+            case "$status" in
+              success)
+                echo "✅ $gate: $status" >> $GITHUB_STEP_SUMMARY
+                ;;
+              cancelled|abandoned)
+                if [ "$REF" != "refs/heads/main" ]; then
+                  # Run de PR cancelada/substituída: a run nova é quem decide.
+                  echo "⏭️ $gate: $status (run anterior substituída por push mais novo)" >> $GITHUB_STEP_SUMMARY
+                  AVISOS=$(printf '%s- %s\n' "$AVISOS" "$gate não terminou: a execução foi substituída por um push mais novo (confirme que a execução mais recente da branch está verde).")
+                elif [ "$gate" = "e2e" ]; then
+                  echo "⚠️ E2E vermelho — merge permitido por quarentena ($status)" >> $GITHUB_STEP_SUMMARY
+                  E2E_ADVISORY=1
+                  AVISOS=$(printf '%s- %s\n' "$AVISOS" "A suíte de ponta a ponta não terminou ($status) e está em quarentena: o merge foi permitido **sem** essa prova.")
+                else
+                  echo "❌ $gate: $status (run não concluída e não substituída)" >> $GITHUB_STEP_SUMMARY
+                  FAILED=1
+                fi
+                ;;
+              skipped)
+                # "skipped" num job que tem `needs`: a condição `if:` de algum
+                # job acima não foi satisfeita — nunca é motivo legítimo de
+                # aprovação, exceto a quarentena explícita do E2E.
+                if [ "$gate" = "e2e" ]; then
+                  echo "ℹ️ e2e: não rodou nesta execução (condição do job)" >> $GITHUB_STEP_SUMMARY
+                else
+                  echo "❌ $gate: $status (não rodou — dependência falhou ou condição barrou o job)" >> $GITHUB_STEP_SUMMARY
+                  FAILED=1
+                fi
+                ;;
+              *)
+                # failure, timed_out, startup_failure, action_required...
+                if [ "$gate" = "e2e" ]; then
+                  # A suíte E2E roda contra o Supabase real (login + MFA TOTP +
+                  # rate limit do GoTrue + latência de rede) e está em
+                  # quarentena: nunca ficou verde de forma estável. Ela não
+                  # bloqueia o merge, mas a quarentena não é silenciosa — a
+                  # linha no resumo e a issue abaixo são obrigatórias.
+                  echo "⚠️ E2E vermelho — merge permitido por quarentena ($status)" >> $GITHUB_STEP_SUMMARY
+                  E2E_ADVISORY=1
+                  AVISOS=$(printf '%s- %s\n' "$AVISOS" "A suíte de ponta a ponta falhou ($status) e está em quarentena: o merge foi permitido **sem** essa prova.")
+                else
+                  echo "❌ $gate: $status" >> $GITHUB_STEP_SUMMARY
+                  FAILED=1
+                fi
+                ;;
+            esac
           done
+
+          if [ "$E2E_ADVISORY" = "1" ]; then
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "### ⚠️ E2E vermelho — merge permitido por quarentena" >> $GITHUB_STEP_SUMMARY
+            echo "A ponta a ponta não passou e o portão liberou o merge mesmo assim. Isso fica registrado numa issue." >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [ -n "$AVISOS" ]; then
+            if [ "$FAILED" = "1" ]; then
+              TITULO="🚨 Quality Gate reprovado com ressalvas (último: ${SHA:0:7})"
+              VEREDITO="reprovou o portão de qualidade"
+            else
+              TITULO="⚠️ Quality Gate liberou merge sem a prova E2E (último: ${SHA:0:7})"
+              VEREDITO="liberou o merge"
+            fi
+            CORPO="A execução [$RUN_URL]($RUN_URL) **$VEREDITO** com estas ressalvas:
+
+          ${AVISOS}
+          Para fechar esta issue: rode a suíte de ponta a ponta (\`npm run test:e2e\`) apontando ao Supabase de teste e confirme que ela passa de forma estável. Enquanto não passar, nenhum merge está provando que o fluxo completo do sistema funciona."
+            EXISTENTE="$(gh issue list --repo "$REPO" --label e2e-quarentena --state open --limit 1 --json number --jq '.[0].number // empty' 2>/dev/null || true)"
+            if [ -n "$EXISTENTE" ]; then
+              # Uma issue só: várias runs seguidas não podem virar vários avisos.
+              gh issue comment "$EXISTENTE" --repo "$REPO" --body "$CORPO" >/dev/null 2>&1 || true
+            else
+              gh label create e2e-quarentena --repo "$REPO" --color FBCA04 --description "Merge permitido sem a prova da suíte de ponta a ponta" >/dev/null 2>&1 || true
+              gh issue create --repo "$REPO" --title "$TITULO" --label e2e-quarentena --body "$CORPO" >/dev/null 2>&1 || echo "::warning::Não foi possível abrir a issue de quarentena do E2E."
+            fi
+          fi
 
           if [ "$FAILED" = "1" ]; then
             echo ""
