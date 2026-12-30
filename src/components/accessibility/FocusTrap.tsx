@@ -1,7 +1,9 @@
 import * as React from "react";
+import { getFocusableElements } from "@/hooks/utils/focus";
 
 interface FocusTrapProps {
   children: React.ReactNode;
+  className?: string;
   active?: boolean;
   initialFocus?: React.RefObject<HTMLElement>;
   returnFocus?: boolean;
@@ -9,6 +11,7 @@ interface FocusTrapProps {
 
 export function FocusTrap({
   children,
+  className,
   active = true,
   initialFocus,
   returnFocus = true,
@@ -54,23 +57,8 @@ export function FocusTrap({
   };
 
   return (
-    <div ref={containerRef} onKeyDown={handleKeyDown} role="none">
+    <div ref={containerRef} onKeyDown={handleKeyDown} role="none" className={className}>
       {children}
     </div>
   );
-}
-
-function getFocusableElements(container: HTMLElement | null): HTMLElement[] | null {
-  if (!container) return null;
-
-  const focusableSelectors = [
-    "a[href]",
-    "button:not([disabled])",
-    "input:not([disabled])",
-    "select:not([disabled])",
-    "textarea:not([disabled])",
-    '[tabindex]:not([tabindex="-1"])',
-  ].join(", ");
-
-  return Array.from(container.querySelectorAll(focusableSelectors));
 }
