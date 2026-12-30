@@ -209,7 +209,7 @@ export function TechniqueManagement() {
         </Dialog>
       </CardHeader>
       <CardContent>
-        <Table caption="Tecnicas cadastradas">
+        <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Técnica</TableHead>
