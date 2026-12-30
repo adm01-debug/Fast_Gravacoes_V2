@@ -1,7 +1,4 @@
-/* eslint-disable react-hooks/exhaustive-deps --
-   Dependências intencionalmente omitidas: incluí-las causaria loops
-   infinitos, invalidação excessiva de cache ou recomputação em cada
-   render. Callbacks/valores externos são estáveis por contrato. */
+
 import { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { endOfDay } from 'date-fns';
@@ -11,10 +8,9 @@ import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
-  BarChart3, Target, Zap, Clock, TrendingUp,
+  BarChart3, Target, Zap, Clock,
   ArrowUpRight, AlertTriangle, Sparkles, ChevronDown, ChevronUp, Activity,
-  LayoutGrid, BrainCircuit, History
-} from 'lucide-react';
+  LayoutGrid, BrainCircuit } from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
 import { useSmartSequencingWithActions } from '@/features/jobs';
 import { useLoadBalancingWithActions } from '@/features/analytics/hooks/useLoadBalancingWithActions';
@@ -66,21 +62,25 @@ export function PlanningEfficiencyDashboard() {
       return !!deadline && new Date(j.actual_end_time) <= endOfDay(deadline);
     }).length;
 
+    // A.3.24: era : 85 — com nenhuma OS concluída o painel mostrava 85% de
+    // eficiência, numero que ninguem mediu. Sem base de calculo o valor e null
+    // e a tela diz isso, em vez de inventar.
     const efficiencyScore = finishedJobs.length > 0
       ? Math.round((withinDeadlineCount / finishedJobs.length) * 100)
-      : 85; // Default if no finished jobs
+      : null;
 
     const deadlineHealth = Math.round(((totalJobs - delayedCount) / totalJobs) * 100) || 0;
 
     // Use actual OEE from real flow metrics (Availability, Performance, Quality)
-    const estimatedOEE = oeeData?.overallOEE ?? 75;
+    // A.3.24: era ?? 75 (OEE inventado quando a medicao ainda nao chegou).
+    const estimatedOEE = oeeData?.overallOEE ?? null;
 
     // Calculate bottleneck risk
     const hasHighBottleneck = (sequencingSuggestions?.some(s => s.bottleneckRisk === 'high')) ||
                              (balancingSuggestions?.some(s => s.currentLoad > 90));
 
     return { efficiencyScore, deadlineHealth, totalJobs, delayedCount, estimatedOEE, oeeData, hasHighBottleneck };
-  }, [jobs, oeeData]);
+  }, [jobs, oeeData, sequencingSuggestions, balancingSuggestions]);
 
   if (!stats) return null;
 
@@ -103,13 +103,15 @@ export function PlanningEfficiencyDashboard() {
           </div>
           <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mb-1">Score de Planejamento</p>
           <div className="flex items-end gap-2 mb-3">
-            <h3 className="text-3xl font-black text-title tracking-tighter">{stats.efficiencyScore}%</h3>
-            <div className="text-[10px] text-success font-bold flex items-center mb-1 bg-success/10 px-1.5 py-0.5 rounded-full border border-success/20">
-              <ArrowUpRight className="h-2.5 w-2.5 mr-0.5" />
-              +2.4%
-            </div>
+            <h3 className="text-3xl font-black text-title tracking-tighter">
+              {stats.efficiencyScore === null ? "—" : `${stats.efficiencyScore}%`}
+            </h3>
+            {/* A.3.24: o selo "+2.4%" era numero fixo - nenhuma variacao era medida. */}
+            {stats.efficiencyScore === null && (
+              <span className="text-[10px] text-muted-foreground font-bold mb-1">sem OS concluídas no período</span>
+            )}
           </div>
-          <Progress value={stats.efficiencyScore} className="h-1.5 bg-primary/10" />
+          <Progress value={stats.efficiencyScore ?? 0} className="h-1.5 bg-primary/10" />
         </CardContent>
       </Card>
 
@@ -228,12 +230,16 @@ export function PlanningEfficiencyDashboard() {
           </div>
           <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mb-1">OEE Real (Fluxo Fabril)</p>
           <div className="flex items-end gap-2 mb-3">
-            <h3 className="text-3xl font-black text-title tracking-tighter">{Math.round(stats.estimatedOEE)}<span className="text-lg opacity-50">%</span></h3>
+            <h3 className="text-3xl font-black text-title tracking-tighter">
+              {stats.estimatedOEE === null
+                ? "—"
+                : <>{Math.round(stats.estimatedOEE)}<span className="text-lg opacity-50">%</span></>}
+            </h3>
             <div className={cn(
               "text-[10px] font-bold flex items-center mb-1 uppercase",
-              stats.estimatedOEE >= 85 ? "text-green-400" : stats.estimatedOEE >= 70 ? "text-warning" : "text-red-400"
+              stats.estimatedOEE === null ? "text-muted-foreground" : stats.estimatedOEE >= 85 ? "text-green-400" : stats.estimatedOEE >= 70 ? "text-warning" : "text-red-400"
             )}>
-              {stats.estimatedOEE >= 85 ? "World Class" : stats.estimatedOEE >= 70 ? "Bom" : "Crítico"}
+              {stats.estimatedOEE === null ? "sem medição" : stats.estimatedOEE >= 85 ? "World Class" : stats.estimatedOEE >= 70 ? "Bom" : "Crítico"}
             </div>
           </div>
           <div className="space-y-1 mt-1">

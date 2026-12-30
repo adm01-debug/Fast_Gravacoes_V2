@@ -33,6 +33,8 @@ interface DroppableColumnProps {
   selectedJobs?: Set<string>;
   onSelectJob?: (id: string) => void;
   onQuickAction?: (jobId: string, action: string) => void;
+  /** A.3.4: colunas de destino oferecidas no menu "Mover para…" de cada cartão. */
+  moveTargets?: { status: JobStatus; label: string }[];
 }
 
 const priorityOrder: Record<string, number> = {
@@ -53,6 +55,7 @@ const statusOrder: Record<JobStatus, number> = {
   'finished': 7,
   'cancelled': 8,
   'buffer': 9,
+  'packaging': 10,
 };
 
 const WIP_LIMITS: Record<string, number> = {
@@ -71,6 +74,7 @@ export function DroppableColumn({
   getTechniqueById, getMachineById, onJobClick,
   wipLimit, viewMode = 'expanded',
   selectedJobs, onSelectJob, onQuickAction,
+  moveTargets,
 }: DroppableColumnProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [thresholds, setThresholds] = useState({ bottleneckRiskMinutes: 480 });
@@ -91,7 +95,7 @@ export function DroppableColumn({
         }
         const entityStored = localStorage.getItem('entity-thresholds');
         if (entityStored) {
-          setEntityThresholds(JSON.parse(entityStored));
+          try { setEntityThresholds(JSON.parse(entityStored)); } catch { /* corrupted */ }
         }
   }, []);
 
@@ -374,6 +378,7 @@ export function DroppableColumn({
                   isSelected={selectedJobs?.has(job.id)}
                   onSelect={onSelectJob}
                   onQuickAction={onQuickAction}
+                  moveTargets={moveTargets}
                 />
               ))
             )}
