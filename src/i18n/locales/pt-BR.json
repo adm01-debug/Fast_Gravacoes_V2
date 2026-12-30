@@ -75,7 +75,8 @@
     "finish": "Finalizar",
     "skip": "Pular",
     "average": "média",
-    "languageCoverageNote": "Português (Brasil) é o idioma oficial. Inglês e espanhol têm cobertura parcial: algumas telas seguem em português."
+    "languageCoverageNote": "Português (Brasil) é o idioma oficial. Inglês e espanhol têm cobertura parcial: algumas telas seguem em português.",
+    "backToPreviousPage": "Voltar para a página anterior"
   },
   "intelligence": {
     "title": "Inteligência"
