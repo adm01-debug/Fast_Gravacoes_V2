@@ -59,3 +59,15 @@ jobs:
           VAGAS: '3'
           SIMULAR: ${{ inputs.simular || false }}
         run: node scripts/ci/freio-atualizacoes.mjs
+
+      # O executor da casa reaproveita o diretorio e o .git/config entre jobs.
+      # O sparse-checkout fica gravado em .git/info/sparse-checkout e o proximo
+      # job do repo arranca enxergando 1% dos arquivos: package-lock.json some e
+      # Lint/Security/Tests reprovam no setup-node. Este passo desliga o filtro
+      # no fim, para o freio nao envenenar a fila que ele mesmo organiza.
+      - name: Desligar o sparse-checkout ao terminar
+        if: always()
+        run: |
+          git sparse-checkout disable || true
+          git config --local --unset-all core.sparseCheckout || true
+          rm -f .git/info/sparse-checkout || true
