@@ -4,8 +4,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { createAppError } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
-import { operatingWindowMinutes } from '@/lib/businessHours';
-import { useBusinessConfig } from '@/features/admin';
 
 const MTBF_ERROR_CONTEXT = {
   records: { entity: 'maintenance_records', operation: 'fetch' },
@@ -58,14 +56,6 @@ function calculateReliabilityScore(mtbf: number | null, mttr: number | null, ava
 }
 
 export function useMTBFMTTR(periodDays: number = 90) {
-  // A.4.65/66: o período era multiplicado por 24h/dia, então a máquina
-  // "falhava" nas madrugadas e nos domingos em que ninguém trabalha — MTBF e
-  // disponibilidade saíam menores que o real. Agora conta só as horas úteis
-  // configuradas em `business_config.operating_hours`.
-  const { getConfig } = useBusinessConfig();
-  const operatingHoursPerDay =
-    operatingWindowMinutes(getConfig<{ start?: string; end?: string }>('operating_hours', {})) / 60;
-
   const queryClient = useQueryClient();
 
   // Fetch maintenance records
@@ -123,7 +113,7 @@ export function useMTBFMTTR(periodDays: number = 90) {
   const metrics = useMemo((): MachineReliabilityMetrics[] => {
     if (!records || !machines) return [];
 
-    const periodHours = periodDays * operatingHoursPerDay;
+    const periodHours = periodDays * 24;
 
     // machines already filtered to is_active=true in the query
     return machines.map(machine => {
@@ -167,7 +157,7 @@ export function useMTBFMTTR(periodDays: number = 90) {
         reliabilityScore: calculateReliabilityScore(mtbf, mttr, availability),
       };
     }).filter(m => m.totalFailures >= 0); // Include machines even without failures for full context
-  }, [records, machines, periodDays, operatingHoursPerDay]);
+  }, [records, machines, periodDays]);
 
   const summary = useMemo((): MTBFMTTRSummary => {
     const machinesWithData = metrics.filter(m => m.totalFailures > 0);
