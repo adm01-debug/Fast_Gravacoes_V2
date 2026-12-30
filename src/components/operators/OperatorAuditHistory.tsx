@@ -1,6 +1,4 @@
-import * as React from 'react';
 import { useState, useMemo } from 'react';
-import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,22 +6,22 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import {
-  History,
-  Download,
-  Search,
-  X,
-  UserCheck,
-  UserX,
+import { 
+  History, 
+  Download, 
+  Search, 
+  X, 
+  UserCheck, 
+  UserX, 
   UserMinus,
   Calendar,
   User
 } from 'lucide-react';
-import { useOperatorAudit } from '@/features/production';
+import { useOperatorAudit, OperatorAuditEntry } from '@/hooks/useOperatorAudit';
 import { format, subDays, isAfter } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-const actionConfig: Record<string, { label: string; icon: React.ComponentType<{ className?: string }>; color: string }> = {
+const actionConfig = {
   activated: {
     label: 'Ativado',
     icon: UserCheck,
@@ -47,14 +45,13 @@ export function OperatorAuditHistory() {
   const [actionFilter, setActionFilter] = useState<string>('all');
   const [periodFilter, setPeriodFilter] = useState<string>('all');
 
-  // Apply Fuse.js fuzzy search for audit entries
-  const fuseSearchedEntries = useFuseSearch(auditEntries, searchQuery, {
-    keys: ['operator_name', 'performed_by_name'],
-    threshold: 0.3,
-  });
-
   const filteredEntries = useMemo(() => {
-    return fuseSearchedEntries.filter((entry) => {
+    return auditEntries.filter((entry) => {
+      // Filter by search query (operator name or performer name)
+      const searchMatch = !searchQuery || 
+        entry.operator_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        entry.performed_by_name?.toLowerCase().includes(searchQuery.toLowerCase());
+
       // Filter by action
       const actionMatch = actionFilter === 'all' || entry.action === actionFilter;
 
@@ -62,13 +59,13 @@ export function OperatorAuditHistory() {
       let periodMatch = true;
       if (periodFilter !== 'all') {
         const entryDate = new Date(entry.created_at);
-        const daysAgo = parseInt(periodFilter, 10);
+        const daysAgo = parseInt(periodFilter);
         periodMatch = isAfter(entryDate, subDays(new Date(), daysAgo));
       }
 
-      return actionMatch && periodMatch;
+      return searchMatch && actionMatch && periodMatch;
     });
-  }, [fuseSearchedEntries, actionFilter, periodFilter]);
+  }, [auditEntries, searchQuery, actionFilter, periodFilter]);
 
   const clearFilters = () => {
     setSearchQuery('');
@@ -108,9 +105,9 @@ export function OperatorAuditHistory() {
             <History className="h-5 w-5" />
             Histórico de Auditoria
           </CardTitle>
-          <Button
-            variant="outline"
-            size="sm"
+          <Button 
+            variant="outline" 
+            size="sm" 
             onClick={exportToCSV}
             disabled={filteredEntries.length === 0}
           >
@@ -169,7 +166,7 @@ export function OperatorAuditHistory() {
             </SelectContent>
           </Select>
           {hasActiveFilters && (
-            <Button variant="outline" size="icon" onClick={clearFilters} aria-label="Limpar filtros">
+            <Button variant="outline" size="icon" onClick={clearFilters}>
               <X className="h-4 w-4" />
             </Button>
           )}
@@ -199,8 +196,8 @@ export function OperatorAuditHistory() {
           <div className="py-12 text-center">
             <History className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
             <p className="text-muted-foreground">
-              {hasActiveFilters
-                ? 'Nenhum registro encontrado com os filtros aplicados'
+              {hasActiveFilters 
+                ? 'Nenhum registro encontrado com os filtros aplicados' 
                 : 'Nenhum registro de auditoria ainda'
               }
             </p>
