@@ -163,9 +163,6 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
 
 // Helper function for status change notifications
 export function notifyStatusChange(clientName: string, oldStatus: string, newStatus: string) {
-  // Logic shifted to database triggers + InAppNotificationWatcher
-  // This helper can be used for manual client-side triggers if needed
-  if (process.env.NODE_ENV === 'development') {
-    console.log(`[Status Notification] ${clientName}: ${oldStatus} -> ${newStatus}`);
-  }
+  // The system uses Postgres listeners in InAppNotificationWatcher and NotificationIntegrator
+  // to trigger UI updates and push notifications automatically.
 }

@@ -6,8 +6,8 @@ import { DbJob, DbTechnique, DbMachine } from './useJobs';
 import { categorizeError, ErrorCodes, createAppError } from '@/lib/errorHandling';
 
 // Stale time for static data (techniques, machines change less frequently)
-const STATIC_DATA_STALE_TIME = 15 * 60 * 1000; // 15 minutes (was 5)
-const JOBS_STALE_TIME = 45 * 1000; // 45 seconds (was 30)
+const STATIC_DATA_STALE_TIME = 5 * 60 * 1000; // 5 minutes
+const JOBS_STALE_TIME = 30 * 1000; // 30 seconds
 
 // Retry configuration for connection failures
 const RETRY_CONFIG = {
@@ -105,7 +105,7 @@ export function useSchedulingData() {
         const { data, error } = await supabase
           .from('jobs')
           .select('*')
-          .or(`status.neq.finished,created_at.gt.${new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()}`)
+          .or('status.neq.finished,created_at.gt.' + new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
           .order('created_at', { ascending: false });
 
         if (error) {
@@ -123,29 +123,26 @@ export function useSchedulingData() {
 
   // Single realtime subscription for all tables
   useEffect(() => {
-    let isActive = true;
-
     const channel = supabase
       .channel('scheduling-data-changes')
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'jobs' },
-        () => isActive && queryClient.invalidateQueries({ queryKey: ['jobs'] })
+        () => queryClient.invalidateQueries({ queryKey: ['jobs'] })
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'techniques' },
-        () => isActive && queryClient.invalidateQueries({ queryKey: ['techniques'] })
+        () => queryClient.invalidateQueries({ queryKey: ['techniques'] })
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'machines' },
-        () => isActive && queryClient.invalidateQueries({ queryKey: ['machines'] })
+        () => queryClient.invalidateQueries({ queryKey: ['machines'] })
       )
       .subscribe();
 
     return () => {
-      isActive = false;
       supabase.removeChannel(channel);
     };
   }, [queryClient]);
@@ -163,17 +160,11 @@ export function useSchedulingData() {
     return map;
   }, [machinesQuery.data]);
 
-  const profilesMap = useMemo(() => {
-    const map = new Map<string, any>();
-    profilesQuery.data?.forEach(p => map.set(p.id, p));
-    return map;
-  }, [profilesQuery.data]);
-
   // Helper functions using O(1) Map lookups
   const getOperatorById = useCallback((id: string | null) => {
     if (!id) return undefined;
-    return profilesMap.get(id);
-  }, [profilesMap]);
+    return (profilesQuery.data || []).find(p => p.id === id);
+  }, [profilesQuery.data]);
 
   const getTechniqueById = useCallback((id: string): DbTechnique | undefined => {
     return techniquesMap.get(id);
@@ -217,16 +208,15 @@ export function useSchedulingData() {
       const j = jobs[i];
       const isToday = j.scheduled_date === today;
 
-      const quantity = Number(j.quantity) || 0;
-      result.totalPieces += quantity;
-      result.lostPieces += Number(j.lost_pieces) || 0;
+      result.totalPieces += j.quantity;
+      result.lostPieces += j.lost_pieces || 0;
 
       if (isToday) result.todayScheduled++;
 
       switch (j.status) {
         case 'finished':
           result.completed++;
-          result.completedPieces += quantity;
+          result.completedPieces += j.quantity;
           if (isToday) result.todayCompleted++;
           break;
         case 'production':
@@ -285,29 +275,18 @@ export function useSchedulingData() {
       machinesQuery.refetch();
     },
 
-    // OEE History and Capacity Monitoring - Memoized results
-    oeeTrend: useMemo(() => {
+    // OEE History and Capacity Monitoring
+    getOEETrend: (days: number = 14) => {
       const jobs = jobsQuery.data || [];
       const trend = [];
       const now = new Date();
-      const days = 14;
-
-      const jobsByDateMap = new Map<string, DbJob[]>();
-      jobs.forEach(j => {
-        if (j.status === 'finished' && j.actual_end_time) {
-          const d = j.actual_end_time.substring(0, 10);
-          const list = jobsByDateMap.get(d) || [];
-          list.push(j);
-          jobsByDateMap.set(d, list);
-        }
-      });
 
       for (let i = days - 1; i >= 0; i--) {
         const date = new Date(now);
         date.setDate(now.getDate() - i);
         const dateStr = date.toISOString().split('T')[0];
 
-        const dayJobs = jobsByDateMap.get(dateStr) || [];
+        const dayJobs = jobs.filter(j => j.status === 'finished' && j.actual_end_time && j.actual_end_time.substring(0, 10) === dateStr);
 
         if (dayJobs.length === 0) {
           trend.push({ date: dateStr, oee: 0 });
@@ -315,41 +294,28 @@ export function useSchedulingData() {
         }
 
         let totalActual = 0, totalEstimated = 0;
-        for (let j = 0; j < dayJobs.length; j++) {
-          const job = dayJobs[j];
+        for (const job of dayJobs) {
           if (job.actual_start_time && job.actual_end_time) {
             totalActual += Math.max(0, differenceInMinutes(new Date(job.actual_end_time), new Date(job.actual_start_time)));
           }
-          totalEstimated += Number(job.estimated_duration) || 60;
+          totalEstimated += job.estimated_duration || 60;
         }
 
         const oee = totalActual > 0 ? Math.min(100, (totalEstimated / totalActual) * 100) : 100;
         trend.push({ date: dateStr, oee: Math.round(oee) });
       }
       return trend;
-    }, [jobsQuery.data]),
-
-    capacityTrend: useMemo(() => {
+    },
+    // Historic bottleneck and capacity trends
+    getCapacityTrend: (days: number = 7) => {
       const jobs = jobsQuery.data || [];
       const trend = [];
-      const days = 7;
-
-      const jobsByScheduledDateMap = new Map<string, DbJob[]>();
-      jobs.forEach(j => {
-        if (j.scheduled_date) {
-          const d = j.scheduled_date;
-          const existing = jobsByScheduledDateMap.get(d) || [];
-          existing.push(j);
-          jobsByScheduledDateMap.set(d, existing);
-        }
-      });
-      
       for (let i = days - 1; i >= 0; i--) {
         const date = new Date();
         date.setDate(date.getDate() - i);
         const dateStr = date.toISOString().split('T')[0];
 
-        const dayJobs = jobsByScheduledDateMap.get(dateStr) || [];
+        const dayJobs = jobs.filter(j => j.scheduled_date === dateStr);
         const load = dayJobs.reduce((sum, j) => sum + (j.estimated_duration || 0), 0);
 
         trend.push({
@@ -360,7 +326,7 @@ export function useSchedulingData() {
         });
       }
       return trend;
-    }, [jobsQuery.data]),
+    }
   };
 }
 

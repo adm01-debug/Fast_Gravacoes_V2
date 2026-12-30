@@ -16,7 +16,6 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { NavButton } from './sidebar/NavButton';
 import { NavGroupComponent } from './sidebar/NavGroupComponent';
 import { navGroups, adminNavItems } from './sidebar/sidebarNavConfig';
-import { StaggeredList } from '../ui/micro-interactions';
 
 export function AppSidebar() {
   const { t } = useTranslation();
@@ -110,35 +109,33 @@ export function AppSidebar() {
           </div>
         )}
 
-        <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1 relative focus:outline-none" id="main-navigation">
-          <StaggeredList staggerDelay={0.03}>
-            {filteredNavGroups.map((group) => {
-              const isGroupActive = activeGroup?.id === group.id;
-              return (
-                <div key={group.id} className="relative py-0.5">
-                  {isGroupActive && !collapsed && (
-                    <motion.div
-                      layoutId="active-group-indicator"
-                      className="absolute -left-2 top-0.5 bottom-0.5 w-1.5 gradient-primary rounded-r-full z-10 shadow-[0_0_10px_hsl(var(--primary)/0.4)]"
-                      initial={{ opacity: 0, x: -5 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.3, type: "spring", stiffness: 300, damping: 20 }}
-                    />
-                  )}
-                  <NavGroupComponent
-                    group={group}
-                    collapsed={collapsed}
-                    isMobile={isMobile}
-                    isActive={isActive}
-                    alertCount={alertCount}
-                    notificationCount={notificationCount}
-                    openGroups={openGroups}
-                    toggleGroup={toggleGroup}
+        <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1 relative" id="main-navigation">
+          {filteredNavGroups.map((group, index) => {
+            const isGroupActive = activeGroup?.id === group.id;
+            return (
+              <div key={group.id} className="relative py-0.5">
+                {isGroupActive && !collapsed && (
+                  <motion.div
+                    layoutId="active-group-indicator"
+                    className="absolute -left-2 top-0.5 bottom-0.5 w-1.5 gradient-primary rounded-r-full z-10 shadow-[0_0_10px_hsl(var(--primary)/0.4)]"
+                    initial={{ opacity: 0, x: -5 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.3, type: "spring", stiffness: 300, damping: 20 }}
                   />
-                </div>
-              );
-            })}
-          </StaggeredList>
+                )}
+                <NavGroupComponent
+                  group={group}
+                  collapsed={collapsed}
+                  isMobile={isMobile}
+                  isActive={isActive}
+                  alertCount={alertCount}
+                  notificationCount={notificationCount}
+                  openGroups={openGroups}
+                  toggleGroup={toggleGroup}
+                />
+              </div>
+            );
+          })}
           {filteredAdminNavItems.length > 0 && (
             <>
               <div className="my-4 border-t border-sidebar-border/50" />
@@ -152,7 +149,7 @@ export function AppSidebar() {
           {(!collapsed || isMobile) && <div className="mb-2 px-1"><LanguageSwitcher /></div>}
           <div className={cn('flex items-center gap-3 rounded-lg p-2', collapsed && !isMobile && 'justify-center p-2')}>
             <div className="w-9 h-9 rounded-full gradient-primary flex items-center justify-center text-primary-foreground font-semibold text-sm">{profile?.full_name?.charAt(0)?.toUpperCase() || 'U'}</div>
-            {(!collapsed || isMobile) && <div className="flex-1 min-w-0"><p className="text-sm font-bold text-sidebar-foreground truncate tracking-tight">{profile?.full_name || 'Usuário'}</p><p className="text-[10px] font-black text-primary/60 uppercase tracking-widest truncate">{role === 'coordinator' ? 'Coordenação' : role === 'manager' ? 'Gestão' : 'Operação'}</p></div>}
+            {(!collapsed || isMobile) && <div className="flex-1 min-w-0"><p className="text-sm font-bold text-sidebar-foreground truncate tracking-tight">{profile?.full_name || 'Usuário'}</p><p className="text-[10px] font-black text-primary/60 uppercase tracking-widest truncate">{role === 'coordinator' ? 'Coordenador' : role === 'manager' ? 'Gestão' : 'Operador'}</p></div>}
           </div>
           <Button variant="ghost" size={(collapsed && !isMobile) ? "icon" : "sm"} onClick={handleSignOut} className={cn('w-full mt-3 font-bold text-xs uppercase tracking-widest text-sidebar-foreground/60 hover:text-destructive hover:bg-destructive/10 focus:ring-2 focus:ring-destructive focus:ring-offset-2 transition-all duration-300', collapsed && !isMobile && 'px-0')}>
             <LogOut className="h-3.5 w-3.5" />{(!collapsed || isMobile) && <span className="ml-2">{t('common.logout')}</span>}
