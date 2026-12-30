@@ -199,11 +199,11 @@ export default function PendingTasksPanel() {
                           <StatusIcon className={`h-4 w-4 ${priorityConfig.color}`} />
                         </div>
                         <div>
-                          <h4 className={`font-medium ${
+                          <h3 className={`font-medium ${
                             task.status === 'completed' ? 'line-through' : ''
                           }`}>
                             {task.title}
-                          </h4>
+                          </h3>
                           {task.description && (
                             <p className="text-sm text-muted-foreground mt-1">
                               {task.description}
@@ -238,7 +238,7 @@ export default function PendingTasksPanel() {
 
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
+                          <Button variant="ghost" size="icon" aria-label="Mais ações da tarefa" title="Mais ações">
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
