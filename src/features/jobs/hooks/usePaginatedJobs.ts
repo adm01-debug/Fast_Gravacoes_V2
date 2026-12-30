@@ -4,7 +4,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
 import { jobSchema } from '../types/job.schema';
 import { PAGINATION } from '@/constants';
-import { AUTO_REFRESH_INTERVAL_MS, calculateRange, intervaloAuto } from '@/lib/queryConfig';
 import type { JobListRow } from '../services/jobsService';
 
 // O corte vai para `filteredJobs`, que e' o que as telas renderizam: precisa
@@ -55,9 +54,8 @@ export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
     queryKey: ['paginated-jobs', options],
     queryFn: async () => {
       const { page, pageSize, sortBy, sortOrder, search, filters } = options;
-      // A.2.60: a conta do range saiu daqui e vive em calculateRange, que limita
-      // pagina invalida e tamanho acima do teto antes de virar offset no PostgREST.
-      const { from, to } = calculateRange(page, pageSize);
+      const from = (page - 1) * pageSize;
+      const to = from + pageSize - 1;
 
       let query = supabase
         .from('jobs')
@@ -127,9 +125,6 @@ export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
         hasPreviousPage: page > 1,
       };
     },
-    // A fila de OS e' tela de operacao: declara a propria cadencia agora que o
-    // QueryClient nao poe mais todas as consultas do app em poll.
-    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 
   const goToPage = useCallback((page: number) => {
