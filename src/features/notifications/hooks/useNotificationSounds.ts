@@ -1,5 +1,4 @@
 import { useCallback, useRef } from 'react';
-import { isSoundEnabled } from '@/lib/soundFeedback';
 
 type BrowserAudioWindow = Window & {
   AudioContext?: typeof AudioContext;
@@ -123,9 +122,7 @@ export const useNotificationSounds = () => {
   }, [getAudioContext]);
 
   const playSound = useCallback((soundType: SoundType) => {
-    // Opt-out unificado (user-preferences + app-settings-<uid>) em cima da
-    // chave própria 'notification_sounds_enabled' — qualquer um silencia.
-    if (!isEnabledRef.current || !isSoundEnabled()) return;
+    if (!isEnabledRef.current) return;
 
     const config = soundConfigs[soundType];
     if (!config) return;
