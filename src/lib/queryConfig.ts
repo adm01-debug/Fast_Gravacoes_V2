@@ -1,4 +1,5 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryCache, QueryClient } from '@tanstack/react-query';
+import { categorizeError, createMutationErrorHandler } from './errorHandling';
 
 // ============================================
 // Query Configuration with Retry Mechanisms
@@ -148,6 +149,57 @@ export function shouldRetry(error: unknown): boolean {
   return true;
 }
 
+// ============================================
+// Preferência "Atualização Automática" (SettingsPage)
+// ============================================
+
+/**
+ * Intervalo da atualização automática global. Vale apenas para consultas que
+ * não definem `refetchInterval` próprio: as telas de operação e de admin já
+ * definem o delas (ex.: `useMonitoringData` 30s), então a preferência nunca
+ * encurta nem desliga o que elas pedem explicitamente.
+ */
+export const AUTO_REFRESH_INTERVAL_MS = 60 * 1000;
+
+function currentUserId(): string | null {
+  // O client Supabase persiste a sessão em sessionStorage
+  // (src/integrations/supabase/client.ts) — checa ele PRIMEIRO: um
+  // auth-token velho no localStorage (setup anterior) não pode
+  // sequestrar o userId da sessão ativa.
+  for (const storage of [sessionStorage, localStorage]) {
+    try {
+      for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i);
+        if (key && /^sb-.*-auth-token$/.test(key)) {
+          const session = JSON.parse(storage.getItem(key) ?? '{}');
+          const id = session?.user?.id ?? session?.currentSession?.user?.id;
+          if (id) return id;
+        }
+      }
+    } catch {
+      // storage indisponível — tenta o próximo
+    }
+  }
+  return null;
+}
+
+/**
+ * A preferência 'Atualização Automática' era gravada e nunca lida: desligá-la
+ * não mudava nada (UI-22). Lê `autoRefresh` em `app-settings-<uid>` — a mesma
+ * chave por usuário que `SettingsPage` grava, com o mesmo fallback 'guest'.
+ * Ligado quando ausente: é o default de `usePersistedSettings`.
+ */
+export function isAutoRefreshEnabled(): boolean {
+  try {
+    const key = `app-settings-${currentUserId() ?? 'guest'}`;
+    const settings = JSON.parse(localStorage.getItem(key) ?? '{}');
+    return settings.autoRefresh !== false;
+  } catch {
+    // storage indisponível — mantém a atualização ligada
+    return true;
+  }
+}
+
 /**
  * Default query options with retry configuration
  */
@@ -157,20 +209,50 @@ export const defaultQueryOptions = {
     return shouldRetry(error);
   },
   retryDelay: calculateRetryDelay,
-  refetchOnWindowFocus: false,
+  // Função, não valor: o QueryClient é único e criado no boot
+  // (src/providers/AppProviders.tsx:46), então ler a preferência uma vez
+  // congelaria o valor até o reload da página.
+  refetchOnWindowFocus: () => isAutoRefreshEnabled(),
   refetchOnReconnect: true,
 } as const;
+
+/**
+ * Falha de leitura não avisava o usuário: a tela simplesmente ficava vazia e
+ * o operador concluía que não havia trabalho. O tratador global cobre todas as
+ * consultas de uma vez, no mesmo formato de mensagem já usado nas mutações.
+ *
+ * Sessão expirada ou rede fora derrubam dezenas de consultas juntas; sem a
+ * janela de deduplicação abaixo o usuário receberia uma avalanche de avisos.
+ */
+const QUERY_ERROR_DEDUP_WINDOW_MS = 15_000;
+const ultimoAvisoPorCodigo = new Map<string, number>();
+
+/** Usado pelos testes para isolar um caso do outro. */
+export function limparJanelaDeduplicacao(): void {
+  ultimoAvisoPorCodigo.clear();
+}
+
+export function reportQueryError(error: unknown): void {
+  const agora = Date.now();
+  const codigo = String(categorizeError(error));
+  const anterior = ultimoAvisoPorCodigo.get(codigo);
+  if (anterior !== undefined && agora - anterior < QUERY_ERROR_DEDUP_WINDOW_MS) return;
+  ultimoAvisoPorCodigo.set(codigo, agora);
+  createMutationErrorHandler(undefined, { source: 'query' })(error);
+}
 
 /**
  * Creates a configured QueryClient with global defaults
  */
 export function createQueryClient(): QueryClient {
   return new QueryClient({
+    queryCache: new QueryCache({ onError: reportQueryError }),
     defaultOptions: {
       queries: {
         ...defaultQueryOptions,
         staleTime: STALE_TIMES.DYNAMIC,
         gcTime: 10 * 60 * 1000, // 10 minutes garbage collection
+        refetchInterval: () => (isAutoRefreshEnabled() ? AUTO_REFRESH_INTERVAL_MS : false),
       },
       mutations: {
         retry: 1, // Mutations retry once by default
