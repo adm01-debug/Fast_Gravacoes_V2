@@ -196,6 +196,35 @@ export const OEETrendChart = memo(function OEETrendChart({ data, worldClassBench
             </LineChart>
           </ResponsiveContainer>
         </div>
+        <details className="mt-2 rounded-lg border bg-background/40">
+          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            Ver dados em tabela ({chartData.length} dias)
+          </summary>
+          <div className="max-h-64 overflow-auto px-3 pb-3">
+            <table className="w-full text-[10px]">
+              <thead>
+                <tr className="text-left text-muted-foreground uppercase">
+                  <th scope="col" className="py-1">Dia</th>
+                  <th scope="col" className="py-1 text-right">OEE</th>
+                  <th scope="col" className="py-1 text-right">Disp.</th>
+                  <th scope="col" className="py-1 text-right">Perf.</th>
+                  <th scope="col" className="py-1 text-right">Qual.</th>
+                </tr>
+              </thead>
+              <tbody>
+                {chartData.map(d => (
+                  <tr key={`tab-${d.date}`} className="border-t">
+                    <th scope="row" className="py-1 text-left font-bold">{d.dateLabel}</th>
+                    <td className="py-1 text-right font-black">{d.oee.toFixed(1)}%</td>
+                    <td className="py-1 text-right">{d.availability.toFixed(1)}%</td>
+                    <td className="py-1 text-right">{d.performance.toFixed(1)}%</td>
+                    <td className="py-1 text-right">{d.quality.toFixed(1)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </CardContent>
     </Card>
   );

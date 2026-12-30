@@ -9,6 +9,7 @@ const args = {
   setTheme: vi.fn(),
   signOut: vi.fn(),
   setOpen: vi.fn(),
+  showShortcutsHelp: vi.fn(),
 };
 
 const ids = (role: 'admin' | 'manager' | 'coordinator' | 'operator', commands: ReturnType<typeof buildAllCommands>) =>
@@ -37,5 +38,45 @@ describe('paleta de comandos por papel (etapa 098)', () => {
   it('sem papel carregado a lista não é truncada (a rota continua sendo a autoridade)', () => {
     const todos = buildAllCommands(args);
     expect(filterCommandsByRole(todos, null)).toHaveLength(todos.length);
+  });
+});
+
+describe('N63: entrada da paleta que não faz nada não é oferecida', () => {
+  it('"Ver Atalhos de Teclado" abre o diálogo em vez de só fechar a paleta', () => {
+    const entrada = buildAllCommands(args).find((c) => c.id === 'settings-shortcuts');
+
+    expect(entrada).toBeDefined();
+    entrada?.action();
+
+    expect(args.showShortcutsHelp).toHaveBeenCalled();
+    expect(args.setOpen).toHaveBeenCalledWith(false);
+  });
+
+  it('não oferece "Exportar Dados" (nunca existiu)', () => {
+    const ids = buildAllCommands(args).map((c) => c.id);
+    expect(ids).not.toContain('action-export');
+  });
+
+  // "Abrir Filtros" saiu desta lista: deixou de ser botao sem acao e passou a
+  // navegar para o Kanban com os filtros aplicados. Comportamento detalhado em
+  // CommandPaletteCommands.filtros.test.tsx.
+  it('"Abrir Filtros" existe e leva para o Kanban', () => {
+    const entrada = buildAllCommands(args).find((c) => c.id === 'action-filter');
+    expect(entrada).toBeDefined();
+    entrada?.action();
+    expect(args.navigateTo).toHaveBeenCalledWith(expect.stringContaining('/kanban?filtros=1'), 'action-filter');
+  });
+
+  // A.18b.16: as tres entradas abaixo existiam fechando a paleta e nada mais.
+  // Agora cada uma leva a uma tela que aceita o gatilho pela URL.
+  it.each([
+    ['action-customize-dashboard', '/?editar=1'],
+    ['action-add-operator', '/operators?novo=1'],
+    ['action-collapse-columns', '/kanban?editar=1'],
+  ])('"%s" leva para %s em vez de so fechar a paleta', (id, destino) => {
+    const entrada = buildAllCommands(args).find((c) => c.id === id);
+    expect(entrada).toBeDefined();
+    entrada?.action();
+    expect(args.navigateTo).toHaveBeenCalledWith(destino, id);
   });
 });
