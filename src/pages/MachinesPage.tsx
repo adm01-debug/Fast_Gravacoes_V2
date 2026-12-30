@@ -30,7 +30,6 @@ import { MachineStatsCards } from '@/components/machines/MachineStatsCards';
 import { MachinesByTechniqueList } from '@/components/machines/MachinesByTechniqueList';
 import { MachineQRDialog } from '@/components/machines/MachineQRDialog';
 import { MachineProfileDialog } from '@/components/machines/MachineProfileDialog';
-import { MachineDetailsModal } from '@/components/machines/MachineDetailsModal';
 import { FactoryHeatmap } from '@/components/machines/FactoryHeatmap';
 import { MachineBulkActions } from '@/components/machines/MachineBulkActions';
 import { useOEE } from '@/features/production';
@@ -52,7 +51,6 @@ export default function MachinesPage() {
 
   const [selectedMachine, setSelectedMachine] = useState<DbMachine | null>(null);
   const [machineForQR, setMachineForQR] = useState<DbMachine | null>(null);
-  const [machineForDetails, setMachineForDetails] = useState<DbMachine | null>(null);
   const [executionModalOpen, setExecutionModalOpen] = useState(false);
   const [createScheduleModalOpen, setCreateScheduleModalOpen] = useState(false);
   const [selectedSchedule, setSelectedSchedule] = useState<MaintenanceSchedule | null>(null);
@@ -243,7 +241,6 @@ export default function MachinesPage() {
                 oeeData={oeeData}
                 onOpenSettings={setSelectedMachine}
                 onShowQR={setMachineForQR}
-                onShowDetails={setMachineForDetails}
               />
             </AnimatePresence>
           </TabsContent>
@@ -256,14 +253,6 @@ export default function MachinesPage() {
         <MachineQRDialog
           machine={machineForQR}
           onClose={() => setMachineForQR(null)}
-        />
-        {/* Machine Details (specs, OEE real, confiabilidade, histórico) */}
-        <MachineDetailsModal
-          machine={machineForDetails}
-          open={!!machineForDetails}
-          onOpenChange={(open) => {
-            if (!open) setMachineForDetails(null);
-          }}
         />
         {/* Machine Profile / TPM Dialog */}
         <MachineProfileDialog
