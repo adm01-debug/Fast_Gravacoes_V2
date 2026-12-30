@@ -143,7 +143,7 @@ export function useWebPushNotifications() {
       toast.success('Notificações push ativadas!');
       return true;
 
-    } catch {
+    } catch (error) {
       toast.error('Erro ao ativar notificações push');
       return false;
     } finally {
@@ -187,7 +187,7 @@ export function useWebPushNotifications() {
       toast.success('Notificações push desativadas');
       return true;
 
-    } catch {
+    } catch (error) {
       toast.error('Erro ao desativar notificações');
       return false;
     } finally {
@@ -229,7 +229,7 @@ export function useWebPushNotifications() {
 
       toast.success('Notificação de teste enviada!');
       return true;
-    } catch {
+    } catch (error) {
       toast.error('Erro ao enviar notificação de teste');
       return false;
     }
