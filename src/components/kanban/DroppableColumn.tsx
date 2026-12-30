@@ -1,3 +1,8 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
@@ -28,6 +33,8 @@ interface DroppableColumnProps {
   selectedJobs?: Set<string>;
   onSelectJob?: (id: string) => void;
   onQuickAction?: (jobId: string, action: string) => void;
+  /** A.3.4: colunas de destino oferecidas no menu "Mover para…" de cada cartão. */
+  moveTargets?: { status: JobStatus; label: string }[];
 }
 
 const priorityOrder: Record<string, number> = {
@@ -48,6 +55,7 @@ const statusOrder: Record<JobStatus, number> = {
   'finished': 7,
   'cancelled': 8,
   'buffer': 9,
+  'packaging': 10,
 };
 
 const WIP_LIMITS: Record<string, number> = {
@@ -66,6 +74,7 @@ export function DroppableColumn({
   getTechniqueById, getMachineById, onJobClick,
   wipLimit, viewMode = 'expanded',
   selectedJobs, onSelectJob, onQuickAction,
+  moveTargets,
 }: DroppableColumnProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [thresholds, setThresholds] = useState({ bottleneckRiskMinutes: 480 });
@@ -86,7 +95,7 @@ export function DroppableColumn({
         }
         const entityStored = localStorage.getItem('entity-thresholds');
         if (entityStored) {
-          setEntityThresholds(JSON.parse(entityStored));
+          try { setEntityThresholds(JSON.parse(entityStored)); } catch { /* corrupted */ }
         }
   }, []);
 
@@ -156,11 +165,11 @@ export function DroppableColumn({
   const columnLimit = useMemo(() => {
     // Check if any machine in this column has a specific threshold
     const machineWithThreshold = jobs.map(j => j.machine_id).find(id => id && entityThresholds[id]);
-    if (machineWithThreshold) return entityThresholds[machineWithThreshold!];
+    if (machineWithThreshold) return entityThresholds[machineWithThreshold];
 
     // Check if any technique in this column has a specific threshold
     const techniqueWithThreshold = jobs.map(j => j.technique_id).find(id => id && entityThresholds[id]);
-    if (techniqueWithThreshold) return entityThresholds[techniqueWithThreshold!];
+    if (techniqueWithThreshold) return entityThresholds[techniqueWithThreshold];
 
     return thresholds.bottleneckRiskMinutes;
   }, [jobs, entityThresholds, thresholds.bottleneckRiskMinutes]);
@@ -320,12 +329,16 @@ export function DroppableColumn({
       {isCollapsed ? (
         <div
           ref={setNodeRef}
+          role="button"
+          tabIndex={0}
+          aria-label={`Expandir coluna ${label}`}
           className={cn(
-            "flex items-center justify-center h-12 rounded-xl border transition-all",
+            "flex items-center justify-center h-12 rounded-xl border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
             "bg-muted/10 border-border/30 text-xs text-muted-foreground cursor-pointer",
             isOver && "border-primary/50 bg-primary/5"
           )}
           onClick={() => setIsCollapsed(false)}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setIsCollapsed(false); } }}
         >
           {jobs.length} jobs • Clique para expandir
         </div>
@@ -365,6 +378,7 @@ export function DroppableColumn({
                   isSelected={selectedJobs?.has(job.id)}
                   onSelect={onSelectJob}
                   onQuickAction={onQuickAction}
+                  moveTargets={moveTargets}
                 />
               ))
             )}
