@@ -118,7 +118,10 @@ export function useSPCAlerts(onlyActive = true) {
         .order('created_at', { ascending: false });
 
       if (onlyActive) {
-        query = query.is('resolved_at', null);
+        // A fila ativa e o que ninguem reconheceu ainda. Filtrar por
+        // resolved_at fazia o alerta reconhecido (sem resolucao) reaparecer
+        // na lista como se nada tivesse sido feito.
+        query = query.eq('is_acknowledged', false);
       }
 
       const { data, error } = await query.limit(100);
@@ -194,11 +197,17 @@ export function useSPCMutations() {
       const stdDev = Math.sqrt(variance);
 
       // Get parameter to check control limits
-      const { data: param } = await supabase
+      // A.9.63: as duas leituras engoliam o erro. Sem o parametro, a medicao era
+      // gravada como "sob controle" com o limite faltando; sem a contagem, a
+      // amostra saia sempre como numero 1. Agora o erro sobe e a tela avisa.
+      const { data: param, error: paramError } = await supabase
         .from('spc_control_parameters')
         .select('upper_control_limit, lower_control_limit, upper_spec_limit, lower_spec_limit')
         .eq('id', data.parameter_id)
         .single();
+
+      if (paramError) throw paramError;
+      if (!param) throw new Error('Parâmetro SPC não encontrado — a medição não foi gravada.');
 
       let isInControl = true;
       let outOfControlType = null;
@@ -214,10 +223,12 @@ export function useSPCMutations() {
       }
 
       // Get next sample number
-      const { count } = await supabase
+      const { count, error: countError } = await supabase
         .from('spc_measurements')
         .select('*', { count: 'exact', head: true })
         .eq('parameter_id', data.parameter_id);
+
+      if (countError) throw countError;
 
       const { error } = await supabase
         .from('spc_measurements')
@@ -239,8 +250,15 @@ export function useSPCMutations() {
       if (error) throw error;
 
       // Create alert if out of control
+      // A.9.63: o alerta era gravado sem captura. Se o insert falhasse, a medicao
+      // fora de controle ficava sem aviso nenhum no painel de qualidade.
       if (!isInControl) {
-        await supabase.from('spc_alerts').insert({
+        // spc_alerts só aceita escrita de coordenador (policy
+        // "Coordinators can manage SPC alerts") e nao tem trigger que crie o
+        // alerta no banco. Sem ler o error aqui, a falha era descartada e a
+        // tela dizia apenas "Medição registrada": o ponto fora de controle
+        // sumia sem registro.
+        const { error: alertError } = await supabase.from('spc_alerts').insert({
           parameter_id: data.parameter_id,
           alert_type: 'out_of_control',
           severity: 'critical',
@@ -248,28 +266,51 @@ export function useSPCMutations() {
           description: `Média ${mean.toFixed(3)} está ${outOfControlType === 'above_ucl' ? 'acima do UCL' : 'abaixo do LCL'}`,
           value: mean
         });
+        // A medição já está gravada: lançar erro aqui faria o operador repetir
+        // o lançamento e duplicar a amostra. Devolvemos o estado para o aviso.
+        return { outOfControl: true, alertSaved: !alertError, alertError: alertError?.message ?? null };
       }
+
+      return { outOfControl: false, alertSaved: false, alertError: null };
     },
-    onSuccess: (_, variables) => {
+    onSuccess: (result, variables) => {
       queryClient.invalidateQueries({ queryKey: ['spc-measurements', variables.parameter_id] });
       queryClient.invalidateQueries({ queryKey: ['spc-alerts'] });
-      toast.success('Medição registrada');
+      if (result.outOfControl && !result.alertSaved) {
+        toast.error(
+          `Medição registrada, mas o alerta de ponto fora de controle NÃO foi aberto${result.alertError ? `: ${result.alertError}` : ''}. Avise a qualidade (abrir alerta exige papel de coordenador).`
+        );
+      } else if (result.outOfControl) {
+        toast.warning('Medição registrada: ponto fora de controle, alerta aberto.');
+      } else {
+        toast.success('Medição registrada');
+      }
     },
     onError: (error) => showErrorToast(error, 'Erro')
   });
 
   const acknowledgeAlert = useMutation({
     mutationFn: async ({ id, resolution }: { id: string; resolution?: string }) => {
-      const { error } = await supabase
+      // UPDATE barrado pela policy de coordenador volta 204 com 0 linhas, nao
+      // erro: sem o .select('id') a tela dizia "Alerta reconhecido" e o alerta
+      // voltava na lista. acknowledged_by registra quem reconheceu.
+      const { data: authData } = await supabase.auth.getUser();
+      const { data: updated, error } = await supabase
         .from('spc_alerts')
         .update({
           is_acknowledged: true,
+          acknowledged_by: authData?.user?.id ?? null,
           acknowledged_at: new Date().toISOString(),
           resolution,
           resolved_at: resolution ? new Date().toISOString() : null
         })
-        .eq('id', id);
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
       if (error) throw error;
+      if (!updated) {
+        throw new Error('Nenhum alerta foi reconhecido. Verifique sua permissão (coordenador).');
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['spc-alerts'] });
@@ -332,11 +373,88 @@ export function useSPCMutations() {
     onError: (error) => showErrorToast(error, 'Erro')
   });
 
+  // Persiste o Cp/Cpk calculado no período analisado. Sem essa gravação a
+  // tabela spc_capability_history nunca recebe linha e a tela de SPC fica sem
+  // histórico de capacidade (só o cálculo em memória da sessão atual).
+  const saveCapabilitySnapshot = useMutation({
+    mutationFn: async (data: {
+      parameter_id: string;
+      period_start: string;
+      period_end: string;
+      sample_count: number;
+      mean: number;
+      std_deviation: number;
+      cp: number | null;
+      cpk: number | null;
+    }) => {
+      const { error } = await supabase
+        .from('spc_capability_history')
+        .insert(data);
+      if (error) throw error;
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['spc-capability', variables.parameter_id] });
+      toast.success('Capacidade registrada no histórico');
+    },
+    onError: (error) => showErrorToast(error, 'Erro')
+  });
+
+  // A.9.9/A.9.50: antes so dava para criar. Corrigir os limites de um parametro
+  // exigia SQL, e uma medicao lancada por engano contaminava o grafico para
+  // sempre. As duas operacoes agora existem e ficam registradas.
+  const updateParameter = useMutation({
+    mutationFn: async ({ id, ...data }: { id: string } & Partial<Omit<SPCParameter, 'id' | 'created_at' | 'updated_at' | 'machine'>>) => {
+      const { error } = await supabase
+        .from('spc_control_parameters')
+        .update({ ...data, updated_at: new Date().toISOString() })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['spc-parameters'] });
+      toast.success('Parâmetro SPC atualizado');
+    },
+    onError: (error) => showErrorToast(error, 'Erro')
+  });
+
+  // Anular medicao = apagar a linha. O rastro fica em spc_alerts, que nao tem
+  // chave estrangeira para spc_measurements e guarda o numero da amostra.
+  const deleteMeasurement = useMutation({
+    mutationFn: async ({ measurement, reason }: { measurement: SPCMeasurement; reason: string }) => {
+      const { error: alertError } = await supabase.from('spc_alerts').insert({
+        parameter_id: measurement.parameter_id,
+        alert_type: 'measurement_voided',
+        severity: 'info',
+        title: `Amostra #${measurement.sample_number} anulada`,
+        description: `Medição anulada (média ${measurement.mean_value}). Motivo: ${reason || 'não informado'}.`,
+        value: measurement.mean_value,
+        is_acknowledged: true,
+        resolved_at: new Date().toISOString(),
+      });
+      if (alertError) throw alertError;
+
+      const { error } = await supabase
+        .from('spc_measurements')
+        .delete()
+        .eq('id', measurement.id);
+      if (error) throw error;
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['spc-measurements', variables.measurement.parameter_id] });
+      queryClient.invalidateQueries({ queryKey: ['spc-alerts'] });
+      toast.success('Amostra anulada');
+    },
+    onError: (error) => showErrorToast(error, 'Erro')
+  });
+
   return {
     createParameter,
+    updateParameter,
+    deleteMeasurement,
     addMeasurement,
     acknowledgeAlert,
-    calculateControlLimits
+    calculateControlLimits,
+    saveCapabilitySnapshot
   };
 }
 
@@ -398,12 +516,14 @@ export function detectRunRules(measurements: SPCMeasurement[], ucl: number, lcl:
   // Rule 3: Seven points in a row steadily increasing or decreasing
   let countTrend = 1;
   const lastTrend = values[values.length - 1] > values[values.length - 2];
-  for (let i = values.length - 1; i > Math.max(0, values.length - 7); i--) {
+  // A.9.100: a regra fala em 7 pontos, mas o loop parava em 6 e o limiar era 6 —
+  // dava para "fechar" a tendencia com 6 leituras e uma delas era descartada.
+  for (let i = values.length - 1; i > Math.max(0, values.length - 8); i--) {
     if ((values[i] > values[i-1]) === lastTrend) countTrend++;
     else break;
   }
-  if (countTrend >= 6) {
-     violations.push({ rule: 'Tendência Linear', description: '6 ou mais pontos consecutivos subindo ou descendo' });
+  if (countTrend >= 7) {
+     violations.push({ rule: 'Tendência Linear', description: '7 ou mais pontos consecutivos subindo ou descendo' });
   }
 
   return violations;
