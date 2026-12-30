@@ -1,6 +1,6 @@
 {
   "$schema": "./bundle-budget.schema.json",
-  "description": "Budgets de tamanho do bundle (em KB, gzipped). Falha o CI se exceder.",
+  "description": "Budgets de tamanho do bundle (em KB, gzipped). Falha o CI se exceder. Os tetos de entrypoints somam o fechamento transitivo das importações estáticas da rota (etapa 182); antes somavam só o chunk da rota.",
   "defaults": {
     "maxChunkKb": 350,
     "maxAssetKb": 500,
@@ -16,7 +16,6 @@
     "vendor-forms": 80,
     "vendor-i18n": 80,
     "lib-charts": 320,
-    "lib-mermaid": 1400,
     "lib-excel": 400,
     "lib-pdf": 400,
     "lib-html2canvas": 200,
@@ -24,14 +23,15 @@
     "lib-qrcode": 120,
     "lib-joyride": 120,
     "lib-confetti": 30,
-    "lib-carousel": 60
+    "lib-carousel": 60,
+    "elk-XV6XMXQE": 470
   },
   "entrypoints": {
-    "/": 800,
-    "/auth": 350,
-    "/kiosk": 400,
-    "/track": 350,
-    "/operator": 500
+    "/": 850,
+    "/auth": 800,
+    "/kiosk": 820,
+    "/track": 790,
+    "/operator": 1200
   },
   "entrypointChunks": {
     "/": ["Index", "index"],

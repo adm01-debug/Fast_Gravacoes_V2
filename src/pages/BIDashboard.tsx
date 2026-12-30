@@ -1,8 +1,9 @@
 import { useMemo, useState, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { useKPIs } from '@/features/analytics/hooks/useKPIs';
 import { EmptyState } from '@/components/ui/empty-state';
+import { useKPIs } from '@/features/analytics/hooks/useKPIs';
 import { useOEE } from '@/features/production';
 import { useSchedulingData } from '@/features/jobs';
 import { useOperators } from '@/features/production';
@@ -29,6 +30,7 @@ import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
 
 export default function BIDashboard() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { toast } = useToast();
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>('30d');
   const [customRange, setCustomRange] = useState<DateRange>({ from: subDays(new Date(), 30), to: new Date() });
@@ -56,9 +58,6 @@ export default function BIDashboard() {
   const { data: operators } = useOperators();
   const { assignments } = useOperatorMachines();
   const isLoading = kpisLoading || oeeLoading || schedulingLoading;
-  // Etapa 167: falha de leitura caía no esqueleto de carregamento e nunca saía
-  // dele — a tela ficava "carregando" para sempre, sem dizer que o dado não veio.
-  const loadError = kpisError || oeeError || schedulingError;
 
   const dateRange = useMemo((): DateRange => {
     if (periodFilter === 'custom') return customRange;
@@ -216,19 +215,17 @@ export default function BIDashboard() {
     // Basic export implementation
   };
 
-  const handleRefresh = useCallback(() => {
-    window.location.reload();
-  }, []);
-
-  if (loadError) {
+  // Etapa 166: antes disso, falha de leitura caia no esqueleto de carregamento
+  // para sempre — a tela parecia estar esperando dado que nunca chegaria.
+  if (kpisError || oeeError || schedulingError) {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6 lg:p-8">
           <EmptyState
             variant="error"
             title="Não foi possível carregar os indicadores"
-            description="A leitura dos dados falhou, então os números de produção, OEE e receita nesta tela não representam a operação real. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: 'Tentar novamente', onClick: handleRefresh }}
+            description="A leitura das ordens, dos indicadores de produção e da OEE falhou, então os números deste painel não representam o período. Nada foi alterado: tente novamente."
+            action={{ label: 'Tentar novamente', onClick: () => void queryClient.invalidateQueries() }}
           />
         </div>
       </MainLayout>
