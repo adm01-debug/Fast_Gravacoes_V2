@@ -1,10 +1,12 @@
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Settings } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
+import { useQuery } from '@tanstack/react-query';
 import { UserManagement } from '@/components/settings/UserManagement';
 import { PasswordResetRequests } from '@/components/settings/PasswordResetRequests';
 import { TwoFactorSetup } from '@/components/settings/TwoFactorSetup';
@@ -18,7 +20,6 @@ import { SettingsNotificationsTab } from '@/components/settings/SettingsNotifica
 import { SettingsAlertsTab } from '@/components/settings/SettingsAlertsTab';
 import { SettingsBackupTab } from '@/components/settings/SettingsBackupTab';
 import { TransitionsSettings } from '@/components/settings/TransitionsSettings';
-import { APP_SETTINGS_CHANGED_EVENT } from '@/lib/visualNotifications';
 
 function usePersistedSettings() {
   const { user } = useAuth();
@@ -32,12 +33,7 @@ function usePersistedSettings() {
       return { notifications: true, sounds: true, autoRefresh: true };
     }
   });
-  // O evento avisa os leitores da preferência na MESMA aba (`storage` só
-  // dispara entre abas) — hoje o invólucro de avisos visuais (VisualToasters).
-  useEffect(() => {
-    try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch { /* quota exceeded */ }
-    window.dispatchEvent(new Event(APP_SETTINGS_CHANGED_EVENT));
-  }, [settings, storageKey]);
+  useEffect(() => { try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch { /* quota exceeded */ } }, [settings, storageKey]);
   return [settings, setSettings] as const;
 }
 
