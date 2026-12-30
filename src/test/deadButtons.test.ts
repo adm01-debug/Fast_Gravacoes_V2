@@ -35,6 +35,18 @@ const ARQUIVOS_VARRIDOS = [
 ];
 
 /**
+ * Comentarios citam rotulos removidos ("era um `<Button>` sem acao"), entao a
+ * varredura ignora comentario — mantendo as quebras de linha para o numero da
+ * linha apontado continuar sendo o do arquivo real.
+ */
+function semComentario(src: string): string {
+  return src
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, (m) => m.replace(/[^\n]/g, ''))
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ''))
+    .replace(/^[ \t]*\/\/.*$/gm, '');
+}
+
+/**
  * Extrai a tag de abertura completa de cada <Button>/<button> do arquivo,
  * respeitando strings e chaves do JSX (um `>` dentro de `{() => x}` ou de uma
  * string nao encerra a tag).
@@ -100,21 +112,9 @@ function temPaiQueLigaOclique(src: string, posicaoDaTag: number): boolean {
   return false;
 }
 
-/**
- * Remove comentarios antes de varrer. O codigo cita "<button>" em comentarios
- * (ex.: a nota da etapa 301 explica que o elemento foi trocado por <span>) e,
- * sem a limpeza, a mencao virava um botao morto falso.
- */
-function semComentarios(src: string): string {
-  return src
-    .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/^\s*\/\/.*$/gm, '');
-}
-
 describe('etapa 084 — botoes habilitados sem acao', () => {
   it.each(ARQUIVOS_VARRIDOS)('%s nao tem botao habilitado sem acao', (arquivo) => {
-    const src = semComentarios(readFileSync(path.join(root, arquivo), 'utf8'));
+    const src = semComentario(readFileSync(path.join(root, arquivo), 'utf8'));
     const mortos = tagsDeAbertura(src)
       .filter(({ tag }) => !prometeEcumpre(tag) && !estaDesabilitado(tag))
       .filter(({ tag }) => !temPaiQueLigaOclique(src, src.indexOf(tag)))
@@ -127,11 +127,10 @@ describe('etapa 084 — botoes habilitados sem acao', () => {
     const src = readFileSync(path.join(root, 'src/components/technical-assistant/ChatArea.tsx'), 'utf8');
     // nao basta ter onClick: o handler precisa mexer na conversa de verdade
     expect(src).toContain('onClick={handleCopyAll}');
-    // A implementacao real monta o texto em conversationPlainText() e copia via
-    // navigator.clipboard; ela nao usa useCallback (o handler nao vira dependencia
-    // de efeito, entao a memoizacao nao e necessaria). O teste fixa o efeito —
-    // copiar a conversa de verdade — e nao a forma de declarar a funcao.
-    expect(src).toMatch(/const handleCopyAll = (?:useCallback\()?(?:async )?\(\) => \{[\s\S]*navigator\.clipboard\.writeText\(/);
+    // O handler pode ser function ou useCallback; o que importa e que ele
+    // mande o texto montado da conversa (mensagens) para o clipboard.
+    expect(src).toMatch(/const handleCopyAll = (useCallback\()?async/);
+    expect(src).toMatch(/navigator\.clipboard\.writeText\((conversationPlainText\(\)|texto)\)/);
     expect(src).toContain('.map((m) =>');
     // e nao pode ser handler vazio nem console.log
     expect(src).not.toMatch(/onClick=\{\(\)\s*=>\s*\{?\s*\}?\}/);

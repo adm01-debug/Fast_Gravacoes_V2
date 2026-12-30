@@ -2,19 +2,21 @@ import { useErpApiKeys } from "@/features/admin/hooks/useErpApiKeys";
 import * as React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import {
   Plug,
-  RefreshCw,
   Settings,
   CheckCircle2,
   XCircle,
   AlertTriangle,
-  ExternalLink
+  ArrowLeft
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Bitrix24SyncPanel } from "./Bitrix24SyncPanel";
+import { WebhooksPanel } from "./WebhooksPanel";
+import { SyncSchedulePanel } from "./SyncSchedulePanel";
+import { CadastrosEspelhoPanel } from "./CadastrosEspelhoPanel";
 
 interface Integration {
   id: string;
@@ -75,8 +77,11 @@ export default function IntegrationHub() {
   if (showBitrix24) {
     return (
       <div className="space-y-4">
-        <Button variant="ghost" onClick={() => setShowBitrix24(false)}>
-          ← Voltar para Integrações
+        {/* A.18.77: a seta era um caractere de texto (←), que o leitor de tela
+            lia como "seta esquerda" e o zoom desalinhava. Ícone com rótulo. */}
+        <Button variant="ghost" className="gap-2" onClick={() => setShowBitrix24(false)}>
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Voltar para Integrações
         </Button>
         <Bitrix24SyncPanel />
       </div>
@@ -157,45 +162,22 @@ export default function IntegrationHub() {
         })}
       </div>
 
-      {/* Available integrations */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Integrações Disponíveis</CardTitle>
-          <CardDescription>
-            Configure novas integrações para expandir as funcionalidades
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="flex items-center justify-between p-3 border rounded-lg">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-muted">
-                <ExternalLink className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="font-medium text-sm">Webhooks</p>
-                <p className="text-xs text-muted-foreground">
-                  Receba notificações em tempo real
-                </p>
-              </div>
-            </div>
-            <Badge variant="secondary">Em breve</Badge>
-          </div>
-          <div className="flex items-center justify-between p-3 border rounded-lg">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-muted">
-                <RefreshCw className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="font-medium text-sm">Sincronização Automática</p>
-                <p className="text-xs text-muted-foreground">
-                  Sync agendado com sistemas externos
-                </p>
-              </div>
-            </div>
-            <Badge variant="secondary">Em breve</Badge>
-          </div>
-        </CardContent>
-      </Card>
+      <WebhooksPanel />
+      {/* Webhooks de ENTRADA: a edge function `webhook-handler` recebe do
+          ERP/CRM, valida a assinatura HMAC e grava em webhook_logs; chaves e
+          registros ficam em /master-api (MasterAPIPage). O WebhooksPanel acima
+          cobre so o envio (saida), entao o caminho da entrada precisa de link. */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+        <p className="text-xs text-muted-foreground">
+          Recebendo eventos do ERP/CRM? A função <code>webhook-handler</code> valida a
+          assinatura e registra cada entrega.
+        </p>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/master-api">Chaves e registros</Link>
+        </Button>
+      </div>
+      <SyncSchedulePanel />
+      <CadastrosEspelhoPanel />
     </div>
   );
 }
