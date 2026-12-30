@@ -41,7 +41,7 @@ const ARQUIVOS_VARRIDOS = [
  */
 function tagsDeAbertura(src: string): Array<{ tag: string; linha: number }> {
   const encontradas: Array<{ tag: string; linha: number }> = [];
-  const re = /<(Button|button)(\s|>|\/)/g;
+  const re = /<(Button|button)\b/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(src)) !== null) {
     const inicio = m.index;
@@ -115,9 +115,7 @@ describe('etapa 084 — botoes habilitados sem acao', () => {
     const src = readFileSync(path.join(root, 'src/components/technical-assistant/ChatArea.tsx'), 'utf8');
     // nao basta ter onClick: o handler precisa mexer na conversa de verdade
     expect(src).toContain('onClick={handleCopyAll}');
-    // O handler pode ser function ou useCallback; o que importa e que ele
-    // mande o texto montado para o clipboard.
-    expect(src).toMatch(/navigator\.clipboard\.writeText\(conversationPlainText\(\)\)/);
+    expect(src).toMatch(/const handleCopyAll = useCallback\(async \(\) => \{[\s\S]*navigator\.clipboard\.writeText\(texto\)/);
     expect(src).toContain('.map((m) =>');
     // e nao pode ser handler vazio nem console.log
     expect(src).not.toMatch(/onClick=\{\(\)\s*=>\s*\{?\s*\}?\}/);
