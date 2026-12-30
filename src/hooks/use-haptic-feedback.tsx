@@ -61,7 +61,7 @@ export function useHapticFeedback(options: HapticOptions = {}): HapticFeedback {
     try {
       const vibrationPattern = HAPTIC_PATTERNS[pattern];
       navigator.vibrate(vibrationPattern);
-    } catch (error) {
+    } catch {
       // Silently fail if vibration is not allowed
       // Haptic feedback not available - silent fail in production
     }
