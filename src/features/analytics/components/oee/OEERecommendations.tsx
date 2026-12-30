@@ -1,5 +1,4 @@
 import { memo } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles, ArrowRight, Zap, Target, AlertCircle } from 'lucide-react';
@@ -19,7 +18,6 @@ interface OEERecommendationsProps {
 }
 
 export const OEERecommendations = memo(function OEERecommendations({ data }: OEERecommendationsProps) {
-  const navigate = useNavigate();
   const getRecommendations = () => {
     const recommendations = [];
 
@@ -99,12 +97,7 @@ export const OEERecommendations = memo(function OEERecommendations({ data }: OEE
                 {rec.description}
               </p>
               
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-full justify-between text-[10px] font-black uppercase hover:bg-primary/10 hover:text-primary"
-                onClick={() => navigate('/tpm')}
-              >
+              <Button variant="ghost" size="sm" className="w-full justify-between text-[10px] font-black uppercase hover:bg-primary/10 hover:text-primary">
                 Agendar Intervenção
                 <ArrowRight className="h-3 w-3" />
               </Button>
