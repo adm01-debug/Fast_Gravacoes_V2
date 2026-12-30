@@ -3,13 +3,13 @@ info:
   title: FAST GRAVAÇÕES v2 — Edge Functions
   version: "1.0.0"
   description: >-
-    Contrato das 34 Deno Edge Functions do Supabase Cloud (uoujzvpecohinketylud).
+    Contrato das 34 Deno Edge Functions do Supabase self-hosted.
     Detalhe de gatilhos (quem chama o quê): supabase/functions/REGISTRY.md.
     Todas respondem JSON e exigem POST, salvo indicado
     (technical-assistant responde stream SSE; pdf-generator retorna
     text/plain; excel-export retorna text/csv).
 servers:
-  - url: https://uoujzvpecohinketylud.supabase.co
+  - url: https://supabase.atomicabr.com.br
 security:
   - bearerAuth: []
 components:
@@ -26,12 +26,11 @@ components:
       in: header
       name: x-cron-secret
       description: Segredo interno para crons/functions internas (requireCronSecret).
-    apiKeyAuth:
+    apiKey:
       type: apiKey
       in: header
       name: x-api-key
-      description: >-
-        Chave estática por function (ex.: ERP_API_KEY, BACKUP_API_KEY).
+      description: Chave estática por function (ex.: ERP_API_KEY, BACKUP_API_KEY).
     webhookSignature:
       type: apiKey
       in: header
@@ -87,12 +86,16 @@ paths:
     post:
       summary: Notifica login em dispositivo novo (hook de login)
       responses: { '200': { description: OK } }
+  /functions/v1/rate-limit-check:
+    post:
+      summary: Consulta/incrementa bucket de rate limit genérico
+      responses: { '200': { description: '{ allowed, remaining }' } }
 
   # ============ Produção ============
   /functions/v1/auto-promote-jobs:
     post:
       summary: Promove jobs planejados para produção (cron versionado + fallback)
-      security: [{ bearerAuth: [] }, { bearerAuth: [], cronSecret: [] }]
+      security: [{ bearerAuth: [] }, { cronSecret: [] }]
       responses: { '200': { description: Resumo de promoções } }
   /functions/v1/calculate-rankings:
     post:
@@ -120,20 +123,20 @@ paths:
   /functions/v1/erp-api/jobs:
     get:
       summary: Lista jobs do ERP
-      security: [{ bearerAuth: [] }, { bearerAuth: [], apiKey: [] }]
+      security: [{ bearerAuth: [] }, { apiKey: [] }]
       responses: { '200': { description: Jobs (schema contracts.ts) }, '401': { $ref: '#/components/responses/Unauthorized' } }
     post:
       summary: Cria job
-      security: [{ bearerAuth: [] }, { bearerAuth: [], apiKey: [] }]
+      security: [{ bearerAuth: [] }, { apiKey: [] }]
       responses: { '200': { description: Criado }, '401': { $ref: '#/components/responses/Unauthorized' } }
   /functions/v1/erp-api/jobs/{id}:
     get:
       summary: Detalhe do job
-      security: [{ bearerAuth: [] }, { bearerAuth: [], apiKey: [] }]
+      security: [{ bearerAuth: [] }, { apiKey: [] }]
       responses: { '200': { description: Job }, '401': { $ref: '#/components/responses/Unauthorized' } }
     patch:
       summary: Atualiza job
-      security: [{ bearerAuth: [] }, { bearerAuth: [], apiKey: [] }]
+      security: [{ bearerAuth: [] }, { apiKey: [] }]
       responses: { '200': { description: Atualizado }, '401': { $ref: '#/components/responses/Unauthorized' } }
     parameters:
       - in: path
@@ -143,31 +146,31 @@ paths:
   /functions/v1/erp-api/machines:
     get:
       summary: Lista máquinas
-      security: [{ bearerAuth: [] }, { bearerAuth: [], apiKey: [] }]
+      security: [{ bearerAuth: [] }, { apiKey: [] }]
       responses: { '200': { description: Máquinas }, '401': { $ref: '#/components/responses/Unauthorized' } }
   /functions/v1/erp-api/operators:
     get:
       summary: Lista operadores
-      security: [{ bearerAuth: [] }, { bearerAuth: [], apiKey: [] }]
+      security: [{ bearerAuth: [] }, { apiKey: [] }]
       responses: { '200': { description: Operadores }, '401': { $ref: '#/components/responses/Unauthorized' } }
   /functions/v1/erp-api/production/summary:
     get:
       summary: Resumo de produção
-      security: [{ bearerAuth: [] }, { bearerAuth: [], apiKey: [] }]
+      security: [{ bearerAuth: [] }, { apiKey: [] }]
       responses: { '200': { description: Resumo }, '401': { $ref: '#/components/responses/Unauthorized' } }
   /functions/v1/erp-api/lots:
     get:
       summary: Lista lotes
-      security: [{ bearerAuth: [] }, { bearerAuth: [], apiKey: [] }]
+      security: [{ bearerAuth: [] }, { apiKey: [] }]
       responses: { '200': { description: Lotes }, '401': { $ref: '#/components/responses/Unauthorized' } }
     post:
       summary: Cria lote
-      security: [{ bearerAuth: [] }, { bearerAuth: [], apiKey: [] }]
+      security: [{ bearerAuth: [] }, { apiKey: [] }]
       responses: { '200': { description: Criado }, '401': { $ref: '#/components/responses/Unauthorized' } }
   /functions/v1/erp-api/lots/{id}:
     get:
       summary: Detalhe do lote
-      security: [{ bearerAuth: [] }, { bearerAuth: [], apiKey: [] }]
+      security: [{ bearerAuth: [] }, { apiKey: [] }]
       responses: { '200': { description: Lote }, '401': { $ref: '#/components/responses/Unauthorized' } }
     parameters:
       - in: path
@@ -177,17 +180,14 @@ paths:
   /functions/v1/erp-api/kpis:
     get:
       summary: KPIs de produção
-      security: [{ bearerAuth: [] }, { bearerAuth: [], apiKey: [] }]
+      security: [{ bearerAuth: [] }, { apiKey: [] }]
       responses: { '200': { description: KPIs }, '401': { $ref: '#/components/responses/Unauthorized' } }
   /functions/v1/webhook-handler:
     post:
       summary: >-
         Webhooks ERP (cria/atualiza jobs via HMAC). verify_jwt=true no
         gateway: o chamador precisa de Bearer JWT (ex.: anon key do projeto)
-        ALÉM do x-webhook-signature, senão 401 antes do handler. Sem o
-        WEBHOOK_SECRET_<SOURCE> configurado retorna 401 antes da assinatura.
-        bitrix24/stripe são stubs: respondem processed=false 'logged_only'
-        (mapping ainda não implementado).
+        ALÉM do x-webhook-signature, senão 401 antes do handler.
       security: [{ bearerAuth: [], webhookSignature: [] }]
       responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
   /functions/v1/bitrix24-sync:
@@ -207,7 +207,7 @@ paths:
         - in: query
           name: state
           schema: { type: string }
-      responses: { '200': { description: 'JSON { success, expiresAt } — o handler responde JSON, não redirect' }, '401': { $ref: '#/components/responses/Unauthorized' } }
+      responses: { '302': { description: Redirect pós-autorização }, '401': { $ref: '#/components/responses/Unauthorized' } }
     post:
       summary: >-
         Sincronização Bitrix24 — despacha pelo query param obrigatório
@@ -248,15 +248,12 @@ paths:
   /functions/v1/daily-maintenance-summary:
     post:
       summary: Resumo diário de manutenção (cron)
-      security: [{ bearerAuth: [], cronSecret: [] }]
+      security: [{ cronSecret: [] }]
       responses: { '200': { description: OK } }
   /functions/v1/tpm-notifications:
     post:
-      summary: Notificações de manutenção TPM (drena tpm_notification_queue)
-      security: [{ bearerAuth: [], cronSecret: [] }]
-      responses:
-        '200': { description: '{ processadas, falhas }' }
-        '401': { description: CRON_SECRET ausente ou inválido (fail-closed) }
+      summary: Notificações de manutenção TPM
+      responses: { '200': { description: OK } }
   /functions/v1/send-tpm-email:
     post:
       summary: E-mail de alerta TPM (db webhook em maintenance_alerts)
@@ -270,42 +267,20 @@ paths:
   /functions/v1/send-push-notification:
     post:
       summary: Push web (VAPID) para subscriptions
-      description: >-
-        Aceita service-role (chamada interna entre functions) ou JWT de sessão.
-        Com JWT, `user_id` de outra pessoa e `broadcast` só passam para
-        coordinator/admin (index.ts:227-260); fora isso o operador só notifica
-        a si mesmo. `broadcast` exige admin/manager (ou service-role).
-      security: [{ bearerAuth: [] }]
-      responses:
-        '200': { description: '{ sent, failed }' }
-        '401': { description: Sem JWT válido e sem service-role }
-        '403': { description: Papel insuficiente para notificar outro usuário ou para broadcast }
-        '400': { description: 'user_id ausente em chamada não-broadcast' }
+      responses: { '200': { description: '{ sent, failed }' } }
   /functions/v1/cron-alert-email:
     post:
       summary: E-mails agendados de alertas (cron no painel)
-      security: [{ bearerAuth: [], cronSecret: [] }]
+      security: [{ cronSecret: [] }]
       responses: { '200': { description: OK } }
   /functions/v1/send-email-report:
     post:
-      summary: >-
-        Relatório por e-mail (cron `send-email-report-daily`). Só o caminho de
-        cron exige segredo; chamada com JWT de usuário gera relatório sob demanda.
-      security: [{ cronSecret: [] }, { bearerAuth: [] }]
-      responses:
-        '200': { description: '{ sent, failed }' }
-        '401': { description: Sem CRON_SECRET e sem JWT válido }
+      summary: Relatório por e-mail
+      responses: { '200': { description: OK } }
   /functions/v1/security-alert:
     post:
-      summary: >-
-        Registra evento na trilha `security_events`. Aceita CRON_SECRET (cron) OU
-        JWT de sessão (assinatura eletrônica, reautenticação, teste de
-        notificação TPM) — nunca request sem credencial. Com JWT, o evento é
-        atribuído ao usuário daquele token.
-      security: [{ cronSecret: [] }, { bearerAuth: [] }]
-      responses:
-        '200': { description: '{ id }' }
-        '401': { description: Sem CRON_SECRET e sem JWT válido }
+      summary: Alerta de evento de segurança
+      responses: { '200': { description: OK } }
 
   # ============ Relatórios / export ============
   /functions/v1/pdf-generator:
@@ -337,56 +312,22 @@ paths:
   # ============ Infra / housekeeping ============
   /functions/v1/health-check:
     get:
-      summary: >-
-        Health check da function layer (formato draft-inadarei-api-health-check).
-        Sempre responde 200; o estado geral vai no corpo, em `status`
-        (`healthy` | `degraded` | `unhealthy`) e em `checks`.
-      responses:
-        '200':
-          description: application/health+json
-          content:
-            application/health+json:
-              schema:
-                type: object
-                required: [status, version, serviceId, timestamp, checks]
-                properties:
-                  status:
-                    type: string
-                    enum: [healthy, degraded, unhealthy]
-                  version: { type: string, example: 2.0.0 }
-                  releaseId: { type: string }
-                  serviceId: { type: string, example: fast-gravacoes-edge }
-                  timestamp: { type: string, format: date-time }
-                  responseTime: { type: string, example: 84ms }
-                  requestId: { type: string }
-                  checks:
-                    type: object
-                    additionalProperties:
-                      type: object
-                      properties:
-                        status: { type: string, enum: [pass, warn, fail] }
-                        observedValue: { type: [number, string] }
-                        observedUnit: { type: string }
-                        time: { type: string, format: date-time }
-                        output: { type: string }
-                    description: >-
-                      Chaves hoje: database:read, storage:list, auth:session,
-                      queue:tpm_notifications (backlog > 500 = warn) e
-                      config:secrets (secret crítico ausente = fail, sem expor valores).
+      summary: Health check da function layer
+      responses: { '200': { description: '{ status: ok }' } }
   /functions/v1/health-monitor:
     post:
       summary: Monitor agendado de saúde (pg_cron)
-      security: [{ bearerAuth: [], cronSecret: [] }]
+      security: [{ cronSecret: [] }]
       responses: { '200': { description: OK } }
   /functions/v1/metrics-collector:
     post:
       summary: Coleta métricas operacionais (cron)
-      security: [{ bearerAuth: [], cronSecret: [] }]
+      security: [{ cronSecret: [] }]
       responses: { '200': { description: OK } }
   /functions/v1/cron-cleanup:
     post:
       summary: Purge/arquivação de jobs antigos
-      security: [{ bearerAuth: [], cronSecret: [] }]
+      security: [{ cronSecret: [] }]
       responses: { '200': { description: '{ purged }' } }
   /functions/v1/cleanup-security-logs:
     post:
@@ -395,7 +336,7 @@ paths:
         `x-cron-secret` (requireCronSecret, fail-closed) E `x-api-key`
         igual a `CRON_API_KEY` (ou Bearer com o mesmo valor). Só
         x-cron-secret retorna 401.
-      security: [{ bearerAuth: [], cronSecret: [], apiKey: [] }]
+      security: [{ cronSecret: [], apiKey: [] }]
       responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } }
   /functions/v1/backup-scheduler:
     post:
