@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Save, Mail, MessageCircle, Info, Rocket, Eye, RotateCcw } from 'lucide-react';
+import { Save, Mail, MessageCircle, Info, Rocket } from 'lucide-react';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 import { cn } from '@/lib/utils';
 
 interface Template {
@@ -48,6 +48,9 @@ export function TPMNotificationTemplates() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tpm-notification-templates'] });
       toast.success('Rascunho salvo com sucesso');
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao salvar rascunho');
     }
   });
 
@@ -60,22 +63,44 @@ export function TPMNotificationTemplates() {
 
       if (updateError) throw updateError;
 
+      // G12: o upsert com onConflict:'template_id' falhava sempre -- a tabela de
+      // snapshots nao tinha indice unico em template_id (Postgres 42P10). Troca
+      // explicita: apaga o snapshot do template e grava o novo. Funciona igual
+      // com ou sem o indice que a migration 20261206120000 incluiu.
+      const snapshot = {
+        template_id: template.id,
+        channel: template.channel,
+        severity: template.severity,
+        subject: template.subject,
+        template_body: template.template_body,
+        published_at: new Date().toISOString()
+      };
+
+      const { error: removeError } = await supabase
+        .from('tpm_notification_templates_published')
+        .delete()
+        .eq('template_id', template.id);
+
+      if (removeError) throw removeError;
+
       const { error: publishError } = await supabase
         .from('tpm_notification_templates_published')
-        .upsert({
-          template_id: template.id,
-          channel: template.channel,
-          severity: template.severity,
-          subject: template.subject,
-          template_body: template.template_body,
-          published_at: new Date().toISOString()
-        }, { onConflict: 'template_id' });
+        .insert(snapshot);
 
       if (publishError) throw publishError;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tpm-notification-templates'] });
       toast.success('Template publicado e ativo para uso!');
+    },
+    onError: (error: Error, template: Template) => {
+      // O update do template foi feito antes do snapshot: rollback manual do
+      // status para nao deixar "published" sem snapshot correspondente.
+      void supabase
+        .from('tpm_notification_templates')
+        .update({ status: template.status })
+        .eq('id', template.id);
+      showErrorToast(error, 'Erro ao publicar template');
     }
   });
 
@@ -88,15 +113,15 @@ export function TPMNotificationTemplates() {
     return (
       <div className={cn(
         "space-y-4 p-4 border rounded-lg mb-4 transition-colors",
-        template.status === 'draft' ? "bg-amber-500/5 border-amber-500/20" : "bg-emerald-500/5 border-emerald-500/20"
+        template.status === 'draft' ? "bg-warning/5 border-warning/20" : "bg-success/5 border-success/20"
       )}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="capitalize">{severity}</Badge>
             {template.status === 'draft' ? (
-              <Badge variant="secondary" className="bg-amber-100 text-amber-700 border-amber-200">Rascunho</Badge>
+              <Badge variant="secondary" className="bg-warning text-warning border-warning">Rascunho</Badge>
             ) : (
-              <Badge variant="secondary" className="bg-emerald-100 text-emerald-700 border-emerald-200">Publicado</Badge>
+              <Badge variant="secondary" className="bg-success text-success border-success">Publicado</Badge>
             )}
           </div>
           <div className="flex items-center gap-2">
@@ -115,7 +140,7 @@ export function TPMNotificationTemplates() {
             <Button
               size="sm"
               variant="default"
-              className="h-8 bg-emerald-600 hover:bg-emerald-700"
+              className="h-8 bg-success hover:bg-success"
               disabled={template.status === 'published' && !updateTemplate.isPending}
               onClick={() => publishTemplate.mutate(template)}
             >
@@ -126,7 +151,7 @@ export function TPMNotificationTemplates() {
 
         {activeTab === 'email' && (
           <div className="space-y-2">
-            <label className="text-xs font-medium text-muted-foreground">Assunto</label>
+            <label htmlFor={`subject-${template.id}`} className="text-xs font-medium text-muted-foreground">Assunto</label>
             <Input
               id={`subject-${template.id}`}
               defaultValue={template.subject || ''}
@@ -136,7 +161,7 @@ export function TPMNotificationTemplates() {
         )}
 
         <div className="space-y-2">
-          <label className="text-xs font-medium text-muted-foreground">Corpo do Template</label>
+          <label htmlFor={`body-${template.id}`} className="text-xs font-medium text-muted-foreground">Corpo do Template</label>
           <Textarea
             id={`body-${template.id}`}
             defaultValue={template.template_body}
@@ -155,7 +180,7 @@ export function TPMNotificationTemplates() {
         <p>Variáveis disponíveis: <code>{"{{machine_name}}"}</code>, <code>{"{{machine_code}}"}</code>, <code>{"{{due_date}}"}</code>, <code>{"{{days}}"}</code>, <code>{"{{message}}"}</code></p>
       </div>
 
-      <Tabs defaultValue="email" onValueChange={(v) => setActiveTab(v as any)}>
+      <Tabs defaultValue="email" onValueChange={(v: string) => setActiveTab(v as 'email' | 'whatsapp')}>
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="email" className="flex items-center gap-2">
             <Mail className="h-4 w-4" /> E-mail
@@ -173,6 +198,9 @@ export function TPMNotificationTemplates() {
         </TabsContent>
 
         <TabsContent value="whatsapp" className="mt-4">
+          <p role="note" className="mb-3 text-xs text-muted-foreground">
+            Sem provedor de WhatsApp configurado: estes modelos ficam salvos, mas nenhuma mensagem é enviada por este canal.
+          </p>
           {renderTemplateEditor('upcoming')}
           {renderTemplateEditor('due')}
           {renderTemplateEditor('overdue')}
