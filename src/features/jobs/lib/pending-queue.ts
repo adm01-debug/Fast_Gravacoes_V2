@@ -1,5 +1,9 @@
 import { isAfter, subHours } from 'date-fns';
-import type { Job } from '../services/jobsService';
+import type { Job as JobRow } from '@/types/job';
+
+// `updated_at` e `status` sao garantidos nas linhas que passam por aqui; o tipo
+// de linha do banco os declara opcionais.
+type Job = JobRow & { status: NonNullable<JobRow['status']>; updated_at: string };
 import type { JobStatus } from '@/types/scheduling';
 
 export type SortField = 'orderNumber' | 'client' | 'scheduledDate' | 'priority' | 'quantity' | 'created_at';

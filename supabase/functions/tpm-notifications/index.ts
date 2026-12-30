@@ -4,6 +4,63 @@ import { requireCronSecret } from '../_shared/cronAuth.ts'
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 
+// Teto de tentativas da fila: parametro de negocio, nao numero fixo no meio da
+// consulta (etapa 133). Precedencia: business_config.tpm_notification_max_retries
+// (global, editavel pelo gestor) > coluna max_retries da propria linha > este padrao.
+export const TETO_TENTATIVAS_PADRAO = 3
+
+// A fila rele tambem o que falhou: antes a consulta filtrava so 'pending', e o
+// item gravado como 'failed' nunca voltava a ser tentado. Mesmos status do
+// indice idx_tpm_queue_pending.
+export const STATUS_REPROCESSAVEIS = ['pending', 'failed']
+
+export interface ItemDaFila {
+  retry_count?: number | null
+  max_retries?: number | null
+}
+
+/** Teto de tentativas que vale para este item. */
+export function tetoDeTentativas(item: ItemDaFila, tetoConfigurado: number | null): number {
+  if (tetoConfigurado !== null && tetoConfigurado >= 1) return tetoConfigurado
+  const tetoDaLinha = item.max_retries
+  if (typeof tetoDaLinha === 'number' && tetoDaLinha >= 1) return tetoDaLinha
+  return TETO_TENTATIVAS_PADRAO
+}
+
+/** Item que ja gastou o teto: nao recebe nova tentativa. */
+export function tentativasEsgotadas(item: ItemDaFila, tetoConfigurado: number | null): boolean {
+  return (item.retry_count ?? 0) >= tetoDeTentativas(item, tetoConfigurado)
+}
+
+/**
+ * Estado da linha depois de uma tentativa que nao entregou: volta para
+ * 'pending' com backoff exponencial enquanto sobrar tentativa, e so vira
+ * 'failed' com processed_at (encerrado, fora da fila) ao atingir o teto.
+ */
+export function estadoAposFalha(
+  item: ItemDaFila,
+  tetoConfigurado: number | null,
+  agora: Date,
+  erro: string
+): {
+  status: string
+  retry_count: number
+  next_retry_at: string
+  processed_at: string | null
+  error_log: string
+} {
+  const tentativas = (item.retry_count ?? 0) + 1
+  const esgotou = tentativas >= tetoDeTentativas(item, tetoConfigurado)
+  const proximaTentativa = new Date(agora.getTime() + Math.pow(2, tentativas) * 60_000)
+  return {
+    status: esgotou ? 'failed' : 'pending',
+    retry_count: tentativas,
+    next_retry_at: proximaTentativa.toISOString(),
+    processed_at: esgotou ? agora.toISOString() : null,
+    error_log: erro,
+  }
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: getCorsHeaders(req) })
@@ -53,12 +110,32 @@ serve(async (req) => {
     }
 
     // 3. Processar Fila (Retentativas)
+    // Teto de tentativas lido do banco (uma leitura por execucao); linha ausente
+    // mantem o teto da propria fila (coluna max_retries) ou TETO_TENTATIVAS_PADRAO.
+    let tetoConfigurado: number | null = null
+    const { data: tetoConfig, error: tetoConfigError } = await supabase
+      .from('business_config')
+      .select('value')
+      .eq('key', 'tpm_notification_max_retries')
+      .maybeSingle()
+
+    if (tetoConfigError) {
+      console.error('Erro ao ler business_config.tpm_notification_max_retries:', tetoConfigError.message)
+    } else {
+      const lido = parseInt(String(tetoConfig?.value ?? ''), 10)
+      if (Number.isFinite(lido) && lido >= 1) tetoConfigurado = lido
+    }
+
     const { data: queueItems, error: queueError } = await supabase
       .from('tpm_notification_queue')
       .select('*')
-      .eq('status', 'pending')
+      // Inclui 'failed': o item que falhou volta a ser tentado ate o teto. O
+      // processed_at separa o que ja foi encerrado (enviado ou sem tentativa
+      // restante) do que ainda esta na fila.
+      .in('status', STATUS_REPROCESSAVEIS)
+      .is('processed_at', null)
       .lte('next_retry_at', new Date().toISOString())
-      .lt('retry_count', 3)
+      .order('next_retry_at', { ascending: true })
       .limit(10)
 
     if (queueError) throw queueError
@@ -66,6 +143,16 @@ serve(async (req) => {
     const resendApiKey = Deno.env.get('RESEND_API_KEY')
 
     for (const item of queueItems || []) {
+      if (tentativasEsgotadas(item, tetoConfigurado)) {
+        // Encerra em vez de deixar o item ocupando o lote a cada execucao.
+        await supabase
+          .from('tpm_notification_queue')
+          .update({ status: 'failed', processed_at: new Date().toISOString() })
+          .eq('id', item.id)
+        console.log(`Item da fila encerrado sem tentativa restante: ${item.id} (${item.retry_count ?? 0} tentativas)`)
+        continue
+      }
+
       console.log(`Processando item da fila: ${item.id} (${item.channel})`)
 
       // Estado registrado no log quando a tentativa nao entrega. Canal sem
@@ -119,8 +206,6 @@ serve(async (req) => {
         })
       } catch (e: unknown) {
         console.error('Error processing TPM notification item:', item.id, e)
-        const nextRetry = new Date()
-        nextRetry.setMinutes(nextRetry.getMinutes() + Math.pow(2, item.retry_count + 1))
 
         // Toda tentativa que nao entrega fica registrada com o motivo: antes so
         // o envio bem-sucedido gerava linha, entao falha de entrega do provedor
@@ -139,12 +224,7 @@ serve(async (req) => {
 
         await supabase
           .from('tpm_notification_queue')
-          .update({
-            status: 'failed',
-            retry_count: item.retry_count + 1,
-            next_retry_at: nextRetry.toISOString(),
-            error_log: e instanceof Error ? e.message : String(e)
-          })
+          .update(estadoAposFalha(item, tetoConfigurado, new Date(), e instanceof Error ? e.message : String(e)))
           .eq('id', item.id)
       }
     }
