@@ -2,31 +2,16 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import AdminTelemetriaPage from './AdminTelemetriaPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { MemoryRouter } from 'react-router-dom';
 import React from 'react';
 
-// Total mock of MainLayout to avoid provider dependencies
+// Total mock of dependencies
 vi.mock('@/components/layout/MainLayout', () => ({
   MainLayout: ({ children }: { children: React.ReactNode }) => <div data-testid="mock-main-layout">{children}</div>,
 }));
 
-// Mock TelemetryCharts to avoid re-render issues
-vi.mock('@/components/admin/telemetry/TelemetryCharts', () => ({
+vi.mock('@/features/admin/components/telemetry/TelemetryCharts', () => ({
   TelemetryCharts: () => <div data-testid="mock-charts">Charts</div>,
-}));
-
-// Mock Supabase
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    from: vi.fn(() => ({
-      select: vi.fn().mockReturnThis(),
-      gte: vi.fn().mockReturnThis(),
-      lte: vi.fn().mockReturnThis(),
-      order: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockResolvedValue({ data: mockTelemetryData, error: null }),
-    })),
-  },
 }));
 
 const mockTelemetryData = [
@@ -49,6 +34,29 @@ const mockTelemetryData = [
     error_message: null
   }
 ];
+
+// Mock Supabase globally for this test
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    from: vi.fn(() => ({
+      select: vi.fn().mockReturnThis(),
+      gte: vi.fn().mockReturnThis(),
+      lte: vi.fn().mockReturnThis(),
+      order: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValue({ data: mockTelemetryData, error: null }),
+    })),
+    channel: vi.fn().mockReturnValue({
+      on: vi.fn().mockReturnThis(),
+      subscribe: vi.fn().mockReturnThis(),
+    }),
+    removeChannel: vi.fn(),
+  },
+}));
+
+// Mock hooks that might be used by components in the tree
+vi.mock('@/hooks/use-device', () => ({
+  useDevice: () => ({ isMobile: false, prefersReducedMotion: false }),
+}));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -73,13 +81,17 @@ describe('Painel de Telemetria (Lite)', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Telemetria de Queries')).toBeDefined();
+      expect(screen.getByText('Infraestrutura & Qualidade')).toBeDefined();
     });
 
-    // Verificar se os dados mockados aparecem
+    // Verificar se os dados mockados aparecem na tabela
+    // Usamos getAllByText e verificamos se pelo menos um aparece
     await waitFor(() => {
-      expect(screen.getByText('jobs')).toBeDefined();
-      expect(screen.getByText('get_user_role')).toBeDefined();
+      const jobElements = screen.getAllByText('jobs');
+      expect(jobElements.length).toBeGreaterThan(0);
+      
+      const rpcElements = screen.getAllByText('get_user_role');
+      expect(rpcElements.length).toBeGreaterThan(0);
     });
   });
 });
