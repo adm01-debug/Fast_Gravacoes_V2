@@ -91,7 +91,8 @@ export function MobileHeader({
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={handleMenu} className="touch-target active:scale-95 transition-transform"
+                onClick={handleMenu}
+                className="h-10 w-10 touch-target active:scale-95 transition-transform"
                 aria-label="Abrir menu"
               >
                 <Menu className="h-5 w-5" />
@@ -101,7 +102,8 @@ export function MobileHeader({
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={handleBack} className="touch-target active:scale-95 transition-transform"
+                onClick={handleBack}
+                className="h-10 w-10 touch-target active:scale-95 transition-transform"
                 aria-label="Voltar"
               >
                 <ArrowLeft className="h-5 w-5" />
@@ -111,7 +113,8 @@ export function MobileHeader({
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={handleHome} className="touch-target active:scale-95 transition-transform"
+                onClick={handleHome}
+                className="h-10 w-10 touch-target active:scale-95 transition-transform"
                 aria-label="Ir para início"
               >
                 <Home className="h-5 w-5" />
