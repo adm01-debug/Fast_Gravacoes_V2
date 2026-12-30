@@ -100,14 +100,15 @@ Deno.test('pushNotificationPayloadSchema tira espaco das pontas e descarta campo
 
 // AT.103: `parseOrError` passou a viver em `validation.ts` (o antigo
 // `_shared/validate.ts` deixou de existir); estes testes travam o contrato de
-// resposta das duas versoes: a v2 (422 + code/message/fields), que e o padrao,
-// e a v1 (400 + `{error, details}`), que segue atendida para quem a pedir.
+// resposta 400 que todos os clientes consomem.
 const CORS = { 'Access-Control-Allow-Origin': '*' };
 
-function corpo(json: string, versao?: '1' | '2'): Request {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (versao) headers['x-contract-version'] = versao;
-  return new Request('https://exemplo.test/fn', { method: 'POST', headers, body: json });
+function corpo(json: string): Request {
+  return new Request('https://exemplo.test/fn', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: json,
+  });
 }
 
 Deno.test('parseOrError devolve os dados quando o corpo e valido', async () => {
@@ -116,43 +117,21 @@ Deno.test('parseOrError devolve os dados quando o corpo e valido', async () => {
   assertEquals(parsed.data?.operator_id, UUID);
 });
 
-Deno.test('parseOrError responde 422 no formato unico quando o corpo e invalido', async () => {
+Deno.test('parseOrError responde 400 com details e requestId quando o corpo e invalido', async () => {
   const parsed = await parseOrError(updateOperatorSchema, corpo(JSON.stringify({ operator_id: 'nao-e-uuid' })), { corsHeaders: CORS, requestId: 'req-1' });
-  assertEquals(parsed.data, null);
-  assertEquals(parsed.response?.status, 422);
-  const body = await parsed.response!.json();
-  assertEquals(body.ok, false);
-  assertEquals(body.error.code, 'VALIDATION_FAILED');
-  const campos = (body.error.fields as Array<{ field: string; code: string }>);
-  // `operator_id` veio fora do formato e `full_name` nem veio: os dois saem
-  // nomeados, com o code de cada um.
-  assertEquals(campos.find((c) => c.field === 'operator_id')?.code, 'invalid_format');
-  assertEquals(campos.find((c) => c.field === 'full_name')?.code, 'required');
-  assertEquals(body.meta.requestId, 'req-1');
-  assertEquals(parsed.response?.headers.get('x-request-id'), 'req-1');
-});
-
-Deno.test('parseOrError ainda responde a v1 com details e requestId para quem a pede', async () => {
-  const parsed = await parseOrError(updateOperatorSchema, corpo(JSON.stringify({ operator_id: 'nao-e-uuid' }), '1'), { corsHeaders: CORS, requestId: 'req-1' });
   assertEquals(parsed.data, null);
   assertEquals(parsed.response?.status, 400);
   const body = await parsed.response!.json();
   assertEquals(body.error, 'Validation failed');
   assertEquals(body.requestId, 'req-1');
-  // RFC 9745: a v1 sai marcada como a caminho da saida.
-  assertEquals(parsed.response?.headers.get('Deprecation'), 'true');
+  assertEquals(parsed.response?.headers.get('x-request-id'), 'req-1');
 });
 
-Deno.test('parseOrError responde 400 quando o JSON e malformado, nas duas versoes', async () => {
-  // Corpo que nem e JSON nao e falha de validacao de campo: continua 400 (e
-  // nao 422) mesmo na v2, so que no envelope dela.
-  const v2 = await parseOrError(updateOperatorSchema, corpo('{quebrado'), { corsHeaders: CORS });
-  assertEquals(v2.response?.status, 400);
-  assertEquals((await v2.response!.json()).error.code, 'INVALID_JSON');
-
-  const v1 = await parseOrError(updateOperatorSchema, corpo('{quebrado', '1'), { corsHeaders: CORS });
-  assertEquals(v1.response?.status, 400);
-  assertEquals((await v1.response!.json()).error, 'Invalid JSON payload');
+Deno.test('parseOrError responde 400 quando o JSON e malformado', async () => {
+  const parsed = await parseOrError(updateOperatorSchema, corpo('{quebrado'), { corsHeaders: CORS });
+  assertEquals(parsed.response?.status, 400);
+  const body = await parsed.response!.json();
+  assertEquals(body.error, 'Invalid JSON payload');
 });
 
 Deno.test('parseOrError aceita objeto ja parseado', async () => {

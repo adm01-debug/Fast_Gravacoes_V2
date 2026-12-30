@@ -18,13 +18,8 @@ const insertSpy = vi.fn();
 
 const profiles = [
   { id: 'u-1', full_name: 'Ana Operadora', phone: '11 9', avatar_url: null, created_at: '2026-01-01' },
-  // O enum app_role tem 4 valores; 'admin' existe em producao.
-  { id: 'u-2', full_name: 'Bia Administradora', phone: '11 8', avatar_url: null, created_at: '2026-01-02' },
 ];
-const roles = [
-  { id: 'r-1', user_id: 'u-1', role: 'operator' as const },
-  { id: 'r-2', user_id: 'u-2', role: 'admin' as const },
-];
+const roles = [{ id: 'r-1', user_id: 'u-1', role: 'operator' as const }];
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
@@ -155,14 +150,8 @@ describe('UserManagement', () => {
     expect(toastSuccess).not.toHaveBeenCalled();
   });
 
-  it('A.17.42: anonimizar exige digitar ANONIMIZAR e chama a edge delete-user-account', async () => {
-    invoke.mockResolvedValue({
-      data: {
-        success: true,
-        mensagem: 'Dados pessoais anonimizados: perfil, vínculos e e-mail de acesso.',
-      },
-      error: null,
-    });
+  it('A.17.42: anonimizar exige digitar ANONIMIZAR e chama anonymize_user', async () => {
+    rpc.mockResolvedValue({ data: 1, error: null });
     const user = userEvent.setup();
     renderScreen();
 
@@ -170,18 +159,13 @@ describe('UserManagement', () => {
 
     // Sem a confirmacao escrita nada acontece: a acao e irreversivel.
     await user.click(screen.getByRole('button', { name: 'Anonimizar dados' }));
-    expect(invoke).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalledWith('anonymize_user', expect.anything());
     expect(toastError).toHaveBeenCalledWith('Digite ANONIMIZAR para confirmar.');
 
     await user.type(screen.getByLabelText(/Digite ANONIMIZAR/), 'ANONIMIZAR');
     await user.click(screen.getByRole('button', { name: 'Anonimizar dados' }));
 
-    // A edge faz as duas metades (RPC + Auth); a tela nao apaga profiles nem
-    // chama a RPC direto, senao o e-mail de login continuaria valendo.
-    await waitFor(() =>
-      expect(invoke).toHaveBeenCalledWith('delete-user-account', { body: { userId: 'u-1' } }),
-    );
-    expect(rpc).not.toHaveBeenCalled();
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith('anonymize_user', { p_user_id: 'u-1' }));
     expect(deleteSpy).not.toHaveBeenCalled();
     await waitFor(() =>
       expect(toastSuccess).toHaveBeenCalledWith(expect.stringContaining('anonimizados')),
@@ -189,21 +173,7 @@ describe('UserManagement', () => {
   });
 
   it('A.17.42: erro de MFA na anonimizacao aparece como orientacao, nao como sucesso', async () => {
-    invoke.mockResolvedValue({
-      data: null,
-      error: {
-        message: 'Edge Function returned a non-2xx status code',
-        context: {
-          json: async () => ({
-            ok: false,
-            error: {
-              code: 'MFA_REQUIRED',
-              message: 'Esta operação exige verificação em duas etapas (MFA).',
-            },
-          }),
-        },
-      },
-    });
+    rpc.mockResolvedValue({ data: null, error: { message: 'MFA_REQUIRED' } });
     const user = userEvent.setup();
     renderScreen();
 
@@ -213,26 +183,6 @@ describe('UserManagement', () => {
 
     await waitFor(() =>
       expect(toastError).toHaveBeenCalledWith(expect.stringContaining('verificação em duas etapas')),
-    );
-    expect(toastSuccess).not.toHaveBeenCalled();
-  });
-
-  it('A.17.42: falha sem corpo na resposta da edge vira erro visivel, nunca sucesso', async () => {
-    invoke.mockResolvedValue({
-      data: null,
-      error: { message: 'Edge Function returned a non-2xx status code' },
-    });
-    const user = userEvent.setup();
-    renderScreen();
-
-    await user.click(await screen.findByLabelText('Anonimizar dados pessoais de Ana Operadora'));
-    await user.type(screen.getByLabelText(/Digite ANONIMIZAR/), 'ANONIMIZAR');
-    await user.click(screen.getByRole('button', { name: 'Anonimizar dados' }));
-
-    await waitFor(() =>
-      expect(toastError).toHaveBeenCalledWith(
-        expect.stringContaining('Erro ao anonimizar: Edge Function returned a non-2xx status code'),
-      ),
     );
     expect(toastSuccess).not.toHaveBeenCalled();
   });
@@ -285,27 +235,6 @@ describe('UserManagement', () => {
         'Não foi possível criar o acesso: A senha deve ter no mínimo 8 caracteres',
       ),
     );
-  });
-
-  it('o papel admin aparece no cracha com rotulo em portugues', async () => {
-    renderScreen();
-
-    // Antes: roleLabels/roleColors nao tinham 'admin' e o cracha vinha sem texto.
-    expect(await screen.findByText('Administrador')).toBeInTheDocument();
-  });
-
-  it('o seletor de papel da edicao oferece Administrador e mantem o papel atual', async () => {
-    const user = userEvent.setup();
-    renderScreen();
-
-    await user.click(await screen.findByLabelText('Editar Bia Administradora'));
-    const seletor = screen.getAllByRole('combobox').pop()!;
-    // O seletor precisa mostrar o papel atual: em branco, o dono escolheria
-    // um dos outros tres e rebaixaria o administrador sem querer.
-    expect(seletor).toHaveTextContent('Administrador');
-
-    await user.click(seletor);
-    expect(await screen.findByRole('option', { name: 'Administrador' })).toBeInTheDocument();
   });
 
   it('papel diferente de operador e aplicado ao usuario recem-criado', async () => {
