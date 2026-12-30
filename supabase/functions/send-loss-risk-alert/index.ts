@@ -1,25 +1,14 @@
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const ALLOWED_ORIGINS = [
-  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
-  'https://xxroejpvloldkmqdydar.lovableproject.com',
-].filter(Boolean);
-
-function getCorsHeaders(req: Request): Record<string, string> {
-  const origin = req.headers.get('origin') || '';
-  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
-  return {
-    'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-webhook-signature, x-api-key',
-    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
-    'Vary': 'Origin',
-  };
-}
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: getCorsHeaders(req) });
+    return new Response(null, { headers: corsHeaders });
   }
 
   try {
@@ -67,25 +56,12 @@ serve(async (req) => {
       return new Response(JSON.stringify({ message: 'No email subscribers found' }), { status: 200 });
     }
 
-    // 3. Get subscriber emails. listUsers() is paginated (default 50/page), so
-    // we must walk every page or subscribers beyond the first page silently
-    // never receive this critical alert.
-    const subscriberIds = new Set(subscribers.map(s => s.user_id));
-    const emailById = new Map<string, string>();
-    const perPage = 1000;
-    for (let page = 1; ; page++) {
-      const { data: usersData, error: usersError } = await supabase.auth.admin.listUsers({ page, perPage });
-      if (usersError) throw usersError;
-      const users = usersData?.users ?? [];
-      for (const u of users) {
-        if (u.email && subscriberIds.has(u.id)) emailById.set(u.id, u.email);
-      }
-      // Stop early once every subscriber email is resolved or the last page is reached.
-      if (users.length < perPage || emailById.size >= subscriberIds.size) break;
-    }
+    // 3. Get subscriber emails
+    const { data: usersData, error: usersError } = await supabase.auth.admin.listUsers();
+    if (usersError) throw usersError;
 
     const subscriberEmails = subscribers
-      .map(s => emailById.get(s.user_id))
+      .map(s => usersData.users.find(u => u.id === s.user_id)?.email)
       .filter((email): email is string => !!email);
 
     if (subscriberEmails.length === 0) {
@@ -121,47 +97,29 @@ serve(async (req) => {
         </div>
       `;
 
-      // Resend allows at most 50 recipients per send, so chunk the list — a
-      // single 100+ recipient request would fail and nobody would be alerted.
-      const RESEND_MAX_RECIPIENTS = 50;
-      let sentCount = 0;
-      const sendErrors: string[] = [];
-      for (let i = 0; i < subscriberEmails.length; i += RESEND_MAX_RECIPIENTS) {
-        const chunk = subscriberEmails.slice(i, i + RESEND_MAX_RECIPIENTS);
-        const response = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${resendApiKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            from: 'Alertas de Risco 52 STÚDIOS DE GRAVAÇÃO <notifications@resend.dev>',
-            to: chunk,
-            subject: `🚨 RISCO DE PERDA: ${machine?.code} - ${alert.parameter_name || 'Parâmetro'} fora do range`,
-            html: htmlContent,
-          }),
-        });
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: 'Alertas de Risco 52 STÚDIOS DE GRAVAÇÃO <notifications@resend.dev>',
+          to: subscriberEmails,
+          subject: `🚨 RISCO DE PERDA: ${machine?.code} - ${alert.parameter_name || 'Parâmetro'} fora do range`,
+          html: htmlContent,
+        }),
+      });
 
-        if (response.ok) {
-          sentCount += chunk.length;
-        } else {
-          // Don't let one failed batch suppress the others.
-          sendErrors.push(await response.text());
-        }
-      }
-
-      // Only fail the whole request if every batch failed.
-      if (sentCount === 0 && sendErrors.length > 0) {
-        throw new Error(`Failed to send email: ${sendErrors.join('; ')}`);
-      }
-      if (sendErrors.length > 0) {
-        console.error('[send-loss-risk-alert] Some email batches failed:', sendErrors.join('; '));
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(`Failed to send email: ${error}`);
       }
     }
 
-    return new Response(JSON.stringify({ success: true, notified: subscriberEmails.length }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
+    return new Response(JSON.stringify({ success: true, notified: subscriberEmails.length }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
   } catch (error: any) {
     console.error('[send-loss-risk-alert] Error:', error);
-    return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
+    return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
   }
 });
