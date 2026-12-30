@@ -69,9 +69,9 @@ Deno.serve(async (req) => {
   const supabase = createClient(supabaseUrl, serviceRoleKey);
 
   // Poll internal health-check
-  let health: HealthResponse | null;
+  let health: HealthResponse | null = null;
   const startedAt = Date.now();
-  let latencyMs: number;
+  let latencyMs = 0;
   try {
     const res = await fetch(`${supabaseUrl}/functions/v1/health-check`, {
       headers: { Authorization: `Bearer ${serviceRoleKey}` },
