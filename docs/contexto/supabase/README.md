@@ -30,12 +30,12 @@ Gerado automaticamente a cada 10 min pelo workflow `contexto` (job `banco`). **N
 | extensões | 7 |
 | cron jobs | 7 |
 | filas pgmq | 0 |
-| migrations | 244 |
+| migrations | 245 |
 | buckets | 0 |
 | edge functions | 34 |
 | webhooks | 0 |
 | lints ALTA | 5 |
-| lints total | 91 |
+| lints total | 86 |
 
 ## Estado das fontes do mapa de referências
 
@@ -88,9 +88,3 @@ Cada fonte é atualizada independentemente; referências anteriores não comprov
 | `manifest.json` | data UTC da coleta concluída, erros e seções reaproveitadas; usado pelo índice de contexto |
 | `CHANGELOG.md` | diff semântico a cada mudança |
 | `errors.md` | seções que falharam na última coleta |
-
-## ⚠️ Problemas na última coleta
-
-| seção | erro |
-|---|---|
-| cron_runs | canceling statement due to statement timeout |

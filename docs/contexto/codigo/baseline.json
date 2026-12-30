@@ -2,11 +2,31 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c9c9f66b4424224de6d6b9cfd0ad3ef8c2a9388f",
+  "commit": "854fc2341bbfe5726dd14ab2e44143bd89c17a37",
   "branch": "main",
-  "data_commit": "2026-11-11T09:53:49Z",
+  "data_commit": "2026-11-11T19:13:37-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "854fc23",
+    "data": "2026-11-11",
+    "assunto": "fix(ci): autenticar ghcr.io para evitar rate-limit no deploy de 34 edge functions (#171)"
+   },
+   {
+    "sha": "2f1c7bf",
+    "data": "2026-11-11",
+    "assunto": "fix(ci): bundle-diff.mjs mostra \"undefined KB\" com totals antigo (#168)"
+   },
+   {
+    "sha": "78b8006",
+    "data": "2026-11-11",
+    "assunto": "fix(migrations): R3.3 — revogar EXECUTE de PUBLIC, não só de anon (#146)"
+   },
+   {
+    "sha": "a19a8bb",
+    "data": "2026-11-11",
+    "assunto": "fix(ci): serializa o job E2E entre PRs (concurrency global) (#156)"
+   },
    {
     "sha": "c9c9f66",
     "data": "2026-11-11",
@@ -111,30 +131,10 @@
     "sha": "3720de3",
     "data": "2026-11-08",
     "assunto": "fix(contexto): grants por coluna pelo catálogo, sem estourar o timeout (#138)"
-   },
-   {
-    "sha": "c9814e8",
-    "data": "2026-11-08",
-    "assunto": "fix(contexto): guard de segredos por ocorrência (#137)"
-   },
-   {
-    "sha": "bce2374",
-    "data": "2026-11-08",
-    "assunto": "feat(contexto): contexto autônomo para agentes de IA (#136)"
-   },
-   {
-    "sha": "92a5fee",
-    "data": "2026-11-07",
-    "assunto": "fix: reordena verify RLS reforcada para depois do drop da policy permissiva (#135)"
-   },
-   {
-    "sha": "d149e29",
-    "data": "2026-11-07",
-    "assunto": "fix: renomeia migration fix_permissive_insert_policies para timestamp posterior ao remoto (#134)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 371,
+  "arquivos_mudados_7d": 372,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": "AGENTS.md",
@@ -227,6 +227,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 6
+   },
+   {
     "arquivo": "CLAUDE.md",
     "mudancas": 6
    },
@@ -237,10 +241,6 @@
    {
     "arquivo": "scripts/audit-gate.mjs",
     "mudancas": 6
-   },
-   {
-    "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 5
    },
    {
     "arquivo": "scripts/rls-regression.mjs",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 40
+    "commits": 44
    },
    {
     "autor": "devin-ai-integration[bot]",
@@ -311,9 +311,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1471,
+  "arquivos_total": 1472,
   "arquivos_codigo": 1084,
-  "linhas_codigo": 175287,
+  "linhas_codigo": 175295,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -323,7 +323,7 @@
   "hooks": 196,
   "edge_functions": 34,
   "tabelas": 133,
-  "migrations": 244,
+  "migrations": 245,
   "cron_jobs": 4,
   "testes": 106,
   "workflows": 7,
@@ -373,7 +373,7 @@
   },
   "scripts/bundle.test.mjs": {
    "arquivos": 1,
-   "linhas": 329
+   "linhas": 337
   },
   "scripts/check-any-baseline.mjs": {
    "arquivos": 1,
