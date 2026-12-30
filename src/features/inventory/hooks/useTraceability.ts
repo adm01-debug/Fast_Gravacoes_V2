@@ -325,25 +325,18 @@ export function useTraceabilityMutations() {
 }
 
 export function useSearchLots(searchTerm: string) {
-  const term = searchTerm.trim();
-  // Quote values with PostgREST structural chars (, ( ) ") to prevent filter injection
-  // while preserving legitimate characters (e.g. lot numbers like "LT-001/A").
-  const ilikePat = `%${term}%`;
-  const needsQuote = /[,"().:]/.test(term);
-  const quotedTerm = needsQuote ? `"${ilikePat.replace(/"/g, '""')}"` : ilikePat;
-
   return useQuery({
-    queryKey: ['search-lots', term],
+    queryKey: ['search-lots', searchTerm],
     queryFn: async () => {
-      if (!term || term.length < 2) return [];
+      if (!searchTerm || searchTerm.length < 2) return [];
       const { data, error } = await supabase
         .from('production_lots')
         .select('id, lot_number, product_name, status')
-        .or(`lot_number.ilike.${quotedTerm},product_name.ilike.${quotedTerm}`)
+        .or(`lot_number.ilike.%${searchTerm}%,product_name.ilike.%${searchTerm}%`)
         .limit(10);
       if (error) throw error;
       return data;
     },
-    enabled: term.length >= 2
+    enabled: searchTerm.length >= 2
   });
 }
