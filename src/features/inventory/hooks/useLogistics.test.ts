@@ -3,12 +3,30 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 
+vi.mock('@/lib/realtimeChannel', () => ({
+  useRealtimeChannel: vi.fn(),
+  usePresenceChannel: vi.fn(() => null),
+  __resetRealtimeRegistryForTests: vi.fn(),
+}));
+
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
 
+// useLogistics assina `supabase_realtime` (etapa 298): canal mockado sem rede.
 vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { from: vi.fn(), rpc: vi.fn() },
+  supabase: {
+    from: vi.fn(),
+    rpc: vi.fn(),
+    channel: vi.fn(() => {
+      const ch: Record<string, unknown> = {};
+      ch.on = vi.fn(() => ch);
+      ch.subscribe = vi.fn(() => ch);
+      ch.unsubscribe = vi.fn(() => ch);
+      return ch;
+    }),
+    removeChannel: vi.fn(),
+  },
 }));
 
 import { useLogistics, DbShipment } from './useLogistics';

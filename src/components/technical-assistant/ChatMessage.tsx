@@ -1,15 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson } from "lucide-react";
+import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson, FileText } from "lucide-react";
+import { Link } from "react-router-dom";
 import { SafetyAlert } from './SafetyAlert';
+import { VoiceFeedbackButton } from '@/components/voice/VoiceCommands';
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MermaidDiagram, ParameterTable } from './TechnicalArtifacts';
-import { VoiceFeedbackButton } from '@/components/voice/VoiceCommands';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { extrairParametros } from '@/components/technical-assistant/diagnosticParameters';
+import { extrairMencoesDeOS } from '@/components/technical-assistant/jobMentions';
+import { jobDeepLinkUrl } from '@/hooks/useJobDeepLink';
 import { useUpdateJob } from '@/features/jobs/hooks/useJobs';
 
 interface ChatMessageProps {
@@ -35,6 +38,13 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
     [content, role],
   );
   const canApplyParameters = parametros.length > 0 && (jobs?.length ?? 0) > 0;
+
+  // A.11.5: OS existentes citadas na resposta viram link para o detalhe; numero
+  // que nao corresponde a nenhuma OS aberta continua sendo texto.
+  const mencoesOS = useMemo(
+    () => (role === 'assistant' ? extrairMencoesDeOS(content, jobs ?? []) : []),
+    [content, jobs, role],
+  );
 
   // Alerta de seguranca so quando o modelo cita um valor E uma referencia
   // explicita no mesmo texto ("limite", "maximo", "referencia"). Sem essa
@@ -140,6 +150,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
       await navigator.clipboard.writeText(resumo);
       setShared(true);
       setTimeout(() => setShared(false), 2000);
+
       toast.success("Diagnóstico copiado para compartilhar");
     } catch (erro) {
       // Fechar a folha de compartilhamento do sistema cai aqui e nao e erro.
@@ -186,6 +197,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
             : "bg-card border-border/50 text-card-foreground rounded-tl-none hover:border-primary/30"
         )}>
           {role === "assistant" ? (
+            <>
             <div className="prose prose-sm dark:prose-invert max-w-none break-words">
               <ReactMarkdown 
                 remarkPlugins={[remarkGfm]}
@@ -220,6 +232,31 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                 </div>
               )}
             </div>
+            {(mencoesOS.length > 0 || parametros.length > 0) && (
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                {mencoesOS.map((mencao) => (
+                  <Link
+                    key={mencao.jobId}
+                    to={jobDeepLinkUrl('/kanban', mencao.jobId)}
+                    title={`Abrir a OS ${mencao.orderNumber}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/5 px-2 py-0.5 text-[11px] font-bold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <FileText className="h-3 w-3" aria-hidden="true" />
+                    OS {mencao.orderNumber}
+                  </Link>
+                ))}
+                {parametros.map((parametro) => (
+                  <span
+                    key={`${parametro.nome}-${parametro.valor}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/40 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground"
+                  >
+                    {parametro.nome}: {parametro.valor}
+                    {parametro.unidade ? ` ${parametro.unidade}` : ''}
+                  </span>
+                ))}
+              </div>
+            )}
+            </>
           ) : (
             <p className="whitespace-pre-wrap font-medium">
               {highlightText ? highlightText(content) : content}
@@ -234,8 +271,10 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                 <button onClick={handleCopy} className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground" title="Copiar resposta">
                   {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
-                <VoiceFeedbackButton text={content} />
                 <button onClick={() => { void handleShare(); }} className={cn("p-1.5 rounded-md hover:bg-muted transition-colors", shared ? "text-success" : "text-muted-foreground")} title="Compartilhar diagnóstico" aria-label="Compartilhar diagnóstico">{shared ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Share2 className="h-3.5 w-3.5" />}</button>
+                {/* Operador com as maos ocupadas ouve a resposta. */}
+                <VoiceFeedbackButton text={content} />
+
                 <div className="w-px h-3 bg-border/50 mx-0.5" />
                 <button 
                   onClick={() => setFeedback('up')} 
@@ -253,7 +292,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
             </div>
             
             <div className="flex gap-2">
-              <Button onClick={handleExportJson} size="sm" variant="outline" className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 bg-primary/5 border-primary/20 text-primary hover:bg-primary/10 transition-all">
+              <Button onClick={handleExportJson} size="sm" variant="outline" className="h-7 text-[11px] font-black uppercase tracking-widest gap-1.5 bg-primary/5 border-primary/20 text-primary hover:bg-primary/10 transition-all">
                 <FileJson className="h-3 w-3" />
                 Gerar JSON
               </Button>
@@ -265,7 +304,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                     aria-label="Ordem de servico que recebe os parametros"
                     value={targetJobId}
                     onChange={(e) => setTargetJobId(e.target.value)}
-                    className="h-7 rounded-md border border-border/50 bg-background px-1.5 text-[9px] font-bold uppercase tracking-widest text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="h-7 rounded-md border border-border/50 bg-background px-1.5 text-[11px] font-bold uppercase tracking-widest text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     {(jobs ?? []).map((item) => (
                       <option key={item.id} value={item.id}>{item.order_number}</option>
@@ -275,7 +314,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                     onClick={() => { void handleApplyParameters(); }}
                     disabled={updateJob.isPending}
                     size="sm"
-                    className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 shadow-lg shadow-primary/10 transition-all hover:scale-105 active:scale-95"
+                    className="h-7 text-[11px] font-black uppercase tracking-widest gap-1.5 shadow-lg shadow-primary/10 transition-all hover:scale-105 active:scale-95"
                   >
                     <Zap className="h-3 w-3" />
                     {updateJob.isPending ? 'Anotando...' : 'Aplicar Parametros'}

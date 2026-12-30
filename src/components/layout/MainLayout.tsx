@@ -5,12 +5,15 @@ import { Bell } from 'lucide-react';
 import { AppSidebar } from './AppSidebar';
 import { ThemeToggle } from './ThemeToggle';
 import { OfflineStatusBanner } from '../offline/OfflineStatusBanner';
+import { UpdateAvailableBanner } from '../pwa/UpdateAvailableBanner';
 import { SkipLinks, MainContent } from '../accessibility';
 import { NetworkStatusIndicator, NetworkStatusIcon, useNetworkStatus } from '@/hooks/useNetworkStatus';
-import { SessionProvider } from '@/features/auth';
+import { SessionProvider, useAuth } from '@/features/auth';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useNotifications } from '@/features/notifications';
+import { useSincronizacaoEntreAbas } from '@/hooks/useSincronizacaoEntreAbas';
+import { InAppNotificationBell } from '@/features/notifications/components/InAppNotificationBell';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 
@@ -37,12 +40,11 @@ import { useDevice } from '@/hooks/use-device';
 import { cn } from '@/lib/utils';
 import { useNavigationHotkeys } from '@/hooks/use-navigation-hotkeys';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
-import { useSmartBack } from '@/hooks/use-smart-back';
-import { useDirtyGuard } from '@/contexts/DirtyFormContext';
-import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
+import { useBackNavigation } from '@/hooks/use-back-navigation';
 import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
-import { trackNavBack } from '@/lib/navTelemetry';
 import { CommandPaletteTriggerAdvanced } from '@/components/navigation/CommandPaletteAdvanced';
+import { CopyViewLinkButton } from '@/components/navigation/CopyViewLinkButton';
+import { useTrackLastVisited } from '@/hooks/useLastVisitedRoute';
 
 
 
@@ -57,10 +59,26 @@ export function MainLayout({ children }: MainLayoutProps) {
   const { isMobile } = useDevice();
   const location = useLocation();
   const { unreadCount } = useNotifications();
-  const { isOnline } = useNetworkStatus();
-  const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
-  const { confirmIfDirty } = useDirtyGuard();
 
+  // A.10.13: o sino, os alertas de manutencao e o SLA de embalagem mostram
+  // numeros que mudam em outra aba; aqui a tela avisa quais escopos exibe para
+  // receber o aviso e descartar o cache velho.
+  useSincronizacaoEntreAbas([
+    'notifications',
+    'maintenance-alerts-history',
+    'ml-predictions-history',
+    'push-notifications-history',
+    'packaging-overdue',
+  ]);
+  const { user } = useAuth();
+  const { isOnline } = useNetworkStatus();
+  // A.18.26: mesma sequencia do BackButton (sentinela -> formulario sujo ->
+  // historico/pai logico -> telemetria), agora numa implementacao so.
+  const { voltar } = useBackNavigation({ origin: 'swipe' });
+
+
+  // A.18.130: guarda a tela atual para o card "continuar onde parei".
+  useTrackLastVisited(user?.id);
 
   // Dynamic page title for SEO
   usePageTitle();
@@ -112,17 +130,18 @@ export function MainLayout({ children }: MainLayoutProps) {
   }, [location.pathname]);
 
   // Swipe to back on mobile
-  const { ref: swipeRef } = useSwipeGesture({
+  const { ref: swipeRef, direction: swipeDirection, distance: swipeDistance, swiping: swipingBack } = useSwipeGesture({
     onSwipeRight: () => {
       if (isMobile && location.pathname !== '/' && location.pathname !== '/auth') {
-        trackNavBack('swipe', hasInternalEntry ? 'history' : 'fallback');
         // Sentinela ativa = dialog aberto — Back fecha o dialog, não
-        // deve pedir confirmação de descarte do formulário atr��s dele.
-        if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
+        // deve pedir confirmação de descarte do formulário atrás dele.
+        voltar();
       }
     },
     threshold: 80,
-    preventScroll: false
+    preventScroll: false,
+    // A.18.153: so a borda esquerda inicia o "Voltar" por gesto.
+    edgeWidth: 32,
   });
 
 
@@ -150,8 +169,13 @@ export function MainLayout({ children }: MainLayoutProps) {
         >
 
           <OfflineStatusBanner />
+          <UpdateAvailableBanner />
           <Suspense fallback={null}>
-            <SwipeIndicator />
+            <SwipeIndicator
+              swiping={swipingBack}
+              direction={swipeDirection}
+              distance={swipeDistance}
+            />
           </Suspense>
 
           {/* Desktop top bar */}
@@ -186,6 +210,8 @@ export function MainLayout({ children }: MainLayoutProps) {
               </Link>
             </Button>
 
+            <InAppNotificationBell />
+
             <SectionErrorBoundary section="Realtime" compact>
               <Suspense fallback={EmptyFallback}>
                 <RealtimeIndicator />
@@ -214,6 +240,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                 )}
               </Link>
             </Button>
+            <InAppNotificationBell compactBadge />
           </div>
 
           {/* Content with proper padding and safe-area insets */}
@@ -227,7 +254,7 @@ export function MainLayout({ children }: MainLayoutProps) {
 
             {/* Global Navigation Header - Only show when not on home page or auth pages */}
             {!['/', '/auth', '/reset-password', '/install', '/track'].includes(location.pathname) && (
-              <header className="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 no-export border-b border-border/10 pb-6">
+              <header className="print-hidden flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 no-export border-b border-border/10 pb-6">
               <div className="flex items-center gap-4">
                 <Suspense fallback={null}>
                   <BackButton className="shadow-sm" />
@@ -244,6 +271,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                 <Suspense fallback={null}>
                   <CommandPaletteTriggerAdvanced />
                 </Suspense>
+                <CopyViewLinkButton />
                 <SectionErrorBoundary section="Busca global" compact>
                   <Suspense fallback={EmptyFallback}>
                     <GlobalSearchBar className="hidden md:block w-full min-w-[14rem] max-w-sm" />

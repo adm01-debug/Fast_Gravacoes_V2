@@ -6,9 +6,10 @@ import { SmartSuggestionsSection, type PendingQueueAISelection } from '@/compone
 
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { parseDateOnly } from "@/lib/dateUtils";
+import { useUrlState } from "@/hooks/useUrlState";
 import { useFuseSearch } from "@/hooks/useFuseSearch";
-import { useIsDesktop } from "@/hooks/use-device";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import { useIsDesktop } from "@/hooks/use-device";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,42 +32,52 @@ import {
   Zap,
   LayoutGrid,
   List} from "lucide-react";
-import { useSchedulingData, usePaginatedJobs } from "@/features/jobs";
+import { useSchedulingData } from "@/features/jobs";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { DbJob } from "@/features/jobs";
 import { JobStatus } from "@/types/scheduling";
 import { canTransition } from "@/features/jobs/services/jobStateMachine";
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { PendingQueueStats } from "@/components/planning/PendingQueueStats";
+import { PaginationControls } from "@/components/ui/pagination-controls";
+import { usePagination } from "@/hooks/usePagination";
 import { AISuggestionDetails } from "@/components/planning/AISuggestionDetails";
 import { motion } from "framer-motion";
 import { useDataExport } from "@/features/admin";
 import { useSmartSequencingWithActions } from "@/features/jobs";
+import { useRecordDuplication } from "@/features/jobs/hooks/useRecordDuplication";
 import type { SequencingSuggestion } from "@/features/jobs";
 import { useLoadBalancingWithActions } from "@/features/analytics/hooks/useLoadBalancingWithActions";
 import type { LoadBalancingSuggestion } from "@/features/analytics";
 import { useAutoBufferPromotion } from "@/features/jobs";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { isAfter, subHours } from "date-fns";
-
-/** Quantas OS pendentes a fila carrega por vez (paginacao no servidor). */
-const PENDING_QUEUE_PAGE_SIZE = 200;
+import { useJobDeepLink } from '@/hooks/useJobDeepLink';
 
 export default function PendingQueue() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedTechnique, setSelectedTechnique] = useState<string>("all");
-  const [selectedPriority, setSelectedPriority] = useState<string>("all");
-  const [sortField, setSortField] = useState<SortField>('priority');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
-  const [selectedStatus, setSelectedStatus] = useState<string>("all");
+  // A.18.48: filtros e ordenacao na URL — sobrevivem a recarregar e podem ser compartilhados.
+  const [searchTerm, setSearchTerm] = useUrlState('q');
+  const [selectedTechnique, setSelectedTechnique] = useUrlState('tecnica', 'all');
+  const [selectedPriority, setSelectedPriority] = useUrlState('prioridade', 'all');
+  const [selectedStatus, setSelectedStatus] = useUrlState('status', 'all');
+  const [sortFieldUrl, setSortFieldUrl] = useUrlState('ordem', 'priority');
+  const [sortDirectionUrl, setSortDirectionUrl] = useUrlState('direcao', 'asc');
+  const sortField = sortFieldUrl as SortField;
+  const sortDirection = sortDirectionUrl as SortDirection;
+  const setSortField = (next: SortField) => setSortFieldUrl(next);
+  const setSortDirection = (next: SortDirection) => setSortDirectionUrl(next);
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSmartSectionOpen, setIsSmartSectionOpen] = useState(false);
   const [isAISidePanelOpen, setIsAISidePanelOpen] = useState(false);
+  // Valor inicial pelo tamanho da tela, mas acompanha redimensionamento:
+  // antes o modo ficava congelado no primeiro render e a tabela aparecia
+  // espremida no celular (ou grade solta no desktop) sem correcao.
   const isDesktop = useIsDesktop();
-  const [viewMode, setViewMode] = useState<'table' | 'grid'>('grid');
+  const [viewMode, setViewMode] = useState<'table' | 'grid'>(() => {
+    return isDesktop ? 'table' : 'grid';
+  });
   useEffect(() => {
     setViewMode(isDesktop ? 'table' : 'grid');
   }, [isDesktop]);
@@ -115,33 +126,15 @@ export default function PendingQueue() {
     isLoadingTechniques,
     error: schedulingError,
     refetchAll  } = useSchedulingData();
-
-  // Etapa 283 — a tela carregava o histórico inteiro de OS (`useSchedulingData`
-  // traz tudo ate o teto de 1000) so para exibir os status pendentes.
-  // `usePaginatedJobs` existia pronto e sem consumidor: paginamos no servidor e
-  // avisamos na tela quando ainda houver mais fila do que a pagina carregada.
-  const paginado = usePaginatedJobs({
-    page: 1,
-    pageSize: PENDING_QUEUE_PAGE_SIZE,
-    sortBy: 'created_at',
-    sortOrder: 'asc',
-    filters: { status: pendingStatuses },
-  });
-
-  const jobsDaFila = (paginado.data ?? []) as unknown as DbJob[];
-
-  // Cai para o conjunto local enquanto a primeira pagina nao chegou, para a
-  // tela nao piscar vazia nem perder as estatisticas.
-  const jobsFonte = jobsDaFila.length > 0
-    ? jobsDaFila
-    : jobs.filter(job => pendingStatuses.includes(job.status as JobStatus));
-
-  const filaTruncada = (paginado.totalCount ?? 0) > jobsFonte.length;
+  // A.18.125: `?modal=job&id=` abre o detalhe da OS direto, vindo de qualquer link.
+  const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink<DbJob>(jobs);
+  const activeJobDeepLinked = selectedJob ?? deepLinkJob;
+  const isJobModalOpen = isModalOpen || deepLinkJob !== null;
 
   // Pre-filter by status first
   const pendingJobs = useMemo(() => {
-    return jobsFonte;
-  }, [jobsFonte]);
+    return jobs.filter(job => pendingStatuses.includes(job.status as JobStatus));
+  }, [jobs]);
 
   // Apply Fuse.js fuzzy search
   const fuseSearchedJobs = useFuseSearch(pendingJobs, searchTerm, {
@@ -224,16 +217,63 @@ export default function PendingQueue() {
   }, [filteredJobs, seqSuggestions]);
 
 
+  // A fila cresce sem limite; a tabela renderizava todas as OS de uma vez.
+  // A pagina corta a lista ja ordenada e a virtualizacao conta so a pagina.
+  const pagination = usePagination(filteredJobs, {
+    resetKey: `${searchTerm}|${selectedTechnique}|${selectedPriority}|${selectedStatus}`,
+  });
+  const pagedJobs = pagination.pageItems;
+
   // Virtualization
   const tableContainerRef = useRef<HTMLDivElement>(null);
   const rowVirtualizer = useVirtualizer({
-    count: filteredJobs.length,
+    count: pagedJobs.length,
     getScrollElement: () => tableContainerRef.current,
     estimateSize: () => 52,
     overscan: 10,
   });
 
+
+  // A.18.137: anterior/proxima dentro do detalhe, sobre a mesma lista da tela.
+  const jobNavigation = useMemo(() => {
+    if (!activeJobDeepLinked) return {};
+    const indice = pagedJobs.findIndex((j) => j.id === activeJobDeepLinked.id);
+    if (indice < 0) return {};
+    const irPara = (alvo: DbJob) => {
+      if (deepLinkJob) openJob(alvo.id);
+      else {
+        setSelectedJob(alvo);
+        setIsModalOpen(true);
+      }
+    };
+    return {
+      onPrevious: indice > 0 ? () => irPara(pagedJobs[indice - 1]) : undefined,
+      onNext: indice < pagedJobs.length - 1 ? () => irPara(pagedJobs[indice + 1]) : undefined,
+      positionLabel: `${indice + 1} de ${pagedJobs.length}`,
+    };
+  }, [activeJobDeepLinked, pagedJobs, deepLinkJob, openJob]);
+  const { duplicateRecord, isDuplicating } = useRecordDuplication('jobs');
+
+  const handleDuplicateJob = (dbJob: DbJob) => {
+    const { id: _id, created_at: _c, updated_at: _u, ...resto } = dbJob as unknown as Record<string, unknown>;
+    duplicateRecord({
+      record: resto,
+      options: {
+        // OS duplicada nasce fechada no fluxo: sem numero, sem apontamento e
+        // com status inicial, senao entra na fila ja "em producao".
+        overrides: {
+          status: 'pending',
+          order_number: null,
+          is_urgent: false,
+          scheduled_date: null,
+          completed_at: null,
+        },
+      },
+    });
+  };
+
   const handleJobClick = (dbJob: DbJob) => {
+    openJob(dbJob.id);
     setSelectedJob(dbJob);
     setIsModalOpen(true);
   };
@@ -249,12 +289,19 @@ export default function PendingQueue() {
 
 
 
+  // "Selecionar todos" vale para a pagina em tela: marcar a fila inteira sem
+  // ver (e depois clicar em Excluir) apagava OS que o usuario nunca conferiu.
   const handleSelectAll = () => {
-    if (selectedJobs.size === filteredJobs.length) {
-      setSelectedJobs(new Set());
-    } else {
-      setSelectedJobs(new Set(filteredJobs.map(j => j.id)));
-    }
+    const allOnPageSelected = pagedJobs.length > 0 && pagedJobs.every(j => selectedJobs.has(j.id));
+    setSelectedJobs(prev => {
+      const next = new Set(prev);
+      if (allOnPageSelected) {
+        pagedJobs.forEach(j => next.delete(j.id));
+      } else {
+        pagedJobs.forEach(j => next.add(j.id));
+      }
+      return next;
+    });
   };
 
   // Usa a lista carregada inteira, nao a filtrada: a selecao sobrevive a troca de busca.
@@ -323,8 +370,7 @@ export default function PendingQueue() {
         // updated_at, valida a transicao do status real e faz o carimbo de inicio
         // da producao do mesmo jeito que o resto do sistema.
         const results = await Promise.allSettled(
-          selectedJobsList.map(j =>
-            jobsService.updateStatus(j.id, targetStatus, undefined, { expectedUpdatedAt: j.updated_at }))
+          selectedJobsList.map(j => jobsService.updateStatus(j.id, targetStatus))
         );
         const failed = results.filter(r => r.status === 'rejected') as PromiseRejectedResult[];
         if (failed.length > 0) {
@@ -379,12 +425,15 @@ export default function PendingQueue() {
         transition={{ duration: 0.5 }}
         className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6"
       >
-        <Breadcrumbs />
 
         <JobDetailsModal
-          job={selectedJob}
-          open={isModalOpen}
-          onOpenChange={setIsModalOpen}
+          job={activeJobDeepLinked}
+          {...jobNavigation}
+          open={isJobModalOpen}
+          onOpenChange={(open) => {
+            setIsModalOpen(open);
+            if (!open) clearDeepLink();
+          }}
         />
 
                 <AlertDialog open={isBulkDeleteOpen} onOpenChange={setIsBulkDeleteOpen}>
@@ -400,10 +449,7 @@ export default function PendingQueue() {
                       <AlertDialogDescription asChild>
                         <div className="space-y-2 text-sm">
                           <p>
-                            Esta ação não pode ser desfeita. Junto com a OS são apagados os registros ligados a ela:
-                                                      perdas de produção, expedições, tarefas de embalagem, histórico de leitura de QR, checklist
-                                                      de pré-produção, custos ABC e a trilha de auditoria de status.
-                          </p>
+                            Esta ação não pode ser desfeita. Junto com a OS são apagados os registros ligados a ela: tarefas de embalagem, histórico de leitura de QR, checklist de pré-produção, custos ABC e a trilha de auditoria de status. Perdas de produção e expedições NÃO são apagadas: a OS com perda ou expedição registrada é recusada pelo banco e aparece na lista de não excluídas abaixo.</p>
                           {bulkDeleteBlocked.length > 0 && (
                             <div className="rounded-md border border-warning/30 bg-warning/10 p-2">
                               <p className="font-medium text-warning">
@@ -468,37 +514,25 @@ export default function PendingQueue() {
                 {stats.urgent} urgentes
               </Badge>
             )}
-            {filaTruncada && (
-              <Badge
-                variant="outline"
-                className="bg-warning/10 text-warning border-warning/30"
-                title={`A lista mostra as ${jobsFonte.length} mais antigas de ${paginado.totalCount}. Estatisticas contam apenas as carregadas.`}
-              >
-                <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1" />
-                mostrando {jobsFonte.length} de {paginado.totalCount}
-              </Badge>
-            )}
 
             <div className="flex items-center gap-2 ml-auto sm:ml-0">
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => triggerPromotion()}
-                      disabled={isPromoting}
-                      className={`h-8 border-violet-500/30 text-violet-400 hover:bg-violet-500/10 ${isPromoting ? 'animate-pulse' : ''}`}
-                    >
-                      <Zap className={`h-4 w-4 mr-1 ${isPromoting ? 'animate-spin' : ''}`} />
-                      {isPromoting ? 'Promovendo...' : 'Buffer Force'}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Acionar promoção automática manual do Buffer agora</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => triggerPromotion()}
+                    disabled={isPromoting}
+                    className={`h-8 border-violet-500/30 text-violet-400 hover:bg-violet-500/10 ${isPromoting ? 'animate-pulse' : ''}`}
+                  >
+                    <Zap className={`h-4 w-4 mr-1 ${isPromoting ? 'animate-spin' : ''}`} />
+                    {isPromoting ? 'Promovendo...' : 'Buffer Force'}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Acionar promoção automática manual do Buffer agora</p>
+                </TooltipContent>
+              </Tooltip>
 
               <Button
                 variant="outline"
@@ -651,18 +685,28 @@ export default function PendingQueue() {
           <CardContent className="p-0">
             <PendingJobsView
               viewMode={viewMode}
-              filteredJobs={filteredJobs}
+              filteredJobs={pagedJobs}
               rowVirtualizer={rowVirtualizer}
               tableContainerRef={tableContainerRef}
               selectedJobs={selectedJobs}
               jobsInOptimizedSequence={jobsInOptimizedSequence}
               jobsWithBalancingSuggestion={jobsWithBalancingSuggestion}
               onJobClick={handleJobClick}
+              onDuplicateJob={handleDuplicateJob}
+              isDuplicating={isDuplicating}
               onSelectJob={handleSelectJob}
               onSelectAll={handleSelectAll}
               onSort={handleSort}
               sortField={sortField}
               sortDirection={sortDirection}
+            />
+            <PaginationControls
+              totalItems={filteredJobs.length}
+              page={pagination.page}
+              pageSize={pagination.pageSize}
+              onPageChange={pagination.setPage}
+              onPageSizeChange={pagination.setPageSize}
+              itemLabel="OS"
             />
           </CardContent>
         </Card>

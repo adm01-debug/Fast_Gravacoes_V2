@@ -3,6 +3,12 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 
+vi.mock('@/lib/realtimeChannel', () => ({
+  useRealtimeChannel: vi.fn(),
+  usePresenceChannel: vi.fn(() => null),
+  __resetRealtimeRegistryForTests: vi.fn(),
+}));
+
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
@@ -88,13 +94,20 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
   const itemsInsert = vi.fn((_rows: Array<Record<string, unknown>>) => ({ select: itemInsertSelect }));
 
   // inventory_movements
-  const movementsEq = vi.fn().mockResolvedValue({ data: opts.movements ?? [], error: opts.movementsError ?? null });
-  const movementsOrderReturn: Record<string, unknown> & { eq: typeof movementsEq } = {
+  // N31: o historico pagina com fetchAllRows, entao a cadeia real e
+  // select -> order -> order(desempate) -> [eq(item_id)] -> range -> thenavel.
+  // O objeto e auto-referente para aceitar N orders e continuar encadeando
+  // depois do .eq().
+  const movementsPage = vi.fn().mockResolvedValue({ data: opts.movements ?? [], error: opts.movementsError ?? null });
+  const movementsChain: Record<string, unknown> = {
     data: opts.movements ?? [],
     error: opts.movementsError ?? null,
-    eq: movementsEq,
+    range: movementsPage,
   };
-  const movementsOrder = vi.fn(() => movementsOrderReturn);
+  movementsChain.order = vi.fn(() => movementsChain);
+  const movementsEq = vi.fn(() => movementsChain);
+  movementsChain.eq = movementsEq;
+  const movementsOrder = movementsChain.order as Mock;
   const movementsSelect = vi.fn(() => ({ order: movementsOrder }));
 
   const insertSingle = vi.fn().mockResolvedValue(opts.insertResult ?? { data: { id: 'mv-x' }, error: null });
@@ -105,7 +118,13 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
     data: null,
   }));
 
-  const deleteEq = vi.fn().mockResolvedValue({ error: opts.deleteError ?? null });
+  // O Supabase real devolve a cadeia .delete().eq().select(); o hook usa
+  // select('id') para saber se alguma linha foi de fato apagada.
+  const deleteSelect = vi.fn().mockResolvedValue({
+    data: opts.deleteError ? null : [{ id: 'mov-123' }],
+    error: opts.deleteError ?? null,
+  });
+  const deleteEq = vi.fn(() => ({ select: deleteSelect }));
   const movementsDelete = vi.fn(() => ({ eq: deleteEq }));
 
   (supabase.from as unknown as Mock).mockImplementation((table: string) => {
@@ -121,7 +140,7 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
   return {
     itemsSelect, listOrder, stockEq, stockSingle, itemsUpdate, itemsUpdateIn,
     movementsSelect, movementsOrder, movementsEq, movementsInsert, insertSelect, insertSingle,
-    movementsDelete, deleteEq, itemsInsert, itemInsertSelect, itemInsertMaybeSingle,
+    movementsDelete, deleteEq, deleteSelect, itemsInsert, itemInsertSelect, itemInsertMaybeSingle,
     itemsUpdateEq, itemUpdateSelect, itemUpdateMaybeSingle,
   };
 }
@@ -162,6 +181,9 @@ describe('useInventoryMovements', () => {
 
     expect(supabase.from).toHaveBeenCalledWith('inventory_movements');
     expect(mocks.movementsOrder).toHaveBeenCalledWith('created_at', { ascending: false });
+    // N31: sem desempate por id a paginacao por offset pode duplicar/omitir
+    // linhas quando duas movements tem o mesmo created_at.
+    expect(mocks.movementsOrder).toHaveBeenCalledWith('id', { ascending: false });
     expect(mocks.movementsEq).not.toHaveBeenCalled();
     expect(result.current.data).toEqual([{ id: 'm1' }]);
   });
@@ -304,6 +326,7 @@ describe('useInventory', () => {
   it('rejeita registrar movimentação sem sessão de usuário ativa', async () => {
     (useAuth as unknown as Mock).mockReturnValue({ user: null });
     mockSupabaseFrom({});
+    (supabase as unknown as { rpc: Mock }).rpc = vi.fn();
 
     const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
@@ -355,38 +378,71 @@ describe('useInventory', () => {
     await expect(result.current.deleteMovement('mov-404')).rejects.toThrow('movimentação não encontrada');
   });
 
-  it('transferItems retorna lista vazia e não chama o Supabase quando itemIds está vazio', async () => {
-    const mocks = mockSupabaseFrom({});
+  it('avisa quando o DELETE não apagou nada (RLS ou id de outro usuário)', async () => {
+    mockSupabaseFrom({});
+    // DELETE barrado por RLS responde sem erro e sem linhas; antes o hook
+    // devolvia sucesso e o saldo continuava com o movimento aplicado.
+    const deleteSelect = vi.fn().mockResolvedValue({ data: [], error: null });
+    const deleteEq = vi.fn(() => ({ select: deleteSelect }));
+    (supabase as unknown as { from: Mock }).from = vi.fn((table: string) =>
+      table === 'inventory_items'
+        ? { select: vi.fn(() => ({ order: vi.fn(() => ({ order: vi.fn().mockResolvedValue({ data: [], error: null }) })) })) }
+        : { select: vi.fn(() => ({ limit: vi.fn().mockResolvedValue({ data: [], error: null }) })), delete: vi.fn(() => ({ eq: deleteEq })) }
+    );
 
     const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    let value: string[] | undefined;
+    await expect(result.current.deleteMovement('mov-alheio')).rejects.toThrow('Nenhuma movimentação foi desfeita');
+  });
+
+  it('transferItems retorna lista vazia e não chama o Supabase quando itemIds está vazio', async () => {
+    mockSupabaseFrom({});
+    const rpc = vi.fn();
+    (supabase as unknown as { rpc: Mock }).rpc = rpc;
+
+    const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    let value: string[] | number | undefined;
     await act(async () => {
       value = await result.current.transferItems({ fromLocation: 'A', toLocation: 'B', itemIds: [] });
     });
 
     expect(value).toEqual([]);
-    expect(mocks.itemsUpdate).not.toHaveBeenCalled();
-    expect(mocks.movementsInsert).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalled();
   });
 
-  it('transferItems atualiza os itens em lote e registra uma movimentação TRANSFER (quantidade 0) por item', async () => {
-    const mocks = mockSupabaseFrom({});
+  it('transferItems chama a RPC atomica com os itens e os locais (F-150)', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: 2, error: null });
+    (supabase as unknown as { rpc: Mock }).rpc = rpc;
 
     const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
+    let value: string[] | number | undefined;
     await act(async () => {
-      await result.current.transferItems({ fromLocation: 'A', toLocation: 'B', itemIds: ['i1', 'i2'] });
+      value = await result.current.transferItems({ fromLocation: 'A', toLocation: 'B', itemIds: ['i1', 'i2'] });
     });
 
-    expect(mocks.itemsUpdate).toHaveBeenCalledWith({ location: 'B' });
-    expect(mocks.itemsUpdateIn).toHaveBeenCalledWith('id', ['i1', 'i2']);
-    expect(mocks.movementsInsert).toHaveBeenCalledWith([
-      expect.objectContaining({ item_id: 'i1', type: 'TRANSFER', quantity: 0, user_id: authedUser.id }),
-      expect.objectContaining({ item_id: 'i2', type: 'TRANSFER', quantity: 0, user_id: authedUser.id }),
-    ]);
+    expect(rpc).toHaveBeenCalledWith('transfer_inventory_items', {
+      p_item_ids: ['i1', 'i2'],
+      p_from_location: 'A',
+      p_to_location: 'B',
+    });
+    expect(value).toBe(2);
+  });
+
+  it('transferItems propaga o erro da RPC e nao afirma transferencia concluida', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: null, error: new Error('sem permissao') });
+    (supabase as unknown as { rpc: Mock }).rpc = rpc;
+
+    const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await expect(
+      result.current.transferItems({ fromLocation: 'A', toLocation: 'B', itemIds: ['i1'] })
+    ).rejects.toThrow('sem permissao');
   });
 
   it('transferItems rejeita quando não há usuário autenticado', async () => {
