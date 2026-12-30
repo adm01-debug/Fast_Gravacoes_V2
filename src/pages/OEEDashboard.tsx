@@ -1,11 +1,13 @@
 import { useState, Suspense, useMemo, memo, useCallback, useEffect } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,17 +24,28 @@ import {
 import {
   Activity,
   Clock,
+  Gauge,
+  Target,
   TrendingUp,
+  TrendingDown,
+  Award,
   AlertTriangle,
+  CheckCircle2,
   BarChart3,
   Shield,
+  ShieldCheck,
+  ZapOff,
   Settings2,
+  Leaf,
+  Droplets,
+  Zap,
   Sparkles,
   FileDown,
   ArrowRight,
   Calculator,
   Lightbulb,
   ArrowUpRight,
+  Play,
   FileSpreadsheet,
   FileText,
   LayoutDashboard,
@@ -42,12 +55,13 @@ import {
   RefreshCw,
   Pencil,
 } from 'lucide-react';
-import { useOEE, WORLD_CLASS_OEE, useOEEAlerts, useProductionLosses } from '@/features/production';
+import { useOEE, WORLD_CLASS_OEE, getOEEColor, useOEEAlerts, useProductionLosses } from '@/features/production';
 import { useOEEDashboardFilters } from '@/features/analytics/hooks/useOEEDashboardFilters';
 import { useOverflowing } from '@/hooks/use-overflowing';
 import { exportOeeCsv, exportOeePdf } from '@/features/analytics/lib/oeeReportExport';
 import { STUDIOS, INDUSTRY_BENCHMARKS } from '@/features/analytics/constants/oee';
 import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
+import { Progress } from '@/components/ui/progress';
 import {
   OEEAuditPanel,
   OEEBenchmarkTooltip,
@@ -55,6 +69,9 @@ import {
   OEESimulatorPanel,
   OEEStudiosTab,
 } from '@/features/analytics';
+const OEEGaugeCard = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEGaugeCard').then(m => ({ default: m.OEEGaugeCard })));
+import { Skeleton } from '@/components/ui/skeleton';
+import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import { Button } from '@/components/ui/button';
@@ -97,6 +114,9 @@ const OEELossDrilldown = lazyWithRetry(() => import('@/features/analytics/compon
 const OEEShiftComparison = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEShiftComparison').then(m => ({ default: m.OEEShiftComparison })));
 const OEERecommendations = lazyWithRetry(() => import('@/features/analytics/components/oee/OEERecommendations').then(m => ({ default: m.OEERecommendations })));
 const OEERankingGap = lazyWithRetry(() => import('@/features/analytics/components/oee/OEERankingGap').then(m => ({ default: m.OEERankingGap })));
+const StudioEfficiencyGrid = lazyWithRetry(() => import('@/features/analytics/components/oee/StudioEfficiencyGrid').then(m => ({ default: m.StudioEfficiencyGrid })));
+const MaterialEfficiencyChart = lazyWithRetry(() => import('@/features/analytics/components/oee/MaterialEfficiencyChart').then(m => ({ default: m.MaterialEfficiencyChart })));
+const StudioHealthMonitor = lazyWithRetry(() => import('@/features/analytics/components/oee/StudioHealthMonitor').then(m => ({ default: m.StudioHealthMonitor })));
 const HyperInsights = lazyWithRetry(() => import('@/features/analytics/components/oee/HyperInsights').then(m => ({ default: m.HyperInsights })));
 
 
@@ -196,6 +216,7 @@ const OEEDashboard = memo(function OEEDashboard() {
   const [simValues, setSimValues] = useState({ availability: 85, performance: 90, quality: 98 });
   const [presetName, setPresetName] = useState('');
   const { presets, savePreset, deletePreset, updatePreset } = useDashboardPresets('oee');
+  const [showConfig, setShowSimulatorLocal] = useState(false);
   const [showAudit, setShowAudit] = useState(false);
   // A.9.11: o registro de parada da máquina só existia dentro do perfil da
   // máquina; no painel de OEE não havia como apontar uma parada não planejada.
@@ -228,7 +249,7 @@ const OEEDashboard = memo(function OEEDashboard() {
     : currentBenchmark;
 
   const { data, isLoading, error: oeeError, downloadReport } = useOEE(parseInt(period, 10), 30, oeeFilters);
-  const { losses } = useProductionLosses(undefined, lossFilters);
+  const { losses, isLoading: lossesLoading } = useProductionLosses(undefined, lossFilters);
 
   const applyPreset = (preset: DashboardPreset) => {
     const p = preset as unknown as OEEPreset;

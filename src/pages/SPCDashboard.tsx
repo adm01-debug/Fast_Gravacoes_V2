@@ -110,7 +110,7 @@ export default function SPCDashboard() {
     try {
       await exportSPCReport(selectedParameter, measurements, capability);
       toast.success('Relatório SPC gerado com sucesso!');
-    } catch {
+    } catch (err) {
 
       toast.error('Erro ao gerar relatório PDF.');
     }
@@ -450,7 +450,7 @@ export default function SPCDashboard() {
                       </TableRow>
                     </TableHeader>
                     <TableBody style={amostrasBodyStyle}>
-                      {amostrasRows.map(({ item: m, key: _key, ...row }) => (
+                      {amostrasRows.map(({ item: m, key, ...row }) => (
                         <TableRow key={m.id} style={amostrasRowStyle(row)} className="bg-card">
                           <TableCell>#{m.sample_number}</TableCell>
                           <TableCell>{m.mean_value} {selectedParameter.unit}</TableCell>
