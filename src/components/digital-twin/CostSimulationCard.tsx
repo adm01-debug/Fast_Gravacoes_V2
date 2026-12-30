@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { DollarSign, TrendingUp, TrendingDown, Calculator, RefreshCw } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
-import { formatarMoeda } from "@/lib/format";
 
 export function CostSimulationCard() {
   const { data, isLoading } = useKPIs('day');
@@ -68,7 +67,7 @@ export function CostSimulationCard() {
 
            <div className="flex justify-between items-center text-xs">
               <span className={`font-bold uppercase ${scenario === 'optimized' ? 'text-success' : 'text-muted-foreground'}`}>
-                Custo de Perda {scenario === 'optimized' && '(cenário)'}
+                Custo de Perda {scenario === 'optimized' && '(IA)'}
               </span>
               <span className={`font-black ${scenario === 'optimized' ? 'text-success' : 'text-foreground'}`}>
                 R$ {activeCost.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
@@ -88,20 +87,20 @@ export function CostSimulationCard() {
            <div className="p-3 rounded-lg bg-success/10 border border-success/20 text-center">
               {scenario === 'current' ? <TrendingDown className="h-4 w-4 mx-auto mb-1 text-success" /> : <RefreshCw className="h-4 w-4 mx-auto mb-1 text-success animate-spin-slow" />}
               <p className="text-[10px] font-black uppercase text-success">
-                {scenario === 'current' ? `-${formatarMoeda(currentCost - optimizedCost, { casasDecimais: 0 })}` : 'OTIMIZADO'}
+                {scenario === 'current' ? `-R$ ${(currentCost - optimizedCost).toFixed(0)}` : 'OTIMIZADO'}
               </p>
-              <p className="text-[11px] font-bold text-muted-foreground uppercase">Redução estimada</p>
+              <p className="text-[8px] font-bold text-muted-foreground uppercase">Redução estimada</p>
            </div>
            <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20 text-center">
               <TrendingUp className="h-4 w-4 mx-auto mb-1 text-blue-600" />
               <p className="text-[10px] font-black uppercase text-blue-600">{margin.toFixed(1)}%</p>
-              <p className="text-[11px] font-bold text-muted-foreground uppercase">Margem Op.</p>
+              <p className="text-[8px] font-bold text-muted-foreground uppercase">Margem Op.</p>
            </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <Label htmlFor="whatif-reducao" className="text-[11px] font-bold uppercase text-muted-foreground">
+            <Label htmlFor="whatif-reducao" className="text-[9px] font-bold uppercase text-muted-foreground">
               Redução de perdas (%)
             </Label>
             <Input
@@ -116,7 +115,7 @@ export function CostSimulationCard() {
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="whatif-receita" className="text-[11px] font-bold uppercase text-muted-foreground">
+            <Label htmlFor="whatif-receita" className="text-[9px] font-bold uppercase text-muted-foreground">
               Aumento de receita (%)
             </Label>
             <Input

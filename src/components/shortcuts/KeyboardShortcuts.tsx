@@ -2,7 +2,6 @@ import * as React from "react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "next-themes";
 import { useDirtyGuard } from "@/contexts/DirtyFormContext";
-import { useUserPreferences } from "@/contexts/UserPreferencesContext";
 import {
   Dialog,
   DialogContent,
@@ -12,18 +11,12 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Keyboard } from "lucide-react";
-import { ROUTE_PATHS } from '@/routes/routePaths';
-import { useAuth } from '@/features/auth';
-import { getRouteRoles } from '@/components/navigation/CommandPaletteCommands';
-import { GLOBAL_NAV_SHORTCUTS } from '@/lib/globalShortcuts';
 
 interface Shortcut {
   keys: string[];
   description: string;
   action: () => void;
   category: "navigation" | "actions" | "view" | "help";
-  /** Rota de destino, quando o atalho navega. O papel vem dela (A.18.92). */
-  href?: string;
 }
 
 interface KeyboardShortcutsContextValue {
@@ -33,6 +26,16 @@ interface KeyboardShortcutsContextValue {
 }
 
 const KeyboardShortcutsContext = React.createContext<KeyboardShortcutsContextValue | null>(null);
+
+// Atalhos tratados no MainLayout (Alt+…) — só exibidos na ajuda.
+const GLOBAL_NAV_SHORTCUTS: Array<{ keys: string; description: string }> = [
+  { keys: "Alt + ←", description: "Voltar para a página anterior" },
+  { keys: "Alt + B", description: "Voltar para a página anterior" },
+  { keys: "Alt + H", description: "Ir para o início" },
+  { keys: "Alt + N", description: "Abrir notificações" },
+  { keys: "Alt + S", description: "Abrir busca global" },
+  { keys: "Alt + R", description: "Recarregar dados" },
+];
 
 export function useKeyboardShortcuts() {
   const context = React.useContext(KeyboardShortcutsContext);
@@ -80,16 +83,16 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
   const defaultShortcuts: Shortcut[] = React.useMemo(
     () => [
       // Navigation
-      { keys: ["g", "h"], description: "Ir para Dashboard", action: () => navigate("/"), category: "navigation", href: "/" },
-      { keys: ["g", "k"], description: "Ir para Kanban", action: () => navigate("/kanban"), category: "navigation", href: "/kanban" },
-      { keys: ["g", "c"], description: "Ir para Calendário", action: () => navigate("/calendar/daily"), category: "navigation", href: "/calendar/daily" },
-      { keys: ["g", "o"], description: "Ir para Operadores", action: () => navigate("/operators"), category: "navigation", href: "/operators" },
-      { keys: ["g", "m"], description: "Ir para Máquinas", action: () => navigate("/machines"), category: "navigation", href: "/machines" },
-      { keys: ["g", "s"], description: "Ir para Configurações", action: () => navigate("/settings"), category: "navigation", href: "/settings" },
+      { keys: ["g", "h"], description: "Ir para Dashboard", action: () => navigate("/"), category: "navigation" },
+      { keys: ["g", "k"], description: "Ir para Kanban", action: () => navigate("/kanban"), category: "navigation" },
+      { keys: ["g", "c"], description: "Ir para Calendário", action: () => navigate("/calendar/daily"), category: "navigation" },
+      { keys: ["g", "o"], description: "Ir para Operadores", action: () => navigate("/operators"), category: "navigation" },
+      { keys: ["g", "m"], description: "Ir para Máquinas", action: () => navigate("/machines"), category: "navigation" },
+      { keys: ["g", "s"], description: "Ir para Configurações", action: () => navigate("/settings"), category: "navigation" },
 
       // Actions
-      { keys: ["n"], description: "Nova Ordem", action: () => navigate(ROUTE_PATHS.newJob), category: "actions", href: ROUTE_PATHS.newJob },
-      { keys: ["s"], description: "Abrir Scanner", action: () => navigate("/scanner"), category: "actions", href: "/scanner" },
+      { keys: ["n"], description: "Nova Ordem", action: () => navigate("/new-job"), category: "actions" },
+      { keys: ["s"], description: "Abrir Scanner", action: () => navigate("/scanner"), category: "actions" },
 
       // View
       { keys: ["t"], description: "Alternar Tema", action: () => setTheme(theme === "dark" ? "light" : "dark"), category: "view" },
@@ -105,28 +108,9 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
     [navigate, theme, setTheme]
   );
 
-  // A.18.92/A.3.17: o atalho que navega só existe para quem pode abrir a rota.
-  // O papel vem do mapa do menu lateral (getRouteRoles), não de uma lista
-  // paralela que envelhece — antes o operador via "g o", "g m", "g s" e "n"
-  // (Nova Ordem) e caía numa tela proibida. Sem papel carregado a lista não é
-  // truncada: a rota continua sendo a autoridade.
-  const { role } = useAuth();
   const allShortcuts = React.useMemo(
-    () =>
-      [...defaultShortcuts, ...shortcuts].filter((s) => {
-        if (!role || !s.href) return true;
-        const papeis = getRouteRoles(s.href);
-        return !papeis || papeis.includes(role);
-      }),
-    [defaultShortcuts, shortcuts, role]
-  );
-
-  // A.18.109: com os atalhos desligados nas preferências, só a ajuda "?"
-  // continua respondendo — ninguém fica sem descobrir como religar.
-  const { preferences } = useUserPreferences();
-  const atalhosEmUso = React.useMemo(
-    () => (preferences.shortcutsEnabled ? allShortcuts : allShortcuts.filter((s) => s.category === 'help')),
-    [allShortcuts, preferences.shortcutsEnabled]
+    () => [...defaultShortcuts, ...shortcuts],
+    [defaultShortcuts, shortcuts]
   );
 
   // Track key sequence for multi-key shortcuts
@@ -170,7 +154,7 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
       setKeySequence(newSequence);
 
       // Check for matching shortcut
-      const matchingShortcut = atalhosEmUso.find((s) =>
+      const matchingShortcut = allShortcuts.find((s) =>
         s.keys.every((k, i) => k.toLowerCase() === newSequence[i]?.toLowerCase())
       );
 
@@ -188,7 +172,7 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
       }
 
       // Check if current sequence could lead to a valid shortcut
-      const possibleMatch = atalhosEmUso.some((s) =>
+      const possibleMatch = allShortcuts.some((s) =>
         s.keys.slice(0, newSequence.length).every(
           (k, i) => k.toLowerCase() === newSequence[i]?.toLowerCase()
         )
@@ -206,7 +190,7 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [keySequence, atalhosEmUso, confirmIfDirty]);
+  }, [keySequence, allShortcuts, confirmIfDirty]);
 
   const contextValue: KeyboardShortcutsContextValue = React.useMemo(
     () => ({
@@ -248,9 +232,8 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
       {children}
 
       {/* Key sequence indicator */}
-      {/* A.14.8: o indicador de sequencia de atalhos nao pode sair na impressao. */}
       {keySequence.length > 0 && (
-        <div className="print-hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-2 px-4 py-2 rounded-lg bg-card border shadow-lg">
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-2 px-4 py-2 rounded-lg bg-card border shadow-lg">
           <Keyboard className="h-4 w-4 text-muted-foreground" />
           {keySequence.map((key, i) => (
             <Badge key={i} variant="secondary">
@@ -277,17 +260,15 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
             <div>
               <h3 className="text-sm font-medium text-muted-foreground mb-3">Navegação global</h3>
               <div className="space-y-2">
-                {GLOBAL_NAV_SHORTCUTS.flatMap(({ display, description }) =>
-                  display.map((keys) => (
-                    <div
-                      key={keys}
-                      className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-muted/50"
-                    >
-                      <span className="text-sm">{description}</span>
-                      <kbd className="px-2 py-1 text-xs font-mono bg-muted rounded border">{keys}</kbd>
-                    </div>
-                  ))
-                )}
+                {GLOBAL_NAV_SHORTCUTS.map(({ keys, description }) => (
+                  <div
+                    key={keys}
+                    className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-muted/50"
+                  >
+                    <span className="text-sm">{description}</span>
+                    <kbd className="px-2 py-1 text-xs font-mono bg-muted rounded border">{keys}</kbd>
+                  </div>
+                ))}
               </div>
             </div>
             {Object.entries(categorizedShortcuts).map(([category, items]) => (

@@ -5,10 +5,6 @@ import {
   RealtimePresenceState,
 } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import type { Database } from '@/integrations/supabase/types';
-
-/** Nome de tabela válido no schema `public` (AT.98). */
-export type TabelaPublica = keyof Database['public']['Tables'];
 
 type PgRow = Record<string, unknown>;
 export type RealtimeChangePayload = RealtimePostgresChangesPayload<PgRow>;
@@ -17,9 +13,7 @@ export type RealtimeListener = (payload: RealtimeChangePayload) => void;
 export interface PgBindSpec {
   event?: 'INSERT' | 'UPDATE' | 'DELETE' | '*';
   schema?: string;
-  // AT.98: `string` aceitava qualquer coisa — inclusive erro de digitação, que
-  // só apareceria como canal silenciosamente sem evento.
-  table?: TabelaPublica;
+  table?: string;
   filter?: string;
 }
 
@@ -33,42 +27,6 @@ interface Entry {
 }
 
 const registry = new Map<string, Entry>();
-
-/**
- * Metricas de reuso do singleton (A.1.28). `canaisCriados` conta canais
- * fisicos abertos no Supabase; `assinaturas` conta cada uso de hook. Com N
- * telas assinando o mesmo nome, o reuso e `assinaturas / canaisCriados` - 1
- * significa canal exclusivo por tela, >1 significa compartilhamento efetivo.
- */
-interface RealtimeMetrics {
-  canaisCriados: number;
-  canaisRemovidos: number;
-  assinaturas: number;
-  assinaturasAtivas: number;
-  canaisAtivos: number;
-  maxAssinantesPorCanal: number;
-}
-
-const metrics: RealtimeMetrics = {
-  canaisCriados: 0,
-  canaisRemovidos: 0,
-  assinaturas: 0,
-  assinaturasAtivas: 0,
-  canaisAtivos: 0,
-  maxAssinantesPorCanal: 0,
-};
-
-export interface RealtimeUsageSnapshot extends RealtimeMetrics {
-  /** Assinaturas por canal aberto (0 quando nenhum canal esta ativo). */
-  reuso: number;
-}
-
-export function getRealtimeUsage(): RealtimeUsageSnapshot {
-  return {
-    ...metrics,
-    reuso: metrics.canaisAtivos > 0 ? metrics.assinaturasAtivas / metrics.canaisAtivos : 0,
-  };
-}
 
 function buildAndSubscribe(name: string, specs: PgBindSpec[], fanout: (p: RealtimeChangePayload) => void): Entry {
   let ch = supabase.channel(name);
@@ -100,8 +58,6 @@ function buildAndSubscribe(name: string, specs: PgBindSpec[], fanout: (p: Realti
     entry.statusListeners.forEach((fn) => fn(status));
   });
   registry.set(name, entry);
-  metrics.canaisCriados += 1;
-  metrics.canaisAtivos += 1;
   return entry;
 }
 
@@ -126,8 +82,6 @@ function drop(name: string) {
     entry.statusListeners.clear();
     supabase.removeChannel(entry.channel);
     registry.delete(name);
-    metrics.canaisRemovidos += 1;
-    metrics.canaisAtivos = Math.max(0, metrics.canaisAtivos - 1);
   }
 }
 
@@ -150,15 +104,9 @@ export function useRealtimeChannel(
   useEffect(() => {
     const entry = ensure(resolvedName, specs);
     entry.refCount += 1;
-    metrics.assinaturas += 1;
-    metrics.assinaturasAtivas += 1;
-    if (entry.refCount > metrics.maxAssinantesPorCanal) {
-      metrics.maxAssinantesPorCanal = entry.refCount;
-    }
     entry.listeners.add(onChange);
     return () => {
       entry.listeners.delete(onChange);
-      metrics.assinaturasAtivas = Math.max(0, metrics.assinaturasAtivas - 1);
       drop(resolvedName);
     };
   }, [resolvedName]); // eslint-disable-line react-hooks/exhaustive-deps -- `onChange`/`specs` sao frequentemente inline no caller; re-subscribing recriaria o canal compartilhado. A inscricao e idempotente por nome.
@@ -179,12 +127,6 @@ export function __resetRealtimeRegistryForTests() {
     supabase.removeChannel(entry.channel);
   }
   registry.clear();
-  metrics.canaisCriados = 0;
-  metrics.canaisRemovidos = 0;
-  metrics.assinaturas = 0;
-  metrics.assinaturasAtivas = 0;
-  metrics.canaisAtivos = 0;
-  metrics.maxAssinantesPorCanal = 0;
 }
 
 // ============================================
