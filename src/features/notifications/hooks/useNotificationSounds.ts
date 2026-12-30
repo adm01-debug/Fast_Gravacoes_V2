@@ -1,5 +1,21 @@
 import { useCallback, useRef } from 'react';
 
+type BrowserAudioWindow = Window & {
+  AudioContext?: typeof AudioContext;
+  webkitAudioContext?: typeof AudioContext;
+};
+
+const createBrowserAudioContext = (): AudioContext => {
+  const audioWindow = window as BrowserAudioWindow;
+  const AudioContextConstructor = audioWindow.AudioContext ?? audioWindow.webkitAudioContext;
+
+  if (!AudioContextConstructor) {
+    throw new Error('AudioContext não suportado neste navegador.');
+  }
+
+  return new AudioContextConstructor();
+};
+
 type SoundType = 'delayed' | 'buffer' | 'bottleneck' | 'statusChange' | 'complete' | 'scan' | 'alert';
 
 interface SoundConfig {
@@ -67,7 +83,7 @@ export const useNotificationSounds = () => {
 
   const getAudioContext = useCallback(() => {
     if (!audioContextRef.current) {
-      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      audioContextRef.current = createBrowserAudioContext();
     }
     return audioContextRef.current;
   }, []);
@@ -113,10 +129,8 @@ export const useNotificationSounds = () => {
       } else {
         playTone(config.frequency, config.duration, config.type, config.volume || 0.2);
       }
-    } catch (error) {
-      if (import.meta.env.DEV) {
-
-      }
+    } catch {
+      // Som de notificação é opcional; ignora se a Web Audio API falhar.
     }
   }, [playTone]);
 
