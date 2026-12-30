@@ -49,4 +49,34 @@ export const jobSchema = jobCamposBase.loose();
   estimated_duration: z.coerce.number().positive('Duração estimada deve ser positiva').max(43_200, 'Duração estimada não pode exceder 30 dias').default(60),
 });
 
+  // Mesmo limite de `quantity`, para quem recebe o valor como texto (campo
+  // `type="number"` do formulário). Exportado para que toda tela de OS use a
+  // mesma regra: antes havia tres recortes divergentes (esta etapa 055).
+  export const jobQuantityFromInput = z.string()
+    .trim()
+    .regex(/^\d+$/, 'Quantidade deve ser um número inteiro maior que zero')
+    .refine((v) => Number(v) > 0, 'Quantidade deve ser maior que zero')
+    .refine((v) => Number(v) <= 1_000_000, 'Quantidade muito alta');
+
+  // Formulario de OS (criacao): mesmos campos e mesmas regras de
+  // `jobFormSchema`, com a quantidade vinda do campo de texto. `notes`,
+  // `gravure_color` e `machine_id` sao `string` porque o formulario usa string
+  // vazia; o envio converte vazio em `null`.
+  export const jobFormFieldsSchema = jobFormSchema
+    .omit({ quantity: true, notes: true, gravure_color: true, machine_id: true })
+    .extend({
+      quantity: jobQuantityFromInput,
+      notes: z.string().max(2000, 'Observações muito longas').default(''),
+      gravure_color: z.string().max(50, 'Cor muito longa').default(''),
+      machine_id: uuidDoBanco.or(z.literal('')).default(''),
+    });
+
+  // Edicao no detalhe: os mesmos campos do formulario, mas a quantidade ja
+  // chega numero (vem da OS) e a maquina nao e editavel aqui.
+  export const jobEditFieldsSchema = jobFormFieldsSchema
+    .omit({ quantity: true, machine_id: true, start_time: true, end_time: true })
+    .extend({
+      quantity: z.number().int().positive('Quantidade deve ser positiva').max(1_000_000, 'Quantidade muito alta'),
+    });
+
 export type JobFormData = z.infer<typeof jobFormSchema>;
