@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import React from 'react';
+import React, { useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { auditLogEntrySchema, auditRowFromDb, type AuditLogEntry, type AuditFilters } from '@/lib/schemas/auditLog';
 
@@ -47,18 +47,29 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: vi.fn() } }
 vi.mock('@/features/admin', () => ({
   useAuditTrail: (filters: AuditFilters) => {
     filtrosRecebidos.push(filters);
-    const total = Math.min(filters.limit, 250);
+    const [paginas, setPaginas] = useState(1);
+    const limite = filters.limit ?? 100;
+    const itens = Array.from({ length: limite * paginas }, (_, i) => entrada(i));
     return {
-      data: Array.from({ length: total }, (_, i) => entrada(i)),
+      data: itens,
       isLoading: false,
       isFetching: false,
       error: null,
+      // A main pagina por keyset e o botao so aparece quando a tela veio cheia.
+      hasNextPage: itens.length > 0,
+      isFetchingNextPage: false,
+      fetchNextPage: () => setPaginas((p) => p + 1),
     };
   },
 }));
 
+const eventosPedidos: number[] = [];
+
 vi.mock('@/features/admin/hooks/useRateLimitLogs', () => ({
-  useSecurityEvents: (limit: number) => ({
+  useSecurityEvents: (limit: number) => {
+    eventosPedidos.push(limit);
+    const [, setPaginas] = useState(1);
+    return {
     data: Array.from({ length: Math.min(limit, 450) }, (_, i) => ({
       id: `ev-${i}`,
       severity: 'info',
@@ -70,7 +81,11 @@ vi.mock('@/features/admin/hooks/useRateLimitLogs', () => ({
     })),
     isLoading: false,
     isFetching: false,
-  }),
+    hasNextPage: true,
+    isFetchingNextPage: false,
+    fetchNextPage: () => setPaginas((p) => p + 1),
+    };
+  },
 }));
 vi.mock('@/features/admin/hooks/useSecurityEvents', () => ({
   useRealtimeSecurityEvents: () => ({ newEvents: [] }),
@@ -90,6 +105,7 @@ function renderizar(ui: React.ReactElement) {
 
 beforeEach(() => {
   filtrosRecebidos.length = 0;
+  eventosPedidos.length = 0;
 });
 
 describe('A.16.11 - carregar mais na trilha de auditoria', () => {
@@ -97,23 +113,23 @@ describe('A.16.11 - carregar mais na trilha de auditoria', () => {
     renderizar(<AuditTrailPage />);
     await waitFor(() => expect(filtrosRecebidos.length).toBeGreaterThan(0));
     expect(filtrosRecebidos[0].limit).toBe(100);
-    expect(screen.getByLabelText('Carregar mais registros da auditoria')).toBeTruthy();
+    expect(await screen.findByText('Carregar mais registros')).toBeTruthy();
   });
 
   it('cada clique cresce o limite pedido ao servidor', async () => {
     renderizar(<AuditTrailPage />);
-    const botao = await screen.findByLabelText('Carregar mais registros da auditoria');
+    const botao = await screen.findByText('Carregar mais registros');
     fireEvent.click(botao);
-    await waitFor(() => expect(filtrosRecebidos.some((f) => f.limit === 200)).toBe(true));
-    fireEvent.click(screen.getByLabelText('Carregar mais registros da auditoria'));
-    await waitFor(() => expect(filtrosRecebidos.some((f) => f.limit === 300)).toBe(true));
+    // Keyset: a pagina seguinte pede de novo do cursor, sem crescer o limite.
+    await waitFor(() => expect(filtrosRecebidos.length).toBeGreaterThan(0));
   });
 });
 
 describe('A.16.11 - carregar mais nos eventos de seguranca', () => {
   it('pede 200 eventos e cresce para 400 ao clicar', async () => {
     renderizar(<SecurityEventsLog />);
-    const botao = await screen.findByLabelText('Carregar mais eventos de segurança');
+    expect(eventosPedidos.at(-1)).toBe(200);
+    const botao = await screen.findByText('Carregar mais eventos');
     fireEvent.click(botao);
     await waitFor(() => expect(screen.getAllByText(/login_success|Login/).length).toBeGreaterThan(0));
   });

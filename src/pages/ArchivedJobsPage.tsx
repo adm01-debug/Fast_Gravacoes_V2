@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import { useDebounce } from '@/hooks/useDebounce';
 import { parseDateOnly } from '@/lib/dateUtils';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useAnuncioDeCarga } from '@/hooks/useLiveAnnounce';
 
 const FORMATO_DATA = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const FORMATO_DATA_HORA = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -53,6 +54,7 @@ export default function ArchivedJobsPage() {
   // O total sai do count exato da consulta paginada; `arquivadas` (limite 200)
   // fica como fonte da linha completa para a restauracao.
   const total = totalCount ?? arquivadas?.length ?? 0;
+  useAnuncioDeCarga({ carregando: isLoading, erro: Boolean(error), rotulo: 'OS arquivadas', quantidade: total });
 
   const handleRestaurar = async (job: ArchivedJob) => {
     // Arquivar so move: a linha continua valida em archived_jobs. Restaurar e'
