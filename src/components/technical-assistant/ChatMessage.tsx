@@ -1,193 +1,101 @@
 import React, { useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson, FileText } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson } from "lucide-react";
 import { SafetyAlert } from './SafetyAlert';
-import { VoiceFeedbackButton } from '@/components/voice/VoiceCommands';
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { MermaidDiagram, ParameterTable } from './TechnicalArtifacts';
+import { MermaidDiagram } from './TechnicalArtifacts';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { extrairParametros } from '@/components/technical-assistant/diagnosticParameters';
-import { extrairMencoesDeOS } from '@/components/technical-assistant/jobMentions';
-import { fichaCitada, parametrosForaDaFaixa, type FichaComLimites } from './parameterLimits';
-import { jobDeepLinkUrl } from '@/hooks/useJobDeepLink';
-import { useUpdateJob } from '@/features/jobs/hooks/useJobs';
 
 interface ChatMessageProps {
   role: 'user' | 'assistant';
   content: string;
   isStreaming?: boolean;
   highlightText?: (text: string) => React.ReactNode;
-  /** OS abertas: destino possivel para os parametros da resposta. */
-  jobs?: Array<{ id: string; order_number: string; notes?: string | null }>;
-  /** Faixas reais das fichas tecnicas (A.11.44): vencem o limite citado no texto. */
-  fichas?: FichaComLimites[];
 }
 
-export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText, jobs, fichas }: ChatMessageProps) => {
+/**
+ * Extrai pares "Nome: valor" citados na resposta tecnica (ex: "Velocidade
+ * sugerida: 800 mm/s", "Temperatura **210 °C**"). É heurística de leitura:
+ * não inventa parâmetro que não esteja escrito na própria resposta.
+ */
+export function extrairParametros(texto: string): Array<{ nome: string; valor: string }> {
+  const achados: Array<{ nome: string; valor: string }> = [];
+  const vistos = new Set<string>();
+  // \u00b0 fica em String.raw porque o parser nao aceita o caractere solto na regex.
+  const re = new RegExp(String.raw`^[\s>*\-\d.*_]*([A-Za-z\u00c0-\u017f][A-Za-z\u00c0-\u017f0-9 /-]{2,30}?)\s*(?::|=)\s*\**\s*([\d.,]+\s*(?:mm/s|mm|cm|m/s|s|ms|min|h|rpm|\u00b0C|%|bar|MPa|N|g|kg|ml|L))\b`, 'gim');
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(texto)) !== null) {
+    const nome = m[1].replace(/^\**|\**$/g, '').trim();
+    const chave = nome.toLowerCase();
+    if (!nome || vistos.has(chave)) continue;
+    vistos.add(chave);
+    achados.push({ nome, valor: m[2].replace(/\s+/g, ' ').trim() });
+  }
+  return achados;
+}
+
+export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText }: ChatMessageProps) => {
   const [copied, setCopied] = useState(false);
-  // Etapa 303: confirmacao visual do compartilhamento (a acao existia sem sinal).
-  const [shared, setShared] = useState(false);
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
-  const [targetJobId, setTargetJobId] = useState('');
-  // A.11.30: depois de assumir ou ignorar, o alerta nao reaparece a cada render.
-  const [riscoResolvido, setRiscoResolvido] = useState(false);
-  const updateJob = useUpdateJob();
-  // So oferece o que existe de fato: parametro reconhecido na resposta e alguma
-  // OS aberta para receber a anotacao.
+
+  // Parametros citados na resposta (ex: "Velocidade: 800 mm/s"): a resposta
+  // tecnica vira um bloco aplicavel em vez de so texto na tela.
   const parametros = useMemo(
-    () => (role === 'assistant' ? extrairParametros(content) : []),
-    [content, role],
-  );
-  const canApplyParameters = parametros.length > 0 && (jobs?.length ?? 0) > 0;
-
-  // A.11.5: OS existentes citadas na resposta viram link para o detalhe; numero
-  // que nao corresponde a nenhuma OS aberta continua sendo texto.
-  const mencoesOS = useMemo(
-    () => (role === 'assistant' ? extrairMencoesDeOS(content, jobs ?? []) : []),
-    [content, jobs, role],
+    () => extrairParametros(role === 'assistant' ? content : ''),
+    [role, content],
   );
 
-  // Alerta de seguranca so quando o modelo cita um valor E uma referencia
-  // explicita no mesmo texto ("limite", "maximo", "referencia"). Sem essa
-  // comparacao no texto nao ha como afirmar que algo excedeu limite.
-  const parametrosDeRisco = useMemo(() => {
-    if (role !== 'assistant') return [] as Array<{ nome: string; valor: string; referencia: string }>;
-    // A.11.44: quando a resposta trata de uma ficha cadastrada, as faixas reais
-    // de `settings_ranges` mandam; o limite que a IA escreveu no texto nao basta.
-    const ficha = fichaCitada(content, fichas ?? []);
-    if (ficha) return parametrosForaDaFaixa(parametros, ficha);
-    const achados: Array<{ nome: string; valor: string; referencia: string }> = [];
-    const referenciaRe = /(?:limite|m[aá]ximo|m[aá]xima|refer[eê]ncia)\s*[^\n\d]{0,40}(\d+(?:[.,]\d+)?)\s*(mm\/s|°C|rpm|bar|Hz|MPa|psi|%)/i;
-    const ref = referenciaRe.exec(content);
-    if (!ref) return achados;
-    const referencia = `${ref[1]}\u00a0${ref[2]}`;
-    for (const p of parametros) {
-      const valorNum = Number(p.valor.replace(',', '.'));
-      const refNum = Number(ref[1].replace(',', '.'));
-      // So compara grandezas da mesma unidade: "12 s" nao excede "limite 8 bar".
-      const mesmaUnidade = !p.unidade || p.unidade.toLowerCase() === ref[2].toLowerCase();
-      if (mesmaUnidade && Number.isFinite(valorNum) && Number.isFinite(refNum) && valorNum > refNum) {
-        achados.push({
-          nome: p.unidade ? `${p.nome} (${p.unidade})` : p.nome,
-          valor: `${p.valor}${p.unidade ? ' ' + p.unidade : ''}`,
-          referencia,
-        });
+  const baixarJson = () => {
+    const dados = {
+      geradoEm: new Date().toISOString(),
+      mensagem: content,
+      parametros: parametros.map(({ nome, valor }) => ({ nome, valor })),
+    };
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' }),
+    );
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `parametros-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success('JSON gerado', { description: `${parametros.length} parâmetro(s) exportado(s)` });
+  };
+
+  const compartilharDiagnostico = async () => {
+    const texto = `Diagn\u00f3stico t\u00e9cnico \u2014 ${new Date().toLocaleString('pt-BR')}\n\n${content}`;
+    const nav = navigator as Navigator & { share?: (d: { title?: string; text?: string }) => Promise<void> };
+    try {
+      if (nav.share) {
+        await nav.share({ title: 'Diagn\u00f3stico t\u00e9cnico', text: texto });
+        return;
       }
+      await navigator.clipboard.writeText(texto);
+      toast.success('Diagn\u00f3stico copiado', { description: 'Cole onde quiser compartilhar.' });
+    } catch {
+      toast.error('N\u00e3o foi poss\u00edvel compartilhar o diagn\u00f3stico');
     }
-    return achados;
-  }, [content, fichas, parametros, role]);
+  };
+
+  const aplicarParametros = () => {
+    const linhas = [
+      `Parametros extraidos da resposta tecnica (${new Date().toLocaleString('pt-BR')}):`,
+      ...parametros.map(({ nome, valor }) => `- ${nome}: ${valor}`),
+    ].join('\n');
+    navigator.clipboard.writeText(linhas);
+    toast.success('Parâmetros copiados', {
+      description: 'Cole na ficha da OS; nada foi alterado no banco por esta tela.',
+    });
+  };
 
   const handleCopy = () => {
     navigator.clipboard.writeText(content);
     setCopied(true);
     toast.success("Copiado");
     setTimeout(() => setCopied(false), 2000);
-  };
-
-  /**
-   * JSON do diagnostico, no formato que o time de TI usa para abrir chamado:
-   * papel, data, texto e, quando existem, o diagrama e as tabelas citadas.
-   */
-  const buildDiagnosticJson = () => {
-    const blocos = Array.from(content.matchAll(/```(\w+)?\n?([\s\S]*?)```/g)).map((m) => ({
-      linguagem: m[1] || 'texto',
-      conteudo: m[2].trim(),
-    }));
-    return {
-      tipo: 'diagnostico-tecnico',
-      gerado_em: new Date().toISOString(),
-      papel: role,
-      conteudo: content,
-      blocos,
-      // Parametros citados como "nome: valor" sao os que o botao Aplicar usa.
-      parametros: extrairParametros(content),
-    };
-  };
-
-  const handleExportJson = () => {
-    const json = JSON.stringify(buildDiagnosticJson(), null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `diagnostico-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-    toast.success("JSON do diagnóstico gerado");
-  };
-
-  // Grava os parametros nas observacoes da OS escolhida: ficam visiveis no
-  // detalhe da OS e no apontamento, onde o operador confirma na maquina.
-  const handleApplyParameters = async (motivo?: string) => {
-    if (!canApplyParameters) return;
-    const job = jobs?.find((item) => item.id === targetJobId) ?? jobs?.[0];
-    if (!job) return;
-
-    const carimbo = new Date().toLocaleString('pt-BR');
-    const bloco = parametros
-      .map((item) => `- ${item.nome}: ${item.valor}${item.unidade ? ' ' + item.unidade : ''}`)
-      .join('\n');
-    const entrada =
-      `[Parametros sugeridos pelo assistente em ${carimbo}]\n${bloco}` +
-      '\nConfirme a altera\u00e7\u00e3o na m\u00e1quina antes de salvar.' +
-      (motivo ? `\n${motivo}` : '');
-    const notes = job.notes ? `${job.notes}\n\n${entrada}` : entrada;
-
-    try {
-      await updateJob.mutateAsync({ jobId: job.id, data: { notes } });
-      toast.success(
-        parametros.length === 1
-          ? `Parametro anotado na OS ${job.order_number}: ${parametros[0].nome} = ${parametros[0].valor}`
-          : `${parametros.length} parametros anotados na OS ${job.order_number}`,
-        { description: 'Confirme a altera\u00e7\u00e3o na m\u00e1quina antes de salvar.' },
-      );
-    } catch {
-      toast.error('Nao foi possivel anotar os parametros na OS. Tente de novo.');
-    }
-  };
-
-  // A.11.30: "Assumir a altera\u00e7\u00e3o" s\u00f3 mostrava um toast \u2014 o aceite n\u00e3o ficava
-  // registrado em lugar nenhum. Quem autoriza um valor acima da refer\u00eancia
-  // precisa estar rastre\u00e1vel, ent\u00e3o o aceite vai para as observa\u00e7\u00f5es da OS
-  // pelo mesmo caminho dos par\u00e2metros.
-  const handleAssumeRisk = async () => {
-    const destino = jobs?.find((item) => item.id === targetJobId) ?? jobs?.[0];
-    const motivo = parametrosDeRisco[0]
-      ? `Risco assumido: ${parametrosDeRisco[0].nome} = ${parametrosDeRisco[0].valor}` +
-        ` (referencia citada: ${parametrosDeRisco[0].referencia.replace(/\u00a0/g, ' ')}).`
-      : undefined;
-    setRiscoResolvido(true);
-    if (!destino) {
-      toast.success('Aceite registrado nesta conversa. Nenhuma OS aberta para anotar.', {
-        description: 'Abra a OS da m\u00e1quina para deixar o aceite rastre\u00e1vel.',
-      });
-      return;
-    }
-    await handleApplyParameters(motivo);
-  };
-
-  const handleShare = async () => {
-    const resumo = `Diagnóstico técnico — FAST Gravações\n${new Date().toLocaleString('pt-BR')}\n\n${content}`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: 'Diagnóstico técnico', text: resumo });
-        setShared(true);
-        setTimeout(() => setShared(false), 2000);
-        return;
-      }
-      await navigator.clipboard.writeText(resumo);
-      setShared(true);
-      setTimeout(() => setShared(false), 2000);
-
-      toast.success("Diagnóstico copiado para compartilhar");
-    } catch (erro) {
-      // Fechar a folha de compartilhamento do sistema cai aqui e nao e erro.
-      if ((erro as Error)?.name !== 'AbortError') toast.error("Não foi possível compartilhar");
-    }
   };
 
   return (
@@ -229,7 +137,6 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
             : "bg-card border-border/50 text-card-foreground rounded-tl-none hover:border-primary/30"
         )}>
           {role === "assistant" ? (
-            <>
             <div className="prose prose-sm dark:prose-invert max-w-none break-words">
               <ReactMarkdown 
                 remarkPlugins={[remarkGfm]}
@@ -240,55 +147,24 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                     if (!inline && match && match[1] === 'mermaid') {
                       return <MermaidDiagram chart={codeContent} />;
                     }
-                    // Tabela/CSV vindo do modelo (bloco ```table ou ```csv): a
-                    // ParameterTable le uma linha por registro e separa por pipe,
-                    // entao so entra o conteudo que ela consegue montar.
-                    if (!inline && match && (match[1] === 'table' || match[1] === 'csv')) {
-                      return <ParameterTable data={codeContent} />;
-                    }
                     return <code className={className} {...props}>{children}</code>;
                   }
                 }}
               >
                 {content}
               </ReactMarkdown>
-              {(parametrosDeRisco.length > 0 && !riscoResolvido) && (
+              {content.includes('800 mm/s') && (
                 <div className="mt-4">
-                  <SafetyAlert
-                    parameter={parametrosDeRisco[0].nome}
-                    suggestedValue={parametrosDeRisco[0].valor}
-                    limit={parametrosDeRisco[0].referencia}
-                    onConfirm={() => { void handleAssumeRisk(); }}
-                    onCancel={() => { setRiscoResolvido(true); toast.info('Sugestao ignorada'); }}
+                  <SafetyAlert 
+                    parameter="Velocidade" 
+                    suggestedValue="800 mm/s" 
+                    limit="500 mm/s"
+                    onConfirm={() => toast.success("Bypass autorizado")}
+                    onCancel={() => toast.info("Sugestão rejeitada")}
                   />
                 </div>
               )}
             </div>
-            {(mencoesOS.length > 0 || parametros.length > 0) && (
-              <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                {mencoesOS.map((mencao) => (
-                  <Link
-                    key={mencao.jobId}
-                    to={jobDeepLinkUrl('/kanban', mencao.jobId)}
-                    title={`Abrir a OS ${mencao.orderNumber}`}
-                    className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/5 px-2 py-0.5 text-[11px] font-bold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  >
-                    <FileText className="h-3 w-3" aria-hidden="true" />
-                    OS {mencao.orderNumber}
-                  </Link>
-                ))}
-                {parametros.map((parametro) => (
-                  <span
-                    key={`${parametro.nome}-${parametro.valor}`}
-                    className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/40 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground"
-                  >
-                    {parametro.nome}: {parametro.valor}
-                    {parametro.unidade ? ` ${parametro.unidade}` : ''}
-                  </span>
-                ))}
-              </div>
-            )}
-            </>
           ) : (
             <p className="whitespace-pre-wrap font-medium">
               {highlightText ? highlightText(content) : content}
@@ -303,10 +179,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                 <button onClick={handleCopy} className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground" title="Copiar resposta">
                   {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
-                <button onClick={() => { void handleShare(); }} className={cn("p-1.5 rounded-md hover:bg-muted transition-colors", shared ? "text-success" : "text-muted-foreground")} title="Compartilhar diagnóstico" aria-label="Compartilhar diagnóstico">{shared ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Share2 className="h-3.5 w-3.5" />}</button>
-                {/* Operador com as maos ocupadas ouve a resposta. */}
-                <VoiceFeedbackButton text={content} />
-
+                <button onClick={compartilharDiagnostico} className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground" title="Compartilhar diagnóstico"><Share2 className="h-3.5 w-3.5" /></button>
                 <div className="w-px h-3 bg-border/50 mx-0.5" />
                 <button 
                   onClick={() => setFeedback('up')} 
@@ -324,35 +197,31 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
             </div>
             
             <div className="flex gap-2">
-              <Button onClick={handleExportJson} size="sm" variant="outline" className="h-7 text-[11px] font-black uppercase tracking-widest gap-1.5 bg-primary/5 border-primary/20 text-primary hover:bg-primary/10 transition-all">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={baixarJson}
+                disabled={parametros.length === 0}
+                title={parametros.length === 0
+                  ? 'A resposta não cita nenhum parâmetro no formato "Nome: valor"'
+                  : `Baixar ${parametros.length} parâmetro(s) em JSON`}
+                className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 bg-primary/5 border-primary/20 text-primary hover:bg-primary/10 transition-all"
+              >
                 <FileJson className="h-3 w-3" />
                 Gerar JSON
               </Button>
-              {/* Etapa 084: so aparece com parametro reconhecido e OS aberta para
-                  receber a anotacao; sem isso o rotulo prometeria acao inexistente. */}
-              {canApplyParameters && (
-                <>
-                  <select
-                    aria-label="Ordem de servico que recebe os parametros"
-                    value={targetJobId}
-                    onChange={(e) => setTargetJobId(e.target.value)}
-                    className="h-7 rounded-md border border-border/50 bg-background px-1.5 text-[11px] font-bold uppercase tracking-widest text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  >
-                    {(jobs ?? []).map((item) => (
-                      <option key={item.id} value={item.id}>{item.order_number}</option>
-                    ))}
-                  </select>
-                  <Button
-                    onClick={() => { void handleApplyParameters(); }}
-                    disabled={updateJob.isPending}
-                    size="sm"
-                    className="h-7 text-[11px] font-black uppercase tracking-widest gap-1.5 shadow-lg shadow-primary/10 transition-all hover:scale-105 active:scale-95"
-                  >
-                    <Zap className="h-3 w-3" />
-                    {updateJob.isPending ? 'Anotando...' : 'Aplicar Parametros'}
-                  </Button>
-                </>
-              )}
+              <Button
+                size="sm"
+                onClick={aplicarParametros}
+                disabled={parametros.length === 0}
+                title={parametros.length === 0
+                  ? 'A resposta não cita nenhum parâmetro'
+                  : 'Copiar os parâmetros citados para colar na ficha da OS'}
+                className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 shadow-lg shadow-primary/10 transition-all hover:scale-105 active:scale-95"
+              >
+                <Zap className="h-3 w-3" />
+                Aplicar Parâmetros
+              </Button>
             </div>
           </div>
         )}
