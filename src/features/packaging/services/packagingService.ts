@@ -28,6 +28,9 @@ export interface PackagingTaskWithJob extends PackagingTask {
     client: string | null;
     product: string | null;
     quantity: number | null;
+    // Status da OS: a tarefa so sabe que a espera veio do cancelamento olhando aqui.
+    status: string | null;
+    cancel_reason: string | null;
     technique_id: string | null;
     techniques?: { name: string; short_name: string } | null;
   } | null;
@@ -58,7 +61,7 @@ export const packagingService = {
   async listTasks(filter?: { status?: PackagingTaskStatus | PackagingTaskStatus[] }): Promise<PackagingTaskWithJob[]> {
     let query = supabase
       .from('packaging_tasks')
-      .select('*, jobs:job_id (id, order_number, client, product, quantity, technique_id, techniques:technique_id (name, short_name))')
+      .select('*, jobs:job_id (id, order_number, client, product, quantity, status, cancel_reason, technique_id, techniques:technique_id (name, short_name))')
       .order('created_at', { ascending: false });
 
     if (filter?.status) {
@@ -88,7 +91,7 @@ export const packagingService = {
   async getTask(id: string): Promise<PackagingTaskWithJob | null> {
     const { data, error } = await supabase
       .from('packaging_tasks')
-      .select('*, jobs:job_id (id, order_number, client, product, quantity, technique_id, techniques:technique_id (name, short_name))')
+      .select('*, jobs:job_id (id, order_number, client, product, quantity, status, cancel_reason, technique_id, techniques:technique_id (name, short_name))')
       .eq('id', id)
       .maybeSingle();
     if (error) {
