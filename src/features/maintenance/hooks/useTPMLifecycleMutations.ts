@@ -3,7 +3,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
-import { formatarMoeda } from '@/lib/format';
 import { TPM_ERROR_CONTEXT } from './types';
 import type {
   MaintenanceSchedule,
@@ -18,7 +17,7 @@ interface UseTPMMutationsProps {
   alerts: MaintenanceAlert[];
 }
 
-export function useTPMLifecycleMutations(_props: UseTPMMutationsProps) {
+export function useTPMLifecycleMutations({ schedules, alerts }: UseTPMMutationsProps) {
   const queryClient = useQueryClient();
   const createSchedule = useMutation({
     mutationFn: async (data: {
@@ -97,13 +96,6 @@ export function useTPMLifecycleMutations(_props: UseTPMMutationsProps) {
       technical_sheet_version?: number;
       adjustment_parameters?: AdjustmentParameters;
       quality_checklist_results?: QualityChecklistResult[];
-      // A.4.114: checklist de qualidade efetivamente gravado (antes: campo do
-      // modal ausente do tipo do hook, validado e descartado no submit).
-      quality_responses?: Array<{
-        item: string;
-        status: 'pass' | 'fail' | 'na';
-        notes?: string;
-      }>;
       failure_risk_detected?: boolean;
       responses?: Array<{
         checklist_item_id: string;
@@ -187,7 +179,7 @@ export function useTPMLifecycleMutations(_props: UseTPMMutationsProps) {
 
       if (data.total_cost && data.total_cost > 10000) {
          toast.warning("Custo de manutenção elevado detectado. Verifique se o valor está em centavos ou reais.", {
-           description: formatarMoeda(data.total_cost),
+           description: `R$ ${(data.total_cost).toLocaleString('pt-BR')}`,
            duration: 6000
          });
       }
@@ -246,12 +238,6 @@ export function useTPMLifecycleMutations(_props: UseTPMMutationsProps) {
             technical_sheet_id: data.technical_sheet_id,
             technical_sheet_version: data.technical_sheet_version,
             adjustment_parameters: data.adjustment_parameters as unknown as Json,
-            // A.4.114: o checklist de qualidade era validado e descartado; agora
-            // segue no mesmo UPDATE atomico da RPC. Chave ausente nao zera a
-            // coluna (a RPC so grava quando `v_update ? 'quality_responses'`).
-            ...(data.quality_responses
-              ? { quality_responses: data.quality_responses as unknown as Json }
-              : {}),
           },
           execution_alerts: data.execution_alerts ?? [],
           supplies: data.supplies_used ?? [],
@@ -371,80 +357,11 @@ export function useTPMLifecycleMutations(_props: UseTPMMutationsProps) {
   });
 
   // Approve maintenance mutation
-  /**
-   * F-6: execucao iniciada por engano nao tinha saida — so dava para
-   * concluir e "inventar" uma manutencao. Cancela com motivo obrigatorio
-   * (guardado em justification, coluna ja existente) e libera o agendamento
-   * para nova tentativa. O historico fica com status 'cancelled'.
-   */
-  const cancelExecution = useMutation({
-    mutationFn: async (data: { record_id: string; reason: string }) => {
-      const reason = data.reason?.trim();
-      if (!reason) throw new Error('Informe o motivo do cancelamento.');
-
-      const { data: updatedRows, error } = await supabase
-        .from('maintenance_records')
-        .update({
-          status: 'cancelled',
-          justification: reason,
-          completed_at: new Date().toISOString(),
-        } as never)
-        .eq('id', data.record_id)
-        .eq('status', 'in_progress')
-        .select('id');
-      if (error) throw error;
-      if (!updatedRows || updatedRows.length === 0) {
-        throw new Error('Execução não está em andamento — talvez já tenha sido concluída ou cancelada.');
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
-      queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
-      queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
-      toast.success('Execução cancelada. O agendamento segue disponível.');
-    },
-    onError: (error) => {
-      showErrorToast(error, 'Erro ao cancelar execução', TPM_ERROR_CONTEXT.records);
-    },
-  });
-
-  /**
-   * A.4.93/A.4.94: um registro com `correction_requested` exibia o motivo mas
-   * ficava preso — o tecnico nao tinha como reabrir e reenviar a execucao.
-   * Reabre para 'in_progress': a RPC de conclusao aceita esse status e o
-   * modal de execucao passa a ser reaproveitado (com o checklist e os
-   * parametros do registro carregados).
-   */
-  const reopenExecution = useMutation({
-    mutationFn: async (recordId: string) => {
-      const { data: updatedRows, error } = await supabase
-        .from('maintenance_records')
-        .update({ status: 'in_progress' } as never)
-        .eq('id', recordId)
-        .eq('status', 'correction_requested')
-        .select('id');
-      if (error) throw error;
-      if (!updatedRows || updatedRows.length === 0) {
-        throw new Error('Registro não está aguardando correção — talvez já tenha sido reenviado.');
-      }
-      return recordId;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
-      toast.success('Execução reaberta. Ajuste o que foi apontado e conclua novamente.');
-    },
-    onError: (error) => {
-      showErrorToast(error, 'Erro ao reabrir execução', TPM_ERROR_CONTEXT.records);
-    },
-  });
-
   return {
     createSchedule,
     updateSchedule,
     deactivateSchedule,
     startMaintenance,
-    completeMaintenance,
-    cancelExecution,
-    reopenExecution
+    completeMaintenance
   };
 }
