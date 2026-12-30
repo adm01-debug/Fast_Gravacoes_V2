@@ -3,7 +3,7 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,11 +11,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import { EmptyState } from "@/components/ui/empty-state";
 import { History, Filter, Volume2, VolumeX, BarChart3, List, LayoutGrid } from "lucide-react";
 import { startOfDay, endOfDay, isWithinInterval, subDays, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { DateRange } from "react-day-picker";
+import { useToast } from "@/hooks/use-toast";
 import { playNotificationSound } from "./scanHistorySounds";
 import { ScanHistoryFilters } from "./ScanHistoryFilters";
 import { ScanHistoryCharts } from "./ScanHistoryCharts";
@@ -23,8 +23,6 @@ import { ScanHistoryPagination } from "./ScanHistoryPagination";
 import { ScanHistoryItem } from "./ScanHistoryItem";
 import { ScanHistoryOperatorCounters } from "./ScanHistoryOperatorCounters";
 import { Eye, Play, Pause, RotateCcw, CheckCircle2 } from "lucide-react";
-import { useRealtimeChannel } from "@/lib/realtimeChannel";
-import { toast as sonnerToast } from "sonner";
 
 interface ScanHistoryProps {
   jobId?: string;
@@ -49,9 +47,10 @@ export const ScanHistory = ({ jobId, limit = 200 }: ScanHistoryProps) => {
   const [newScanIds, setNewScanIds] = useState<Set<string>>(new Set());
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(15);
+  const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: scans, isLoading, error, refetch } = useQuery({
+  const { data: scans, isLoading } = useQuery({
     queryKey: ['scan-history', jobId, limit],
     queryFn: async () => {
       let query = supabase.from("qr_scan_history").select(`*, jobs:job_id (order_number, product, client)`).order("scanned_at", { ascending: false }).limit(limit);
@@ -65,44 +64,26 @@ export const ScanHistory = ({ jobId, limit = 200 }: ScanHistoryProps) => {
     }
   });
 
-  const soundEnabledRef = useRef(soundEnabled);
-  const setNewScanIdsRef = useRef(setNewScanIds);
-  const highlightTimeoutRef = useRef<number | null>(null);
-  // Keep the refs mirroring the latest props without mutating them during
-  // render (React refs must only be read/written in effects or handlers).
+  // Real-time subscription
   useEffect(() => {
-    soundEnabledRef.current = soundEnabled;
-    setNewScanIdsRef.current = setNewScanIds;
-  }, [soundEnabled, setNewScanIds]);
+    let highlightTimeoutId: number | null = null;
 
-  // Ref-based callback for the realtime listener — avoids stale closures and
-  // ensures the channel uses the shared singleton from realtimeChannel.ts.
-  const handleNewScan = useCallback(async (payload: { new: Record<string, unknown> }) => {
-    const newScan = payload.new as { id: string; job_id: string; operator_id: string; action: string };
-    if (jobId && newScan.job_id !== jobId) return;
-    if (soundEnabledRef.current) playNotificationSound(newScan.action);
-    const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", newScan.operator_id).maybeSingle();
-    const actionLabel = actionConfig[newScan.action]?.label || newScan.action;
-    sonnerToast("Novo scan registrado", { description: `${profile?.full_name || "Operador"} ${actionLabel.toLowerCase()} uma produção`, duration: 4000 });
-    setNewScanIdsRef.current(prev => new Set(prev).add(newScan.id));
-    if (highlightTimeoutRef.current) window.clearTimeout(highlightTimeoutRef.current);
-    highlightTimeoutRef.current = window.setTimeout(() => {
-      setNewScanIdsRef.current(prev => { const u = new Set(prev); u.delete(newScan.id); return u; });
-    }, 3000);
-    queryClient.invalidateQueries({ queryKey: ['scan-history'] });
-  }, [jobId, queryClient]);
-
-  useRealtimeChannel(
-    () => `scan-history-realtime-${jobId ?? 'all'}`,
-    [{ event: 'INSERT', schema: 'public', table: 'qr_scan_history' }],
-    handleNewScan,
-  );
-
-  useEffect(() => {
+    const channel = supabase.channel(`scan-history-realtime-${jobId ?? 'all'}`).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'qr_scan_history' }, async (payload: { new: Record<string, unknown> }) => {
+      const newScan = payload.new as { id: string; job_id: string; operator_id: string; action: string };
+      if (jobId && newScan.job_id !== jobId) return;
+      if (soundEnabled) playNotificationSound(newScan.action);
+      const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", newScan.operator_id).maybeSingle();
+      const actionLabel = actionConfig[newScan.action]?.label || newScan.action;
+      toast({ title: "Novo scan registrado", description: `${profile?.full_name || "Operador"} ${actionLabel.toLowerCase()} uma produção`, duration: 4000 });
+      setNewScanIds(prev => new Set(prev).add(newScan.id));
+      highlightTimeoutId = window.setTimeout(() => { setNewScanIds(prev => { const u = new Set(prev); u.delete(newScan.id); return u; }); }, 3000);
+      queryClient.invalidateQueries({ queryKey: ['scan-history'] });
+    }).subscribe();
     return () => {
-      if (highlightTimeoutRef.current) window.clearTimeout(highlightTimeoutRef.current);
+      if (highlightTimeoutId) window.clearTimeout(highlightTimeoutId);
+      supabase.removeChannel(channel);
     };
-  }, []);
+  }, [jobId, toast, queryClient, soundEnabled]);
 
   const operators = useMemo(() => {
     if (!scans) return [];
@@ -160,23 +141,6 @@ export const ScanHistory = ({ jobId, limit = 200 }: ScanHistoryProps) => {
       <Card className="glass-card border-border/50">
         <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5 text-primary" />Histórico de Scans</CardTitle></CardHeader>
         <CardContent><div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}</div></CardContent>
-      </Card>
-    );
-  }
-
-  // Etapa 169: falha de leitura mostrava "Nenhum scan registrado", indistinguivel de turno sem leitura.
-  if (error) {
-    return (
-      <Card className="glass-card border-border/50">
-        <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5 text-primary" />Histórico de Scans</CardTitle></CardHeader>
-        <CardContent>
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar o histórico"
-            description="A leitura dos scans falhou, então esta lista ficaria vazia sem significar que ninguém escaneou. Nada foi alterado: tente novamente."
-            action={{ label: "Tentar novamente", onClick: () => { void refetch(); }, icon: <RotateCcw className="h-4 w-4" /> }}
-          />
-        </CardContent>
       </Card>
     );
   }
