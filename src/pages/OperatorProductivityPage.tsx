@@ -10,10 +10,10 @@ import { useOperatorProductivity, OperatorProductivityMetrics, ProductivityPerio
 import { useOperatorEvolution } from '@/features/production';
 import { useOperatorGoals } from '@/features/production';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { CalendarDays, Download, Plus, Users, Gauge, CheckCircle2, AlertTriangle, Trophy, Search, Target } from 'lucide-react';
+import { CalendarDays, Download, Plus, Users, Gauge, CheckCircle2, AlertTriangle, Trophy, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CreateGoalModal } from '@/components/operators/CreateGoalModal';
-import { OperatorGoalsCard, GoalsSummary } from '@/components/operators/OperatorGoalsCard';
+import { GoalsSummary } from '@/components/operators/OperatorGoalsCard';
 import { GoalsHistoryCard } from '@/components/operators/GoalsHistoryCard';
 import { GoalAlertsWidget } from '@/components/operators/GoalAlertsWidget';
 import { generateProductivityReport } from '@/lib/productivityReport';
@@ -198,7 +198,7 @@ export default function OperatorProductivityPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredOperators.map((operator, index) => (
-              <div key={operator.operatorId} className="animate-fade-in cursor-pointer" style={{ animationDelay: `${index * 50}ms` }} onClick={() => setSelectedOperator(operator)}>
+              <div key={operator.operatorId} role="button" tabIndex={0} aria-label={`Ver detalhes de ${operator.operatorName || operator.operatorId}`} className="animate-fade-in cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl" style={{ animationDelay: `${index * 50}ms` }} onClick={() => setSelectedOperator(operator)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedOperator(operator); } }}>
                 <OperatorProductivityCard
                   operator={operator}
                   goals={getGoalsByOperator(operator.operatorId)}
