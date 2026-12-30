@@ -4,13 +4,13 @@
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { useRBAC } from '@/features/auth';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
-import { EmptyState } from '@/components/ui/empty-state';
 import {
   Package,
   History,
@@ -42,23 +42,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner';
 import { useModalParam } from '@/hooks/use-modal-param';
 import { useSchedulingData } from '@/features/jobs';
-import { PageHeader } from '@/components/layout/PageHeader';
-import { usePageTitle } from '@/hooks/usePageTitle';
-import { useAnuncioDeCarga } from '@/hooks/useLiveAnnounce';
 
 export default function InventoryPage() {
-  usePageTitle("Gestão de Materiais | Inventory Intelligence", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
   const {
-    items, isLoading, error: inventoryError, refetch: refetchInventory, recordMovement, stats, canManageItems,
+    items, isLoading, recordMovement, stats, canManageItems,
     createItem, isCreatingItem, updateItem, isUpdatingItem,
     setItemActive,
   } = useInventory();
-  useAnuncioDeCarga({
-    carregando: isLoading,
-    erro: Boolean(inventoryError),
-    rotulo: 'Estoque',
-    quantidade: items.length,
-  });
   const { data: movements } = useInventoryMovements();
   // OS em producao: opcoes para vincular a saida de material ao lote que a
   // consumiu (inventory_movements.job_id).
@@ -71,17 +61,11 @@ export default function InventoryPage() {
   );
   const { hasPermission } = useRBAC();
   const canAdjustStock = hasPermission('inventory:adjust');
-  // A.5.52: pagina a renderizacao do catalogo (o hook ja pagina a leitura).
-  const [pagina, setPagina] = useState(1);
-  const porPagina = 24;
   // Filtros persistidos na URL: sobrevivem a voltar/recarregar/compartilhar.
   const [searchParams, setSearchParams] = useSearchParams();
   const searchTerm = searchParams.get('q') ?? '';
   const selectedCategory = searchParams.get('categoria') ?? 'all';
-  // Busca, categoria ou pagina nova voltam para a primeira pagina: sem isso
-  // um resultado curto abriria numa pagina vazia.
   const setSearchTerm = (value: string) => {
-    setPagina(1);
     setSearchParams(prev => {
       const next = new URLSearchParams(prev);
       if (value) next.set('q', value); else next.delete('q');
@@ -89,7 +73,6 @@ export default function InventoryPage() {
     }, { replace: true });
   };
   const setSelectedCategory = (value: string) => {
-    setPagina(1);
     setSearchParams(prev => {
       const next = new URLSearchParams(prev);
       if (value && value !== 'all') next.set('categoria', value); else next.delete('categoria');
@@ -142,12 +125,6 @@ export default function InventoryPage() {
       return matchesSearch && matchesCategory;
     });
   }, [items, searchTerm, selectedCategory]);
-
-  // A.5.52: a tela renderizava TODOS os itens de uma vez — o limite aqui nao
-  // e o PostgREST e sim o navegador. Com estoque grande a listinha travava.
-  const totalPaginas = Math.max(1, Math.ceil(filteredItems.length / porPagina));
-  const paginaAtual = Math.min(pagina, totalPaginas);
-  const itensDaPagina = filteredItems.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina);
 
   const lowStockItems = items.filter(item => item.is_active !== false && item.current_stock <= item.min_stock_level);
 
@@ -222,13 +199,19 @@ export default function InventoryPage() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in">
-        {/* A.18.71: titulo e acao primaria sempre no mesmo lugar (PageHeader). */}
-        <PageHeader
-          showBreadcrumbs={false}
-          title="Gestão de Materiais"
-          description="Inventory Intelligence & Controle de Insumos"
-          actions={
-            <>
+        <Helmet>
+          <title>Gestão de Materiais | Inventory Intelligence</title>
+          <meta name="description" content="Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." />
+        </Helmet>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-3">
+              <Package className="h-8 w-8 text-primary" />
+              Gestão de Materiais
+            </h1>
+            <p className="text-muted-foreground mt-1">Inventory Intelligence & Controle de Insumos</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
              <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5" onClick={() => setIsAIPredictionModalOpen(true)}>
                <BrainCircuit className="h-4 w-4 text-primary" />
                Acurácia IA
@@ -246,26 +229,16 @@ export default function InventoryPage() {
                  Novo Item
                </Button>
              )}
-            </>
-          }
-        />
+          </div>
+        </div>
 
 
         {/* Inventory Stats */}
         <SectionErrorBoundary section="Estatísticas de Inventário">
-          <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
+          <SectionErrorBoundary section="Stats Inner">
+            <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
+          </SectionErrorBoundary>
         </SectionErrorBoundary>
-
-        {/* A.18.4: leitura falha virava "estoque vazio" e o chao de fabrica
-            pedia material que existia. */}
-        {inventoryError && (
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar o estoque"
-            description="A leitura dos materiais falhou, então a lista abaixo pode estar incompleta. Nada foi alterado."
-            action={{ label: 'Tentar novamente', onClick: () => void refetchInventory() }}
-          />
-        )}
 
         <SectionErrorBoundary section="Abas de Inventário">
           <Tabs defaultValue="inventory" className="space-y-6">
@@ -301,7 +274,7 @@ export default function InventoryPage() {
                 />
               </div>
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger aria-label="Filtrar materiais por categoria" className="w-full sm:w-[200px]">
+                <SelectTrigger className="w-full sm:w-[200px]">
                   <Filter className="h-4 w-4 mr-2" />
                   <SelectValue placeholder="Categoria" />
                 </SelectTrigger>
@@ -326,13 +299,9 @@ export default function InventoryPage() {
                   <Package className="h-12 w-12 mb-4 opacity-20" />
                   <p className="text-lg font-medium">Nenhum material encontrado</p>
                   <p className="text-sm">Tente ajustar sua busca ou categoria</p>
-                  {/* A.18.81: dizer qual e o proximo passo (limpar filtros) */}
-                  <Button variant="outline" size="sm" className="mt-4" onClick={() => { setSearchTerm(''); setSelectedCategory('all'); }}>
-                    Limpar busca e filtros
-                  </Button>
                 </div>
               ) : (
-                itensDaPagina.map((item) => (
+                filteredItems.map((item) => (
                   <InventoryCard
                     key={item.id}
                     item={item as InventoryItem}
@@ -355,34 +324,6 @@ export default function InventoryPage() {
                 ))
               )}
               </SectionErrorBoundary>
-
-              {filteredItems.length > porPagina && (
-                <nav
-                  className="col-span-full flex flex-wrap items-center justify-center gap-3 pt-2"
-                  aria-label="Paginação do estoque"
-                >
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPagina((p) => Math.max(1, p - 1))}
-                    disabled={paginaAtual <= 1}
-                  >
-                    Anterior
-                  </Button>
-                  <span className="text-sm text-muted-foreground">
-                    Página {paginaAtual} de {totalPaginas}
-                    <span className="hidden sm:inline"> · {filteredItems.length} itens</span>
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
-                    disabled={paginaAtual >= totalPaginas}
-                  >
-                    Próxima
-                  </Button>
-                </nav>
-              )}
             </div>
           </TabsContent>
 
