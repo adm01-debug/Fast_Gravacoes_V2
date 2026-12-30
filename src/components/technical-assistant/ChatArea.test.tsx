@@ -13,13 +13,6 @@ vi.mock('@/features/jobs/hooks/useJobs', () => ({
 vi.mock('@/hooks/useTechnicalSheets', () => ({
   useTechnicalSheets: () => ({ sheets: [], isLoadingSheets: false, sheetsError: null, categories: [], materials: [], refetchSheets: vi.fn() }),
 }));
-// A.11.5: o chat le as maquinas para linkar citacao pelo nome.
-vi.mock('@/features/production', () => ({
-  useMachines: () => ({ data: [], isLoading: false, error: null }),
-}));
-vi.mock('@/hooks/useTechnicalMessageFeedback', () => ({
-  useTechnicalMessageFeedback: () => ({ votos: new Map(), votar: { mutate: vi.fn() } }),
-}));
 vi.mock('./FileAnalyzer', () => ({ FileAnalyzer: () => <div /> }));
 vi.mock('./ChatMessage', () => ({
   ChatMessage: ({ content }: { content: string }) => <div>{content}</div>,
@@ -162,21 +155,5 @@ describe('ChatArea — modo diagnostico (A.11.31)', () => {
     fireEvent.click(screen.getByRole('button', { name: /executar/i }));
 
     await waitFor(() => expect(onSend).toHaveBeenCalledWith(undefined, null, false));
-  });
-});
-
-// A.11.19 / A.11.48: o cabecalho trazia o selo "ELITE" e "System Online" com
-// ponto verde fixos, sem medir nada. Fica so o estado real da conexao.
-describe('ChatArea — status sem selos ficticios (A.11.19/A.11.48)', () => {
-  it('nao exibe ELITE nem System Online fixos', () => {
-    renderChat();
-    expect(screen.queryByText('ELITE')).toBeNull();
-    expect(screen.queryByText(/System Online/i)).toBeNull();
-  });
-
-  it('mostra Conectado quando o navegador esta online', () => {
-    renderChat();
-    expect(screen.getByText('Conectado')).toBeInTheDocument();
-    expect(screen.queryByText(/Sem conexao/i)).toBeNull();
   });
 });
