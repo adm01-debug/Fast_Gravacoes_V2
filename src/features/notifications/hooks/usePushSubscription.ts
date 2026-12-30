@@ -16,8 +16,9 @@ declare global {
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
-import { VAPID_PUBLIC_KEY } from '@/features/notifications/lib/registrarAssinaturaPush';
 
+// Default VAPID public key - should be overridden by environment variable
+const DEFAULT_VAPID_PUBLIC_KEY = 'BNqegy2GmfICoO05Urf9cuBPcEBFBUXhZSQQbQUvT0xta8hOQU3iZOwUnLh4ahv0qA5hELrJCkPf7xE4B99psuo';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -36,8 +37,8 @@ export function usePushSubscription() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSupported, setIsSupported] = useState(false);
 
-  // A.10.94: chave lida de VITE_VAPID_PUBLIC_KEY (com fallback) num lugar so
-  const vapidPublicKey = VAPID_PUBLIC_KEY;
+  // Get VAPID key from environment or use default
+  const vapidPublicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY || DEFAULT_VAPID_PUBLIC_KEY;
 
   useEffect(() => {
     // Check if push notifications are supported
@@ -62,7 +63,6 @@ export function usePushSubscription() {
       setIsSubscribed(subscribed);
       return subscribed;
     } catch (error) {
-      logger.warn('Falha em notificacao push', error, 'usePushSubscription');
       return false;
     }
   }, []);
@@ -129,7 +129,6 @@ export function usePushSubscription() {
       toast.success('Push notifications ativadas com sucesso!');
       return true;
     } catch (error) {
-      logger.warn('Falha em notificacao push', error, 'usePushSubscription');
       toast.error('Erro ao ativar push notifications');
       return false;
     } finally {
@@ -165,7 +164,6 @@ export function usePushSubscription() {
       toast.success('Push notifications desativadas');
       return true;
     } catch (error) {
-      logger.warn('Falha em notificacao push', error, 'usePushSubscription');
       toast.error('Erro ao desativar push notifications');
       return false;
     } finally {
@@ -201,7 +199,6 @@ export function usePushSubscription() {
         toast.success('Notificação de teste enviada!');
       }
     } catch (error) {
-      logger.warn('Falha em notificacao push', error, 'usePushSubscription');
       toast.error('Erro ao enviar notificação');
     }
   }, [user]);

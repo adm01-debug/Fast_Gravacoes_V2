@@ -1,4 +1,3 @@
-import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
@@ -12,8 +11,6 @@ import { useNavigate } from 'react-router-dom';
 import { useSmartSequencingWithActions as useSmartSequencing } from '@/features/jobs';
 import { toast } from 'sonner';
 import { ROUTE_PATHS } from '@/routes/routePaths';
-import { SMART_SEQUENCING_PANEL_ID } from '@/components/planning/SmartSequencingPanel';
-import { useAuth } from '@/features/auth';
 
 export type ViewMode = 'expanded' | 'compact';
 export type SwimlanesMode = 'none' | 'technique' | 'machine';
@@ -48,24 +45,13 @@ export function KanbanFiltersBar({
   activeFiltersCount, onClearFilters,
 }: KanbanFiltersBarProps) {
   const navigate = useNavigate();
-  // A.18.73: o toque que troca de tela responde antes da rota montar.
-  const { avancar: avancarImediato } = useNavFeedback();
-  const { role } = useAuth();
   const { hasSuggestions, suggestions, totalSavings } = useSmartSequencing();
-  // `/new-job` e restrita a coordenador/gestor (AppRoutes.tsx:218). O operador
-  // entra no Kanban, via este botao para uma rota proibida e volta ao inicio.
-  const podeCriarJob = role === 'coordinator' || role === 'manager';
 
   const handleSmartOptimization = () => {
     if (!hasSuggestions) {
       toast.info("Nenhuma otimização de setup encontrada para o cenário atual.");
       return;
     }
-
-    document
-      .getElementById(SMART_SEQUENCING_PANEL_ID)
-      ?.scrollIntoView({ behavior: "smooth", block: "center" });
-
     toast.success(
       `IA identificou ${suggestions.length} agrupamentos que podem economizar ${totalSavings} min de setup.`
     );
@@ -163,12 +149,10 @@ export function KanbanFiltersBar({
             )}
           </Button>
 
-          {podeCriarJob && (
-            <Button className="gap-2 h-9" onPointerDown={avancarImediato} onClick={() => navigate(ROUTE_PATHS.newJob)}>
-              <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Novo Job</span>
-            </Button>
-          )}
+          <Button className="gap-2 h-9" onClick={() => navigate(ROUTE_PATHS.newJob)}>
+            <Plus className="h-4 w-4" />
+            <span className="hidden sm:inline">Novo Job</span>
+          </Button>
         </div>
 
         {/* Swimlanes */}
