@@ -1,5 +1,5 @@
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { authLimiter } from '@/lib/rateLimiter';
 
 // A.16.20: o `AuthService.signIn` so consulta o balde depois de

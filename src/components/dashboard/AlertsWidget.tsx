@@ -9,6 +9,7 @@ import { useSchedulingData } from '@/features/jobs';
 import { AlertScheduleModal } from './AlertScheduleModal';
 import { useStuckJobsDetection } from '@/features/jobs';
 import { useOEE } from '@/features/production';
+import { useAlertLimits } from '@/hooks/useAlertLimits';
 
 interface Alert {
   id: string;
@@ -26,36 +27,16 @@ export function AlertsWidget() {
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const { stuckJobs } = useStuckJobsDetection();
   const { data: oeeData } = useOEE(7); // Last 7 days
+  // A.10.30: limiares vem de business_config (fonte compartilhada), nao do localStorage.
+  const { limites, entidades } = useAlertLimits();
 
   const alerts = useMemo(() => {
     const alertList: Alert[] = [];
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-    // Load alerts configuration for thresholds
-    const storedThresholds = localStorage.getItem('alert-thresholds');
-    const entityThresholdsStored = localStorage.getItem('entity-thresholds');
-    const thresholds = { bottleneckRiskMinutes: 480 };
-    let entityThresholds: Record<string, number> = {};
-
-    if (storedThresholds) {
-      try {
-        const parsed = JSON.parse(storedThresholds);
-        if (parsed.bottleneckRiskMinutes) thresholds.bottleneckRiskMinutes = parsed.bottleneckRiskMinutes;
-      } catch {
-        // Configuração corrompida no localStorage: descartamos para evitar loop de parse.
-        localStorage.removeItem('alert-thresholds');
-      }
-    }
-
-    if (entityThresholdsStored) {
-      try {
-        entityThresholds = JSON.parse(entityThresholdsStored);
-      } catch {
-        // Configuração corrompida no localStorage: descartamos para evitar loop de parse.
-        localStorage.removeItem('entity-thresholds');
-      }
-    }
+    const thresholds = { bottleneckRiskMinutes: limites.bottleneckRiskMinutes };
+    const entityThresholds = entidades;
 
     jobs.filter(job => job.priority === 'urgent' && !job.scheduled_date && !['finished', 'cancelled'].includes(job.status)).forEach(job => {
       alertList.push({ id: `urgent-${job.id}`, type: 'conflict', title: 'Urgente Sem Agendamento', description: `${job.order_number} (${job.client}) precisa ser agendado`, time: job.created_at ? new Date(job.created_at) : now, jobId: job.id, canSchedule: true });
@@ -138,7 +119,7 @@ export function AlertsWidget() {
     }
 
     return alertList.slice(0, 10);
-  }, [jobs, stuckJobs, oeeData]);
+  }, [entidades, jobs, limites.bottleneckRiskMinutes, stuckJobs, oeeData]);
 
   const selectedJob = useMemo(() => selectedJobId ? jobs.find(j => j.id === selectedJobId) || null : null, [selectedJobId, jobs]);
 

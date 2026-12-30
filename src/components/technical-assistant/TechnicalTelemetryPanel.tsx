@@ -1,26 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from '@/lib/recharts';
-import { Activity, Thermometer, Gauge, TrendingUp, AlertTriangle, CheckCircle2, Cpu, Bell, CalendarClock, Wrench, ShieldCheck } from 'lucide-react';
+import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from '@/lib/recharts';
+import { Activity, Gauge, TrendingUp, AlertTriangle, CheckCircle2, Cpu, Bell, CalendarClock, Wrench, ShieldCheck, RefreshCw } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { clickableProps } from '@/lib/a11y';
-import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useSaudeManutencao } from '@/features/maintenance/hooks/useSaudeManutencao';
-
-const generateMockData = () => {
-  return Array.from({ length: 20 }, (_, i) => ({
-    time: `${10 + Math.floor(i / 12)}:${(i * 5) % 60}`,
-    temp: 180 + Math.random() * 10,
-    pressure: 5.0 + Math.random() * 0.8,
-    speed: 40 + Math.random() * 15,
-    efficiency: 90 + Math.random() * 8,
-  }));
-};
+import { useFleetTelemetry } from '@/features/production/hooks/useFleetTelemetry';
 
 function dataLegivel(iso: string | null): string {
   if (!iso) return 'sem registro';
@@ -31,26 +21,29 @@ function dataLegivel(iso: string | null): string {
   }
 }
 
-export function TechnicalTelemetryPanel() {
-  const [data, setData] = useState(generateMockData());
-  const [activeMetric, setActiveMetric] = useState<'temp' | 'pressure' | 'efficiency'>('temp');
-  const saude = useSaudeManutencao();
+/** Media so das maquinas que tiveram ciclo; null quando nenhuma teve. */
+function media(valores: Array<number | null>): number | null {
+  const medidos = valores.filter((v): v is number => v !== null);
+  if (medidos.length === 0) return null;
+  return medidos.reduce((soma, v) => soma + v, 0) / medidos.length;
+}
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setData(prev => {
-        const newData = [...prev.slice(1), {
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-          temp: 180 + Math.random() * 10,
-          pressure: 5.0 + Math.random() * 0.8,
-          speed: 40 + Math.random() * 15,
-          efficiency: 90 + Math.random() * 8,
-        }];
-        return newData;
-      });
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
+export function TechnicalTelemetryPanel() {
+  const [activeMetric, setActiveMetric] = useState<'oee' | 'produced'>('oee');
+  const saude = useSaudeManutencao();
+  const frota = useFleetTelemetry();
+
+  const maquinas = frota.data ?? [];
+  const oeeMedio = media(maquinas.map((m) => m.oee));
+  const produzido = maquinas.reduce((soma, m) => soma + m.produced, 0);
+  const perdas = maquinas.reduce((soma, m) => soma + m.losses, 0);
+  const mtbfMedio = media(maquinas.map((m) => m.mtbf));
+  const calculadoEm = maquinas[0]?.calculatedAt ?? null;
+  const serie = maquinas.map((m) => ({
+    nome: m.machineName,
+    oee: m.oee ?? 0,
+    produced: m.produced,
+  }));
 
   const alerta = saude.falhou
     ? {
@@ -82,118 +75,144 @@ export function TechnicalTelemetryPanel() {
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-black uppercase tracking-tighter flex items-center gap-2">
             <Activity className="h-4 w-4 text-primary" />
-            Telemetria Industrial (Demonstração)
+            Telemetria da Frota
           </CardTitle>
           <Badge variant="outline" className="text-[11px] bg-muted/30 text-muted-foreground border-muted-foreground/20">
-            DADOS SIMULADOS
+            {calculadoEm ? dataLegivel(calculadoEm) : 'SEM MEDIÇÃO'}
           </Badge>
         </div>
       </CardHeader>
-      
+
       <CardContent className="p-4 flex-1 overflow-y-auto space-y-6 custom-scrollbar">
-        {/* Core KPIs Grid */}
-        <div className="grid grid-cols-2 gap-2">
-          <div
-            {...clickableProps(() => setActiveMetric('temp'), { label: 'Selecionar métrica temperatura' })}
-            className={cn(
-              "p-3 rounded-xl border transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-              activeMetric === 'temp' ? "bg-orange-500/10 border-orange-500/50 shadow-lg shadow-orange-500/10" : "bg-muted/30 border-border/50 hover:bg-muted/50"
-            )}
-          >
-            <div className="flex items-center justify-between mb-1">
-              <Thermometer className={cn("h-3 w-3", activeMetric === 'temp' ? "text-orange-500" : "text-muted-foreground")} />
-              <TrendingUp className="h-2.5 w-2.5 text-success" />
+        {/* machine_health_metrics: metrica mais recente de cada maquina, gravada
+            pelo cron refresh-machine-health-metrics. Sem medicao o painel diz
+            isso — nao desenha numero inventado. */}
+        {frota.isError ? (
+          <div className="p-4 rounded-2xl bg-destructive/5 border border-destructive/20 space-y-3">
+            <div className="flex gap-2 items-start">
+              <AlertTriangle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="text-[11px] font-black uppercase text-destructive">Telemetria indisponível</p>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  A leitura das métricas de saúde das máquinas falhou. Nenhum número abaixo representa a frota.
+                </p>
+              </div>
             </div>
-            <p className="text-[11px] font-bold uppercase text-muted-foreground group-hover:text-foreground transition-colors">Temp</p>
-            <p className="text-lg font-black tracking-tight">{data[data.length - 1].temp.toFixed(1)}°C</p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void frota.refetch()}
+              className="w-full text-[11px] font-black uppercase tracking-widest h-8"
+            >
+              <RefreshCw className="h-3 w-3 mr-1" />
+              Tentar novamente
+            </Button>
           </div>
-
-          <div
-            {...clickableProps(() => setActiveMetric('pressure'), { label: 'Selecionar métrica pressão' })}
-            className={cn(
-              "p-3 rounded-xl border transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-              activeMetric === 'pressure' ? "bg-blue-500/10 border-blue-500/50 shadow-lg shadow-blue-500/10" : "bg-muted/30 border-border/50 hover:bg-muted/50"
-            )}
-          >
-            <div className="flex items-center justify-between mb-1">
-              <Gauge className={cn("h-3 w-3", activeMetric === 'pressure' ? "text-blue-500" : "text-muted-foreground")} />
-              <CheckCircle2 className="h-2.5 w-2.5 text-success" />
+        ) : frota.isLoading ? (
+          <p className="text-[11px] text-muted-foreground py-8 text-center">Carregando telemetria da frota…</p>
+        ) : maquinas.length === 0 ? (
+          <div className="p-4 rounded-2xl bg-muted/20 border border-border/30 flex gap-3 items-start">
+            <Gauge className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <p className="text-[11px] font-black uppercase text-muted-foreground">Nenhuma métrica calculada</p>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                A rotina diária ainda não encontrou produção concluída para medir. Assim que houver OS finalizada
+                em máquina, o OEE e as perdas aparecem aqui.
+              </p>
             </div>
-            <p className="text-[11px] font-bold uppercase text-muted-foreground group-hover:text-foreground transition-colors">Pressão</p>
-            <p className="text-lg font-black tracking-tight">{data[data.length - 1].pressure.toFixed(2)} bar</p>
           </div>
-        </div>
+        ) : (
+          <>
+            {/* KPIs da frota — clicar troca a série do gráfico */}
+            <div className="grid grid-cols-2 gap-2">
+              <div
+                {...clickableProps(() => setActiveMetric('oee'), { label: 'Selecionar métrica OEE' })}
+                className={cn(
+                  "p-3 rounded-xl border transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                  activeMetric === 'oee' ? "bg-blue-500/10 border-blue-500/50 shadow-lg shadow-blue-500/10" : "bg-muted/30 border-border/50 hover:bg-muted/50"
+                )}
+              >
+                <div className="flex items-center justify-between mb-1">
+                  <Gauge className={cn("h-3 w-3", activeMetric === 'oee' ? "text-blue-500" : "text-muted-foreground")} />
+                  <CheckCircle2 className="h-2.5 w-2.5 text-success" />
+                </div>
+                <p className="text-[11px] font-bold uppercase text-muted-foreground group-hover:text-foreground transition-colors">OEE médio</p>
+                <p className="text-lg font-black tracking-tight">{oeeMedio === null ? 'sem medição' : `${oeeMedio.toFixed(1)}%`}</p>
+              </div>
 
-        {/* Main Dynamic Chart */}
+              <div
+                {...clickableProps(() => setActiveMetric('produced'), { label: 'Selecionar métrica produção' })}
+                className={cn(
+                  "p-3 rounded-xl border transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                  activeMetric === 'produced' ? "bg-orange-500/10 border-orange-500/50 shadow-lg shadow-orange-500/10" : "bg-muted/30 border-border/50 hover:bg-muted/50"
+                )}
+              >
+                <div className="flex items-center justify-between mb-1">
+                  <TrendingUp className={cn("h-3 w-3", activeMetric === 'produced' ? "text-orange-500" : "text-muted-foreground")} />
+                  <AlertTriangle className={cn("h-2.5 w-2.5", perdas > 0 ? "text-orange-500" : "text-success")} />
+                </div>
+                <p className="text-[11px] font-bold uppercase text-muted-foreground group-hover:text-foreground transition-colors">Produzido</p>
+                <p className="text-lg font-black tracking-tight">{produzido}</p>
+              </div>
+            </div>
+
+            {/* Serie por maquina */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-black uppercase text-muted-foreground tracking-widest">
+                  {activeMetric === 'oee' ? 'OEE por máquina' : 'Produção por máquina'}
+                </span>
+                <span className="text-[11px] font-bold text-muted-foreground">{maquinas.length} máq.</span>
+              </div>
+
+              <div className="h-48 w-full p-2 rounded-2xl bg-black/20 border border-white/5 shadow-inner">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={serie}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ffffff05" />
+                    <XAxis dataKey="nome" hide />
+                    <YAxis hide domain={[0, 'dataMax']} />
+                    <Tooltip
+                      contentStyle={{ backgroundColor: 'rgba(0,0,0,0.8)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', fontSize: '10px', backdropFilter: 'blur(8px)' }}
+                      itemStyle={{ color: '#fff' }}
+                      labelStyle={{ color: '#888', marginBottom: '4px' }}
+                    />
+                    <Bar
+                      dataKey={activeMetric}
+                      fill={activeMetric === 'oee' ? "#3b82f6" : "#f97316"}
+                      radius={[4, 4, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Resumo da frota */}
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-primary/10 to-transparent border border-primary/20">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="p-2 rounded-lg bg-primary/20">
+                  <Cpu className="h-4 w-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-black uppercase text-primary">Resumo da frota</p>
+                  <p className="text-[11px] text-muted-foreground">Última métrica de cada máquina</p>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <div className="flex justify-between text-[11px] font-bold uppercase">
+                  <span>Perdas no período</span>
+                  <span className={cn(perdas > 0 ? 'text-orange-500' : 'text-success')}>{perdas}</span>
+                </div>
+                <div className="flex justify-between text-[11px] font-bold uppercase">
+                  <span>MTBF médio</span>
+                  <span>{mtbfMedio === null ? 'sem medição' : `${mtbfMedio.toFixed(1)} h`}</span>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* Saúde da manutenção: números reais de maintenance_alerts/schedules/records */}
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase text-muted-foreground tracking-widest">Monitoramento SPC</span>
-            <div className="flex gap-1">
-              <div className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-              <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-            </div>
-          </div>
-          
-          <div className="h-48 w-full p-2 rounded-2xl bg-black/20 border border-white/5 shadow-inner">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={data}>
-                <defs>
-                  <linearGradient id="colorMetric" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={activeMetric === 'temp' ? "#f97316" : activeMetric === 'pressure' ? "#3b82f6" : "#8b5cf6"} stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor={activeMetric === 'temp' ? "#f97316" : activeMetric === 'pressure' ? "#3b82f6" : "#8b5cf6"} stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ffffff05" />
-                <XAxis dataKey="time" hide />
-                <YAxis hide domain={['dataMin - 5', 'dataMax + 5']} />
-                <Tooltip 
-                  contentStyle={{ backgroundColor: 'rgba(0,0,0,0.8)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', fontSize: '10px', backdropFilter: 'blur(8px)' }}
-                  itemStyle={{ color: '#fff' }}
-                  labelStyle={{ color: '#888', marginBottom: '4px' }}
-                />
-                <Area 
-                  type="monotone" 
-                  dataKey={activeMetric} 
-                  stroke={activeMetric === 'temp' ? "#f97316" : activeMetric === 'pressure' ? "#3b82f6" : "#8b5cf6"} 
-                  strokeWidth={3} 
-                  fillOpacity={1} 
-                  fill="url(#colorMetric)"
-                  animationDuration={1000}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* System Health Status */}
-        <div className="space-y-3">
-          <div className="p-4 rounded-2xl bg-gradient-to-br from-primary/10 to-transparent border border-primary/20">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="p-2 rounded-lg bg-primary/20">
-                <Cpu className="h-4 w-4 text-primary" />
-              </div>
-              <div>
-                <p className="text-[11px] font-black uppercase text-primary">Status do Processador</p>
-                <p className="text-[11px] text-muted-foreground">Otimização AI Ativa</p>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <div className="flex justify-between text-[11px] font-bold uppercase">
-                <span>Carga de Trabalho</span>
-                <span>{data[data.length-1].efficiency.toFixed(1)}%</span>
-              </div>
-              <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                <motion.div 
-                  className="h-full bg-primary"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${data[data.length-1].efficiency}%` }}
-                  transition={{ duration: 0.5 }}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Saúde da manutenção: números reais de maintenance_alerts/schedules/records */}
           <div className="grid grid-cols-1 gap-2">
             <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/30">
               <div className="flex items-center gap-2">
