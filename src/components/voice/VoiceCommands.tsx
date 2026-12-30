@@ -31,12 +31,12 @@ export function useVoiceCommands({
   const { toast } = useToast();
 
   useEffect(() => {
-    const w = window as unknown as Record<string, new () => unknown>;
+    const w = window as any;
     const SpeechRecognitionAPI = w.SpeechRecognition || w.webkitSpeechRecognition;
     setIsSupported(!!SpeechRecognitionAPI);
 
     if (SpeechRecognitionAPI) {
-      recognitionRef.current = new (SpeechRecognitionAPI as new () => Record<string, unknown>)();
+      recognitionRef.current = new (SpeechRecognitionAPI as any)();
       recognitionRef.current.continuous = continuous;
       recognitionRef.current.interimResults = true;
       recognitionRef.current.lang = language;
@@ -230,7 +230,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
         onClick={toggleListening}
         className={cn(
           'relative transition-all',
-          isListening && 'animate-pulse'
+          isListening && 'motion-safe:animate-pulse'
         )}
       >
         {isListening ? (
@@ -352,7 +352,7 @@ export function VoiceFeedbackButton({ text }: { text: string }) {
       className="h-8 w-8"
       title={isSpeaking ? 'Parar' : 'Ouvir'}
     >
-      <Volume2 className={cn('h-4 w-4', isSpeaking && 'text-primary animate-pulse')} />
+      <Volume2 className={cn('h-4 w-4', isSpeaking && 'text-primary motion-safe:animate-pulse')} />
     </Button>
   );
 }
