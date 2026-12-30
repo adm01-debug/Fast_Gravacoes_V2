@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import { DbJob } from '@/hooks/useJobs';
-import { JobStatus } from '@/types/scheduling';
+import { JobStatus, assertTransition } from '@/lib/jobStateMachine';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -10,14 +10,6 @@ interface UseKanbanDragDropProps {
   jobs: DbJob[];
   onJobsUpdate: () => void;
 }
-
-// Priority order for sorting (higher = more priority)
-const priorityOrder: Record<string, number> = {
-  'urgent': 4,
-  'high': 3,
-  'medium': 2,
-  'low': 1,
-};
 
 export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps) {
   const [activeJob, setActiveJob] = useState<DbJob | null>(null);
@@ -31,31 +23,24 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
     }
   }, [jobs]);
 
-  const handleDragOver = useCallback((_event: DragOverEvent) => {
-    // Visual feedback is handled by DroppableColumn component
-  }, []);
+  const handleDragOver = useCallback((_event: DragOverEvent) => {}, []);
 
   const handleDragEnd = useCallback(async (event: DragEndEvent) => {
     const { active, over } = event;
-    
     setActiveJob(null);
-    
     if (!over) return;
-    
+
     const activeJobId = active.id as string;
     const overId = over.id as string;
     const overData = over.data.current;
-    
+
     const draggedJob = jobs.find(job => job.id === activeJobId);
     if (!draggedJob) return;
-    
-    // Check if dropping on a column or another job
+
     const isColumn = overData?.type === 'column';
     const isJob = overData?.type === 'job';
-    
-    // Determine target status
+
     let targetStatus: JobStatus | null = null;
-    
     if (isColumn) {
       targetStatus = overData.status as JobStatus;
     } else if (isJob) {
@@ -64,111 +49,99 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
         targetStatus = targetJob.status as JobStatus;
       }
     }
-    
+
     if (!targetStatus) return;
-    
     const currentStatus = draggedJob.status as JobStatus;
-    
-    // Same status - reorder within column
+
     if (currentStatus === targetStatus && isJob && activeJobId !== overId) {
       await handleReorderWithinColumn(activeJobId, overId, targetStatus);
       return;
     }
-    
-    // Different status - change status
+
     if (currentStatus !== targetStatus) {
       await handleStatusChange(draggedJob, targetStatus);
     }
   }, [jobs, onJobsUpdate]);
 
-  const handleReorderWithinColumn = async (
-    activeJobId: string, 
-    overJobId: string, 
-    _status: JobStatus
-  ) => {
-    // Reordering within a column is now visual only (sort by priority stays)
-    // We don't change priorities on reorder to avoid destructive behavior
-    toast.info('Cards ordenados por prioridade', {
-      description: 'Altere a prioridade do job para reposicionar permanentemente'
-    });
-  };
+  const handleReorderWithinColumn = async (activeJobId: string, overJobId: string, status: JobStatus) => {
+    const columnJobs = jobs
+      .filter(j => j.status === status)
+      .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
 
-  const handleStatusChange = async (draggedJob: DbJob, targetStatus: JobStatus) => {
-    const currentStatus = draggedJob.status as JobStatus;
-    
-    // Validate status transitions
-    const validTransitions: Record<string, JobStatus[]> = {
-      'queue': ['ready', 'cancelled'],
-      'ready': ['queue', 'scheduled', 'cancelled'],
-      'scheduled': ['ready', 'production', 'cancelled'],
-      'production': ['paused', 'finished', 'delayed', 'rework'],
-      'paused': ['production', 'cancelled'],
-      'delayed': ['production', 'cancelled'],
-      'rework': ['production', 'finished', 'cancelled'],
-      'finished': [], // Cannot transition from finished
-      'cancelled': [], // Cannot transition from cancelled
-    };
-    
-    const allowedTransitions = validTransitions[currentStatus] || [];
-    
-    if (!allowedTransitions.includes(targetStatus)) {
-      toast.error('Transição de status não permitida', {
-        description: `Não é possível mover de "${getStatusLabel(currentStatus)}" para "${getStatusLabel(targetStatus)}"`
-      });
-      return;
-    }
-    
+    const oldIndex = columnJobs.findIndex(j => j.id === activeJobId);
+    const newIndex = columnJobs.findIndex(j => j.id === overJobId);
+
+    if (oldIndex === -1 || newIndex === -1) return;
+    const newOrder = arrayMove(columnJobs, oldIndex, newIndex);
+
     setIsUpdating(true);
-    
     try {
-      const updateData: Record<string, string | null> = {
-        status: targetStatus,
+      const updates = newOrder.map((job, index) => ({
+        id: job.id,
+        sort_order: index,
         updated_at: new Date().toISOString(),
-      };
-      
-      // Set actual_start_time when moving to production
-      if (targetStatus === 'production' && !draggedJob.actual_start_time) {
-        updateData.actual_start_time = new Date().toISOString();
-      }
-      
-      // Set actual_end_time when moving to finished
-      if (targetStatus === 'finished' && !draggedJob.actual_end_time) {
-        updateData.actual_end_time = new Date().toISOString();
-      }
-      
+      }));
+
       const { error } = await supabase
         .from('jobs')
-        .update(updateData)
-        .eq('id', draggedJob.id);
-      
+        .upsert(updates as any, { onConflict: 'id' });
+
       if (error) throw error;
-      
-      toast.success('Status atualizado', {
-        description: `Job movido para "${getStatusLabel(targetStatus)}"`
-      });
-      
+      toast.success('Ordem atualizada');
       onJobsUpdate();
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error updating job status:', error);
-      toast.error('Erro ao atualizar status', {
-        description: 'Não foi possível mover o job. Tente novamente.'
-      });
+      toast.error('Erro ao reordenar');
     } finally {
       setIsUpdating(false);
     }
   };
 
-  const handleDragCancel = useCallback(() => {
-    setActiveJob(null);
-  }, []);
+  const handleStatusChange = async (draggedJob: DbJob, targetStatus: JobStatus) => {
+    const currentStatus = draggedJob.status as JobStatus;
+
+    try {
+      assertTransition(currentStatus, targetStatus);
+    } catch (err) {
+      toast.error('Transição não permitida', {
+        description: err instanceof Error ? err.message : 'Estado inválido'
+      });
+      return;
+    }
+
+    setIsUpdating(true);
+    try {
+      const updateData: Record<string, any> = {
+        status: targetStatus,
+        updated_at: new Date().toISOString(),
+      };
+
+      if (targetStatus === 'production' && !draggedJob.actual_start_time) {
+        updateData.actual_start_time = new Date().toISOString();
+      }
+      if (targetStatus === 'finished' && !draggedJob.actual_end_time) {
+        updateData.actual_end_time = new Date().toISOString();
+      }
+
+      const { error } = await supabase
+        .from('jobs')
+        .update(updateData)
+        .eq('id', draggedJob.id);
+
+      if (error) throw error;
+      toast.success(`Job movido para "${getStatusLabel(targetStatus)}"`);
+      onJobsUpdate();
+    } catch (error) {
+      toast.error('Erro ao atualizar status');
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const handleDragCancel = useCallback(() => setActiveJob(null), []);
 
   return {
-    activeJob,
-    isUpdating,
-    handleDragStart,
-    handleDragOver,
-    handleDragEnd,
-    handleDragCancel,
+    activeJob, isUpdating,
+    handleDragStart, handleDragOver, handleDragEnd, handleDragCancel,
   };
 }
 
@@ -183,6 +156,7 @@ function getStatusLabel(status: JobStatus): string {
     'cancelled': 'Cancelado',
     'delayed': 'Atrasado',
     'rework': 'Retrabalho',
+    'buffer': 'Buffer',
   };
   return labels[status] || status;
 }
