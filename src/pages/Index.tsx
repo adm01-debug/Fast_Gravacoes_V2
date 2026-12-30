@@ -1,22 +1,52 @@
-import { Suspense, lazy, useMemo } from 'react';
+import { Suspense, lazy, useMemo, ComponentType, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { StatsCard } from '@/components/dashboard/StatsCard';
 import { useOperatorDashboardData } from '@/hooks/useOperatorDashboardData';
-import { useDashboardLayout } from '@/hooks/useDashboardLayout';
+import { useDashboardLayout, WidgetConfig } from '@/hooks/useDashboardLayout';
 import { useAuth } from '@/contexts/AuthContext';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { StatsCardSkeleton, ContentTransition } from '@/components/loading';
 import { DraggableWidget } from '@/components/dashboard/DraggableWidget';
 import { DashboardEditControls } from '@/components/dashboard/DashboardEditControls';
 import { SortableWidgetSection } from '@/components/dashboard/SortableWidgetSection';
+import { DailySummaryCard } from '@/components/notifications/DailySummaryCard';
 import { Badge } from '@/components/ui/badge';
+import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/FavoritesManager';
+import { ActivityLog, useActivityLog } from '@/components/activity/ActivityLog';
+import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineMode';
+
+import { VoiceButton } from '@/components/voice/VoiceCommands';
+import { ActivityFeedWidget } from '@/components/dashboard/ActivityFeedWidget';
+import { LiveMachineStatusPanel } from '@/components/dashboard/LiveMachineStatusPanel';
+import { AutoShiftSummary } from '@/components/shift/AutoShiftSummary';
+import { QuickChat } from '@/components/chat/QuickChat';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { 
   Calendar, 
   CheckCircle2, 
   AlertTriangle, 
   Printer,
-  User
+  User,
+  Command,
+  LayoutDashboard,
+  TrendingUp,
+  Table2,
+  Clock,
+  Cpu,
+  MessageCircle,
+  FileText,
+  Activity,
+  ShieldAlert
 } from 'lucide-react';
+
+// Type definitions for widget components
+interface WidgetComponentConfig {
+  component: React.LazyExoticComponent<ComponentType<Record<string, never>>>;
+  skeletonHeight: string;
+}
 
 // Lazy load heavy dashboard widgets
 const OccupancyChart = lazy(() => import('@/components/dashboard/OccupancyChart').then(m => ({ default: m.OccupancyChart })));
@@ -29,22 +59,24 @@ const SmartSequencingWidget = lazy(() => import('@/components/dashboard/SmartSeq
 const LoadBalancingWidget = lazy(() => import('@/components/dashboard/LoadBalancingWidget').then(m => ({ default: m.LoadBalancingWidget })));
 const BottleneckWidget = lazy(() => import('@/components/dashboard/BottleneckWidget').then(m => ({ default: m.BottleneckWidget })));
 
-// Widget skeleton fallback
+// Widget skeleton fallback with shimmer
 function WidgetSkeleton({ className = "h-64" }: { className?: string }) {
   return (
-    <Card className="glass-card animate-pulse">
+    <Card className="glass-card overflow-hidden">
       <CardHeader className="pb-2">
-        <Skeleton className="h-6 w-40" />
+        <div className="h-6 w-40 rounded bg-muted animate-pulse" />
       </CardHeader>
       <CardContent>
-        <Skeleton className={className} />
+        <div className={`${className} rounded bg-muted relative overflow-hidden`}>
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-background/30 to-transparent animate-shimmer" />
+        </div>
       </CardContent>
     </Card>
   );
 }
 
-// Widget component mapping
-const WIDGET_COMPONENTS: Record<string, { component: React.LazyExoticComponent<any>; skeletonHeight: string }> = {
+// Widget component mapping with strict typing
+const WIDGET_COMPONENTS: Record<string, WidgetComponentConfig> = {
   occupancy: { component: OccupancyChart, skeletonHeight: 'h-[320px]' },
   buffer: { component: BufferStatusWidget, skeletonHeight: 'h-32' },
   conflicts: { component: ConflictAlertsWidget, skeletonHeight: 'h-32' },
@@ -60,6 +92,7 @@ const WIDGET_COMPONENTS: Record<string, { component: React.LazyExoticComponent<a
 const COORDINATOR_ONLY_WIDGETS = ['sequencing', 'loadbalancing', 'bottleneck', 'conflicts'];
 
 const Index = () => {
+  const { t } = useTranslation();
   const { stats, machines, isLoading, isOperator } = useOperatorDashboardData();
   const { profile } = useAuth();
   const {
@@ -72,16 +105,23 @@ const Index = () => {
     getWidgetsBySection,
   } = useDashboardLayout();
 
-  // Filter widgets based on role
-  const filterWidgetsForRole = (widgetsList: ReturnType<typeof getWidgetsBySection>) => {
-    if (!isOperator) return widgetsList;
-    return widgetsList.filter(w => !COORDINATOR_ONLY_WIDGETS.includes(w.id));
-  };
+  // Centralized filter for role-based widget visibility
+  const filterWidgetsForRole = useMemo(() => {
+    return (widgetsList: WidgetConfig[]) => {
+      if (!isOperator) return widgetsList;
+      return widgetsList.filter(w => !COORDINATOR_ONLY_WIDGETS.includes(w.id));
+    };
+  }, [isOperator]);
 
-  const mainWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('main')), [getWidgetsBySection, isOperator]);
-  const sidebarWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('sidebar')), [getWidgetsBySection, isOperator]);
-  const efficiencyWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('efficiency')), [getWidgetsBySection, isOperator]);
-  const bottomWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('bottom')), [getWidgetsBySection, isOperator]);
+  // Filtered widgets for DashboardEditControls (centralized, avoiding repetition)
+  const filteredWidgetsForControls = useMemo(() => {
+    return filterWidgetsForRole(widgets);
+  }, [widgets, filterWidgetsForRole]);
+
+  const mainWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('main')), [getWidgetsBySection, filterWidgetsForRole]);
+  const sidebarWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('sidebar')), [getWidgetsBySection, filterWidgetsForRole]);
+  const efficiencyWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('efficiency')), [getWidgetsBySection, filterWidgetsForRole]);
+  const bottomWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('bottom')), [getWidgetsBySection, filterWidgetsForRole]);
 
   const renderWidget = (widgetId: string) => {
     const config = WIDGET_COMPONENTS[widgetId];
@@ -102,147 +142,245 @@ const Index = () => {
     );
   };
 
+  // Activity log for tracking
+  const { entries: activityEntries, addEntry: addActivityEntry } = useActivityLog();
+  const navigate = useNavigate();
+
+  // State for active tab
+  const [activeTab, setActiveTab] = useState<string>('overview');
+
   return (
     <MainLayout>
-      <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
-        {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in">
-          <div>
-            <h1 className="text-3xl font-display font-bold">
-              <span className="gradient-text">Dashboard</span>
-            </h1>
-            <div className="flex items-center gap-2">
-              <p className="text-muted-foreground">
-                {isOperator 
-                  ? `Suas máquinas atribuídas (${machines.length})`
-                  : 'Visão geral do departamento de gravação'
-                }
-              </p>
-              {isOperator && (
-                <Badge variant="secondary" className="gap-1">
-                  <User className="h-3 w-3" />
-                  {profile?.full_name || 'Operador'}
-                </Badge>
-              )}
+      {/* Offline Banner */}
+      <OfflineBanner />
+      
+      <div className="container mx-auto p-4 sm:p-8 space-y-10 max-w-7xl animate-in fade-in duration-700">
+        {/* Compact Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 border-b border-border/40 pb-8">
+          <div className="flex items-center gap-6">
+            <div className="w-2.5 h-14 rounded-full bg-gradient-to-b from-primary via-primary-glow to-primary shadow-glow-primary/40" />
+            <div className="space-y-1">
+              <h1 className="text-5xl font-display font-black tracking-tighter leading-none uppercase bg-clip-text text-transparent bg-gradient-to-r from-primary via-primary-glow to-primary drop-shadow-sm">
+                {t('dashboard.title')}
+              </h1>
+              <p className="text-[11px] font-black text-muted-foreground/60 uppercase tracking-[0.5em]">{profile?.full_name || 'System Intelligence'}</p>
             </div>
+            <div className="ml-2 scale-125 origin-left">
+              <FavoriteButton path="/" name={t('dashboard.title')} />
+            </div>
+            {isOperator && (
+              <Badge variant="secondary" className="gap-1 text-xs glass">
+                <User className="h-3 w-3" />
+                {profile?.full_name || t('operators.title')}
+              </Badge>
+            )}
           </div>
-          <DashboardEditControls
-            isEditMode={isEditMode}
-            widgets={isOperator ? widgets.filter(w => !COORDINATOR_ONLY_WIDGETS.includes(w.id)) : widgets}
-            onToggleEditMode={() => setIsEditMode(!isEditMode)}
-            onResetLayout={resetLayout}
-            onToggleWidget={toggleWidgetVisibility}
-          />
+          
+          <div className="flex items-center gap-2">
+            <ConnectionStatus />
+            <VoiceButton className="hidden md:flex" />
+            <FavoritesDropdown onNavigate={(path) => navigate(path)} />
+            <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-primary/8 hover:border-primary/30 transition-all duration-200">
+              <Command className="h-3 w-3" />
+              <span className="text-xs">⌘K</span>
+            </Badge>
+            <DashboardEditControls
+              isEditMode={isEditMode}
+              widgets={filteredWidgetsForControls}
+              onToggleEditMode={() => setIsEditMode(!isEditMode)}
+              onResetLayout={resetLayout}
+              onToggleWidget={toggleWidgetVisibility}
+            />
+          </div>
         </div>
 
         {/* Edit Mode Indicator */}
         {isEditMode && (
-          <div className="bg-primary/10 border border-primary/20 rounded-lg p-3 text-center text-sm text-primary animate-fade-in">
-            Modo de edição ativo - Arraste os widgets para reorganizar
+          <div className="bg-primary/10 border border-primary/20 rounded-lg p-2 text-center text-sm text-primary mb-3 shrink-0">
+            {t('common.edit')} - {t('kanban.dragHint')}
           </div>
         )}
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-          {isLoading ? (
-            <>
+        {/* Compact Stats Row */}
+        <ContentTransition
+          isLoading={isLoading}
+          skeleton={
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4 shrink-0">
               {[1, 2, 3, 4].map(i => (
-                <Skeleton key={i} className="h-32" />
+                <StatsCardSkeleton key={i} />
               ))}
-            </>
-          ) : (
-            <>
-              <StatsCard
-                title="Agendados Hoje"
-                value={stats.todayScheduled.toString()}
-                subtitle={`${stats.scheduled} total agendados`}
-                icon={Calendar}
-                variant="blue"
-                className="stagger-1"
-              />
-              <StatsCard
-                title="Em Produção"
-                value={stats.inProgress.toString()}
-                subtitle={`de ${machines.length} máquinas`}
-                icon={Printer}
-                variant="cyan"
-                className="stagger-2"
-              />
-              <StatsCard
-                title="Finalizados Hoje"
-                value={stats.todayCompleted.toString()}
-                subtitle={`${stats.completedPieces.toLocaleString('pt-BR')} peças total`}
-                icon={CheckCircle2}
-                variant="green"
-                className="stagger-3"
-              />
-              <StatsCard
-                title="Atrasados"
-                value={stats.delayed.toString()}
-                subtitle={stats.delayed > 0 ? "Atenção necessária" : "Tudo em dia"}
-                icon={AlertTriangle}
-                variant="purple"
-                className="stagger-4"
-              />
-            </>
-          )}
-        </div>
-
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
-          {/* Left - Main widgets */}
-          <div className="xl:col-span-3">
-            <SortableWidgetSection
-              widgets={mainWidgets}
-              section="main"
-              onReorder={reorderWidgets}
-              className="space-y-6"
-            >
-              {mainWidgets.map(widget => renderWidget(widget.id))}
-            </SortableWidgetSection>
-          </div>
-
-          {/* Right - Sidebar widgets */}
-          <div className="xl:col-span-2">
-            <SortableWidgetSection
-              widgets={sidebarWidgets}
-              section="sidebar"
-              onReorder={reorderWidgets}
-              className="space-y-6"
-            >
-              {sidebarWidgets.map(widget => renderWidget(widget.id))}
-            </SortableWidgetSection>
-          </div>
-        </div>
-
-        {/* Operational Efficiency Section - Coordinators and Managers only */}
-        {!isOperator && efficiencyWidgets.length > 0 && (
-          <div className="space-y-4">
-            <h2 className="text-xl font-display font-semibold text-foreground">
-              Eficiência Operacional
-            </h2>
-            <SortableWidgetSection
-              widgets={efficiencyWidgets}
-              section="efficiency"
-              direction="horizontal"
-              onReorder={reorderWidgets}
-              className="grid grid-cols-1 xl:grid-cols-3 gap-6"
-            >
-              {efficiencyWidgets.map(widget => renderWidget(widget.id))}
-            </SortableWidgetSection>
-          </div>
-        )}
-
-        {/* Bottom Section */}
-        <SortableWidgetSection
-          widgets={bottomWidgets}
-          section="bottom"
-          onReorder={reorderWidgets}
-          className="space-y-6"
+            </div>
+          }
         >
-          {bottomWidgets.map(widget => renderWidget(widget.id))}
-        </SortableWidgetSection>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10 shrink-0 stagger-children">
+            <StatsCard
+              title="Active Queue"
+              value={stats.todayScheduled.toString()}
+              subtitle="Planned for next 24h"
+              icon={Calendar}
+              variant="primary"
+            />
+            <StatsCard
+              title="Live Units"
+              value={stats.inProgress.toString()}
+              subtitle={`${machines.length} nodes active`}
+              icon={Activity}
+              variant="info"
+            />
+            <StatsCard
+              title="Global Output"
+              value={stats.todayCompleted.toString()}
+              subtitle={`${stats.completedPieces.toLocaleString('pt-BR')} units finished`}
+              icon={CheckCircle2}
+              variant="success"
+            />
+            <StatsCard
+              title="Integrity Risks"
+              value={stats.delayed.toString()}
+              subtitle={stats.delayed > 0 ? "Action required" : "All systems normal"}
+              icon={ShieldAlert}
+              variant="warning"
+            />
+          </div>
+        </ContentTransition>
+
+        {/* Tabbed Dashboard Content - Takes remaining space */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
+          <TabsList className="inline-flex h-14 items-center justify-start rounded-2xl bg-muted/30 p-1.5 backdrop-blur-xl border border-border/40 shadow-inner gap-1">
+            <TabsTrigger value="overview" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
+              <LayoutDashboard className="h-4 w-4" />
+              <span className="hidden sm:inline">Visão Geral</span>
+            </TabsTrigger>
+            {!isOperator && (
+              <TabsTrigger value="efficiency" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
+                <TrendingUp className="h-4 w-4" />
+                <span className="hidden sm:inline">Eficiência</span>
+              </TabsTrigger>
+            )}
+            <TabsTrigger value="timeline" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
+              <Clock className="h-4 w-4" />
+              <span className="hidden sm:inline">Timeline</span>
+            </TabsTrigger>
+            <TabsTrigger value="machines" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
+              <Cpu className="h-4 w-4" />
+              <span className="hidden sm:inline">Máquinas</span>
+            </TabsTrigger>
+            <TabsTrigger value="chat" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
+              <MessageCircle className="h-4 w-4" />
+              <span className="hidden sm:inline">Chat</span>
+            </TabsTrigger>
+            <TabsTrigger value="jobs" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
+              <Table2 className="h-4 w-4" />
+              <span className="hidden sm:inline">Jobs</span>
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Overview Tab - Main Dashboard */}
+          <TabsContent value="overview" className="flex-1 mt-4 min-h-0">
+            <div className="grid grid-cols-1 xl:grid-cols-5 gap-4 h-full">
+              {/* Left Panel - Main Chart */}
+              <div className="xl:col-span-3 flex flex-col min-h-0">
+                <ScrollArea className="flex-1">
+                  <div className="space-y-4 pr-2">
+                    <SortableWidgetSection
+                      widgets={mainWidgets}
+                      section="main"
+                      onReorder={reorderWidgets}
+                      className="space-y-4"
+                    >
+                      {mainWidgets.map(widget => renderWidget(widget.id))}
+                    </SortableWidgetSection>
+                  </div>
+                </ScrollArea>
+              </div>
+
+              {/* Right Panel - Sidebar Widgets */}
+              <div className="xl:col-span-2 flex flex-col min-h-0">
+                <ScrollArea className="flex-1">
+                  <div className="space-y-4 pr-2">
+                    <AutoShiftSummary />
+                    <ActivityFeedWidget />
+                    <DailySummaryCard />
+                    <SortableWidgetSection
+                      widgets={sidebarWidgets}
+                      section="sidebar"
+                      onReorder={reorderWidgets}
+                      className="space-y-4"
+                    >
+                      {sidebarWidgets.map(widget => renderWidget(widget.id))}
+                    </SortableWidgetSection>
+                  </div>
+                </ScrollArea>
+              </div>
+            </div>
+          </TabsContent>
+
+          {/* Efficiency Tab - For Coordinators/Managers */}
+          {!isOperator && (
+            <TabsContent value="efficiency" className="flex-1 mt-4 min-h-0">
+              <ScrollArea className="h-full">
+                <div className="pr-2">
+                  <SortableWidgetSection
+                    widgets={efficiencyWidgets}
+                    section="efficiency"
+                    direction="horizontal"
+                    onReorder={reorderWidgets}
+                    className="grid grid-cols-1 lg:grid-cols-3 gap-4"
+                  >
+                    {efficiencyWidgets.map(widget => renderWidget(widget.id))}
+                  </SortableWidgetSection>
+                  
+                  {/* Activity Log */}
+                  {activityEntries.length > 0 && (
+                    <div className="mt-6">
+                      <ActivityLog 
+                        entries={activityEntries}
+                        title="Atividade Recente"
+                        maxHeight="300px"
+                      />
+                    </div>
+                  )}
+                </div>
+              </ScrollArea>
+            </TabsContent>
+          )}
+
+          {/* Machines Tab - Live Status */}
+          <TabsContent value="machines" className="flex-1 mt-4 min-h-0">
+            <ScrollArea className="h-full">
+              <div className="pr-2">
+                <LiveMachineStatusPanel />
+              </div>
+            </ScrollArea>
+          </TabsContent>
+
+          {/* Chat Tab */}
+          <TabsContent value="chat" className="flex-1 mt-4 min-h-0">
+            <div className="h-full">
+              <QuickChat />
+            </div>
+          </TabsContent>
+
+          {/* Timeline Tab */}
+          <TabsContent value="timeline" className="flex-1 mt-4 min-h-0">
+            <ScrollArea className="h-full">
+              <div className="pr-2">
+                {bottomWidgets.filter(w => w.id === 'timeline').map(widget => renderWidget(widget.id))}
+              </div>
+            </ScrollArea>
+          </TabsContent>
+
+          {/* Jobs Tab */}
+          <TabsContent value="jobs" className="flex-1 mt-4 min-h-0">
+            <ScrollArea className="h-full">
+              <div className="pr-2">
+                {bottomWidgets.filter(w => w.id === 'jobs').map(widget => renderWidget(widget.id))}
+              </div>
+            </ScrollArea>
+          </TabsContent>
+        </Tabs>
       </div>
+      
     </MainLayout>
   );
 };
