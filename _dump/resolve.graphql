@@ -1,5 +1,0 @@
-mutation {
-  a: resolveReviewThread(input: {threadId: "PRRT_kwDOSaWszM64qC_T"}) { thread { id isResolved } }
-  b: resolveReviewThread(input: {threadId: "PRRT_kwDOSaWszM64qKDV"}) { thread { id isResolved } }
-  c: resolveReviewThread(input: {threadId: "PRRT_kwDOSaWszM64qKDe"}) { thread { id isResolved } }
-}
