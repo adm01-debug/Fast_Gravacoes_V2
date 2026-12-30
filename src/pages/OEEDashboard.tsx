@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Select,
@@ -19,11 +20,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   BarChart3,
-  Settings2,
-  Leaf,
-  Droplets,
-  Zap,
-  Sparkles
+  Settings2
 } from 'lucide-react';
 import { useOEE, WORLD_CLASS_OEE, getOEEColor } from '@/hooks/useOEE';
 import { OEEGaugeCard } from '@/components/oee/OEEGaugeCard';
@@ -102,35 +99,35 @@ export default function OEEDashboard() {
           </div>
         </div>
 
-        {/* AI Performance Insight Banner */}
-        <Card className="bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border-primary/20 relative overflow-hidden group">
-          <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
-            <Sparkles className="h-32 w-32 text-primary" />
-          </div>
-          <CardContent className="py-6 flex flex-col md:flex-row items-center gap-6">
-            <div className="flex-1 space-y-2">
-              <div className="flex items-center gap-2">
-                 <Badge className="bg-primary/20 text-primary border-primary/30 animate-pulse uppercase text-[10px] font-black">AI Insight</Badge>
-                 <h2 className="text-xl font-bold tracking-tight">OEE Consolidado: {data.overallOEE.toFixed(1)}%</h2>
-              </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                 Sua planta está operando <span className="text-primary font-bold">12% acima</span> do benchmark do último trimestre. 
-                 A técnica <span className="font-bold text-foreground">{data.byTechnique[0]?.techniqueName}</span> é o destaque com <span className="text-emerald-500 font-bold">{data.byTechnique[0]?.averageOEE}%</span> de eficiência global.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-3 bg-background/40 p-4 rounded-2xl border border-border/50 backdrop-blur-sm">
-              <div className="text-center px-4 border-r border-border/50">
-                 <p className="text-2xl font-black text-primary">{data.overallAvailability.toFixed(0)}%</p>
-                 <p className="text-[10px] font-bold text-muted-foreground uppercase">Disponib.</p>
-              </div>
-              <div className="text-center px-4 border-r border-border/50">
-                 <p className="text-2xl font-black text-blue-500">{data.overallPerformance.toFixed(0)}%</p>
-                 <p className="text-[10px] font-bold text-muted-foreground uppercase">Perform.</p>
-              </div>
-              <div className="text-center px-4">
-                 <p className="text-2xl font-black text-purple-500">{data.overallQuality.toFixed(0)}%</p>
-                 <p className="text-[10px] font-bold text-muted-foreground uppercase">Qualidade</p>
-              </div>
+        {/* OEE Formula Explanation */}
+        <Card className="bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 border-primary/20">
+          <CardContent className="py-4">
+            <div className="flex flex-wrap items-center justify-center gap-2 text-sm md:text-base">
+              <span className="font-medium">OEE =</span>
+              <Badge variant="outline" className="bg-success/10 border-success text-success">
+                Disponibilidade
+              </Badge>
+              <span>×</span>
+              <Badge variant="outline" className="bg-blue-500/10 border-blue-500 text-blue-500">
+                Performance
+              </Badge>
+              <span>×</span>
+              <Badge variant="outline" className="bg-purple-500/10 border-purple-500 text-purple-500">
+                Qualidade
+              </Badge>
+              <span>=</span>
+              <Badge 
+                className="text-lg font-bold"
+                style={{ 
+                  backgroundColor: getOEEColor(data.overallOEE),
+                  color: 'white'
+                }}
+              >
+                {data.overallOEE.toFixed(1)}%
+              </Badge>
+              {data.overallOEE >= WORLD_CLASS_OEE && (
+                <Award className="h-5 w-5 text-primary ml-2" />
+              )}
             </div>
           </CardContent>
         </Card>
@@ -236,22 +233,17 @@ export default function OEEDashboard() {
 
         {/* Tabs */}
         <Tabs defaultValue="trend" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-5 max-w-2xl">
+          <TabsList className="grid w-full grid-cols-4 max-w-lg">
             <TabsTrigger value="trend">Evolução</TabsTrigger>
             <TabsTrigger value="losses">Perdas</TabsTrigger>
             <TabsTrigger value="techniques">Técnicas</TabsTrigger>
             <TabsTrigger value="machines">Máquinas</TabsTrigger>
-            <TabsTrigger value="sustainability" className="text-emerald-600 flex items-center gap-1.5">
-              <Leaf className="h-3 w-3" />
-              Sustentabilidade
-            </TabsTrigger>
           </TabsList>
           
           <TabsContent value="trend">
             <OEETrendChart 
               data={data.trendData} 
               worldClassBenchmark={data.worldClassBenchmark} 
-              comparison={data.comparison}
             />
           </TabsContent>
           
@@ -273,79 +265,6 @@ export default function OEEDashboard() {
           
           <TabsContent value="machines">
             <OEEMachineTable machines={data.byMachine} />
-          </TabsContent>
-
-          <TabsContent value="sustainability" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Card className="bg-emerald-50/50 border-emerald-100">
-                <CardContent className="pt-6">
-                  <div className="flex flex-col items-center text-center space-y-2">
-                    <div className="p-3 bg-emerald-100 rounded-full text-emerald-600">
-                      <Leaf className="h-6 w-6" />
-                    </div>
-                    <h3 className="font-bold text-emerald-900">Resíduos Evitados</h3>
-                    <p className="text-3xl font-black text-emerald-600">{(data.overallQuality * 100).toFixed(0)} kg</p>
-                    <p className="text-xs text-emerald-700 font-medium">Estimativa de material salvo por alta qualidade</p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-blue-50/50 border-blue-100">
-                <CardContent className="pt-6">
-                  <div className="flex flex-col items-center text-center space-y-2">
-                    <div className="p-3 bg-blue-100 rounded-full text-blue-600">
-                      <Droplets className="h-6 w-6" />
-                    </div>
-                    <h3 className="font-bold text-blue-900">Otimização de Insumos</h3>
-                    <p className="text-3xl font-black text-blue-600">{(data.overallPerformance * 1.2).toFixed(1)}%</p>
-                    <p className="text-xs text-blue-700 font-medium">Economia de tintas/solventes por performance</p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-amber-50/50 border-amber-100">
-                <CardContent className="pt-6">
-                  <div className="flex flex-col items-center text-center space-y-2">
-                    <div className="p-3 bg-amber-100 rounded-full text-amber-600">
-                      <Zap className="h-6 w-6" />
-                    </div>
-                    <h3 className="font-bold text-amber-900">Eficiência Energética</h3>
-                    <p className="text-3xl font-black text-amber-600">{(data.overallAvailability * 0.9).toFixed(1)}%</p>
-                    <p className="text-xs text-amber-700 font-medium">Redução de tempo em idle (ociosidade)</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="p-2 bg-primary/10 rounded-lg text-primary">
-                    <BarChart3 className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-lg">Impacto Ambiental por Técnica</h3>
-                    <p className="text-xs text-muted-foreground">Redução de emissões e resíduos por tipo de processo</p>
-                  </div>
-                </div>
-                <div className="space-y-4">
-                  {data.byTechnique.map((tech) => (
-                    <div key={tech.techniqueId} className="space-y-2">
-                      <div className="flex justify-between text-sm">
-                        <span className="font-medium">{tech.techniqueName}</span>
-                        <span className="text-emerald-600 font-bold">Eco-Score: {(tech.averageOEE * 0.8 + 20).toFixed(0)}</span>
-                      </div>
-                      <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
-                        <div 
-                          className="h-full bg-emerald-500 transition-all" 
-                          style={{ width: `${tech.averageOEE}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
           </TabsContent>
         </Tabs>
 
