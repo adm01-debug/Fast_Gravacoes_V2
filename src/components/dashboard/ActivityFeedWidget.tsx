@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react';
-import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -46,17 +45,18 @@ export function ActivityFeedWidget() {
   const [events, setEvents] = useState<FeedEvent[]>([]);
   const eventsRef = useRef<FeedEvent[]>([]);
 
-  // Canal compartilhado (registry): antes cada montagem do widget abria um
-  // canal proprio em `jobs` sem filtro, e a tabela inteira era replicada para
-  // cada copia na tela. O registro deduplica por nome.
-  useRealtimeChannel(
-    'activity-feed',
-    [
-      { event: 'UPDATE', table: 'jobs' },
-      { event: 'INSERT', table: 'jobs' },
-    ],
-    (payload) => {
-      if (payload.eventType === 'UPDATE') {
+  useEffect(() => {
+    let isActive = true;
+
+    // Listen to real-time job changes
+    const channel = supabase
+      .channel('activity-feed')
+      .on('postgres_changes', {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'jobs',
+      }, (payload) => {
+        if (!isActive) return;
         const newJob = payload.new as Record<string, unknown>;
         const oldJob = payload.old as Record<string, unknown>;
 
@@ -86,10 +86,13 @@ export function ActivityFeedWidget() {
           eventsRef.current = [event, ...eventsRef.current].slice(0, 50);
           setEvents([...eventsRef.current]);
         }
-        return;
-      }
-
-      if (payload.eventType === 'INSERT') {
+      })
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'jobs',
+      }, (payload) => {
+        if (!isActive) return;
         const job = payload.new as Record<string, unknown>;
         const event: FeedEvent = {
           id: crypto.randomUUID(),
@@ -101,9 +104,14 @@ export function ActivityFeedWidget() {
         };
         eventsRef.current = [event, ...eventsRef.current].slice(0, 50);
         setEvents([...eventsRef.current]);
-      }
-    },
-  );
+      })
+      .subscribe();
+
+    return () => {
+      isActive = false;
+      supabase.removeChannel(channel);
+    };
+  }, []);
 
   return (
     <Card className="glass-card">

@@ -1,19 +1,10 @@
 import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { useSchedulingData } from '@/features/jobs';
 import { useBusinessConfig } from '@/features/admin';
 import { startOfDay, endOfDay, subDays, differenceInMinutes, parseISO, isWithinInterval, isValid } from 'date-fns';
 import { toZonedTime } from 'date-fns-tz';
 import { logger } from '@/lib/logger';
 import { calculateRealOEE } from '@/features/production/services/oeeCalculations';
-import { operatingWindowMinutes } from '@/lib/businessHours';
-import {
-  extrairConsumiveis,
-  niveisDeConsumiveis,
-  type ConsumableLike,
-  type StockItemLike,
-} from '@/features/production/lib/studioConsumables';
 
 const SP_TIMEZONE = 'America/Sao_Paulo';
 
@@ -186,46 +177,18 @@ export function getOEEColor(oee: number): string {
 
 export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, filters?: { machineId?: string; startDate?: Date; endDate?: Date; techniqueId?: string; shift?: string }) {
   const effectiveDaysBack = Math.max(daysBack + comparisonDaysBack, 60);
-  const { jobs, machines, techniques, isLoading: schedulingLoading, error } = useSchedulingData();
+  const { jobs, machines, techniques, isLoading: schedulingLoading } = useSchedulingData();
   const { getConfig, isLoading: configLoading } = useBusinessConfig();
   
-  // A.4.21 — fonte real dos consumíveis por estúdio: a ficha técnica de cada
-  // máquina diz o insumo recomendado e o estoque diz quanto resta. Antes daqui
-  // a lista vinha sempre vazia porque nenhuma consulta existia.
-  const { data: estoqueConsumiveis, isLoading: consumiveisLoading } = useQuery({
-    queryKey: ['oee-consumibles-stock'],
-    staleTime: 5 * 60 * 1000,
-    queryFn: async () => {
-      const [fichas, estoque] = await Promise.all([
-        supabase.from('technical_sheets').select('recommended_machine_id, technique_id, consumables'),
-        supabase.from('inventory_items').select('id, name, current_stock, min_stock_level').eq('is_active', true),
-      ]);
-      if (fichas.error) throw fichas.error;
-      if (estoque.error) throw estoque.error;
-      return {
-        porMaquina: new Map<string, ConsumableLike[]>(
-          (fichas.data ?? [])
-            .filter((f) => Boolean(f.recommended_machine_id))
-            .map((f) => [f.recommended_machine_id as string, extrairConsumiveis(f.consumables)]),
-        ),
-        porTecnica: new Map<string, ConsumableLike[]>(
-          (fichas.data ?? [])
-            .filter((f) => !f.recommended_machine_id)
-            .reduce<[string, ConsumableLike[]][]>((acc, f) => {
-              acc.push([f.technique_id as string, extrairConsumiveis(f.consumables)]);
-              return acc;
-            }, []),
-        ),
-        estoque: (estoque.data ?? []) as StockItemLike[],
-      };
-    },
-  });
-
-  const isLoading = schedulingLoading || configLoading || consumiveisLoading;
+  const isLoading = schedulingLoading || configLoading;
 
   const PLANNED_MINUTES_PER_DAY = useMemo(() => {
-    const hours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
-    return operatingWindowMinutes(hours);
+    const hours = getConfig('operating_hours', { start: '07:00', end: '18:00' });
+    const startParts = (hours.start || '07:00').split(':');
+    const endParts = (hours.end || '18:00').split(':');
+    const startMin = parseInt(startParts[0], 10) * 60 + parseInt(startParts[1], 10);
+    const endMin = parseInt(endParts[0], 10) * 60 + parseInt(endParts[1], 10);
+    return Math.max(60, endMin - startMin);
   }, [getConfig]);
 
   const data = useMemo<OEEData | null>(() => {
@@ -236,8 +199,8 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     const startDate = filters?.startDate || startOfDay(subDays(now, validDaysBack));
     const endDate = filters?.endDate || endOfDay(now);
 
-    const previousStartDate = startOfDay(subDays(startDate, comparisonDaysBack));
-    const previousEndDate = new Date(startOfDay(startDate).getTime() - 1);
+    const previousStartDate = startOfDay(subDays(startDate, daysBack));
+    const previousEndDate = startOfDay(startDate);
 
     const allRelevantJobs = jobs.filter(job => {
       if (filters?.machineId && job.machine_id !== filters.machineId) return false;
@@ -279,7 +242,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       const planned = Math.max(machineDays * plannedMinPerDay, estimated);
       const avail = planned > 0 ? Math.min(100, (actual / planned) * 100) : 100;
       const perf = actual > 0 ? Math.min(100, (estimated / actual) * 100) : 100;
-      const qual = produced > 0 ? Math.max(0, Math.min(100, ((produced - lost) / produced) * 100)) : 100;
+      const qual = produced > 0 ? Math.min(100, ((produced - lost) / produced) * 100) : 100;
       const oee = (avail / 100) * (perf / 100) * (qual / 100) * 100;
       return { oee, avail, perf, qual, actual, estimated, produced, lost, planned };
     };
@@ -315,7 +278,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         idealCycleMinutes: current.estimated,
         actualCycleMinutes: current.actual,
         totalPiecesProduced: current.produced,
-        goodPieces: Math.max(0, current.produced - current.lost),
+        goodPieces: current.produced - current.lost,
         lostPieces: current.lost,
         totalJobs: machineJobs.length,
         completedJobs: machineJobs.length,
@@ -383,31 +346,18 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       ).size || 1;
       const m = calculateMetrics(studioJobs, daysWithStudioJobs, PLANNED_MINUTES_PER_DAY);
 
-      // Health score = OEE real. Nao existe fonte de saude fisica por estudio
-      // (sem sensor nem nivel de desgaste de lampada/tinta/otica): antes era
-      // numero fixo por estudio; hoje e OEE, e a tela diz "OEE real" para nao
-      // vender ocupacao/tempo como saude da maquina. Consumiveis seguem vazios
-      // ate existir fonte real (inventory_items / machine_health_metrics).
+      // Derive health score from actual OEE data. There is no real
+      // consumable/wear-level data source (no sensor/inventory feed for
+      // lamp/ink/optics wear per studio) — previously this was overwritten
+      // with hardcoded per-studio literals presented as live status, which
+      // never changed regardless of actual machine condition. Left empty
+      // rather than fabricated; wire to a real source (inventory_items /
+      // machine_health_metrics) when one exists.
       const healthScore = Math.round(Math.max(0, Math.min(100, m.oee)));
       let maintenanceStatus: StudioOEE['maintenanceStatus'] = 'optimal';
       if (healthScore < 60) maintenanceStatus = 'critical';
       else if (healthScore < 80) maintenanceStatus = 'warning';
-      // Insumos das máquinas do estúdio, com nível calculado pelo estoque.
-      const consumables: StudioOEE['consumables'] = (() => {
-        const consumiveisDoEstudio: ConsumableLike[] = [];
-        for (const machine of machines) {
-          const techName = techniqueNameById.get(machine.technique_id ?? '') || '';
-          if (!studio.techniques.some((pattern) => techName.includes(pattern))) continue;
-          consumiveisDoEstudio.push(
-            ...(estoqueConsumiveis?.porMaquina.get(machine.id) ?? []),
-            ...(estoqueConsumiveis?.porTecnica.get(machine.technique_id ?? '') ?? []),
-          );
-        }
-        if (consumiveisDoEstudio.length === 0) return [];
-        return niveisDeConsumiveis(consumiveisDoEstudio, estoqueConsumiveis?.estoque ?? []).map(
-          ({ name, level }) => ({ name, level }),
-        );
-      })();
+      const consumables: StudioOEE['consumables'] = [];
 
       return {
         studioId: studio.id,
@@ -465,12 +415,6 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     const overallAvailability = globalOEE.availability;
     const overallPerformance = globalOEE.performance;
     const overallQuality = globalOEE.quality;
-
-    const prevMetrics = calculateMetrics(prevPeriodJobs, Math.max(1, comparisonDaysBack), PLANNED_MINUTES_PER_DAY);
-    const prevOEE = Math.round(prevMetrics.oee * 10) / 10;
-    const prevAvail = Math.round(prevMetrics.avail * 10) / 10;
-    const prevPerf = Math.round(prevMetrics.perf * 10) / 10;
-    const prevQual = Math.round(prevMetrics.qual * 10) / 10;
 
     // Group periodJobs by date for efficient trend calculation
     const jobsByDate = new Map<string, typeof periodJobs>();
@@ -567,23 +511,59 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       performanceLosses: 100 - overallPerformance,
       qualityLosses: 100 - overallQuality,
       byShift,
-      comparison: {
-        currentOEE: overallOEE,
-        previousOEE: prevOEE,
-        currentAvailability: overallAvailability,
-        previousAvailability: prevAvail,
-        currentPerformance: overallPerformance,
-        previousPerformance: prevPerf,
-        currentQuality: overallQuality,
-        previousQuality: prevQual,
-      }
+      comparison: (() => {
+        const prevMachinesWithData = Array.from(machineOEEMap.values()).filter(m => {
+          const pJobs = prevPeriodJobs.filter(j => j.machine_id === m.machineId);
+          return pJobs.length > 0;
+        });
+        const prevOEE = prevMachinesWithData.length > 0
+          ? prevMachinesWithData.reduce((s, m) => s + (m.previousOee ?? m.oee), 0) / prevMachinesWithData.length
+          : overallOEE;
+        const prevAvail = prevMachinesWithData.length > 0
+          ? byMachine.reduce((s, m) => {
+              const pJobs = prevPeriodJobs.filter(j => j.machine_id === m.machineId);
+              if (!pJobs.length) return s;
+              const pDays = new Set(pJobs.map(j => asStr(j.actual_end_time).slice(0, 10))).size || 1;
+              const pm = calculateMetrics(pJobs, pDays, PLANNED_MINUTES_PER_DAY);
+              return s + pm.avail;
+            }, 0) / Math.max(prevMachinesWithData.length, 1)
+          : overallAvailability;
+        const prevPerf = prevMachinesWithData.length > 0
+          ? byMachine.reduce((s, m) => {
+              const pJobs = prevPeriodJobs.filter(j => j.machine_id === m.machineId);
+              if (!pJobs.length) return s;
+              const pDays = new Set(pJobs.map(j => asStr(j.actual_end_time).slice(0, 10))).size || 1;
+              const pm = calculateMetrics(pJobs, pDays, PLANNED_MINUTES_PER_DAY);
+              return s + pm.perf;
+            }, 0) / Math.max(prevMachinesWithData.length, 1)
+          : overallPerformance;
+        const prevQual = prevMachinesWithData.length > 0
+          ? byMachine.reduce((s, m) => {
+              const pJobs = prevPeriodJobs.filter(j => j.machine_id === m.machineId);
+              if (!pJobs.length) return s;
+              const pDays = new Set(pJobs.map(j => asStr(j.actual_end_time).slice(0, 10))).size || 1;
+              const pm = calculateMetrics(pJobs, pDays, PLANNED_MINUTES_PER_DAY);
+              return s + pm.qual;
+            }, 0) / Math.max(prevMachinesWithData.length, 1)
+          : overallQuality;
+        return {
+          currentOEE: overallOEE,
+          previousOEE: Math.round(prevOEE * 10) / 10,
+          currentAvailability: overallAvailability,
+          previousAvailability: Math.round(prevAvail * 10) / 10,
+          currentPerformance: overallPerformance,
+          previousPerformance: Math.round(prevPerf * 10) / 10,
+          currentQuality: overallQuality,
+          previousQuality: Math.round(prevQual * 10) / 10,
+        };
+      })()
     };
-  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY, estoqueConsumiveis]);
+  }, [jobs, machines, techniques, effectiveDaysBack, daysBack, filters, PLANNED_MINUTES_PER_DAY]);
 
   const downloadReport = async (format: 'excel' | 'pdf' | 'csv') => {
     // Basic implementation
     logger.debug(`Downloading ${format} report`, undefined, 'useOEE');
   };
 
-  return { data, isLoading, error, downloadReport };
+  return { data, isLoading, downloadReport };
 }
