@@ -1,10 +1,8 @@
 import { PieChart as PieChartIcon, BarChart3 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, BarChart, Bar, XAxis, YAxis } from "@/lib/recharts";
-import { Eye, Play, Pause, CheckCircle2, RotateCcw, ScanFace } from "lucide-react";
-
+import { Eye, Play, Pause, CheckCircle2, RotateCcw } from "lucide-react";
 
 const actionConfig: Record<string, { label: string; icon: typeof Play }> = {
-  badge_checkin: { label: "Crachá lido", icon: ScanFace },
   view: { label: "Visualizou", icon: Eye },
   start: { label: "Iniciou", icon: Play },
   pause: { label: "Pausou", icon: Pause },
@@ -97,7 +95,6 @@ export function ScanHistoryCharts({ actionDistribution, dailyEvolution }: ScanHi
           </summary>
           <div className="overflow-x-auto px-3 pb-3">
             <table className="w-full text-[10px]">
-              <caption className="sr-only">Scans por data</caption>
               <thead>
                 <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Scans</th></tr>
               </thead>

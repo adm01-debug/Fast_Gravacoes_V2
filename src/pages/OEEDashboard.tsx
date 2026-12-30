@@ -1,11 +1,13 @@
 import { useState, Suspense, useMemo, memo, useCallback, useEffect } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,17 +24,28 @@ import {
 import {
   Activity,
   Clock,
+  Gauge,
+  Target,
   TrendingUp,
+  TrendingDown,
+  Award,
   AlertTriangle,
+  CheckCircle2,
   BarChart3,
   Shield,
+  ShieldCheck,
+  ZapOff,
   Settings2,
+  Leaf,
+  Droplets,
+  Zap,
   Sparkles,
   FileDown,
   ArrowRight,
   Calculator,
   Lightbulb,
   ArrowUpRight,
+  Play,
   FileSpreadsheet,
   FileText,
   LayoutDashboard,
@@ -42,13 +55,13 @@ import {
   RefreshCw,
   Pencil,
 } from 'lucide-react';
-import { useOEE, WORLD_CLASS_OEE, useOEEAlerts, useProductionLosses } from '@/features/production';
-import { OEE_LOSS_LABELS, largestLoss, oeeLosses } from '@/lib/oeeLosses';
+import { useOEE, WORLD_CLASS_OEE, getOEEColor, useOEEAlerts, useProductionLosses } from '@/features/production';
 import { useOEEDashboardFilters } from '@/features/analytics/hooks/useOEEDashboardFilters';
 import { useOverflowing } from '@/hooks/use-overflowing';
 import { exportOeeCsv, exportOeePdf } from '@/features/analytics/lib/oeeReportExport';
 import { STUDIOS, INDUSTRY_BENCHMARKS } from '@/features/analytics/constants/oee';
 import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
+import { Progress } from '@/components/ui/progress';
 import {
   OEEAuditPanel,
   OEEBenchmarkTooltip,
@@ -56,6 +69,9 @@ import {
   OEESimulatorPanel,
   OEEStudiosTab,
 } from '@/features/analytics';
+const OEEGaugeCard = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEGaugeCard').then(m => ({ default: m.OEEGaugeCard })));
+import { Skeleton } from '@/components/ui/skeleton';
+import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import { Button } from '@/components/ui/button';
@@ -64,7 +80,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Input } from '@/components/ui/input';
 import { useDashboardPresets, DashboardPreset } from '@/features/admin';
 import { useDashboardSettings } from '@/features/admin/hooks/useDashboardSettings';
-import { montarAnaliseOEE } from '@/features/production/lib/analiseOEE';
 
 /**
  * A.9.20: traduz as metas salvas em `business_config.kpi_thresholds` para a
@@ -99,6 +114,9 @@ const OEELossDrilldown = lazyWithRetry(() => import('@/features/analytics/compon
 const OEEShiftComparison = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEShiftComparison').then(m => ({ default: m.OEEShiftComparison })));
 const OEERecommendations = lazyWithRetry(() => import('@/features/analytics/components/oee/OEERecommendations').then(m => ({ default: m.OEERecommendations })));
 const OEERankingGap = lazyWithRetry(() => import('@/features/analytics/components/oee/OEERankingGap').then(m => ({ default: m.OEERankingGap })));
+const StudioEfficiencyGrid = lazyWithRetry(() => import('@/features/analytics/components/oee/StudioEfficiencyGrid').then(m => ({ default: m.StudioEfficiencyGrid })));
+const MaterialEfficiencyChart = lazyWithRetry(() => import('@/features/analytics/components/oee/MaterialEfficiencyChart').then(m => ({ default: m.MaterialEfficiencyChart })));
+const StudioHealthMonitor = lazyWithRetry(() => import('@/features/analytics/components/oee/StudioHealthMonitor').then(m => ({ default: m.StudioHealthMonitor })));
 const HyperInsights = lazyWithRetry(() => import('@/features/analytics/components/oee/HyperInsights').then(m => ({ default: m.HyperInsights })));
 
 
@@ -166,10 +184,10 @@ function PresetsSalvos({ presets, onApply, onDelete, onRename }: PresetsSalvosPr
             ) : (
               <span role="button" tabIndex={0} aria-label={`Aplicar preset ${preset.name}`} className="text-xs font-medium truncate flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => onApply(preset)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onApply(preset); } }}>{preset.name}</span>
             )}
-            <Button variant="ghost" size="icon" aria-label={`Renomear preset ${preset.name}`} onClick={() => { setEditandoId(preset.id); setNomeEditado(preset.name); }}>
+            <Button variant="ghost" size="icon" aria-label={`Renomear preset ${preset.name}`} className="h-6 w-6" onClick={() => { setEditandoId(preset.id); setNomeEditado(preset.name); }}>
               <Pencil className="h-3 w-3" />
             </Button>
-            <Button variant="ghost" size="icon" aria-label={`Excluir preset ${preset.name}`} className="text-destructive" onClick={() => onDelete(preset.id)}>
+            <Button variant="ghost" size="icon" aria-label={`Excluir preset ${preset.name}`} className="h-6 w-6 text-destructive" onClick={() => onDelete(preset.id)}>
               <Trash2 className="h-3 w-3" />
             </Button>
           </div>
@@ -178,7 +196,6 @@ function PresetsSalvos({ presets, onApply, onDelete, onRename }: PresetsSalvosPr
     </div>
   );
 }
-
 
 const OEEDashboard = memo(function OEEDashboard() {
   usePageTitle("OEE Dashboard | FAST GRAVAÇÕES", { "description": "Análise de Eficiência Global dos Equipamentos (OEE) e indicadores de performance industrial." });
@@ -199,6 +216,7 @@ const OEEDashboard = memo(function OEEDashboard() {
   const [simValues, setSimValues] = useState({ availability: 85, performance: 90, quality: 98 });
   const [presetName, setPresetName] = useState('');
   const { presets, savePreset, deletePreset, updatePreset } = useDashboardPresets('oee');
+  const [showConfig, setShowSimulatorLocal] = useState(false);
   const [showAudit, setShowAudit] = useState(false);
   // A.9.11: o registro de parada da máquina só existia dentro do perfil da
   // máquina; no painel de OEE não havia como apontar uma parada não planejada.
@@ -231,7 +249,7 @@ const OEEDashboard = memo(function OEEDashboard() {
     : currentBenchmark;
 
   const { data, isLoading, error: oeeError, downloadReport } = useOEE(parseInt(period, 10), 30, oeeFilters);
-  const { losses } = useProductionLosses(undefined, lossFilters);
+  const { losses, isLoading: lossesLoading } = useProductionLosses(undefined, lossFilters);
 
   const applyPreset = (preset: DashboardPreset) => {
     const p = preset as unknown as OEEPreset;
@@ -307,18 +325,6 @@ const OEEDashboard = memo(function OEEDashboard() {
   const machinesAtWorldClass = useMemo(() => data?.byMachine.filter(m => m.oee >= WORLD_CLASS_OEE).length ?? 0, [data?.byMachine]);
   const machinesBelowTarget = useMemo(() => data?.byMachine.filter(m => m.oee < 65 && m.totalJobs > 0).length ?? 0, [data?.byMachine]);
   const activeMachinesCount = useMemo(() => data?.byMachine.filter(m => m.totalJobs > 0).length ?? 0, [data?.byMachine]);
-  // Heatmap: os cartoes de "Residuos Evitados", "Otimizacao" e "Eficiencia
-  // Energetica" multiplicavam componentes do OEE por 100/1,2/0,9 e inventavam
-  // quilos e percentuais. Agora mostram a perda real de cada componente.
-  const perdas = useMemo(() => oeeLosses({
-    overallAvailability: data?.overallAvailability ?? 0,
-    overallPerformance: data?.overallPerformance ?? 0,
-    overallQuality: data?.overallQuality ?? 0,
-    availabilityLosses: data?.availabilityLosses,
-    performanceLosses: data?.performanceLosses,
-    qualityLosses: data?.qualityLosses,
-  }), [data]);
-  const maiorPerda = largestLoss(perdas);
 
   // Etapa 267: falha de leitura caía no bloco de "sem dado", escondendo o erro de rede.
   if (oeeError) {
@@ -401,7 +407,7 @@ const OEEDashboard = memo(function OEEDashboard() {
               </PopoverTrigger>
               <PopoverContent className="w-80 p-4">
                 <div className="space-y-4">
-                  <h2 className="font-bold text-sm">Presets do Dashboard</h2>
+                  <h4 className="font-bold text-sm">Presets do Dashboard</h4>
                   <div className="flex gap-2">
                     <Input 
                       placeholder="Nome do preset..." 
@@ -523,25 +529,27 @@ const OEEDashboard = memo(function OEEDashboard() {
           <CardContent className="py-6 flex flex-col md:flex-row items-center gap-6">
             <div className="flex-1 space-y-2">
               <div className="flex items-center gap-2">
-                 <Badge className="bg-primary/20 text-primary border-primary/30 uppercase text-[10px] font-black">Análise OEE</Badge>
-                 <h2 className="text-xl font-bold tracking-tight">Análise Preditiva FAST - {data.hasOEEData ? `${data.overallOEE.toFixed(1)}%` : '—'}</h2>
+                 <Badge className="bg-primary/20 text-primary border-primary/30 animate-pulse uppercase text-[10px] font-black">Studio Intelligence</Badge>
+                 <h2 className="text-xl font-bold tracking-tight">Análise Preditiva FAST - {data.overallOEE.toFixed(1)}%</h2>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                {montarAnaliseOEE(data, metaEfetiva.target)}
+                {data.overallOEE >= 85 
+                  ? "Sua operação atingiu o nível de excelência industrial. A sincronia entre Studios e Materiais está otimizada." 
+                  : `Detectamos gargalos no Studio ${data.byStudio[0]?.studioName || 'Principal'}. A performance com ${data.byMaterial[0]?.material || 'materiais variados'} pode ser melhorada em ${(85 - data.overallOEE).toFixed(1)}% para atingir a meta global.`}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3 bg-background/40 p-4 rounded-2xl border border-border/50 backdrop-blur-sm">
               <div className="text-center px-4 border-r border-border/50">
-                 <p className="text-2xl font-black text-primary">{data.hasOEEData ? `${data.overallAvailability.toFixed(0)}%` : '—'}</p>
+                 <p className="text-2xl font-black text-primary">{data.overallAvailability.toFixed(0)}%</p>
                  <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('oee.availabilityShort', 'Disponib.')}</p>
               </div>
               <div className="text-center px-4 border-r border-border/50">
-                 <p className="text-2xl font-black text-indicator-info">{data.hasOEEData ? `${data.overallPerformance.toFixed(0)}%` : '—'}</p>
+                 <p className="text-2xl font-black text-indicator-info">{data.overallPerformance.toFixed(0)}%</p>
                  <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('oee.performanceShort', 'Perform.')}</p>
               </div>
               <div className="text-center px-4">
-                 <p className="text-2xl font-black text-accent-purple">{data.hasOEEData ? `${data.overallQuality.toFixed(0)}%` : '—'}</p>
+                 <p className="text-2xl font-black text-accent-purple">{data.overallQuality.toFixed(0)}%</p>
                  <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('common.quality', 'Qualidade')}</p>
               </div>
             </div>
@@ -706,22 +714,9 @@ const OEEDashboard = memo(function OEEDashboard() {
             <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEETrendChart data={data.trendData} worldClassBenchmark={data.worldClassBenchmark} comparison={data.comparison} /></Suspense></SectionErrorBoundary>
             <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEEHeatmap data={data.heatmapData} /></Suspense></SectionErrorBoundary>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {([
-                ['availability', perdas.availability, data.overallAvailability, 'bg-destructive/5 border-destructive/20', 'text-destructive'],
-                ['performance', perdas.performance, data.overallPerformance, 'bg-warning/5 border-warning/20', 'text-warning'],
-                ['quality', perdas.quality, data.overallQuality, 'bg-indicator-info/5 border-indicator-info/20', 'text-indicator-info'],
-              ] as const).map(([chave, perda, medido, borda, cor]) => (
-                <Card key={chave} className={borda}>
-                  <CardContent className="pt-6">
-                    <h3 className="font-bold text-sm">Perda de {OEE_LOSS_LABELS[chave]}</h3>
-                    <p className={`text-3xl font-black ${cor}`}>{perda.toFixed(1)} pp</p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Medido {medido.toFixed(1)}% no período.
-                      {maiorPerda === chave ? ' Maior perda do período.' : ''}
-                    </p>
-                  </CardContent>
-                </Card>
-              ))}
+              <Card className="bg-success/5 border-success/20"><CardContent className="pt-6"><h3 className="font-bold">Resíduos Evitados</h3><p className="text-3xl font-black text-success">{(data.overallQuality * 100).toFixed(0)} kg</p></CardContent></Card>
+              <Card className="bg-indicator-info/5 border-indicator-info/20"><CardContent className="pt-6"><h3 className="font-bold">Otimização</h3><p className="text-3xl font-black text-indicator-info">{(data.overallPerformance * 1.2).toFixed(1)}%</p></CardContent></Card>
+              <Card className="bg-warning/5 border-warning/20"><CardContent className="pt-6"><h3 className="font-bold">Eficiência Energética</h3><p className="text-3xl font-black text-warning">{(data.overallAvailability * 0.9).toFixed(1)}%</p></CardContent></Card>
             </div>
           </TabsContent>
           

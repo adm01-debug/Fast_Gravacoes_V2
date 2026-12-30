@@ -82,8 +82,8 @@ describe('useWebhookLogs', () => {
     mocks.estado.linhas = [
       {
         id: 'w1',
-        source: 'external_system',
-        event: 'job.updated',
+        source: 'bitrix24',
+        event: 'deal.update',
         payload: { id: 7 },
         status_code: null,
         error_message: null,
@@ -91,7 +91,7 @@ describe('useWebhookLogs', () => {
       },
     ];
     mocks.estado.total = 25;
-    mocks.estado.fontes = [{ source: 'stripe' }, { source: 'external_system' }, { source: 'external_system' }];
+    mocks.estado.fontes = [{ source: 'stripe' }, { source: 'bitrix24' }, { source: 'bitrix24' }];
 
     const { result } = renderHook(() => useWebhookLogs(), { wrapper: wrapper() });
 
@@ -99,7 +99,7 @@ describe('useWebhookLogs', () => {
     expect(result.current.total).toBe(25);
     expect(result.current.totalPaginas).toBe(2);
     expect(result.current.podeLer).toBe(true);
-    await waitFor(() => expect(result.current.fontes).toEqual(['external_system', 'stripe']));
+    await waitFor(() => expect(result.current.fontes).toEqual(['bitrix24', 'stripe']));
     expect(mocks.chamadas.ranges[0]).toEqual([0, 19]);
   });
 
@@ -107,14 +107,14 @@ describe('useWebhookLogs', () => {
     mocks.estado.total = 100;
 
     const { result } = renderHook(
-      () => useWebhookLogs({ source: 'external_system', de: '2026-12-01', ate: '2026-12-05', pagina: 2 }),
+      () => useWebhookLogs({ source: 'bitrix24', de: '2026-12-01', ate: '2026-12-05', pagina: 2 }),
       { wrapper: wrapper() },
     );
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(mocks.chamadas.filtros).toEqual([
-      ['eq', 'source', 'external_system'],
+      ['eq', 'source', 'bitrix24'],
       ['gte', 'created_at', new Date('2026-12-01T00:00:00.000').toISOString()],
       ['lte', 'created_at', new Date('2026-12-05T23:59:59.999').toISOString()],
     ]);
@@ -123,7 +123,7 @@ describe('useWebhookLogs', () => {
 
   it('nao consulta e marca sem permissao quando a policy nao alcanca o papel', async () => {
     mocks.rbac.mockReturnValue({ isManager: false, isAdmin: false, isLoading: false });
-    mocks.estado.linhas = [{ id: 'w1', source: 'external_system', event: 'job.updated' }];
+    mocks.estado.linhas = [{ id: 'w1', source: 'bitrix24', event: 'deal.update' }];
     mocks.estado.total = 1;
 
     const { result } = renderHook(() => useWebhookLogs(), { wrapper: wrapper() });
