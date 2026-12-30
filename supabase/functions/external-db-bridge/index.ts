@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-import { authenticate, requireRole } from "../_shared/auth.ts";
+import { authenticate, requireElevatedAal2 } from "../_shared/auth.ts";
 import { isWriteAllowedForRoles, validateBridgeRequest } from "./policy.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 // Logica pura num modulo proprio para ser testavel: index.ts chama Deno.serve
@@ -81,7 +81,7 @@ if (import.meta.main) {
       // Este bridge roda com service-role (bypass de RLS) — restrito a
       // admin/manager. Contrato preservado; elevacao para AAL2 fica como
       // evolucao futura do plano-mestre.
-      const forbidden = requireRole(auth.ctx, ["admin", "manager"], { requestId, corsHeaders: cors });
+      const forbidden = requireElevatedAal2(auth.ctx, { requestId, corsHeaders: cors }, ["admin", "manager"]);
       if (forbidden) {
         log.warn("guard.rejected", { roles: auth.ctx.roles });
         return forbidden;

@@ -85,16 +85,9 @@ CREATE POLICY "Apenas administradores gerenciam flags"
   ON public.feature_flags
   FOR ALL
   TO authenticated
-  USING ((has_role((SELECT auth.uid()), 'manager') OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)))
-  WITH CHECK ((has_role((SELECT auth.uid()), 'manager') OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)));
+  USING (public.has_role((SELECT auth.uid()), 'manager') OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role))
+  WITH CHECK (public.has_role((SELECT auth.uid()), 'manager') OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role));
 
--- gamification_settings :: Coordinators can manage gamification settings
-DROP POLICY IF EXISTS "Coordinators can manage gamification settings" ON public.gamification_settings;
-CREATE POLICY "Coordinators can manage gamification settings"
-  ON public.gamification_settings
-  FOR ALL
-    USING ((has_role((SELECT auth.uid()), 'coordinator') OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)))
-    WITH CHECK ((has_role((SELECT auth.uid()), 'coordinator') OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)));
 
 -- ip_allowlist :: Coordinators can manage IP allowlist
 DROP POLICY IF EXISTS "Coordinators can manage IP allowlist" ON public.ip_allowlist;
@@ -209,7 +202,7 @@ DROP POLICY IF EXISTS "Coordinators can manage operator skills" ON public.operat
 CREATE POLICY "Coordinators can manage operator skills"
   ON public.operator_skills
   FOR ALL
-  USING ((has_role((SELECT auth.uid()), 'coordinator') OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)));
+  USING (public.has_role((SELECT auth.uid()), 'coordinator') OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role));
 
 -- operator_status_audit :: Coordinators can insert operator audit logs
 DROP POLICY IF EXISTS "Coordinators can insert operator audit logs" ON public.operator_status_audit;
@@ -273,14 +266,6 @@ CREATE POLICY "Operators can update their handovers"
       (has_role((SELECT auth.uid()), 'coordinator'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role))
     );
 
--- shipment_costs :: Coordinators and managers can manage shipment costs
-DROP POLICY IF EXISTS "Coordinators and managers can manage shipment costs" ON public.shipment_costs;
-CREATE POLICY "Coordinators and managers can manage shipment costs"
-  ON public.shipment_costs
-  FOR ALL 
-  TO authenticated 
-  USING ((has_role((SELECT auth.uid()), 'coordinator'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)) OR (has_role((SELECT auth.uid()), 'manager'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)))
-  WITH CHECK ((has_role((SELECT auth.uid()), 'coordinator'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)) OR (has_role((SELECT auth.uid()), 'manager'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)));
 
 -- spc_control_parameters :: Coordinators can manage SPC parameters
 DROP POLICY IF EXISTS "Coordinators can manage SPC parameters" ON public.spc_control_parameters;
@@ -291,10 +276,9 @@ CREATE POLICY "Coordinators can manage SPC parameters"
     WITH CHECK ((has_role((SELECT auth.uid()), 'coordinator'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)) OR (has_role((SELECT auth.uid()), 'manager'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)));
 
 -- storage :: Coordinators can update technical documents
-DROP POLICY IF EXISTS "Coordinators can update technical documents" ON public.storage;
-CREATE POLICY "Coordinators can update technical documents"
-  ON public.storage
-  .objects FOR UPDATE TO authenticated USING (bucket_id = 'technical-documents' AND ((has_role((SELECT auth.uid()), 'coordinator') OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)) OR (has_role((SELECT auth.uid()), 'manager') OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role))));
+DROP POLICY IF EXISTS "Coordinators can update technical documents" ON storage.objects;
+CREATE POLICY "Coordinators can update technical documents" ON storage.objects FOR UPDATE TO authenticated
+  USING (bucket_id = 'technical-documents' AND (public.has_role((SELECT auth.uid()), 'coordinator') OR public.has_role((SELECT auth.uid()), 'manager') OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)));
 
 -- technical_documents :: Coordinators can manage documents
 DROP POLICY IF EXISTS "Coordinators can manage documents" ON public.technical_documents;
@@ -327,7 +311,7 @@ DROP POLICY IF EXISTS "Versions can be inserted by coordinators" ON public.techn
 CREATE POLICY "Versions can be inserted by coordinators"
   ON public.technical_sheet_versions
   FOR INSERT 
-  WITH CHECK ((has_role((SELECT auth.uid()), 'coordinator') OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)));
+  WITH CHECK (public.has_role((SELECT auth.uid()), 'coordinator') OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role));
 
 -- technical_sheets :: Coordinators can manage technical sheets
 DROP POLICY IF EXISTS "Coordinators can manage technical sheets" ON public.technical_sheets;
@@ -349,5 +333,5 @@ CREATE POLICY "Coordinators can manage operator roles"
   ON public.user_roles
   FOR ALL
     TO authenticated
-    USING ((has_role((SELECT auth.uid()), 'coordinator'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)) AND role = 'operator'::app_role)
-    WITH CHECK ((has_role((SELECT auth.uid()), 'coordinator'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)) AND role = 'operator'::app_role);
+    USING (((public.has_role((SELECT auth.uid()), 'coordinator'::app_role) AND role = 'operator'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)))
+    WITH CHECK (((public.has_role((SELECT auth.uid()), 'coordinator'::app_role) AND role = 'operator'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)));
