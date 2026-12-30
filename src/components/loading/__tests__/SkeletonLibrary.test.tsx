@@ -1,6 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, act } from '@testing-library/react';
-import { screen } from '@testing-library/dom';
+import { render, screen, act } from '@testing-library/react';
 import {
   Shimmer,
   StatsCardSkeleton,

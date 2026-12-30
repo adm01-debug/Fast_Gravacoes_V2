@@ -1,5 +1,4 @@
-import { render } from '@testing-library/react';
-import { screen } from '@testing-library/dom';
+import { render, screen } from '@testing-library/react';
 import { BIStatCard } from '../BIStatCard';
 import { describe, it, expect } from 'vitest';
 import { Activity } from 'lucide-react';
