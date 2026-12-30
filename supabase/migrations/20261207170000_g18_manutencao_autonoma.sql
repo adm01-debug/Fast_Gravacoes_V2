@@ -97,6 +97,11 @@ GRANT ALL ON public.autonomous_checklist_templates TO service_role;
 GRANT ALL ON public.autonomous_maintenance_checks TO service_role;
 
 -- 5. RLS
+--    NOTA: o enum app_role tem exatamente coordinator/operator/manager/admin
+--    (conferido em src/integrations/supabase/types.ts:6638, gerado do banco).
+--    Um valor 'technician' nao existe — referencia-lo faria a migration
+--    quebrar inteira no db push. Os papeis operacionais sao operator e
+--    coordinator, que a policy abaixo ja cobre.
 ALTER TABLE public.autonomous_checklist_templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.autonomous_maintenance_checks ENABLE ROW LEVEL SECURITY;
 
@@ -106,7 +111,6 @@ CREATE POLICY "Leitura de modelos de checklist autonomo" ON public.autonomous_ch
   AS PERMISSIVE FOR SELECT TO authenticated
   USING (
     app_private.has_role((SELECT auth.uid()), 'operator'::app_role)
-    OR app_private.has_role((SELECT auth.uid()), 'technician'::app_role)
     OR app_private.has_role((SELECT auth.uid()), 'coordinator'::app_role)
     OR app_private.has_role((SELECT auth.uid()), 'manager'::app_role)
     OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)
@@ -141,7 +145,6 @@ CREATE POLICY "Operador ve os proprios registros autonomos" ON public.autonomous
   AS PERMISSIVE FOR SELECT TO authenticated
   USING (
     operator_id = (SELECT auth.uid())
-    OR app_private.has_role((SELECT auth.uid()), 'technician'::app_role)
     OR app_private.has_role((SELECT auth.uid()), 'coordinator'::app_role)
     OR app_private.has_role((SELECT auth.uid()), 'manager'::app_role)
     OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)

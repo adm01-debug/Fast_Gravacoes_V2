@@ -26,8 +26,9 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /**
  * Tabelas assinadas pelo app e que NAO devem estar na publicacao, com o motivo.
  * Cada entrada aqui e uma decisao registrada, nao uma lista para ir crescendo.
- * Hoje nao ha nenhuma: as 24 assinaturas do app estao publicadas (etapa 041 +
- * 20261130093000). Toda entrada precisa de um motivo curto e verificavel.
+ * Hoje nao ha nenhuma: as 30 assinaturas do app estao publicadas (etapa 041,
+ * 20261130093000 e o complemento de inventario/logistica, 20261208050000).
+ * Toda entrada precisa de um motivo curto e verificavel.
  */
 export const ISENTAS = new Map();
 
@@ -38,6 +39,41 @@ export const ISENTAS = new Map();
 export const PUBLICADAS_ANTES_DA_ETAPA_041 = ['blocked_ips', 'packaging_tasks', 'password_reset_requests', 'security_events'];
 
 const REGEX_TABELA = /table:\s*['"]([a-z0-9_]+)['"]/g;
+
+/**
+ * Tabelas que as migrations colocam na publicacao `supabase_realtime`.
+ *
+ * Olhar so a migration da etapa 041 ficou para tras: inventario e logistica
+ * passaram a assinar 6 tabelas depois dela (20261208050000). Aqui o conjunto e
+ * a UNIAO de tudo que as migrations publicam — literal
+ * (`ALTER PUBLICATION supabase_realtime ADD TABLE public.x`) ou pelo bloco
+ * dinamico da etapa 041 (`%I` + `ARRAY[...]`).
+ */
+export function tabelasPublicadasPorMigrations(raiz = RAIZ) {
+  const dir = join(raiz, 'supabase', 'migrations');
+  const publicadas = new Set(PUBLICADAS_ANTES_DA_ETAPA_041);
+
+  const arquivos = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
+  for (const arquivo of arquivos) {
+    const texto = readFileSync(join(dir, arquivo), 'utf8');
+
+    for (const m of texto.matchAll(
+      /ALTER\s+PUBLICATION\s+supabase_realtime\s+ADD\s+TABLE\s+(?:public\.)?["']?([a-z0-9_]+)["']?/gi,
+    )) {
+      publicadas.add(m[1]);
+    }
+
+    if (!/ALTER\s+PUBLICATION\s+supabase_realtime\s+ADD\s+TABLE\s+(?:public\.)?%I/i.test(texto)) continue;
+
+    // `EXECUTE format('ALTER PUBLICATION ... ADD TABLE public.%I', t)` sobre uma
+    // lista `tabelas text[] := ARRAY[...]`.
+    const bloco = /tabelas\s+text\[\]\s*:=\s*ARRAY\[([\s\S]*?)\]/i.exec(texto);
+    if (!bloco) continue;
+    for (const m of bloco[1].matchAll(/'([a-z0-9_]+)'/g)) publicadas.add(m[1]);
+  }
+
+  return [...publicadas].sort();
+}
 
 /** Lista as tabelas que o codigo do app assina. */
 export function tabelasAssinadas(raiz = RAIZ) {
