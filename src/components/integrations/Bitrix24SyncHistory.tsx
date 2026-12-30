@@ -51,13 +51,7 @@ export const Bitrix24SyncHistory = () => {
         throw new Error(payload?.error || `Falha ao carregar o histórico (HTTP ${response.status})`);
       }
 
-      // Guarda trazida da #564: um 200 com corpo fora do contrato (ex. `{ ok: true }`)
-      // também não é "nenhuma sincronização" — é a integração respondendo errado.
-      if (!Array.isArray(payload?.history)) {
-        throw new Error('A integração não devolveu a lista de sincronizações.');
-      }
-
-      return payload.history;
+      return payload?.history ?? [];
     },
     refetchInterval: 30000
   });
@@ -314,29 +308,6 @@ export const Bitrix24SyncHistory = () => {
                 </BarChart>
               </ResponsiveContainer>
             </ChartContainer>
-        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-            Ver dados em tabela
-          </summary>
-          <div className="overflow-x-auto px-3 pb-3">
-            <table className="w-full text-[10px]">
-              <thead>
-                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Sucesso</th><th scope="col" className="py-1 text-right">Parcial</th><th scope="col" className="py-1 text-right">Erro</th></tr>
-              </thead>
-              <tbody>
-              {(dailyChartData || []).map((d, i) => (
-                <tr key={`tab-${i}`} className="border-t border-white/5">
-                  <th scope="row" className="py-1 text-left font-bold">{d.label}</th>
-                <td className="py-1 text-right">{d.success}</td>
-                <td className="py-1 text-right">{d.partial}</td>
-                <td className="py-1 text-right">{d.error}</td>
-                </tr>
-              ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
           </div>
         )}
 
@@ -347,10 +318,6 @@ export const Bitrix24SyncHistory = () => {
             <AlertCircle className="h-4 w-4 text-red-400 mx-auto mb-2" />
             <p className="text-sm font-medium text-red-400">
               Não foi possível carregar o histórico de sincronização.
-            </p>
-            <p className="mt-1 text-xs text-red-400/90">
-              Falha ao carregar o histórico de sincronização do Bitrix24 — a integração está
-              indisponível agora, o que não significa que nunca houve sincronização.
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {error instanceof Error ? error.message : 'Erro desconhecido na integração Bitrix24.'}
