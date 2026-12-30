@@ -1,4 +1,4 @@
-import { AlertTriangle, Clock, AlertCircle, Calendar, Settings2, Sparkles, ListTodo } from 'lucide-react';
+import { AlertTriangle, Clock, AlertCircle, Calendar, Settings2, Sparkles, ListTodo, Check, X } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -8,8 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { cn } from '@/lib/utils';
 import { format, formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { useJobs, useMachines } from '@/hooks/useJobs';
 import { useMemo, useState } from 'react';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 
@@ -24,8 +24,7 @@ interface Alert {
 }
 
 export function AlertsWidget() {
-  const { data: jobs = [], refetch } = useJobs();
-  const { data: machines = [] } = useMachines();
+  const { jobs, machines, refetchJobs: refetch } = useSchedulingData();
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const [scheduleDate, setScheduleDate] = useState('');
@@ -253,6 +252,47 @@ export function AlertsWidget() {
       .sort((a, b) => a.startMinutes - b.startMinutes);
   }, [selectedMachineId, scheduleDate, jobs]);
 
+  // Calculate free time slots for the selected machine
+  const freeSlots = useMemo(() => {
+    if (!selectedMachineId || !scheduleDate) return [];
+    
+    const WORK_START = 7 * 60;  // 07:00
+    const WORK_END = 20 * 60;   // 20:00
+    const MIN_SLOT_DURATION = 15; // Minimum slot to show (15 min)
+    
+    const slots: { start: string; end: string; duration: number }[] = [];
+    let currentTime = WORK_START;
+    
+    for (const job of machineScheduledJobs) {
+      if (job.startMinutes > currentTime) {
+        const gapDuration = job.startMinutes - currentTime;
+        if (gapDuration >= MIN_SLOT_DURATION) {
+          slots.push({
+            start: `${String(Math.floor(currentTime / 60)).padStart(2, '0')}:${String(currentTime % 60).padStart(2, '0')}`,
+            end: `${String(Math.floor(job.startMinutes / 60)).padStart(2, '0')}:${String(job.startMinutes % 60).padStart(2, '0')}`,
+            duration: gapDuration,
+          });
+        }
+      }
+      currentTime = Math.max(currentTime, job.startMinutes + job.estimated_duration);
+    }
+    
+    // Check remaining time until end of day
+    if (currentTime < WORK_END) {
+      const remainingDuration = WORK_END - currentTime;
+      if (remainingDuration >= MIN_SLOT_DURATION) {
+        slots.push({
+          start: `${String(Math.floor(currentTime / 60)).padStart(2, '0')}:${String(currentTime % 60).padStart(2, '0')}`,
+          end: '20:00',
+          duration: remainingDuration,
+        });
+      }
+    }
+    
+    // Sort by duration (largest first) for easier selection
+    return slots.sort((a, b) => b.duration - a.duration);
+  }, [selectedMachineId, scheduleDate, machineScheduledJobs]);
+
   // Detect conflicts for the selected date/time/machine
   const conflicts = useMemo(() => {
     if (!selectedJob || !scheduleDate || !startTime) return [];
@@ -340,14 +380,14 @@ export function AlertsWidget() {
     <>
       <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.15s]">
         <CardHeader className="pb-2">
-          <CardTitle className="text-lg font-display flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-status-delayed/20 flex items-center justify-center animate-glow-pulse">
-              <AlertTriangle className="w-4 h-4 text-status-delayed" />
+          <CardTitle className="text-base sm:text-lg font-display flex items-center gap-2">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-status-delayed/20 flex items-center justify-center animate-glow-pulse">
+              <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-status-delayed" />
             </div>
-            <span className="gradient-text">Alertas</span>
+            <span className="gradient-text text-sm sm:text-base">Alertas</span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="space-y-2 sm:space-y-3">
           {alerts.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-4">Nenhum alerta no momento</p>
           ) : (
@@ -359,27 +399,27 @@ export function AlertsWidget() {
                   key={alert.id}
                   onClick={() => handleAlertClick(alert)}
                   className={cn(
-                    "flex items-start gap-3 p-3 rounded-lg bg-secondary/50 hover:bg-secondary/80 transition-all cursor-pointer border border-border/20",
+                    "flex items-start gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-secondary/50 hover:bg-secondary/80 transition-all cursor-pointer border border-border/20",
                     "hover:-translate-x-1 hover:border-primary/30",
                     alert.canSchedule && "group"
                   )}
                 >
                   <div className={cn(
-                    'w-8 h-8 rounded-lg flex items-center justify-center shrink-0',
+                    'w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0',
                     alertColors[alert.type]
                   )}>
-                    <Icon className="w-4 h-4" />
+                    <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-foreground">{alert.title}</p>
-                    <p className="text-xs text-muted-foreground truncate">{alert.description}</p>
-                    <p className="text-xs text-muted-foreground mt-1">
+                    <p className="text-xs sm:text-sm font-medium text-foreground">{alert.title}</p>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground truncate">{alert.description}</p>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground mt-1">
                       {formatDistanceToNow(alert.time, { addSuffix: true, locale: ptBR })}
                     </p>
                   </div>
                   {alert.canSchedule && (
                     <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Calendar className="w-4 h-4 text-primary" />
+                      <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary" />
                     </div>
                   )}
                 </div>
@@ -457,47 +497,61 @@ export function AlertsWidget() {
 
                 <div className="space-y-2">
                   <Label htmlFor="machine-select">Máquina</Label>
-                  <Select value={selectedMachineId} onValueChange={setSelectedMachineId}>
-                    <SelectTrigger id="machine-select">
-                      <SelectValue placeholder="Selecione uma máquina (opcional)" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableMachines.length === 0 ? (
-                        <div className="p-2 text-sm text-muted-foreground text-center">
-                          Nenhuma máquina disponível para esta técnica
-                        </div>
-                      ) : (
-                        availableMachines.map(machine => {
-                          const occ = machineOccupancy[machine.id] || { percentage: 0, jobCount: 0, occupiedMinutes: 0 };
-                          const occColor = occ.percentage >= 80 ? 'bg-destructive' : 
-                                          occ.percentage >= 50 ? 'bg-status-delayed' : 
-                                          'bg-status-ready';
-                          
-                          return (
-                            <SelectItem key={machine.id} value={machine.id}>
-                              <div className="flex items-center justify-between gap-3 w-full">
-                                <div className="flex items-center gap-2">
-                                  <Settings2 className="w-3 h-3 text-muted-foreground" />
-                                  <span>{machine.code} - {machine.name}</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <div className="w-16 h-2 bg-secondary rounded-full overflow-hidden">
-                                    <div 
-                                      className={cn("h-full rounded-full transition-all", occColor)}
-                                      style={{ width: `${occ.percentage}%` }}
-                                    />
+                  <div className="flex gap-2">
+                    <Select value={selectedMachineId} onValueChange={setSelectedMachineId}>
+                      <SelectTrigger id="machine-select" className="flex-1">
+                        <SelectValue placeholder="Selecione uma máquina (opcional)" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableMachines.length === 0 ? (
+                          <div className="p-2 text-sm text-muted-foreground text-center">
+                            Nenhuma máquina disponível para esta técnica
+                          </div>
+                        ) : (
+                          availableMachines.map(machine => {
+                            const occ = machineOccupancy[machine.id] || { percentage: 0, jobCount: 0, occupiedMinutes: 0 };
+                            const occColor = occ.percentage >= 80 ? 'bg-destructive' : 
+                                            occ.percentage >= 50 ? 'bg-status-delayed' : 
+                                            'bg-status-ready';
+                            
+                            return (
+                              <SelectItem key={machine.id} value={machine.id}>
+                                <div className="flex items-center justify-between gap-3 w-full">
+                                  <div className="flex items-center gap-2">
+                                    <Settings2 className="w-3 h-3 text-muted-foreground" />
+                                    <span>{machine.code} - {machine.name}</span>
                                   </div>
-                                  <span className="text-xs text-muted-foreground min-w-[3ch]">
-                                    {occ.percentage}%
-                                  </span>
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-16 h-2 bg-secondary rounded-full overflow-hidden">
+                                      <div 
+                                        className={cn("h-full rounded-full transition-all", occColor)}
+                                        style={{ width: `${occ.percentage}%` }}
+                                      />
+                                    </div>
+                                    <span className="text-xs text-muted-foreground min-w-[3ch]">
+                                      {occ.percentage}%
+                                    </span>
+                                  </div>
                                 </div>
-                              </div>
-                            </SelectItem>
-                          );
-                        })
-                      )}
-                    </SelectContent>
-                  </Select>
+                              </SelectItem>
+                            );
+                          })
+                        )}
+                      </SelectContent>
+                    </Select>
+                    {selectedMachineId && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => setSelectedMachineId('')}
+                        className="shrink-0"
+                        title="Limpar seleção"
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
                 </div>
 
                 {/* Machine scheduled jobs list */}
@@ -551,6 +605,53 @@ export function AlertsWidget() {
                             </div>
                           );
                         })}
+                      </div>
+                    )}
+                    
+                    {/* Free slots display */}
+                    {freeSlots.length > 0 && (
+                      <div className="mt-2 p-2 bg-status-ready/10 border border-status-ready/30 rounded-md">
+                        <p className="text-xs text-status-ready font-medium mb-1.5 flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          Horários Livres:
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {freeSlots.map((slot, idx) => {
+                            const jobDuration = selectedJob?.estimated_duration || 0;
+                            const fits = slot.duration >= jobDuration;
+                            const isSelected = startTime === slot.start;
+                            
+                            return (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() => setStartTime(slot.start)}
+                                className={cn(
+                                  "px-2 py-1 text-xs font-mono rounded border transition-colors flex items-center gap-1.5",
+                                  isSelected
+                                    ? fits 
+                                      ? "bg-status-ready text-status-ready-foreground border-status-ready"
+                                      : "bg-destructive text-destructive-foreground border-destructive"
+                                    : fits
+                                      ? "bg-status-ready/20 text-foreground border-status-ready/40 hover:bg-status-ready/30"
+                                      : "bg-destructive/10 text-muted-foreground border-destructive/30 hover:bg-destructive/20"
+                                )}
+                              >
+                                {fits ? (
+                                  <Check className="w-3 h-3" />
+                                ) : (
+                                  <X className="w-3 h-3" />
+                                )}
+                                {slot.start} - {slot.end} ({slot.duration}min)
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <p className="text-[10px] text-muted-foreground mt-1.5 flex items-center gap-1">
+                          <Check className="w-3 h-3 text-status-ready" /> Cabe ({selectedJob?.estimated_duration}min)
+                          <span className="mx-1">•</span>
+                          <X className="w-3 h-3 text-destructive" /> Não cabe
+                        </p>
                       </div>
                     )}
                   </div>
