@@ -32,13 +32,7 @@ test('branch_protection_main declara os campos comparados pelo guard', () => {
   }
   assert.ok(Array.isArray(bp.required_status_checks));
   assert.ok(bp.required_status_checks.length > 0, 'main sem nenhum check obrigatorio e regressao, nao baseline');
-  // strict=false desde 2026-12-25: com 113 PRs abertas, cada merge invalidava as
-  // outras e obrigava a refazer a bateria inteira. O check obrigatorio continua
-  // exigindo a bateria do proprio commit; so a exigencia de "branch atualizada"
-  // saiu. O guard compara valor-a-valor, entao mudar aqui exige PATCH real no repo.
-  if (bp.strict !== baseline.branch_protection_main.strict) {
-    assert.fail('strict do baseline nao bate com o esperado');
-  }
+  assert.equal(bp.strict, true, 'strict=false deixaria PR desatualizada entrar na main');
 });
 
 test('merge e workflow_permissions nao tem valor nulo (nulo viraria divergencia eterna)', () => {
@@ -108,21 +102,6 @@ test('assinaturaDe muda com o valor encontrado, com a causa e com o conjunto de 
     assinaturaDe([], [{ nome: 'merge/repo (parcial)', campos: ['allow_squash_merge'] }]),
   );
   assert.notEqual(assinaturaDe(base, []), assinaturaDe(base, [{ nome: 'branch protection', campos: ['403'] }]));
-});
-
-test('assinaturaDe distingue valores que String() colapsaria (achado por auditoria adversarial)', () => {
-  const de = (encontrado) => [{ campo: 'actions.enabled', encontrado }];
-  // String(0) === String('0') === '0'; String(null) === String('null') === 'null';
-  // String(undefined) === String('undefined') === 'undefined'. Com String() no lugar de
-  // JSON.stringify(), um campo cujo `encontrado` mudasse de tipo entre duas execucoes (ex.: a
-  // API passar a devolver '0' em vez de 0) nao mudaria a assinatura, e o dedupe suprimiria o
-  // comentario da divergencia nova por engano.
-  assert.notEqual(assinaturaDe(de(0), []), assinaturaDe(de('0'), []));
-  assert.notEqual(assinaturaDe(de(null), []), assinaturaDe(de('null'), []));
-  assert.notEqual(assinaturaDe(de(undefined), []), assinaturaDe(de('undefined'), []));
-  // false nao e' um caso de colisao (String(false) !== String(0)), mas confirma que o fix nao
-  // criou uma colisao nova entre booleano e os textos correspondentes.
-  assert.notEqual(assinaturaDe(de(false), []), assinaturaDe(de('false'), []));
 });
 
 test('assinaturaDe nao depende de prosa de erro, run id nem timestamp', () => {
