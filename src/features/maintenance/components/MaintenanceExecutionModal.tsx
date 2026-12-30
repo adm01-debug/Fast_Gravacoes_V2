@@ -13,7 +13,6 @@ import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
-import { uploadOwnedFile } from '@/lib/storage';
 import { AlertRiskPanel } from './execution/AlertRiskPanel';
 import { ChecklistSection } from '@/features/maintenance/components/execution/ChecklistSection';
 import { RegulagemSection } from '@/features/maintenance/components/execution/RegulagemSection';
@@ -271,9 +270,17 @@ export function MaintenanceExecutionModal({
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `execution-evidences/${fileName}`;
 
-      const signedUrl = await uploadOwnedFile('tpm-evidences', filePath, file);
+      const { error: uploadError } = await supabase.storage
+        .from('tpm-evidences')
+        .upload(filePath, file);
 
-      handleResponseUpdate(itemId, { photo_url: signedUrl });
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('tpm-evidences')
+        .getPublicUrl(filePath);
+
+      handleResponseUpdate(itemId, { photo_url: publicUrl });
       toast.success('Foto enviada com sucesso');
     } catch (error) {
       toast.error('Erro ao enviar foto');
@@ -289,10 +296,18 @@ export function MaintenanceExecutionModal({
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `execution-alerts/${fileName}`;
 
-      const signedUrl = await uploadOwnedFile('execution-evidence', filePath, file);
+      const { error: uploadError } = await supabase.storage
+        .from('execution-evidence')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('execution-evidence')
+        .getPublicUrl(filePath);
 
       const newAlerts = [...activeAlerts];
-      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, signedUrl];
+      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, publicUrl];
       setActiveAlerts(newAlerts);
 
       toast.success('Evidência anexada com sucesso');
