@@ -4,15 +4,15 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import {
-  Code2,
-  Terminal,
-  Copy,
-  Key,
-  Activity,
-  Server,
-  Zap,
-  ShieldCheck,
+import { 
+  Code2, 
+  Terminal, 
+  Copy, 
+  Key, 
+  Activity, 
+  Server, 
+  Zap, 
+  ShieldCheck, 
   Globe,
   Database,
   Lock,
@@ -54,7 +54,7 @@ export default function MasterAPIPage() {
             <p className="text-muted-foreground mt-1">Conecte sua fábrica a qualquer ERP, CRM ou BI Externo</p>
           </div>
           <div className="flex gap-2">
-             <Badge variant="outline" className="bg-success/10 text-success border-emerald-500/20 uppercase font-black px-3 py-1">
+             <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 uppercase font-black px-3 py-1">
                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-2 animate-pulse" />
                Sistemas Operantes
              </Badge>
@@ -92,7 +92,7 @@ export default function MasterAPIPage() {
                  </div>
                  <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">Tempo Médio Resposta</span>
-                    <span className="font-bold text-success">42ms</span>
+                    <span className="font-bold text-emerald-600">42ms</span>
                  </div>
                  <div className="flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">Status do Gateway</span>
@@ -167,7 +167,7 @@ export default function MasterAPIPage() {
                               <div className="flex items-center gap-3">
                                  <Badge className={cn(
                                    "font-black text-[10px] w-16 flex justify-center",
-                                   ep.method === 'GET' ? "bg-emerald-500" :
+                                   ep.method === 'GET' ? "bg-emerald-500" : 
                                    ep.method === 'POST' ? "bg-blue-500" : "bg-amber-500"
                                  )}>
                                     {ep.method}
@@ -198,7 +198,7 @@ export default function MasterAPIPage() {
                 </CardHeader>
                 <CardContent className="p-0">
                    <ScrollArea className="h-48 font-mono text-[11px] p-6 leading-relaxed">
-<pre className="text-success">
+<pre className="text-emerald-400">
 {`const response = await fetch('https://api.fastgravacoes.com/v1/jobs', {
   method: 'POST',
   headers: {
@@ -214,13 +214,13 @@ export default function MasterAPIPage() {
 });
 
 const data = await response.json();
-`}
+console.log('Success:', data.id);`}
 </pre>
                    </ScrollArea>
                 </CardContent>
              </Card>
           </TabsContent>
-
+          
           <TabsContent value="logs">
              <div className="flex flex-col items-center justify-center py-24 text-muted-foreground italic border-2 border-dashed rounded-3xl">
                 <Activity className="h-12 w-12 opacity-20 mb-4" />
