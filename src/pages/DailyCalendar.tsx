@@ -1,5 +1,4 @@
-import { useState, useMemo, useRef, useEffect, Suspense } from 'react';
-import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { useState, useMemo, useRef, useEffect, lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { format, isToday, addDays, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -9,10 +8,10 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
-const AgendaView = lazyWithRetry(() => import('@/components/calendar/AgendaView').then(m => ({ default: m.AgendaView })));
-const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
+const AgendaView = lazy(() => import('@/components/calendar/AgendaView').then(m => ({ default: m.AgendaView })));
+const CalendarHeader = lazy(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
 import { CalendarFilters } from '@/components/calendar/CalendarFilters';
-const CalendarTimeline = lazyWithRetry(() => import('@/components/calendar/CalendarTimeline').then(m => ({ default: m.CalendarTimeline })));
+const CalendarTimeline = lazy(() => import('@/components/calendar/CalendarTimeline').then(m => ({ default: m.CalendarTimeline })));
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
 import { DensityMinimap } from '@/components/calendar/DensityMinimap';
 import { CalendarToolbar } from '@/components/calendar/CalendarToolbar';
@@ -31,7 +30,6 @@ import { useSchedulingConflicts } from '@/features/jobs';
 import { useMachineUtilization } from '@/features/production';
 import { DbJob } from '@/features/jobs';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 import { useDevice } from '@/hooks/use-device';
 import { exportElementToPdf, downloadICalFeed } from '@/lib/calendarExports';
 import { toast } from 'sonner';
@@ -209,7 +207,7 @@ export default function DailyCalendar() {
           />
         )}
 
-        <SectionErrorBoundary compact><Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
+        <Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
           <CalendarHeader
             title="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO"
             subtitle="Visualização completa da agenda por máquina | QUALIDADE + VELOCIDADE"
@@ -236,7 +234,7 @@ export default function DailyCalendar() {
               />
             }
           />
-        </Suspense></SectionErrorBoundary>
+        </Suspense>
 
         <div className="hidden sm:flex print:hidden">
           <CalendarToolbar
@@ -282,7 +280,7 @@ export default function DailyCalendar() {
               </div>
             </CardHeader>
             <CardContent className="p-3 sm:p-4">
-              <SectionErrorBoundary compact><Suspense fallback={<div className="h-80 bg-muted animate-pulse rounded-lg" />}>
+              <Suspense fallback={<div className="h-80 bg-muted animate-pulse rounded-lg" />}>
                 <AgendaView
                   jobs={dayJobs}
                   machines={filteredMachines}
@@ -290,7 +288,7 @@ export default function DailyCalendar() {
                   selectedDate={selectedDate}
                   onJobClick={handleJobClick}
                 />
-              </Suspense></SectionErrorBoundary>
+              </Suspense>
             </CardContent>
           </Card>
         ) : (
@@ -311,7 +309,7 @@ export default function DailyCalendar() {
               <div aria-live="polite" className="sr-only">
                 {dayJobs.length} agendamentos · {dayConflicts.length} conflitos
               </div>
-              <SectionErrorBoundary compact><Suspense fallback={<div className="h-80 bg-muted animate-pulse rounded-lg" />}>
+              <Suspense fallback={<div className="h-80 bg-muted animate-pulse rounded-lg" />}>
                 <CalendarTimeline
                   machines={filteredMachines}
                   techniques={techniques}
@@ -330,7 +328,7 @@ export default function DailyCalendar() {
                   onRefresh={refetchJobs}
                   allJobs={jobs}
                 />
-              </Suspense></SectionErrorBoundary>
+              </Suspense>
             </CardContent>
           </Card>
         )}
