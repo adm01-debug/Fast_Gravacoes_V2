@@ -52,3 +52,35 @@ export function requireCronSecret(
 
   return reject();
 }
+
+/**
+ * Guard for functions that are both (a) invoked by the app on behalf of any
+ * signed-in user (e.g. `supabase.functions.invoke(...)`, which forwards the
+ * caller's session as `Authorization: Bearer <access_token>`) and (b) meant
+ * to also run unattended from a scheduler. Accepts either a valid Supabase
+ * user session OR the cron secret — never a bare "no header" pass-through.
+ *
+ * Needs a service-role client to verify the token (auth.getUser via an
+ * anon-key client scoped to the caller's Authorization header).
+ */
+export async function requireUserOrCronSecret(
+  req: Request,
+  options: { supabaseUrl: string; supabaseAnonKey: string; corsHeaders?: Record<string, string> }
+): Promise<Response | null> {
+  const { supabaseUrl, supabaseAnonKey, corsHeaders = {} } = options;
+  const authHeader = req.headers.get("Authorization");
+
+  if (authHeader) {
+    const { createClient } = await import("npm:@supabase/supabase-js");
+    const userClient = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user } } = await userClient.auth.getUser();
+    if (user) return null;
+    // Bearer que não resolve usuário (ex.: service_role do padrão dual-header
+    // Bearer + x-cron-secret dos crons/triggers versionados) — cai para a
+    // checagem de cron secret em vez de rejeitar aqui.
+  }
+
+  return requireCronSecret(req, { failClosed: true, corsHeaders });
+}
