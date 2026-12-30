@@ -6,14 +6,14 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface PredictiveHealthCardProps {
   machineId: string;
 }
 
 export function PredictiveHealthCard({ machineId }: PredictiveHealthCardProps) {
-  const { data: prediction, isLoading } = useQuery({
+  const { data: prediction, isLoading, isError, refetch } = useQuery({
     queryKey: ['machine-prediction', machineId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -22,6 +22,9 @@ export function PredictiveHealthCard({ machineId }: PredictiveHealthCardProps) {
         .eq('machine_id', machineId)
         .eq('is_active', true)
         .order('created_at', { ascending: false })
+        // Uma maquina pode acumular varias previsoes ativas; sem o teto o
+        // maybeSingle() estoura com PGRST116 e o cartao mentiria "sem dados".
+        .limit(1)
         .maybeSingle();
 
       if (error) throw error;
@@ -33,6 +36,38 @@ export function PredictiveHealthCard({ machineId }: PredictiveHealthCardProps) {
     return (
       <Card className="glass-card animate-pulse">
         <CardContent className="h-48" />
+      </Card>
+    );
+  }
+
+  // N25: falha de leitura caia no estado "sem dado" e o gestor lia
+  // "esta maquina nao tem previsao" quando na verdade o motor nao respondeu.
+  if (isError) {
+    return (
+      <Card className="glass-card overflow-hidden">
+        <CardHeader className="pb-2">
+          <div className="flex items-center gap-2">
+            <div className="p-2 rounded-lg bg-destructive/10">
+              <Brain className="h-5 w-5 text-destructive" />
+            </div>
+            <div>
+              <CardTitle className="text-base text-title">Saúde Preditiva IA</CardTitle>
+              <CardDescription className="text-xs">Motor de inferência TPM 4.0</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center gap-3 py-6">
+          <p className="text-xs text-muted-foreground text-center">
+            Não foi possível ler a previsão desta máquina agora. O diagnóstico não foi perdido.
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="text-xs font-medium text-primary underline-offset-2 hover:underline"
+          >
+            Tentar novamente
+          </button>
+        </CardContent>
       </Card>
     );
   }
@@ -129,24 +164,22 @@ export function PredictiveHealthCard({ machineId }: PredictiveHealthCardProps) {
         </div>
 
         <div className="pt-2 border-t border-border/50">
-          <TooltipProvider>
-            <div className="flex items-center gap-2 flex-wrap">
-              {displayData.factors && typeof displayData.factors === 'object' && Object.entries(displayData.factors as Record<string, unknown>).map(([key, value]) => (
-                <Tooltip key={key}>
-                  <TooltipTrigger asChild>
-                    <Badge variant="secondary" className="text-[10px] bg-secondary/50 capitalize">
-                      {key}: {String(value)}
-                    </Badge>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p className="text-xs flex items-center gap-1">
-                      <Info className="h-3 w-3" /> Fator de impacto na análise preditiva
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
-              ))}
-            </div>
-          </TooltipProvider>
+          <div className="flex items-center gap-2 flex-wrap">
+            {displayData.factors && typeof displayData.factors === 'object' && Object.entries(displayData.factors as Record<string, unknown>).map(([key, value]) => (
+              <Tooltip key={key}>
+                <TooltipTrigger asChild>
+                  <Badge variant="secondary" className="text-[10px] bg-secondary/50 capitalize">
+                    {key}: {String(value)}
+                  </Badge>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-xs flex items-center gap-1">
+                    <Info className="h-3 w-3" /> Fator de impacto na análise preditiva
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            ))}
+          </div>
         </div>
       </CardContent>
     </Card>
