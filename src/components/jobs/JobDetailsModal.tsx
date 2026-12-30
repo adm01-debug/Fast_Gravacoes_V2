@@ -29,7 +29,7 @@ import {
   Archive
 } from "lucide-react";
 import { useSchedulingData } from "@/features/jobs";
-import { DbJob, useUpdateJob, useDeleteJob, useUpdateJobStatus, useArchiveJob } from "@/features/jobs";
+import { DbJob, JobConflictError, useUpdateJob, useDeleteJob, useUpdateJobStatus, useArchiveJob } from "@/features/jobs";
 import { JobQRCode } from "@/components/qrcode/JobQRCode";
 import { useDuplicateJob } from "@/features/jobs";
 import { useEntityAuditTrail } from "@/features/admin";
@@ -136,8 +136,12 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
 
   const handleSave = async (data: JobEditOutput) => {
     try {
+      // Etapa 237 (RN-03): envia a marca de versao lida na abertura do modal. Se
+      // outra pessoa (ou outra aba) salvou antes, o servico recusa e o usuario
+      // recebe o aviso de recarregar em vez de sobrescrever em silencio.
       await updateJobMutation.mutateAsync({
         jobId: job.id,
+        expectedUpdatedAt: job.updated_at,
         data: {
           order_number: data.order_number,
           client: data.client,
@@ -151,7 +155,10 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
       toast.success(t('jobs.jobUpdated'));
       setIsEditing(false);
     } catch (error) {
-      // Error handled by mutation
+      if (error instanceof JobConflictError || (error as { cause?: unknown })?.cause instanceof JobConflictError) {
+        toast.error('Esta OS foi alterada por outra pessoa. Recarregue a lista antes de salvar de novo.');
+      }
+      // Demais erros: tratados pelo handler da mutation.
     }
   };
 

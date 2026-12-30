@@ -59,7 +59,8 @@ export const NotificationIntegrator = () => {
   // Listen to job status changes
   useRealtimeChannel('job-notifications', [{ table: 'jobs' }], async (payload) => {
     if (permissionRef.current !== 'granted' || !userIdRef.current) return;
-    const newJob = payload.new as JobPayload;
+        const newJob = payload.new as JobPayload;
+
     const oldJob = payload.old as JobPayload;
 
     if (isRealtimeAlertEnabled('statusChanges') && oldJob.status !== newJob.status) {
@@ -103,7 +104,8 @@ export const NotificationIntegrator = () => {
   // Listen to efficiency alerts
   useRealtimeChannel('efficiency-notifications', [{ table: 'efficiency_alert_history' }], (payload) => {
     if (permissionRef.current !== 'granted' || !userIdRef.current) return;
-    const alert = payload.new as EfficiencyAlertPayload;
+        const alert = payload.new as EfficiencyAlertPayload;
+
 
     const alertKey = `${alert.alert_type}-${alert.id}`;
     if (notifiedAlertsRef.current.has(alertKey)) return;
