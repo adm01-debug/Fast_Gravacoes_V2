@@ -33,8 +33,7 @@ export function useInfiniteScroll<T = Record<string, unknown>>({
       const from = (pageParam as number) * pageSize;
       const to = from + pageSize - 1;
 
-      // Casting to never to bypass deep type checks for dynamic table names while remaining safer than any
-      let q = supabase.from(tableName as never).select(select);
+      let q = (supabase.from(tableName) as any).select(select);
 
       if (filters) {
         Object.entries(filters).forEach(([key, value]) => {
