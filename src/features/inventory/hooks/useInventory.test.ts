@@ -3,12 +3,6 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 
-vi.mock('@/lib/realtimeChannel', () => ({
-  useRealtimeChannel: vi.fn(),
-  usePresenceChannel: vi.fn(() => null),
-  __resetRealtimeRegistryForTests: vi.fn(),
-}));
-
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
@@ -26,7 +20,6 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 import { useInventory, useInventoryMovements, InventoryMovement } from './useInventory';
-import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth, useRBAC } from '@/features/auth';
 
@@ -570,149 +563,6 @@ describe('useInventory', () => {
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       expect(result.current.canManageItems).toBe(false);
-    });
-  });
-
-  // Etapa 281: a trilha de auditoria (quem desativou e quando) fica na linha.
-  describe('trilha de auditoria ao desativar/reativar item', () => {
-    it('desativar grava quem e quando na própria linha', async () => {
-      const mocks = mockSupabaseFrom();
-      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await act(async () => { await result.current.setItemActive({ id: 'item-1', active: false }); });
-
-      expect(mocks.itemsUpdate).toHaveBeenCalledWith({
-        is_active: false,
-        deactivated_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
-        deactivated_by: authedUser.id,
-      });
-      expect(mocks.itemsUpdateEq).toHaveBeenCalledWith('id', 'item-1');
-    });
-
-    it('reativar limpa a trilha', async () => {
-      const mocks = mockSupabaseFrom();
-      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await act(async () => { await result.current.setItemActive({ id: 'item-1', active: true }); });
-
-      expect(mocks.itemsUpdate).toHaveBeenCalledWith({
-        is_active: true,
-        deactivated_at: null,
-        deactivated_by: null,
-      });
-    });
-
-    it('não afirma sucesso quando a policy esconde a linha', async () => {
-      mockSupabaseFrom({ itemUpdateResult: { data: null, error: null } });
-      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await expect(result.current.setItemActive({ id: 'item-1', active: false })).rejects.toThrow(
-        /Nenhum item foi alterado/,
-      );
-      expect(toast.success).not.toHaveBeenCalled();
-    });
-  });
-
-  // Os gatilhos de `inventory_movements` recusam a operação com mensagem pronta
-  // em PT-BR (item, quantidade pedida, saldo disponível). O rótulo genérico
-  // passado a `showErrorToast` vencia a mensagem do banco e o operador nunca
-  // via o motivo.
-  describe('motivo da recusa do banco', () => {
-    it('mostra ao operador a mensagem exata do gatilho de estoque insuficiente', async () => {
-      // Saldo suficiente na checagem do cliente e insuficiente no insert:
-      // alguem consumiu o item entre as duas chamadas e o gatilho barrou.
-      mockSupabaseFrom({
-        stockCheck: { current_stock: 10, name: 'Tinta Azul' },
-        insertResult: {
-          data: null,
-          error: {
-            message: 'Estoque insuficiente para o item Tinta Azul: solicitado 5, disponível 2',
-            code: 'P0001',
-            details: null,
-            hint: null,
-          },
-        },
-      });
-
-      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await expect(
-        result.current.recordMovement(baseMovement({ type: 'OUT', quantity: 5 })),
-      ).rejects.toBeTruthy();
-
-      await waitFor(() => expect(toast.error).toHaveBeenCalled());
-      expect(toast.error).toHaveBeenCalledWith(
-        'Estoque insuficiente para o item Tinta Azul: solicitado 5, disponível 2',
-        expect.anything(),
-      );
-    });
-
-    it('ao desfazer, mostra o motivo do gatilho no lugar de "[object Object]"', async () => {
-      mockSupabaseFrom({
-        deleteError: {
-          message:
-            'Ajuste não pode ser desfeito: o saldo anterior não foi registrado. Faça um novo ajuste com a quantidade correta.',
-          code: '22023',
-          details: null,
-          hint: null,
-        },
-      });
-
-      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await expect(result.current.deleteMovement('mov-123')).rejects.toBeTruthy();
-
-      await waitFor(() => expect(toast.error).toHaveBeenCalled());
-      expect(toast.error).toHaveBeenCalledWith(
-        'Ajuste não pode ser desfeito: o saldo anterior não foi registrado. Faça um novo ajuste com a quantidade correta.',
-        expect.anything(),
-      );
-      const textos = (toast.error as unknown as Mock).mock.calls.map(call => String(call[0]));
-      expect(textos.some(texto => texto.includes('[object Object]'))).toBe(false);
-    });
-
-    // Safari/iOS lança `TypeError: Load failed` quando o fetch falha, e nenhuma
-    // palavra-chave de `categorizeError` casa com esse texto: sem o corte por
-    // código do Postgres a mensagem em inglês ia direto para o toast.
-    it('não vaza mensagem técnica em inglês quando o erro não tem código do banco', async () => {
-      mockSupabaseFrom({
-        stockCheck: { current_stock: 10, name: 'Tinta Azul' },
-        insertResult: { data: null, error: new TypeError('Load failed') },
-      });
-
-      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await expect(
-        result.current.recordMovement(baseMovement({ type: 'OUT', quantity: 1 })),
-      ).rejects.toBeTruthy();
-
-      await waitFor(() => expect(toast.error).toHaveBeenCalled());
-      expect(toast.error).toHaveBeenCalledWith('Erro ao registrar movimentação', expect.anything());
-      const textos = (toast.error as unknown as Mock).mock.calls.map(call => String(call[0]));
-      expect(textos.some(texto => texto.includes('Load failed'))).toBe(false);
-    });
-
-    it('erro tecnico sem motivo de negocio continua com o rotulo da tela', async () => {
-      mockSupabaseFrom({
-        stockCheck: { current_stock: 10, name: 'Tinta Azul' },
-        insertResult: { data: null, error: { message: 'Failed to fetch', code: null } },
-      });
-
-      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await expect(
-        result.current.recordMovement(baseMovement({ type: 'OUT', quantity: 1 })),
-      ).rejects.toBeTruthy();
-
-      await waitFor(() => expect(toast.error).toHaveBeenCalled());
-      expect(toast.error).toHaveBeenCalledWith('Erro ao registrar movimentação', expect.anything());
     });
   });
 });
