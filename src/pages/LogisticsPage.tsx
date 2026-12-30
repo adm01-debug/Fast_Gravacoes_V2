@@ -22,7 +22,6 @@ import {
   RotateCcw,
   DollarSign,
   History,
-  ShieldCheck,
   AlertCircle,
   TrendingUp,
   Globe,
@@ -364,7 +363,7 @@ export default function LogisticsPage() {
                             <Badge className="bg-primary/20 text-primary border-primary/30 font-black">
                               OS {shipment.job?.order_number}
                             </Badge>
-                            <h3 className="font-bold truncate">{shipment.job?.client}</h3>
+                            <h2 className="font-bold truncate">{shipment.job?.client}</h2>
                           </div>
                           <p className="text-sm text-muted-foreground mt-1 truncate">
                             {shipment.job?.product}
