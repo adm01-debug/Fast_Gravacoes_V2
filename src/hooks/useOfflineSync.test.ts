@@ -69,18 +69,15 @@ describe('useOfflineSync', () => {
       result.current.updateJobOffline('job-1', { status: 'in_progress' });
     });
 
-    type MockTable = { then: { mockImplementationOnce: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void } };
-    const mockTable = supabase.from('jobs') as unknown as MockTable;
-    mockTable.then.mockImplementationOnce((onFulfilled) => {
+    const mockTable = (supabase.from('jobs') as any);
+    mockTable.then.mockImplementationOnce((onFulfilled: any) => {
       return Promise.resolve({ data: [], error: null }).then(onFulfilled);
     });
 
-    // Flip online in its own act() so the hook re-renders and result.current is
-    // refreshed to the up-to-date (isOnline=true) closure before we sync.
     await act(async () => {
       setOnline(true);
-    });
-    await act(async () => {
+      // The hook has a useEffect that triggers sync when isOnline changes and pendingActions > 0
+      // But it might need an extra tick
       await result.current.syncPendingActions();
     });
 
@@ -95,18 +92,13 @@ describe('useOfflineSync', () => {
       result.current.updateJobOffline('job-1', { status: 'in_progress' });
     });
 
-    type MockTable = { then: { mockImplementationOnce: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void } };
-    const mockTable = supabase.from('jobs') as unknown as MockTable;
-    mockTable.then.mockImplementationOnce((onFulfilled) => {
+    const mockTable = (supabase.from('jobs') as any);
+    mockTable.then.mockImplementationOnce((onFulfilled: any) => {
       return Promise.resolve({ data: null, error: new Error('Network error') }).then(onFulfilled);
     });
 
-    // Flip online in its own act() so result.current points at the fresh
-    // (isOnline=true) closure before invoking the sync.
     await act(async () => {
       setOnline(true);
-    });
-    await act(async () => {
       await result.current.syncPendingActions();
     });
 
