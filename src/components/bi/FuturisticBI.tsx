@@ -2,13 +2,13 @@ import { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
-  TrendingUp, Activity, AlertTriangle, Gauge, Package, Target, 
-  CheckCircle, Clock, BarChart3, PieChart, LineChart, Printer, 
-  Users, Wrench, ShieldAlert, Timer, ArrowUpRight, Zap, Download, FileText, FileSpreadsheet
+  TrendingUp, Activity, Gauge, Target, 
+  CheckCircle, PieChart, LineChart, Printer, 
+  Users, Wrench, ShieldAlert, Zap, Download, FileText, FileSpreadsheet, Package, Timer, ArrowUpRight
 } from 'lucide-react';
 import { 
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Cell as RechartsCell
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, Radar
 } from 'recharts';
 import { 
   Dialog,
@@ -28,7 +28,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format, parseISO } from 'date-fns';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useOperatorProductivity } from '@/hooks/useOperatorProductivity';
 import { useTPM } from '@/hooks/useTPM';
@@ -37,6 +37,14 @@ import { toast } from 'sonner';
 import { useDataExport } from '@/hooks/useDataExport';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { DrillDownDialog } from './drilldown/DrillDownDialog';
+import { LossesTable } from './losses/LossesTable';
+import { DelaysAnalysis } from './delays/DelaysAnalysis';
+import { exportProductionReport, exportLossesReport, exportDelaysReport } from '@/lib/pdfExport';
+import { subDays } from 'date-fns';
+
+
+
 
 const CHART_COLORS = {
   primary: '#0ea5e9',
@@ -72,21 +80,81 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
 
   const handleExport = async (format: 'csv' | 'pdf', type: string) => {
     setIsExporting(true);
-    toast.info(`Iniciando exportação de ${type} em ${format.toUpperCase()}...`);
+    const dateRange = { start: subDays(new Date(), 30), end: new Date(), label: 'Últimos 30 dias' };
     
-    // Simulate export logic for demonstration
-    setTimeout(() => {
+    try {
       if (format === 'csv') {
-        // In a real scenario, we'd filter data here
-        exportJobs({ format: 'csv', fileName: `BI_Export_${type}_${new Date().getTime()}` });
+        toast.info(`Gerando CSV para ${type}...`);
+        
+        let dataToExport: any[] = [];
+        let filename = `BI_Export_${type}_${formatDate(new Date(), 'yyyyMMdd')}`;
+
+        if (type.includes('Perdas')) {
+          dataToExport = jobsWithLosses;
+        } else if (type.includes('Atrasos')) {
+          dataToExport = delayedJobsList;
+        } else if (type.includes('Pedidos_A_Fazer')) {
+          dataToExport = (biMetrics.periodJobsList || []).filter((j: any) => j.status === 'scheduled' || j.status === 'queue');
+        } else {
+          dataToExport = biMetrics.periodJobsList || [];
+        }
+
+        if (dataToExport.length === 0) {
+          toast.warning("Nenhum dado encontrado para exportar.");
+          setIsExporting(false);
+          return;
+        }
+
+        // Simple CSV generation helper
+        const headers = Object.keys(dataToExport[0]).join(',');
+        const rows = dataToExport.map(obj => 
+          Object.values(obj).map(val => `"${String(val).replace(/"/g, '""')}"`).join(',')
+        ).join('\n');
+        
+        const blob = new Blob([`\uFEFF${headers}\n${rows}`], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.setAttribute('download', `${filename}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        toast.success(`Exportação CSV de ${type} concluída.`);
       } else {
-        toast.success(`Exportação PDF de ${type} concluída com sucesso.`);
-        // In a real app, we'd use a library like jspdf here
-        window.print(); 
+        toast.info(`Gerando PDF para ${type}...`);
+        
+        if (type.includes('Perdas')) {
+          await exportLossesReport(jobsWithLosses, dateRange);
+        } else if (type.includes('Atrasos')) {
+          await exportDelaysReport(delayedJobsList, dateRange);
+        } else {
+          const jobs = (biMetrics.periodJobsList || []).map((j: any) => ({
+            order_number: j.order_number || `OS-${j.id?.slice(0, 5)}`,
+            client: j.client_name || 'Cliente',
+            product: j.product_name || 'Produto',
+            status: j.status,
+            quantity: j.quantity,
+            produced_quantity: j.produced_quantity,
+            lost_pieces: j.lost_pieces,
+            scheduled_date: j.scheduled_date
+          }));
+          await exportProductionReport(jobs, dateRange, `Relatório: ${type.replace(/_/g, ' ')}`);
+        }
+        
+        toast.success(`Relatório PDF de ${type} gerado com sucesso.`);
       }
+    } catch (error) {
+      console.error('Export error:', error);
+      toast.error("Falha ao gerar exportação.");
+    } finally {
       setIsExporting(false);
-    }, 1500);
+    }
   };
+
+  // Helper function for date formatting in filename
+  function formatDate(date: Date, pattern: string): string {
+    return format(date, pattern);
+  }
   const [drillDownOpen, setDrillDownOpen] = useState(false);
   const [drillDownTitle, setDrillDownTitle] = useState('');
   const [drillDownJobs, setDrillDownJobs] = useState<any[]>([]);
@@ -94,39 +162,57 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
   const handleDrillDown = (title: string, segment: string) => {
     setDrillDownTitle(title);
     
-    // In a real app, we would filter biMetrics.jobs or use a hook
-    // For now, let's mock some data based on the segment
-    const mockDrillDown = [
-      { id: '1', order_number: 'OS-2024-501', product: 'Camiseta DryFit', status: 'production', quantity: 150 },
-      { id: '2', order_number: 'OS-2024-502', product: 'Caneca Cerâmica', status: 'finished', quantity: 50 },
-      { id: '3', order_number: 'OS-2024-503', product: 'Boné Trucker', status: 'delayed', quantity: 200 },
-      { id: '4', order_number: 'OS-2024-504', product: 'Squeeze Alumínio', status: 'production', quantity: 85 },
-    ];
+    // Filter real jobs from the list provided by biMetrics
+    if (biMetrics.periodJobsList) {
+      const filtered = biMetrics.periodJobsList.filter((j: any) => {
+        if (segment === 'all') return true;
+        // Check if segment matches status, machine, or technique
+        return (
+          j.status === segment.toLowerCase() || 
+          j.machine_id === segment || 
+          j.technique_id === segment ||
+          (segment.includes('Studio') && j.technique_id) // Basic studio match
+        );
+      }).map((j: any) => ({
+        id: j.id,
+        order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
+        product: j.product_name || 'Produto',
+        status: j.status,
+        quantity: j.quantity,
+        efficiency: j.produced_quantity > 0 ? (((j.produced_quantity - (j.lost_pieces || 0)) / j.produced_quantity) * 100).toFixed(1) + '%' : '--'
+      }));
+      setDrillDownJobs(filtered);
+    } else {
+      setDrillDownJobs([]);
+    }
     
-    setDrillDownJobs(mockDrillDown);
     setDrillDownOpen(true);
   };
 
-  // Derived data for "Studios" (Mock grouping machines into studios)
+  // Derived data for "Studios" (Grouping machines into studios based on techniques)
   const studioData = useMemo(() => {
     if (!biMetrics.machineUtilization) return [];
     
-    const studios = [
-      { name: 'Studio Alfa', machines: biMetrics.machineUtilization.slice(0, 3) },
-      { name: 'Studio Beta', machines: biMetrics.machineUtilization.slice(3, 6) },
-      { name: 'Studio Gamma', machines: biMetrics.machineUtilization.slice(6) },
-    ].filter(s => s.machines.length > 0);
+    // Create logical studios based on machine techniques
+    const machineGroups: Record<string, any[]> = {};
+    biMetrics.machineUtilization.forEach((m: any) => {
+      const studioName = m.technique.includes('Laser') ? 'Studio Alfa' : 
+                        m.technique.includes('UV') ? 'Studio Beta' : 
+                        'Studio Gamma';
+      if (!machineGroups[studioName]) machineGroups[studioName] = [];
+      machineGroups[studioName].push(m);
+    });
 
-    return studios.map(studio => {
-      const totalJobs = studio.machines.reduce((sum: number, m: any) => sum + m.totalJobs, 0);
-      const avgUtilization = studio.machines.reduce((sum: number, m: any) => sum + m.utilization, 0) / studio.machines.length;
+    return Object.entries(machineGroups).map(([name, machines]) => {
+      const totalJobs = machines.reduce((sum: number, m: any) => sum + m.totalJobs, 0);
+      const avgUtilization = machines.reduce((sum: number, m: any) => sum + m.utilization, 0) / machines.length;
       return {
-        name: studio.name,
+        name,
         jobs: totalJobs,
         utilization: avgUtilization,
-        color: studio.name === 'Studio Alfa' ? CHART_COLORS.primary : studio.name === 'Studio Beta' ? CHART_COLORS.purple : CHART_COLORS.cyan
+        color: name === 'Studio Alfa' ? CHART_COLORS.primary : name === 'Studio Beta' ? CHART_COLORS.purple : CHART_COLORS.cyan
       };
-    });
+    }).sort((a, b) => b.jobs - a.jobs);
   }, [biMetrics.machineUtilization]);
 
   // Derived data for "Losses per Job"
@@ -134,10 +220,25 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
     if (!biMetrics.dailyTrend) return [];
     return biMetrics.dailyTrend.map((d: any) => ({
       date: d.date,
-      lossRate: d.produced > 0 ? (d.lost / (d.produced + d.lost)) * 100 : 0,
+      lossRate: (d.produced + d.lost) > 0 ? (d.lost / (d.produced + d.lost)) * 100 : 0,
       lost: d.lost
     }));
   }, [biMetrics.dailyTrend]);
+
+  const jobsWithLosses = useMemo(() => {
+    if (!biMetrics.periodJobsList) return [];
+    return biMetrics.periodJobsList
+      .filter((j: any) => (j.lost_pieces || 0) > 0)
+      .sort((a: any, b: any) => (b.lost_pieces || 0) - (a.lost_pieces || 0))
+      .slice(0, 10);
+  }, [biMetrics.periodJobsList]);
+
+  const delayedJobsList = useMemo(() => {
+    if (!biMetrics.periodJobsList) return [];
+    return biMetrics.periodJobsList
+      .filter((j: any) => j.status === 'delayed')
+      .slice(0, 10);
+  }, [biMetrics.periodJobsList]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -167,15 +268,14 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
       {/* Top Layer: Critical Real-time Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <FuturisticStatCard 
-          title="OEE Global" 
-          value={`${oeeData.overallOEE.toFixed(1)}%`} 
-          subtitle="Meta: 85%"
-          icon={Gauge} 
-          trend="up"
-          trendValue="+2.4%"
-          gradient={GRADIENTS.primary}
-          glowColor="primary"
-          onExport={(format: 'csv' | 'pdf') => handleExport(format, 'OEE_Global')}
+          title="Pedidos a Fazer" 
+          value={biMetrics.toDoJobs || 0} 
+          subtitle="Fila de Espera"
+          icon={Package} 
+          gradient={GRADIENTS.purple}
+          glowColor="purple"
+          onExport={(format: 'csv' | 'pdf') => handleExport(format, 'Pedidos_A_Fazer')}
+          onClick={() => handleDrillDown('PEDIDOS A FAZER', 'queue')}
         />
         <FuturisticStatCard 
           title="Jobs em Produção" 
@@ -185,16 +285,18 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
           gradient={GRADIENTS.success}
           glowColor="success"
           onExport={(format: 'csv' | 'pdf') => handleExport(format, 'Producao_Atual')}
+          onClick={() => handleDrillDown('PEDIDOS EM PRODUÇÃO', 'production')}
         />
         <FuturisticStatCard 
           title="Atrasos Críticos" 
           value={kpis.delayedJobs} 
-          subtitle="Ação requerida em 3"
+          subtitle={`Ação requerida em ${kpis.delayedJobs}`}
           icon={ShieldAlert} 
           variant="danger"
           gradient={GRADIENTS.danger}
           glowColor="danger"
           onExport={(format: 'csv' | 'pdf') => handleExport(format, 'Atrasos_Criticos')}
+          onClick={() => handleDrillDown('PEDIDOS ATRASADOS', 'delayed')}
         />
         <FuturisticStatCard 
           title="Taxa de Perda" 
@@ -206,6 +308,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
           gradient={GRADIENTS.warning}
           glowColor="warning"
           onExport={(format: 'csv' | 'pdf') => handleExport(format, 'Perdas_Qualidade')}
+          onClick={() => handleDrillDown('PEDIDOS COM PERDAS', 'lost')}
         />
       </div>
 
@@ -480,236 +583,18 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Losses Analysis Section */}
-        <Card className="bg-black/40 border-primary/20 backdrop-blur-xl">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-3">
-              <Package className="h-5 w-5 text-primary" />
-              <span className="font-display tracking-wider uppercase">Métricas de Perda por Pedido</span>
-            </CardTitle>
-            <div className="flex items-center gap-2">
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
-                onClick={() => handleExport('csv', 'Perdas_Por_Pedido')}
-              >
-                <FileSpreadsheet className="h-4 w-4" />
-              </Button>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
-                onClick={() => handleExport('pdf', 'Perdas_Por_Pedido')}
-              >
-                <FileText className="h-4 w-4" />
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <ScrollArea className="h-[300px]">
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-white/10 hover:bg-transparent">
-                    <TableHead className="text-muted-foreground text-xs uppercase tracking-tighter">OS / Produto</TableHead>
-                    <TableHead className="text-center text-muted-foreground text-xs uppercase tracking-tighter">Perdas</TableHead>
-                    <TableHead className="text-muted-foreground text-xs uppercase tracking-tighter">Motivo</TableHead>
-                    <TableHead className="text-right text-muted-foreground text-xs uppercase tracking-tighter">Custo Est.</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {lossAnalysis.length > 0 ? (
-                    lossAnalysis.slice(0, 10).map((loss: any, idx: number) => (
-                      <TableRow key={idx} className="border-white/5 hover:bg-white/5 cursor-pointer transition-colors" onClick={() => handleDrillDown(`PERDAS OS-2024-${100 + idx}`, `OS-2024-${100 + idx}`)}>
-                        <TableCell>
-                          <div className="font-medium text-sm">OS-2024-{100 + idx}</div>
-                          <div className="text-[10px] text-muted-foreground">Produto Personalizado</div>
-                        </TableCell>
-                        <TableCell className="text-center">
-                          <Badge variant="outline" className="text-rose-500 border-rose-500/30 bg-rose-500/5">
-                            {loss.lost} pcs
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <span className="text-[11px] text-muted-foreground">Falha no Setup</span>
-                        </TableCell>
-                        <TableCell className="text-right font-mono text-xs">
-                          R$ {(loss.lost * 15.5).toFixed(2)}
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">Nenhuma perda registrada</TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </ScrollArea>
-          </CardContent>
-        </Card>
-
-        {/* Delay and Root Cause Section */}
-        <Card className="bg-black/40 border-primary/20 backdrop-blur-xl">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-3">
-              <Timer className="h-5 w-5 text-primary" />
-              <span className="font-display tracking-wider uppercase">Atrasos & Causa Raiz</span>
-            </CardTitle>
-            <div className="flex items-center gap-2">
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
-                onClick={() => handleExport('csv', 'Analise_Atrasos')}
-              >
-                <FileSpreadsheet className="h-4 w-4" />
-              </Button>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
-                onClick={() => handleExport('pdf', 'Analise_Atrasos')}
-              >
-                <FileText className="h-4 w-4" />
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <Tabs defaultValue="list" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 bg-white/5">
-                <TabsTrigger value="list" className="text-xs uppercase tracking-widest data-[state=active]:bg-primary/20">Lista de Atrasos</TabsTrigger>
-                <TabsTrigger value="causes" className="text-xs uppercase tracking-widest data-[state=active]:bg-primary/20">Causas Raiz</TabsTrigger>
-              </TabsList>
-              <TabsContent value="list" className="mt-4">
-                <ScrollArea className="h-[250px]">
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="border-white/10 hover:bg-transparent">
-                        <TableHead className="text-muted-foreground text-xs">Pedido</TableHead>
-                        <TableHead className="text-muted-foreground text-xs">Atraso</TableHead>
-                        <TableHead className="text-right text-muted-foreground text-xs">Responsável</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {[1, 2, 3, 4, 5].map((i) => (
-                        <TableRow key={i} className="border-white/5 hover:bg-white/5 cursor-pointer" onClick={() => handleDrillDown(`DETALHES ATRASO OS-2024-${200 + i}`, `OS-2024-${200 + i}`)}>
-                          <TableCell className="text-xs font-medium">OS-2024-{200 + i}</TableCell>
-                          <TableCell>
-                            <span className="text-xs text-rose-400 font-bold">{15 * i} min</span>
-                          </TableCell>
-                          <TableCell className="text-right text-[10px]">
-                            {operators[i % operators.length]?.operatorName || 'Operador X'}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </ScrollArea>
-              </TabsContent>
-              <TabsContent value="causes" className="mt-4">
-                <div className="space-y-4">
-                  {[
-                    { label: 'Setup Complexo', value: 65, color: CHART_COLORS.primary },
-                    { label: 'Manutenção Corretiva', value: 20, color: CHART_COLORS.danger },
-                    { label: 'Insumos Faltantes', value: 10, color: CHART_COLORS.warning },
-                    { label: 'Outros', value: 5, color: CHART_COLORS.purple },
-                  ].map((cause) => (
-                    <div key={cause.label} className="space-y-1">
-                      <div className="flex justify-between text-[10px] uppercase font-bold tracking-widest">
-                        <span>{cause.label}</span>
-                        <span>{cause.value}%</span>
-                      </div>
-                      <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                        <div className="h-full bg-primary" style={{ width: `${cause.value}%`, backgroundColor: cause.color }} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
+        <LossesTable jobs={jobsWithLosses} onExport={handleExport} />
+        <DelaysAnalysis delayedJobs={delayedJobsList} rootCauses={[{ label: 'Setup Complexo', value: 65, color: CHART_COLORS.primary }, { label: 'Manutenção Corretiva', value: 20, color: CHART_COLORS.danger }, { label: 'Insumos Faltantes', value: 10, color: CHART_COLORS.warning }, { label: 'Outros', value: 5, color: CHART_COLORS.purple }]} onExport={handleExport} />
       </div>
 
-      {/* Drill-down Dialog */}
-      <Dialog open={drillDownOpen} onOpenChange={setDrillDownOpen}>
-        <DialogContent className="max-w-4xl bg-black/90 border-primary/30 backdrop-blur-2xl text-white">
-          <DialogHeader className="flex flex-row items-center justify-between space-y-0">
-            <div>
-              <DialogTitle className="text-2xl font-display tracking-widest text-primary uppercase">
-                {drillDownTitle}
-              </DialogTitle>
-              <DialogDescription className="text-muted-foreground">
-                Lista detalhada de pedidos e métricas de execução para o segmento selecionado.
-              </DialogDescription>
-            </div>
-            <div className="flex items-center gap-2 pr-8">
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="h-8 gap-2 bg-white/5 border-white/10 hover:bg-primary/20 text-xs"
-                onClick={() => handleExport('csv', `DrillDown_${drillDownTitle.replace(/\s+/g, '_')}`)}
-              >
-                <FileSpreadsheet className="h-3.5 w-3.5" /> CSV
-              </Button>
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="h-8 gap-2 bg-white/5 border-white/10 hover:bg-primary/20 text-xs"
-                onClick={() => handleExport('pdf', `DrillDown_${drillDownTitle.replace(/\s+/g, '_')}`)}
-              >
-                <FileText className="h-3.5 w-3.5" /> PDF
-              </Button>
-            </div>
-          </DialogHeader>
-          <div className="mt-4">
-            <ScrollArea className="h-[500px] pr-4">
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-white/20">
-                    <TableHead className="text-primary text-xs uppercase font-bold">OS</TableHead>
-                    <TableHead className="text-primary text-xs uppercase font-bold">Produto</TableHead>
-                    <TableHead className="text-primary text-xs uppercase font-bold text-center">Status</TableHead>
-                    <TableHead className="text-primary text-xs uppercase font-bold text-center">Qtd</TableHead>
-                    <TableHead className="text-primary text-xs uppercase font-bold text-right">Eficiência</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {drillDownJobs.length > 0 ? (
-                    drillDownJobs.map((job: any) => (
-                      <TableRow key={job.id} className="border-white/10 hover:bg-primary/5 transition-colors cursor-pointer" onClick={() => navigate(`/job/${job.id}`)}>
-                        <TableCell className="font-mono text-sm">{job.order_number}</TableCell>
-                        <TableCell className="text-xs">{job.product}</TableCell>
-                        <TableCell className="text-center">
-                          <Badge variant="outline" className={cn(
-                            "text-[10px] uppercase",
-                            job.status === 'finished' ? "text-emerald-400 border-emerald-400/30 bg-emerald-400/5" :
-                            job.status === 'production' ? "text-blue-400 border-blue-400/30 bg-blue-400/5" :
-                            "text-amber-400 border-amber-400/30 bg-amber-400/5"
-                          )}>
-                            {job.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-center font-bold">{job.quantity}</TableCell>
-                        <TableCell className="text-right font-mono">
-                          {job.status === 'finished' ? '98.5%' : '--'}
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={5} className="text-center py-12 text-muted-foreground">
-                        Nenhum pedido encontrado para este filtro.
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </ScrollArea>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <DrillDownDialog 
+        open={drillDownOpen} 
+        onOpenChange={setDrillDownOpen} 
+        title={drillDownTitle} 
+        jobs={drillDownJobs} 
+        onExport={(format) => handleExport(format, `DrillDown_${drillDownTitle.replace(/\s+/g, '_')}`)}
+      />
+
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Maintenance & Machine Health */}
@@ -802,7 +687,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
   );
 }
 
-function FuturisticStatCard({ title, value, subtitle, icon: Icon, trend, trendValue, variant = 'default', gradient, glowColor, onExport }: any) {
+function FuturisticStatCard({ title, value, subtitle, icon: Icon, trend, trendValue, variant = 'default', gradient, glowColor, onExport, onClick }: any) {
   const glowStyles = {
     primary: 'hover:shadow-[0_0_30px_rgba(14,165,233,0.3)]',
     success: 'hover:shadow-[0_0_30px_rgba(16,185,129,0.3)]',
@@ -815,7 +700,9 @@ function FuturisticStatCard({ title, value, subtitle, icon: Icon, trend, trendVa
       whileHover={{ scale: 1.02, y: -5 }}
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
     >
-      <Card className={cn(
+      <Card 
+        onClick={onClick}
+        className={cn(
         "bg-black/40 border-white/10 backdrop-blur-xl transition-all duration-500 relative overflow-hidden group cursor-pointer",
         glowStyles[glowColor as keyof typeof glowStyles]
       )}>
