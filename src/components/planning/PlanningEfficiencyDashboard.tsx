@@ -7,10 +7,7 @@ import { logger } from '@/lib/logger';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
-  BarChart3, Target, Zap, Clock,
-  ArrowUpRight, AlertTriangle, Sparkles, ChevronDown, ChevronUp, Activity,
-  LayoutGrid, BrainCircuit } from 'lucide-react';
+import { BarChart3, Target, Zap, Clock, AlertTriangle, Sparkles, ChevronDown, ChevronUp, Activity, LayoutGrid, BrainCircuit } from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
 import { useSmartSequencingWithActions } from '@/features/jobs';
 import { useLoadBalancingWithActions } from '@/features/analytics/hooks/useLoadBalancingWithActions';
@@ -103,9 +100,9 @@ export function PlanningEfficiencyDashboard() {
           </div>
           <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mb-1">Score de Planejamento</p>
           <div className="flex items-end gap-2 mb-3">
-            <h3 className="text-3xl font-black text-title tracking-tighter">
+            <h2 className="text-3xl font-black text-title tracking-tighter">
               {stats.efficiencyScore === null ? "—" : `${stats.efficiencyScore}%`}
-            </h3>
+            </h2>
             {/* A.3.24: o selo "+2.4%" era numero fixo - nenhuma variacao era medida. */}
             {stats.efficiencyScore === null && (
               <span className="text-[10px] text-muted-foreground font-bold mb-1">sem OS concluídas no período</span>
@@ -300,7 +297,7 @@ export function PlanningEfficiencyDashboard() {
                         </span>
                       </div>
                       <div className="flex gap-1 h-1.5">
-                        {tech.machines.map((machine, idx) => (
+                        {tech.machines.map((machine, _idx) => (
                           <Tooltip key={machine.machine.id}>
                             <TooltipTrigger asChild>
                               <div
