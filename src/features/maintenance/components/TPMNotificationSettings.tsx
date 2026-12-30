@@ -79,11 +79,10 @@ export function TPMNotificationSettings() {
     setIsSendingTest(true);
     const result = await sendTestNotification(testMachineId, testChannel, force);
 
-    if (result?.needsValidation && result.machine) {
+    if (result && result.needsValidation && result.machine) {
       setValidationData({ machine: result.machine, recipients: result.recipients as ValidationRecipient[] });
       setShowValidation(true);
-    } else {
-      // Em falha o toast já avisou; manter o diálogo aberto só geraria novo log de erro.
+    } else if (result && result.success) {
       setShowValidation(false);
     }
 
