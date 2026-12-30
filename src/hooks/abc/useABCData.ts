@@ -8,7 +8,7 @@ import { useTechniques } from '@/features/jobs/hooks/useTechniques';
 
 export function useABCData() {
   // Fetch activities
-  const { data: activities = [], isLoading: loadingActivities } = useQuery({
+  const { data: activities = [], isLoading: loadingActivities, error: activitiesError, refetch: refetchActivities } = useQuery({
     queryKey: ['abc-activities'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -30,7 +30,7 @@ export function useABCData() {
   });
 
   // Fetch cost pools
-  const { data: costPools = [], isLoading: loadingPools } = useQuery({
+  const { data: costPools = [], isLoading: loadingPools, error: poolsError, refetch: refetchPools } = useQuery({
     queryKey: ['abc-cost-pools'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -52,7 +52,7 @@ export function useABCData() {
   });
 
   // Fetch activity rates
-  const { data: activityRates = [], isLoading: loadingRates } = useQuery({
+  const { data: activityRates = [], isLoading: loadingRates, error: ratesError, refetch: refetchRates } = useQuery({
     queryKey: ['abc-activity-rates'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -73,7 +73,7 @@ export function useABCData() {
   });
 
   // Fetch job costs
-  const { data: jobCosts = [], isLoading: loadingJobCosts } = useQuery({
+  const { data: jobCosts = [], isLoading: loadingJobCosts, error: jobCostsError, refetch: refetchJobCosts } = useQuery({
     queryKey: ['abc-job-costs'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -94,7 +94,7 @@ export function useABCData() {
   });
 
   // Fetch jobs for cost calculation
-  const { data: jobs = [] } = useQuery({
+  const { data: jobs = [], error: jobsError, refetch: refetchJobs } = useQuery({
     queryKey: ['jobs-for-abc'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -117,7 +117,7 @@ export function useABCData() {
   });
 
   // Fetch techniques (shared cache)
-  const { data: techniques = [] } = useTechniques();
+  const { data: techniques = [], error: techniquesError, refetch: refetchTechniques } = useTechniques();
 
   return {
     activities,
@@ -127,5 +127,15 @@ export function useABCData() {
     jobs,
     techniques,
     isLoading: loadingActivities || loadingPools || loadingRates || loadingJobCosts,
+    // Etapa 166: falha de leitura deixava o painel com custo zerado, indistinguivel de "sem custo apurado".
+    error: activitiesError || poolsError || ratesError || jobCostsError || jobsError || techniquesError || null,
+    refetchAll: () => {
+      void refetchActivities();
+      void refetchPools();
+      void refetchRates();
+      void refetchJobCosts();
+      void refetchJobs();
+      void refetchTechniques();
+    },
   };
 }

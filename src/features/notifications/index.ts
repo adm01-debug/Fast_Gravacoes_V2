@@ -9,13 +9,13 @@ export * from './hooks/useDailySummaryNotifications';
 export * from './hooks/useEfficiencyNotifications';
 export * from './hooks/useMLPredictionNotifications';
 export * from './hooks/useTPMNotifications';
+export * from './hooks/useTpmNotificationTest';
 export * from './hooks/useGoalAlerts';
 export * from './types';
 
 // Components
 export { NotificationIntegrator } from './components/NotificationIntegrator';
 export { RealtimeNotificationsProvider } from './components/RealtimeNotificationsProvider';
-export { PushNotificationManager } from './components/PushNotificationManager';
 export { InAppNotificationWatcher } from './components/InAppNotificationWatcher';
 export { DailySummaryCard } from './components/DailySummaryCard';
 export { EfficiencyNotificationProvider } from './components/EfficiencyNotificationProvider';
