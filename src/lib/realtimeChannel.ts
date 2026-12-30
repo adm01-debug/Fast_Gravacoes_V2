@@ -83,8 +83,13 @@ export function useRealtimeChannel(
   specs: PgBindSpec[],
   onChange: RealtimeListener,
 ) {
+  // Etapa 043 (EST-05): o nome e resolvido no render, nao dentro do efeito. Quem
+  // passa `() => nome` (useNotifications, ScanHistory) cria uma funcao nova a
+  // cada render; com a dependencia [name] o canal era derrubado e reaberto sem
+  // parar. A string so muda quando o identificador muda (ex.: troca de usuario).
+  const resolvedName = typeof name === 'function' ? name() : name;
+
   useEffect(() => {
-    const resolvedName = typeof name === 'function' ? name() : name;
     const entry = ensure(resolvedName, specs);
     entry.refCount += 1;
     entry.listeners.add(onChange);
@@ -92,7 +97,7 @@ export function useRealtimeChannel(
       entry.listeners.delete(onChange);
       drop(resolvedName);
     };
-  }, [name]); // eslint-disable-line react-hooks/exhaustive-deps -- `onChange`/`specs` sao frequentemente inline no caller; re-subscribing recriaria o canal compartilhado. A inscricao e idempotente por nome.
+  }, [resolvedName]); // eslint-disable-line react-hooks/exhaustive-deps -- `onChange`/`specs` sao frequentemente inline no caller; re-subscribing recriaria o canal compartilhado. A inscricao e idempotente por nome.
 }
 
 export function __resetRealtimeRegistryForTests() {
