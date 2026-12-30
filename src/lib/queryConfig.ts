@@ -149,6 +149,57 @@ export function shouldRetry(error: unknown): boolean {
   return true;
 }
 
+// ============================================
+// Preferência "Atualização Automática" (SettingsPage)
+// ============================================
+
+/**
+ * Intervalo da atualização automática global. Vale apenas para consultas que
+ * não definem `refetchInterval` próprio: as telas de operação e de admin já
+ * definem o delas (ex.: `useMonitoringData` 30s), então a preferência nunca
+ * encurta nem desliga o que elas pedem explicitamente.
+ */
+export const AUTO_REFRESH_INTERVAL_MS = 60 * 1000;
+
+function currentUserId(): string | null {
+  // O client Supabase persiste a sessão em sessionStorage
+  // (src/integrations/supabase/client.ts) — checa ele PRIMEIRO: um
+  // auth-token velho no localStorage (setup anterior) não pode
+  // sequestrar o userId da sessão ativa.
+  for (const storage of [sessionStorage, localStorage]) {
+    try {
+      for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i);
+        if (key && /^sb-.*-auth-token$/.test(key)) {
+          const session = JSON.parse(storage.getItem(key) ?? '{}');
+          const id = session?.user?.id ?? session?.currentSession?.user?.id;
+          if (id) return id;
+        }
+      }
+    } catch {
+      // storage indisponível — tenta o próximo
+    }
+  }
+  return null;
+}
+
+/**
+ * A preferência 'Atualização Automática' era gravada e nunca lida: desligá-la
+ * não mudava nada (UI-22). Lê `autoRefresh` em `app-settings-<uid>` — a mesma
+ * chave por usuário que `SettingsPage` grava, com o mesmo fallback 'guest'.
+ * Ligado quando ausente: é o default de `usePersistedSettings`.
+ */
+export function isAutoRefreshEnabled(): boolean {
+  try {
+    const key = `app-settings-${currentUserId() ?? 'guest'}`;
+    const settings = JSON.parse(localStorage.getItem(key) ?? '{}');
+    return settings.autoRefresh !== false;
+  } catch {
+    // storage indisponível — mantém a atualização ligada
+    return true;
+  }
+}
+
 /**
  * Default query options with retry configuration
  */
@@ -158,7 +209,10 @@ export const defaultQueryOptions = {
     return shouldRetry(error);
   },
   retryDelay: calculateRetryDelay,
-  refetchOnWindowFocus: false,
+  // Função, não valor: o QueryClient é único e criado no boot
+  // (src/providers/AppProviders.tsx:46), então ler a preferência uma vez
+  // congelaria o valor até o reload da página.
+  refetchOnWindowFocus: () => isAutoRefreshEnabled(),
   refetchOnReconnect: true,
 } as const;
 
@@ -198,6 +252,7 @@ export function createQueryClient(): QueryClient {
         ...defaultQueryOptions,
         staleTime: STALE_TIMES.DYNAMIC,
         gcTime: 10 * 60 * 1000, // 10 minutes garbage collection
+        refetchInterval: () => (isAutoRefreshEnabled() ? AUTO_REFRESH_INTERVAL_MS : false),
       },
       mutations: {
         retry: 1, // Mutations retry once by default

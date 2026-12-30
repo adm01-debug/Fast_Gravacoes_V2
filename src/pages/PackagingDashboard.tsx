@@ -13,7 +13,7 @@ import { PackagingThroughputTable } from '@/features/packaging/components/Packag
 import { PackagingSlaAlerts } from '@/features/packaging/components/PackagingSlaAlerts';
 import { PackagingSlaOverridesManager } from '@/features/packaging/components/PackagingSlaOverridesManager';
 import { PackagingLeaderboard } from '@/features/packaging/components/PackagingLeaderboard';
-import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon, User as UserIcon, Search as SearchIcon, X as XIcon, FileText as FileTextIcon, Printer as PrinterIcon } from 'lucide-react';
+import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon, User as UserIcon, Search as SearchIcon, X as XIcon, FileText as FileTextIcon, Printer as PrinterIcon, RotateCcw as RotateCcwIcon } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
@@ -26,6 +26,7 @@ import { useAuth } from '@/features/auth';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { EmptyState } from '@/components/ui/empty-state';
 
 export default function PackagingDashboard() {
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
@@ -35,9 +36,9 @@ export default function PackagingDashboard() {
   const [searchTerm, setSearchTerm] = useLocalStorage<string>('packaging.filter.search', '');
   const debouncedSearch = useDebounce(searchTerm, 250);
   const { user } = useAuth();
-  const { data: allTasks, isLoading } = usePackagingQueue();
-  const { data: settings } = usePackagingSettings();
-  const { data: slaOverrides } = usePackagingSlaOverrides();
+  const { data: allTasks, isLoading, error: queueError, refetch: refetchQueue } = usePackagingQueue();
+  const { data: settings, error: settingsError, refetch: refetchSettings } = usePackagingSettings();
+  const { data: slaOverrides, error: overridesError, refetch: refetchOverrides } = usePackagingSlaOverrides();
 
   const overdueTasks = useMemo(() => {
     if (!settings || !allTasks) return [];
@@ -83,6 +84,27 @@ export default function PackagingDashboard() {
     const today = formatDateOnly(new Date());
     return (allTasks ?? []).filter(t => t.status === 'ready_to_ship' && !!t.completed_at && formatDateOnly(new Date(t.completed_at)) === today);
   }, [allTasks]);
+
+  // Etapa 167/294: falha de leitura deixava a fila vazia, igual a "nada para embalar",
+  // e o prazo (SLA) era calculado sem as excecoes cadastradas.
+  if (queueError || settingsError || overridesError) {
+    return (
+      <MainLayout>
+        <div className="container mx-auto px-4 py-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar a fila de embalagem"
+            description="A leitura da fila, das configurações de prazo ou das exceções falhou, então esta tela não mostra o que realmente está pendente. Nada foi alterado: tente novamente para recarregar."
+            action={{
+              label: "Tentar novamente",
+              onClick: () => { void refetchQueue(); void refetchSettings(); void refetchOverrides(); },
+              icon: <RotateCcwIcon className="h-4 w-4" />,
+            }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
