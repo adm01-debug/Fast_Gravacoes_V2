@@ -131,7 +131,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   security:
     name: Security Scan
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -329,7 +329,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   build:
     name: Production Build
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
     timeout-minutes: 20
     needs: [security, tests]
     steps:
@@ -440,7 +440,7 @@ jobs:
   # inteiro é pulado (sem npm ci nem Chromium).
   e2e-guard:
     name: E2E reuse guard
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
     timeout-minutes: 5
     # So faz sentido em push na main: o `if` do proprio passo exige
     # GITHUB_EVENT_NAME=push e ref=main; em PR o lookup nunca consulta nada.
@@ -496,7 +496,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   e2e:
     name: E2E Tests (Playwright)
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-segredo' || 'ubuntu-24.04' }}
+    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-segredo' || 'ubuntu-24.04' }}
     timeout-minutes: 60
     needs: [build, e2e-guard]
     # !cancelled() + needs.build.result mantem o mesmo comportamento de antes
@@ -639,7 +639,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   rls-regression:
     name: RLS Regression
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-segredo' || 'ubuntu-24.04' }}
+    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-segredo' || 'ubuntu-24.04' }}
     timeout-minutes: 10
     if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     outputs:
@@ -731,7 +731,7 @@ jobs:
 
   quality-gate:
     name: Quality Gate ✅
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
     timeout-minutes: 10
     # `e2e` NAO entra em `needs`. Dois motivos, ambos medidos neste repo:
     #  (1) o E2E esta em quarentena e nunca bloqueou o merge (o loop abaixo ja
