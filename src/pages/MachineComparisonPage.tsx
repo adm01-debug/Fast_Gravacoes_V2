@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo } from 'react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,8 +23,7 @@ import {
   Tooltip,
   Legend,
 } from '@/lib/recharts';
-import { Cpu, FileDown, RefreshCw } from 'lucide-react';
-import { exportOEETabledData } from '@/lib/oeeExport';
+import { Cpu , RefreshCw} from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function MachineComparisonPage() {
@@ -66,7 +65,7 @@ export default function MachineComparisonPage() {
       const technique = techniques.find(t => t.id === machine.technique_id);
       const machineJobs = jobs.filter(j => j.machine_id === id);
       const finished = machineJobs.filter(j => j.status === 'finished');
-      const totalPieces = finished.reduce((s, j) => s + (j.produced_quantity ?? 0), 0); // etapa 283: planejada nao e produzida
+      const totalPieces = finished.reduce((s, j) => s + (j.produced_quantity || j.quantity), 0);
       const totalLost = finished.reduce((s, j) => s + (j.lost_pieces || 0), 0);
       const avgDuration = finished.length > 0
         ? finished.reduce((s, j) => s + j.estimated_duration, 0) / finished.length
@@ -93,18 +92,6 @@ export default function MachineComparisonPage() {
       };
     }).filter((x): x is MachineComparison => x !== null);
   }, [selectedIds, machines, jobs, techniques, oeeData]);
-
-  const handleExportOee = useCallback((formatType: 'pdf' | 'csv') => {
-    exportOEETabledData({
-      byMachine: comparisonData.map((m) => ({
-        machineName: `${m.code} - ${m.name}`,
-        availability: m.availability,
-        performance: m.performance,
-        quality: m.quality,
-        oee: m.oeeScore,
-      })),
-    }, formatType);
-  }, [comparisonData]);
 
   const radarData = useMemo(() => {
     if (comparisonData.length === 0) return [];
@@ -158,34 +145,10 @@ export default function MachineComparisonPage() {
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-3xl text-title font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">Benchmarking Industrial</span>
+                <span className="gradient-text animate-pulse-glow">Benchmarking Industrial 10/10</span>
               </h1>
             </div>
             <p className="text-muted-foreground">Comparativo analítico de performance e eficiência entre ativos</p>
-          </div>
-          {/* exportOEETabledData existia só nos testes: o comparativo nao tinha
-              como sair da tela (N37). */}
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="flex gap-2"
-              disabled={comparisonData.length === 0}
-              onClick={() => handleExportOee('pdf')}
-            >
-              <FileDown className="h-4 w-4" />
-              <span className="hidden sm:inline">PDF</span>
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="flex gap-2"
-              disabled={comparisonData.length === 0}
-              onClick={() => handleExportOee('csv')}
-            >
-              <FileDown className="h-4 w-4" />
-              <span className="hidden sm:inline">CSV</span>
-            </Button>
           </div>
         </div>
 
