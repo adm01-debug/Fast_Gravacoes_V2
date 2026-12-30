@@ -98,25 +98,45 @@ let isFlushing = false;
 let currentUserId: string | null = null;
 let userIdLoaded = false;
 
-async function loadCurrentUserId(supabase: {
-  auth: {
-    getSession: () => Promise<{
-      data: { session: { user: { id: string } } | null };
-    }>;
-  };
-}): Promise<string | null> {
+type AuthLike = {
+  getSession: () => Promise<{
+    data: { session: { user: { id: string } } | null };
+  }>;
+  onAuthStateChange?: (
+    cb: (event: string, session: { user: { id: string } } | null) => void
+  ) => unknown;
+};
+
+// A.20.61: a sessao pode trocar durante a vida da aba (login depois do boot,
+// troca de usuario, logout). O id carimbado nas linhas e o que a policy de
+// leitura de `error_logs` filtra, entao o cache precisa seguir a sessao atual;
+// antes, o id da primeira sessao ficava preso e o erro seguinte ia com o dono
+// errado. A assinatura e feita uma unica vez (o logger e um modulo).
+let authListenerReady = false;
+
+function ensureAuthListener(auth: AuthLike): void {
+  if (authListenerReady || typeof auth.onAuthStateChange !== 'function') return;
+  authListenerReady = true;
+  try {
+    auth.onAuthStateChange((_event, session) => {
+      const userId = session?.user?.id ?? null;
+      currentUserId = userId;
+      // Logout nao marca `userIdLoaded`: senao o proximo login ficaria preso em null.
+      userIdLoaded = Boolean(userId);
+    });
+  } catch {
+    authListenerReady = false;
+  }
+}
+
+async function loadCurrentUserId(supabase: { auth: AuthLike }): Promise<string | null> {
+  ensureAuthListener(supabase.auth);
   if (userIdLoaded) return currentUserId;
   try {
     const { data } = await supabase.auth.getSession();
     const userId = data.session?.user?.id ?? null;
-    // Só considera resolvido quando existe sessão. Antes marcava `userIdLoaded`
-    // mesmo sem usuário: um evento registrado no boot (fora da sessão) prendia o
-    // carimbo em null e toda linha seguinte ia sem `user_id`, ficando invisível
-    // no painel de erros, que filtra por dono.
-    if (userId) {
-      currentUserId = userId;
-      userIdLoaded = true;
-    }
+    currentUserId = userId;
+    userIdLoaded = Boolean(userId);
   } catch {
     // Sem sessão legível: a linha é gravada sem dono, como antes.
   }
