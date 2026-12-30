@@ -1,310 +1,248 @@
-import { useState, useMemo, useRef, useEffect, Suspense } from 'react';
-import { lazyWithRetry } from '@/lib/lazyWithRetry';
-import { useSearchParams } from 'react-router-dom';
+import { useState, useMemo } from 'react';
 import { format, isToday, addDays, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { parseDateOnly } from '@/lib/dateUtils';
-import { Clock, RefreshCw } from 'lucide-react';
-import { EmptyState } from '@/components/ui/empty-state';
+import { ChevronLeft, ChevronRight, Filter, Calendar as CalendarIcon, Clock, List, LayoutGrid } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
-const AgendaView = lazyWithRetry(() => import('@/components/calendar/AgendaView').then(m => ({ default: m.AgendaView })));
-const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
-import { CalendarFilters } from '@/components/calendar/CalendarFilters';
-const CalendarTimeline = lazyWithRetry(() => import('@/components/calendar/CalendarTimeline').then(m => ({ default: m.CalendarTimeline })));
-import { CalendarLegend } from '@/components/calendar/CalendarLegend';
-import { DensityMinimap } from '@/components/calendar/DensityMinimap';
-import { CalendarToolbar } from '@/components/calendar/CalendarToolbar';
-import { CalendarOnboarding } from '@/components/calendar/CalendarOnboarding';
-import { CalendarEmptyState } from '@/components/calendar/CalendarEmptyState';
-import { CalendarSkeleton } from '@/components/calendar/CalendarSkeleton';
-import { MobileFAB } from '@/components/calendar/MobileFAB';
-import { OptimizationAssistant } from '@/components/calendar/OptimizationAssistant';
-import { ConflictResolutionPanel } from '@/components/calendar/ConflictResolutionPanel';
-import { QuickJobDrawer } from '@/components/calendar/QuickJobDrawer';
-import { PlanningEfficiencyDashboard } from '@/components/planning/PlanningEfficiencyDashboard';
-import { useSchedulingData } from '@/features/jobs';
-import { useCalendarFilters } from '@/hooks/useCalendarFilters';
-import { useCalendarPreferences } from '@/hooks/useCalendarPreferences';
-import { useCalendarHotkeys } from '@/hooks/useCalendarHotkeys';
-import { useSchedulingConflicts } from '@/features/jobs';
-import { useMachineUtilization } from '@/features/production';
-import { DbJob } from '@/features/jobs';
+import { AgendaView } from '@/components/calendar/AgendaView';
+import { cn } from '@/lib/utils';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { DbJob } from '@/hooks/useJobs';
+import { JobStatus } from '@/types/scheduling';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 import { useDevice } from '@/hooks/use-device';
-import { exportElementToPdf, downloadICalFeed } from '@/lib/calendarExports';
-import { toast } from 'sonner';
-import '@/components/calendar/calendar-print.css';
 
-const START_HOUR = 7;
-const END_HOUR = 21;
+const hours = Array.from({ length: 14 }, (_, i) => i + 7); // 07:00 to 20:00
+
+const statusColors: Record<JobStatus, string> = {
+  queue: 'bg-status-queue/20 border-status-queue text-status-queue',
+  ready: 'bg-status-ready/20 border-status-ready text-status-ready',
+  scheduled: 'bg-status-scheduled/20 border-status-scheduled text-status-scheduled',
+  production: 'bg-status-production/20 border-status-production text-status-production',
+  finished: 'bg-status-finished/20 border-status-finished text-status-finished',
+  paused: 'bg-status-paused/20 border-status-paused text-status-paused',
+  cancelled: 'bg-status-cancelled/20 border-status-cancelled text-status-cancelled',
+  delayed: 'bg-status-delayed/20 border-status-delayed text-status-delayed',
+  rework: 'bg-status-rework/20 border-status-rework text-status-rework',
+};
+
+const statusLabels: Record<JobStatus, string> = {
+  queue: 'Na Fila',
+  ready: 'No Jeito',
+  scheduled: 'Agendado',
+  production: 'Em Produção',
+  finished: 'Finalizado',
+  paused: 'Pausado',
+  cancelled: 'Cancelado',
+  delayed: 'Atrasado',
+  rework: 'Retrabalho',
+};
 
 export default function DailyCalendar() {
-  const [searchParams] = useSearchParams();
-  const initialDate = useMemo(() => {
-    const q = searchParams.get('date');
-    if (q) {
-      const d = new Date(q);
-      if (!isNaN(d.getTime())) return d;
-    }
-    return new Date();
-  }, [searchParams]);
-
-  const [selectedDate, setSelectedDate] = useState<Date>(initialDate);
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [selectedTechnique, setSelectedTechnique] = useState<string>('all');
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'timeline' | 'agenda'>('timeline');
-  const [onboardingOpen, setOnboardingOpen] = useState(false);
-  const [quickJobOpen, setQuickJobOpen] = useState(false);
-  const [quickJobMachineId, setQuickJobMachineId] = useState<string>();
-  const [quickJobTime, setQuickJobTime] = useState<{ hour: number; minute: number }>();
-  const printAreaRef = useRef<HTMLDivElement>(null);
   const { isMobile } = useDevice();
+  
+  const { jobs, techniques, machines, isLoading, getTechniqueById } = useSchedulingData();
 
-  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs } = useSchedulingData();
-  const { conflicts } = useSchedulingConflicts();
-  const { prefs, setZoom, setGroupBy, toggleOverlay, completeOnboarding } =
-    useCalendarPreferences('daily');
-  const {
-    filters,
-    updateFilter,
-    toggleArrayValue,
-    clearFilters,
-    activeCount,
-    applyFilters,
-  } = useCalendarFilters('daily-calendar-filters-v1');
-
-  // Show onboarding once
-  useEffect(() => {
-    if (!prefs.onboardingDone) {
-      const t = setTimeout(() => setOnboardingOpen(true), 600);
-      return () => clearTimeout(t);
-    }
-  }, [prefs.onboardingDone]);
-
-  useCalendarHotkeys({ selectedDate, onDateChange: setSelectedDate, scope: 'daily' });
-
+  // Auto-switch to agenda view on mobile
   const effectiveViewMode = isMobile ? 'agenda' : viewMode;
-
   const dayJobs = useMemo(() => {
-    const filtered = applyFilters(jobs);
-    return filtered.filter((job) => {
-      const jobDate = parseDateOnly(job.scheduled_date);
-      return (
-        !!jobDate &&
+    return jobs.filter(job => {
+      if (!job.scheduled_date) return false;
+      const jobDate = new Date(job.scheduled_date);
+      const isSameDay = 
         jobDate.getDate() === selectedDate.getDate() &&
         jobDate.getMonth() === selectedDate.getMonth() &&
-        jobDate.getFullYear() === selectedDate.getFullYear()
-      );
+        jobDate.getFullYear() === selectedDate.getFullYear();
+      
+      if (selectedTechnique !== 'all') {
+        return isSameDay && job.technique_id === selectedTechnique;
+      }
+      return isSameDay;
     });
-  }, [jobs, selectedDate, applyFilters]);
+  }, [jobs, selectedDate, selectedTechnique]);
 
+  // Filter machines by technique
   const filteredMachines = useMemo(() => {
-    let m = machines;
-    if (filters.techniques.length) m = m.filter((x) => filters.techniques.includes(x.technique_id));
-    if (filters.machines.length) m = m.filter((x) => filters.machines.includes(x.id));
-    return m;
-  }, [machines, filters.techniques, filters.machines]);
+    if (selectedTechnique === 'all') return machines;
+    return machines.filter(m => m.technique_id === selectedTechnique);
+  }, [machines, selectedTechnique]);
 
+  // Group jobs by machine
   const jobsByMachine = useMemo(() => {
     const grouped: Record<string, DbJob[]> = {};
-    dayJobs.forEach((job) => {
+    dayJobs.forEach(job => {
       if (!job.machine_id) return;
-      if (!grouped[job.machine_id]) grouped[job.machine_id] = [];
+      if (!grouped[job.machine_id]) {
+        grouped[job.machine_id] = [];
+      }
       grouped[job.machine_id].push(job);
     });
     return grouped;
   }, [dayJobs]);
 
-  const utilizationByMachine = useMachineUtilization(dayJobs, {
-    startHour: START_HOUR,
-    endHour: END_HOUR,
-  });
+  // Calculate job position on timeline
+  const getJobPosition = (job: DbJob) => {
+    if (!job.start_time || !job.end_time) {
+      return { left: '0%', width: '5%' };
+    }
+    const [startHour, startMin] = job.start_time.split(':').map(Number);
+    const [endHour, endMin] = job.end_time.split(':').map(Number);
+    
+    const startMinutes = (startHour - 7) * 60 + startMin;
+    const endMinutes = (endHour - 7) * 60 + endMin;
+    const totalMinutes = 14 * 60; // 7:00 to 21:00
+    
+    const left = (startMinutes / totalMinutes) * 100;
+    const width = ((endMinutes - startMinutes) / totalMinutes) * 100;
+    
+    return { left: `${left}%`, width: `${Math.max(width, 3)}%` };
+  };
 
-  const dayKey = format(selectedDate, 'yyyy-MM-dd');
-  const dayConflicts = useMemo(
-    () => conflicts.filter((c) => format(c.date, 'yyyy-MM-dd') === dayKey),
-    [conflicts, dayKey]
-  );
-  const conflictJobIds = useMemo(() => {
-    const set = new Set<string>();
-    dayConflicts.forEach((c) => c.jobs.forEach((j) => set.add(j.id)));
-    return set;
-  }, [dayConflicts]);
-
+  // Current time indicator
   const currentTimePosition = useMemo(() => {
     if (!isToday(selectedDate)) return null;
     const now = new Date();
-    const minutes = (now.getHours() - START_HOUR) * 60 + now.getMinutes();
-    const totalMinutes = (END_HOUR - START_HOUR) * 60;
+    const minutes = (now.getHours() - 7) * 60 + now.getMinutes();
+    const totalMinutes = 14 * 60;
     if (minutes < 0 || minutes > totalMinutes) return null;
     return `${(minutes / totalMinutes) * 100}%`;
   }, [selectedDate]);
 
+  const handlePrevDay = () => setSelectedDate(subDays(selectedDate, 1));
+  const handleNextDay = () => setSelectedDate(addDays(selectedDate, 1));
+  const handleToday = () => setSelectedDate(new Date());
+  
   const handleJobClick = (job: DbJob) => {
     setSelectedJob(job);
     setIsModalOpen(true);
   };
 
-  const handleExportPdf = async () => {
-    if (!printAreaRef.current) return;
-    try {
-      toast.loading('Gerando PDF…', { id: 'pdf' });
-      await exportElementToPdf(
-        printAreaRef.current,
-        `agenda-${format(selectedDate, 'yyyy-MM-dd')}.pdf`
-      );
-      toast.success('PDF gerado com sucesso', { id: 'pdf' });
-    } catch {
-      toast.error('Falha ao gerar PDF', { id: 'pdf' });
-    }
-  };
-
-  const handleExportICal = () => {
-    downloadICalFeed(
-      dayJobs,
-      machines,
-      `agenda-${format(selectedDate, 'yyyy-MM-dd')}.ics`,
-      `FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO — ${format(selectedDate, 'dd MMM yyyy', { locale: ptBR })}`
-    );
-    toast.success('Calendário iCal exportado');
-  };
-
-  const handleOnboardingClose = () => {
-    setOnboardingOpen(false);
-    completeOnboarding();
-  };
-
-  const handleSlotClick = (machineId: string, hour: number, minute: number) => {
-    setQuickJobMachineId(machineId);
-    setQuickJobTime({ hour, minute });
-    setQuickJobOpen(true);
-  };
-
-  // Etapa 262: falha de leitura deixava a tela vazia, indistinguivel de "sem OS no periodo".
-  // Etapa 199/215: enquanto as ordens carregam, `jobs` vem vazio e a tela caia
-  // no estado vazio — dizia que o periodo nao tem nada quando so nao tinha
-  // carregado. O CalendarSkeleton existia no repo sem nenhum consumidor.
-  if (isLoadingJobs) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6">
-          <CalendarSkeleton />
-        </div>
-      </MainLayout>
-    );
-  }
-
-  if (schedulingError) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar o calendário diário"
-            description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então a agenda do dia não representa a produção real. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: "Tentar novamente", onClick: () => refetchJobs(), icon: <RefreshCw className="h-4 w-4" /> }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
   return (
     <MainLayout>
-      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
-      <QuickJobDrawer
-        open={quickJobOpen}
-        onOpenChange={setQuickJobOpen}
-        selectedDate={selectedDate}
-        selectedMachineId={quickJobMachineId}
-        selectedTime={quickJobTime}
-        machines={machines}
-        techniques={techniques}
-        onSuccess={refetchJobs}
+      <JobDetailsModal 
+        job={selectedJob} 
+        open={isModalOpen} 
+        onOpenChange={setIsModalOpen} 
       />
-      <CalendarOnboarding open={onboardingOpen} onClose={handleOnboardingClose} />
-
-      <div ref={printAreaRef} className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up calendar-print-area">
+      <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up">
         <Breadcrumbs />
+        
+        {/* Header */}
+        <div className="flex flex-col gap-4">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-display font-bold gradient-text">Calendário Diário</h1>
+            <p className="text-muted-foreground text-sm mt-1">
+              Visualização completa da agenda por máquina
+            </p>
+          </div>
+          
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            {/* Technique Filter */}
+            <Select value={selectedTechnique} onValueChange={setSelectedTechnique}>
+              <SelectTrigger className="w-full sm:w-[180px] bg-card border-border/40">
+                <Filter className="w-4 h-4 mr-2 text-muted-foreground" />
+                <SelectValue placeholder="Filtrar técnica" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas as Técnicas</SelectItem>
+                {techniques.map(tech => (
+                  <SelectItem key={tech.id} value={tech.id}>{tech.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
-        <PlanningEfficiencyDashboard />
-
-        {dayConflicts.length > 0 && (
-          <ConflictResolutionPanel
-            conflicts={dayConflicts}
-            onResolved={() => refetchJobs()}
-          />
-        )}
-
-        <SectionErrorBoundary compact><Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
-          <CalendarHeader
-            title="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO"
-            subtitle="Visualização completa da agenda por máquina | QUALIDADE + VELOCIDADE"
-            selectedDate={selectedDate}
-            onDateChange={setSelectedDate}
-            onPrev={() => setSelectedDate(subDays(selectedDate, 1))}
-            onNext={() => setSelectedDate(addDays(selectedDate, 1))}
-            onToday={() => setSelectedDate(new Date())}
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-            showViewToggle={!isMobile}
-            conflictCount={dayConflicts.length}
-            jobCount={dayJobs.length}
-            filtersSlot={
-              <CalendarFilters
-                filters={filters}
-                jobs={jobs}
-                techniques={techniques}
-                machines={machines}
-                activeCount={activeCount}
-                onToggle={toggleArrayValue}
-                onUpdate={updateFilter}
-                onClear={clearFilters}
-              />
-            }
-          />
-        </Suspense></SectionErrorBoundary>
-
-        <div className="hidden sm:flex print:hidden">
-          <CalendarToolbar
-            zoom={prefs.zoom}
-            onZoomChange={setZoom}
-            groupBy={prefs.groupBy}
-            onGroupByChange={setGroupBy}
-            overlays={prefs.overlays}
-            onToggleOverlay={toggleOverlay}
-            onExportPdf={handleExportPdf}
-            onExportICal={handleExportICal}
-            onShowOnboarding={() => setOnboardingOpen(true)}
-            extraSlot={
-              <OptimizationAssistant
-                utilizationByMachine={utilizationByMachine}
-                machineCount={filteredMachines.length}
-              />
-            }
-          />
+            {/* Date Navigation */}
+            <div className="flex items-center justify-between sm:justify-start gap-1 bg-card border border-border/40 rounded-lg p-1 w-full sm:w-auto">
+              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handlePrevDay}>
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="ghost" className="h-8 px-2 sm:px-3 gap-1 sm:gap-2 flex-1 sm:flex-initial">
+                    <CalendarIcon className="h-4 w-4" />
+                    <span className="font-medium text-sm sm:text-base">
+                      {format(selectedDate, "dd MMM", { locale: ptBR })}
+                    </span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="center">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={(date) => date && setSelectedDate(date)}
+                    initialFocus
+                    className="pointer-events-auto"
+                  />
+                </PopoverContent>
+              </Popover>
+              
+              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleNextDay}>
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+              
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={handleToday}
+                className={cn(
+                  "border-border/40 ml-1",
+                  isToday(selectedDate) && "bg-primary/10 text-primary border-primary/30"
+                )}
+              >
+                Hoje
+              </Button>
+            </div>
+            {/* View Mode Toggle - desktop only */}
+            {!isMobile && (
+              <div className="hidden sm:flex items-center gap-1 bg-card border border-border/40 rounded-lg p-1">
+                <Button
+                  variant={viewMode === 'timeline' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setViewMode('timeline')}
+                  className="h-8 px-3"
+                  aria-label="Vista Timeline"
+                >
+                  <LayoutGrid className="h-4 w-4 mr-1" />
+                  Timeline
+                </Button>
+                <Button
+                  variant={viewMode === 'agenda' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setViewMode('agenda')}
+                  className="h-8 px-3"
+                  aria-label="Vista Agenda"
+                >
+                  <List className="h-4 w-4 mr-1" />
+                  Agenda
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
 
-        {dayConflicts.length > 0 && (
-          <ConflictResolutionPanel conflicts={dayConflicts} onResolved={() => refetchJobs()} />
-        )}
-
-        {dayJobs.length === 0 ? (
-          <Card className="bg-card border border-border/40 rounded-xl">
-            <CardContent>
-              <CalendarEmptyState hasFilters={activeCount > 0} onClearFilters={clearFilters} />
-            </CardContent>
-          </Card>
-        ) : effectiveViewMode === 'agenda' ? (
+        {/* Agenda View for Mobile or when selected */}
+        {effectiveViewMode === 'agenda' ? (
           <Card className="bg-card border border-border/40 rounded-xl">
             <CardHeader className="border-b border-border/40 pb-3 px-3 sm:px-6">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-sm sm:text-lg text-title gradient-text flex items-center gap-2">
+                <CardTitle className="text-sm sm:text-lg font-display gradient-text flex items-center gap-2">
                   <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                  <span>{format(selectedDate, 'EEEE, dd MMM', { locale: ptBR })}</span>
+                  <span>{format(selectedDate, "EEEE, dd MMM", { locale: ptBR })}</span>
                 </CardTitle>
                 <Badge variant="outline" className="border-primary/30 text-primary">
                   {dayJobs.length} job{dayJobs.length !== 1 ? 's' : ''}
@@ -312,63 +250,181 @@ export default function DailyCalendar() {
               </div>
             </CardHeader>
             <CardContent className="p-3 sm:p-4">
-              <SectionErrorBoundary compact><Suspense fallback={<div className="h-80 bg-muted animate-pulse rounded-lg" />}>
-                <AgendaView
-                  jobs={dayJobs}
-                  machines={filteredMachines}
-                  techniques={techniques}
-                  selectedDate={selectedDate}
-                  onJobClick={handleJobClick}
-                />
-              </Suspense></SectionErrorBoundary>
+              <AgendaView
+                jobs={dayJobs}
+                machines={filteredMachines}
+                techniques={techniques}
+                selectedDate={selectedDate}
+                onJobClick={handleJobClick}
+              />
             </CardContent>
           </Card>
         ) : (
+          /* Timeline View - Desktop */
           <Card className="bg-card border border-border/40 rounded-xl overflow-hidden">
             <CardHeader className="border-b border-border/40 pb-3 px-3 sm:px-6">
-              <CardTitle className="text-sm sm:text-lg text-title gradient-text flex items-center gap-2">
-                <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                <span className="hidden sm:inline">
-                  {format(selectedDate, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
-                </span>
-                <span className="sm:hidden">
-                  {format(selectedDate, 'EEEE, dd MMM', { locale: ptBR })}
-                </span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <DensityMinimap jobs={dayJobs} startHour={START_HOUR} endHour={END_HOUR} />
-              <div aria-live="polite" className="sr-only">
-                {dayJobs.length} agendamentos · {dayConflicts.length} conflitos
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <CardTitle className="text-sm sm:text-lg font-display gradient-text flex items-center gap-2">
+                  <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                  <span className="hidden sm:inline">{format(selectedDate, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR })}</span>
+                  <span className="sm:hidden">{format(selectedDate, "EEEE, dd MMM", { locale: ptBR })}</span>
+                </CardTitle>
+                <Badge variant="outline" className="border-primary/30 text-primary w-fit">
+                  {dayJobs.length} agendamento{dayJobs.length !== 1 ? 's' : ''}
+                </Badge>
               </div>
-              <SectionErrorBoundary compact><Suspense fallback={<div className="h-80 bg-muted animate-pulse rounded-lg" />}>
-                <CalendarTimeline
-                  machines={filteredMachines}
-                  techniques={techniques}
-                  jobsByMachine={jobsByMachine}
-                  conflictJobIds={conflictJobIds}
-                  startHour={START_HOUR}
-                  endHour={END_HOUR}
-                  currentTimePosition={currentTimePosition}
-                  getTechniqueById={getTechniqueById as (id: string) => ReturnType<typeof getTechniqueById>}
-                  onJobClick={handleJobClick}
-                  onSlotClick={handleSlotClick}
-                  zoom={prefs.zoom}
-                  groupBy={prefs.groupBy}
-                  overlays={prefs.overlays}
-                  utilizationByMachine={utilizationByMachine}
-                  onRefresh={refetchJobs}
-                  allJobs={jobs}
-                />
-              </Suspense></SectionErrorBoundary>
-            </CardContent>
-          </Card>
+            </CardHeader>
+          
+          <CardContent className="p-0">
+            <ScrollArea className="w-full">
+              <div className="min-w-[1200px]">
+                {/* Hours Header */}
+                <div className="flex border-b border-border/40 bg-muted/5">
+                  <div className="w-28 shrink-0 p-3 border-r border-border/40">
+                    <span className="text-xs font-medium text-muted-foreground uppercase">Máquina</span>
+                  </div>
+                  <div className="flex-1 flex">
+                    {hours.map((hour) => (
+                      <div key={hour} className="flex-1 text-center py-3 border-r border-border/20 last:border-r-0">
+                        <span className="text-xs font-medium text-muted-foreground">
+                          {hour.toString().padStart(2, '0')}:00
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Machine Rows */}
+                {filteredMachines.map((machine, index) => {
+                  const machineJobs = jobsByMachine[machine.id] || [];
+                  const technique = getTechniqueById(machine.technique_id);
+                  
+                  return (
+                    <div 
+                      key={machine.id} 
+                      className={cn(
+                        "flex border-b border-border/20 hover:bg-muted/5 transition-colors",
+                        index % 2 === 0 && "bg-muted/3"
+                      )}
+                    >
+                      {/* Machine Label */}
+                      <div className="w-28 shrink-0 p-3 border-r border-border/40 flex items-center gap-2">
+                        <div 
+                          className="w-2 h-8 rounded-full" 
+                          style={{ backgroundColor: technique?.color || 'hsl(var(--muted))' }}
+                        />
+                        <div>
+                          <div className="text-sm font-semibold text-foreground">{machine.code}</div>
+                          <div className="text-xs text-muted-foreground truncate max-w-[80px]">
+                            {technique?.short_name}
+                          </div>
+                        </div>
+                      </div>
+                      
+                      {/* Timeline */}
+                      <div className="flex-1 relative h-16">
+                        {/* Hour Grid Lines */}
+                        <div className="absolute inset-0 flex">
+                          {hours.map((hour) => (
+                            <div key={hour} className="flex-1 border-r border-border/10 last:border-r-0" />
+                          ))}
+                        </div>
+                        
+                        {/* Current Time Indicator */}
+                        {currentTimePosition && (
+                          <div 
+                            className="absolute top-0 bottom-0 w-0.5 bg-red-500 z-20"
+                            style={{ left: currentTimePosition }}
+                          >
+                            <div className="absolute -top-1 -left-1.5 w-3 h-3 bg-red-500 rounded-full" />
+                          </div>
+                        )}
+                        
+                        {/* Jobs */}
+                        {machineJobs.map((job) => {
+                          const position = getJobPosition(job);
+                          
+                          return (
+                            <Tooltip key={job.id}>
+                              <TooltipTrigger asChild>
+                                <div
+                                  onClick={() => handleJobClick(job)}
+                                  className={cn(
+                                    "absolute top-2 bottom-2 rounded-md border cursor-pointer",
+                                    "flex items-center justify-center overflow-hidden",
+                                    "transition-all duration-200 hover:scale-[1.02] hover:z-10",
+                                    "shadow-sm hover:shadow-md",
+                                    statusColors[job.status as JobStatus]
+                                  )}
+                                  style={position}
+                                >
+                                  <div className="px-2 text-xs font-medium truncate">
+                                    {job.order_number.replace('OS-2024-', '')}
+                                  </div>
+                                </div>
+                              </TooltipTrigger>
+                              <TooltipContent 
+                                side="top" 
+                                className="bg-card border-border/40 shadow-xl max-w-xs"
+                              >
+                                <div className="space-y-1.5">
+                                  <div className="font-semibold text-foreground">{job.order_number}</div>
+                                  <div className="text-sm text-muted-foreground">{job.client}</div>
+                                  <div className="text-sm">{job.product}</div>
+                                  <div className="flex items-center gap-2 text-xs">
+                                    <span className="text-muted-foreground">
+                                      {job.start_time || '00:00'} - {job.end_time || '00:00'}
+                                    </span>
+                                    <Badge 
+                                      variant="outline" 
+                                      className={cn("text-xs", statusColors[job.status as JobStatus])}
+                                    >
+                                      {statusLabels[job.status as JobStatus]}
+                                    </Badge>
+                                  </div>
+                                  <div className="text-xs text-muted-foreground">
+                                    {job.quantity.toLocaleString()} peças • {job.gravure_color || 'Sem cor'}
+                                  </div>
+                                </div>
+                              </TooltipContent>
+                            </Tooltip>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+                
+                {/* Empty State */}
+                {filteredMachines.length === 0 && (
+                  <div className="p-12 text-center text-muted-foreground">
+                    Nenhuma máquina encontrada para o filtro selecionado.
+                  </div>
+                )}
+              </div>
+            </ScrollArea>
+          </CardContent>
+        </Card>
         )}
 
-        <CalendarLegend />
+        {/* Legend */}
+        <Card className="bg-card border border-border/40 rounded-xl">
+          <CardContent className="py-3 sm:py-4 px-3 sm:px-6">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-4">
+              <span className="text-xs font-medium text-muted-foreground uppercase w-full sm:w-auto">Legenda:</span>
+              {Object.entries(statusLabels).slice(0, 6).map(([status, label]) => (
+                <div key={status} className="flex items-center gap-1.5 sm:gap-2">
+                  <div className={cn(
+                    "w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-sm border",
+                    statusColors[status as JobStatus]
+                  )} />
+                  <span className="text-[10px] sm:text-xs text-muted-foreground">{label}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       </div>
-
-      <MobileFAB />
     </MainLayout>
   );
 }
