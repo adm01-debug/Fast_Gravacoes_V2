@@ -1,6 +1,8 @@
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
 // mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
@@ -55,6 +57,27 @@ Deno.serve(async (req) => {
     if (forbidden) {
       log.warn("guard.rejected", { roles: auth.ctx.roles });
       return forbidden;
+    }
+
+    // A.16.50/A.16.59: relatorio percorre o periodo inteiro e nao tinha teto
+    // nenhum. Mesmo helper e mesma tabela (`rate_limit_settings`) das outras
+    // funcoes, por usuario que pede o arquivo.
+    const rateClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const rateLimited = await checkRateLimit(rateClient, {
+      endpoint: "pdf-generator",
+      identity: {
+        userId: auth.ctx.userId,
+        email: auth.ctx.email,
+        ip: req.headers.get("x-forwarded-for"),
+      },
+      max: 30,
+      windowSeconds: 3600,
+      corsHeaders: cors,
+      requestId,
+    });
+    if (rateLimited) {
+      log.warn("rate_limited", { userId: auth.ctx.userId });
+      return rateLimited;
     }
 
     const body = await req.json().catch(() => null);
