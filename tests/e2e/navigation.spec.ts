@@ -9,16 +9,16 @@ import { login } from './helpers/e2e-setup';
 test.describe('Botão Voltar', () => {
   test('volta uma entrada do histórico interno', async ({ page }) => {
     await login(page);
-    // Navega internamente (botão do sidebar) — goto seria um reload e
+    // Navega internamente (link do breadcrumb) — goto seria um reload e
     // só exercitaria o fallback, não a pilha de histórico do app.
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/alerts', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(1000);
-    await page.getByRole('button', { name: 'Alertas' }).first().click();
-    await expect(page).toHaveURL(/\/alerts/);
+    await page.getByRole('link', { name: 'Ir para o início' }).first().click();
+    await expect(page).toHaveURL(/\/$/);
     await page.waitForTimeout(500);
 
     await page.getByRole('button', { name: 'Voltar para a página anterior' }).first().click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/alerts/);
   });
 
   test('deep-link sem histórico interno cai no fallback (home, não sai do app)', async ({ page }) => {
@@ -31,22 +31,14 @@ test.describe('Botão Voltar', () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test('Alt+B navega para trás', async ({ page }) => {
+  test('Alt+ArrowLeft navega para trás', async ({ page }) => {
     await login(page);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(1000);
     await page.goto('/alerts', { waitUntil: 'domcontentloaded' });
-    // O hotkey é registrado pelo MainLayout, que só monta depois do chunk
-    // lazy da página resolver — espera o botão Voltar aparecer (prova de
-    // que o layout montou) antes de despachar a tecla.
-    await page.getByRole('button', { name: 'Voltar para a página anterior' }).first().waitFor();
+    await page.waitForTimeout(1000);
 
-    // Alt+ArrowLeft/Alt+B físicos são capturados pelo próprio Chromium
-    // antes de chegar à página — despacha o evento no window para
-    // exercitar o mesmo caminho (hotkey → confirmIfDirty → goBack).
-    await page.evaluate(() => {
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', altKey: true, bubbles: true }));
-    });
+    await page.keyboard.press('Alt+ArrowLeft');
     await expect(page).toHaveURL(/\/$/);
   });
 });
@@ -108,11 +100,7 @@ test.describe('Guarda de formulário sujo', () => {
     const dialog = page.getByRole('alertdialog');
     await expect(dialog).toBeVisible({ timeout: 3000 });
     await dialog.getByRole('button', { name: 'Sair sem salvar' }).click();
-    // Sem histórico interno, o Voltar usa o pai lógico da rota: /new-job →
-    // /kanban (src/lib/navHierarchy.ts:42). O que este teste garante é que a
-    // saída confirmada realmente descarta e navega para fora do formulário.
-    await expect(page).not.toHaveURL(/\/new-job/);
-    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/$/);
   });
 
   test('wizard avança só com campos obrigatórios válidos', async ({ page }) => {
@@ -122,10 +110,7 @@ test.describe('Guarda de formulário sujo', () => {
 
     await page.getByRole('button', { name: 'Próximo' }).click();
     // Continua na etapa 1 — validação bloqueou
-    // A etapa 055 unificou as regras em job.schema.ts, onde a mensagem de
-    // order_number é "Número do pedido é obrigatório"; o teste ainda esperava
-    // o texto anterior à unificação e falhava na main.
-    await expect(page.locator('text=Número do pedido é obrigatório').first()).toBeVisible();
+    await expect(page.locator('text=Número da OS é obrigatório').first()).toBeVisible();
   });
 });
 

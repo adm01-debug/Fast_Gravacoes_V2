@@ -24,23 +24,16 @@ function getAudioContext(): AudioContext | null {
 }
 
 function currentUserId(): string | null {
-  // O client Supabase persiste a sessão em sessionStorage
-  // (src/integrations/supabase/client.ts) — checa ele PRIMEIRO: um
-  // auth-token velho no localStorage (setup anterior) não pode
-  // sequestrar o userId da sessão ativa.
-  for (const storage of [sessionStorage, localStorage]) {
-    try {
-      for (let i = 0; i < storage.length; i++) {
-        const key = storage.key(i);
-        if (key && /^sb-.*-auth-token$/.test(key)) {
-          const session = JSON.parse(storage.getItem(key) ?? '{}');
-          const id = session?.user?.id ?? session?.currentSession?.user?.id;
-          if (id) return id;
-        }
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && /^sb-.*-auth-token$/.test(key)) {
+        const session = JSON.parse(localStorage.getItem(key) ?? '{}');
+        return session?.user?.id ?? session?.currentSession?.user?.id ?? null;
       }
-    } catch {
-      // storage indisponível — tenta o próximo
     }
+  } catch {
+    // ignora
   }
   return null;
 }
@@ -52,13 +45,11 @@ function currentUserId(): string | null {
  */
 export function isSoundEnabled(): boolean {
   try {
-    const userId = currentUserId();
-    // 'user-preferences' é a chave que o UserPreferencesContext grava —
-    // é o opt-out explícito do usuário DESTE navegador e vale logado ou
-    // anônimo. 'app-settings-<uid>' é o opt-out por conta (SettingsPage).
-    // Qualquer um desligado silencia tudo.
     const prefs = localStorage.getItem('user-preferences');
     if (prefs && JSON.parse(prefs).soundEnabled === false) return false;
+    // `app-settings-<uid>` é por usuário — respeitar só o do usuário ativo
+    // (a preferência de outra conta no mesmo navegador não pode vazar).
+    const userId = currentUserId();
     if (userId) {
       const settings = JSON.parse(localStorage.getItem(`app-settings-${userId}`) ?? '{}');
       if (settings.sounds === false) return false;
@@ -69,7 +60,7 @@ export function isSoundEnabled(): boolean {
   return true;
 }
 
-export function playTone(frequency: number, duration: number, type: OscillatorType = 'sine', volume = 0.15) {
+function playTone(frequency: number, duration: number, type: OscillatorType = 'sine', volume = 0.15) {
   if (!isSoundEnabled()) return;
   const ctx = getAudioContext();
   if (!ctx) return;
@@ -88,16 +79,6 @@ export function playTone(frequency: number, duration: number, type: OscillatorTy
 
   oscillator.start(ctx.currentTime);
   oscillator.stop(ctx.currentTime + duration);
-}
-
-/**
- * A.8.68: havia tres implementacoes de som. `useSoundFeedback` (embalagem)
- * e `useThemeSound` criavam cada um o proprio AudioContext e nao liam o
- * opt-out desta lib — desligar o som em Preferencias silenciava a navegacao
- * mas nao o registro de embalagem. Agora ambos delegam para ca.
- */
-export function soundEnabled(): boolean {
-  return isSoundEnabled();
 }
 
 export const SoundFeedback = {
