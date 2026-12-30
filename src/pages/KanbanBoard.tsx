@@ -2,10 +2,10 @@ import { useState, useMemo } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
-import { Skeleton } from '@/components/ui/skeleton';
 import { 
   Search, 
   Filter,
@@ -20,8 +20,7 @@ import {
   GripVertical
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { DbJob, DbTechnique, DbMachine } from '@/hooks/useJobs';
+import { mockJobs, getTechniqueById, getMachineById } from '@/data/mockData';
 import { Job, JobStatus } from '@/types/scheduling';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -40,72 +39,37 @@ const exceptionStatuses: { status: JobStatus; label: string; icon: React.Element
   { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-pink-400' },
 ];
 
-// Helper to convert DbJob to Job format for modal
-const dbJobToJob = (dbJob: DbJob): Job => ({
-  id: dbJob.id,
-  orderNumber: dbJob.order_number,
-  client: dbJob.client,
-  product: dbJob.product,
-  quantity: dbJob.quantity,
-  techniqueId: dbJob.technique_id as any,
-  machineId: dbJob.machine_id || '',
-  operatorId: '',
-  scheduledDate: dbJob.scheduled_date ? new Date(dbJob.scheduled_date) : new Date(),
-  startTime: dbJob.start_time || '',
-  endTime: dbJob.end_time || '',
-  estimatedDuration: dbJob.estimated_duration,
-  status: dbJob.status as any,
-  gravureColor: dbJob.gravure_color || undefined,
-  notes: dbJob.notes || undefined,
-  priority: dbJob.priority as any,
-  createdAt: new Date(dbJob.created_at),
-  updatedAt: new Date(dbJob.updated_at),
-  createdBy: '',
-  actualStartTime: dbJob.actual_start_time ? new Date(dbJob.actual_start_time) : undefined,
-  actualEndTime: dbJob.actual_end_time ? new Date(dbJob.actual_end_time) : undefined,
-});
-
 export default function KanbanBoard() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTechnique, setSelectedTechnique] = useState<string>('all');
-  const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
+  const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Fetch real data from Supabase
-  const { 
-    jobs, 
-    techniques, 
-    isLoading: isLoadingJobs,
-    isLoadingTechniques,
-    getTechniqueById,
-    getMachineById
-  } = useSchedulingData();
-
   const filteredJobs = useMemo(() => {
-    return jobs.filter(job => {
+    return mockJobs.filter(job => {
       const matchesSearch = searchTerm === '' || 
         job.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
         job.product.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        job.order_number.toLowerCase().includes(searchTerm.toLowerCase());
+        job.orderNumber.toLowerCase().includes(searchTerm.toLowerCase());
       
-      const matchesTechnique = selectedTechnique === 'all' || job.technique_id === selectedTechnique;
+      const matchesTechnique = selectedTechnique === 'all' || job.techniqueId === selectedTechnique;
       
       return matchesSearch && matchesTechnique;
     });
-  }, [jobs, searchTerm, selectedTechnique]);
+  }, [searchTerm, selectedTechnique]);
 
   const getJobsByStatus = (status: JobStatus) => {
     return filteredJobs.filter(job => job.status === status);
   };
 
-  const handleJobClick = (dbJob: DbJob) => {
-    setSelectedJob(dbJob);
+  const handleJobClick = (job: Job) => {
+    setSelectedJob(job);
     setIsModalOpen(true);
   };
 
-  const JobCard = ({ job }: { job: DbJob }) => {
-    const technique = getTechniqueById(job.technique_id);
-    const machine = job.machine_id ? getMachineById(job.machine_id) : null;
+  const JobCard = ({ job }: { job: Job }) => {
+    const technique = getTechniqueById(job.techniqueId);
+    const machine = job.machineId ? getMachineById(job.machineId) : null;
     
     return (
       <div
@@ -142,16 +106,16 @@ export default function KanbanBoard() {
         </p>
         
         <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span className="font-mono">OS {job.order_number}</span>
+          <span className="font-mono">OS {job.orderNumber}</span>
           <span>{job.quantity.toLocaleString()} pçs</span>
         </div>
         
-        {job.scheduled_date && (
+        {job.scheduledDate && (
           <div className="mt-2 pt-2 border-t border-border/50 flex items-center gap-1 text-xs text-muted-foreground">
             <Calendar className="h-3 w-3" />
-            <span>{format(new Date(job.scheduled_date), "dd/MM", { locale: ptBR })}</span>
-            {job.start_time && (
-              <span className="ml-1">{job.start_time}</span>
+            <span>{format(new Date(job.scheduledDate), "dd/MM", { locale: ptBR })}</span>
+            {job.startTime && (
+              <span className="ml-1">{job.startTime}</span>
             )}
           </div>
         )}
@@ -176,15 +140,15 @@ export default function KanbanBoard() {
     icon: React.ElementType;
     color: string;
   }) => {
-    const columnJobs = getJobsByStatus(status);
+    const jobs = getJobsByStatus(status);
     
     return (
-      <div className="flex flex-col min-w-[240px] sm:min-w-[280px] max-w-[320px]">
+      <div className="flex flex-col min-w-[280px] max-w-[320px]">
         <div className="flex items-center gap-2 mb-3 px-1">
           <Icon className={cn("h-4 w-4", color)} />
           <h3 className="font-semibold text-sm">{label}</h3>
           <Badge variant="secondary" className="ml-auto text-xs">
-            {columnJobs.length}
+            {jobs.length}
           </Badge>
         </div>
         
@@ -193,12 +157,12 @@ export default function KanbanBoard() {
           "bg-gradient-to-b from-muted/20 to-muted/5",
           "space-y-2 min-h-[400px] overflow-y-auto scrollbar-thin"
         )}>
-          {columnJobs.length === 0 ? (
+          {jobs.length === 0 ? (
             <div className="flex items-center justify-center h-24 text-xs text-muted-foreground">
               Nenhum job
             </div>
           ) : (
-            columnJobs.map((job, index) => (
+            jobs.map((job, index) => (
               <div 
                 key={job.id} 
                 className="animate-fade-in"
@@ -213,20 +177,16 @@ export default function KanbanBoard() {
     );
   };
 
-  if (isLoadingJobs || isLoadingTechniques) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6">
-          <Skeleton className="h-10 w-48" />
-          <div className="flex gap-4">
-            {[1, 2, 3, 4, 5].map(i => (
-              <Skeleton key={i} className="h-[400px] w-[280px]" />
-            ))}
-          </div>
-        </div>
-      </MainLayout>
-    );
-  }
+  const techniques = useMemo(() => {
+    const uniqueTechniques = new Map();
+    mockJobs.forEach(job => {
+      const technique = getTechniqueById(job.techniqueId);
+      if (technique && !uniqueTechniques.has(technique.id)) {
+        uniqueTechniques.set(technique.id, technique);
+      }
+    });
+    return Array.from(uniqueTechniques.values());
+  }, []);
 
   return (
     <MainLayout>
@@ -236,31 +196,31 @@ export default function KanbanBoard() {
         onOpenChange={setIsModalOpen} 
       />
       
-      <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 animate-fade-in-up">
+      <div className="p-8 space-y-6 animate-fade-in-up">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-display font-bold">
+            <h1 className="text-3xl font-display font-bold">
               <span className="gradient-text">Kanban</span>
             </h1>
-            <p className="text-muted-foreground text-sm sm:text-base">
+            <p className="text-muted-foreground">
               Visualização por status dos jobs
             </p>
           </div>
           
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div className="relative flex-1 sm:flex-initial">
+          <div className="flex items-center gap-3">
+            <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Buscar jobs..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9 w-full sm:w-[200px] bg-card/50 border-border/50"
+                className="pl-9 w-[200px] bg-card/50 border-border/50"
               />
             </div>
             
             <Select value={selectedTechnique} onValueChange={setSelectedTechnique}>
-              <SelectTrigger className="w-full sm:w-[180px] bg-card/50 border-border/50">
+              <SelectTrigger className="w-[180px] bg-card/50 border-border/50">
                 <Filter className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Técnica" />
               </SelectTrigger>
@@ -285,7 +245,7 @@ export default function KanbanBoard() {
         {/* Main Kanban Board */}
         <Card className="glass-card">
           <CardHeader className="pb-4">
-            <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+            <CardTitle className="text-lg flex items-center gap-2">
               Fluxo Principal
             </CardTitle>
           </CardHeader>
@@ -301,8 +261,8 @@ export default function KanbanBoard() {
         {/* Exception Statuses */}
         <Card className="glass-card border-orange-500/20">
           <CardHeader className="pb-4">
-            <CardTitle className="text-base sm:text-lg flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5 text-orange-400" />
+            <CardTitle className="text-lg flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-orange-400" />
               Status de Exceção
             </CardTitle>
           </CardHeader>
