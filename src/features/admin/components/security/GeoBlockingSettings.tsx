@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -15,32 +15,16 @@ import {
   Plus,
   Trash2,
   ShieldCheck,
-  ShieldOff,
   AlertTriangle,
   History,
   MapPin
 } from 'lucide-react';
-import { useGeoBlockingSettings, useGeoBlockingRules, useGeoBlockingLogs, useUpdateGeoSettings, useAddCountryRule, useRemoveCountryRule, useToggleCountryRule, COMMON_COUNTRIES } from '@/features/admin/hooks/useGeoBlocking';
-import type { GeoBlockingMode } from '@/features/admin/hooks/useGeoBlocking';
+import { useGeoBlockingSettings, useGeoBlockingRules, useGeoBlockingLogs, useUpdateGeoSettings, useAddCountryRule, useRemoveCountryRule, COMMON_COUNTRIES } from '@/features/admin/hooks/useGeoBlocking';
 import { useAuth } from '@/features/auth';
-import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-const ROTULO_MODO: Record<GeoBlockingMode, string> = {
-  blocklist: 'Lista negra (bloqueia só os países marcados)',
-  allowlist: 'Lista branca (só os países marcados entram)',
-};
-
-const EXPLICACAO_MODO: Record<GeoBlockingMode, string> = {
-  blocklist:
-    'Lista negra: bloqueia apenas os países marcados como bloqueados na lista abaixo. Quem não estiver na lista continua entrando normalmente.',
-  allowlist:
-    'Lista branca: somente os países da lista abaixo entram no sistema. Todos os outros países são barrados, inclusive os que você nunca cadastrou.',
-};
-
 export function GeoBlockingSettings() {
-  const campoUid = useId();
   const { isCoordinator } = useAuth();
   const { data: settings, isLoading: loadingSettings } = useGeoBlockingSettings();
   const { data: rules, isLoading: loadingRules } = useGeoBlockingRules();
@@ -48,37 +32,13 @@ export function GeoBlockingSettings() {
   const updateSettings = useUpdateGeoSettings();
   const addCountry = useAddCountryRule();
   const removeCountry = useRemoveCountryRule();
-  const toggleCountry = useToggleCountryRule();
-  // A tabela lista as regras visiveis; a coluna "Permitido" alterna entre
-  // liberar e bloquear sem remover a regra (o registro fica para auditoria).
-  const toggleCountryRule = (ruleId: string, isAllowed: boolean) => {
-    toggleCountry.mutate({ ruleId, isAllowed });
-  };
 
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [selectedCountry, setSelectedCountry] = useState<string>('');
   const [reason, setReason] = useState('');
 
-  // Todas as regras cadastradas: a tabela lista permitidos E bloqueados, senão
-  // o país marcado como bloqueado some da tela sem como desfazer.
-  const regras = rules ?? [];
   // Países permitidos (no modo allowlist, is_blocked=false significa permitido)
-  const allowedCountries = regras.filter(r => !r.is_blocked || r.block_type === 'allow');
-
-  // Modo gravado no banco; o padrão do banco é 'blocklist'.
-  const modo: GeoBlockingMode = settings?.mode ?? 'blocklist';
-  const temPaisBloqueado = rules?.some(r => r.is_blocked) ?? false;
-  // Lista branca ligada sem nenhum país permitido barra todo mundo no login.
-  const trancaTodoMundo = Boolean(settings?.is_enabled) && modo === 'allowlist' && allowedCountries.length === 0;
-  // Lista negra ligada sem nenhum país bloqueado só não barra ninguém se o
-  // login de IP sem país resolvido também passar: com "Bloquear Países
-  // Desconhecidos" ligado a edge function barra esse IP nos dois modos
-  // (check-login-lockout/index.ts:122-127).
-  const naoBarraNinguem =
-    Boolean(settings?.is_enabled) &&
-    modo === 'blocklist' &&
-    !temPaisBloqueado &&
-    !settings?.block_unknown_countries;
+  const allowedCountries = rules?.filter(r => !r.is_blocked || r.block_type === 'allow') || [];
 
   // Países disponíveis para adicionar
   const availableCountries = COMMON_COUNTRIES.filter(
@@ -92,7 +52,7 @@ export function GeoBlockingSettings() {
     await addCountry.mutateAsync({
       countryCode: country.code,
       countryName: country.name,
-      isAllowed: modo === 'allowlist',
+      isAllowed: true,
       reason: reason || undefined
     });
 
@@ -107,19 +67,6 @@ export function GeoBlockingSettings() {
 
   const handleToggleEnabled = async (enabled: boolean) => {
     await updateSettings.mutateAsync({ is_enabled: enabled });
-  };
-
-  const handleChangeMode = async (novoModo: GeoBlockingMode) => {
-    if (novoModo === modo) return;
-    // Ligar a lista branca sem nenhum país permitido derruba o login de todo
-    // mundo, o dono incluído: não grava sem antes ter um país permitido.
-    if (novoModo === 'allowlist' && allowedCountries.length === 0) {
-      toast.error(
-        'Marque como permitido ao menos um país da lista (ou cadastre um) antes de ligar a lista branca: sem isso ninguém entra no sistema.',
-      );
-      return;
-    }
-    await updateSettings.mutateAsync({ mode: novoModo });
   };
 
   const handleToggleBlockUnknown = async (block: boolean) => {
@@ -165,75 +112,39 @@ export function GeoBlockingSettings() {
           {/* Toggle Principal */}
           <div className="flex items-center justify-between p-4 border rounded-lg">
             <div className="space-y-0.5">
-              <Label htmlFor="geo-bloqueio-ativo" className="text-base font-medium">Ativar Bloqueio Geográfico</Label>
+              <Label className="text-base font-medium">Ativar Bloqueio Geográfico</Label>
               <p className="text-sm text-muted-foreground">
-                {modo === 'allowlist'
-                  ? 'Quando ativo, apenas os países da lista de permitidos terão acesso'
-                  : 'Quando ativo, os países marcados como bloqueados perdem o acesso'}
+                Quando ativo, apenas países na lista de permitidos terão acesso
               </p>
             </div>
             <Switch
-              id="geo-bloqueio-ativo"
-              aria-label="Ativar Bloqueio Geográfico"
               checked={settings?.is_enabled || false}
               onCheckedChange={handleToggleEnabled}
             />
           </div>
 
-          {/* Modo da lista */}
-          <div className="p-4 border rounded-lg bg-muted/50 space-y-3">
-            <div className="flex items-center gap-2">
+          {/* Modo - Fixo como Whitelist */}
+          <div className="p-4 border rounded-lg bg-muted/50">
+            <div className="flex items-center gap-2 mb-2">
               <ShieldCheck className="h-5 w-5 text-green-500" />
-              <Label htmlFor="geo-modo-lista" className="text-base font-medium">Modo da lista</Label>
+              <Label className="text-base font-medium">Modo: Whitelist (Lista de Permitidos)</Label>
             </div>
-            <Select
-              value={modo}
-              onValueChange={(valor) => handleChangeMode(valor as GeoBlockingMode)}
-              disabled={updateSettings.isPending}
-            >
-              <SelectTrigger id="geo-modo-lista" aria-label="Modo da lista" className="md:w-[28rem]">
-                <SelectValue placeholder="Selecione o modo" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="blocklist">{ROTULO_MODO.blocklist}</SelectItem>
-                <SelectItem value="allowlist">{ROTULO_MODO.allowlist}</SelectItem>
-              </SelectContent>
-            </Select>
-            <p className="text-sm text-muted-foreground">{EXPLICACAO_MODO[modo]}</p>
+            <p className="text-sm text-muted-foreground">
+              Apenas países adicionados à lista abaixo terão permissão de acesso ao sistema.
+              Todos os outros países serão bloqueados automaticamente.
+            </p>
           </div>
-
-          {trancaTodoMundo && (
-            <Alert variant="destructive">
-              <AlertTriangle className="h-4 w-4" />
-              <AlertDescription>
-                Lista branca ligada sem nenhum país permitido: ninguém consegue entrar no sistema.
-                Cadastre os países permitidos abaixo ou volte para a lista negra.
-              </AlertDescription>
-            </Alert>
-          )}
-
-          {naoBarraNinguem && (
-            <Alert>
-              <AlertTriangle className="h-4 w-4" />
-              <AlertDescription>
-                Lista negra ligada sem nenhum país bloqueado: nenhum país está sendo barrado.
-                Cadastre o país que deve perder o acesso ou desmarque "Permitido" em um país da lista.
-              </AlertDescription>
-            </Alert>
-          )}
 
           {/* Opções Adicionais */}
           <div className="grid gap-4 md:grid-cols-2">
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-0.5">
-                <Label htmlFor="geo-bloquear-desconhecidos">Bloquear Países Desconhecidos</Label>
+                <Label>Bloquear Países Desconhecidos</Label>
                 <p className="text-xs text-muted-foreground">
                   Bloquear quando não for possível identificar o país
                 </p>
               </div>
               <Switch
-                id="geo-bloquear-desconhecidos"
-                aria-label="Bloquear Países Desconhecidos"
                 checked={settings?.block_unknown_countries || false}
                 onCheckedChange={handleToggleBlockUnknown}
               />
@@ -241,14 +152,12 @@ export function GeoBlockingSettings() {
 
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-0.5">
-                <Label htmlFor="geo-log-tentativas">Registrar Tentativas Bloqueadas</Label>
+                <Label>Registrar Tentativas Bloqueadas</Label>
                 <p className="text-xs text-muted-foreground">
                   Manter log de acessos bloqueados
                 </p>
               </div>
               <Switch
-                id="geo-log-tentativas"
-                aria-label="Registrar Tentativas Bloqueadas"
                 checked={settings?.log_blocked_attempts || false}
                 onCheckedChange={handleToggleLogging}
               />
@@ -264,11 +173,9 @@ export function GeoBlockingSettings() {
             <div className="flex items-center gap-2">
               <MapPin className="h-5 w-5" />
               <div>
-                <CardTitle>Países da Lista</CardTitle>
+                <CardTitle>Países Permitidos</CardTitle>
                 <CardDescription>
-                  {modo === 'allowlist'
-                    ? 'Somente os países marcados como permitidos têm acesso ao sistema'
-                    : 'Os países marcados como bloqueados perdem o acesso ao sistema'}
+                  Lista de países com acesso autorizado ao sistema
                 </CardDescription>
               </div>
             </div>
@@ -281,22 +188,16 @@ export function GeoBlockingSettings() {
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>
-                    {modo === 'allowlist'
-                      ? 'Adicionar País à Lista de Permitidos'
-                      : 'Adicionar País à Lista de Bloqueados'}
-                  </DialogTitle>
+                  <DialogTitle>Adicionar País à Lista de Permitidos</DialogTitle>
                   <DialogDescription>
-                    {modo === 'allowlist'
-                      ? 'Selecione um país para permitir acesso ao sistema'
-                      : 'Selecione um país para bloquear o acesso ao sistema'}
+                    Selecione um país para permitir acesso ao sistema
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label htmlFor={`${campoUid}-1`}>País</Label>
+                    <Label>País</Label>
                     <Select value={selectedCountry} onValueChange={setSelectedCountry}>
-                      <SelectTrigger id={`${campoUid}-1`}>
+                      <SelectTrigger>
                         <SelectValue placeholder="Selecione um país" />
                       </SelectTrigger>
                       <SelectContent>
@@ -311,8 +212,8 @@ export function GeoBlockingSettings() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor={`${campoUid}-2`}>Motivo (opcional)</Label>
-                    <Input id={`${campoUid}-2`}
+                    <Label>Motivo (opcional)</Label>
+                    <Input
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
                       placeholder="Ex: Sede da empresa"
@@ -335,48 +236,41 @@ export function GeoBlockingSettings() {
           </div>
         </CardHeader>
         <CardContent>
-          {regras.length === 0 ? (
+          {allowedCountries.length === 0 ? (
             <Alert>
               <AlertTriangle className="h-4 w-4" />
               <AlertDescription>
-                Nenhum país cadastrado na lista.
-                {trancaTodoMundo && ' Com a lista branca ligada, nenhum acesso será permitido.'}
+                Nenhum país adicionado à lista de permitidos.
+                {settings?.is_enabled && ' Se o bloqueio estiver ativo, nenhum acesso será permitido.'}
               </AlertDescription>
             </Alert>
           ) : (
             <>
-              {settings?.is_enabled && modo === 'allowlist' && allowedCountries.length > 0 && (
+              {settings?.is_enabled && (
                 <Alert className="mb-4 border-green-500/50 bg-green-500/10">
                   <ShieldCheck className="h-4 w-4 text-green-500" />
                   <AlertDescription className="text-green-700 dark:text-green-300">
-                    <strong>Lista branca ativa:</strong> Apenas os {allowedCountries.length} país(es)
-                    marcado(s) como permitido(s) têm permissão de acesso.
+                    <strong>Whitelist ativa:</strong> Apenas os {allowedCountries.length} país(es)
+                    listado(s) abaixo têm permissão de acesso.
                   </AlertDescription>
                 </Alert>
               )}
-              <Table caption="Paises bloqueados">
+              <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>País</TableHead>
                     <TableHead>Código</TableHead>
                     <TableHead>Motivo</TableHead>
                     <TableHead>Adicionado em</TableHead>
-                    <TableHead className="text-center">Permitido</TableHead>
                     <TableHead className="text-right">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {regras.map((rule) => {
-                    const permitido = !rule.is_blocked && rule.block_type !== 'block';
-                    return (
+                  {allowedCountries.map((rule) => (
                     <TableRow key={rule.id}>
                       <TableCell className="font-medium">
                         <div className="flex items-center gap-2">
-                          {permitido ? (
-                            <ShieldCheck className="h-4 w-4 text-green-500" />
-                          ) : (
-                            <ShieldOff className="h-4 w-4 text-destructive" />
-                          )}
+                          <ShieldCheck className="h-4 w-4 text-green-500" />
                           {rule.country_name}
                         </div>
                       </TableCell>
@@ -389,27 +283,18 @@ export function GeoBlockingSettings() {
                       <TableCell className="text-muted-foreground">
                         {format(new Date(rule.created_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
                       </TableCell>
-                      <TableCell className="text-center">
-                        <Switch
-                          checked={permitido}
-                          onCheckedChange={(novoPermitido) => toggleCountryRule(rule.id, novoPermitido)}
-                          disabled={toggleCountry.isPending}
-                          aria-label={`Permitir acesso de ${rule.country_name}`}
-                        />
-                      </TableCell>
                       <TableCell className="text-right">
                         <Button
                           variant="ghost"
                           size="icon"
                           className="text-destructive hover:text-destructive"
                           onClick={() => handleRemoveCountry(rule.id)}
-                         aria-label="Remover bloqueio de pais">
+                        >
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </TableCell>
                     </TableRow>
-                    );
-                  })}
+                  ))}
                 </TableBody>
               </Table>
             </>
@@ -433,7 +318,7 @@ export function GeoBlockingSettings() {
           </CardHeader>
           <CardContent>
             <ScrollArea className="h-[300px]">
-              <Table caption="Tentativas bloqueadas por pais">
+              <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Data/Hora</TableHead>

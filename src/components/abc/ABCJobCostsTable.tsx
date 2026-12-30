@@ -42,7 +42,7 @@ export function ABCJobCostsTable({
       <CardContent>
         {sortedSummaries.length > 0 ? (
           <div className="rounded-md border border-border/50 overflow-hidden">
-            <Table caption="Custos por pedido (curva ABC)">
+            <Table>
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <TableHead>Pedido</TableHead>
@@ -88,7 +88,7 @@ export function ABCJobCostsTable({
                         size="icon"
                         className="h-8 w-8"
                         onClick={() => onRecalculate(summary.job_id)}
-                       aria-label="Recalcular custos da OS">
+                      >
                         <RefreshCw className="h-4 w-4" />
                       </Button>
                     </TableCell>
