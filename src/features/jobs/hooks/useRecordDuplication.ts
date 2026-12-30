@@ -2,7 +2,6 @@ import { useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import type { Database } from '@/integrations/supabase/types';
 
 type TableName = keyof Database['public']['Tables'];
@@ -53,7 +52,7 @@ export function useRecordDuplication(tableName: TableName) {
       toast.success('Registro duplicado com sucesso');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao duplicar');
+      toast.error(`Erro ao duplicar: ${error.message}`);
     },
   });
 
@@ -88,13 +87,13 @@ export function useRecordDuplication(tableName: TableName) {
       if (error) throw error;
       return data;
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any[]) => {
       queryClient.invalidateQueries({ queryKey: [tableName] });
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
       toast.success(`${data?.length ?? 0} registros duplicados`);
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro na duplicação em lote');
+      toast.error(`Erro na duplicação em lote: ${error.message}`);
     },
   });
 
