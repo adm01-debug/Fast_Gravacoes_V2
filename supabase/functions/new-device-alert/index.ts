@@ -1,7 +1,10 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { Resend } from 'https://esm.sh/resend@2.0.0';
-import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
-import { escapeHtml } from '../_shared/htmlEscape.ts';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
 
 interface DeviceInfo {
   user_id: string;
@@ -16,62 +19,27 @@ interface DeviceInfo {
 }
 
 Deno.serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-
-    const authHeader = req.headers.get('authorization');
-    if (!authHeader?.startsWith('Bearer ')) {
-      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-    const userClient = createClient(supabaseUrl, anonKey);
-    const { data: { user }, error: authError } = await userClient.auth.getUser(
-      authHeader.replace('Bearer ', '')
-    );
-    if (authError || !user) {
-      return new Response(JSON.stringify({ error: 'Token inválido' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-
     const resendApiKey = Deno.env.get('RESEND_API_KEY');
-
+    
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const rawBody = await req.json().catch(() => null);
-    if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
-      return new Response(JSON.stringify({ error: 'Corpo da requisição inválido' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-    const deviceInfo: DeviceInfo = rawBody as DeviceInfo;
-    // Trust the already-verified JWT principal, not the body, for identity
-    // fields — a caller must not be able to forge device records or trigger
-    // alert emails for arbitrary users/addresses.
-    deviceInfo.user_id = user.id;
-    deviceInfo.user_email = user.email ?? '';
-    // Derive IP from the request, not the caller-supplied body, to prevent
-    // a malicious caller from injecting a forged IP into DB rows and alert emails.
-    const forwardedFor = req.headers.get('x-forwarded-for');
-    deviceInfo.ip_address = forwardedFor ? forwardedFor.split(',')[0].trim() : 'unknown';
-
-    console.log('Checking device for user:', user.id);
+    const deviceInfo: DeviceInfo = await req.json();
+    
+    console.log('Checking device for user:', deviceInfo.user_id);
     console.log('Device fingerprint:', deviceInfo.device_fingerprint);
 
     // Verificar se o dispositivo já existe
     const { data: existingDevice, error: deviceError } = await supabase
       .from('user_devices')
       .select('*')
-      .eq('user_id', user.id)
+      .eq('user_id', deviceInfo.user_id)
       .eq('device_fingerprint', deviceInfo.device_fingerprint)
       .maybeSingle();
 
@@ -110,7 +78,7 @@ Deno.serve(async (req) => {
       const { data: newDevice, error: insertError } = await supabase
         .from('user_devices')
         .insert({
-          user_id: user.id,
+          user_id: deviceInfo.user_id,
           device_fingerprint: deviceInfo.device_fingerprint,
           ip_address: deviceInfo.ip_address,
           user_agent: deviceInfo.user_agent,
@@ -133,7 +101,7 @@ Deno.serve(async (req) => {
       const { error: alertError } = await supabase
         .from('new_device_alerts')
         .insert({
-          user_id: user.id,
+          user_id: deviceInfo.user_id,
           device_id: deviceId,
           ip_address: deviceInfo.ip_address,
           user_agent: deviceInfo.user_agent
@@ -144,19 +112,14 @@ Deno.serve(async (req) => {
       }
 
       // Enviar email de alerta
-      if (resendApiKey && user.email) {
+      if (resendApiKey && deviceInfo.user_email) {
         try {
           const resend = new Resend(resendApiKey);
-
+          
           const browserInfo = deviceInfo.browser_name || 'Navegador desconhecido';
           const osInfo = deviceInfo.os_name || 'Sistema operacional desconhecido';
           const deviceTypeInfo = deviceInfo.device_type || 'desktop';
-          // Escape caller-supplied fields before interpolating into HTML email body.
-          const safeName = escapeHtml(deviceInfo.user_name || '');
-          const safeBrowser = escapeHtml(browserInfo);
-          const safeOs = escapeHtml(osInfo);
-          const safeIp = escapeHtml(deviceInfo.ip_address || 'Não disponível');
-          const loginTime = new Date().toLocaleString('pt-BR', {
+          const loginTime = new Date().toLocaleString('pt-BR', { 
             timeZone: 'America/Sao_Paulo',
             dateStyle: 'full',
             timeStyle: 'medium'
@@ -164,7 +127,7 @@ Deno.serve(async (req) => {
 
           const emailResponse = await resend.emails.send({
             from: 'Segurança <onboarding@resend.dev>',
-            to: [user.email],
+            to: [deviceInfo.user_email],
             subject: '⚠️ Novo dispositivo detectado na sua conta',
             html: `
               <!DOCTYPE html>
@@ -185,7 +148,7 @@ Deno.serve(async (req) => {
                   <!-- Content -->
                   <div style="padding: 30px;">
                     <p style="color: #374151; font-size: 16px; line-height: 1.6; margin-top: 0;">
-                      Olá${safeName ? ` ${safeName}` : ''},
+                      Olá${deviceInfo.user_name ? ` ${deviceInfo.user_name}` : ''},
                     </p>
                     
                     <p style="color: #374151; font-size: 16px; line-height: 1.6;">
@@ -204,11 +167,11 @@ Deno.serve(async (req) => {
                         </tr>
                         <tr>
                           <td style="padding: 8px 0; color: #78716c; font-size: 14px;">Navegador:</td>
-                          <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 500;">${safeBrowser}</td>
+                          <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 500;">${browserInfo}</td>
                         </tr>
                         <tr>
                           <td style="padding: 8px 0; color: #78716c; font-size: 14px;">Sistema:</td>
-                          <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 500;">${safeOs}</td>
+                          <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 500;">${osInfo}</td>
                         </tr>
                         <tr>
                           <td style="padding: 8px 0; color: #78716c; font-size: 14px;">Tipo:</td>
@@ -216,7 +179,7 @@ Deno.serve(async (req) => {
                         </tr>
                         <tr>
                           <td style="padding: 8px 0; color: #78716c; font-size: 14px;">Endereço IP:</td>
-                          <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 500;">${safeIp}</td>
+                          <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 500;">${deviceInfo.ip_address || 'Não disponível'}</td>
                         </tr>
                       </table>
                     </div>
@@ -247,12 +210,12 @@ Deno.serve(async (req) => {
           // Atualizar alerta com status do email
           await supabase
             .from('new_device_alerts')
-            .update({
-              email_sent: true,
-              email_sent_at: now
+            .update({ 
+              email_sent: true, 
+              email_sent_at: now 
             })
             .eq('device_id', deviceId)
-            .eq('user_id', user.id);
+            .eq('user_id', deviceInfo.user_id);
 
         } catch (emailError) {
           console.error('Error sending alert email:', emailError);
@@ -265,7 +228,7 @@ Deno.serve(async (req) => {
         const osInfo = deviceInfo.os_name || 'Sistema desconhecido';
         
         const pushPayload = {
-          user_id: user.id,
+          user_id: deviceInfo.user_id,
           title: '🔐 Novo Dispositivo Detectado',
           body: `Login detectado de ${browserInfo} em ${osInfo}. IP: ${deviceInfo.ip_address || 'desconhecido'}`,
           data: { 
@@ -275,16 +238,14 @@ Deno.serve(async (req) => {
           }
         };
 
-        // Chamar a edge function de push notification usando o JWT do usuário
-        // (não o service role key, que não é aceito pelo endpoint que valida JWT).
+        // Chamar a edge function de push notification
         const pushResponse = await fetch(`${supabaseUrl}/functions/v1/send-push-notification`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': authHeader,
+            'Authorization': `Bearer ${supabaseKey}`
           },
-          body: JSON.stringify(pushPayload),
-          signal: AbortSignal.timeout(10_000),
+          body: JSON.stringify(pushPayload)
         });
 
         if (pushResponse.ok) {
@@ -304,18 +265,19 @@ Deno.serve(async (req) => {
         device_id: deviceId
       }),
       { 
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, 
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, 
         status: 200 
       }
     );
 
   } catch (err: unknown) {
-    console.error('Error in new-device-alert:', err instanceof Error ? err.message : String(err));
+    const message = err instanceof Error ? err.message : 'Unknown error';
+    console.error('Error in new-device-alert:', message);
     return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
-      {
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-        status: 500
+      JSON.stringify({ error: message }),
+      { 
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, 
+        status: 500 
       }
     );
   }
