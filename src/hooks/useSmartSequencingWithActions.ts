@@ -21,6 +21,11 @@ export interface SequencingSuggestion {
   optimizedSequence: DbJob[];
   estimatedSavings: number; // minutes saved
   colorGroups: ColorGroup[];
+  bottleneckRisk: 'low' | 'medium' | 'high';
+  totalMinutes: number;
+  currentChanges: number;
+  optimizedChanges: number;
+  totalQuantity: number;
 }
 
 export interface ColorGroup {
@@ -41,20 +46,17 @@ function normalizeColor(color: string | null): string {
   return color.toLowerCase().trim().replace(/\s+/g, '-');
 }
 
-function calculateSetupSavings(currentSequence: DbJob[], optimizedSequence: DbJob[], setupTime: number): number {
-  const countColorChanges = (jobs: DbJob[]): number => {
-    let changes = 0;
-    for (let i = 1; i < jobs.length; i++) {
-      if (normalizeColor(jobs[i].gravure_color) !== normalizeColor(jobs[i - 1].gravure_color)) {
-        changes++;
-      }
+function countSequenceChanges(jobs: DbJob[]): number {
+  let changes = 0;
+  for (let i = 1; i < jobs.length; i++) {
+    if (normalizeColor(jobs[i].gravure_color) !== normalizeColor(jobs[i - 1].gravure_color)) {
+      changes++;
     }
-    return changes;
-  };
+  }
+  return changes;
+}
 
-  const currentChanges = countColorChanges(currentSequence);
-  const optimizedChanges = countColorChanges(optimizedSequence);
-  
+function calculateSetupSavings(currentChanges: number, optimizedChanges: number, setupTime: number): number {
   return (currentChanges - optimizedChanges) * setupTime;
 }
 
@@ -195,9 +197,8 @@ export function useSmartSequencingWithActions() {
     const result: SequencingSuggestion[] = [];
     const today = new Date();
     
-    // Validate date before using
     if (!today || isNaN(today.getTime())) {
-      console.warn('[useSmartSequencingWithActions] Invalid current date');
+      if (import.meta.env.DEV) console.warn('[useSmartSequencingWithActions] Invalid current date');
       return [];
     }
     
@@ -206,16 +207,14 @@ export function useSmartSequencingWithActions() {
     tomorrow.setDate(tomorrow.getDate() + 1);
     let suggestionId = 0;
 
-    // Group scheduled jobs by machine for today and tomorrow
     const jobsByMachine = new Map<string, DbJob[]>();
     
     jobs.forEach(job => {
       if (!job.machine_id || !job.scheduled_date) return;
       if (!['scheduled', 'ready', 'queue'].includes(job.status)) return;
       
-      // Validate job scheduled_date
       const jobDate = new Date(job.scheduled_date);
-      if (isNaN(jobDate.getTime())) return; // Skip jobs with invalid dates
+      if (isNaN(jobDate.getTime())) return;
       
       jobDate.setHours(0, 0, 0, 0);
       
@@ -226,7 +225,6 @@ export function useSmartSequencingWithActions() {
       jobsByMachine.set(job.machine_id, existing);
     });
 
-    // Analyze each machine
     jobsByMachine.forEach((machineJobs, machineId) => {
       if (machineJobs.length < 2) return;
 
@@ -236,12 +234,10 @@ export function useSmartSequencingWithActions() {
       const technique = techniques.find(t => t.id === machine.technique_id);
       if (!technique) return;
 
-      // Current sequence (by start time)
       const currentSequence = [...machineJobs].sort((a, b) => 
         (a.start_time || '').localeCompare(b.start_time || '')
       );
 
-      // Group by color
       const colorGroups = new Map<string, DbJob[]>();
       machineJobs.forEach(job => {
         const color = normalizeColor(job.gravure_color);
@@ -250,10 +246,9 @@ export function useSmartSequencingWithActions() {
         colorGroups.set(color, group);
       });
 
-      // Create optimized sequence (grouped by color, maintaining priority within groups)
       const optimizedSequence: DbJob[] = [];
       const sortedColorGroups = Array.from(colorGroups.entries())
-        .sort((a, b) => b[1].length - a[1].length); // Larger groups first
+        .sort((a, b) => b[1].length - a[1].length);
 
       sortedColorGroups.forEach(([_, groupJobs]) => {
         const sortedGroup = groupJobs.sort((a, b) => {
@@ -265,7 +260,18 @@ export function useSmartSequencingWithActions() {
         optimizedSequence.push(...sortedGroup);
       });
 
-      const estimatedSavings = calculateSetupSavings(currentSequence, optimizedSequence, technique.setup_time);
+      const currentChanges = countSequenceChanges(currentSequence);
+      const optimizedChanges = countSequenceChanges(optimizedSequence);
+      const estimatedSavings = calculateSetupSavings(currentChanges, optimizedChanges, technique.setup_time);
+      const totalMinutes = optimizedSequence.reduce((acc, job) => acc + (job.estimated_duration || 0), 0);
+      const totalQuantity = optimizedSequence.reduce((acc, job) => acc + (job.quantity || 0), 0);
+      
+      // Use dynamic thresholds from technique
+      const lowT = technique.low_threshold || 300;
+      const medT = technique.medium_threshold || 480;
+      const highT = technique.high_threshold || 600;
+      
+      const bottleneckRisk = totalMinutes > medT ? 'high' : totalMinutes > lowT ? 'medium' : 'low';
 
       if (estimatedSavings > 0) {
         result.push({
@@ -277,7 +283,12 @@ export function useSmartSequencingWithActions() {
           techniqueName: technique.name,
           currentSequence,
           optimizedSequence,
+          currentChanges,
+          optimizedChanges,
           estimatedSavings,
+          totalQuantity,
+          bottleneckRisk,
+          totalMinutes,
           colorGroups: Array.from(colorGroups.entries()).map(([color, jobs]) => ({
             color,
             jobs,
