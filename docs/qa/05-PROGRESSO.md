@@ -220,7 +220,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 129 — Não contar notificação como enviada quando o envio não acontece — onda 5 — Média
 - [ ] 133 — Fazer a fila de notificações reprocessar o que falhou — onda 5 — Média
 - [ ] 136 — Usar gravação idempotente no registro de envio do relatório — onda 5 — Média
-- [x] 137 — Não deixar a máquina sem previsão quando a gravação da predição falha — onda 5 — Média · escolhida a alternativa de menor diff (sem função nova no banco, portanto sem gate): `supabase/functions/ml-predictions/index.ts` agora **insere a nova predição primeiro** (`is_active: true` explícito) e só depois aposenta as anteriores com `.neq("id", newPrediction.id)`; na ordem antiga (desativar tudo, depois inserir) qualquer falha no insert deixava a máquina com **zero** previsões ativas e a tela de manutenção preditiva mostrava vazio como se não houvesse risco. Agora o pior caso são duas ativas, e a leitura resolve sem ambiguidade porque `useMLPredictions` ordena por `risk_score` e `PredictiveHealthCard` também filtra `is_active`. Validação estática: `deno check` fica a cargo da CI (`Edge Functions (Deno)`); não há execução real sem deploy
+- [ ] 137 — Não deixar a máquina sem previsão quando a gravação da predição falha — onda 5 — Média · **aprovação do dono**
 - [ ] 148 — Ligar o limitador de requisições que já existe e ninguém usa — onda 5 — Média
 - [ ] 166 — Estado de erro em ABCCostingDashboard, BIDashboard, DocumentsPage — onda 5 — Baixa
 - [ ] 167 — Estado de erro em EfficiencyDashboard, MLPredictionsDashboard, PackagingDashboard — onda 5 — Baixa
@@ -245,7 +245,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 ## Onda 6 — Performance (17 etapas)
 
 - [ ] 104 — Reescrever a verificação de saúde das rotinas, que é a consulta mais caras do banco — onda 6 — Alta · **aprovação do dono**
-- [ ] 143 — Corrigir o cache do aplicativo, que entrega arquivo velho para sempre — onda 6 — Média
+- [x] 143 — Corrigir o cache do aplicativo, que entrega arquivo velho para sempre — onda 6 — Média · `public/sw.js` passou a montar o nome do cache com o id do build (`fast-grava-${BUILD_ID}`), injetado por `scripts/ci/inject-sw-version.mjs` no fim do `npm run build` (usa `VERCEL_GIT_COMMIT_SHA`/`GITHUB_SHA`, com fallback para timestamp), de modo que a limpeza do evento `activate` passe a apagar o cache antigo de verdade; e a estratégia de busca passou de "cache primeiro" para **cache enquanto revalida** (responde do cache e atualiza em segundo plano), que é o que faz `/manifest.json`, ícones e `/offline.html` — os arquivos servidos com nome fixo — chegarem ao dispositivo já instalado. O modo offline continua: navegação segue caindo em `/offline.html` quando a rede falha. Prova: `npm run build` completo e `dist/sw.js` contém `const BUILD_ID = '1795901965283';` e `const CACHE_NAME = `fast-grava-${BUILD_ID}`;`; teste unitário do injetor (`node scripts/ci/inject-sw-version.unit.mjs`) 3/3. **Não verificado**: o ciclo real em dispositivo com o PWA instalado, que exige esperar dois acessos após o deploy
 - [ ] 150 — Reduzir o custo das 71 policies que reavaliam a identidade linha por linha — onda 6 — Média · **aprovação do dono**
 - [ ] 151 — Criar os três índices que faltam em chaves estrangeiras — onda 6 — Baixa · **aprovação do dono**
 - [ ] 152 — Completar a identidade de réplica das tabelas em tempo real — onda 6 — Baixa · **aprovação do dono**
