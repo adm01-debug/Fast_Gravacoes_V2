@@ -2,7 +2,6 @@
 import { useMemo, useState, Fragment, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
-import { useOverflowing } from '@/hooks/use-overflowing';
 import { ChevronDown, ChevronRight as ChevronRightIcon, Sparkles } from 'lucide-react';
 import { DbJob, DbMachine, DbTechnique, useUpdateJobStatus } from '@/features/jobs';
 import { JobBlock } from './JobBlock';
@@ -40,10 +39,9 @@ interface DroppableRowProps {
   className?: string;
   onClick?: React.MouseEventHandler<HTMLDivElement>;
   style?: React.CSSProperties;
-  testId?: string;
 }
 
-function DroppableRow({ children, id, className, onClick, style, testId }: DroppableRowProps) {
+function DroppableRow({ children, id, className, onClick, style }: DroppableRowProps) {
   const { setNodeRef, isOver } = useDroppable({ id });
   const interactive = onClick
     ? clickableProps<HTMLDivElement>((e: React.MouseEvent<HTMLDivElement> | React.KeyboardEvent<HTMLDivElement>) => {
@@ -56,7 +54,6 @@ function DroppableRow({ children, id, className, onClick, style, testId }: Dropp
       ref={setNodeRef}
       className={cn(className, isOver && 'bg-primary/10 ring-1 ring-inset ring-primary/30', onClick && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary')}
       style={style}
-      data-testid={testId}
       {...interactive}
     >
       {children}
@@ -192,7 +189,6 @@ export function CalendarTimeline({
 
         <DroppableRow
           id={machine.id}
-          testId={`slot-${machine.id}`}
           className="flex-1 relative h-16 cursor-pointer"
           style={overlays.showHeatmap ? { background: getOccupancyColor(utilization) } : undefined}
           onClick={(e: React.MouseEvent<HTMLDivElement>) => {
@@ -288,9 +284,6 @@ export function CalendarTimeline({
   }, [machines, groupBy, groupedMachines, collapsed, jobsByMachine]);
 
   const parentRef = useRef<HTMLDivElement>(null);
-  // O conteudo tem largura minima de 1200px: em telas estreitas o container rola
-  // na horizontal e precisa ser alcancavel por teclado (axe scrollable-region-focusable).
-  const { overflowing: timelineOverflowing } = useOverflowing(parentRef);
   const rowVirtualizer = useVirtualizer({
     count: flattenedRows.length,
     getScrollElement: () => parentRef.current,
@@ -339,8 +332,10 @@ export function CalendarTimeline({
       </div>
 
       {/* Virtualized Rows Container */}
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- regiao rolavel precisa ser alcancavel por teclado (axe scrollable-region-focusable) */}
-      <div ref={parentRef} tabIndex={timelineOverflowing ? 0 : undefined} className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-border">
+      <div
+        ref={parentRef}
+        className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-border"
+      >
         <div
           className="min-w-[1200px] relative"
           style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
