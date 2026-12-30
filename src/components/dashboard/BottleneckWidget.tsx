@@ -11,8 +11,7 @@ import {
   Cpu,
   CheckCircle2
 } from "lucide-react";
-import { useBottleneckPrediction, BottleneckAlert } from "@/features/analytics";
-
+import { useBottleneckPrediction, BottleneckAlert } from "@/hooks/useBottleneckPrediction";
 
 interface AlertCardProps {
   alert: BottleneckAlert;
