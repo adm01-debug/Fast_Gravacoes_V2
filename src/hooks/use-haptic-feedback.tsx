@@ -1,7 +1,12 @@
-import * as React from "react";
-import { HAPTIC_PREFERENCE_EVENT, isHapticEnabled, saveHapticEnabled } from "@/lib/hapticFeedback";
+import * as React from 'react';
+import {
+  HAPTIC_PREFERENCE_EVENT,
+  isHapticEnabled,
+  saveHapticEnabled,
+} from '@/lib/hapticFeedback';
 
-export type HapticPattern = 'light' | 'medium' | 'heavy' | 'selection' | 'success' | 'warning' | 'error';
+export type HapticPattern =
+  'light' | 'medium' | 'heavy' | 'selection' | 'success' | 'warning' | 'error';
 
 interface HapticOptions {
   enabled?: boolean;
@@ -30,7 +35,9 @@ export function useHapticFeedback(options: HapticOptions = {}): HapticFeedback {
   // `user-preferences` (o mesmo opt-out do som). `options.enabled` continua
   // vencendo quando o chamador quer desligar só naquele ponto.
   const { enabled: overrideEnabled } = options;
-  const [preferenciaLigada, setPreferenciaLigada] = React.useState(() => isHapticEnabled());
+  const [preferenciaLigada, setPreferenciaLigada] = React.useState(() =>
+    isHapticEnabled()
+  );
 
   React.useEffect(() => {
     if (overrideEnabled !== undefined) return;
@@ -55,17 +62,20 @@ export function useHapticFeedback(options: HapticOptions = {}): HapticFeedback {
     saveHapticEnabled(next);
   }, []);
 
-  const trigger = React.useCallback((pattern: HapticPattern = 'light') => {
-    if (!enabled || !isSupported) return;
+  const trigger = React.useCallback(
+    (pattern: HapticPattern = 'light') => {
+      if (!enabled || !isSupported) return;
 
-    try {
-      const vibrationPattern = HAPTIC_PATTERNS[pattern];
-      navigator.vibrate(vibrationPattern);
-    } catch {
-      // Silently fail if vibration is not allowed
-      // Haptic feedback not available - silent fail in production
-    }
-  }, [enabled, isSupported]);
+      try {
+        const vibrationPattern = HAPTIC_PATTERNS[pattern];
+        navigator.vibrate(vibrationPattern);
+      } catch (error) {
+        // Silently fail if vibration is not allowed
+        // Haptic feedback not available - silent fail in production
+      }
+    },
+    [enabled, isSupported]
+  );
 
   return {
     trigger,

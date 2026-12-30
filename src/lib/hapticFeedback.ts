@@ -23,7 +23,10 @@ export function saveHapticEnabled(enabled: boolean): void {
   try {
     const raw = localStorage.getItem('user-preferences');
     const prefs = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
-    localStorage.setItem('user-preferences', JSON.stringify({ ...prefs, hapticEnabled: enabled }));
+    localStorage.setItem(
+      'user-preferences',
+      JSON.stringify({ ...prefs, hapticEnabled: enabled })
+    );
   } catch {
     // storage indisponível — a escolha vale só para esta sessão
   }
