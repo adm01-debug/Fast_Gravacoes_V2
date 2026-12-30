@@ -4,12 +4,20 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { Moon, RefreshCw, Database, Shield, Palette, AlertTriangle } from 'lucide-react';
+import { Moon, RefreshCw, Database, Shield, Palette, AlertTriangle, HelpCircle, Vibrate, Keyboard, Contrast } from 'lucide-react';
+import { restartOnboarding } from '@/components/onboarding/SystemOnboarding';
 import { useTheme } from 'next-themes';
+import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { AutoThemeToggle } from '@/components/settings/AutoThemeToggle';
-import { useState } from 'react';
-import { setBottleneckThresholds } from '@/hooks/useBottleneckPrediction';
+import { useMemo, useState } from 'react';
+import {
+  readBottleneckThresholds,
+} from '@/features/analytics/hooks/useBottleneckPrediction';
+import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
 import { toast } from 'sonner';
+import { useSystemHealth } from './useSystemStatus';
+import { ShiftScheduleCard } from './ShiftScheduleCard';
+import { PricePerPieceCard } from './PricePerPieceCard';
 
 interface SettingsGeneralTabProps {
   settings: { autoRefresh: boolean };
@@ -18,12 +26,52 @@ interface SettingsGeneralTabProps {
 
 export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGeneralTabProps) {
   const { theme, setTheme } = useTheme();
-  const [warningThreshold, setWarningThreshold] = useState(75);
-  const [criticalThreshold, setCriticalThreshold] = useState(90);
+  const { preferences, updatePreference } = useUserPreferences();
+  const health = useSystemHealth();
+  const { getConfig, updateConfig, isUpdating } = useBusinessConfig();
+  const thresholdsSalvos = getConfig<unknown>('bottleneck_thresholds', null);
+  const salvos = useMemo(() => readBottleneckThresholds(thresholdsSalvos), [thresholdsSalvos]);
+  // Enquanto o usuário não mexer nos sliders, vale o que está gravado no banco.
+  const [warningEditado, setWarningEditado] = useState<number | null>(null);
+  const [criticalEditado, setCriticalEditado] = useState<number | null>(null);
+  const warningValue = warningEditado ?? salvos.warning;
+  const criticalValue = criticalEditado ?? salvos.critical;
 
-  const saveThresholds = () => {
-    setBottleneckThresholds(warningThreshold, criticalThreshold);
-    toast.success('Limites de gargalo atualizados');
+  // #189/#214/#215: os cartões de status eram texto fixo ("Conectado",
+  // "Ativa e segura"). Agora refletem o resultado do health-check.
+  const bancoCheck = health.data?.checks?.['database:read'];
+  const authCheck = health.data?.checks?.['auth:session'];
+  const bancoTexto = health.isLoading
+    ? 'Verificando…'
+    : health.isError
+      ? 'Não foi possível verificar'
+      : bancoCheck?.status === 'pass'
+        ? `Conectado${typeof bancoCheck.observedValue === 'number' ? ` · ${bancoCheck.observedValue} ms` : ''}`
+        : bancoCheck?.status === 'warn'
+          ? 'Conectado, mas lento'
+          : 'Com falha';
+  const authTexto = health.isLoading
+    ? 'Verificando…'
+    : health.isError
+      ? 'Não foi possível verificar'
+      : authCheck?.status === 'pass'
+        ? 'Ativa e respondendo'
+        : 'Com falha';
+
+  const saveThresholds = async () => {
+    if (warningValue >= criticalValue) {
+      toast.error('O limite de atenção precisa ser menor que o crítico');
+      return;
+    }
+    try {
+      await updateConfig({
+        key: 'bottleneck_thresholds',
+        value: { warning: warningValue, critical: criticalValue },
+      });
+      toast.success('Limites de gargalo salvos');
+    } catch {
+      // updateConfig já mostra o erro
+    }
   };
 
   return (
@@ -51,13 +99,67 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
             </div>
             <Switch checked={settings.autoRefresh} onCheckedChange={(checked) => onSettingChange('autoRefresh', checked)} />
           </div>
+          <Separator />
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2"><Vibrate className="h-4 w-4" />Vibração ao tocar</Label>
+              <p className="text-sm text-muted-foreground">Resposta tátil nos botões (só em celular compatível)</p>
+            </div>
+            <Switch
+              checked={preferences.hapticEnabled}
+              onCheckedChange={(checked) => updatePreference('hapticEnabled', checked)}
+            />
+          </div>
+          <Separator />
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2"><Keyboard className="h-4 w-4" />Atalhos de teclado</Label>
+              <p className="text-sm text-muted-foreground">
+                Teclas rápidas de navegação e ação (a ajuda com ? continua funcionando)
+              </p>
+            </div>
+            <Switch
+              checked={preferences.shortcutsEnabled}
+              onCheckedChange={(checked) => updatePreference('shortcutsEnabled', checked)}
+            />
+          </div>
+          <Separator />
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2"><Contrast className="h-4 w-4" />Alto contraste</Label>
+              <p className="text-sm text-muted-foreground">
+                Bordas e textos mais fortes para leitura em tela com muita luz
+              </p>
+            </div>
+            <Switch
+              checked={preferences.highContrastEnabled}
+              onCheckedChange={(checked) => updatePreference('highContrastEnabled', checked)}
+            />
+          </div>
+          <Separator />
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2"><HelpCircle className="h-4 w-4" />Tour de boas-vindas</Label>
+              <p className="text-sm text-muted-foreground">Refaça o tour guiado pelas principais funcionalidades</p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                restartOnboarding();
+                toast.success('Iniciando tour...');
+              }}
+            >
+              Refazer tour
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
       <Card className="glass-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-amber-500" />
+            <AlertTriangle className="h-5 w-5 text-warning" />
             Configuração de Risco de Gargalo
           </CardTitle>
           <CardDescription>Defina os gatilhos para alertas de saturação de capacidade</CardDescription>
@@ -65,19 +167,19 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
         <CardContent className="space-y-8">
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <Label className="text-xs font-bold uppercase tracking-wider text-amber-500/80">
+              <Label className="text-xs font-bold uppercase tracking-wider text-warning/80">
                 Aviso de Carga (Médio)
               </Label>
-              <span className="text-sm font-mono font-bold bg-amber-500/10 text-amber-500 px-2 py-0.5 rounded">
-                {warningThreshold}%
+              <span className="text-sm font-mono font-bold bg-warning/10 text-warning px-2 py-0.5 rounded">
+                {warningValue}%
               </span>
             </div>
             <Slider
-              value={[warningThreshold]}
+              value={[warningValue]}
               min={50}
-              max={criticalThreshold - 5}
+              max={criticalValue - 5}
               step={1}
-              onValueChange={([val]) => setWarningThreshold(val)}
+              onValueChange={([val]) => setWarningEditado(val)}
               className="py-2"
             />
           </div>
@@ -88,34 +190,40 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
                 Alerta Crítico (Alto)
               </Label>
               <span className="text-sm font-mono font-bold bg-red-500/10 text-red-500 px-2 py-0.5 rounded">
-                {criticalThreshold}%
+                {criticalValue}%
               </span>
             </div>
             <Slider
-              value={[criticalThreshold]}
-              min={warningThreshold + 5}
+              value={[criticalValue]}
+              min={warningValue + 5}
               max={100}
               step={1}
-              onValueChange={([val]) => setCriticalThreshold(val)}
+              onValueChange={([val]) => setCriticalEditado(val)}
               className="py-2"
             />
           </div>
 
-          <Button 
+          <Button
             className="w-full bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20"
             onClick={saveThresholds}
+            disabled={isUpdating}
           >
-            Salvar Thresholds
+            {isUpdating ? 'Salvando...' : 'Salvar Thresholds'}
           </Button>
         </CardContent>
       </Card>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <ShiftScheduleCard />
+        <PricePerPieceCard />
+      </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="glass-card">
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center"><Database className="h-6 w-6 text-primary" /></div>
-              <div><p className="font-medium">Lovable Cloud</p><p className="text-sm text-muted-foreground">Conectado</p></div>
+              <div><p className="font-medium">Banco de dados</p><p className="text-sm text-muted-foreground">{bancoTexto}</p></div>
             </div>
           </CardContent>
         </Card>
@@ -123,7 +231,7 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-xl bg-success/10 flex items-center justify-center"><Shield className="h-6 w-6 text-success" /></div>
-              <div><p className="font-medium">Autenticação</p><p className="text-sm text-muted-foreground">Ativa e segura</p></div>
+              <div><p className="font-medium">Autenticação</p><p className="text-sm text-muted-foreground">{authTexto}</p></div>
             </div>
           </CardContent>
         </Card>

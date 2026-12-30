@@ -1,11 +1,12 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, X, QrCode, Calendar, AlertTriangle, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useDevice } from '@/hooks/use-device';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/features/auth';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
+import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 
 interface QuickAction {
   id: string;
@@ -34,7 +35,7 @@ const managerActions: QuickAction[] = [
 
 /**
  * MobileQuickActions - Floating Action Button with quick actions
- * 
+ *
  * Provides quick access to common actions based on user role.
  * Expands to show action menu when tapped.
  */
@@ -44,11 +45,12 @@ export function MobileQuickActions() {
   const { isMobile } = useDevice();
   const { role } = useAuth();
   const { trigger } = useHapticFeedback();
+  const { confirmIfDirty } = useDirtyGuard();
 
-  const actions = role === 'operator' 
-    ? operatorActions 
-    : role === 'manager' 
-      ? managerActions 
+  const actions = role === 'operator'
+    ? operatorActions
+    : role === 'manager'
+      ? managerActions
       : coordinatorActions;
 
   const toggleOpen = useCallback(() => {
@@ -58,9 +60,51 @@ export function MobileQuickActions() {
 
   const handleAction = useCallback((action: QuickAction) => {
     trigger('light');
-    setIsOpen(false);
-    navigate(action.href);
-  }, [navigate, trigger]);
+    // Sair da página respeita o dirty-guard — mantém o menu aberto se o
+    // usuário cancelar a saída no AlertDialog.
+    confirmIfDirty(() => {
+      setIsOpen(false);
+      navigate(action.href);
+    });
+  }, [navigate, trigger, confirmIfDirty]);
+
+  // A.18.110: menu rápido com teclado — Escape fecha, Tab circula só entre as
+  // ações e o foco volta para o botão que abriu o menu.
+  const fabRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const focoInicial = menuRef.current?.querySelector<HTMLButtonElement>('button');
+    focoInicial?.focus();
+
+    const aoTeclar = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        setIsOpen(false);
+        fabRef.current?.focus();
+        return;
+      }
+      if (event.key !== 'Tab' || !menuRef.current) return;
+      const focaveis = [
+        ...menuRef.current.querySelectorAll<HTMLButtonElement>('button'),
+        fabRef.current,
+      ].filter((el): el is HTMLButtonElement => !!el);
+      if (focaveis.length === 0) return;
+      const primeiro = focaveis[0];
+      const ultimo = focaveis[focaveis.length - 1];
+      if (event.shiftKey && document.activeElement === primeiro) {
+        event.preventDefault();
+        ultimo.focus();
+      } else if (!event.shiftKey && document.activeElement === ultimo) {
+        event.preventDefault();
+        primeiro.focus();
+      }
+    };
+
+    document.addEventListener('keydown', aoTeclar);
+    return () => document.removeEventListener('keydown', aoTeclar);
+  }, [isOpen]);
 
   if (!isMobile) return null;
 
@@ -84,22 +128,22 @@ export function MobileQuickActions() {
         {/* Action buttons */}
         <AnimatePresence>
           {isOpen && (
-            <div className="absolute bottom-16 right-0 flex flex-col-reverse items-end gap-3 mb-2">
+            <div ref={menuRef} id="mobile-quick-actions-menu" className="absolute bottom-16 right-0 flex flex-col-reverse items-end gap-3 mb-2">
               {actions.map((action, index) => {
                 const Icon = action.icon;
                 return (
                   <motion.button
                     key={action.id}
                     initial={{ opacity: 0, scale: 0.5, y: 20 }}
-                    animate={{ 
-                      opacity: 1, 
-                      scale: 1, 
+                    animate={{
+                      opacity: 1,
+                      scale: 1,
                       y: 0,
                       transition: { delay: index * 0.05 }
                     }}
-                    exit={{ 
-                      opacity: 0, 
-                      scale: 0.5, 
+                    exit={{
+                      opacity: 0,
+                      scale: 0.5,
                       y: 20,
                       transition: { delay: (actions.length - index - 1) * 0.03 }
                     }}
@@ -126,6 +170,7 @@ export function MobileQuickActions() {
 
         {/* Main FAB */}
         <motion.button
+          ref={fabRef}
           whileTap={{ scale: 0.9 }}
           animate={{ rotate: isOpen ? 45 : 0 }}
           transition={{ duration: 0.2 }}
@@ -141,6 +186,7 @@ export function MobileQuickActions() {
           }}
           aria-label={isOpen ? 'Fechar menu' : 'Ações rápidas'}
           aria-expanded={isOpen}
+          aria-controls={isOpen ? 'mobile-quick-actions-menu' : undefined}
         >
           {isOpen ? (
             <X className="h-6 w-6" />
