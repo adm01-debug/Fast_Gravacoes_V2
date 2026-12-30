@@ -119,8 +119,7 @@ export function MachineFiltersBar({ filters, onApply }: MachineFiltersBarProps) 
                 )}
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="text-destructive"
+                  size="icon" className="text-destructive"
                   aria-label={`Excluir filtro ${filtro.name}`}
                   onClick={(e) => {
                     e.stopPropagation();
