@@ -1,10 +1,10 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { DbJob } from '@/features/jobs';
-import { Clock, TrendingUp, AlertTriangle, BarChart3, Zap, Scale, Activity } from 'lucide-react';
+import { DbJob } from '@/hooks/useJobs';
+import { Clock, TrendingUp, AlertTriangle, BarChart3, Zap, Scale } from 'lucide-react';
 import { differenceInHours, differenceInDays } from 'date-fns';
-import { useSmartSequencing } from '@/features/jobs';
-import { useLoadBalancing } from '@/features/analytics/hooks/useLoadBalancing';
+import { useSmartSequencing } from '@/hooks/useSmartSequencing';
+import { useLoadBalancing } from '@/hooks/useLoadBalancing';
 
 interface KanbanMetricsBarProps {
   jobs: DbJob[];
@@ -13,28 +13,13 @@ interface KanbanMetricsBarProps {
 export function KanbanMetricsBar({ jobs }: KanbanMetricsBarProps) {
   const { totalSavings } = useSmartSequencing();
   const { suggestions: balancingSuggestions } = useLoadBalancing();
-  const [thresholds, setThresholds] = useState({ bottleneckRiskMinutes: 480 });
-
-  useEffect(() => {
-    const stored = localStorage.getItem('alert-thresholds');
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        if (parsed.bottleneckRiskMinutes) {
-          setThresholds({ bottleneckRiskMinutes: parsed.bottleneckRiskMinutes });
-        }
-      } catch {
-        // Configuração corrompida no localStorage: mantém os limites padrão.
-      }
-    }
-  }, []);
 
   const metrics = useMemo(() => {
     const now = new Date();
     const inProgress = jobs.filter(j => j.status === 'production').length;
     const delayed = jobs.filter(j => j.status === 'delayed').length;
     const totalWIP = jobs.filter(j => !['finished', 'cancelled'].includes(j.status)).length;
-
+    
     // Calculate avg lead time for finished jobs
     const finishedJobs = jobs.filter(j => j.status === 'finished' && j.actual_start_time && j.actual_end_time);
     const avgLeadTimeHours = finishedJobs.length > 0
@@ -59,33 +44,11 @@ export function KanbanMetricsBar({ jobs }: KanbanMetricsBarProps) {
       return differenceInDays(now, updated) > 3;
     }).length;
 
-    // Detect bottlenecks across columns
-    const columnsWithBottleneck = ['queue', 'ready', 'scheduled', 'production'].filter(status => {
-      const columnJobs = jobs.filter(j => j.status === status);
-      const columnTime = columnJobs.reduce((acc, job) => acc + (job.estimated_duration || 0), 0);
-      return columnTime > thresholds.bottleneckRiskMinutes;
-    });
-
-    return {
-      inProgress,
-      delayed,
-      totalWIP,
-      avgLeadTimeHours,
-      todayFinished,
-      stuckJobs,
-      bottlenecks: columnsWithBottleneck.length
-    };
-  }, [jobs, thresholds]);
+    return { inProgress, delayed, totalWIP, avgLeadTimeHours, todayFinished, stuckJobs };
+  }, [jobs]);
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2">
-      <MetricChip
-        icon={Activity}
-        label="Gargalos Ativos"
-        value={metrics.bottlenecks}
-        color={metrics.bottlenecks > 0 ? "text-red-500" : "text-emerald-500"}
-        alert={metrics.bottlenecks > 0}
-      />
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
       <MetricChip
         icon={Zap}
         label="Setup Otimizável"
