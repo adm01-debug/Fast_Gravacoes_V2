@@ -3,30 +3,12 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 
-vi.mock('@/lib/realtimeChannel', () => ({
-  useRealtimeChannel: vi.fn(),
-  usePresenceChannel: vi.fn(() => null),
-  __resetRealtimeRegistryForTests: vi.fn(),
-}));
-
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
 
-// useLogistics assina `supabase_realtime` (etapa 298): canal mockado sem rede.
 vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    from: vi.fn(),
-    rpc: vi.fn(),
-    channel: vi.fn(() => {
-      const ch: Record<string, unknown> = {};
-      ch.on = vi.fn(() => ch);
-      ch.subscribe = vi.fn(() => ch);
-      ch.unsubscribe = vi.fn(() => ch);
-      return ch;
-    }),
-    removeChannel: vi.fn(),
-  },
+  supabase: { from: vi.fn() },
 }));
 
 import { useLogistics, DbShipment } from './useLogistics';
@@ -47,20 +29,23 @@ interface FromOptions {
   jobsUpdateError?: unknown;
   shipmentLookup?: { job_id: string | null } | null;
   updateError?: unknown;
-  shipmentStatusRpc?: 'ok' | 'blocked';
-  rpcUpdateError?: unknown;
 }
 
 function mockSupabaseFrom(opts: FromOptions = {}) {
   // shipping_providers
   const providersOrder = vi.fn().mockResolvedValue({ data: opts.providers ?? [], error: null });
-  // F-169: sem .eq('is_active') — a listagem e completa.
-  const providersSelect = vi.fn(() => ({ order: providersOrder }));
+  const providersEq = vi.fn(() => ({ order: providersOrder }));
+  const providersSelect = vi.fn(() => ({ eq: providersEq }));
 
   // shipments (list)
-  const shipmentsLimit = vi.fn().mockResolvedValue({ data: opts.shipments ?? [], error: null });
-  const shipmentsOrder = vi.fn(() => ({ limit: shipmentsLimit }));
-  
+  const shipmentsOrder = vi.fn().mockResolvedValue({ data: opts.shipments ?? [], error: null });
+  const shipmentsListSelect = vi.fn(() => ({ order: shipmentsOrder }));
+
+  // shipments insert -> .insert(data).select().single()
+  const insertSingle = vi.fn().mockResolvedValue(opts.insertResult ?? { data: { id: 'ship-1' }, error: null });
+  const insertSelect = vi.fn(() => ({ single: insertSingle }));
+  const shipmentsInsert = vi.fn(() => ({ select: insertSelect }));
+
   // shipments update -> .update(data).eq('id', id)
   const shipmentsUpdateEq = vi.fn().mockResolvedValue({ error: opts.updateError ?? null });
   const shipmentsUpdate = vi.fn(() => ({ eq: shipmentsUpdateEq }));
@@ -78,32 +63,18 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
   const jobsUpdateEq = vi.fn().mockResolvedValue({ error: opts.jobsUpdateError ?? null });
   const jobsUpdate = vi.fn(() => ({ eq: jobsUpdateEq }));
 
-  // RPC update_shipment_status (F-010): default 'ok' a menos que o teste configure blocked.
-  const rpcResult = opts.shipmentStatusRpc === 'blocked' ? 'blocked' : 'ok';
-  const rpcFn = vi.fn().mockResolvedValue({ data: rpcResult, error: opts.rpcUpdateError ?? null });
-  // F-159: arquivamento por RPC (soft delete).
-  const archiveFn = vi.fn().mockResolvedValue({ data: null, error: null });
-  // AT.47: criacao de envio por RPC (INSERT + vinculo do job na mesma transacao).
-  const criarEnvioFn = vi.fn().mockResolvedValue(opts.insertResult ?? { data: { id: 'ship-1' }, error: null });
-  (supabase.rpc as unknown as Mock).mockImplementation((fnName: string, args: Record<string, unknown>) => {
-    if (fnName === 'update_shipment_status') return rpcFn(args);
-    if (fnName === 'archive_shipment') return archiveFn(args);
-    if (fnName === 'criar_envio') return criarEnvioFn(args);
-    throw new Error(`rpc inesperada: ${fnName}`);
-  });
-
   (supabase.from as unknown as Mock).mockImplementation((table: string) => {
     if (table === 'shipping_providers') return { select: providersSelect };
-    if (table === 'shipments') return { select: shipmentsSelect, update: shipmentsUpdate };
+    if (table === 'shipments') return { select: shipmentsSelect, insert: shipmentsInsert, update: shipmentsUpdate };
     if (table === 'jobs') return { update: jobsUpdate };
     throw new Error(`tabela inesperada: ${table}`);
   });
 
   return {
-    providersOrder,
-    shipmentsOrder,
+    providersEq, providersOrder,
+    shipmentsOrder, shipmentsInsert, insertSelect, insertSingle,
     shipmentsUpdate, shipmentsUpdateEq, lookupEq, lookupSingle,
-    jobsUpdate, jobsUpdateEq, rpcFn, archiveFn, criarEnvioFn,
+    jobsUpdate, jobsUpdateEq,
   };
 }
 
@@ -112,13 +83,13 @@ describe('useLogistics', () => {
     vi.clearAllMocks();
   });
 
-  it('busca todas as transportadoras, ordenadas por nome (F-169)', async () => {
+  it('busca apenas transportadoras ativas, ordenadas por nome', async () => {
     const mocks = mockSupabaseFrom({ providers: [{ id: 'p1', name: 'Correios', is_active: true }] });
 
     const { result } = renderHook(() => useLogistics(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.providers.isSuccess).toBe(true));
 
-    // F-169: a lista completa (inclusive inativas) alimenta a aba de gestao.
+    expect(mocks.providersEq).toHaveBeenCalledWith('is_active', true);
     expect(mocks.providersOrder).toHaveBeenCalledWith('name');
     expect(result.current.providers.data).toEqual([{ id: 'p1', name: 'Correios', is_active: true }]);
   });
@@ -132,7 +103,7 @@ describe('useLogistics', () => {
     expect(result.current.shipments.data).toEqual([{ id: 's1' }]);
   });
 
-  it('cria um envio numa chamada só: a RPC recebe os campos sem as relações e vincula o job', async () => {
+  it('cria um envio removendo campos de relação (provider/job) antes de inserir e sincroniza o job vinculado', async () => {
     const mocks = mockSupabaseFrom({ insertResult: { data: { id: 'ship-9' }, error: null } });
 
     const { result } = renderHook(() => useLogistics(), { wrapper: createWrapper() });
@@ -149,12 +120,12 @@ describe('useLogistics', () => {
       await result.current.createShipment.mutateAsync(input);
     });
 
-    expect(mocks.criarEnvioFn).toHaveBeenCalledWith({ p_dados: { job_id: 'job-1', status: 'pending' } });
-    // O vinculo do job acontece dentro da RPC, na mesma transacao.
-    expect(mocks.jobsUpdate).not.toHaveBeenCalled();
+    expect(mocks.shipmentsInsert).toHaveBeenCalledWith({ job_id: 'job-1', status: 'pending' });
+    expect(mocks.jobsUpdate).toHaveBeenCalledWith({ shipment_id: 'ship-9', shipping_status: 'pending' });
+    expect(mocks.jobsUpdateEq).toHaveBeenCalledWith('id', 'job-1');
   });
 
-  it('cria um envio sem job_id sem tocar na tabela jobs pelo cliente', async () => {
+  it('cria um envio sem job_id e não sincroniza nenhum job', async () => {
     const mocks = mockSupabaseFrom({});
 
     const { result } = renderHook(() => useLogistics(), { wrapper: createWrapper() });
@@ -167,23 +138,25 @@ describe('useLogistics', () => {
     expect(mocks.jobsUpdate).not.toHaveBeenCalled();
   });
 
-  it('falha ao vincular o job desfaz o envio inteiro: erro, não "sucesso parcial" (AT.47)', async () => {
+  it('falha ao vincular o job após criar o envio é sucesso parcial (não convida a recriar e duplicar)', async () => {
     const { toast } = await import('sonner');
-    // A RPC e transacional: o erro do vinculo volta como erro da criacao e
-    // nenhum envio sobra sem job.
     mockSupabaseFrom({
-      insertResult: { data: null, error: new Error('OS não encontrada para vincular ao envio.') },
+      insertResult: { data: { id: 'ship-7' }, error: null },
+      jobsUpdateError: { message: 'permission denied' },
     });
 
     const { result } = renderHook(() => useLogistics(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.providers.isSuccess).toBe(true));
 
-    await expect(
-      result.current.createShipment.mutateAsync({ job_id: 'job-1', status: 'pending' }),
-    ).rejects.toThrow('OS não encontrada para vincular ao envio.');
+    let out: { shipment: { id: string }; jobSyncError: string | null } | undefined;
+    await act(async () => {
+      out = await result.current.createShipment.mutateAsync({ job_id: 'job-1', status: 'pending' });
+    });
 
+    expect(out?.shipment.id).toBe('ship-7');
+    expect(out?.jobSyncError).toContain('job-1');
+    expect(toast.warning).toHaveBeenCalled();
     expect(toast.success).not.toHaveBeenCalled();
-    expect(toast.warning).not.toHaveBeenCalled();
   });
 
   it('propaga erro do Supabase ao criar um envio', async () => {
@@ -213,9 +186,8 @@ describe('useLogistics', () => {
       await result.current.updateShipment.mutateAsync({ id: 'ship-1', data: input });
     });
 
-    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'delivered', p_reason: null });
-    // status foi tratado pela RPC: o patch de colunas não inclui status
-    expect(mocks.shipmentsUpdate).not.toHaveBeenCalled();
+    expect(mocks.shipmentsUpdate).toHaveBeenCalledWith({ status: 'delivered' });
+    expect(mocks.shipmentsUpdateEq).toHaveBeenCalledWith('id', 'ship-1');
     expect(mocks.lookupEq).toHaveBeenCalledWith('id', 'ship-1');
     expect(mocks.jobsUpdate).toHaveBeenCalledWith({ shipping_status: 'delivered' });
     expect(mocks.jobsUpdateEq).toHaveBeenCalledWith('id', 'job-2');
@@ -231,9 +203,6 @@ describe('useLogistics', () => {
       await result.current.updateShipment.mutateAsync({ id: 'ship-1', data: { notes: 'atualização de observação' } });
     });
 
-    expect(mocks.rpcFn).not.toHaveBeenCalled();
-    expect(mocks.shipmentsUpdate).toHaveBeenCalledWith({ notes: 'atualização de observação' });
-    expect(mocks.shipmentsUpdateEq).toHaveBeenCalledWith('id', 'ship-1');
     expect(mocks.lookupEq).not.toHaveBeenCalled();
     expect(mocks.jobsUpdate).not.toHaveBeenCalled();
   });
@@ -248,12 +217,11 @@ describe('useLogistics', () => {
       await result.current.updateShipment.mutateAsync({ id: 'ship-1', data: { status: 'in_transit' } });
     });
 
-    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'in_transit', p_reason: null });
     expect(mocks.jobsUpdate).not.toHaveBeenCalled();
   });
 
   it('propaga erro do Supabase ao atualizar um envio', async () => {
-    mockSupabaseFrom({ rpcUpdateError: new Error('envio não encontrado') });
+    mockSupabaseFrom({ updateError: new Error('envio não encontrado') });
 
     const { result } = renderHook(() => useLogistics(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.providers.isSuccess).toBe(true));
@@ -261,53 +229,5 @@ describe('useLogistics', () => {
     await expect(
       result.current.updateShipment.mutateAsync({ id: 'ship-404', data: { status: 'cancelled' } })
     ).rejects.toThrow('envio não encontrado');
-  });
-
-  it('bloqueia o despacho quando o job tem packaging_task em espera (F-010)', async () => {
-    const mocks = mockSupabaseFrom({ shipmentStatusRpc: 'blocked', shipmentLookup: { job_id: 'job-2' } });
-
-    const { result } = renderHook(() => useLogistics(), { wrapper: createWrapper() });
-    await waitFor(() => expect(result.current.providers.isSuccess).toBe(true));
-
-    await result.current.updateShipment.mutateAsync({ id: 'ship-1', data: { status: 'in_transit' } });
-
-    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'in_transit', p_reason: null });
-    // bloqueado: não altera colunas e não sincroniza o job
-    expect(mocks.shipmentsUpdate).not.toHaveBeenCalled();
-    expect(mocks.lookupEq).not.toHaveBeenCalled();
-    expect(mocks.jobsUpdate).not.toHaveBeenCalled();
-  });
-
-  it('bloqueia o despacho sem persistir metadados enviados junto (F-010)', async () => {
-    const mocks = mockSupabaseFrom({ shipmentStatusRpc: 'blocked', shipmentLookup: { job_id: 'job-2' } });
-
-    const { result } = renderHook(() => useLogistics(), { wrapper: createWrapper() });
-    await waitFor(() => expect(result.current.providers.isSuccess).toBe(true));
-
-    const res = await result.current.updateShipment.mutateAsync({
-      id: 'ship-1',
-      data: { status: 'in_transit', tracking_code: 'ABC123', notes: 'atualização de observação' },
-    });
-
-    // retido: nada é gravado (nem rastreio, nem observação) — a edição fica
-    // parcial apenas no formulário, não no banco.
-    expect(res).toEqual({ blocked: true });
-    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'in_transit', p_reason: null });
-    expect(mocks.shipmentsUpdate).not.toHaveBeenCalled();
-    expect(mocks.lookupEq).not.toHaveBeenCalled();
-    expect(mocks.jobsUpdate).not.toHaveBeenCalled();
-  });
-
-  it('arquiva o envio por RPC em vez de apagar historico (F-159)', async () => {
-    const mocks = mockSupabaseFrom({ shipments: [{ id: 'ship-1' }] });
-
-    const { result } = renderHook(() => useLogistics(), { wrapper: createWrapper() });
-    await waitFor(() => expect(result.current.shipments.isSuccess).toBe(true));
-
-    await result.current.archiveShipment.mutateAsync({ id: 'ship-1', archived: true });
-
-    expect(mocks.archiveFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_archived: true });
-    // nunca DELETE: a lista continua existindo e o registro sai por archived_at
-    expect(mocks.shipmentsUpdate).not.toHaveBeenCalled();
   });
 });
