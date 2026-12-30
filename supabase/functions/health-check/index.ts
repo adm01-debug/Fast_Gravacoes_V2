@@ -2,9 +2,10 @@
 // for HTTP APIs" (draft-inadarei-api-health-check). Returns per-component
 // status with latency and observation timestamps, without leaking secrets.
 
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
+import { requireUserOrCronSecret } from "../_shared/cronAuth.ts";
 
 interface CheckResult {
   status: "pass" | "warn" | "fail";
@@ -40,6 +41,16 @@ async function withTimeout<T>(p: PromiseLike<T>, ms: number, label: string): Pro
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
+
+  // O relatorio consulta `profiles` e filas com service_role: sem portao, qualquer
+  // um com a anon key leria contagem de perfis e latencia do banco. Passa quem tem
+  // sessao da Promo ou o segredo de cron (monitoramento externo).
+  const unauthorized = await requireUserOrCronSecret(req, {
+    supabaseUrl: Deno.env.get("SUPABASE_URL")!,
+    supabaseAnonKey: Deno.env.get("SUPABASE_ANON_KEY")!,
+    corsHeaders: getCorsHeaders(req),
+  });
+  if (unauthorized) return unauthorized;
 
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: "health-check", requestId });

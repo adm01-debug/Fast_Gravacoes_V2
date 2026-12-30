@@ -63,16 +63,29 @@ export function TPMNotificationTemplates() {
 
       if (updateError) throw updateError;
 
+      // G12: o upsert com onConflict:'template_id' falhava sempre -- a tabela de
+      // snapshots nao tinha indice unico em template_id (Postgres 42P10). Troca
+      // explicita: apaga o snapshot do template e grava o novo. Funciona igual
+      // com ou sem o indice que a migration 20261206120000 incluiu.
+      const snapshot = {
+        template_id: template.id,
+        channel: template.channel,
+        severity: template.severity,
+        subject: template.subject,
+        template_body: template.template_body,
+        published_at: new Date().toISOString()
+      };
+
+      const { error: removeError } = await supabase
+        .from('tpm_notification_templates_published')
+        .delete()
+        .eq('template_id', template.id);
+
+      if (removeError) throw removeError;
+
       const { error: publishError } = await supabase
         .from('tpm_notification_templates_published')
-        .upsert({
-          template_id: template.id,
-          channel: template.channel,
-          severity: template.severity,
-          subject: template.subject,
-          template_body: template.template_body,
-          published_at: new Date().toISOString()
-        }, { onConflict: 'template_id' });
+        .insert(snapshot);
 
       if (publishError) throw publishError;
     },
@@ -80,7 +93,13 @@ export function TPMNotificationTemplates() {
       queryClient.invalidateQueries({ queryKey: ['tpm-notification-templates'] });
       toast.success('Template publicado e ativo para uso!');
     },
-    onError: (error: Error) => {
+    onError: (error: Error, template: Template) => {
+      // O update do template foi feito antes do snapshot: rollback manual do
+      // status para nao deixar "published" sem snapshot correspondente.
+      void supabase
+        .from('tpm_notification_templates')
+        .update({ status: template.status })
+        .eq('id', template.id);
       showErrorToast(error, 'Erro ao publicar template');
     }
   });
