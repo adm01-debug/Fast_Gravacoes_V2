@@ -6,7 +6,15 @@ import { login } from './helpers/e2e-setup';
 // pre-existente (botao "Novo Lote", branco sobre --primary = 2.74:1) que nao e
 // escopo deste arquivo. A regra que motivou a inclusao da rota (regiao rolavel
 // sem parada de Tab) e verificada em teste dedicado logo abaixo.
-const ROUTES = ['/', '/operator', '/kpis', '/oee'];
+// A.18.70: sweep ampliado para as telas de lista e de operacao, alem do
+// nucleo. A regra heading-order (h1 -> h2 -> h3 sem pulos) e verificada em
+// todos eles.
+const ROUTES = [
+  '/', '/operator', '/kpis', '/oee',
+  '/kanban', '/pending', '/alerts', '/packaging',
+  '/machines', '/operators', '/inventory', '/documents',
+  '/calendar/weekly', '/calendar/daily', '/scanner',
+];
 
 test.describe('Acessibilidade - Sweep axe-core WCAG 2.2 AA', () => {
   for (const route of ROUTES) {
@@ -23,6 +31,9 @@ test.describe('Acessibilidade - Sweep axe-core WCAG 2.2 AA', () => {
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .disableRules(['region']) // landmark ajustes tratados em provider
         .analyze();
+      // heading-order sai como 'moderate' no axe e ficaria fora do filtro
+      // abaixo; por isso e conferida a parte (h1 -> h2 -> h3 sem pulos).
+      const headingOrder = results.violations.filter((v) => v.id === 'heading-order');
 
       const critical = results.violations.filter(
         (v) => v.impact === 'critical' || v.impact === 'serious',
@@ -46,6 +57,7 @@ test.describe('Acessibilidade - Sweep axe-core WCAG 2.2 AA', () => {
       }
 
       expect(critical).toEqual([]);
+      expect(headingOrder.map((v) => v.nodes.map((n) => n.target))).toEqual([]);
     });
   }
 });
