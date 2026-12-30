@@ -30,7 +30,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 019 — Conferir, uma por uma, as chaves de autorização das funções chamadas por máquina — onda 1 — Alta · **aprovação do dono**
 - [ ] 020 — Ligar o monitoramento de erros do servidor (`SENTRY_DSN` ausente) — onda 1 — Média · **aprovação do dono**
 - [ ] 021 — Guardar o caminho do arquivo, não o link que expira — onda 1 — Alta
-- [x] 022 — Recuperar o acesso às evidências já gravadas com link expirado — onda 1 — Alta · migration pronta e provada; **aguardando o dono** aplicar em produção (o banco de hoje não tem evidência gravada, ver evidência)
+- [ ] 022 — Recuperar o acesso às evidências já gravadas com link expirado — onda 1 — Alta · **aprovação do dono**
 - [ ] 023 — Impor limite de tamanho e de tipo nos quatro baldes de arquivo — onda 1 — Média · **aprovação do dono**
 - [ ] 024 — Limitar quem pode criar pedido de redefinição de senha — onda 1 — Média · **aprovação do dono**
 - [ ] 025 — Impedir a varredura de pedidos pelo rastreamento público — onda 1 — Média · **aprovação do dono**
@@ -106,7 +106,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [x] 052 — Unificar, no aplicativo, quais status ocupam uma máquina — onda 2 — Alta · MACHINE_BLOCKING_STATUSES e MACHINE_ACTIVE_SCHEDULE_STATUSES em src/constants/index.ts, consumidas por AlertScheduleModal (espelha check_job_overlap: tudo menos cancelado) e useSchedulingConflicts (agenda viva, lista preservada); teste novo src/components/dashboard/AlertScheduleModal.test.tsx 3/3 falhando sem a correção; PR #302
 - [A] 053 — OS concluída deixa de ocupar a máquina (função `check_job_overlap` + `MACHINE_BLOCKING_STATUSES`) — onda 2 — Média · implementada na #307: migration `20261128140000_f053_os_concluida_nao_ocupa_maquina.sql` reescreve `check_job_overlap` (deixa de ocupar em `cancelled` e `finished`, e revalida a reabertura `finished -> production`), `MACHINE_BLOCKING_STATUSES` sem `finished` e teste `nao avisa conflito para OS concluida, que o banco libera desde a etapa 053`
 - [ ] 054 — Corrigir o tipo de técnica no esquema de validação de OS — onda 2 — Média
-- [ ] 055 — Unificar os três esquemas concorrentes de OS — onda 2 — Média
+- [x] 055 — Unificar os três esquemas concorrentes de OS — onda 2 — Média
 - [x] 059 — Corrigir o cálculo de ranking que falha em toda execução — onda 2 — Alta · `onConflict` passou a listar `period_end`; produção recusava a lista de três colunas com `42P10` (evidência abaixo) · PR #330
 - [x] 060 — Fazer a limpeza de rankings obsoletos realmente apagar algo — onda 2 — Média · `.lt("period_end", ...)` → `.eq("period_end", ...)`; o `.lt()` era falso para as próprias linhas do período, então a limpeza nunca apagava nada · PR #330
 - [x] 061 — Deixar um único critério de papel no cálculo de ranking — onda 2 — Média · `authenticate()` + `requireRole(admin, coordinator)` do `_shared/auth.ts` (que filtra `is_active`) no lugar dos dois blocos divergentes, que aceitavam `manager` e papel revogado · PR #330
@@ -481,8 +481,9 @@ Comando/consulta: `src/routes/AppRoutes.tsx` ja tem `/design-system` dentro de `
 Resultado: a correcao foi entregue antes deste levantamento e nunca foi marcada no progresso; conferida agora por leitura do codigo e do teste E2E que a cobre. Nenhuma mudanca de codigo nesta etapa.
 PR: (apenas registro de progresso)
 
-### 022 — 2026-11-29
-Comando/consulta: conferência antes de escrever a migration — `select ... count(*) filter (where p like '%/object/sign/%')` sobre `jobs.production_photos`, `lot_quality_inspections.photos`, `maintenance_records.photos`, `tpm_execution_alerts.evidence_urls`, `technical_documents.file_url`, `document_versions.file_url`, `maintenance_item_responses.photo_url` e `packaging_defects.photo_url`; e `select bucket_id, count(*) from storage.objects group by 1`.
-Resultado: **zero** evidência gravada em produção — as oito colunas têm 0 valores (0 URLs assinadas, 0 caminhos) e `storage.objects` está vazio. Não há dado histórico a converter; a etapa virou só a migration, que fica pronta para qualquer ambiente que tenha dados.
-Prova da migration (`supabase/migrations/20261129250000_etapa022_normalizar_evidencias.sql`, rodada com `exec_sql` em tabela de teste `public._p022`, já removida): 3 linhas — `photo_url` com URL assinada virou `production-photos/user-1/foto.png`; `photos` com `[URL assinada, URL externa, caminho]` virou `[production-photos/user-1/a.jpg, https://drive.externo/b.png, user-1/ja.png]`; linha só com URL externa e linha nula **intocadas**. Segunda execução: `rows_affected: 0` nas duas instruções (idempotente). Tabela e função de apoio removidas ao fim (`to_regclass('public._p022')` = null, `pg_proc` com 0 funções `_etapa022_evidence_path`). O valor gravado é `<balde>/<caminho>`, o mesmo formato que `parseStoredFileRef` lê de uma URL assinada, então a tela resolve os dois formatos.
-PR: (aguardando PR) · estado: aguardando dono (DDL + escrita de dado em produção)
+### 055 — 2026-11-29
+Comando/consulta: `.\node_modules\.bin\tsc.cmd --noEmit -p tsconfig.app.json`, `eslint` nos quatro arquivos, `npx vitest run src/features/jobs/types` e leitura do diff de `NewJobPage.tsx` / `JobDetailsModal.tsx` / `job.schema.ts`.
+Resultado: os tres recortes de OS passaram a sair do mesmo arquivo (`src/features/jobs/types/job.schema.ts`). `jobFormFieldsSchema` (criacao) e `jobEditFieldsSchema` (edicao) derivam de `jobFormSchema`, que ja deriva de `jobCamposBase` — nenhum campo novo e nenhuma regra foi afrouxada. `tsc` 0 erros, `eslint` 0 erros, **10 testes passed** em `job.schema.test.ts` (4 novos: quantidade acima de 1.000.000 e zero recusadas na criacao, na edicao e na leitura; observacao acima de 2.000 recusada nos dois formularios).
+O que a tela ganhou com isso: a criacao antes aceitava qualquer quantidade (`parseInt(v, 10) > 0`, sem teto) e qualquer tamanho de texto; agora recusa acima de 1.000.000 e texto fora dos mesmos limites que a leitura cobra. A edicao do detalhe aceitava quantidade sem teto e `gravure_color`/`notes` sem limite.
+Prova de regressao: os 6 casos antigos de `job.schema.test.ts` continuam verdes; `JobEditOutput` (saida do zod) e o que chega em `handleSave`, e `zodResolver` converte numero para o campo de texto da edicao.
+PR: esta PR · estado: aguardando merge
