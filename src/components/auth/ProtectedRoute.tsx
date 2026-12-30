@@ -12,15 +12,12 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
   const { user, role, isLoading } = useAuth();
   const location = useLocation();
 
-  // Remove debug log in production mode
-  if (process.env.NODE_ENV === 'development') {
-    console.log('[ProtectedRoute] Rendering path:', location.pathname, {
-      hasUser: !!user,
-      role,
-      isLoading,
-      allowedRoles
-    });
-  }
+  console.log('[ProtectedRoute] Rendering path:', location.pathname, {
+    hasUser: !!user,
+    role,
+    isLoading,
+    allowedRoles
+  });
 
   if (isLoading) {
 

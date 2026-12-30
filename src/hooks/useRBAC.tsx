@@ -110,14 +110,17 @@ export function useRBAC(): RBACResult {
   const { role, isCoordinator, isManager, isOperator, isLoading } = useAuth();
 
   const permissions = useMemo(() => {
-    if (isLoading || !role) return [];
-    
+    if (isLoading) {
+
+      return [];
+    }
+    if (!role) {
+
+      return [];
+    }
     const perms = ROLE_PERMISSIONS[role] || [];
-    // Merge dot-notated and legacy colon-notated permissions
-    const legacyPerms = perms.map(p => p.includes(':') ? p.replace(':', '.') : p);
-    const modernPerms = perms.map(p => p.includes('.') ? p.replace('.', ':') : p);
-    
-    return Array.from(new Set([...perms, ...legacyPerms, ...modernPerms]));
+
+    return perms;
   }, [role, isLoading]);
 
   const hasPermission = useMemo(() => {
