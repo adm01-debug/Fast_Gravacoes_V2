@@ -394,7 +394,8 @@
     "noShipments": "No shipments found",
     "viewPublicPortal": "View Public Portal",
     "shipmentCreated": "Shipment created successfully",
-    "shipmentUpdated": "Shipment updated successfully"
+    "shipmentUpdated": "Shipment updated successfully",
+    "freightCost": "Freight Cost"
   },
   "tracking": {
     "title": "Track your Order",
@@ -405,6 +406,7 @@
     "trackingButton": "Searching...",
     "orderNotFound": "No order found with this code.",
     "errorFetching": "Error fetching order. Try again.",
+    "tooManyRequests": "Too many searches in a row. Wait a few seconds and try again.",
     "orderNumber": "Order OS",
     "client": "Client",
     "product": "Product",
@@ -430,6 +432,8 @@
     "insufficientBalance": "Insufficient points balance",
     "pointsNeeded": "{{points}} pts needed",
     "sufficientBalance": "Sufficient Balance",
+    "recalculate": "Recalculate",
+    "recalculateHint": "Recalculates this period ranking from the current work orders",
     "stock": "Stock: {{stock}}",
     "infiniteStock": "Stock: ∞",
     "noRanking": "No ranking data for this period",
