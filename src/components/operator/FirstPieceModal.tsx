@@ -17,6 +17,7 @@ import { compressImage } from '@/lib/imageCompression';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
 import { usePrimeiraPeca, useRegistrarPrimeiraPeca } from '@/features/jobs/hooks/useFirstPieceApproval';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 const MAX_FOTOS = 6;
 
@@ -35,6 +36,7 @@ interface FirstPieceModalProps {
 export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProps) {
   const { vigente, aprovada, isLoading } = usePrimeiraPeca(job?.id);
   const registrar = useRegistrarPrimeiraPeca();
+  const { confirm } = useConfirmation();
 
   const [fotos, setFotos] = useState<string[]>([]);
   const [observacao, setObservacao] = useState('');
@@ -85,7 +87,13 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
   };
 
   const removerFoto = async (foto: string) => {
-    if (!window.confirm('Excluir permanentemente esta foto do servidor?')) return;
+    const ok = await confirm({
+      title: 'Excluir esta foto do servidor?',
+      description: 'A imagem é apagada permanentemente e sai da primeira peça.',
+      confirmLabel: 'Excluir',
+      variant: 'destructive',
+    });
+    if (!ok) return;
     setRemovendo(foto);
     try {
       await removeStoredFile(foto, 'production-photos');
