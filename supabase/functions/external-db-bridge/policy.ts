@@ -29,6 +29,7 @@ export const ALLOWED_TABLES = new Set<string>([
   "push_subscriptions",
   "query_telemetry",
   "webhook_logs",
+  "bitrix24_sync_history",
 ]);
 
 /** Acoes que alteram dados; no bridge exigem o papel admin. */
@@ -41,6 +42,7 @@ export const ALLOWED_RPCS = new Set<string>([
   "verify_audit_chain",
   "increment_sheet_view_count",
   "check_and_notify_kpi_alert",
+  "refresh_operator_rankings",
 ]);
 
 /**
@@ -52,59 +54,10 @@ export function isWriteAllowedForRoles(action: string, roles: readonly string[])
   return roles.includes("admin");
 }
 
-/**
- * A.13.77: o bridge roda com service-role, entao `limit`/`offset`/`data` vindos
- * do chamador nao podem passar direto para o PostgREST — sem teto, um select
- * com `limit=1000000` derruba a function por memoria e um insert com 50 mil
- * linhas segura a conexao. Valores fora da faixa sao normalizados aqui (nao
- * recusados) porque o chamador e o ERP, que nao deve quebrar por pedir demais.
- */
-export const BRIDGE_MAX_LIMIT = 1000;
-export const BRIDGE_DEFAULT_LIMIT = 100;
-export const BRIDGE_MAX_ROWS = 500;
-
-function clampInt(valor: unknown, minimo: number, maximo: number, padrao: number): number {
-  const n = typeof valor === "number" ? valor : typeof valor === "string" ? Number(valor) : NaN;
-  if (!Number.isFinite(n)) return padrao;
-  return Math.min(maximo, Math.max(minimo, Math.floor(n)));
-}
-
-/** Normaliza os params de tabela (nunca os de RPC, que sao do contrato da funcao). */
-export function normalizarParamsDeTabela(params: Record<string, unknown>): Record<string, unknown> {
-  const saida: Record<string, unknown> = { ...params };
-  if (saida.limit !== undefined || saida.offset !== undefined) {
-    saida.limit = clampInt(saida.limit, 1, BRIDGE_MAX_LIMIT, BRIDGE_DEFAULT_LIMIT);
-    saida.offset = clampInt(saida.offset, 0, Number.MAX_SAFE_INTEGER, 0);
-  }
-  return saida;
-}
-
-/**
- * A.13.76: `match` e `data` iam crus para `.match()`/`.insert()`; chave com
- * pontuacao (`id.gt`, `or=(...)`, `select`) nao e nome de coluna, e sim
- * operador do PostgREST — ou seja, filtro que o chamador nao deveria montar
- * aqui. So nome simples de coluna passa, com teto de chaves por chamada.
- */
-const NOME_DE_COLUNA = /^[a-z_][a-z0-9_]*$/;
-export const BRIDGE_MAX_MATCH_KEYS = 20;
-export const BRIDGE_MAX_DATA_KEYS = 100;
-
-function chavesInvalidas(objeto: Record<string, unknown>, teto: number): string | null {
-  const chaves = Object.keys(objeto);
-  if (chaves.length > teto) return `passa de ${teto} chaves`;
-  const invalida = chaves.find((k) => !NOME_DE_COLUNA.test(k));
-  return invalida ? `'${invalida}' não é nome de coluna` : null;
-}
-
 /** Validate incoming bridge request */
 export function validateBridgeRequest(body: any): {
   valid: boolean;
   error?: string;
-  /**
-   * Campo que causou a recusa, para o handler montar `error.fields` do formato
-   * unico. `body` quando a recusa e do corpo inteiro.
-   */
-  campo?: string;
   data?: {
     action: string;
     table?: string;
@@ -113,64 +66,37 @@ export function validateBridgeRequest(body: any): {
   };
 } {
   if (!body || typeof body !== "object") {
-    return { valid: false, error: "Request body must be a JSON object", campo: "body" };
+    return { valid: false, error: "Request body must be a JSON object" };
   }
   if (!body.action || typeof body.action !== "string") {
-    return { valid: false, error: "Missing or invalid 'action' field", campo: "action" };
+    return { valid: false, error: "Missing or invalid 'action' field" };
   }
   const validActions = ["select", "insert", "update", "delete", "rpc", "upsert"];
   if (!validActions.includes(body.action)) {
-    return { valid: false, error: `Ação inválida. Permitidas: ${validActions.join(", ")}`, campo: "action" };
+    return { valid: false, error: `Ação inválida. Permitidas: ${validActions.join(", ")}` };
   }
   if (body.action === "rpc") {
     if (!body.rpc || typeof body.rpc !== "string") {
-      return { valid: false, error: "RPC action requires a 'rpc' field", campo: "rpc" };
+      return { valid: false, error: "RPC action requires a 'rpc' field" };
     }
     if (!ALLOWED_RPCS.has(body.rpc)) {
-      return { valid: false, error: "RPC não permitida", campo: "rpc" };
+      return { valid: false, error: "RPC não permitida" };
     }
   } else {
     if (!body.table || typeof body.table !== "string") {
-      return { valid: false, error: "Non-RPC actions require a 'table' field", campo: "table" };
+      return { valid: false, error: "Non-RPC actions require a 'table' field" };
     }
     if (!ALLOWED_TABLES.has(body.table)) {
-      return { valid: false, error: "Tabela não permitida", campo: "table" };
+      return { valid: false, error: "Tabela não permitida" };
     }
   }
-  const params: Record<string, unknown> = body.params && typeof body.params === "object" ? body.params : {};
-
-  if (Array.isArray(params.data) && params.data.length > BRIDGE_MAX_ROWS) {
-    return { valid: false, error: `'data' excede o teto de ${BRIDGE_MAX_ROWS} linhas por chamada`, campo: "params.data" };
-  }
-
-  if (body.action !== "rpc") {
-    if (params.match !== undefined) {
-      if (!params.match || typeof params.match !== "object" || Array.isArray(params.match)) {
-        return { valid: false, error: "'match' precisa ser um objeto de coluna -> valor", campo: "params.match" };
-      }
-      const problema = chavesInvalidas(params.match as Record<string, unknown>, BRIDGE_MAX_MATCH_KEYS);
-      if (problema) return { valid: false, error: `'match' ${problema}`, campo: "params.match" };
-    }
-
-    if (params.data !== undefined) {
-      const linhas = Array.isArray(params.data) ? params.data : [params.data];
-      for (const linha of linhas) {
-        if (!linha || typeof linha !== "object" || Array.isArray(linha)) {
-          return { valid: false, error: "'data' precisa ser um objeto ou uma lista de objetos", campo: "params.data" };
-        }
-        const problema = chavesInvalidas(linha as Record<string, unknown>, BRIDGE_MAX_DATA_KEYS);
-        if (problema) return { valid: false, error: `'data' ${problema}`, campo: "params.data" };
-      }
-    }
-  }
-
   return {
     valid: true,
     data: {
       action: body.action,
       table: body.table,
       rpc: body.rpc,
-      params: body.action === "rpc" ? params : normalizarParamsDeTabela(params),
+      params: body.params || {},
     },
   };
 }

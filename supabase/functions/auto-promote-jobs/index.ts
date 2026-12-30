@@ -3,10 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0"
 import { requireCronSecret } from "../_shared/cronAuth.ts"
 
 
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
-import { authenticate } from "../_shared/auth.ts"
-import { getOrCreateRequestId } from "../_shared/logger.ts"
-import { autoPromoteJobsSchema, parseOrError } from "../_shared/validation.ts"
+import { getCorsHeaders } from "../_shared/cors.ts";
 
 export const PRIORITY_RANK: Record<string, number> = { urgent: 0, high: 1, medium: 2, low: 3 }
 
@@ -31,88 +28,11 @@ export function pickJobsToPromote<T extends { priority: string; created_at: stri
 
 // Deno Deploy chama `serve` no topo do módulo; sob `deno test` o import
 // do módulo não pode abrir socket (etapa 208), por isso o guarda.
-export interface StuckJobRef {
-  order_number: string
-}
-
-interface StuckJobQuery extends PromiseLike<{ data: unknown[] | null; error: unknown }> {
-  eq(column: string, value: unknown): StuckJobQuery
-  in(column: string, values: unknown[]): StuckJobQuery
-  gte(column: string, value: string): StuckJobQuery
-}
-
-// Forma minima do client que a notificacao usa — permite testar sem subir
-// uma conexao real com o Supabase.
-export interface StuckJobNotifier {
-  from(table: string): {
-    select(columns?: string): StuckJobQuery
-    insert(rows: unknown[]): PromiseLike<{ error: unknown }>
-  }
-}
-
-const STUCK_DEDUPE_HOURS = 6
-const STUCK_NOTIFY_ROLES = ['coordinator', 'manager']
-
-/**
- * Avisa a gestao, na central de notificacoes, que existem OS paradas em
- * `ready` ha mais de 4h. Antes disto o `auto-promote-jobs` so escrevia um
- * `console.warn`: o problema existia, ninguem via.
- *
- * Deduplicacao: uma gravacao a cada STUCK_DEDUPE_HOURS, mesmo criterio de
- * `snapshot_cron_health()` para `cron_failure`. Falha aqui nao derruba a
- * promocao — devolve 0 e o chamador segue.
- */
-export async function notifyStuckJobs(
-  client: StuckJobNotifier,
-  stuckJobs: StuckJobRef[],
-  now: Date = new Date(),
-): Promise<number> {
-  if (stuckJobs.length === 0) return 0
-
-  try {
-    const since = new Date(now.getTime() - STUCK_DEDUPE_HOURS * 60 * 60 * 1000).toISOString()
-    const { data: jaAvisado, error: dedupeError } = await client
-      .from('push_notifications')
-      .select('id')
-      .eq('data->>type', 'stuck_jobs')
-      .gte('created_at', since)
-    if (dedupeError) return 0
-    if (jaAvisado && jaAvisado.length > 0) return 0
-
-    const { data: destinatarios, error: roleError } = await client
-      .from('user_roles')
-      .select('user_id')
-      .in('role', STUCK_NOTIFY_ROLES)
-      .eq('is_active', true)
-    if (roleError || !destinatarios || destinatarios.length === 0) return 0
-
-    const ordens = stuckJobs.map((j) => j.order_number).filter(Boolean)
-    const linhas = destinatarios.map((d) => ({
-      user_id: (d as { user_id: string }).user_id,
-      title: 'OS paradas na fila de producao',
-      body: `${ordens.length} OS estao em 'ready' ha mais de 4h sem avancar: ${ordens.slice(0, 10).join(', ')}${ordens.length > 10 ? '...' : ''}`,
-      status: 'pending',
-      data: {
-        type: 'stuck_jobs',
-        count: ordens.length,
-        order_numbers: ordens,
-        route: '/producao',
-        severity: 'warning',
-      },
-    }))
-
-    const { error: insertError } = await client.from('push_notifications').insert(linhas)
-    if (insertError) return 0
-    return linhas.length
-  } catch {
-    return 0
-  }
-}
-
 if (import.meta.main) {
   serve(async (req) => {
-    const preflight = handleCorsPreflight(req)
-    if (preflight) return preflight
+    if (req.method === 'OPTIONS') {
+      return new Response('ok', { headers: getCorsHeaders(req) })
+    }
 
     try {
       const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
@@ -133,25 +53,26 @@ if (import.meta.main) {
         const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
         if (unauthorized) return unauthorized
       } else if (authHeader) {
-        // A0164: sessao e papeis vem do authenticate() comum.
-        const requestId = getOrCreateRequestId(req)
-        const cors = getCorsHeaders(req)
-        const auth = await authenticate(req, {
-          supabaseUrl,
-          supabaseAnonKey: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-          requestId,
-          corsHeaders: cors,
+        const userClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
+          global: { headers: { Authorization: authHeader } },
         })
-        if (!auth.ok) {
-          return new Response(JSON.stringify({ error: 'Nao autorizado' }), {
+        const { data: { user } } = await userClient.auth.getUser()
+        if (!user) {
+          return new Response(JSON.stringify({ error: 'Não autorizado' }), {
             status: 401,
-            headers: { ...cors, 'Content-Type': 'application/json' },
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
           })
         }
-        if (!auth.ctx.roles.some((role) => ['coordinator', 'manager', 'admin'].includes(role))) {
-          return new Response(JSON.stringify({ error: 'Sem permissao' }), {
+        const { data: roleRows } = await supabaseClient
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', user.id)
+          .eq('is_active', true)
+        const roles = (roleRows ?? []).map((r: { role: string }) => r.role)
+        if (!roles.some((role) => ['coordinator', 'manager', 'admin'].includes(role))) {
+          return new Response(JSON.stringify({ error: 'Sem permissão' }), {
             status: 403,
-            headers: { ...cors, 'Content-Type': 'application/json' },
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
           })
         }
       } else {
@@ -168,12 +89,23 @@ if (import.meta.main) {
           // technique; an absent/empty body means "rebalance all techniques"
           // (cron / global button). A present-but-invalid techniqueId or malformed
           // JSON is a contract violation -> 400, never a silent global rebalance.
-          const corpoPromocao = await parseOrError(autoPromoteJobsSchema, req, {
-            corsHeaders: getCorsHeaders(req),
-            mensagemLegada: 'techniqueId invalido',
-          })
-          if (corpoPromocao.response) return corpoPromocao.response
-          const requestedTechniqueId: string | undefined = corpoPromocao.data.techniqueId
+          let requestedTechniqueId: string | undefined
+          const rawBody = await req.json().catch(() => null)
+          if (rawBody) {
+            if (typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+              return new Response(JSON.stringify({ error: 'Body deve ser um objeto JSON' }), {
+                headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+                status: 400,
+              })
+            }
+            if ('techniqueId' in rawBody && (typeof rawBody.techniqueId !== 'string' || rawBody.techniqueId.trim() === '')) {
+              return new Response(JSON.stringify({ error: 'techniqueId invalido' }), {
+                headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+                status: 400,
+              })
+            }
+            requestedTechniqueId = typeof rawBody.techniqueId === 'string' ? rawBody.techniqueId.trim() : undefined
+          }
 
       // Etapa 049: o alvo do buffer e um parametro de negocio (business_config.buffer_size),
       // nao uma constante. Uma unica leitura por execucao; ausencia da linha mantem o
@@ -210,7 +142,6 @@ if (import.meta.main) {
           }
 
       const results = []
-      let stuckNotified = 0
 
           const targetTechniques = (techniques || []).filter((t: { id: string }) =>
             requestedTechniqueId ? t.id === requestedTechniqueId : true
@@ -317,18 +248,14 @@ if (import.meta.main) {
         console.error('Error checking for stuck jobs:', stuckError)
       } else if (stuckJobs && stuckJobs.length > 0) {
         console.warn(`Detected ${stuckJobs.length} stuck jobs in buffer:`, stuckJobs.map(j => j.order_number))
-        // Antes isto terminava num console.warn e ninguem ficava sabendo. O
-        // aviso vai para a central (`push_notifications`), que e onde a
-        // gestao le cron_failure/cron_stale, com a mesma deduplicacao de 6h
-        // por conjunto de OS para nao encher a central a cada rodada.
-        stuckNotified = await notifyStuckJobs(supabaseClient as unknown as StuckJobNotifier, stuckJobs)
+        // In a real scenario, we might want to alert someone or tag them
+        // For now, we'll just log it as excellence in monitoring
       }
 
       return new Response(JSON.stringify({ 
         success: true, 
         promoted: results,
-        stuckDetected: stuckJobs?.length || 0,
-        stuckNotified
+        stuckDetected: stuckJobs?.length || 0
       }), {
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
         status: 200,
