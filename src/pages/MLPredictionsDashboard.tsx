@@ -1,3 +1,4 @@
+import { Helmet } from 'react-helmet-async';
 import { Brain, RefreshCw, AlertTriangle, Shield, TrendingUp, Zap, Settings, RotateCcw } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,10 +16,8 @@ import { MLPredictionAccuracyPanel } from '@/components/ml/MLPredictionAccuracyP
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function MLPredictionsDashboard() {
-  usePageTitle("FAST GRAVAÇÕES | ML Preditivo");
   const {
     predictions,
     predictionHistory,
@@ -77,6 +76,10 @@ export default function MLPredictionsDashboard() {
 
   return (
     <MainLayout>
+      <Helmet>
+        <title>FAST GRAVAÇÕES | ML Preditivo</title>
+      </Helmet>
+
       <div className="space-y-6">
         <Breadcrumbs />
 
@@ -298,7 +301,7 @@ export default function MLPredictionsDashboard() {
             </div>
 
             <div className="space-y-6">
-              <MLRiskDistributionChart predictions={predictions} history={predictionHistory} />
+              <MLRiskDistributionChart predictions={predictions} />
 
               {/* Model Info */}
               <Card className="card-glass">
