@@ -39,82 +39,12 @@ const MAX_HISTORY = 50;
 // the flush never re-enters the logger.
 type ErrorLogRow = Database['public']['Tables']['error_logs']['Insert'];
 
-// Buffer compartilhado: declarado antes da funcao que enfileira para nao cair na
-// zona morta temporal (const/let so existem depois da linha que os declara).
 const persistQueue: ErrorLogRow[] = [];
 const MAX_QUEUE = 100; // hard cap to bound memory if offline / DB unavailable
 const FLUSH_DEBOUNCE_MS = 2000;
 const FLUSH_AT_SIZE = 25;
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 let isFlushing = false;
-
-// Etapa 103: a policy de leitura de `error_logs` filtra por `user_id` e o
-// gravador nunca preenchia a coluna, então nenhuma linha era legível. O id do
-// usuário é lido uma vez por sessão (getSession usa o token em memória, sem
-// chamada de rede) e carimbado nas linhas da fila antes do insert.
-let currentUserId: string | null = null;
-let userIdLoaded = false;
-
-async function loadCurrentUserId(supabase: { auth: { getSession: () => Promise<{ data: { session: { user: { id: string } } | null } }> } }): Promise<string | null> {
-  if (userIdLoaded) return currentUserId;
-  try {
-    const { data } = await supabase.auth.getSession();
-    currentUserId = data.session?.user?.id ?? null;
-    userIdLoaded = true;
-  } catch {
-    // Sem sessão legível: a linha é gravada sem dono, como antes.
-  }
-  return currentUserId;
-}
-
-// --- Deduplicacao por janela ----------------------------------------------
-// Uma falha que se repete N vezes gerava N linhas identicas. Medido em producao
-// (etapa 027): 1.014.036 linhas de um unico aviso de validacao e 35.863 do mesmo
-// `Failed to fetch`. Agora, dentro da janela, a mesma chave (componente + nivel +
-// mensagem normalizada) grava UMA linha com `occurrences` e a primeira/ultima vez
-// em que aconteceu; o que importa para o diagnostico continua la, sem o volume.
-const DEDUP_WINDOW_MS = 60_000;
-const DEDUP_MAX_KEYS = 200;
-const dedupWindow = new Map<string, { row: ErrorLogRow; occurrences: number }>();
-
-function normalizeMessage(message: string): string {
-  return message
-    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '<id>')
-    .replace(/(^|\D)\d+/g, '$1<n>')
-    .slice(0, 160);
-}
-
-function enqueue(row: ErrorLogRow, level: LogLevel, message: string, context: string | undefined): void {
-  // Chave curta e estavel: componente + nivel + mensagem sem ids nem numeros, para
-  // que 'Job validation failed for ID <uuid>' de duas OS diferentes seja a mesma linha.
-  const key = `${context || 'global'}|${level}|${normalizeMessage(message)}`;
-  const now = new Date().toISOString();
-  const seen = dedupWindow.get(key);
-  // A fila ainda contem a linha? Se a descarga ja a levou, a ocorrencia seguinte
-  // precisa de uma linha nova para nao se perder a contagem.
-  if (seen && persistQueue.some((r) => r.message === seen.row.message && r.component_name === seen.row.component_name)) {
-    seen.occurrences += 1;
-    const meta = (seen.row.metadata ?? {}) as Record<string, unknown>;
-    seen.row.metadata = { ...meta, occurrences: seen.occurrences, last_seen: now } as never;
-    scheduleFlush();
-    return;
-  }
-  if (dedupWindow.size >= DEDUP_MAX_KEYS && !dedupWindow.has(key)) {
-    const oldest = dedupWindow.keys().next().value;
-    if (oldest !== undefined) dedupWindow.delete(oldest);
-  }
-  persistQueue.push(row);
-  dedupWindow.set(key, { row, occurrences: 1 });
-  // Janela expirada: a proxima ocorrencia abre linha nova em vez de somar.
-  setTimeout(() => {
-    const atual = dedupWindow.get(key);
-    if (atual && atual.row === row) dedupWindow.delete(key);
-  }, DEDUP_WINDOW_MS);
-  if (persistQueue.length > MAX_QUEUE) {
-    persistQueue.splice(0, persistQueue.length - MAX_QUEUE);
-  }
-  scheduleFlush();
-}
 
 async function flushLogs(): Promise<void> {
   if (isFlushing || persistQueue.length === 0) return;
@@ -131,12 +61,6 @@ async function flushLogs(): Promise<void> {
     // o client instrumenta fetch via logger, então o logger não pode
     // depender do client no grafo de imports.
     const { supabase } = await import('@/integrations/supabase/client');
-    const userId = await loadCurrentUserId(supabase);
-    if (userId) {
-      for (const row of batch) {
-        if (!row.user_id) row.user_id = userId;
-      }
-    }
     const { error } = await supabase.from('error_logs').insert(batch);
     if (error) {
       // Do NOT route this through the logger (would recurse). Plain console only.
@@ -174,22 +98,22 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 function enqueuePersist(level: LogLevel, message: string, context: string | undefined, data: unknown): void {
   const rawStack = data instanceof Error ? data.stack ?? null : (data !== undefined ? safeStringify(data) : null);
   const rawData = data instanceof Error ? { name: data.name, message: data.message } : data;
-  enqueue(
-    {
-      message: redactString(message),
-      stack: rawStack ? redactString(rawStack) : null,
-      component_name: context || 'global',
-      url: typeof window !== 'undefined' ? redactUrl(window.location.href) : '',
-      metadata: {
-        level,
-        severity: SEVERITY_MAP[level],
-        data: redactDeep(rawData) as never,
-      },
+  persistQueue.push({
+    message: redactString(message),
+    stack: rawStack ? redactString(rawStack) : null,
+    component_name: context || 'global',
+    url: typeof window !== 'undefined' ? redactUrl(window.location.href) : '',
+    metadata: {
+      level,
+      severity: SEVERITY_MAP[level],
+      data: redactDeep(rawData) as never,
     },
-    level,
-    message,
-    context,
-  );
+  });
+  // Bound memory: drop the oldest entries if the DB is unreachable for a while.
+  if (persistQueue.length > MAX_QUEUE) {
+    persistQueue.splice(0, persistQueue.length - MAX_QUEUE);
+  }
+  scheduleFlush();
 }
 
 
@@ -209,125 +133,14 @@ function safeStringify(value: unknown): string {
 // the alert webhook completely unredacted. Scrub emails and JWT-shaped
 // tokens from any string before it is persisted or sent externally, and
 // strip query strings from URLs (which can carry tokens/emails/ids).
-const isAsciiLetter = (c: string): boolean => {
-  const code = c.charCodeAt(0);
-  return (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
-};
+const EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+const JWT_RE = /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g;
 
-const isAtomChar = (c: string): boolean => {
-  const code = c.charCodeAt(0);
-  return (
-    (code >= 48 && code <= 57) ||
-    isAsciiLetter(c) ||
-    c === '.' ||
-    c === '_' ||
-    c === '%' ||
-    c === '+' ||
-    c === '-'
-  );
-};
-
-const isDomainChar = (c: string): boolean => {
-  const code = c.charCodeAt(0);
-  return (code >= 48 && code <= 57) || isAsciiLetter(c) || c === '.' || c === '-';
-};
-
-const isJwtChar = (c: string): boolean => {
-  const code = c.charCodeAt(0);
-  return (code >= 48 && code <= 57) || isAsciiLetter(c) || c === '_' || c === '-';
-};
-
-const isAllLetters = (value: string, from: number, to: number): boolean => {
-  if (to <= from) return false;
-  for (let i = from; i < to; i++) {
-    if (!isAsciiLetter(value[i])) return false;
-  }
-  return true;
-};
-
-/**
- * Linear-time PII redaction. The previous EMAIL_RE/JWT_RE patterns used nested
- * quantifiers whose backtracking is polynomial on attacker-controlled input
- * (e.g. many '.'/'%' repetitions), which could stall the logger exactly when
- * an error was being recorded ? the moment it must not hang. This scanner
- * visits every character once and never backtracks.
- */
 function redactString(value: string): string {
-  let out = '';
-  let i = 0;
-  const n = value.length;
-
-  while (i < n) {
-    const c = value[i];
-
-    // JWT-shaped token: 'eyJ' + three dot-separated base64url segments (10+ chars).
-    if (c === 'e' && value.startsWith('eyJ', i)) {
-      let cursor = i + 3;
-      let firstLen = 0;
-      while (cursor < n && isJwtChar(value[cursor])) {
-        cursor++;
-        firstLen++;
-      }
-      if (firstLen >= 10) {
-        let remaining = 2;
-        let ok = true;
-        while (remaining > 0 && ok) {
-          if (cursor < n && value[cursor] === '.') {
-            cursor++;
-            const segStart = cursor;
-            while (cursor < n && isJwtChar(value[cursor])) cursor++;
-            if (cursor - segStart < 10) ok = false;
-            else remaining--;
-          } else {
-            ok = false;
-          }
-        }
-        if (ok && remaining === 0) {
-          out += '[REDACTED_TOKEN]';
-          i = cursor;
-          continue;
-        }
-      }
-    }
-
-    // Email-shaped substring: atom + '@' + domain with a dotted, 2+ letter TLD.
-    // The atom scan stops at a 'eyJ' boundary so a JWT preceded by text is
-    // still detected below (e.g. `token_eyJ...`), instead of being swallowed.
-    if (isAtomChar(c)) {
-      let end = i;
-      while (end < n && isAtomChar(value[end]) && !(end > i && value.startsWith('eyJ', end))) end++;
-      if (end < n && value[end] === '@') {
-        let dEnd = end + 1;
-        while (dEnd < n && isDomainChar(value[dEnd])) dEnd++;
-        // A trailing '.' before space/EOL is punctuation, not part of the domain;
-        // otherwise `user@empresa.com.` would not resolve to a dotted TLD.
-        while (dEnd > end + 1 && value[dEnd - 1] === '.') dEnd--;
-        let hit = false;
-        for (let k = dEnd - 1; k > end; k--) {
-          if (value[k] === '.' && isAllLetters(value, k + 1, dEnd)) {
-            hit = true;
-            break;
-          }
-        }
-        if (hit) {
-          out += '[REDACTED_EMAIL]';
-          i = dEnd;
-          continue;
-        }
-      }
-      out += value.slice(i, end);
-      i = end;
-      continue;
-    }
-
-    out += c;
-    i++;
-  }
-
-  return out;
+  return value.replace(EMAIL_RE, '[REDACTED_EMAIL]').replace(JWT_RE, '[REDACTED_TOKEN]');
 }
 
-export function redactUrl(url: string): string {
+function redactUrl(url: string): string {
   try {
     const parsed = new URL(url);
     return `${parsed.origin}${parsed.pathname}`;

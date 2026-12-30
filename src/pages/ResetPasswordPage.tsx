@@ -79,7 +79,7 @@ export default function ResetPasswordPage() {
     } catch (err) {
       if (err instanceof z.ZodError) {
         const fieldErrors: Record<string, string> = {};
-        err.issues.forEach(e => {
+        err.errors.forEach(e => {
           if (e.path[0]) fieldErrors[String(e.path[0])] = e.message;
         });
         setErrors(fieldErrors);
@@ -163,8 +163,7 @@ export default function ResetPasswordPage() {
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-accent mx-auto mb-2">
             <KeyRound className="h-7 w-7 text-white" />
           </div>
-          {/* A.18.38: CardTitle era h3; a pagina nao tinha h1. */}
-          <CardTitle><h1>{t('auth.resetPassword')}</h1></CardTitle>
+          <CardTitle>{t('auth.resetPassword')}</CardTitle>
           <CardDescription>
             {t('auth.enterNewPassword', 'Digite sua nova senha')}
           </CardDescription>
