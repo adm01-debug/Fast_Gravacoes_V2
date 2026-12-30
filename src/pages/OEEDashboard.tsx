@@ -81,16 +81,12 @@ const OEELossDrilldown = lazy(() => import('@/components/oee/OEELossDrilldown').
 const OEEShiftComparison = lazy(() => import('@/components/oee/OEEShiftComparison').then(m => ({ default: m.OEEShiftComparison })));
 const OEERecommendations = lazy(() => import('@/components/oee/OEERecommendations').then(m => ({ default: m.OEERecommendations })));
 const OEERankingGap = lazy(() => import('@/components/oee/OEERankingGap').then(m => ({ default: m.OEERankingGap })));
-const StudioEfficiencyGrid = lazy(() => import('@/components/oee/StudioEfficiencyGrid').then(m => ({ default: m.StudioEfficiencyGrid })));
-const MaterialEfficiencyChart = lazy(() => import('@/components/oee/MaterialEfficiencyChart').then(m => ({ default: m.MaterialEfficiencyChart })));
-
 
 const OEEDashboard = memo(function OEEDashboard() {
   const { t } = useTranslation();
   const [period, setPeriod] = useState<string>('30');
   const [machineId, setMachineId] = useState<string>('all');
   const [techniqueId, setTechniqueId] = useState<string>('all');
-  const [studioId, setStudioId] = useState<string>('all');
   const [shift, setShift] = useState<string>('all');
   const [showSimulator, setShowSimulator] = useState(false);
   const [simValues, setSimValues] = useState({ availability: 85, performance: 90, quality: 98 });
@@ -101,18 +97,8 @@ const OEEDashboard = memo(function OEEDashboard() {
   const [showAudit, setShowAudit] = useState(false);
   const [industryBenchmark, setIndustryBenchmark] = useState('world_class');
   
-  const STUDIOS = [
-    { id: 'all', label: 'Todos os Studios' },
-    { id: 'serigrafia_textil', label: 'Studio Serigrafia Têxtil', techniques: ['serigrafia'] },
-    { id: 'serigrafia_cilindrica', label: 'Studio Serigrafia Cilíndrica', techniques: ['serigrafia'] },
-    { id: 'serigrafia_vinilica', label: 'Studio Serigrafia Vinílica', techniques: ['serigrafia'] },
-    { id: 'personalizacao_uv', label: 'Studio UV Premium', techniques: ['digital_uv', 'uv'] },
-    { id: 'laser', label: 'Studio Laser Precision', techniques: ['laser'] }
-  ];
-
   const INDUSTRY_BENCHMARKS: Record<string, { label: string, target: number, desc: string }> = {
     'world_class': { label: 'World Class (Geral)', target: 85, desc: 'Padrão ouro de excelência industrial global.' },
-    'corporate_gifts': { label: 'Brindes Corporativos (FAST)', target: 82, desc: 'Foco em setup rápido e alta variabilidade de produtos.' },
     'automotive': { label: 'Automotivo', target: 80, desc: 'Alta automação e processos rígidos de qualidade.' },
     'food_bev': { label: 'Alimentos & Bebidas', target: 75, desc: 'Foco em disponibilidade e conformidade sanitária.' },
     'textile': { label: 'Têxtil', target: 65, desc: 'Alta variabilidade de setup e troca de lotes.' },
@@ -370,7 +356,7 @@ const OEEDashboard = memo(function OEEDashboard() {
           <div>
             <h1 className="text-2xl md:text-3xl font-black font-display flex items-center gap-3">
               <Activity className="h-8 w-8 text-primary animate-pulse hidden sm:block" />
-              FAST GRAVAÇÕES - GESTÃO DE PERSONALIZAÇÃO
+              FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
             </h1>
             <p className="text-muted-foreground mt-1">
               {t('oee.description', 'Overall Equipment Effectiveness - Eficiência Global dos Equipamentos')}
@@ -425,30 +411,13 @@ const OEEDashboard = memo(function OEEDashboard() {
               </SelectContent>
             </Select>
 
-            <Select value={studioId} onValueChange={setStudioId}>
-              <SelectTrigger className="w-[120px] sm:w-36 md:w-52 glass-card border-primary/20">
-                <SelectValue placeholder="Studio" />
-              </SelectTrigger>
-              <SelectContent>
-                {STUDIOS.map(s => (
-                  <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
             <Select value={techniqueId} onValueChange={setTechniqueId}>
               <SelectTrigger className="w-[110px] sm:w-32 md:w-44 glass-card border-primary/20">
                 <SelectValue placeholder={t('common.technique', 'Técnica')} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{t('common.allTechniques', 'Todas Técnicas')}</SelectItem>
-                {data.byTechnique
-                  .filter(tech => {
-                    if (studioId === 'all') return true;
-                    const studio = STUDIOS.find(s => s.id === studioId);
-                    return !!studio?.techniques?.includes(tech.techniqueId) || tech.techniqueName.toLowerCase().includes(studio?.id.split('_')[0] || '');
-                  })
-                  .map(tech => (
+                {data.byTechnique.map(tech => (
                   <SelectItem key={tech.techniqueId} value={tech.techniqueId}>{tech.techniqueName}</SelectItem>
                 ))}
               </SelectContent>
@@ -568,10 +537,7 @@ const OEEDashboard = memo(function OEEDashboard() {
         <div className="flex flex-col lg:flex-row gap-4">
           <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
             <Card className="border-l-4 border-l-indicator-info bg-indicator-info/10">
-              <CardHeader className="p-4 pb-0">
-                <Badge variant="outline" className="text-[9px] font-black uppercase border-indicator-info/30 text-indicator-info">Hyper 10/10</Badge>
-              </CardHeader>
-              <CardContent className="p-4 pt-2 flex gap-4">
+              <CardContent className="p-4 flex gap-4">
                 <div className="h-10 w-10 rounded-full bg-indicator-info/20 flex items-center justify-center shrink-0">
                   <Activity className="h-5 w-5 text-indicator-info" />
                 </div>
