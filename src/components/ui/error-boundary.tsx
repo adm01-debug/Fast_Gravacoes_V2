@@ -27,15 +27,15 @@ export class ErrorBoundary extends Component<Props, State> {
 
   async componentDidCatch(error: Error, errorInfo: ErrorInfo): Promise<void> {
     this.setState({ errorInfo });
-    
+
     // Always log so we can diagnose production issues
-    console.error('[ErrorBoundary] caught error in', this.props.componentName || 'Unknown', error);
-    console.error('[ErrorBoundary] componentStack:', errorInfo.componentStack);
+
+
 
     // Automatically log error to database
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      
+
       await supabase.from('error_logs').insert({
         message: error.message,
         stack: error.stack,
@@ -49,7 +49,7 @@ export class ErrorBoundary extends Component<Props, State> {
         }
       });
     } catch (logError) {
-      console.error('Failed to log error to database:', logError);
+
     }
   }
 
@@ -77,7 +77,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="mx-auto w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center">
               <AlertTriangle className="h-8 w-8 text-destructive" />
             </div>
-            
+
             <div className="space-y-2">
               <h1 className="text-2xl font-display font-bold text-foreground">
                 Algo deu errado
@@ -87,11 +87,21 @@ export class ErrorBoundary extends Component<Props, State> {
               </p>
             </div>
 
-            {import.meta.env.DEV && this.state.error && (
-              <div className="bg-destructive/5 border border-destructive/20 rounded-lg p-4 text-left">
-                <p className="text-sm font-mono text-destructive break-all">
+            {this.state.error && (
+              <div className="bg-destructive/5 border border-destructive/20 rounded-lg p-4 text-left space-y-2 max-h-64 overflow-auto">
+                <p className="text-sm font-mono text-destructive break-all font-semibold">
                   {this.state.error.message}
                 </p>
+                {this.state.error.stack && (
+                  <pre className="text-[10px] font-mono text-muted-foreground whitespace-pre-wrap break-all">
+                    {this.state.error.stack.split('\n').slice(0, 6).join('\n')}
+                  </pre>
+                )}
+                {this.state.errorInfo?.componentStack && (
+                  <pre className="text-[10px] font-mono text-muted-foreground/70 whitespace-pre-wrap break-all">
+                    {this.state.errorInfo.componentStack.split('\n').slice(0, 6).join('\n')}
+                  </pre>
+                )}
               </div>
             )}
 

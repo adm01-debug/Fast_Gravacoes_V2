@@ -383,6 +383,30 @@ export type Database = {
         }
         Relationships: []
       }
+      business_config: {
+        Row: {
+          description: string | null
+          key: string
+          updated_at: string | null
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          description?: string | null
+          key: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value: Json
+        }
+        Update: {
+          description?: string | null
+          key?: string
+          updated_at?: string | null
+          updated_by?: string | null
+          value?: Json
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           channel: string
@@ -774,6 +798,36 @@ export type Database = {
           stack?: string | null
           url?: string | null
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      feature_flags: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          is_enabled: boolean | null
+          name: string
+          rules: Json | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_enabled?: boolean | null
+          name: string
+          rules?: Json | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_enabled?: boolean | null
+          name?: string
+          rules?: Json | null
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -3010,6 +3064,39 @@ export type Database = {
           },
         ]
       }
+      rls_test_results: {
+        Row: {
+          created_at: string | null
+          error_message: string | null
+          id: string
+          operation: string
+          passed: boolean
+          role: string
+          table_name: string
+          test_name: string
+        }
+        Insert: {
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          operation: string
+          passed: boolean
+          role: string
+          table_name: string
+          test_name: string
+        }
+        Update: {
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          operation?: string
+          passed?: boolean
+          role?: string
+          table_name?: string
+          test_name?: string
+        }
+        Relationships: []
+      }
       role_permissions: {
         Row: {
           action: string
@@ -4321,6 +4408,45 @@ export type Database = {
         }
         Relationships: []
       }
+      telemetry_traces: {
+        Row: {
+          attributes: Json | null
+          created_at: string | null
+          duration_ms: number | null
+          id: string
+          name: string
+          parent_span_id: string | null
+          service_name: string
+          span_id: string
+          status: string | null
+          trace_id: string
+        }
+        Insert: {
+          attributes?: Json | null
+          created_at?: string | null
+          duration_ms?: number | null
+          id?: string
+          name: string
+          parent_span_id?: string | null
+          service_name: string
+          span_id: string
+          status?: string | null
+          trace_id: string
+        }
+        Update: {
+          attributes?: Json | null
+          created_at?: string | null
+          duration_ms?: number | null
+          id?: string
+          name?: string
+          parent_span_id?: string | null
+          service_name?: string
+          span_id?: string
+          status?: string | null
+          trace_id?: string
+        }
+        Relationships: []
+      }
       tpm_execution_alerts: {
         Row: {
           actual_value: string | null
@@ -5150,6 +5276,36 @@ export type Database = {
         }
         Relationships: []
       }
+      webhook_logs: {
+        Row: {
+          created_at: string | null
+          error_message: string | null
+          event: string
+          id: string
+          payload: Json | null
+          source: string
+          status_code: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          error_message?: string | null
+          event: string
+          id?: string
+          payload?: Json | null
+          source: string
+          status_code?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          error_message?: string | null
+          event?: string
+          id?: string
+          payload?: Json | null
+          source?: string
+          status_code?: number | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -5192,6 +5348,16 @@ export type Database = {
       refresh_operator_rankings: {
         Args: { p_type: string }
         Returns: undefined
+      }
+      test_rls_policies: {
+        Args: { p_role: string; p_table_name: string; p_test_user_id: string }
+        Returns: {
+          can_delete: boolean
+          can_insert: boolean
+          can_select: boolean
+          can_update: boolean
+          operation: string
+        }[]
       }
       verify_audit_chain:
         | {
