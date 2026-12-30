@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ShieldCheckIcon, LayoutDashboard, History, AlertTriangle, UserCheck, Settings2, Fingerprint, Lock, Upload, Archive } from 'lucide-react';
+import { ShieldCheckIcon, LayoutDashboard, History, AlertTriangle, UserCheck, Settings2, Fingerprint, Lock } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -11,9 +11,6 @@ import { AuditChainStatus } from '@/features/admin/components/audit/AuditChainSt
 import { MainLayout } from '@/components/layout/MainLayout';
 import { AuditAIAdvisor } from '@/features/admin/components/audit/AuditAIAdvisor';
 import { AuditTrailDrawer } from '@/features/admin/components/audit/AuditTrailDrawer';
-import { AuditDataImportTab } from '@/features/admin/components/audit/AuditDataImportTab';
-import { ArchivedJobsTab } from '@/components/jobs/ArchivedJobsTab';
-import { useRBAC } from '@/features/auth/hooks/useRBAC';
 import { clickableProps } from '@/lib/a11y';
 
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -29,11 +26,6 @@ export default function AuditTrailPage() {
   const [filters, setFilters] = useState<AuditFiltersType>({ limit: 100 });
   const [entidade, setEntidade] = useState<EntidadeSelecionada | null>(null);
   const { data, isLoading, error } = useAuditTrail(filters);
-  // /audit libera coordinator+manager, mas a policy de archived_jobs so atende
-  // manager e admin (has_role e' estrito: admin nao herda coordinator). Sem este
-  // gate o coordenador abriria a aba e receberia lista vazia/erro de RLS.
-  const { isManager, isAdmin } = useRBAC({ enabled: false });
-  const podeVerArquivadas = isManager || isAdmin;
 
   useEffect(() => {
     document.title = 'FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO | Auditoria';
@@ -77,16 +69,6 @@ export default function AuditTrailPage() {
               <LayoutDashboard className="h-4 w-4" />
               Visão 360º
             </TabsTrigger>
-            <TabsTrigger value="import" className="gap-2">
-              <Upload className="h-4 w-4" />
-              Importação
-            </TabsTrigger>
-            {podeVerArquivadas && (
-              <TabsTrigger value="arquivadas" className="gap-2">
-                <Archive className="h-4 w-4" />
-                Arquivadas
-              </TabsTrigger>
-            )}
           </TabsList>
 
           <TabsContent value="log" className="space-y-6">
@@ -207,16 +189,6 @@ export default function AuditTrailPage() {
               </div>
             </div>
           </TabsContent>
-
-          <TabsContent value="import" className="space-y-6">
-            <AuditDataImportTab />
-          </TabsContent>
-
-          {podeVerArquivadas && (
-            <TabsContent value="arquivadas" className="space-y-6">
-              <ArchivedJobsTab />
-            </TabsContent>
-          )}
         </Tabs>
 
         <AuditTrailDrawer
