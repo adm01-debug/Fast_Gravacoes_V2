@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useNotificationsContext } from '@/contexts/NotificationsContext';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 
 const statusLabels: Record<string, string> = {
   queue: 'Na Fila', ready: 'No Jeito', scheduled: 'Agendado',
@@ -31,7 +31,7 @@ export function InAppNotificationWatcher() {
       }, (payload) => {
         const newJob = payload.new as Record<string, unknown>;
         const oldJob = payload.old as Record<string, unknown>;
-
+        
         if (oldJob.status === newJob.status) return;
         const key = `job-${newJob.id}-${newJob.status}`;
         if (notifiedRef.current.has(key)) return;

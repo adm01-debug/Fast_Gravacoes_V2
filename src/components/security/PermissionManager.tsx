@@ -1,16 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Shield,
-  Users,
-  Settings,
-  Factory,
-  FileText,
+import { 
+  Shield, 
+  Users, 
+  Settings, 
+  Factory, 
+  FileText, 
   Cog,
   Lock,
   Loader2,
@@ -18,27 +18,27 @@ import {
   CheckCircle2,
   XCircle
 } from 'lucide-react';
-import {
-  useRolePermissions,
-  AVAILABLE_PERMISSIONS,
-  RESOURCE_LABELS
-} from '@/features/auth';
-import { useAuth, AppRole } from '@/features/auth';
+import { 
+  useRolePermissions, 
+  AVAILABLE_PERMISSIONS, 
+  RESOURCE_LABELS 
+} from '@/hooks/useRolePermissions';
+import { useAuth, AppRole } from '@/contexts/AuthContext';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const ROLE_CONFIG: Record<AppRole, { label: string; color: string; icon: React.ReactNode }> = {
-  coordinator: {
-    label: 'Coordenador',
+  coordinator: { 
+    label: 'Coordenador', 
     color: 'bg-purple-500/10 text-purple-500 border-purple-500/20',
     icon: <Shield className="h-4 w-4" />
   },
-  manager: {
-    label: 'Gerente',
+  manager: { 
+    label: 'Gerente', 
     color: 'bg-blue-500/10 text-blue-500 border-blue-500/20',
     icon: <Users className="h-4 w-4" />
   },
-  operator: {
-    label: 'Operador',
+  operator: { 
+    label: 'Operador', 
     color: 'bg-green-500/10 text-green-500 border-green-500/20',
     icon: <Factory className="h-4 w-4" />
   },
@@ -53,27 +53,21 @@ const RESOURCE_ICONS: Record<string, React.ReactNode> = {
   settings: <Settings className="h-4 w-4" />,
   security: <Lock className="h-4 w-4" />,
   users: <Users className="h-4 w-4" />,
-  admin: <Shield className="h-4 w-4" />,
 };
 
 export function PermissionManager() {
   const { isCoordinator } = useAuth();
-  const [selectedRole, setSelectedRole] = useState<AppRole>('coordinator');
+  const { 
+    permissions, 
+    isLoading, 
+    isSaving, 
+    fetchPermissions, 
+    togglePermission, 
+    hasPermission 
+  } = useRolePermissions();
   
-  const {
-    permissions,
-    isLoading,
-    isSaving,
-    fetchPermissions,
-    togglePermission,
-    hasPermission
-  } = useRolePermissions(selectedRole);
-
+  const [selectedRole, setSelectedRole] = useState<AppRole>('coordinator');
   const [togglingPerm, setTogglingPerm] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetchPermissions(selectedRole);
-  }, [selectedRole, fetchPermissions]);
 
   // Group permissions by resource
   const groupedPermissions = AVAILABLE_PERMISSIONS.reduce((acc, perm) => {
@@ -85,23 +79,20 @@ export function PermissionManager() {
     return acc;
   }, {} as Record<string, typeof AVAILABLE_PERMISSIONS>);
 
-  const handleToggle = async (permissionStr: string) => {
+  const handleToggle = async (permission: string) => {
     if (!isCoordinator) return;
-
-    setTogglingPerm(permissionStr);
-    await togglePermission(selectedRole, permissionStr);
+    
+    setTogglingPerm(permission);
+    const perm = permission as import('@/hooks/useRolePermissions').Permission;
+    await togglePermission(selectedRole, perm);
     setTogglingPerm(null);
   };
 
   const countGrantedPermissions = (role: AppRole) => {
-    // Note: Since useRolePermissions is now keyed to selectedRole,
-    // this count is only accurate for the selected tab.
-    // For a better UX, we'd need a multi-role hook or more complex state.
-    if (role === selectedRole) return permissions.length;
-    return 0; // Simplified for now
+    return (permissions[role] || []).length;
   };
 
-  if (isLoading && permissions.length === 0) {
+  if (isLoading) {
     return (
       <Card>
         <CardHeader>
@@ -130,7 +121,7 @@ export function PermissionManager() {
               Configure as permissões de acesso para cada função do sistema
             </CardDescription>
           </div>
-          <Button variant="outline" size="sm" onClick={() => fetchPermissions(selectedRole)} disabled={isLoading}>
+          <Button variant="outline" size="sm" onClick={fetchPermissions} disabled={isLoading}>
             <RefreshCw className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
             Atualizar
           </Button>
@@ -143,11 +134,9 @@ export function PermissionManager() {
               <TabsTrigger key={role} value={role} className="gap-2">
                 {ROLE_CONFIG[role].icon}
                 <span className="hidden sm:inline">{ROLE_CONFIG[role].label}</span>
-                {role === selectedRole && (
-                  <Badge variant="secondary" className="ml-1">
-                    {permissions.length}
-                  </Badge>
-                )}
+                <Badge variant="secondary" className="ml-1">
+                  {countGrantedPermissions(role)}
+                </Badge>
               </TabsTrigger>
             ))}
           </TabsList>
@@ -162,7 +151,7 @@ export function PermissionManager() {
                 <div>
                   <h4 className="font-medium">{ROLE_CONFIG[role].label}</h4>
                   <p className="text-sm text-muted-foreground">
-                    {permissions.length} de {AVAILABLE_PERMISSIONS.length} permissões ativas
+                    {countGrantedPermissions(role)} de {AVAILABLE_PERMISSIONS.length} permissões ativas
                   </p>
                 </div>
               </div>
@@ -172,16 +161,16 @@ export function PermissionManager() {
                 {Object.entries(groupedPermissions).map(([resource, perms]) => (
                   <div key={resource} className="border rounded-lg overflow-hidden">
                     <div className="flex items-center gap-2 px-4 py-3 bg-muted/30 border-b">
-                      {RESOURCE_ICONS[resource] || <Settings className="h-4 w-4" />}
+                      {RESOURCE_ICONS[resource]}
                       <span className="font-medium">{RESOURCE_LABELS[resource] || resource}</span>
                     </div>
                     <div className="divide-y">
                       {perms.map((perm) => {
-                        const isGranted = permissions.includes(perm.permission);
+                        const isGranted = hasPermission(role, perm.permission);
                         const isToggling = togglingPerm === perm.permission;
-
+                        
                         return (
-                          <div
+                          <div 
                             key={perm.permission}
                             className="flex items-center justify-between px-4 py-3 hover:bg-muted/20 transition-colors"
                           >
@@ -211,7 +200,7 @@ export function PermissionManager() {
                                   </div>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  {isCoordinator
+                                  {isCoordinator 
                                     ? `Clique para ${isGranted ? 'revogar' : 'conceder'} permissão`
                                     : 'Apenas coordenadores podem alterar permissões'
                                   }
