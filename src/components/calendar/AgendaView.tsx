@@ -34,6 +34,8 @@ const statusConfig: Record<JobStatus, { label: string; color: string; bgColor: s
   rework: { label: 'Retrabalho', color: 'text-status-rework', bgColor: 'bg-status-rework/15' },
   buffer: { label: 'Buffer', color: 'text-indigo-500', bgColor: 'bg-indigo-500/15' },
   packaging: { label: 'Embalagem', color: 'text-cyan-500', bgColor: 'bg-cyan-500/15' },
+  waiting_art: { label: 'Aguardando arte', color: 'text-amber-600 dark:text-amber-400', bgColor: 'bg-amber-500/15' },
+  waiting_material: { label: 'Aguardando material', color: 'text-amber-600 dark:text-amber-400', bgColor: 'bg-amber-500/15' },
 };
 
 interface JobCardProps {
@@ -59,6 +61,8 @@ const JobCard = memo(function JobCard({ job, machine, technique, onClick, onStat
 
   const cardContent = (
     <Card
+      // A.18.138: fechar o detalhe devolve foco e destaque para este cartao.
+      data-focus-id={job.id}
       onClick={onClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
