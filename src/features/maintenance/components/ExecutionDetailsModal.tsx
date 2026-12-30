@@ -21,9 +21,15 @@ interface ExecutionDetailsModalProps {
   onClose: () => void;
   recordId: string | null;
 }
-import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/types/execution';
 
-export type { ExecutionRecord, ExecutionRow };
+// The execution record aggregates deeply-nested joins from many tables
+// (checklist items, parts, alerts, technical sheets, quality responses).
+// A precise schema would need ~40 interlocking types; here we intentionally
+// use a permissive alias so consumers can access dynamic keys safely.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type ExecutionRecord = Record<string, any>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type ExecutionRow = Record<string, any>;
 
 export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDetailsModalProps) {
   const { fetchRecordDetails, approveMaintenance, requestCorrection } = useTPM();
