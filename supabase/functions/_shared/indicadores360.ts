@@ -130,7 +130,7 @@ export interface ItemIndicador360 {
   codigo: string;
   recorte: {
     empresa: null;
-    setor: "gravacao";
+    setor: "gravacao" | null;
     pessoa: null;
     cliente: null;
     ramo: null;
@@ -166,15 +166,19 @@ export function montarRespostaIndicadores360(entrada: {
 
   const primeiraVez = entrada.janela ? aprovacaoNaPrimeiraVez(entrada.conferencias) : null;
   if (entrada.janela && primeiraVez) {
-    itens.push({
-      codigo: "P07.E.04",
-      recorte: { empresa: null, setor: "gravacao", pessoa: null, cliente: null, ramo: null, produto: null },
-      periodo: { tipo: "mes", inicio: entrada.janela.inicio, fim: entrada.janela.fim },
-      valor: primeiraVez.valor,
-      unidade: "%",
-      n_amostra: primeiraVez.n_amostra,
-      referencia_abrir: `${entrada.origemDoApp}/packaging`,
-    });
+    // O contrato pede o total sem detalhe alem do item por setor: o painel so
+    // aplica o item com `setor` depois que o cadastro de setores (DP) chega.
+    for (const setor of [null, "gravacao"] as const) {
+      itens.push({
+        codigo: "P07.E.04",
+        recorte: { empresa: null, setor, pessoa: null, cliente: null, ramo: null, produto: null },
+        periodo: { tipo: "mes", inicio: entrada.janela.inicio, fim: entrada.janela.fim },
+        valor: primeiraVez.valor,
+        unidade: "%",
+        n_amostra: primeiraVez.n_amostra,
+        referencia_abrir: `${entrada.origemDoApp}/packaging`,
+      });
+    }
   }
 
   return {

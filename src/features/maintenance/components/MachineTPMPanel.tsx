@@ -1,3 +1,4 @@
+import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -42,6 +43,8 @@ interface TPMAlert {
 export function MachineTPMPanel({ machineId, onStartMaintenance, onOpenCreateSchedule }: MachineTPMPanelProps) {
   const { schedules, records, alerts } = useTPM();
   const navigate = useNavigate();
+  // A.18.73: o toque que troca de tela responde antes da rota montar.
+  const { avancar: avancarImediato } = useNavFeedback();
 
   const machineSchedules = (schedules as TPMSchedule[]).filter((s) => s.machine_id === machineId);
   const machineRecords = (records as TPMRecord[]).filter((r) => r.machine_id === machineId).slice(0, 10);
@@ -184,7 +187,7 @@ export function MachineTPMPanel({ machineId, onStartMaintenance, onOpenCreateSch
       </Card>
 
       <div className="flex justify-end">
-        <Button variant="link" size="sm" className="text-xs gap-1" onClick={() => navigate('/tpm')}>
+        <Button variant="link" size="sm" className="text-xs gap-1" onPointerDown={avancarImediato} onClick={() => navigate('/tpm')}>
           Ver Painel TPM Completo <Clock className="h-3 w-3" />
         </Button>
       </div>
