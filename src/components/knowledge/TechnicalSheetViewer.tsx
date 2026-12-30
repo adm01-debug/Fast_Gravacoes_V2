@@ -240,7 +240,7 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
               )}
               {checklistMode && persistidoNoBanco && !erroDeGravacao && (
                 <p className="mx-6 mt-2 text-xs text-muted-foreground" data-testid="checklist-progresso-sincronizado">
-                  Progresso salvo na ficha: continua em qualquer aparelho deste usu?rio.
+                  Progresso salvo na ficha: continua em qualquer aparelho deste usuário.
                 </p>
               )}
               <TechnicalSheetTab
