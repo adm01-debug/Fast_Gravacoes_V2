@@ -2,9 +2,10 @@
 
 33 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
 (declarado explicitamente em `supabase/config.toml`, ver o comentário lá para
-o porquê) — exceto `csp-report` e `bitrix24-sync` (`verify_jwt = false`: o
-`report-uri` do CSP e o callback OAuth do Bitrix chegam sem Bearer; cada uma
-se protege no handler, ver as linhas abaixo). Esta tabela documenta a **camada 2** — a
+o porquê) — exceto `csp-report`, `bitrix24-sync` e
+`auth-hooks-password-verification` (`verify_jwt = false`: o `report-uri` do CSP,
+o callback OAuth do Bitrix e o hook do servidor de Auth chegam sem Bearer; cada
+uma se protege no handler, justificativa no config.toml). Esta tabela documenta a **camada 2** — a
 checagem feita pelo próprio código da function, por cima do gate de JWT do
 gateway — para que qualquer decisão futura sobre uma function específica não
 dependa de reler o código do zero.
@@ -46,9 +47,11 @@ Classificação:
 | csp-report | public-report | `verify_jwt = false` (browsers não enviam Authorization em report-uri); defesa = schema zod + rate limit por IP + insert service-role em tabela sem policy de INSERT |
 | daily-maintenance-summary | user-or-cron | `requireUserOrCronSecret` |
 | erp-api | user | `auth.getUser(token)` |
+| excel-export | user | `auth.getUser()` |
 | external-db-bridge | user | `auth.getUser(token)` |
 | health-check | public-stub | agregador de observabilidade, sem segredo próprio; não expõe segredos, só status/latência |
 | health-monitor | cron | `CRON_SECRET` (schedule a cada 5 min via pg_cron); chama outras functions com a service-role key |
+| image-optimizer | user | `_shared/auth.ts`: `authenticate` (qualquer papel ativo); reduz JPEG/PNG de até 12 MB |
 | metrics-collector | cron | `requireCronSecret({ failClosed: true })` |
 | ml-predictions | user | `auth.getUser(token)` |
 | new-device-alert | user | `auth.getUser()` |

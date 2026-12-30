@@ -12,6 +12,7 @@ import {
   AlertTriangle,
   ArrowLeft
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Bitrix24SyncPanel } from "./Bitrix24SyncPanel";
 import { WebhooksPanel } from "./WebhooksPanel";
@@ -163,6 +164,19 @@ export default function IntegrationHub() {
       </div>
 
       <WebhooksPanel />
+      {/* Webhooks de ENTRADA: a edge function `webhook-handler` recebe do
+          ERP/CRM, valida a assinatura HMAC e grava em webhook_logs; chaves e
+          registros ficam em /master-api (MasterAPIPage). O WebhooksPanel acima
+          cobre so o envio (saida), entao o caminho da entrada precisa de link. */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+        <p className="text-xs text-muted-foreground">
+          Recebendo eventos do ERP/CRM? A função <code>webhook-handler</code> valida a
+          assinatura e registra cada entrega.
+        </p>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/master-api">Chaves e registros</Link>
+        </Button>
+      </div>
       <SyncSchedulePanel />
       <CadastrosEspelhoPanel />
     </div>

@@ -1,5 +1,7 @@
-import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
-import { Resend } from 'npm:resend';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
+// Versao fixa pelo import_map (N6): import solto resolvia o latest a cada
+// deploy e o build deixava de ser reproduzivel.
+import { Resend } from 'resend';
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
 import { escapeHtml } from '../_shared/htmlEscape.ts';
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts';

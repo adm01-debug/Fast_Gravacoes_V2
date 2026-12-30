@@ -200,14 +200,16 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                 <div {...clickableProps(handleOpenOptimization, { label: 'Analisar otimização' })} className="p-3 bg-primary/10 border border-primary/30 rounded-lg cursor-pointer hover:bg-primary/20 transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary" /><span className="text-sm font-medium text-primary">Sugestão Inteligente</span></div>
+                    {/* O cartao inteiro ja abre a analise (clickableProps na div acima), mas o
+                        botao tem de fazer o que o rotulo promete por conta propria: sem onClick
+                        ele dependia do clique borbulhar e, dentro de um role="button", nao era
+                        acao de verdade. stopPropagation evita o pai disparar de novo. */}
                     <Button
+                      type="button"
                       size="sm"
                       variant="ghost"
                       className="h-6 text-xs group-hover:bg-primary group-hover:text-primary-foreground"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        handleOpenOptimization();
-                      }}
+                      onClick={(e) => { e.stopPropagation(); handleOpenOptimization(); }}
                     >
                       Analisar Otimização
                     </Button>

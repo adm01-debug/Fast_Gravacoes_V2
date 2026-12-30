@@ -75,3 +75,16 @@ describe('itemDoMenuVisivel (A.17.38)', () => {
     expect(itemDoMenuVisivel(energial, 'operator', () => true)).toBe(false);
   });
 });
+
+// Achados G/N da #510: o menu segue a RLS e o risco real de cada tela.
+describe('papéis de itens sensíveis do menu', () => {
+  it('OS Arquivadas só para gerente/admin (RLS de archived_jobs)', () => {
+    const item = itensDoMenu.find((i) => i.href === '/archived-jobs');
+    expect(item?.allowedRoles).toEqual(['manager', 'admin']);
+  });
+
+  it('Simulador de Stress só para coordenador/admin (dispara chamadas reais)', () => {
+    const item = itensDoMenu.find((i) => i.href === '/simulation');
+    expect(item?.allowedRoles).toEqual(['coordinator', 'admin']);
+  });
+});

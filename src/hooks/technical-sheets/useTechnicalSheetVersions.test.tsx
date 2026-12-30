@@ -192,4 +192,62 @@ describe('useRestoreTechnicalSheetVersion', () => {
     expect(vi.mocked(toast.success)).not.toHaveBeenCalled();
     expect(vi.mocked(toast.error)).toHaveBeenCalled();
   });
+
+  it('restaura também técnica, material, máquina e imagens, mas nunca status, contador ou id', async () => {
+    wireTables();
+    const wrapper = makeWrapper(newClient());
+    const { result } = renderHook(() => useRestoreTechnicalSheetVersion(), { wrapper });
+
+    await result.current.mutateAsync({
+      sheetId: 'sheet-1',
+      version: {
+        ...VERSIONS[1],
+        data: {
+          title: 'Antiga',
+          technique_id: 'tec-1',
+          material_id: 'mat-1',
+          recommended_machine_id: null,
+          gold_standard_image_url: 'https://x/ouro.png',
+          status: 'published',
+          view_count: 42,
+          id: 'sheet-1',
+        },
+      },
+    });
+
+    expect(updateSpy).toHaveBeenCalledWith({
+      title: 'Antiga',
+      technique_id: 'tec-1',
+      material_id: 'mat-1',
+      recommended_machine_id: null,
+      gold_standard_image_url: 'https://x/ouro.png',
+      updated_by: 'user-1',
+    });
+  });
+
+  it('recusa versão sem conteúdo restaurável em vez de gravar vazio', async () => {
+    wireTables();
+    const wrapper = makeWrapper(newClient());
+    const { result } = renderHook(() => useRestoreTechnicalSheetVersion(), { wrapper });
+
+    await expect(
+      result.current.mutateAsync({ sheetId: 'sheet-1', version: { ...VERSIONS[1], data: { status: 'draft' } } }),
+    ).rejects.toThrow('não guarda conteúdo');
+
+    expect(updateSpy).not.toHaveBeenCalled();
+  });
+
+  it('invalida ficha, versões e log de alterações depois de restaurar', async () => {
+    wireTables();
+    const client = newClient();
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    const { result } = renderHook(() => useRestoreTechnicalSheetVersion(), { wrapper: makeWrapper(client) });
+
+    await result.current.mutateAsync({ sheetId: 'sheet-1', version: VERSIONS[1] });
+
+    const keys = invalidate.mock.calls.map((c) => JSON.stringify((c[0] as { queryKey: unknown[] }).queryKey));
+    expect(keys).toContain(JSON.stringify(['technical-sheet-versions', 'sheet-1']));
+    expect(keys).toContain(JSON.stringify(['technical-sheet-audit', 'sheet-1']));
+    expect(keys).toContain(JSON.stringify(['technical-sheet']));
+  });
 });

@@ -202,3 +202,27 @@ Deno.test({
     assertEquals(resp.status, 401);
   },
 });
+
+Deno.test({
+  name: "webhook-handler: fonte sem segredo configurado devolve 401",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    // Resgatado da branch copilot/etapas-4: sem WEBHOOK_SECRET_<FONTE> o
+    // handler precisa recusar (fail closed), nunca aceitar sem assinar.
+    const previous = Deno.env.get("WEBHOOK_SECRET_STRIPE");
+    Deno.env.delete("WEBHOOK_SECRET_STRIPE");
+    try {
+      const payload = { source: "stripe", event: "test", data: { id: "cs_1" } };
+      const resp = await handler(new Request("http://localhost:8000", {
+        method: "POST",
+        body: JSON.stringify(payload),
+        headers: { "Content-Type": "application/json" },
+      }));
+      assertEquals(resp.status, 401);
+      assertEquals((await resp.json()).error, "Webhook source not configured");
+    } finally {
+      if (previous !== undefined) Deno.env.set("WEBHOOK_SECRET_STRIPE", previous);
+    }
+  },
+});
