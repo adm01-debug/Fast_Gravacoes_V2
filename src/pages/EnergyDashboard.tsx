@@ -278,6 +278,7 @@ export default function EnergyDashboard() {
           <CardContent>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
+                <caption className="sr-only">Ultimas leituras de energia</caption>
                 <thead><tr className="border-b border-border"><th className="text-left py-3 px-2">Data/Hora</th><th className="text-left py-3 px-2">Máquina</th><th className="text-right py-3 px-2">Consumo (kWh)</th><th className="text-right py-3 px-2">FP</th><th className="text-right py-3 px-2">Demanda (kW)</th><th className="text-right py-3 px-2">Custo</th><th className="text-center py-3 px-2">Tipo</th><th className="text-right py-3 px-2">Ações</th></tr></thead>
                 <tbody>
                   {consumption.slice(0, 15).map((c) => (
@@ -320,6 +321,7 @@ export default function EnergyDashboard() {
             <CardContent>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
+                  <caption className="sr-only">Metas de energia por escopo</caption>
                   <thead><tr className="border-b border-border"><th className="text-left py-3 px-2">Escopo</th><th className="text-left py-3 px-2">Tipo</th><th className="text-right py-3 px-2">Meta</th><th className="text-left py-3 px-2">Período</th><th className="text-center py-3 px-2">Situação</th></tr></thead>
                   <tbody>
                     {targets.map((t) => (
