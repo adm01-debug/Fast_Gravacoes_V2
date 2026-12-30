@@ -2,12 +2,13 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { requireUserOrCronSecret } from "../_shared/cronAuth.ts";
 
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { computeStockCoverage } from "../_shared/inventoryIntelligence.ts";
 
 serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: getCorsHeaders(req) });
+  }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const unauthorized = await requireUserOrCronSecret(req, {

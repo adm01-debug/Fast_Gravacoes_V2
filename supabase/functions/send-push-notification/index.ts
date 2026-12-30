@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.1
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { encryptPushPayload } from "../_shared/webpushEncrypt.ts";
 import { parseOrError } from "../_shared/validation.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { pushNotificationPayloadSchema } from "../_shared/validation.ts";
 import {
@@ -435,6 +436,24 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const vapidSubject = Deno.env.get("VAPID_SUBJECT") || "mailto:admin@fastgrava.com";
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // A.16.50/A.16.59: notificar em massa (broadcast) nao tinha teto por
+    // chamador. O despacho do pg_cron entra com service role e fica fora: a
+    // cota dele e o proprio relogio do cron.
+    if (!isServiceRole) {
+      const rateLimited = await checkRateLimit(supabase, {
+        endpoint: "send-push-notification",
+        identity: {
+          userId: callerUserId,
+          ip: req.headers.get("x-forwarded-for"),
+        },
+        max: 60,
+        windowSeconds: 3600,
+        corsHeaders: getCorsHeaders(req),
+        requestId: getOrCreateRequestId(req),
+      });
+      if (rateLimited) return rateLimited;
+    }
 
     // G18: despacho das linhas 'pending' (so a service role: e o pg_cron).
     if (isServiceRole && new URL(req.url).searchParams.get("mode") === "dispatch_pending") {
