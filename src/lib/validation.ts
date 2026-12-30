@@ -38,7 +38,7 @@ export function safeParse<T>(schema: ZodSchema<T>, data: unknown, context?: stri
  */
 export function safeParseArray<T>(
   schema: ZodSchema<T>,
-  items: unknown[],
+  items: any[],
   context?: string
 ): { valid: T[]; rejected: number } {
   const valid: T[] = [];
