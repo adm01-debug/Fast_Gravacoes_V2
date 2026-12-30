@@ -89,10 +89,10 @@ export default function ShiftHandoverPage() {
   });
 
   // Fetch all pending tasks
-  const { data: pendingTasks, isLoading: loadingTasks } = useShiftPendingTasks(undefined, false);
+  const { data: pendingTasks } = useShiftPendingTasks(undefined, false);
 
   // Fetch recent occurrences
-  const { data: occurrences, isLoading: loadingOccurrences } = useShiftOccurrences(undefined, {
+  const { data: occurrences } = useShiftOccurrences(undefined, {
     startDate: format(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')
   });
 
@@ -374,7 +374,16 @@ export default function ShiftHandoverPage() {
                             Aceitar Turno
                           </Button>
                         )}
-                        <Button variant="outline" size="sm">
+                        {/* A ação já existia na tela (HandoverDetailsModal): o botão só não a
+                            chamava e dependia do clique do Card para abrir por propagação. */}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedHandover(handover);
+                          }}
+                        >
                           Ver detalhes
                         </Button>
                       </div>
