@@ -1,0 +1,84 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (55)"
+  ],
+  "componentes": [
+   "src/components (392)",
+   "src/features (153)",
+   "src/pages (55)"
+  ],
+  "hooks": [
+   "src/features (122)",
+   "src/hooks (55)",
+   "src/contexts (13)"
+  ],
+  "servicos_logica": [
+   "src/lib (46)",
+   "scripts/graphify (5)",
+   "src/integrations (3)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (243)",
+   "outro (23)",
+   "tests/ (19)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (13)",
+   "scripts/graphify (5)",
+   "scripts/inventario (5)"
+  ],
+  "docs": [
+   "docs (12)",
+   "(raiz) (10)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (91%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (98%)",
+  "edge_functions": "kebab-case (100%)",
+  "tabelas": "snake_case (95%)"
+ },
+ "barrels_index": 20,
+ "extensao_componentes": [
+  ".tsx (618)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "feat(embalagem): alerta de SLA confere o nível no banco (packaging_task_sla_status) (#615)",
+   "feat(jobs): histórico antigo de status e produção da OS na aba Histórico (job_status_audit) (#614)",
+   "fix(banco): destrava o db push com os dois erros reais das 71 migrations pendentes (#609)",
+   "fix(banco): separa 8 timestamps de migration que colidiam entre si (#606)",
+   "feat(manutencao): historico de alteracoes da execucao TPM (#558)"
+  ]
+ },
+ "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
+ "codeowners": null,
+ "contributing": null,
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": false,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}
