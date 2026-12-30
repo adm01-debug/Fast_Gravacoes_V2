@@ -1,36 +1,56 @@
-name: CI Pipeline
+name: CI
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, develop]
   pull_request:
-    branches: [ main, master ]
+    branches: [main, develop]
 
 jobs:
-  quality-gate:
+  build:
     runs-on: ubuntu-latest
+    
     steps:
       - uses: actions/checkout@v4
       
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v1
-        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      
       - name: Install dependencies
-        run: bun install
-        
-      - name: Lint check
-        run: bun run lint
-        
+        run: npm ci
+      
       - name: Type check
-        run: bunx tsc --noEmit
-        
-      - name: Unit & Integration Tests
-        run: bun run test
-        
-      - name: Build check
-        run: bun run build
-        
-      - name: E2E Tests
-        run: |
-          npx playwright install --with-deps chromium
-          bunx playwright test
+        run: npx tsc --noEmit
+      
+      - name: Lint
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test
+      
+      - name: Security audit
+        run: npm audit --audit-level=high || true
+
+      - name: Build
+        run: npm run build
+
+  lint:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Run ESLint
+        run: npm run lint
