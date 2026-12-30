@@ -49,6 +49,7 @@ const routeLabels: Record<string, string> = {
   'efficiency': 'Eficiência',
   'energy': 'Energia',
   'tpm': 'TPM',
+  'manutencao-autonoma': 'Manutenção Autônoma',
   'oee': 'OEE',
   'spc': 'SPC',
   'kpis': 'KPIs',
@@ -72,7 +73,6 @@ const routeLabels: Record<string, string> = {
   'assistant': 'Assistente Técnico',
   'knowledge': 'Base de Conhecimento',
   'design-system': 'Design System',
-  'code-quality': 'Qualidade de Código',
   'integrations': 'Integrações',
   'bitrix24': 'Bitrix24',
   'install': 'Instalar App',
@@ -96,7 +96,7 @@ const routeLabels: Record<string, string> = {
   'operator-productivity': 'Produtividade do Operador',
   'packaging': 'Embalagem',
   'report-builder': 'Construtor de Relatórios',
-  'simulation': 'Simulação',
+  'simulation': 'Simulador de Stress e Webhooks',
   'status': 'Status do Sistema'
 };
 

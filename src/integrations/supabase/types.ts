@@ -356,6 +356,113 @@ export type Database = {
         }
         Relationships: []
       }
+      autonomous_checklist_templates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          items: Json
+          machine_id: string
+          name: string
+          shift: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          items?: Json
+          machine_id: string
+          name: string
+          shift?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          items?: Json
+          machine_id?: string
+          name?: string
+          shift?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "autonomous_checklist_templates_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      autonomous_maintenance_checks: {
+        Row: {
+          abnormality_found: boolean
+          completed_at: string
+          created_at: string
+          id: string
+          machine_id: string
+          notes: string | null
+          operator_id: string
+          photo_urls: string[]
+          responses: Json
+          shift: string | null
+          status: string
+          template_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          abnormality_found?: boolean
+          completed_at?: string
+          created_at?: string
+          id?: string
+          machine_id: string
+          notes?: string | null
+          operator_id: string
+          photo_urls?: string[]
+          responses?: Json
+          shift?: string | null
+          status?: string
+          template_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          abnormality_found?: boolean
+          completed_at?: string
+          created_at?: string
+          id?: string
+          machine_id?: string
+          notes?: string | null
+          operator_id?: string
+          photo_urls?: string[]
+          responses?: Json
+          shift?: string | null
+          status?: string
+          template_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "autonomous_maintenance_checks_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autonomous_maintenance_checks_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "autonomous_checklist_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       backup_logs: {
         Row: {
           backup_id: string
@@ -6155,6 +6262,17 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: never; Returns: boolean }
+      listar_abnormalidades_autonomas: {
+        Args: { p_dias?: number }
+        Returns: {
+          check_id: string
+          machine_id: string
+          machine_name: string
+          operator_id: string
+          completed_at: string
+          notes: string | null
+        }[]
+      }
       packaging_task_sla_status: {
         Args: {
           _created_at: string
