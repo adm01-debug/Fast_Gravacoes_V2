@@ -22,6 +22,7 @@ import { toast } from 'sonner';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { NotificationStatsCards } from '@/features/notifications/components/NotificationStatsCards';
 import { NotificationsList } from '@/features/notifications/components/NotificationsList';
+import { useUrlState } from '@/hooks/useUrlState';
 
 interface MaintenanceAlert {
   id: string; alert_type: string; message: string; is_resolved: boolean; is_read: boolean;
@@ -58,10 +59,12 @@ const MARCADOR_INTERNO = 'cron_email_sent';
 const ALERTA_DE_ROTINA = /^cron_/;
 
 const NotificationsPage = () => {
-  const [activeTab, setActiveTab] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [severityFilter, setSeverityFilter] = useState('all');
-  const [dateRange, setDateRange] = useState('7');
+  // A.18.149: aba, busca, severidade e periodo ficam na URL — recarregar ou
+  // mandar o link para outra pessoa abre a mesma visao.
+  const [activeTab, setActiveTab] = useUrlState('aba', 'all');
+  const [searchQuery, setSearchQuery] = useUrlState('q');
+  const [severityFilter, setSeverityFilter] = useUrlState('severidade', 'all');
+  const [dateRange, setDateRange] = useUrlState('periodo', '7');
   const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
   const [newNotificationsCount, setNewNotificationsCount] = useState(0);
   const [userId, setUserId] = useState<string | null>(null);

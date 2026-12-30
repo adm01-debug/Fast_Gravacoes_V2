@@ -21,7 +21,18 @@ export function OperatorReadyJobCard({ job, index, technique, machine, onStart, 
   return (
     <motion.div key={job.id} layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ delay: index * 0.05 }}>
       <SwipeActions rightActions={[{ id: 'start', icon: <Play className="h-5 w-5" />, label: 'Iniciar', color: 'hsl(0, 0%, 100%)', bgColor: 'hsl(var(--success))', onAction: () => onStart(job) }]}>
-        <Card className={cn("glass-card cursor-pointer transition-all duration-200 hover:scale-[1.02]", job.priority === 'urgent' && "border-destructive/30", job.priority === 'high' && "border-warning/30")} onClick={() => onClick(job)} {...tecladoDeAcao(() => onClick(job))} aria-label={`Abrir detalhes do trabalho ${job.client} - ${job.product}`}>
+        <Card className={cn("relative glass-card cursor-pointer transition-all duration-200 hover:scale-[1.02]", job.priority === 'urgent' && "border-destructive/30", job.priority === 'high' && "border-warning/30")} onClick={() => onClick(job)}>
+          {/* Botao nativo dentro do card era nested-interactive (axe): o card
+              deixa de ser role="button" e a abertura por teclado fica aqui. */}
+          <button
+            type="button"
+            {...tecladoDeAcao(() => onClick(job))}
+            onClick={(e) => { e.stopPropagation(); onClick(job); }}
+            aria-label={`Abrir detalhes do trabalho ${job.client} - ${job.product}`}
+            className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-20 focus:rounded-md focus:bg-background focus:px-2 focus:py-1 focus:text-xs focus:shadow"
+          >
+            Abrir detalhes
+          </button>
           <CardContent className="pt-4">
             <div className="flex items-center justify-between mb-2">
               <p className="font-medium truncate">{job.client}</p>

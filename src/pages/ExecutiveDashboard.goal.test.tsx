@@ -27,7 +27,10 @@ vi.mock('@/features/admin', () => ({
     isLoading: false,
   }),
 }));
-vi.mock('@/features/auth', () => ({ useRBAC: () => papel }));
+vi.mock('@/features/auth', () => ({
+  useRBAC: () => papel,
+  useAuth: () => ({ user: { id: 'u1' }, ...papel }),
+}));
 vi.mock('@/features/jobs', () => ({ useTechniques: () => ({ data: [] }) }));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { from: () => ({ select: () => ({ order: () => Promise.resolve({ data: [], error: null }) }) }) },

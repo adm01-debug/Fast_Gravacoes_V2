@@ -13,8 +13,20 @@ vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
 
+// useLogistics assina `supabase_realtime` (etapa 298): canal mockado sem rede.
 vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { from: vi.fn(), rpc: vi.fn() },
+  supabase: {
+    from: vi.fn(),
+    rpc: vi.fn(),
+    channel: vi.fn(() => {
+      const ch: Record<string, unknown> = {};
+      ch.on = vi.fn(() => ch);
+      ch.subscribe = vi.fn(() => ch);
+      ch.unsubscribe = vi.fn(() => ch);
+      return ch;
+    }),
+    removeChannel: vi.fn(),
+  },
 }));
 
 import { useLogistics, DbShipment } from './useLogistics';
@@ -48,8 +60,7 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
   // shipments (list)
   const shipmentsLimit = vi.fn().mockResolvedValue({ data: opts.shipments ?? [], error: null });
   const shipmentsOrder = vi.fn(() => ({ limit: shipmentsLimit }));
-  const shipmentsListSelect = vi.fn(() => ({ order: shipmentsOrder }));
-
+  
   // shipments insert -> .insert(data).select().single()
   const insertSingle = vi.fn().mockResolvedValue(opts.insertResult ?? { data: { id: 'ship-1' }, error: null });
   const insertSelect = vi.fn(() => ({ single: insertSingle }));

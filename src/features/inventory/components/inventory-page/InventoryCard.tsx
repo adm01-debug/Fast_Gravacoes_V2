@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useId } from 'react';
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ArrowUpRight, ArrowDownRight, Map, QrCode, Timer, Pencil, Power } from 'lucide-react';
@@ -10,11 +10,12 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { QRLabelModal } from '@/components/inventory/QRLabelModal';
 import { InventoryItem, InventoryMovement } from '@/features/inventory/hooks/useInventory';
+import { diasDeCobertura } from '@/features/inventory/utils/diasDeEstoque';
 
 export function InventoryCard({
   item,
@@ -55,6 +56,7 @@ export function InventoryCard({
   activeJobs?: { id: string; order_number: string; client: string | null }[],
 
 }) {
+  const campoUid = useId();
   const isLowStock = item.current_stock <= item.min_stock_level;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isQRModalOpen, setIsQRModalOpen] = useState(false);
@@ -69,7 +71,15 @@ export function InventoryCard({
         return;
       }
 
-    if (movementType === 'OUT' && Number(quantity) > item.current_stock) {
+    // AT.5: quantidade negativa invertia o sentido do movimento (saída virando
+    // entrada), e o saldo subia. Zero também não é movimento.
+    const quantidade = Number(quantity);
+    if (!Number.isFinite(quantidade) || quantidade <= 0) {
+      toast.error('Informe uma quantidade maior que zero');
+      return;
+    }
+
+    if (movementType === 'OUT' && quantidade > item.current_stock) {
       toast.error('Saldo insuficiente para realizar a saída');
       return;
     }
@@ -77,7 +87,7 @@ export function InventoryCard({
     await onMovement({
       item_id: item.id,
       type: movementType,
-      quantity: Number(quantity),
+      quantity: quantidade,
       reason: movementType === 'IN' ? 'Reposição' : 'Saída para produção',
       from_location: null,
       to_location: null,
@@ -89,10 +99,15 @@ export function InventoryCard({
   };
 
 
+  // 999 é o sentinela que o gatilho grava quando não há consumo medido: exibi-lo
+  // como "999 dias" (em verde) e projetar esgotamento ~2,7 anos à frente era
+  // previsão inventada.
+  const diasDeEstoque = diasDeCobertura(item.days_of_supply);
+
   const depletionDate = useMemo(() => {
-    if (!item.days_of_supply) return null;
-    return addDays(new Date(), item.days_of_supply);
-  }, [item.days_of_supply]);
+    if (!diasDeEstoque) return null;
+    return addDays(new Date(), diasDeEstoque);
+  }, [diasDeEstoque]);
 
   return (
     <Card className={cn(
@@ -107,6 +122,7 @@ export function InventoryCard({
           <Checkbox
             checked={isSelected}
             onCheckedChange={(checked) => onSelect(item.id, !!checked)}
+            aria-label={`Selecionar material ${item.name}`}
             className="h-4 w-4 bg-background data-[state=checked]:bg-primary"
           />
         </div>
@@ -171,26 +187,26 @@ export function InventoryCard({
           </div>
           <div className="text-right">
             <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Previsão AI</p>
-            {item.days_of_supply !== undefined ? (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <div className={cn(
-                      "flex items-center gap-1 text-xs font-bold",
-                      item.days_of_supply < 7 ? "text-primary" : "text-success"
-                    )}>
-                      <Timer className="h-3 w-3" />
-                      {item.days_of_supply} dias
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p className="text-[10px]">Esgotamento previsto para:</p>
-                    <p className="font-bold">{depletionDate ? format(depletionDate, "dd 'de' MMMM", { locale: ptBR }) : '---'}</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+            {diasDeEstoque !== null ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className={cn(
+                    "flex items-center gap-1 text-xs font-bold",
+                    diasDeEstoque < 7 ? "text-primary" : "text-success"
+                  )}>
+                    <Timer className="h-3 w-3" />
+                    {diasDeEstoque} dias
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-[10px]">Esgotamento previsto para:</p>
+                  <p className="font-bold">{depletionDate ? format(depletionDate, "dd 'de' MMMM", { locale: ptBR }) : '---'}</p>
+                </TooltipContent>
+              </Tooltip>
             ) : (
-              <p className="text-xs font-bold text-muted-foreground">Calculando...</p>
+              <p className="text-xs font-bold text-muted-foreground">
+                {item.days_of_supply === undefined ? 'Calculando...' : 'Sem consumo medido'}
+              </p>
             )}
           </div>
         </div>
@@ -220,9 +236,9 @@ export function InventoryCard({
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <div className="space-y-2">
-                  <Label>Tipo</Label>
+                  <Label htmlFor={`${campoUid}-1`}>Tipo</Label>
                   <Select value={movementType} onValueChange={(v: 'IN' | 'OUT') => setMovementType(v)}>
-                    <SelectTrigger>
+                    <SelectTrigger id={`${campoUid}-1`}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -234,8 +250,16 @@ export function InventoryCard({
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Quantidade ({item.unit})</Label>
-                  <Input type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+                  <Label htmlFor={`${campoUid}-2`}>Quantidade ({item.unit})</Label>
+                  <Input
+                    id={`${campoUid}-2`}
+                    type="number"
+                    min={1}
+                    step={1}
+                    inputMode="numeric"
+                    value={quantity}
+                    onChange={(e) => setQuantity(e.target.value)}
+                  />
                 </div>
               </div>
               {movementType === 'OUT' && (
