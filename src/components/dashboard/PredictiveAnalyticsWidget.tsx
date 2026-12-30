@@ -1,14 +1,16 @@
-import { useMLPredictions } from '@/hooks/useMLPredictions';
+import { useNavigate } from 'react-router-dom';
+import { useMLPredictions } from '@/features/analytics/hooks/useMLPredictions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { BrainCircuit, AlertCircle, CheckCircle2, ChevronRight, Activity } from 'lucide-react';
+import { BrainCircuit, CheckCircle2, ChevronRight, Activity } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export function PredictiveAnalyticsWidget() {
   const { predictions, stats, isLoading, getRiskLevel, getPredictionTypeLabel } = useMLPredictions();
+  const navigate = useNavigate();
 
   if (isLoading) {
     return (
@@ -29,7 +31,7 @@ export function PredictiveAnalyticsWidget() {
   return (
     <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.3s]">
       <CardHeader className="pb-2 pt-3 px-3">
-        <CardTitle className="text-sm font-display flex items-center justify-between">
+        <CardTitle className="text-sm text-title flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-primary/20">
               <BrainCircuit className="h-3.5 w-3.5 text-primary" />
@@ -37,7 +39,7 @@ export function PredictiveAnalyticsWidget() {
             <span className="gradient-text">Análise Preditiva (ML)</span>
           </div>
           {stats.highRisk > 0 && (
-            <Badge variant="destructive" className="h-5 px-1.5 text-[9px] animate-pulse">
+            <Badge variant="destructive" className="h-5 px-1.5 text-[11px] animate-pulse">
               {stats.highRisk} RISCO ALTO
             </Badge>
           )}
@@ -54,9 +56,9 @@ export function PredictiveAnalyticsWidget() {
             {highRiskPredictions.map((prediction) => {
               const risk = getRiskLevel(prediction.risk_score);
               const health = 100 - prediction.risk_score;
-              
+
               return (
-                <div 
+                <div
                   key={prediction.id}
                   className="p-2 rounded-lg bg-secondary/30 border border-border/20 space-y-2 group cursor-pointer hover:bg-secondary/50 transition-all"
                 >
@@ -69,15 +71,15 @@ export function PredictiveAnalyticsWidget() {
                         {getPredictionTypeLabel(prediction.prediction_type)}
                       </span>
                     </div>
-                    <Badge className={cn("text-[9px] h-4 px-1", 
+                    <Badge className={cn("text-[11px] h-4 px-1",
                       risk.color === 'destructive' ? "bg-red-500/20 text-red-400 border-red-500/30" : "bg-warning/20 text-warning-foreground border-warning/30"
                     )}>
                       {risk.label}
                     </Badge>
                   </div>
-                  
+
                   <div className="space-y-1">
-                    <div className="flex justify-between text-[9px] text-muted-foreground uppercase font-bold tracking-tighter">
+                    <div className="flex justify-between text-[11px] text-muted-foreground uppercase font-bold tracking-tighter">
                       <span>Saúde Estimada</span>
                       <span className={cn(health < 40 ? "text-red-400" : "text-primary")}>{health}%</span>
                     </div>
@@ -90,9 +92,14 @@ export function PredictiveAnalyticsWidget() {
                 </div>
               );
             })}
-            
+
             {predictions.length > 3 && (
-              <Button variant="ghost" size="sm" className="w-full h-6 text-[10px] text-muted-foreground hover:text-primary">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full h-6 text-[10px] text-muted-foreground hover:text-primary"
+                onClick={() => navigate('/ml-predictions')}
+              >
                 Ver todas as {predictions.length} previsões <ChevronRight className="h-3 w-3 ml-1" />
               </Button>
             )}
@@ -100,11 +107,11 @@ export function PredictiveAnalyticsWidget() {
         )}
 
         <div className="pt-2 border-t border-border/20 flex items-center justify-between">
-           <div className="flex items-center gap-1.5 text-[9px] text-muted-foreground">
+           <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
               <Activity className="h-3 w-3" />
               <span>Confiança Média: {stats.avgConfidence}%</span>
            </div>
-           <Badge variant="outline" className="text-[8px] h-4 opacity-50 uppercase tracking-widest">Model V2.4</Badge>
+           <Badge variant="outline" className="text-[11px] h-4 opacity-50 uppercase tracking-widest">Model V2.4</Badge>
         </div>
       </CardContent>
     </Card>
