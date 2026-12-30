@@ -167,7 +167,7 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
         // Falha de uma fonte nao zera as outras: o badge mostra o que deu para
         // contar em vez de sumir por causa de uma tabela indisponivel.
         return (push.count || 0) + (alerts.count || 0) + (predictions.count || 0);
-      } catch (error) {
+      } catch {
         return 0;
       }
     },

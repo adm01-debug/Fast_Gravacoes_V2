@@ -1,11 +1,11 @@
 /* eslint-disable jsx-a11y/aria-role -- role aqui e a prop do ChatMessage, nao ARIA */
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
-vi.mock('@/features/jobs/hooks/useJobs', () => ({
-  useUpdateJob: () => ({ mutateAsync: vi.fn() }),
-}));
+const { useUpdateJob } = vi.hoisted(() => ({ useUpdateJob: vi.fn(() => ({ mutateAsync: vi.fn() })) }));
+vi.mock('@/features/jobs/hooks/useJobs', () => ({ useUpdateJob }));
 vi.mock('./TechnicalArtifacts', () => ({
   MermaidDiagram: () => null,
   ParameterTable: () => null,
@@ -61,5 +61,47 @@ describe('ChatMessage — alerta de valor acima da referencia', () => {
       />,
     );
     expect(screen.queryByText(/acima da refer/i)).toBeNull();
+  });
+
+  it('assumir a alteracao anota o risco assumido nas observacoes da OS', async () => {
+    const mutateAsync = vi.fn().mockResolvedValue(undefined);
+    vi.mocked(useUpdateJob).mockReturnValue({ mutateAsync } as unknown as ReturnType<typeof useUpdateJob>);
+    const user = userEvent.setup();
+
+    render(
+      <ChatMessage
+        role="assistant"
+        content={'Sugestao:\nVelocidade: 800 mm/s\nO limite do equipamento e 500 mm/s.'}
+        jobs={[{ id: 'job-1', order_number: 'OS-1234', notes: 'fibra trocada' }]}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /assumir a altera/i }));
+
+    expect(mutateAsync).toHaveBeenCalledTimes(1);
+    const { jobId, data } = mutateAsync.mock.calls[0][0];
+    expect(jobId).toBe('job-1');
+    expect(data.notes).toContain('fibra trocada');
+    expect(data.notes).toContain('Risco assumido: Velocidade (mm/s) = 800 mm/s');
+    expect(data.notes).toContain('500 mm/s');
+  });
+
+  it('ignorar a sugestao some com o alerta sem tocar na OS', async () => {
+    const mutateAsync = vi.fn().mockResolvedValue(undefined);
+    vi.mocked(useUpdateJob).mockReturnValue({ mutateAsync } as unknown as ReturnType<typeof useUpdateJob>);
+    const user = userEvent.setup();
+
+    render(
+      <ChatMessage
+        role="assistant"
+        content={'Sugestao:\nVelocidade: 800 mm/s\nO limite do equipamento e 500 mm/s.'}
+        jobs={[{ id: 'job-1', order_number: 'OS-1234' }]}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /ignorar sugest/i }));
+
+    expect(screen.queryByText(/acima da refer/i)).toBeNull();
+    expect(mutateAsync).not.toHaveBeenCalled();
   });
 });
