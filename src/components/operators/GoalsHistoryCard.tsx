@@ -11,7 +11,7 @@ import {
   calculateGoalProgress,
   GOAL_TYPE_LABELS,
   GoalType
-} from '@/features/production';
+} from '@/hooks/useOperatorGoals';
 import { OperatorProductivityMetrics } from '@/features/production';
 import {
   History,

@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
-import { useJobs } from '../index';
-import { useMachines } from '@/features/production';
+import { useJobs, useMachines } from '../index';
 import { parseISO, parse, isValid, areIntervalsOverlapping } from 'date-fns';
 
 export interface SchedulingConflict {
