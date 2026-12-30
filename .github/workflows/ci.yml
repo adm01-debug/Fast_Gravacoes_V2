@@ -101,6 +101,14 @@ jobs:
       - name: Testes das ferramentas de CI
         run: npm run ci:test
 
+      - name: Testes dos scripts de automação
+        # AT.38: `ci:test` acima só cobre `scripts/ci/*.test.mjs`. Os 8 arquivos
+        # de `scripts/*.test.mjs` (rls-regression, seed-users, check-any-baseline,
+        # check-navigation, check-unused-baseline, check-trail-writes, graphify,
+        # bundle) nunca rodavam no CI — um deles quebrar só aparecia depois do
+        # merge, travando o deploy. São 174 testes, todos offline (mockam o Auth).
+        run: npm run test:scripts
+
       - name: AGENTS.md integrity guard
         run: |
           git fetch --no-tags --depth=1 origin main
