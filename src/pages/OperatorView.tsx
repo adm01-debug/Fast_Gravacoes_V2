@@ -1,23 +1,15 @@
-import { useState, useMemo, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useMemo } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useOperatorDashboardData } from '@/hooks/useOperatorDashboardData';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { useUpdateJobStatus, DbJob } from '@/hooks/useJobs';
 import { notifyStatusChange } from '@/hooks/useNotifications';
-import { useOfflineSync } from '@/hooks/useOfflineSync';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { ProductionRegistrationModal } from '@/components/operator/ProductionRegistrationModal';
-import { ProductionTimer } from '@/components/operator/ProductionTimer';
-import { PreProductionChecklist } from '@/components/operator/PreProductionChecklist';
-import { OfflineSyncIndicator } from '@/components/offline/OfflineSyncIndicator';
-import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
-import { SwipeActions, SwipeActionPresets } from '@/components/mobile/SwipeActions';
-import { EmptyState } from '@/components/ui/empty-state';
 import { 
   User,
   Play,
@@ -26,31 +18,20 @@ import {
   Clock,
   AlertTriangle,
   Package,
-  ClipboardCheck,
-  Maximize
+  ClipboardCheck
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { JobStatus } from '@/types/scheduling';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { VoiceButton } from '@/components/voice/VoiceCommands';
 
 export default function OperatorView() {
-  const navigate = useNavigate();
   const [selectedMachine, setSelectedMachine] = useState<string>('all');
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [productionJob, setProductionJob] = useState<DbJob | null>(null);
   const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
-  const [checklistJobId, setChecklistJobId] = useState<string | null>(null);
 
-  const { jobs, techniques, machines, isLoading, getTechniqueById, getMachineById, refetchAll } = useOperatorDashboardData();
+  const { jobs, techniques, machines, isLoading, getTechniqueById, getMachineById } = useSchedulingData();
   const updateStatus = useUpdateJobStatus();
-  const { isOnline, cacheData, getCachedJobs, getCachedMachines } = useOfflineSync();
-
-  // Cache data on mount for offline use
-  useEffect(() => {
-    cacheData();
-  }, [cacheData]);
 
   const filteredJobs = useMemo(() => {
     if (!jobs) return [];
@@ -67,19 +48,11 @@ export default function OperatorView() {
   }, [jobs, selectedMachine]);
 
   const handleStartProduction = async (job: DbJob) => {
-    // Show checklist first
-    setChecklistJobId(job.id);
-  };
-
-  const handleChecklistComplete = async (jobId: string) => {
-    setChecklistJobId(null);
-    const job = jobs?.find(j => j.id === jobId);
-    if (!job) return;
     try {
       await updateStatus.mutateAsync({ jobId: job.id, status: 'production' });
       notifyStatusChange(job.client, job.status, 'production');
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error starting production:', error);
+      console.error('Error starting production:', error);
     }
   };
 
@@ -88,7 +61,7 @@ export default function OperatorView() {
       await updateStatus.mutateAsync({ jobId: job.id, status: 'paused' });
       notifyStatusChange(job.client, job.status, 'paused');
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error pausing production:', error);
+      console.error('Error pausing production:', error);
     }
   };
 
@@ -138,11 +111,6 @@ export default function OperatorView() {
       />
       
       <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 animate-fade-in-up">
-        <Breadcrumbs />
-        
-        {/* Offline Sync Indicator */}
-        <OfflineSyncIndicator variant="full" />
-
         {/* Header */}
         <div className="flex flex-col gap-4">
           <div>
@@ -150,11 +118,11 @@ export default function OperatorView() {
               <span className="gradient-text">Visão do Operador</span>
             </h1>
             <p className="text-muted-foreground text-sm">
-              Gerencie suas produções {!isOnline && '(Modo Offline)'}
+              Gerencie suas produções
             </p>
           </div>
           
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center">
             <Select value={selectedMachine} onValueChange={setSelectedMachine}>
               <SelectTrigger className="w-full sm:w-[220px] bg-card/50 border-border/50">
                 <User className="h-4 w-4 mr-2" />
@@ -169,23 +137,6 @@ export default function OperatorView() {
                 ))}
               </SelectContent>
             </Select>
-            
-            <VoiceButton onCommand={(cmd) => {
-              if (cmd.startsWith('navigate:')) {
-                const dest = cmd.replace('navigate:', '');
-                if (dest.includes('kiosk')) navigate('/kiosk');
-              }
-            }} />
-            
-            <Button 
-              variant="outline" 
-              size="sm"
-              onClick={() => navigate('/kiosk')}
-              className="gap-2"
-            >
-              <Maximize className="h-4 w-4" />
-              Modo Kiosk
-            </Button>
           </div>
         </div>
 
@@ -238,9 +189,6 @@ export default function OperatorView() {
                           <p className="font-medium">{job.quantity.toLocaleString()} pçs</p>
                         </div>
                       </div>
-
-                      {/* Production Timer */}
-                      <ProductionTimer job={job} />
 
                       <div className="flex gap-2 pt-2" onClick={e => e.stopPropagation()}>
                         <Button 
@@ -314,17 +262,6 @@ export default function OperatorView() {
           </div>
         )}
 
-        {/* Pre-Production Checklist (when starting a job) */}
-        {checklistJobId && (
-          <div className="space-y-3">
-            <PreProductionChecklist
-              jobId={checklistJobId}
-              onComplete={() => handleChecklistComplete(checklistJobId)}
-              onSkip={() => handleChecklistComplete(checklistJobId)}
-            />
-          </div>
-        )}
-
         {/* Ready Jobs */}
         <div className="space-y-4">
           <h2 className="text-xl font-semibold flex items-center gap-2">
@@ -333,12 +270,12 @@ export default function OperatorView() {
           </h2>
           
           {readyJobs.length === 0 ? (
-            <EmptyState
-              variant="no-events"
-              title="Nenhum job aguardando"
-              description="Não há jobs prontos para produção no momento."
-              size="sm"
-            />
+            <Card className="glass-card">
+              <CardContent className="py-12 text-center">
+                <Clock className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-30" />
+                <p className="text-muted-foreground">Nenhum job aguardando produção</p>
+              </CardContent>
+            </Card>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {readyJobs.map(job => {
