@@ -170,7 +170,7 @@ export default function KPIDashboard() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-display font-bold">
+            <h1 className="text-display">
               <span className="gradient-text">Dashboard de KPIs</span>
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base">
@@ -269,8 +269,9 @@ export default function KPIDashboard() {
                     {isEditingTargets ? (
                       <div className="space-y-3 pt-2">
                         <div className="space-y-1">
-                          <label className="text-[10px]">Meta de Conclusão (%)</label>
+                          <label htmlFor="kpi-target-completion" className="text-[10px]">Meta de Conclusão (%)</label>
                           <Input
+                            id="kpi-target-completion"
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.completionRate}
@@ -278,8 +279,9 @@ export default function KPIDashboard() {
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[10px]">Meta de Ocupação (%)</label>
+                          <label htmlFor="kpi-target-occupancy" className="text-[10px]">Meta de Ocupação (%)</label>
                           <Input
+                            id="kpi-target-occupancy"
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.occupancyRate}
@@ -287,8 +289,9 @@ export default function KPIDashboard() {
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[10px]">Meta de Perda Máx (%)</label>
+                          <label htmlFor="kpi-target-loss" className="text-[10px]">Meta de Perda Máx (%)</label>
                           <Input
+                            id="kpi-target-loss"
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.lossRate}
@@ -422,7 +425,7 @@ export default function KPIDashboard() {
       open={drillDownOpen}
       onOpenChange={setDrillDownOpen}
       title={drillDownTitle}
-      jobs={drillDownJobs as any}
+      jobs={drillDownJobs as unknown as Parameters<typeof DrillDownDialog>[0]['jobs']}
       onExport={(format) => handleExport(format, drillDownTitle.replace(/\s+/g, '_'), kpis)}
     />
     </MainLayout>
