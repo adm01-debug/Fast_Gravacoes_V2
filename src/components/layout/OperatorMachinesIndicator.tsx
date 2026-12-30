@@ -2,9 +2,9 @@ import { memo } from 'react';
 import { Printer, Wifi, WifiOff } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { useAuth } from '@/contexts/AuthContext';
-import { useOperatorMachines } from '@/hooks/useOperatorMachines';
-import { useOperatorPresence } from '@/hooks/useOperatorPresence';
+import { useAuth } from '@/features/auth';
+import { useOperatorMachines } from '@/features/production';
+import { useOperatorPresence } from '@/features/production';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
