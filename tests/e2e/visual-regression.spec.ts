@@ -1,10 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { login } from './helpers/e2e-setup';
 
 test.describe('Regressão Visual', () => {
   test.beforeEach(async ({ page }) => {
     // Login automático para testes visuais
-    await login(page);
+    await page.goto('/auth');
+    await page.fill('input[type="email"]', 'admin@fastgravacoes.com.br');
+    await page.fill('input[type="password"]', 'Fast@2026!');
+    await page.click('button[type="submit"]');
+    await expect(page).toHaveURL('/');
   });
 
   test('snapshot da dashboard principal', async ({ page }) => {
