@@ -1,3 +1,4 @@
+import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { Suspense, useMemo, ComponentType, useState, useCallback, useEffect } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useTranslation } from 'react-i18next';
@@ -204,6 +205,8 @@ const Index = () => {
   // antes ficava desconectada — o painel nunca saía do estado vazio.
   const { entries: activityEntries } = useRecentActivity();
   const navigate = useNavigate();
+  // A.18.73: o toque que troca de tela responde antes da rota montar.
+  const { avancar: avancarImediato } = useNavFeedback();
 
   // State for active tab
   const [activeTab, setActiveTab] = useState<string>('overview');
@@ -258,7 +261,7 @@ const Index = () => {
               <Badge 
                 variant="destructive" 
                 className="cursor-pointer animate-pulse"
-                onClick={() => navigate('/settings?tab=users')}
+                onPointerDown={avancarImediato} onClick={() => navigate('/settings?tab=users')}
               >
                 <KeyRound className="h-3.5 w-3.5 mr-1" />
                 Resets Pendentes
