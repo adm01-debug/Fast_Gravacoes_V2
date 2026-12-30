@@ -1,12 +1,5 @@
-/* eslint-disable react-hooks/exhaustive-deps --
-   Dependências intencionalmente omitidas: incluí-las causaria loops
-   infinitos, invalidação excessiva de cache ou recomputação em cada
-   render. Callbacks/valores externos são estáveis por contrato. */
 import { useMemo } from 'react';
-import { useJobs } from '@/features/jobs/hooks/useJobs';
-import { useTechniques } from '@/features/jobs/hooks/useTechniques';
-import type { Technique as DbTechnique } from '@/features/jobs/services/techniquesService';
-import { useMachines } from '@/features/production/hooks/useMachines';
+import { useJobs, useTechniques, useMachines, DbJob, DbTechnique, DbMachine } from '@/features/jobs';
 
 export interface OrphanedTechnique {
   technique: DbTechnique;
