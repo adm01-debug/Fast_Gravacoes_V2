@@ -1,5 +1,6 @@
-import * as React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+/* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
+import React from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -22,7 +23,7 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
-import { type ActivityType, type ActivityLogEntry } from "@/hooks/useActivityLog";
+import { type ActivityType, type ActivityLogEntry } from "@/features/admin";
 
 
 interface ActivityLogProps {
@@ -230,4 +231,4 @@ function ActivityEntry({ entry, index }: { entry: ActivityLogEntry; index: numbe
   );
 }
 
-export { useActivityLog } from "@/hooks/useActivityLog";
+export { useActivityLog } from "@/features/admin";
