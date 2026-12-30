@@ -147,8 +147,8 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
                           <span className="text-[10px] text-muted-foreground">Em caso de falha mecânica, acione a manutenção via canal de TPM ou WhatsApp corporativo.</span>
                         </div>
                         <div className="flex gap-2">
-                          <Badge variant="outline" className="text-[9px] bg-background">MANUAL PDF</Badge>
-                          <Badge variant="outline" className="text-[9px] bg-background">CHECKLIST TPM</Badge>
+                          <Badge variant="outline" className="text-[11px] bg-background">MANUAL PDF</Badge>
+                          <Badge variant="outline" className="text-[11px] bg-background">CHECKLIST TPM</Badge>
                         </div>
                       </div>
                     </Card>
@@ -177,7 +177,7 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
                           <div key={item.id} className="flex items-center gap-3 p-3 rounded-lg bg-success/5 border border-success/10">
                             <CheckCircle2 className="h-4 w-4 text-success flex-shrink-0" />
                             <span className="text-sm font-medium">{item.description}</span>
-                            {item.required && <Badge variant="outline" className="ml-auto text-[8px] h-4">REQ</Badge>}
+                            {item.required && <Badge variant="outline" className="ml-auto text-[11px] h-4">REQ</Badge>}
                           </div>
                         ))}
                       </div>

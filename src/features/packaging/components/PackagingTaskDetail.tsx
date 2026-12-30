@@ -12,6 +12,8 @@ import { usePackagingSettings, computeSla } from '../hooks/usePackagingSettings'
 import { usePackagingSlaOverrides } from '../hooks/usePackagingSlaOverrides';
 import { DefectTriageForm } from './DefectTriageForm';
 import { PackagingRegisterForm } from './PackagingRegisterForm';
+import { useToast } from '@/hooks/use-toast';
+import { lerPesoDaBalanca, BalancaError } from '@/lib/balanca';
 import { DEFECT_TYPE_LABELS, DECISION_LABELS, SEVERITY_LABELS, TASK_STATUS_LABELS } from '../types/packaging.schema';
 import { PackagingChecklistPanel } from './PackagingChecklistPanel';
 import { PackagingThermalLabel } from './PackagingThermalLabel';
@@ -27,6 +29,7 @@ interface Props {
 export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
   const { task, defects, isLoading, assign, changeStatus, registerPackaging, recordDefect } = usePackagingTask(taskId);
   const { isCoordinator, isManager, isAdmin } = useAuth();
+  const { toast } = useToast();
   const { data: settings } = usePackagingSettings();
   const { data: overrides } = usePackagingSlaOverrides();
   const [showLabel, setShowLabel] = useState(false);
@@ -117,6 +120,21 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
                   received={task.received_quantity}
                   submitting={registerPackaging.isPending}
                   onSubmit={async (values) => { await registerPackaging.mutateAsync(values); }}
+                  onScaleWeight={async () => {
+                    try {
+                      const peso = await lerPesoDaBalanca();
+                      toast({ title: 'Peso lido da balança', description: `${peso.toFixed(3)} kg` });
+                      return peso;
+                    } catch (erro) {
+                      // Cancelar o dialogo do navegador nao e' falha: nao avisa nada.
+                      if (erro instanceof BalancaError && erro.motivo === 'cancelado') {
+                        throw erro;
+                      }
+                      const mensagem = erro instanceof Error ? erro.message : 'Falha ao ler a balança.';
+                      toast({ title: 'Não deu para ler a balança', description: mensagem, variant: 'destructive' });
+                      throw erro;
+                    }
+                  }}
                 />
                 <div className="mt-4 flex flex-col gap-2">
                   {task.approved_quantity > 0 && (

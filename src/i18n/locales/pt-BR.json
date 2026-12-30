@@ -74,7 +74,8 @@
     "close": "Fechar",
     "finish": "Finalizar",
     "skip": "Pular",
-    "average": "média"
+    "average": "média",
+    "languageCoverageNote": "Português (Brasil) é o idioma oficial. Inglês e espanhol têm cobertura parcial: algumas telas seguem em português."
   },
   "intelligence": {
     "title": "Inteligência"
@@ -156,6 +157,7 @@
       "high": "Alta",
       "urgent": "Urgente"
     },
+    "statusUpdated": "Status atualizado para {{status}}",
     "statuses": {
       "queue": "Na Fila",
       "ready": "Pronto",
@@ -181,7 +183,8 @@
     "deleteConfirmation": "Tem certeza que deseja excluir o job {{order}}? Esta ação não pode ser desfeita.",
     "detailsFor": "Detalhes do trabalho {{order}}",
     "instructions": "Instruções",
-    "noJobsFound": "Nenhum job encontrado"
+    "noJobsFound": "Nenhum job encontrado",
+    "viewDetailsAndManage": "Ver detalhes e gerenciar"
   },
   "operators": {
     "title": "Operadores",
@@ -382,6 +385,8 @@
     "estimatedDelivery": "Previsão de Entrega",
     "actualDelivery": "Data de Entrega",
     "freightCost": "Custo de Frete",
+    "insuranceCost": "Custo de Seguro",
+    "taxCost": "Custo de Impostos",
     "status": {
       "pending": "Pendente",
       "in_transit": "Em Trânsito",
@@ -400,8 +405,8 @@
   "tracking": {
     "title": "Rastreie seu Pedido",
     "portalName": "Portal Oficial de Rastreamento",
-    "description": "Informe o número da OS ou código de rastreio para verificar o status em tempo real.",
-    "placeholder": "Ex: OS-123456",
+    "description": "Informe o número da OS e o código de verificação que está impresso nela para acompanhar o status em tempo real.",
+    "placeholder": "Ex: ORD-1791726972006",
     "trackButton": "Rastrear",
     "trackingButton": "Buscando...",
     "orderNotFound": "Nenhum pedido encontrado com este código.",
@@ -412,13 +417,15 @@
     "product": "Produto",
     "deliveryForecast": "Previsão de Entrega",
     "shippingStatus": "Status de Envio",
-    "productionEvidence": "Evidências de Produção",
     "supportMessage": "Alguma dúvida sobre seu pedido? Entre em contato com seu consultor comercial mencionando a OS {{order}}.",
     "steps": {
       "received": "Recebido",
       "production": "Produção",
       "finished": "Finalizado"
-    }
+    },
+    "codePlaceholder": "Código de verificação (4 caracteres)",
+    "codeHint": "O código de 4 caracteres está impresso na OS/etiqueta, ao lado do número do pedido. Com o código de rastreio da transportadora? Também serve.",
+    "missingCode": "Informe também o código de verificação impresso na OS."
   },
   "gamification": {
     "ranking": "Ranking de Operadores",
