@@ -15,8 +15,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { KioskModeButton } from '@/components/kiosk/KioskMode';
 import { useOperatorDashboardData } from '@/features/production';
-import { useJobNavigation } from '@/features/jobs';
-import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
 import { useUpdateJobStatus, DbJob } from '@/features/jobs';
 import { notifyStatusChange } from '@/features/notifications';
 import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
@@ -112,10 +110,6 @@ export default function OperatorView() {
   // A.18.124: `?modal=job&id=` e `?modal=checklist&id=` reabrem o modal do
   // operador a partir de um link (aviso, notificacao, QR).
   const { deepLinkJob, modalKind, clearDeepLink } = useJobDeepLink<DbJob>(jobs ?? []);
-  // A.18.137: anterior/proxima dentro do detalhe, sobre as OS da maquina filtrada.
-  const jobNavigation = useJobNavigation(filteredJobs, selectedJob, handleJobClick);
-  // A.18.138: fechar o detalhe devolve foco e destaque ao cartao da OS.
-  useHighlightAfterClose(isModalOpen || deepLinkJob !== null, (selectedJob ?? deepLinkJob)?.id);
 
   if (isLoading || selectedMachine === '_default') {
     return (<MainLayout><div className="p-8 space-y-6"><Skeleton className="h-10 w-64" /><Skeleton className="h-24 w-full" /><div className="grid grid-cols-1 md:grid-cols-2 gap-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-48" />)}</div></div></MainLayout>);
@@ -146,7 +140,6 @@ export default function OperatorView() {
         job={selectedJob ?? (modalKind === 'job' ? deepLinkJob : null)}
         open={isModalOpen || (modalKind === 'job' && deepLinkJob !== null)}
         onOpenChange={(aberto) => { setIsModalOpen(aberto); if (!aberto && modalKind === 'job') clearDeepLink(); }}
-        {...jobNavigation}
       />
       <ProductionRegistrationModal job={productionJob} open={isProductionModalOpen} onOpenChange={setIsProductionModalOpen} />
       <PreProductionChecklistModal
@@ -220,7 +213,7 @@ export default function OperatorView() {
                                     return (
                     <motion.div key={job.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
                       <SwipeActions rightActions={[{ id: 'resume', icon: <Play className="h-5 w-5" />, label: 'Retomar', color: 'hsl(0, 0%, 100%)', bgColor: 'hsl(var(--primary))', onAction: () => handleStartProduction(job) }]}>
-                        <Card data-focus-id={job.id} className="glass-card border-warning/30 cursor-pointer hover:border-warning/50 transition-colors" onClick={() => handleJobClick(job)} {...tecladoDeAcao(() => handleJobClick(job))} aria-label={`Abrir detalhes do trabalho ${toSpoken(job.client)} - ${toSpoken(job.product)}`}>
+                        <Card className="glass-card border-warning/30 cursor-pointer hover:border-warning/50 transition-colors" onClick={() => handleJobClick(job)} {...tecladoDeAcao(() => handleJobClick(job))} aria-label={`Abrir detalhes do trabalho ${toSpoken(job.client)} - ${toSpoken(job.product)}`}>
                           <CardContent className="pt-4">
                             <div className="flex items-center justify-between mb-2"><p className="font-medium">{job.client}</p><Badge variant="outline" className="border-warning/50 text-warning">Pausado</Badge></div>
                             <p className="text-sm text-muted-foreground mb-1">{job.product}</p>
