@@ -326,7 +326,7 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
             {/* Past Periods */}
             {pastPeriods.length > 0 && (
               <div className="space-y-2">
-                <h3 className="text-sm font-medium text-muted-foreground">Períodos Anteriores</h3>
+                <h4 className="text-sm font-medium text-muted-foreground">Períodos Anteriores</h4>
                 {pastPeriods.map(period => (
                   <div
                     key={period.periodKey}
