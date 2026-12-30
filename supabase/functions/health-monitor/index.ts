@@ -4,12 +4,12 @@
 //
 // Schedule via pg_cron every 5 minutes. Secure via CRON_SECRET header.
 
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId } from "../_shared/logger.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { toCheckStatus } from "../_shared/checkStatus.ts";
-import { type Coleta, eventoDoMonitor, mudouDeEstado } from "./persistencia.ts";
+import { eventoDoMonitor } from "./persistencia.ts";
 
 /**
  * Etapa 213: grava a degradacao em `security_events` com o contrato real da
@@ -66,17 +66,13 @@ async function forwardToSentry(dsn: string, payload: HealthResponse, requestId: 
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Sentry-Auth": auth },
       body: JSON.stringify(event),
-      signal: AbortSignal.timeout(5_000),
     });
   } catch {
     // Swallow — Sentry outages must never fail the monitor.
   }
 }
 
-// `import.meta.main` evita abrir o listener quando o modulo e importado
-// pelo teste (etapa 213). A guarda foi perdida num merge e o step de teste da
-// cadeia de alerta voltou a morrer em NotCapable: Requires net access.
-if (import.meta.main) Deno.serve(async (req) => {
+Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
@@ -101,20 +97,8 @@ if (import.meta.main) Deno.serve(async (req) => {
   const startedAt = Date.now();
   let latencyMs: number;
   try {
-    // Bearer service-role passa o gateway (verify_jwt = true); o
-    // x-cron-secret e o que identifica a chamada como interna e libera o corpo
-    // completo do health-check (latencia, fila, saida de erro) — sem ele vem o
-    // resumo publico e `checks` chegaria sem observedValue para gravar em
-    // edge_health_history. Com CRON_SECRET ausente, a chamada acima
-    // (requireCronSecret failClosed) ja barrou este monitor antes de chegar
-    // aqui, entao o header nunca sai vazio por acidente.
     const res = await fetch(`${supabaseUrl}/functions/v1/health-check`, {
-      headers: {
-        Authorization: `Bearer ${serviceRoleKey}`,
-        "x-cron-secret": Deno.env.get("CRON_SECRET") ?? "",
-      },
-      // O monitor mede latencia: sem teto, ele mesmo trava sem reportar.
-      signal: AbortSignal.timeout(15_000),
+      headers: { Authorization: `Bearer ${serviceRoleKey}` },
     });
     health = (await res.json()) as HealthResponse;
     latencyMs = Date.now() - startedAt;
@@ -125,19 +109,6 @@ if (import.meta.main) Deno.serve(async (req) => {
 
   const status = toCheckStatus(health?.status);
   log.info("health_polled", { status, latencyMs });
-
-  // A coleta anterior, lida antes de gravar esta: so se registra o que mudou.
-  const { data: anterior, error: erroAnterior } = await supabase
-    .from("edge_health_history")
-    .select("status, checks")
-    .eq("source", "health-monitor")
-    .order("captured_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (erroAnterior) {
-    log.warn("edge_health_previous_failed", { error: erroAnterior.message });
-  }
-  const mudou = mudouDeEstado(anterior as Coleta | null, { status, checks: health?.checks ?? {} });
 
   // Persistir a coleta para alimentar o resumo consolidado de /status.
   // Falha na persistência nunca deve derrubar o monitor.
@@ -151,7 +122,7 @@ if (import.meta.main) Deno.serve(async (req) => {
     log.warn("edge_health_persist_failed", { error: persistError.message });
   }
 
-  if (status !== "pass" && mudou) {
+  if (status !== "pass") {
     // Audit in security_events
     // security_events nao possui description/metadata: as colunas reais sao
     // severity (NOT NULL) e details. O insert anterior passava colunas
