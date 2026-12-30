@@ -15,11 +15,6 @@ import { QUERY_KEYS } from '@/lib/queryConfig';
 import { Loader2, UserPlus } from 'lucide-react';
 import { PasswordStrengthIndicator } from '@/components/auth/PasswordStrengthIndicator';
 import { newPasswordSchema } from '@/lib/passwordPolicy';
-import {
-  CorpoInvalidoError,
-  createOperatorSchema as contratoCreateOperator,
-  exigirContrato,
-} from '@/contracts/edgeFunctions';
 
 const FORMULARIO_OPERADOR_VAZIO = { full_name: '', email: '', password: '', phone: '' };
 
@@ -74,7 +69,6 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
 
   const criar = async (valores: CreateOperatorValues) => {
     try {
-      exigirContrato(contratoCreateOperator, valores);
       await supabase.auth.getSession();
 
       const response = await supabase.functions.invoke('create-operator', {
@@ -102,10 +96,7 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
       onOpenChange(false);
       form.reset(FORMULARIO_OPERADOR_VAZIO);
     } catch (error) {
-      showErrorToast(
-        error instanceof Error ? error : new Error(String(error)),
-        error instanceof CorpoInvalidoError ? error.message : 'Erro ao criar operador',
-      );
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao criar operador');
     }
   };
 

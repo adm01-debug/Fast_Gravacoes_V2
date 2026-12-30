@@ -28,6 +28,7 @@ import { StuckJobsPanel } from '@/components/scheduling/StuckJobsPanel';
 import { CapacityHealthPanel } from '@/components/scheduling/CapacityHealthPanel';
 import { useKanbanDragDrop } from '@/features/jobs';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
+// Breadcrumbs removed - handled by MainLayout
 import {
   Clock, Package, Calendar, Play, CheckCircle2,
   AlertTriangle, RotateCcw, Pause, Command, Trash2, Palette, PackageSearch} from 'lucide-react';
@@ -43,7 +44,6 @@ import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { motion } from 'framer-motion';
 import { useJobDeepLink } from '@/hooks/useJobDeepLink';
 import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
-import { FirstPieceQueue } from '@/components/jobs/FirstPieceQueue';
 
 const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
   { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-indicator-info' },
@@ -168,8 +168,6 @@ export default function KanbanBoard() {
   } = useSchedulingData();
   // A.18.125: `?modal=job&id=` abre o detalhe da OS direto, vindo de qualquer link.
   const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink<DbJob>(jobs);
-  // A URL manda: outra OS no link (fila, setas, aviso) substitui a que ficou guardada do ultimo clique.
-  if (deepLinkJob && deepLinkJob.id !== selectedJob?.id) setSelectedJob(deepLinkJob);
   const activeJobDeepLinked = selectedJob ?? deepLinkJob;
   const isJobModalOpen = isModalOpen || deepLinkJob !== null;
   // A.18.138: ao fechar o detalhe, o cartao de origem volta a receber foco e destaque.
@@ -506,6 +504,7 @@ export default function KanbanBoard() {
       >
         <div className="p-4 sm:p-6 lg:p-8 space-y-4 animate-fade-in-up">
           <FlowOnboarding flow="kanban" />
+          {/* Breadcrumbs removed - handled by MainLayout */}
 
           {/* A.18.71: a acao primaria fica sempre no mesmo lugar do titulo
               (a direita), em vez de espalhada pelo corpo da pagina.
@@ -532,8 +531,6 @@ export default function KanbanBoard() {
               {isFetchingJobs ? ' (atualizando...)' : ''}
             </p>
           ) : null}
-
-          <FirstPieceQueue />
 
           <JobsTruncationAlert filters={{ recentOnly: true }} />
 

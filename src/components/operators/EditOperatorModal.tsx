@@ -15,7 +15,6 @@ import { Loader2, Pencil } from 'lucide-react';
 import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { OperatorWithProfile } from '@/features/production';
 import { operatorEditSchema } from '@/features/production/types/operator.schema';
-import { CorpoInvalidoError, exigirContrato, updateOperatorSchema } from '@/contracts/edgeFunctions';
 
 interface EditOperatorModalProps {
   operator: OperatorWithProfile | null;
@@ -71,13 +70,13 @@ export function EditOperatorModal({ operator, open, onOpenChange }: EditOperator
     if (!operator) return;
 
     try {
-      const body = {
-        operator_id: operator.user_id,
-        full_name: valores.full_name,
-        phone: valores.phone,
-      };
-      exigirContrato(updateOperatorSchema, body);
-      const response = await supabase.functions.invoke('update-operator', { body });
+      const response = await supabase.functions.invoke('update-operator', {
+        body: {
+          operator_id: operator.user_id,
+          full_name: valores.full_name,
+          phone: valores.phone,
+        },
+      });
 
       if (response.error) {
         throw new Error(response.error.message);
@@ -91,10 +90,7 @@ export function EditOperatorModal({ operator, open, onOpenChange }: EditOperator
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.OPERATORS });
       onOpenChange(false);
     } catch (error: unknown) {
-      showErrorToast(
-        error instanceof Error ? error : new Error(String(error)),
-        error instanceof CorpoInvalidoError ? error.message : 'Erro ao atualizar operador',
-      );
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao atualizar operador');
     }
   };
 

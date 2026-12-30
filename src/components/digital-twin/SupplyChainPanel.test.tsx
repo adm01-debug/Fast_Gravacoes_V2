@@ -10,14 +10,9 @@ vi.mock('@/features/auth', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
-    from: () => {
-      const consulta = {
-        select: () => consulta,
-        order: () => consulta,
-        range: () => Promise.resolve(resposta.current),
-      };
-      return consulta;
-    },
+    from: () => ({
+      select: () => Promise.resolve(resposta.current),
+    }),
   },
 }));
 
