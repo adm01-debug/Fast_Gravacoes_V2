@@ -40,13 +40,7 @@ export function usePackagingTask(taskId: string | null) {
   });
 
   const changeStatus = useMutation({
-    mutationFn: (
-      input: PackagingTaskStatus | { status: PackagingTaskStatus; delay_reason?: string; delay_category?: string; was_overdue?: boolean },
-    ) => {
-      if (typeof input === 'string') return packagingService.updateStatus(taskId!, input);
-      const { status, ...extra } = input;
-      return packagingService.updateStatus(taskId!, status, extra);
-    },
+    mutationFn: (status: PackagingTaskStatus) => packagingService.updateStatus(taskId!, status),
     onSuccess: () => {
       toast.success('Status atualizado');
       invalidate();
