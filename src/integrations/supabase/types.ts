@@ -437,57 +437,6 @@ export type Database = {
         }
         Relationships: []
       }
-      cron_health_history: {
-        Row: {
-          active: boolean | null
-          captured_at: string
-          consecutive_failures: number
-          created_at: string
-          expected_interval_minutes: number | null
-          id: string
-          is_stale: boolean
-          jobid: number
-          jobname: string | null
-          last_duration_ms: number | null
-          last_error: string | null
-          last_run: string | null
-          last_status: string | null
-          schedule: string | null
-        }
-        Insert: {
-          active?: boolean | null
-          captured_at?: string
-          consecutive_failures?: number
-          created_at?: string
-          expected_interval_minutes?: number | null
-          id?: string
-          is_stale?: boolean
-          jobid: number
-          jobname?: string | null
-          last_duration_ms?: number | null
-          last_error?: string | null
-          last_run?: string | null
-          last_status?: string | null
-          schedule?: string | null
-        }
-        Update: {
-          active?: boolean | null
-          captured_at?: string
-          consecutive_failures?: number
-          created_at?: string
-          expected_interval_minutes?: number | null
-          id?: string
-          is_stale?: boolean
-          jobid?: number
-          jobname?: string | null
-          last_duration_ms?: number | null
-          last_error?: string | null
-          last_run?: string | null
-          last_status?: string | null
-          schedule?: string | null
-        }
-        Relationships: []
-      }
       daily_summaries: {
         Row: {
           created_at: string
@@ -2809,59 +2758,6 @@ export type Database = {
         }
         Relationships: []
       }
-      packaging_sla_overrides: {
-        Row: {
-          client: string | null
-          created_at: string
-          created_by: string | null
-          id: string
-          is_active: boolean
-          notes: string | null
-          sla_packaging_hours: number
-          sla_total_hours: number
-          sla_triage_hours: number
-          technique_id: string | null
-          updated_at: string
-          warning_threshold_pct: number
-        }
-        Insert: {
-          client?: string | null
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          is_active?: boolean
-          notes?: string | null
-          sla_packaging_hours?: number
-          sla_total_hours?: number
-          sla_triage_hours?: number
-          technique_id?: string | null
-          updated_at?: string
-          warning_threshold_pct?: number
-        }
-        Update: {
-          client?: string | null
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          is_active?: boolean
-          notes?: string | null
-          sla_packaging_hours?: number
-          sla_total_hours?: number
-          sla_triage_hours?: number
-          technique_id?: string | null
-          updated_at?: string
-          warning_threshold_pct?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "packaging_sla_overrides_technique_id_fkey"
-            columns: ["technique_id"]
-            isOneToOne: false
-            referencedRelation: "techniques"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       packaging_task_checklist: {
         Row: {
           checked_at: string | null
@@ -2919,8 +2815,6 @@ export type Database = {
           assigned_to: string | null
           completed_at: string | null
           created_at: string
-          delay_category: string | null
-          delay_reason: string | null
           id: string
           job_id: string
           notes: string | null
@@ -2932,15 +2826,12 @@ export type Database = {
           status: string
           total_weight_kg: number | null
           updated_at: string
-          was_overdue_on_complete: boolean
         }
         Insert: {
           approved_quantity?: number
           assigned_to?: string | null
           completed_at?: string | null
           created_at?: string
-          delay_category?: string | null
-          delay_reason?: string | null
           id?: string
           job_id: string
           notes?: string | null
@@ -2952,15 +2843,12 @@ export type Database = {
           status?: string
           total_weight_kg?: number | null
           updated_at?: string
-          was_overdue_on_complete?: boolean
         }
         Update: {
           approved_quantity?: number
           assigned_to?: string | null
           completed_at?: string | null
           created_at?: string
-          delay_category?: string | null
-          delay_reason?: string | null
           id?: string
           job_id?: string
           notes?: string | null
@@ -2972,7 +2860,6 @@ export type Database = {
           status?: string
           total_weight_kg?: number | null
           updated_at?: string
-          was_overdue_on_complete?: boolean
         }
         Relationships: [
           {
@@ -5869,24 +5756,6 @@ export type Database = {
         }
         Returns: string
       }
-      cron_expected_interval_minutes: {
-        Args: { _schedule: string }
-        Returns: number
-      }
-      get_cron_health: {
-        Args: never
-        Returns: {
-          active: boolean
-          consecutive_failures: number
-          jobid: number
-          jobname: string
-          last_duration_ms: number
-          last_error: string
-          last_run: string
-          last_status: string
-          schedule: string
-        }[]
-      }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
@@ -5932,7 +5801,6 @@ export type Database = {
         Args: { p_type: string }
         Returns: undefined
       }
-      snapshot_cron_health: { Args: never; Returns: number }
       test_rls_policies: {
         Args: { p_role: string; p_table_name: string; p_test_user_id: string }
         Returns: {
