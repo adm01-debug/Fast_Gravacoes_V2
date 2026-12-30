@@ -9,9 +9,9 @@ import { Helmet } from 'react-helmet-async';
 import { format, differenceInDays } from 'date-fns';
 import { parseDateOnly } from '@/lib/dateUtils';
 import {
-  Package, Search, Plus, Eye, GitBranch, 
-  FileText, QrCode, Download, CheckSquare,
-  ArrowUpDown, X, Tag
+  Package, Search, Plus, Eye, GitBranch, AlertTriangle,
+  FileText, Command, QrCode, Download, CheckSquare,
+  ArrowUpDown, Calendar, Filter, X, Tag
 } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,18 +28,19 @@ import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Progress } from '@/components/ui/progress';
 import { useProductionLots, useTraceabilityMutations, ProductionLot } from '@/features/inventory';
 import { useJobs } from '@/features/jobs';
-import { useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import LotDetailsModal from '@/components/traceability/LotDetailsModal';
 import LotGenealogyView from '@/components/traceability/LotGenealogyView';
 import { TraceabilityStatsCards } from '@/components/traceability/TraceabilityStatsCards';
 import { LotQRCode } from '@/components/traceability/LotQRCode';
+import { LotLabelPrint } from '@/components/traceability/LotLabelPrint';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { BlockchainIntegrityCard } from '@/components/traceability/BlockchainIntegrityCard';
 import { ElectronicSignatureDialog } from '@/components/traceability/ElectronicSignatureDialog';
@@ -69,17 +70,17 @@ export default function TraceabilityPage() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [dateFrom] = useState('');
-  const [dateTo] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedLot, setSelectedLot] = useState<ProductionLot | null>(null);
   const [showGenealogyView, setShowGenealogyView] = useState(false);
   const [qrLot, setQrLot] = useState<ProductionLot | null>(null);
-  const [, setLabelLots] = useState<ProductionLot[]>([]);
+  const [labelLots, setLabelLots] = useState<ProductionLot[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [sortField, setSortField] = useState<SortField>('production_date');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
-    const [signatureModal, setSignatureModal] = useState<{ open: boolean; status: string; validLots: ProductionLot[] }>({ open: false, status: '', validLots: [] });
+  const [signatureModal, setSignatureModal] = useState<{ open: boolean; status: string }>({ open: false, status: '' });
 
   const parentRef = useRef<HTMLDivElement>(null);
 
@@ -89,10 +90,9 @@ export default function TraceabilityPage() {
   });
 
 
-  const { data: lots } = useProductionLots();
+  const { data: lots, isLoading } = useProductionLots();
   const { data: jobs } = useJobs();
-  const { createLot } = useTraceabilityMutations();
-    const queryClient = useQueryClient();
+  const { createLot, updateLot } = useTraceabilityMutations();
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
@@ -158,54 +158,17 @@ export default function TraceabilityPage() {
     });
   };
 
-  const processBulkStatusUpdate = useCallback(async (validLots: ProductionLot[], newStatus: string, reason?: string): Promise<{ applied: boolean; appliedIds: string[]; abortedIds: string[]; message?: string }> => {
-      const lotIds = validLots.map(l => l.id);
-      if (lotIds.length === 0) return { applied: false, appliedIds: [], abortedIds: [], message: 'Nenhum lote selecionado.' };
-
-      // Revalida contra o estado ATUAL no banco (nao usa a lista filtrada da tela,
-      // que pode esconder lotes que mudaram de status e pode estar desatualizada).
-      const { data: freshLots, error: fetchError } = await supabase
-        .from('production_lots')
-        .select('id, status, notes')
-        .in('id', lotIds);
-      if (fetchError) throw fetchError;
-
-      const freshById = new Map((freshLots || []).map(l => [l.id, l]));
-      const appliedIds: string[] = [];
-      const abortedIds: string[] = [];
-
-      for (const lot of validLots) {
-        const current = freshById.get(lot.id);
-        // Lote sumiu ou mudou para status que nao permite mais a transicao: aborta so esse.
-        if (!current || !VALID_TRANSITIONS[current.status]?.includes(newStatus)) {
-          abortedIds.push(lot.id);
-          continue;
-      }
-        const { error: updateError } = await supabase
-          .from('production_lots')
-          .update({
-            status: newStatus,
-            notes: reason ? `${current.notes || ''}\n[Assinado]: ${reason}` : (current.notes ?? null),
-          })
-          .eq('id', lot.id)
-          .eq('status', current.status); // guard: nao sobscreve se mudou entre a leitura e o update
-        if (updateError) throw updateError;
-        appliedIds.push(lot.id);
-      }
-
-      // Abortou ao menos um lote? Operacao parcial ou total: nao registra assinatura
-      // de sucesso (o dialogo so audita o que foi aplicado), e informa o conflito.
-      if (abortedIds.length > 0 && appliedIds.length === 0) {
-        return { applied: false, appliedIds: [], abortedIds, message: `${abortedIds.length} lote(s) deixaram de ser elegíveis para "${STATUS_CONFIG[newStatus]?.label || newStatus}". Reabra a assinatura para reconfirmar.` };
-      }
-
-      if (appliedIds.length > 0) {
-        toast.success(`${appliedIds.length} lote(s) atualizados para ${STATUS_CONFIG[newStatus]?.label || newStatus}`);
-        setSelectedIds(new Set());
-              await queryClient.invalidateQueries({ queryKey: ['production-lots'] });
-      }
-      return { applied: appliedIds.length > 0, appliedIds, abortedIds };
-          }, [queryClient]);
+  const processBulkStatusUpdate = useCallback((validLots: ProductionLot[], newStatus: string, reason?: string) => {
+    validLots.forEach(lot => {
+      updateLot.mutate({
+        id: lot.id,
+        status: newStatus,
+        notes: reason ? `${lot.notes || ''}\n[Assinado]: ${reason}` : lot.notes
+      });
+    });
+    toast.success(`${validLots.length} lote(s) atualizados para ${STATUS_CONFIG[newStatus]?.label || newStatus}`);
+    setSelectedIds(new Set());
+  }, [updateLot]);
 
   const handleBulkStatusChange = useCallback((newStatus: string) => {
     const validLots = filteredAndSortedLots.filter(l =>
@@ -217,9 +180,9 @@ export default function TraceabilityPage() {
     }
 
     if (['blocked', 'quarantine', 'active'].includes(newStatus)) {
-        setSignatureModal({ open: true, status: newStatus, validLots });
+      setSignatureModal({ open: true, status: newStatus });
     } else {
-        void processBulkStatusUpdate(validLots, newStatus);
+      processBulkStatusUpdate(validLots, newStatus);
     }
   }, [filteredAndSortedLots, selectedIds, processBulkStatusUpdate]);
 
@@ -290,16 +253,14 @@ export default function TraceabilityPage() {
         <ElectronicSignatureDialog
           open={signatureModal.open}
           onOpenChange={(open) => setSignatureModal(prev => ({ ...prev, open }))}
-          onConfirm={(reason) =>
-            processBulkStatusUpdate(signatureModal.validLots, signatureModal.status, reason)
-          }
-          title={`Assinar Alteração: ${STATUS_CONFIG[signatureModal.status]?.label}`}
-                  description={`Você está orquestrando a alteração de status de ${signatureModal.validLots.length} lote(s) elegível(is). Confirmar identidade para compliance.`}
-          operationMetadata={{
-                    lotes: signatureModal.validLots.map(l => l.id),
-            status_destino: signatureModal.status,
-                    quantidade_lotes: signatureModal.validLots.length,
+          onConfirm={(reason) => {
+            const validLots = filteredAndSortedLots.filter(l =>
+              selectedIds.has(l.id) && VALID_TRANSITIONS[l.status]?.includes(signatureModal.status)
+            );
+            processBulkStatusUpdate(validLots, signatureModal.status, reason);
           }}
+          title={`Assinar Alteração: ${STATUS_CONFIG[signatureModal.status]?.label}`}
+          description={`Você está orquestrando a alteração de status de ${selectedIds.size} lote(s). Confirme sua identidade para compliance.`}
         />
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -508,7 +469,7 @@ interface SortableHeadProps {
   onSort: (field: SortField) => void;
 }
 
-function SortableHead({ label, field, current, onSort }: SortableHeadProps) {
+function SortableHead({ label, field, current, dir, onSort }: SortableHeadProps) {
   return (
     <TableHead>
       <Button variant="ghost" size="sm" className="h-auto p-0 font-black uppercase text-[10px] tracking-widest hover:bg-transparent" onClick={() => onSort(field)}>

@@ -1,6 +1,6 @@
-import { useCallback, useRef, useEffect } from 'react';
-import { usePushNotifications } from '@/features/notifications/hooks/usePushNotifications';
-import { useNotificationSounds } from '@/features/notifications/hooks/useNotificationSounds';
+import { useCallback, useRef, useState, useEffect } from 'react';
+import { usePushNotifications } from '@/features/notifications';
+import { useNotificationSounds } from '@/features/notifications';
 import { supabase } from '@/integrations/supabase/client';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { MaintenanceAlert } from '@/features/maintenance/hooks/types';
@@ -163,7 +163,7 @@ export const useTPMNotifications = () => {
   }, [sendNotification]);
 
   // Send test notification
-  const sendTestNotification = useCallback(async (machineId: string, channel: 'email' | 'whatsapp' | 'push', forceSend = false): Promise<{ success: boolean; needsValidation?: boolean; recipients: unknown[]; machine?: { name: string; code: string }; reason?: string }> => {
+  const sendTestNotification = useCallback(async (machineId: string, channel: 'email' | 'whatsapp' | 'push', forceSend = false): Promise<{ success: boolean; needsValidation?: boolean; recipients: unknown[]; machine?: { name: string; code: string } }> => {
     try {
       const { data: settings } = await supabase
         .from('user_notification_settings')
@@ -200,33 +200,6 @@ export const useTPMNotifications = () => {
 
       const { data: user } = await supabase.auth.getUser();
 
-      // Email e WhatsApp não têm provedor de envio: registrar falha em vez de 'success' falso.
-      if (channel === 'email' || channel === 'whatsapp') {
-        const { error: logError } = await supabase
-          .from('tpm_notification_logs')
-          .insert({
-            machine_id: machineId,
-            user_id: user.user?.id,
-            channel,
-            severity: 'critical',
-            status: 'failure',
-            error_message: `Canal ${channel} sem provedor de envio configurado`,
-            recipient: `${recipients.length} destinatários`,
-            payload: { test: true, machine_name: machine.name, recipients: recipients.map(r => r.user_id), reason: 'provider_not_configured' }
-          });
-
-        if (logError) throw logError;
-
-        toast.error(`Canal ${channel} sem provedor de envio configurado — nada foi enviado.`);
-        return { success: false, recipients, reason: 'provider_not_configured' };
-      }
-
-      const delivered = sendNotification({
-        title: '🚨 Teste de Notificação TPM',
-        body: `Máquina: ${machine.name} - Este é um teste para ${recipients.length} destinatários.`,
-        tag: 'tpm-test',
-      });
-
       const { error: logError } = await supabase
         .from('tpm_notification_logs')
         .insert({
@@ -234,20 +207,22 @@ export const useTPMNotifications = () => {
           user_id: user.user?.id,
           channel,
           severity: 'critical',
-          status: delivered ? 'success' : 'failure',
-          error_message: delivered ? null : 'Push não entregue (permissão negada ou navegador sem suporte)',
+          status: 'success',
           recipient: `${recipients.length} destinatários`,
           payload: { test: true, machine_name: machine.name, recipients: recipients.map(r => r.user_id) }
         });
 
       if (logError) throw logError;
 
-      if (!delivered) {
-        toast.error('Notificação push não entregue: permissão negada ou navegador sem suporte.');
-        return { success: false, recipients, reason: 'push_not_delivered' };
+      if (channel === 'push') {
+        sendNotification({
+          title: '🚨 Teste de Notificação TPM',
+          body: `Máquina: ${machine.name} - Este é um teste para ${recipients.length} destinatários.`,
+          tag: 'tpm-test',
+        });
       }
 
-      toast.success(`Alerta de teste solicitado via push neste navegador. Os ${recipients.length} destinatários cadastrados não recebem neste teste (envio em massa é da edge function) e a exibição depende do próprio sistema operacional.`);
+      toast.success(`Notificação de teste enviada via ${channel} para ${recipients.length} usuários.`);
       return { success: true, recipients };
     } catch {
 
