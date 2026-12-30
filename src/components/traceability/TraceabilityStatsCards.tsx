@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Layers, CheckCircle, AlertTriangle, XCircle, Clock, TrendingUp, TrendingDown } from 'lucide-react';
 import { differenceInDays } from 'date-fns';
 import { parseDateOnly } from '@/lib/dateUtils';
@@ -76,35 +76,33 @@ export function TraceabilityStatsCards({ lots }: TraceabilityStatsCardsProps) {
         value={stats.blocked}
         alert={stats.blocked > 0}
       />
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Card className={stats.expiringIn7Days > 0 ? 'border-orange-500/50 animate-pulse' : ''}>
-              <CardContent className="pt-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-orange-500/10">
-                    <Clock className="h-5 w-5 text-orange-500" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Expirando</p>
-                    <div className="flex items-center gap-2">
-                      <p className="text-2xl font-bold">{stats.expiringIn7Days}</p>
-                      {stats.expired > 0 && (
-                        <Badge variant="destructive" className="text-[10px]">
-                          +{stats.expired} expirados
-                        </Badge>
-                      )}
-                    </div>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Card className={stats.expiringIn7Days > 0 ? 'border-orange-500/50 animate-pulse' : ''}>
+            <CardContent className="pt-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-orange-500/10">
+                  <Clock className="h-5 w-5 text-orange-500" />
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">Expirando</p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-2xl font-bold">{stats.expiringIn7Days}</p>
+                    {stats.expired > 0 && (
+                      <Badge variant="destructive" className="text-[10px]">
+                        +{stats.expired} expirados
+                      </Badge>
+                    )}
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>Lotes que expiram nos próximos 7 dias</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+              </div>
+            </CardContent>
+          </Card>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>Lotes que expiram nos próximos 7 dias</p>
+        </TooltipContent>
+      </Tooltip>
     </div>
   );
 }
@@ -131,17 +129,15 @@ function StatCard({ icon: Icon, iconClass, bgClass, label, value, trend, trendLa
             <div className="flex items-center gap-2">
               <p className="text-2xl font-bold">{value}</p>
               {trend !== undefined && trend !== 0 && (
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger>
-                      <Badge variant="outline" className={`text-[10px] gap-0.5 ${trend > 0 ? 'text-success' : 'text-destructive'}`}>
-                        {trend > 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-                        {Math.abs(trend).toFixed(0)}%
-                      </Badge>
-                    </TooltipTrigger>
-                    <TooltipContent>{trendLabel}</TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Badge variant="outline" className={`text-[10px] gap-0.5 ${trend > 0 ? 'text-success' : 'text-destructive'}`}>
+                      {trend > 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                      {Math.abs(trend).toFixed(0)}%
+                    </Badge>
+                  </TooltipTrigger>
+                  <TooltipContent>{trendLabel}</TooltipContent>
+                </Tooltip>
               )}
             </div>
           </div>
