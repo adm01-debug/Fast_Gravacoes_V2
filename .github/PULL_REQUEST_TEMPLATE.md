@@ -1,30 +1,17 @@
-## Descrição
+## O que muda neste PR?
 
-Descreva brevemente as mudanças feitas neste PR.
+<!-- Resumo curto do problema e da solução. -->
 
-## Tipo de Mudança
+## Checklist do autor
 
-- [ ] Bug fix (correção que não quebra funcionalidades existentes)
-- [ ] Nova feature (mudança que adiciona funcionalidade)
-- [ ] Breaking change (correção ou feature que quebra funcionalidades existentes)
-- [ ] Documentação
-- [ ] Refatoração
-- [ ] Testes
+- [ ] Commits seguem [Conventional Commits](https://www.conventionalcommits.org/) (o hook `commit-msg` valida)
+- [ ] `npm run lint` sem novos erros/warnings
+- [ ] `npx tsc --noEmit -p tsconfig.app.json` passa (o `tsconfig.json` da raiz só referencia projetos)
+- [ ] `npm run test` passa localmente
+- [ ] Novos comportamentos possuem testes (unit/e2e quando aplicável)
+- [ ] Migrations SQL são idempotentes ou seguras de reaplicar
+- [ ] Nenhum secret/credencial no diff (TruffleHog roda no CI)
 
-## Checklist
+## Impacto em segurança/performance
 
-- [ ] Meu código segue os padrões do projeto
-- [ ] Fiz self-review do meu código
-- [ ] Comentei código complexo
-- [ ] Atualizei a documentação
-- [ ] Minhas mudanças não geram warnings
-- [ ] Adicionei testes que provam que minha correção/feature funciona
-- [ ] Testes novos e existentes passam localmente
-- [ ] RLS foi verificado para novas tabelas/mudanças de esquema
-- [ ] ADR foi criado ou atualizado se houve decisão arquitetural
-- [ ] Nenhuma secret ou chave foi exposta
-
-
-## Screenshots (se aplicável)
-
-## Notas adicionais
+<!-- Se tocar RLS, Edge Functions, CORS, CSP, bundle ou queries: descrever aqui. -->
