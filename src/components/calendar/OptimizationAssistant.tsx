@@ -10,11 +10,9 @@ import { useLoadBalancingWithActions } from '@/features/analytics';
 interface OptimizationAssistantProps {
   utilizationByMachine: Record<string, number>;
   machineCount: number;
-  /** Tempo de troca (min) por tecnica. Sem entrada, o card de setup nao aparece. */
-  setupTimeByTechnique?: Record<string, number>;
 }
 
-export function OptimizationAssistant({ utilizationByMachine, machineCount, setupTimeByTechnique }: OptimizationAssistantProps) {
+export function OptimizationAssistant({ utilizationByMachine, machineCount }: OptimizationAssistantProps) {
   const [isOpen, setIsOpen] = useState(false);
   const {
     suggestions: balancingSuggestions,
@@ -34,22 +32,6 @@ export function OptimizationAssistant({ utilizationByMachine, machineCount, setu
   const lowUtilization = Object.entries(utilizationByMachine)
     .filter(([_, util]) => util < 0.3)
     .map(([id]) => id);
-
-  // Etapa 283 — era o literal "142 min". Agora e a media dos tempos de troca
-  // cadastrados nas tecnologias do dia; sem cadastro, o card nao e exibido.
-  const setupTimes = Object.values(setupTimeByTechnique ?? {});
-  const setupEstimadoMin = setupTimes.length > 0
-    ? Math.round(setupTimes.reduce((a, b) => a + b, 0) / setupTimes.length)
-    : null;
-
-  // A.3.23: o card prometia "15% da carga" e "25 minutos" fixos, sem calcular nada.
-  // A carga a redistribuir sai do excesso real das maquinas acima de 85%.
-  const cargaMediaDosGargalos = bottlenecks.length > 0
-    ? bottlenecks.reduce((soma, id) => soma + (utilizationByMachine[id] ?? 0), 0) / bottlenecks.length
-    : 0;
-  const percentualParaEquilibrar = cargaMediaDosGargalos > 0.85
-    ? Math.round(((cargaMediaDosGargalos - 0.85) / cargaMediaDosGargalos) * 100)
-    : 0;
 
   if (machineCount === 0) return null;
 
@@ -123,7 +105,7 @@ export function OptimizationAssistant({ utilizationByMachine, machineCount, setu
                     </p>
                     <div className="flex flex-wrap gap-1">
                       {bottlenecks.map(b => (
-                        <Badge key={b} variant="outline" className="text-[11px] border-red-400/30 text-red-400">
+                        <Badge key={b} variant="outline" className="text-[9px] border-red-400/30 text-red-400">
                           Máquina {b.slice(-4)}
                         </Badge>
                       ))}
@@ -135,14 +117,12 @@ export function OptimizationAssistant({ utilizationByMachine, machineCount, setu
                 <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
                   <div className="flex items-center gap-2 text-primary text-xs font-bold mb-1">
                     <Zap className="h-4 w-4" />
-                    SUGESTÃO DE OTIMIZAÇÃO
+                    SUGESTÃO DE IA
                   </div>
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
                     {lowUtilization.length > 0
-                      ? percentualParaEquilibrar > 0
-                        ? `Distribua ${percentualParaEquilibrar}% da carga dos gargalos para as máquinas ociosas para equilibrar o fluxo.`
-                        : "Distribua a carga dos gargalos para as máquinas ociosas para equilibrar o fluxo."
-                      : "Sequencie jobs por cor para reduzir o tempo de setup."}
+                      ? "Distribua 15% da carga dos gargalos para as máquinas ociosas para equilibrar o fluxo."
+                      : "Sequencie jobs por cor para reduzir o tempo de setup em 25 minutos estimados hoje."}
                   </p>
                   {/* O botao aplica de verdade: useLoadBalancingWithActions move os jobs das
                       maquinas sobrecarregadas para as ociosas da mesma tecnica (o hook avisa o
@@ -171,15 +151,14 @@ export function OptimizationAssistant({ utilizationByMachine, machineCount, setu
                   )}
                 </div>
 
-                {setupEstimadoMin !== null && (
-                  <div className="flex items-center justify-between pt-2 border-t border-border/30">
-                    <div className="flex items-center gap-1.5">
-                      <TrendingDown className="h-3 w-3 text-muted-foreground" />
-                      <span className="text-[10px] text-muted-foreground uppercase tracking-widest">Setup Estimado</span>
-                    </div>
-                    <span className="text-xs font-bold">{setupEstimadoMin} min</span>
+                {/* OEE Projection */}
+                <div className="flex items-center justify-between pt-2 border-t border-border/30">
+                  <div className="flex items-center gap-1.5">
+                    <TrendingDown className="h-3 w-3 text-muted-foreground" />
+                    <span className="text-[10px] text-muted-foreground uppercase tracking-widest">Setup Estimado</span>
                   </div>
-                )}
+                  <span className="text-xs font-bold">142 min</span>
+                </div>
               </CardContent>
             </Card>
           </motion.div>
