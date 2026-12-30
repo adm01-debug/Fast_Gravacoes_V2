@@ -1,4 +1,3 @@
-import { cn } from '@/lib/utils';
 
 interface BITooltipProps {
   active?: boolean;
@@ -6,7 +5,7 @@ interface BITooltipProps {
     value: number;
     name: string;
     color: string;
-    [key: string]: any;
+    [key: string]: unknown;
   }>;
   label?: string;
   prefix?: string;
