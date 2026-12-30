@@ -1,5 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { createAppError } from '@/lib/errorHandling';
+import { navigateTo } from '@/lib/navigation';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+
+const PUSH_NOTIFICATIONS_ERROR_CONTEXT = {
+  requestPermission: { entity: 'push_notifications', operation: 'request_permission' },
+  sendNotification: { entity: 'push_notifications', operation: 'send' },
+  subscribe: { entity: 'push_notifications', operation: 'subscribe' },
+};
 
 interface NotificationOptions {
   title: string;
@@ -7,23 +17,60 @@ interface NotificationOptions {
   icon?: string;
   tag?: string;
   requireInteraction?: boolean;
-  data?: any;
+  data?: Record<string, unknown>;
 }
 
 export const usePushNotifications = () => {
   const [permission, setPermission] = useState<NotificationPermission>('default');
   const [isSupported, setIsSupported] = useState(false);
+  const [isSubscribed, setIsSubscribed] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
+  const { user } = useAuth();
 
   useEffect(() => {
     // Check if notifications are supported
-    const supported = 'Notification' in window;
+    const supported = 'Notification' in window && 'serviceWorker' in navigator;
     setIsSupported(supported);
-    
+
     if (supported) {
       setPermission(Notification.permission);
+
+      // Check if already subscribed
+      if (user) {
+        checkSubscription();
+      } else {
+        setIsLoading(false);
+      }
+    } else {
+      setIsLoading(false);
     }
-  }, []);
+  }, [user]);
+
+  const checkSubscription = async () => {
+    if (!user) {
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      // Um usuário pode ter múltiplas subscriptions (ex: vários dispositivos/endpoints).
+      // Então NÃO podemos usar .single() aqui (vira 406 quando há 0 ou >1 registros).
+      const { data, error } = await supabase
+        .from('push_subscriptions')
+        .select('id')
+        .eq('user_id', user.id)
+        .limit(1);
+
+      if (error) throw error;
+
+      setIsSubscribed((data?.length ?? 0) > 0);
+    } catch {
+      setIsSubscribed(false);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const requestPermission = useCallback(async (): Promise<boolean> => {
     if (!isSupported) {
@@ -38,7 +85,7 @@ export const usePushNotifications = () => {
     try {
       const result = await Notification.requestPermission();
       setPermission(result);
-      
+
       if (result === 'granted') {
         toast({
           title: "Notificações ativadas",
@@ -55,19 +102,17 @@ export const usePushNotifications = () => {
       }
       return false;
     } catch (error) {
-      console.error('Error requesting notification permission:', error);
+      const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.requestPermission);
       return false;
     }
   }, [isSupported, toast]);
 
   const sendNotification = useCallback((options: NotificationOptions) => {
     if (!isSupported) {
-      console.log('Notifications not supported');
       return null;
     }
 
     if (permission !== 'granted') {
-      console.log('Notification permission not granted');
       return null;
     }
 
@@ -83,16 +128,17 @@ export const usePushNotifications = () => {
       notification.onclick = () => {
         window.focus();
         notification.close();
-        
+
         // Navigate to specific page if data contains a route
-        if (options.data?.route) {
-          window.location.href = options.data.route;
+        // Using navigateTo helper for React Router integration
+        if (options.data?.route && typeof options.data.route === 'string') {
+          navigateTo(options.data.route);
         }
       };
 
       return notification;
     } catch (error) {
-      console.error('Error sending notification:', error);
+      const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.sendNotification);
       return null;
     }
   }, [isSupported, permission]);
@@ -146,10 +192,38 @@ export const usePushNotifications = () => {
     });
   }, [sendNotification]);
 
+  // Unsubscribe from push notifications
+  const unsubscribe = useCallback(async (): Promise<boolean> => {
+    if (!user) return false;
+
+    setIsLoading(true);
+    try {
+      await supabase
+        .from('push_subscriptions')
+        .delete()
+        .eq('user_id', user.id);
+
+      setIsSubscribed(false);
+      toast({
+        title: "Notificações desativadas",
+        description: "Você não receberá mais alertas push."
+      });
+      return true;
+    } catch (error) {
+      const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [user, toast]);
+
   return {
     permission,
     isSupported,
+    isSubscribed,
+    isLoading,
     requestPermission,
+    unsubscribe,
     sendNotification,
     // Specific alert types
     sendDelayedJobAlert,
