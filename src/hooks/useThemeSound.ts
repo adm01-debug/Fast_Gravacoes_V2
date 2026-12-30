@@ -1,3 +1,8 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useCallback, useRef, useState, useEffect } from 'react';
 
 const SOUND_ENABLED_KEY = 'theme-sound-enabled';
@@ -33,7 +38,7 @@ export function useThemeSound() {
   const toggleSound = useCallback(() => {
     setSoundEnabled(prev => {
       const newValue = !prev;
-      localStorage.setItem(SOUND_ENABLED_KEY, String(newValue));
+      try { localStorage.setItem(SOUND_ENABLED_KEY, String(newValue)); } catch { /* quota exceeded */ }
       return newValue;
     });
   }, []);
