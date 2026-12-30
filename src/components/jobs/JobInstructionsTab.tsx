@@ -1,22 +1,26 @@
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { useDocuments } from '@/hooks/useDocuments';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   FileText,
   Settings,
+  Layers,
   Lightbulb,
   AlertTriangle,
+  ChevronRight,
   BookOpen,
   Wrench,
   CheckCircle2,
+  ExternalLink,
   Download
 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { TechnicalSheet } from '@/hooks/technical-sheets/technicalSheetsTypes';
 import { Button } from '@/components/ui/button';
-import { StoredEvidenceLink } from '@/components/common/StoredEvidenceLink';
 
 interface JobInstructionsTabProps {
   techniqueId: string;
@@ -36,7 +40,7 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
 
   const selectedSheet = relevantSheets.find((s: TechnicalSheet) => s.id === selectedSheetId) || relevantSheets[0];
 
-  const { documents, isLoading: isLoadingDocs, error: documentsError, refetch: refetchDocuments } = useDocuments(selectedSheet?.id);
+  const { documents, isLoading: isLoadingDocs } = useDocuments(selectedSheet?.id);
 
   if (isLoadingSheets || (selectedSheet && isLoadingDocs)) {
     return <div className="space-y-4 py-4"><Skeleton className="h-20 w-full" /><Skeleton className="h-40 w-full" /></div>;
@@ -177,59 +181,39 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
           </div>
 
           {/* Technical Documents Section */}
-          {(documentsError || documents.length > 0) && (
+          {documents && documents.length > 0 && (
             <section className="space-y-3">
               <h4 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
                 <FileText className="h-4 w-4" /> Arquivos e Desenhos Técnicos
               </h4>
-              {/* Sem este aviso a falha de leitura escondia a secao inteira e o
-                  operador concluia que a ficha nao tem desenho anexado. A lista
-                  continua visivel no erro: o refetch que falha mantem as linhas
-                  da ultima leitura boa, e esconde-las repetiria o mesmo engano. */}
-              {documentsError ? (
-                <div className="p-4 rounded-lg border border-destructive/30 bg-destructive/5 text-center space-y-2">
-                  <p className="text-xs font-bold text-destructive">Não foi possível carregar os arquivos técnicos</p>
-                  <p className="text-[10px] text-muted-foreground">
-                    A leitura falhou, então esta lista pode estar incompleta ou desatualizada.
-                  </p>
-                  <Button variant="outline" size="sm" onClick={() => void refetchDocuments()}>
-                    Tentar novamente
-                  </Button>
-                </div>
-              ) : null}
-              {documents.length > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {documents.map(doc => (
-                    <div key={doc.id} className="p-3 rounded-lg bg-secondary/30 border border-border/50 flex items-center justify-between group">
-                      <div className="flex items-center gap-3 overflow-hidden">
-                        <div className="p-2 rounded bg-background border border-border/30">
-                          <FileText className="h-4 w-4 text-primary" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold truncate">{doc.title}</p>
-                          <p className="text-[10px] text-muted-foreground uppercase">{doc.file_type.split('/')[1] || 'PDF'} • {(doc.file_size / 1024 / 1024).toFixed(1)} MB</p>
-                        </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {documents.map(doc => (
+                  <div key={doc.id} className="p-3 rounded-lg bg-secondary/30 border border-border/50 flex items-center justify-between group">
+                    <div className="flex items-center gap-3 overflow-hidden">
+                      <div className="p-2 rounded bg-background border border-border/30">
+                        <FileText className="h-4 w-4 text-primary" />
                       </div>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
-                        asChild
-                      >
-                        <StoredEvidenceLink stored={doc.file_url} bucket="technical-documents" download={doc.file_name}>
-                          <Download className="h-4 w-4" aria-hidden="true" />
-                          <span className="sr-only">{`Baixar ${doc.title}`}</span>
-                        </StoredEvidenceLink>
-                      </Button>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold truncate">{doc.title}</p>
+                        <p className="text-[10px] text-muted-foreground uppercase">{doc.file_type.split('/')[1] || 'PDF'} • {(doc.file_size / 1024 / 1024).toFixed(1)} MB</p>
+                      </div>
                     </div>
-                  ))}
-                </div>
-              )}
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={() => window.open(doc.file_url, '_blank')}
+                    >
+                      <Download className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
             </section>
           )}
 
-          <div className="p-4 rounded-xl bg-warning/5 border border-warning/20 space-y-2">
-            <div className="flex items-center gap-2 mb-1 text-warning">
+          <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-2">
+            <div className="flex items-center gap-2 mb-1 text-amber-500">
               <Lightbulb className="h-4 w-4" />
               <h5 className="text-xs font-bold uppercase tracking-wider">Desafios e Dicas</h5>
             </div>
