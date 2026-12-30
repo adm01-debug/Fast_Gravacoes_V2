@@ -33,15 +33,15 @@ interface BreadcrumbItem {
 export function Breadcrumbs({ className }: { className?: string }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { avancar } = useNavFeedback();
+  const { avancar, voltar: feedbackVoltar } = useNavFeedback();
   const { voltar } = useBackNavigation({ origin: 'breadcrumb' });
   const { items: contextItems } = useBreadcrumbContext();
   const pathnames = location.pathname.split('/').filter(Boolean);
 
   const handleBack = useCallback(() => {
-    avancar();
+    feedbackVoltar();
     voltar();
-  }, [avancar, voltar]);
+  }, [feedbackVoltar, voltar]);
 
   // Don't show breadcrumbs on home page or specific utility pages
   if (pathnames.length === 0 || ['/auth', '/reset-password', '/install', '/track'].includes(location.pathname)) {
@@ -93,7 +93,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
   const fullPathLabel = breadcrumbs.map((b) => b.label).join(' › ');
 
   return (
-    <nav
+      <nav
         aria-label="Trilha de navegação"
         className={cn(
           "flex items-center gap-2 text-sm text-muted-foreground no-export animate-in fade-in slide-in-from-left-2 duration-500 ease-out",
@@ -103,11 +103,12 @@ export function Breadcrumbs({ className }: { className?: string }) {
         <div className="flex items-center gap-1 overflow-x-auto scrollbar-none whitespace-nowrap px-1 scroll-smooth mask-fade-right max-w-full">
           {/* Voltar: mesma sequencia do BackButton (dialogo > form sujo > historico) */}
           <div className="flex items-center gap-1">
-            <Tooltip>
+            <Tooltip delayDuration={300}>
               <TooltipTrigger asChild>
                 <button
                   type="button"
                   onClick={handleBack}
+                  onPointerDown={feedbackVoltar}
                   className="flex items-center justify-center h-8 w-8 rounded-md hover:bg-primary/15 hover:text-foreground transition-all hover:scale-110 active:scale-95 shadow-sm border border-transparent hover:border-primary/30 group/back"
                   aria-label="Voltar para a tela anterior"
                 >
@@ -120,7 +121,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
 
           {/* Home Item */}
           <div className="flex items-center gap-1">
-            <Tooltip>
+            <Tooltip delayDuration={300}>
               <TooltipTrigger asChild>
                 <Link
                   to="/"
@@ -142,7 +143,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
               <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 opacity-40 text-muted-foreground/60" />
               <div className="flex items-center gap-1">
                 <DropdownMenu>
-                  <Tooltip>
+                  <Tooltip delayDuration={300}>
                     <TooltipTrigger asChild>
                       <DropdownMenuTrigger asChild>
                         <button
@@ -187,7 +188,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
               <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 opacity-40 text-muted-foreground/60" />
 
               {item.href ? (
-                <Tooltip>
+                <Tooltip delayDuration={300}>
                   <TooltipTrigger asChild>
                     <Link
                       to={item.href}
@@ -210,7 +211,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
                   {truncateLabel(item.label)}
                 </span>
               ) : (
-                <Tooltip>
+                <Tooltip delayDuration={300}>
                   <TooltipTrigger asChild>
                     <span
                       aria-current="page"
