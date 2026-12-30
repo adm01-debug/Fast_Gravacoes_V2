@@ -1,5 +1,9 @@
 # CLAUDE.md
 
+> Regras de trabalho do dono (como trabalhar, Git, PR, comunicação): `AGENTS.md`, importado abaixo.
+
+@AGENTS.md
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project overview
@@ -11,10 +15,10 @@ The app is large: 50+ lazy-loaded pages, a deeply nested provider tree, ~30 Supa
 ## Commands
 
 ```bash
-npm run dev            # Vite dev server on http://localhost:8080
+npm run dev            # Vite dev server on http://localhost:8090
 npm run build          # Production build
 npm run build:dev      # Build in development mode
-npm run preview        # Serve the production build (port 8080; used by e2e)
+npm run preview        # Serve the production build (port 8090; used by e2e)
 npm run lint           # ESLint over the repo
 
 npm run test           # Vitest unit tests (single run)
@@ -36,12 +40,12 @@ npx playwright test tests/e2e/auth.spec.ts
 npx playwright test --project=chromium        # or --project=mobile-chrome
 ```
 
-Package manager: both `bun.lockb`/`bun.lock` and `package-lock.json` are committed. npm scripts work; `bun install` also works. Pick one and stay consistent.
+Package manager: both `bun.lockb`/`bun.lock` and `package-lock.json` are committed. npm scripts work; `bun install` also works (requires Bun ≥1.3 — `bun.lock` is lockfileVersion 3). Pick one and stay consistent.
 
 ## Test layout
 
-- **Unit/integration (Vitest, jsdom):** colocated `*.test.ts(x)` next to source, plus `src/test/*.test.ts`. Setup is `src/test/setup.ts`. Vitest excludes `tests/e2e/**` and `supabase/functions/**`. Coverage thresholds are intentionally low (lines/statements 15%, functions/branches 10%).
-- **E2E (Playwright):** `tests/e2e/*.spec.ts`, baseURL `http://localhost:8080`, projects `chromium` and `mobile-chrome`, includes accessibility (`@axe-core/playwright`) and visual-regression specs.
+- **Unit/integration (Vitest, jsdom):** colocated `*.test.ts(x)` next to source, plus `src/test/*.test.ts`. Setup is `src/test/setup.ts`. Vitest excludes `tests/e2e/**` and `supabase/functions/**`. Coverage thresholds are a ratchet in `vitest.config.ts` (lines 34%, statements 32%, functions 27%, branches 26% — only raise, never lower).
+- **E2E (Playwright):** `tests/e2e/*.spec.ts`, baseURL `http://localhost:8090`, projects `chromium` and `mobile-chrome`, includes accessibility (`@axe-core/playwright`) and visual-regression specs.
 
 ## Architecture
 
@@ -59,7 +63,7 @@ Package manager: both `bun.lockb`/`bun.lock` and `package-lock.json` are committ
 ### Feature modules vs. shared layers
 There are two parallel organizational schemes — respect the existing one when extending:
 
-- `src/features/<domain>/` — self-contained domains (`auth`, `jobs`, `inventory`, `production`, `maintenance`, `analytics`, `notifications`, `admin`) with their own `components/`, `hooks/`, `services/`, `types/`, and a barrel `index.ts`. Import features through their barrel (e.g. `@/features/auth`), not deep paths. Auth, RBAC, MFA, and session management all live in `src/features/auth`.
+- `src/features/<domain>/` — self-contained domains (`auth`, `jobs`, `inventory`, `production`, `maintenance`, `analytics`, `notifications`, `admin`) with their own `components/`, `hooks/`, `services/`, `types/`, and a barrel `index.ts`. Import features through their barrel (e.g. `@/features/auth`), not deep paths. Exception: files *inside* a feature import siblings by deep path (e.g. `@/features/jobs/services/techniquesService` from `src/features/jobs/hooks`) — importing your own feature's barrel creates a module cycle. Auth, RBAC, MFA, and session management all live in `src/features/auth`.
 - `src/components/<area>/` — large catalog of UI grouped by domain area; `src/components/ui/` is the shadcn/ui primitive layer (configured via `components.json`, alias `@/components/ui`).
 - `src/hooks/`, `src/contexts/`, `src/services/`, `src/lib/`, `src/schemas/`, `src/types/` — cross-cutting shared layers.
 
@@ -81,10 +85,28 @@ Reusable resilience/IO utilities tested in `src/test/`: `circuitBreaker.ts`, `ra
 - **TypeScript:** strict-ish (`noImplicitAny`, `strictNullChecks`, `noUnusedLocals/Parameters` on). Note ESLint downgrades many rules to warnings for this large pre-existing codebase, but keeps `react-hooks/rules-of-hooks` and `no-debugger` as errors.
 - **Monitoring:** Sentry is initialized in `main.tsx`; Web Vitals are forwarded to Sentry.
 
-## Git hooks
+## Graphify — architecture evidence
+
+Use `npm run graph:doctor` to validate tooling, `npm run graph:build` to generate
+the structural graph, and `npm run graph:check` to check freshness and integrity.
+Before cross-file architecture changes, query with `npm run graph:query --
+"actualSymbol actualModule" --budget 1500`; verify cited source lines before editing.
+Use `graph:affected`, `graph:path` or `graph:explain` for focused investigation.
+After source changes run `graph:build` again (cached AST, full reconstruction).
+For smaller scopes append `--profile security|frontend|backend` to both build and query.
+
+Read `graphify-out/health.json` and `GRAPH_REPORT.md` before interpreting missing
+edges as dead code. The current upstream projection collapses some parallel edges;
+`extraction.json` retains raw evidence. SQL extraction describes versioned history,
+not the deployed schema or effective RLS. No graph metric certifies runtime security.
+Graph artifacts and the Python environment are local/ignored, never Vite assets.
+Do not install native hooks over Husky automatically. See `docs/graphify/README.md`
+and `docs/plano-graphify-50-etapas.md` for limits and the rollout plan.
+
+## Git hooks (Husky)
 
 Husky is configured: `pre-commit` runs `lint-staged`; `commit-msg` runs `commitlint`. Follow Conventional Commits or the commit-msg hook will reject the message.
 
 ## Environment
 
-Vite env vars (prefixed `VITE_`). Required: `VITE_SUPABASE_URL` and the Supabase publishable/anon key. **Note a known inconsistency:** `client.ts` reads `VITE_SUPABASE_PUBLISHABLE_KEY` while `.env.example` documents `VITE_SUPABASE_ANON_KEY` — set the variable the client actually reads. Other integrations (`.env.example`): `VITE_BITRIX_WEBHOOK_URL`, Resend, Twilio, Sentry DSN, Google keys. Per-environment files exist (`.env.production`, `.env.staging`). Never commit real secrets.
+Vite env vars (prefixed `VITE_`). Required: `VITE_SUPABASE_URL` and the Supabase publishable/anon key. `client.ts` reads `VITE_SUPABASE_PUBLISHABLE_KEY` — `.env.example` already documents that name (the old `VITE_SUPABASE_ANON_KEY` note was fixed). Other integrations (`.env.example`): `VITE_BITRIX_WEBHOOK_URL`, Resend, Twilio, Sentry DSN, Google keys. Per-environment files exist (`.env.production`, `.env.staging`). Never commit real secrets.
