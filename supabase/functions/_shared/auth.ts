@@ -1,3 +1,4 @@
+import { secretEquals } from "./secretEquals.ts";
 // Etapa 6 do plano-mestre 10/10 — middleware comum de segurança Edge.
 //
 // Composição recomendada em toda function:
@@ -190,7 +191,7 @@ export async function authenticate(
   if (deps.createUserClient) {
     userClient = deps.createUserClient(supabaseUrl, supabaseAnonKey, authHeader);
   } else {
-    const { createClient } = await import("npm:@supabase/supabase-js");
+    const { createClient } = await import("npm:@supabase/supabase-js@2.120.0");
     userClient = createClient(supabaseUrl, supabaseAnonKey, {
       global: { headers: { Authorization: authHeader } },
       auth: { autoRefreshToken: false, persistSession: false },
@@ -289,16 +290,12 @@ export async function verifyWebhook(
   return { ok: true, body };
 }
 
-/** Comparação em tempo constante (mitiga timing attack no compare de hex). */
+/**
+ * A.16.94: fonte unica da comparacao em tempo constante e `secretEquals.ts`.
+ * Esta funcao continua exportada (contrato de _shared/auth.ts e dos testes),
+ * mas nao reimplementa o algoritmo - antes existiam tres copias identicas
+ * (aqui, em secretEquals.ts e em bitrixWebhookAuth.ts) que podiam divergir.
+ */
 export function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) {
-    // Consome esforço equivalente antes de falhar, para não vazar o tamanho.
-    let noop = 0;
-    for (let i = 0; i < Math.max(a.length, b.length); i++) noop |= 1;
-    void noop;
-    return false;
-  }
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
+  return secretEquals(a, b);
 }
