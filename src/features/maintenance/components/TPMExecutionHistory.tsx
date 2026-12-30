@@ -53,6 +53,9 @@ export function TPMExecutionHistory() {
         return <Badge variant="outline" className="text-blue-500 border-blue-200 gap-1"><Clock className="h-3 w-3" /> Em Andamento</Badge>;
       case 'cancelled':
         return <Badge variant="destructive" className="gap-1"><AlertTriangle className="h-3 w-3" /> Cancelado</Badge>;
+      case 'correction_requested':
+        // A.4.94: o status so aparecia como texto cru ("correction_requested").
+        return <Badge variant="destructive" className="gap-1"><AlertTriangle className="h-3 w-3" /> Correção Solicitada</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
@@ -180,6 +183,7 @@ export function TPMExecutionHistory() {
               <SelectItem value="completed">Pendentes</SelectItem>
               <SelectItem value="approved">Aprovados</SelectItem>
               <SelectItem value="in_progress">Em Andamento</SelectItem>
+              <SelectItem value="correction_requested">Correção Solicitada</SelectItem>
             </SelectContent>
           </Select>
           <div className="flex items-center justify-center p-2 rounded-lg bg-secondary/30 border border-border/50">

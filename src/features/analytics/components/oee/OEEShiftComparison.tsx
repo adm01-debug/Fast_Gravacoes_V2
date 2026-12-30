@@ -70,6 +70,35 @@ export const OEEShiftComparison = memo(function OEEShiftComparison({ shifts }: O
               </Bar>
             </BarChart>
           </ResponsiveContainer>
+          <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+            <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+              Ver dados em tabela
+            </summary>
+            <div className="overflow-x-auto px-3 pb-3">
+              <table className="w-full text-[10px]">
+                <thead>
+                  <tr className="text-left text-muted-foreground uppercase">
+                    <th scope="col" className="py-1">Turno</th>
+                    <th scope="col" className="py-1 text-right">OEE</th>
+                    <th scope="col" className="py-1 text-right">Disp.</th>
+                    <th scope="col" className="py-1 text-right">Perf.</th>
+                    <th scope="col" className="py-1 text-right">Qual.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {shifts.map(s => (
+                    <tr key={`tab-${s.shiftId}`} className="border-t border-white/5">
+                      <th scope="row" className="py-1 text-left font-bold uppercase">{s.shiftName}</th>
+                      <td className="py-1 text-right font-black">{s.oee.toFixed(1)}%</td>
+                      <td className="py-1 text-right">{s.availability.toFixed(1)}%</td>
+                      <td className="py-1 text-right">{s.performance.toFixed(1)}%</td>
+                      <td className="py-1 text-right">{s.quality.toFixed(1)}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
         </CardContent>
       </Card>
 
