@@ -81,6 +81,7 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
                 <Button
                   variant="ghost"
                   size="icon"
+                  className="h-7 w-7"
                   aria-label={expanded ? 'Restaurar pré-visualização' : 'Maximizar pré-visualização'}
                   onClick={() => setExpanded((prev) => !prev)}
                 >

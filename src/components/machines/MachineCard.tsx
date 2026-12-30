@@ -86,7 +86,7 @@ export function MachineCard<M extends MachineCardData>({ machine, isSelected, on
               size="icon"
               variant="ghost"
               aria-label={`Configurações da máquina ${machine.name}`}
-              className="opacity-0 group-hover:opacity-100 transition-opacity rounded-full hover:bg-primary/10 hover:text-primary"
+              className="h-9 w-9 opacity-0 group-hover:opacity-100 transition-opacity rounded-full hover:bg-primary/10 hover:text-primary"
               onClick={(e) => {
                 e.stopPropagation();
                 onOpenSettings(machine);

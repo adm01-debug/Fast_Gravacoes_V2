@@ -230,6 +230,7 @@ export function PackagingGeneralSettingsCard() {
                       <Button
                         size="icon"
                         variant="ghost"
+                        className="h-4 w-4"
                         aria-label={`Remover ${tipo}`}
                         disabled={!canManage}
                         onClick={() => removerTipo(tipo)}
