@@ -1,13 +1,11 @@
-import { useState, lazy, Suspense, useMemo, memo, useCallback, useEffect } from 'react';
-import { startOfDay, endOfDay, subDays, format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { useState, Suspense, useMemo, memo, useCallback, useEffect } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useTranslation } from 'react-i18next';
-import { Helmet } from 'react-helmet';
-import { cn } from '@/lib/utils';
+import { EmptyState } from '@/components/ui/empty-state';
+import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,329 +22,276 @@ import {
 import {
   Activity,
   Clock,
-  Gauge,
-  Target,
   TrendingUp,
-  TrendingDown,
-  Award,
   AlertTriangle,
-  CheckCircle2,
   BarChart3,
   Shield,
-  ShieldCheck,
-  ZapOff,
   Settings2,
-  Leaf,
-  Droplets,
-  Zap,
   Sparkles,
   FileDown,
   ArrowRight,
   Calculator,
   Lightbulb,
   ArrowUpRight,
-  Play,
   FileSpreadsheet,
   FileText,
   LayoutDashboard,
   Bookmark,
   Save,
   Trash2,
-  Info
+  RefreshCw,
+  Pencil,
 } from 'lucide-react';
-import { useOEE, WORLD_CLASS_OEE, getOEEColor } from '@/features/production';
-import { useOEEAlerts } from '@/features/production';
-import { useProductionLosses } from '@/features/production';
-import { Slider } from '@/components/ui/slider';
-import { Progress } from '@/components/ui/progress';
-import { Label } from '@/components/ui/label';
-const OEEGaugeCard = lazy(() => import('@/components/oee/OEEGaugeCard').then(m => ({ default: m.OEEGaugeCard })));
-const OEECalculationAudit = lazy(() => import('@/components/oee/OEECalculationAudit').then(m => ({ default: m.OEECalculationAudit })));
-import { Skeleton } from '@/components/ui/skeleton';
-import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
+import { useOEE, WORLD_CLASS_OEE, useOEEAlerts, useProductionLosses } from '@/features/production';
+import { OEE_LOSS_LABELS, largestLoss, oeeLosses } from '@/lib/oeeLosses';
+import { useOEEDashboardFilters } from '@/features/analytics/hooks/useOEEDashboardFilters';
+import { useOverflowing } from '@/hooks/use-overflowing';
+import { exportOeeCsv, exportOeePdf } from '@/features/analytics/lib/oeeReportExport';
+import { STUDIOS, INDUSTRY_BENCHMARKS } from '@/features/analytics/constants/oee';
+import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
+import {
+  OEEAuditPanel,
+  OEEBenchmarkTooltip,
+  OEEOverviewTab,
+  OEESimulatorPanel,
+  OEEStudiosTab,
+} from '@/features/analytics';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
-import { useDashboardPresets } from '@/features/admin';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { useDashboardPresets, DashboardPreset } from '@/features/admin';
+import { useDashboardSettings } from '@/features/admin/hooks/useDashboardSettings';
+
+/**
+ * A.9.20: traduz as metas salvas em `business_config.kpi_thresholds` para a
+ * referência de ramo que o painel usa. Sem `industry_benchmark` salvo, a
+ * referência é a meta da empresa (oee_target) ou, na falta dela, World Class.
+ */
+function benchmarkFromThresholds(thresholds: Record<string, string | number> | undefined): string {
+  const salvo = thresholds?.industry_benchmark;
+  if (salvo && INDUSTRY_BENCHMARKS[String(salvo)]) return String(salvo);
+  const meta = Number(thresholds?.oee_target);
+  if (!Number.isFinite(meta) || meta <= 0) return 'world_class';
+  const maisProxima = Object.entries(INDUSTRY_BENCHMARKS)
+    .sort(([, a], [, b]) => Math.abs(a.target - meta) - Math.abs(b.target - meta))[0];
+  return maisProxima?.[0] ?? 'world_class';
+}
 
 import { KPIPageSkeleton, ChartSkeleton, TableSkeleton } from '@/components/loading';
+import { useTPM } from '@/features/maintenance/hooks/useTPM';
+import { CreateScheduleModal } from '@/features/maintenance/components/CreateScheduleModal';
+import { MachineDowntimeTab } from '@/components/machines/MachineDowntimeTab';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 // Lazy load heavy dashboard components
-const OEEMachineTable = lazy(() => import('@/components/oee/OEEMachineTable').then(m => ({ default: m.OEEMachineTable })));
-const OEETrendChart = lazy(() => import('@/components/oee/OEETrendChart').then(m => ({ default: m.OEETrendChart })));
-const OEELossesChart = lazy(() => import('@/components/oee/OEELossesChart').then(m => ({ default: m.OEELossesChart })));
-const OEETechniqueComparison = lazy(() => import('@/components/oee/OEETechniqueComparison').then(m => ({ default: m.OEETechniqueComparison })));
-const OEEHeatmap = lazy(() => import('@/components/oee/OEEHeatmap').then(m => ({ default: m.OEEHeatmap })));
-const PredictiveAlerts = lazy(() => import('@/components/oee/PredictiveAlerts').then(m => ({ default: m.PredictiveAlerts })));
-const ParetoLossesChart = lazy(() => import('@/components/oee/ParetoLossesChart').then(m => ({ default: m.ParetoLossesChart })));
-const OEELossDrilldown = lazy(() => import('@/components/oee/OEELossDrilldown').then(m => ({ default: m.OEELossDrilldown })));
-const OEEShiftComparison = lazy(() => import('@/components/oee/OEEShiftComparison').then(m => ({ default: m.OEEShiftComparison })));
-const OEERecommendations = lazy(() => import('@/components/oee/OEERecommendations').then(m => ({ default: m.OEERecommendations })));
-const OEERankingGap = lazy(() => import('@/components/oee/OEERankingGap').then(m => ({ default: m.OEERankingGap })));
-const StudioEfficiencyGrid = lazy(() => import('@/components/oee/StudioEfficiencyGrid').then(m => ({ default: m.StudioEfficiencyGrid })));
-const MaterialEfficiencyChart = lazy(() => import('@/components/oee/MaterialEfficiencyChart').then(m => ({ default: m.MaterialEfficiencyChart })));
-const StudioHealthMonitor = lazy(() => import('@/components/oee/StudioHealthMonitor').then(m => ({ default: m.StudioHealthMonitor })));
-const HyperInsights = lazy(() => import('@/components/oee/HyperInsights').then(m => ({ default: m.HyperInsights })));
+const OEEMachineTable = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEMachineTable').then(m => ({ default: m.OEEMachineTable })));
+const OEETrendChart = lazyWithRetry(() => import('@/features/analytics/components/oee/OEETrendChart').then(m => ({ default: m.OEETrendChart })));
+const OEELossesChart = lazyWithRetry(() => import('@/features/analytics/components/oee/OEELossesChart').then(m => ({ default: m.OEELossesChart })));
+const OEETechniqueComparison = lazyWithRetry(() => import('@/features/analytics/components/oee/OEETechniqueComparison').then(m => ({ default: m.OEETechniqueComparison })));
+const OEEHeatmap = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEHeatmap').then(m => ({ default: m.OEEHeatmap })));
+const PredictiveAlerts = lazyWithRetry(() => import('@/features/analytics/components/oee/PredictiveAlerts').then(m => ({ default: m.PredictiveAlerts })));
+const ParetoLossesChart = lazyWithRetry(() => import('@/features/analytics/components/oee/ParetoLossesChart').then(m => ({ default: m.ParetoLossesChart })));
+const OEELossDrilldown = lazyWithRetry(() => import('@/features/analytics/components/oee/OEELossDrilldown').then(m => ({ default: m.OEELossDrilldown })));
+const OEEShiftComparison = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEShiftComparison').then(m => ({ default: m.OEEShiftComparison })));
+const OEERecommendations = lazyWithRetry(() => import('@/features/analytics/components/oee/OEERecommendations').then(m => ({ default: m.OEERecommendations })));
+const OEERankingGap = lazyWithRetry(() => import('@/features/analytics/components/oee/OEERankingGap').then(m => ({ default: m.OEERankingGap })));
+const HyperInsights = lazyWithRetry(() => import('@/features/analytics/components/oee/HyperInsights').then(m => ({ default: m.HyperInsights })));
 
 
+
+interface OEEPreset {
+  name: string;
+  filters: {
+    period?: string;
+    machineId?: string;
+    techniqueId?: string;
+    shift?: string;
+    simValues?: { availability: number; performance: number; quality: number };
+  };
+}
+
+interface PresetsSalvosProps {
+  presets: DashboardPreset[] | undefined;
+  onApply: (preset: DashboardPreset) => void;
+  onDelete: (id: string) => void;
+  onRename: (id: string, name: string) => void;
+}
+
+/**
+ * Lista de presets dentro do popover do Radix, que so monta o conteudo depois
+ * de abrir. Como componente proprio, o `useOverflowing` mede no mount, quando a
+ * referencia existe — no dashboard o popover nasce fechado e a medicao nao
+ * aconteceria de novo.
+ */
+function PresetsSalvos({ presets, onApply, onDelete, onRename }: PresetsSalvosProps) {
+  // Lista rola dentro do popover; sem descendente focavel (lista vazia) a
+  // regiao viola `scrollable-region-focusable`.
+  const { ref, overflowing } = useOverflowing<HTMLDivElement>();
+  // A.14.5: renomear dentro do proprio item, sem sair da tela.
+  const [editandoId, setEditandoId] = useState<string | null>(null);
+  const [nomeEditado, setNomeEditado] = useState('');
+
+  const confirmarNome = (preset: DashboardPreset) => {
+    const limpo = nomeEditado.trim();
+    if (limpo && limpo !== preset.name) onRename(preset.id, limpo);
+    setEditandoId(null);
+    setNomeEditado('');
+  };
+
+  return (
+    /* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- regiao rolavel precisa ser alcancavel por teclado (axe scrollable-region-focusable) */
+    <div role="region" aria-label="Presets salvos" ref={ref} tabIndex={overflowing ? 0 : undefined} className="space-y-2 max-h-40 overflow-auto">
+      {presets && presets.length === 0 ? (
+        <p className="text-[10px] text-muted-foreground text-center py-4 italic">Nenhum preset salvo</p>
+      ) : (
+        presets?.map((preset) => (
+          <div key={preset.id} className="flex items-center justify-between p-2 rounded-md bg-muted/50 hover:bg-muted transition-colors">
+            {editandoId === preset.id ? (
+              <Input
+                autoFocus // eslint-disable-line jsx-a11y/no-autofocus -- usuario acabou de clicar em "Renomear"
+                aria-label={`Novo nome para o preset ${preset.name}`}
+                value={nomeEditado}
+                onChange={(e) => setNomeEditado(e.target.value)}
+                onBlur={() => confirmarNome(preset)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') { e.preventDefault(); confirmarNome(preset); }
+                  if (e.key === 'Escape') { setEditandoId(null); setNomeEditado(''); }
+                }}
+                className="h-6 flex-1 text-xs"
+              />
+            ) : (
+              <span role="button" tabIndex={0} aria-label={`Aplicar preset ${preset.name}`} className="text-xs font-medium truncate flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => onApply(preset)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onApply(preset); } }}>{preset.name}</span>
+            )}
+            <Button variant="ghost" size="icon" aria-label={`Renomear preset ${preset.name}`} onClick={() => { setEditandoId(preset.id); setNomeEditado(preset.name); }}>
+              <Pencil className="h-3 w-3" />
+            </Button>
+            <Button variant="ghost" size="icon" aria-label={`Excluir preset ${preset.name}`} className="text-destructive" onClick={() => onDelete(preset.id)}>
+              <Trash2 className="h-3 w-3" />
+            </Button>
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
 
 const OEEDashboard = memo(function OEEDashboard() {
+  usePageTitle("OEE Dashboard | FAST GRAVAÇÕES", { "description": "Análise de Eficiência Global dos Equipamentos (OEE) e indicadores de performance industrial." });
   const { t } = useTranslation();
-  const [period, setPeriod] = useState<string>('30');
-  const [machineId, setMachineId] = useState<string>('all');
-  const [techniqueId, setTechniqueId] = useState<string>('all');
-  const [studioId, setStudioId] = useState<string>('all');
-  const [shift, setShift] = useState<string>('all');
+  const {
+    period, setPeriod,
+    machineId, setMachineId,
+    techniqueId, setTechniqueId,
+    studioId, setStudioId,
+    shift, setShift,
+    activeTab, setActiveTab,
+    oeeFilters,
+    lossFilters,
+    handleShare,
+  } = useOEEDashboardFilters();
+
   const [showSimulator, setShowSimulator] = useState(false);
   const [simValues, setSimValues] = useState({ availability: 85, performance: 90, quality: 98 });
   const [presetName, setPresetName] = useState('');
-  const { presets, savePreset, deletePreset } = useDashboardPresets('oee');
-  const [activeTab, setActiveTab] = useState('overview');
-  const [showConfig, setShowSimulatorLocal] = useState(false); // Used for a future settings modal if needed
+  const { presets, savePreset, deletePreset, updatePreset } = useDashboardPresets('oee');
   const [showAudit, setShowAudit] = useState(false);
-  const [industryBenchmark, setIndustryBenchmark] = useState('world_class');
+  // A.9.11: o registro de parada da máquina só existia dentro do perfil da
+  // máquina; no painel de OEE não havia como apontar uma parada não planejada.
+  const [downtimeMachineId, setDowntimeMachineId] = useState<string>('');
+  // A.9.20: um hook exportado sem consumidor — `useDashboardSettings` lê as
+  // metas de OEE de `business_config` (chaves com "threshold"). A escolha de
+  // referência do ramo vivia só no estado da tela e voltava a "world_class" a
+  // cada visita, então a meta salva em `/executive` nunca valia aqui.
+  const { thresholds } = useDashboardSettings();
+  const [industryBenchmark, setIndustryBenchmark] = useState(benchmarkFromThresholds(thresholds));
+  // Etapa 082: os botões "Agendar Manutenção" e "Ignorar" dos alertas
+  // preditivos existiam habilitados e sem ação. Agora abrem o agendamento
+  // com a máquina pré-selecionada e dispensam o alerta em manutenção.
+  const [scheduleMachine, setScheduleMachine] = useState<{ id: string; name: string } | null>(null);
+  const {
+    machines: tpmMachines,
+    maintenanceTypes: tpmMaintenanceTypes,
+    alerts: tpmAlerts,
+    createSchedule: tpmCreateSchedule,
+    resolveAlert: tpmResolveAlert,
+  } = useTPM();
   const { trigger: haptic } = useHapticFeedback();
-  
-  const STUDIOS = [
-    { id: 'all', label: 'Todos os Studios' },
-    { id: 'serigrafia_textil', label: 'Studio Serigrafia Têxtil', techniques: ['serigrafia'] },
-    { id: 'serigrafia_cilindrica', label: 'Studio Serigrafia Cilíndrica', techniques: ['serigrafia'] },
-    { id: 'serigrafia_vinilica', label: 'Studio Serigrafia Vinílica', techniques: ['serigrafia'] },
-    { id: 'personalizacao_uv', label: 'Studio UV Premium', techniques: ['digital_uv', 'uv'] },
-    { id: 'laser', label: 'Studio Laser Precision', techniques: ['laser'] }
-  ];
-
-  const INDUSTRY_BENCHMARKS: Record<string, { label: string, target: number, desc: string }> = {
-    'world_class': { label: 'World Class (Geral)', target: 85, desc: 'Padrão ouro de excelência industrial global.' },
-    'corporate_gifts': { label: 'Brindes Corporativos (FAST)', target: 82, desc: 'Foco em setup rápido e alta variabilidade de produtos.' },
-    'automotive': { label: 'Automotivo', target: 80, desc: 'Alta automação e processos rígidos de qualidade.' },
-    'food_bev': { label: 'Alimentos & Bebidas', target: 75, desc: 'Foco em disponibilidade e conformidade sanitária.' },
-    'textile': { label: 'Têxtil', target: 65, desc: 'Alta variabilidade de setup e troca de lotes.' },
-    'general': { label: 'Manufatura Geral', target: 60, desc: 'Processos manuais ou semi-automáticos.' }
-  };
 
   const currentBenchmark = INDUSTRY_BENCHMARKS[industryBenchmark];
-  
-  const dateRange = useMemo(() => {
-    const now = new Date();
-    return {
-      start: startOfDay(subDays(now, parseInt(period))),
-      end: endOfDay(now)
-    };
-  }, [period]);
+  // Meta da empresa (business_config.kpi_thresholds.oee_target, gravada em
+  // /executive) tem precedência sobre a referência do ramo na comparação de gap.
+  const metaDaEmpresa = Number(thresholds?.oee_target);
+  const metaEfetiva = Number.isFinite(metaDaEmpresa) && metaDaEmpresa > 0
+    ? { ...currentBenchmark, target: metaDaEmpresa, label: 'Meta da empresa' }
+    : currentBenchmark;
 
-  const oeeFilters = useMemo(() => ({
-    machineId: machineId === 'all' ? undefined : machineId,
-    techniqueId: techniqueId === 'all' ? undefined : techniqueId,
-    shift: shift === 'all' ? undefined : shift,
-    startDate: dateRange.start,
-    endDate: dateRange.end
-  }), [machineId, techniqueId, shift, dateRange]);
+  const { data, isLoading, error: oeeError, downloadReport } = useOEE(parseInt(period, 10), 30, oeeFilters);
+  const { losses } = useProductionLosses(undefined, lossFilters);
 
-  const lossFilters = useMemo(() => ({
-    ...oeeFilters,
-    startDate: dateRange.start.toISOString(),
-    endDate: dateRange.end.toISOString()
-  }), [oeeFilters, dateRange]);
+  const applyPreset = (preset: DashboardPreset) => {
+    const p = preset as unknown as OEEPreset;
+    if (p.filters.period) setPeriod(p.filters.period);
+    if (p.filters.machineId) setMachineId(p.filters.machineId);
+    if (p.filters.techniqueId) setTechniqueId(p.filters.techniqueId);
+    if (p.filters.shift) setShift(p.filters.shift);
+    // A.9.98: o simulador era só estado da tela — fechava e o cenário sumia.
+    if (p.filters.simValues) {
+      setSimValues(p.filters.simValues);
+      setShowSimulator(true);
+    }
+    toast.success(`Filtro "${p.name}" aplicado`);
+  };
 
-  const { data, isLoading, downloadReport } = useOEE(parseInt(period), 30, oeeFilters);
-  const { losses, isLoading: lossesLoading } = useProductionLosses(undefined, lossFilters);
-
-  const applyPreset = (preset: any) => {
-    if (preset.filters.period) setPeriod(preset.filters.period);
-    if (preset.filters.machineId) setMachineId(preset.filters.machineId);
-    if (preset.filters.techniqueId) setTechniqueId(preset.filters.techniqueId);
-    if (preset.filters.shift) setShift(preset.filters.shift);
-    toast.success(`Filtro "${preset.name}" aplicado`);
+  // A.14.5: salvar/atualizar o preset pelo nome digitado.
+  const handleAtualizarPreset = () => {
+    const nome = presetName.trim();
+    if (!nome) return;
+    const existente = presets?.find(p => p.name === nome);
+    const filtros = showSimulator
+      ? { period, machineId, techniqueId, shift, simValues }
+      : { period, machineId, techniqueId, shift };
+    if (existente) {
+      updatePreset({ id: existente.id, name: nome, filters: filtros });
+    } else {
+      savePreset({ name: nome, filters: filtros });
+    }
+    setPresetName('');
   };
 
   const handleSavePreset = () => {
     if (!presetName) return;
     savePreset({
       name: presetName,
-      filters: { period, machineId, techniqueId, shift }
+      // O cenário do simulador só acompanha o preset se o simulador estiver aberto.
+      filters: showSimulator
+        ? { period, machineId, techniqueId, shift, simValues }
+        : { period, machineId, techniqueId, shift },
     });
     setPresetName('');
     toast.success('Preset salvo com sucesso');
   };
 
-  const handleShare = () => {
-    const params = new URLSearchParams({
-      period,
-      machineId,
-      techniqueId,
-      shift,
-      tab: activeTab
-    });
-    const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
-    navigator.clipboard.writeText(url);
-    toast.success('Link de compartilhamento copiado!', {
-      description: 'Todos os filtros atuais foram incluídos no link.'
-    });
-  };
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const p = params.get('period');
-    const m = params.get('machineId');
-    const t = params.get('techniqueId');
-    const s = params.get('shift');
-    const tab = params.get('tab');
-
-    if (p) setPeriod(p);
-    if (m) setMachineId(m);
-    if (t) setTechniqueId(t);
-    if (s) setShift(s);
-    if (tab) setActiveTab(tab);
-  }, []);
-
   const handleDownloadReport = useCallback(async (reportFormat: 'excel' | 'pdf' | 'csv') => {
     if (!data) return;
-    
-    if (reportFormat === 'csv') {
-      const csvData = data.byMachine.map(m => ({
-        'Máquina': m.machineName,
-        'Código': m.machineCode,
-        'Técnica': m.techniqueName,
-        'Disponibilidade (%)': m.availability,
-        'Performance (%)': m.performance,
-        'Qualidade (%)': m.quality,
-        'OEE (%)': m.oee,
-        'Gap vs Meta': (m.oee - 85).toFixed(1) + '%',
-        'Total Peças': m.totalPiecesProduced,
-        'Peças Boas': m.goodPieces,
-        'Perdas': m.lostPieces
-      }));
-      
-      const headers = Object.keys(csvData[0]).join(',');
-      const rows = csvData.map(row => Object.values(row).map(v => typeof v === 'string' ? `"${v}"` : v).join(','));
-      const csvContent = "data:text/csv;charset=utf-8," + [headers, ...rows].join('\n');
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
-      link.setAttribute("download", `fast_gravacoes_oee_${new Date().toISOString().slice(0,10)}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } else if (reportFormat === 'pdf') {
-      const { jsPDF } = await import('jspdf');
-      const { default: autoTable } = await import('jspdf-autotable');
-      const doc = new jsPDF();
-      
-      // Header and Logo simulation
-      doc.setFillColor(232, 93, 58); // Premium Orange
-      doc.rect(0, 0, 210, 40, 'F');
-      
-      doc.setFontSize(24);
-      doc.setTextColor(255);
-      doc.setFont("helvetica", "bold");
-      doc.text('FAST GRAVAÇÕES', 14, 25);
-      doc.setFontSize(10);
-      doc.text('GESTÃO DE GRAVAÇÃO - RELATÓRIO OEE', 14, 32);
-      
-      doc.setFontSize(16);
-      doc.setTextColor(40);
-      doc.text('Relatório Executivo de Performance', 14, 55);
-      
-      doc.setFontSize(10);
-      doc.setTextColor(100);
-      doc.text(`Período: Últimos ${period} dias`, 14, 65);
-      doc.text(`Filtros: Máquina: ${machineId === 'all' ? 'Todas' : machineId} | Técnica: ${techniqueId === 'all' ? 'Todas' : techniqueId} | Turno: ${shift === 'all' ? 'Todos' : shift}`, 14, 70);
-      doc.text(`Gerado em: ${format(new Date(), 'PPP', { locale: ptBR })}`, 14, 75);
-      
-      // Summary Box
-      doc.setDrawColor(230);
-      doc.setFillColor(248, 250, 252);
-      doc.roundedRect(14, 85, 180, 40, 3, 3, 'FD');
-      
-      doc.setFontSize(12);
-      doc.setTextColor(0);
-      doc.setFont("helvetica", "bold");
-      doc.text('RESUMO GERAL DO PERÍODO', 20, 95);
-      
-      doc.setFontSize(28);
-      doc.setTextColor(232, 93, 58);
-      doc.text(`${data.overallOEE.toFixed(1)}%`, 20, 115);
-      doc.setFontSize(10);
-      doc.setTextColor(100);
-      doc.text('OEE GLOBAL', 20, 120);
-      
-      doc.setFontSize(12);
-      doc.setTextColor(0);
-      doc.text(`${data.overallAvailability.toFixed(1)}%`, 70, 110);
-      doc.setFontSize(8);
-      doc.text('DISPONIBILIDADE', 70, 115);
-      
-      doc.setFontSize(12);
-      doc.text(`${data.overallPerformance.toFixed(1)}%`, 110, 110);
-      doc.setFontSize(8);
-      doc.text('PERFORMANCE', 110, 115);
-      
-      doc.setFontSize(12);
-      doc.text(`${data.overallQuality.toFixed(1)}%`, 150, 110);
-      doc.setFontSize(8);
-      doc.text('QUALIDADE', 150, 115);
 
-      const tableData = data.byMachine.map((m, idx) => [
-        idx + 1,
-        m.machineName,
-        m.techniqueName,
-        `${m.availability}%`,
-        `${m.performance}%`,
-        `${m.quality}%`,
-        `${m.oee}%`,
-        (m.oee - 85).toFixed(1) + '%',
-        m.lostPieces.toLocaleString()
-      ]);
-      
-      autoTable(doc, {
-        startY: 135,
-        head: [['#', 'Máquina', 'Técnica', 'Disp.', 'Perf.', 'Qual.', 'OEE', 'Gap', 'Perdas']],
-        body: tableData,
-        theme: 'striped',
-        headStyles: { 
-          fillColor: [232, 93, 58],
-          textColor: 255,
-          fontStyle: 'bold'
-        },
-        styles: { fontSize: 8, cellPadding: 3 },
-        columnStyles: {
-          6: { fontStyle: 'bold' },
-          7: { fontStyle: 'bold' }
-        }
-      });
-      
-      // Action Plan section
-      const finalY = (doc as any).lastAutoTable.finalY + 15;
-      if (finalY < 250) {
-        doc.setFontSize(14);
-        doc.setTextColor(232, 93, 58);
-        doc.text('Recomendações e Plano de Ação 10/10', 14, finalY);
-        
-        doc.setFontSize(9);
-        doc.setTextColor(100);
-        let actionY = finalY + 10;
-        
-        const recommendations = [];
-        if (data.overallAvailability < 85) recommendations.push('• Implementar técnicas SMED para redução de setup nos Studios Serigrafia.');
-        if (data.overallPerformance < 90) recommendations.push('• Calibrar velocidades nominais nos equipamentos de Gravação Laser.');
-        if (data.overallQuality < 98) recommendations.push('• Revisar protocolos de cura UV para evitar micro-fissuras em substratos plásticos.');
-        if (recommendations.length === 0) recommendations.push('• Performance de Classe Mundial atingida. Manter monitoramento preditivo autônomo.');
-
-        recommendations.forEach((rec, i) => {
-          doc.text(rec, 14, actionY + (i * 5));
-        });
+    try {
+      if (reportFormat === 'csv') {
+        exportOeeCsv(data);
+      } else if (reportFormat === 'pdf') {
+        await exportOeePdf(data, { period, machineId, techniqueId, shift });
+      } else {
+        await downloadReport(reportFormat);
       }
-
-      doc.save(`fast_gravacoes_oee_report_${new Date().toISOString().slice(0,10)}.pdf`);
-    } else {
-      downloadReport(reportFormat);
+      toast.success(t('common.reportExported', 'Relatório exportado com sucesso!'));
+    } catch (err) {
+      // A.14.22: antes o sucesso era anunciado mesmo quando nada era gerado.
+      toast.error(t('common.reportExportFailed', 'Não foi possível gerar o relatório.'), {
+        description: err instanceof Error ? err.message : undefined,
+      });
     }
-    toast.success(t('common.reportExported', 'Relatório exportado com sucesso!'));
   }, [data, downloadReport, t, period, machineId, techniqueId, shift]);
 
   // Activate OEE alerts - and optimize rendering
@@ -357,46 +302,76 @@ const OEEDashboard = memo(function OEEDashboard() {
     window.scrollTo(0, 0);
   }, []);
 
+  const machinesAtWorldClass = useMemo(() => data?.byMachine.filter(m => m.oee >= WORLD_CLASS_OEE).length ?? 0, [data?.byMachine]);
+  const machinesBelowTarget = useMemo(() => data?.byMachine.filter(m => m.oee < 65 && m.totalJobs > 0).length ?? 0, [data?.byMachine]);
+  const activeMachinesCount = useMemo(() => data?.byMachine.filter(m => m.totalJobs > 0).length ?? 0, [data?.byMachine]);
+  // Heatmap: os cartoes de "Residuos Evitados", "Otimizacao" e "Eficiencia
+  // Energetica" multiplicavam componentes do OEE por 100/1,2/0,9 e inventavam
+  // quilos e percentuais. Agora mostram a perda real de cada componente.
+  const perdas = useMemo(() => oeeLosses({
+    overallAvailability: data?.overallAvailability ?? 0,
+    overallPerformance: data?.overallPerformance ?? 0,
+    overallQuality: data?.overallQuality ?? 0,
+    availabilityLosses: data?.availabilityLosses,
+    performanceLosses: data?.performanceLosses,
+    qualityLosses: data?.qualityLosses,
+  }), [data]);
+  const maiorPerda = largestLoss(perdas);
+
+  // Etapa 267: falha de leitura caía no bloco de "sem dado", escondendo o erro de rede.
+  if (oeeError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o OEE"
+            description="A leitura das ordens de serviço ou das máquinas falhou, então a eficiência exibida não representaria a produção real. Nada foi alterado: recarregue a página para tentar de novo."
+            action={{ label: "Recarregar", onClick: () => window.location.reload(), icon: <RefreshCw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
   if (isLoading) {
-    return <KPIPageSkeleton />;
+    return (
+      <MainLayout>
+        <KPIPageSkeleton />
+      </MainLayout>
+    );
   }
 
   if (!data) {
     return (
-      <div className="p-6">
-        <Card>
-          <CardContent className="py-12 text-center text-muted-foreground">
-            <AlertTriangle className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
-            <p>{t('oee.loadingError', 'Não foi possível carregar os dados de OEE.')}</p>
-          </CardContent>
-        </Card>
-      </div>
+      <MainLayout>
+        <div className="p-6">
+          <Card>
+            <CardContent className="py-12 text-center text-muted-foreground">
+              <AlertTriangle className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
+              <p>{t('oee.loadingError', 'Não foi possível carregar os dados de OEE.')}</p>
+            </CardContent>
+          </Card>
+        </div>
+      </MainLayout>
     );
   }
 
-  const machinesAtWorldClass = useMemo(() => data.byMachine.filter(m => m.oee >= WORLD_CLASS_OEE).length, [data.byMachine]);
-  const machinesBelowTarget = useMemo(() => data.byMachine.filter(m => m.oee < 65 && m.totalJobs > 0).length, [data.byMachine]);
-
   return (
+    <MainLayout>
       <div className="p-6 space-y-6">
-        <Helmet>
-          <title>OEE Dashboard | FAST GRAVAÇÕES</title>
-          <meta name="description" content="Análise de Eficiência Global dos Equipamentos (OEE) e indicadores de performance industrial." />
-        </Helmet>
-
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative">
           <div className="absolute -top-10 -left-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl -z-10" />
           <div className="flex flex-col">
             <div className="flex items-center gap-2 mb-1">
-               <Badge className="bg-primary text-primary-foreground border-none text-[8px] font-black uppercase tracking-tighter px-1.5 py-0 h-4">Industrial Intelligence</Badge>
+               <Badge className="bg-primary/20 text-foreground border-primary/30 text-[11px] font-black uppercase tracking-tighter px-1.5 py-0 h-4">Industrial Intelligence</Badge>
                <div className="h-px w-12 bg-primary/20" />
             </div>
-            <h1 className="text-2xl md:text-4xl font-black font-display flex items-center gap-3 tracking-tighter">
-              <span className="text-primary italic">FAST</span> GRAVAÇÕES
+            <h1 className="text-display-lg flex items-center gap-3 tracking-tighter">
+              <span className="text-primary italic">FAST</span> GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
             </h1>
             <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1 opacity-70">
-              Sistema Global de Eficiência Studio 10/10
+              QUALIDADE + VELOCIDADE
             </p>
           </div>
 
@@ -407,6 +382,7 @@ const OEEDashboard = memo(function OEEDashboard() {
             <Button 
               variant="outline" 
               size="sm" 
+              aria-label="Compartilhar dashboard"
               onClick={handleShare}
               className="flex gap-2 border-primary/20 hover:bg-primary/5 active:scale-95 transition-transform"
             >
@@ -416,14 +392,14 @@ const OEEDashboard = memo(function OEEDashboard() {
 
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" size="sm" className="flex gap-2 border-primary/20 hover:bg-primary/5 active:scale-95 transition-transform">
+                <Button variant="outline" size="sm" aria-label="Presets de filtros" className="flex gap-2 border-primary/20 hover:bg-primary/5 active:scale-95 transition-transform">
                   <Bookmark className="h-4 w-4" />
                   <span className="hidden sm:inline">Presets</span>
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-80 p-4">
                 <div className="space-y-4">
-                  <h4 className="font-bold text-sm">Presets do Dashboard</h4>
+                  <h2 className="font-bold text-sm">Presets do Dashboard</h2>
                   <div className="flex gap-2">
                     <Input 
                       placeholder="Nome do preset..." 
@@ -431,31 +407,22 @@ const OEEDashboard = memo(function OEEDashboard() {
                       onChange={(e) => setPresetName(e.target.value)}
                       className="h-8 text-xs"
                     />
-                    <Button size="sm" onClick={handleSavePreset} className="h-8 px-3">
+                    <Button size="sm" aria-label="Salvar preset" onClick={handleSavePreset} className="h-8 px-3">
                       <Save className="h-3 w-3" />
                     </Button>
+                    {/* A.14.5: sobrescreve o preset pelo nome informado com o recorte atual. */}
+                    <Button size="sm" variant="outline" aria-label="Atualizar preset com os filtros atuais" onClick={handleAtualizarPreset} className="h-8 px-3">
+                      <RefreshCw className="h-3 w-3" />
+                    </Button>
                   </div>
-                  <div className="space-y-2 max-h-40 overflow-auto">
-                    {presets && presets.length === 0 ? (
-                      <p className="text-[10px] text-muted-foreground text-center py-4 italic">Nenhum preset salvo</p>
-                    ) : (
-                      presets?.map((preset) => (
-                        <div key={preset.id} className="flex items-center justify-between p-2 rounded-md bg-muted/50 hover:bg-muted transition-colors">
-                          <span className="text-xs font-medium truncate flex-1 cursor-pointer" onClick={() => applyPreset(preset)}>{preset.name}</span>
-                          <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive" onClick={() => deletePreset(preset.id)}>
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      ))
-                    )}
-                  </div>
+                  <PresetsSalvos presets={presets} onApply={applyPreset} onDelete={deletePreset} onRename={(id, name) => updatePreset({ id, name })} />
                 </div>
               </PopoverContent>
             </Popover>
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="flex gap-2 border-primary/20 hover:bg-primary/5 active:scale-95 transition-transform">
+                <Button variant="outline" size="sm" aria-label={t('common.export', 'Exportar')} className="flex gap-2 border-primary/20 hover:bg-primary/5 active:scale-95 transition-transform">
                   <FileDown className="h-4 w-4" />
                   <span className="hidden sm:inline">{t('common.export', 'Exportar')}</span>
                 </Button>
@@ -474,7 +441,7 @@ const OEEDashboard = memo(function OEEDashboard() {
             </DropdownMenu>
 
             <Select value={period} onValueChange={setPeriod}>
-              <SelectTrigger className="w-[100px] sm:w-28 md:w-36 glass-card border-primary/20">
+              <SelectTrigger aria-label={t('common.period', 'Período')} className="w-[100px] sm:w-28 md:w-36 glass-card border-primary/20">
                 <SelectValue placeholder={t('common.period', 'Período')} />
               </SelectTrigger>
               <SelectContent>
@@ -489,7 +456,7 @@ const OEEDashboard = memo(function OEEDashboard() {
             </Select>
 
             <Select value={studioId} onValueChange={setStudioId}>
-              <SelectTrigger className="w-[120px] sm:w-36 md:w-52 glass-card border-primary/20">
+              <SelectTrigger aria-label="Studio" className="w-[120px] sm:w-36 md:w-52 glass-card border-primary/20">
                 <SelectValue placeholder="Studio" />
               </SelectTrigger>
               <SelectContent>
@@ -500,7 +467,7 @@ const OEEDashboard = memo(function OEEDashboard() {
             </Select>
 
             <Select value={techniqueId} onValueChange={setTechniqueId}>
-              <SelectTrigger className="w-[110px] sm:w-32 md:w-44 glass-card border-primary/20">
+              <SelectTrigger aria-label={t('common.technique', 'Técnica')} className="w-[110px] sm:w-32 md:w-44 glass-card border-primary/20">
                 <SelectValue placeholder={t('common.technique', 'Técnica')} />
               </SelectTrigger>
               <SelectContent>
@@ -518,7 +485,7 @@ const OEEDashboard = memo(function OEEDashboard() {
             </Select>
 
             <Select value={machineId} onValueChange={setMachineId}>
-              <SelectTrigger className="w-[110px] sm:w-32 md:w-44 glass-card border-primary/20">
+              <SelectTrigger aria-label={t('common.machine', 'Máquina')} className="w-[110px] sm:w-32 md:w-44 glass-card border-primary/20">
                 <SelectValue placeholder={t('common.machine', 'Máquina')} />
               </SelectTrigger>
               <SelectContent>
@@ -532,7 +499,7 @@ const OEEDashboard = memo(function OEEDashboard() {
             </Select>
 
             <Select value={shift} onValueChange={setShift}>
-              <SelectTrigger className="w-[100px] sm:w-28 md:w-36 glass-card border-primary/20">
+              <SelectTrigger aria-label="Turno" className="w-[100px] sm:w-28 md:w-36 glass-card border-primary/20">
                 <SelectValue placeholder="Turno" />
               </SelectTrigger>
               <SelectContent>
@@ -554,27 +521,29 @@ const OEEDashboard = memo(function OEEDashboard() {
           <CardContent className="py-6 flex flex-col md:flex-row items-center gap-6">
             <div className="flex-1 space-y-2">
               <div className="flex items-center gap-2">
-                 <Badge className="bg-primary/20 text-primary border-primary/30 animate-pulse uppercase text-[10px] font-black">Studio Intelligence 10/10</Badge>
-                 <h2 className="text-xl font-bold tracking-tight">Análise Preditiva FAST - {data.overallOEE.toFixed(1)}%</h2>
+                 <Badge className="bg-primary/20 text-primary border-primary/30 animate-pulse uppercase text-[10px] font-black">Studio Intelligence</Badge>
+                 <h2 className="text-xl font-bold tracking-tight">Análise Preditiva FAST - {data.hasOEEData ? `${data.overallOEE.toFixed(1)}%` : '—'}</h2>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                {data.overallOEE >= 85 
-                  ? "Sua operação atingiu o nível de excelência industrial. A sincronia entre Studios e Materiais está otimizada." 
-                  : `Detectamos gargalos no Studio ${data.byStudio[0]?.studioName || 'Principal'}. A performance com ${data.byMaterial[0]?.material || 'materiais variados'} pode ser melhorada em ${(85 - data.overallOEE).toFixed(1)}% para atingir a meta global.`}
+                {!data.hasOEEData
+                  ? "Sem jobs finalizados neste período — configure um intervalo com produção concluída para ver a análise preditiva."
+                  : data.overallOEE >= 85
+                    ? "Sua operação atingiu o nível de excelência industrial. A sincronia entre Studios e Materiais está otimizada."
+                    : `Detectamos gargalos no Studio ${data.byStudio[0]?.studioName || 'Principal'}. A performance com ${data.byMaterial[0]?.material || 'materiais variados'} pode ser melhorada em ${(85 - data.overallOEE).toFixed(1)}% para atingir a meta global.`}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3 bg-background/40 p-4 rounded-2xl border border-border/50 backdrop-blur-sm">
               <div className="text-center px-4 border-r border-border/50">
-                 <p className="text-2xl font-black text-primary">{data.overallAvailability.toFixed(0)}%</p>
+                 <p className="text-2xl font-black text-primary">{data.hasOEEData ? `${data.overallAvailability.toFixed(0)}%` : '—'}</p>
                  <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('oee.availabilityShort', 'Disponib.')}</p>
               </div>
               <div className="text-center px-4 border-r border-border/50">
-                 <p className="text-2xl font-black text-indicator-info">{data.overallPerformance.toFixed(0)}%</p>
+                 <p className="text-2xl font-black text-indicator-info">{data.hasOEEData ? `${data.overallPerformance.toFixed(0)}%` : '—'}</p>
                  <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('oee.performanceShort', 'Perform.')}</p>
               </div>
               <div className="text-center px-4">
-                 <p className="text-2xl font-black text-accent-purple">{data.overallQuality.toFixed(0)}%</p>
+                 <p className="text-2xl font-black text-accent-purple">{data.hasOEEData ? `${data.overallQuality.toFixed(0)}%` : '—'}</p>
                  <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('common.quality', 'Qualidade')}</p>
               </div>
             </div>
@@ -583,19 +552,38 @@ const OEEDashboard = memo(function OEEDashboard() {
         
         {/* Predictive Maintenance & Health Insights */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
-            <PredictiveAlerts alerts={data.maintenanceAlerts} />
-          </Suspense>
-          <Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
+          <SectionErrorBoundary compact><Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
+            <PredictiveAlerts
+              alerts={data.maintenanceAlerts}
+              onScheduleMaintenance={(machineId, machineName) => setScheduleMachine({ id: machineId, name: machineName })}
+              onDismiss={(machineId, message) => {
+                const pending = tpmAlerts.filter(
+                  (a) => a.machine_id === machineId && !a.is_resolved && a.message === message,
+                );
+                if (pending.length === 0) {
+                  toast.info('Este alerta preditivo ainda não foi registrado em Manutenção', {
+                    description: 'Abra a tela de Manutenção para dispensá-lo depois de gerar os alertas.',
+                  });
+                  return;
+                }
+                pending.forEach((alert) => tpmResolveAlert.mutate(alert.id));
+              }}
+              isDismissing={(machineId, message) =>
+                tpmResolveAlert.isPending &&
+                tpmAlerts.some((a) => a.machine_id === machineId && !a.is_resolved && a.message === message)
+              }
+            />
+          </Suspense></SectionErrorBoundary>
+          <SectionErrorBoundary compact><Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
             <OEERecommendations data={data} />
-          </Suspense>
+          </Suspense></SectionErrorBoundary>
         </div>
 
         <div className="flex flex-col lg:flex-row gap-4">
           <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
             <Card className="border-l-4 border-l-indicator-info bg-indicator-info/10">
               <CardHeader className="p-4 pb-0">
-                <Badge variant="outline" className="text-[9px] font-black uppercase border-indicator-info/30 text-indicator-info">Hyper 10/10</Badge>
+                <Badge variant="outline" className="text-[11px] font-black uppercase border-indicator-info/30 text-indicator-info">Insights</Badge>
               </CardHeader>
               <CardContent className="p-4 pt-2 flex gap-4">
                 <div className="h-10 w-10 rounded-full bg-indicator-info/20 flex items-center justify-center shrink-0">
@@ -635,10 +623,10 @@ const OEEDashboard = memo(function OEEDashboard() {
                 <div className="flex-1 min-w-0">
                   <h3 className="font-bold text-sm truncate">Audit & Simulação</h3>
                   <div className="flex gap-2 mt-2">
-                    <Button variant="outline" size="sm" onClick={() => { setShowAudit(!showAudit); haptic('light'); }} className="h-7 text-[9px] font-black uppercase border-indicator-info/20 hover:bg-indicator-info/10 flex-1">
+                    <Button variant="outline" size="sm" onClick={() => { setShowAudit(!showAudit); haptic('light'); }} className="h-7 text-[11px] font-black uppercase border-indicator-info/20 hover:bg-indicator-info/10 flex-1">
                       {showAudit ? 'Fechar Audit' : 'Audit OEE'}
                     </Button>
-                    <Button variant="outline" size="sm" onClick={() => { setShowSimulator(!showSimulator); haptic('light'); }} className="h-7 text-[9px] font-black uppercase border-indicator-info/20 hover:bg-indicator-info/10 flex-1">
+                    <Button variant="outline" size="sm" onClick={() => { setShowSimulator(!showSimulator); haptic('light'); }} className="h-7 text-[11px] font-black uppercase border-indicator-info/20 hover:bg-indicator-info/10 flex-1">
                       {showSimulator ? 'Fechar Sim' : 'Simular'}
                     </Button>
                   </div>
@@ -646,287 +634,21 @@ const OEEDashboard = memo(function OEEDashboard() {
               </CardContent>
             </Card>
 
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Card className="border-l-4 border-l-accent-purple bg-accent-purple/5 transition-all hover:bg-accent-purple/10 cursor-help group">
-                    <CardContent className="p-4 flex gap-4">
-                      <div className="h-10 w-10 rounded-full bg-accent-purple/10 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                        <TrendingUp className="h-5 w-5 text-accent-purple" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-bold text-sm truncate">Benchmark Industrial</h3>
-                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                          OEE Geral: <span className="font-bold text-accent-purple">{data.overallOEE.toFixed(1)}%</span> vs Meta: 85.0%
-                        </p>
-                        <div className="mt-2 flex items-center gap-1 text-[9px] font-black text-accent-purple/70 uppercase">
-                          <Info className="h-3 w-3" /> Ver composição
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </TooltipTrigger>
-                <TooltipContent className="w-80 p-4 bg-black/95 border-primary/20 backdrop-blur-xl shadow-2xl" side="bottom">
-                  <div className="space-y-4">
-                    <div className="border-b border-white/10 pb-2">
-                      <p className="text-xs font-black uppercase text-primary tracking-widest mb-1">Fórmula OEE Industrial</p>
-                      <p className="text-[10px] text-muted-foreground leading-relaxed">
-                        O OEE é a multiplicação dos 3 fatores abaixo. Se um deles cai, o resultado global é severamente impactado.
-                      </p>
-                    </div>
-                    
-                    <div className="space-y-3">
-                      <div className="flex justify-between items-start gap-4">
-                        <div>
-                          <p className="text-[10px] font-bold text-white uppercase">Disponibilidade ({data.overallAvailability.toFixed(1)}%)</p>
-                          <p className="text-[9px] text-muted-foreground">Gap vs Meta (90%): <span className={cn(data.overallAvailability >= 90 ? "text-success" : "text-destructive")}>{(data.overallAvailability - 90).toFixed(1)}%</span></p>
-                        </div>
-                        <div className={cn("px-1.5 py-0.5 rounded text-[8px] font-black", data.overallAvailability < 90 ? "bg-destructive/20 text-destructive" : "bg-success/20 text-success")}>
-                          {data.overallAvailability < 90 ? "PUXA PARA BAIXO" : "DENTRO DA META"}
-                        </div>
-                      </div>
-
-                      <div className="flex justify-between items-start gap-4">
-                        <div>
-                          <p className="text-[10px] font-bold text-white uppercase">Performance ({data.overallPerformance.toFixed(1)}%)</p>
-                          <p className="text-[9px] text-muted-foreground">Gap vs Meta (95%): <span className={cn(data.overallPerformance >= 95 ? "text-success" : "text-destructive")}>{(data.overallPerformance - 95).toFixed(1)}%</span></p>
-                        </div>
-                        <div className={cn("px-1.5 py-0.5 rounded text-[8px] font-black", data.overallPerformance < 95 ? "bg-destructive/20 text-destructive" : "bg-success/20 text-success")}>
-                          {data.overallPerformance < 95 ? "PUXA PARA BAIXO" : "DENTRO DA META"}
-                        </div>
-                      </div>
-
-                      <div className="flex justify-between items-start gap-4">
-                        <div>
-                          <p className="text-[10px] font-bold text-white uppercase">Qualidade ({data.overallQuality.toFixed(1)}%)</p>
-                          <p className="text-[9px] text-muted-foreground">Gap vs Meta (99%): <span className={cn(data.overallQuality >= 99 ? "text-success" : "text-destructive")}>{(data.overallQuality - 99).toFixed(1)}%</span></p>
-                        </div>
-                        <div className={cn("px-1.5 py-0.5 rounded text-[8px] font-black", data.overallQuality < 99 ? "bg-destructive/20 text-destructive" : "bg-success/20 text-success")}>
-                          {data.overallQuality < 99 ? "PUXA PARA BAIXO" : "DENTRO DA META"}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="bg-primary/10 p-2 rounded border border-primary/20">
-                      <p className="text-[9px] font-bold text-primary uppercase text-center">
-                        {data.overallOEE < 85 
-                          ? `Foco sugerido: Reduzir perdas de ${[
-                              {n: 'Disponibilidade', v: data.overallAvailability, m: 90},
-                              {n: 'Performance', v: data.overallPerformance, m: 95},
-                              {n: 'Qualidade', v: data.overallQuality, m: 99}
-                            ].sort((a,b) => (a.v - a.m) - (b.v - b.m))[0].n}`
-                          : "Status: Operação de Classe Mundial"}
-                      </p>
-                    </div>
-                  </div>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <OEEBenchmarkTooltip data={data} />
           </div>
         </div>
 
         {showAudit && (
-          <Card className="border-indicator-info/20 bg-muted/20 animate-in slide-in-from-top-4 duration-300">
-            <CardHeader className="pb-2 border-b border-border/10">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
-                  <Calculator className="h-4 w-4 text-indicator-info" />
-                  Auditoria de Memória de Cálculo & Benchmarking
-                </CardTitle>
-                
-                <div className="flex items-center gap-2 bg-background/50 p-1 rounded-lg border border-border/50">
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase px-2">Setor:</span>
-                  <Select value={industryBenchmark} onValueChange={setIndustryBenchmark}>
-                    <SelectTrigger className="h-7 w-40 text-[10px] font-bold border-none bg-transparent">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Object.entries(INDUSTRY_BENCHMARKS).map(([id, b]) => (
-                        <SelectItem key={id} value={id} className="text-[10px] font-medium">{b.label} ({b.target}%)</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="p-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="space-y-4">
-                  <div className="bg-background/50 p-4 rounded-xl border border-border/50">
-                    <p className="text-[10px] font-black text-primary uppercase mb-2">Fórmula Disponibilidade</p>
-                    <p className="text-xs font-mono mb-2">(Tempo Operação / Tempo Planejado) * 100</p>
-                    <div className="flex justify-between items-end mt-4">
-                      <div>
-                        <p className="text-[10px] text-muted-foreground uppercase">Real / Alvo</p>
-                        <p className="text-sm font-bold">{data.byMachine.reduce((s, m) => s + m.actualOperatingMinutes, 0)} / {data.byMachine.reduce((s, m) => s + m.plannedProductionMinutes, 0)} min</p>
-                      </div>
-                      <p className="text-xl font-black text-primary">{data.overallAvailability.toFixed(1)}%</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="bg-background/50 p-4 rounded-xl border border-border/50">
-                    <p className="text-[10px] font-black text-indicator-info uppercase mb-2">Fórmula Performance</p>
-                    <p className="text-xs font-mono mb-2">(Tempo Ideal / Tempo Real) * 100</p>
-                    <div className="flex justify-between items-end mt-4">
-                      <div>
-                        <p className="text-[10px] text-muted-foreground uppercase">Ideal / Real</p>
-                        <p className="text-sm font-bold">{data.byMachine.reduce((s, m) => s + m.idealCycleMinutes, 0)} / {data.byMachine.reduce((s, m) => s + m.actualOperatingMinutes, 0)} min</p>
-                      </div>
-                      <p className="text-xl font-black text-indicator-info">{data.overallPerformance.toFixed(1)}%</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="bg-background/50 p-4 rounded-xl border border-border/50">
-                    <p className="text-[10px] font-black text-accent-purple uppercase mb-2">Fórmula Qualidade</p>
-                    <p className="text-xs font-mono mb-2">(Peças Boas / Peças Produzidas) * 100</p>
-                    <div className="flex justify-between items-end mt-4">
-                      <div>
-                        <p className="text-[10px] text-muted-foreground uppercase">Boas / Total</p>
-                        <p className="text-sm font-bold">{data.byMachine.reduce((s, m) => s + m.goodPieces, 0)} / {data.byMachine.reduce((s, m) => s + m.totalPiecesProduced, 0)} pcs</p>
-                      </div>
-                      <p className="text-xl font-black text-accent-purple">{data.overallQuality.toFixed(1)}%</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
-                <div className="p-4 bg-black/40 rounded-xl border border-primary/20 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <Badge className="bg-primary/20 text-primary border-primary/30">OEE FINAL</Badge>
-                    <p className="text-xs font-medium text-muted-foreground">O OEE é o produto dos três indicadores acima (Disp x Perf x Qual)</p>
-                  </div>
-                  <p className="text-2xl font-black text-primary">{data.overallOEE.toFixed(1)}%</p>
-                </div>
-
-                <div className={cn(
-                  "p-4 rounded-xl border flex items-center justify-between",
-                  data.overallOEE >= currentBenchmark.target 
-                    ? "bg-success/5 border-success/20" 
-                    : "bg-destructive/5 border-destructive/20"
-                )}>
-                  <div className="flex items-center gap-3">
-                    <div className={cn(
-                      "p-2 rounded-lg",
-                      data.overallOEE >= currentBenchmark.target ? "bg-success/20 text-success" : "bg-destructive/20 text-destructive"
-                    )}>
-                      {data.overallOEE >= currentBenchmark.target ? <Award className="h-5 w-5" /> : <AlertTriangle className="h-5 w-5" />}
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Performance vs Benchmark</p>
-                      <p className="text-xs font-medium">{currentBenchmark.label}: {currentBenchmark.target}%</p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className={cn(
-                      "text-xl font-black",
-                      data.overallOEE >= currentBenchmark.target ? "text-success" : "text-destructive"
-                    )}>
-                      {(data.overallOEE - currentBenchmark.target).toFixed(1)}%
-                    </p>
-                    <p className="text-[9px] font-bold uppercase text-muted-foreground">{data.overallOEE >= currentBenchmark.target ? 'Acima da Média' : 'Abaixo da Média'}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-8 space-y-6">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-center text-primary/60">Detalhamento por Unidade</p>
-                <Suspense fallback={<div className="h-48 animate-pulse bg-muted rounded-xl" />}>
-                  {machineId !== 'all' ? (
-                    <OEECalculationAudit 
-                      machine={data.byMachine.find(m => m.machineId === machineId)!} 
-                    />
-                  ) : (
-                    <OEECalculationAudit 
-                      machine={{
-                        machineId: 'overall',
-                        machineName: 'Consolidado Global FAST',
-                        machineCode: 'GLOBAL',
-                        techniqueId: 'all',
-                        techniqueName: 'Múltiplas',
-                        techniqueColor: 'hsl(var(--primary))',
-                        availability: data.overallAvailability,
-                        performance: data.overallPerformance,
-                        quality: data.overallQuality,
-                        oee: data.overallOEE,
-                        plannedProductionMinutes: data.byMachine.reduce((s, m) => s + m.plannedProductionMinutes, 0),
-                        actualOperatingMinutes: data.byMachine.reduce((s, m) => s + m.actualOperatingMinutes, 0),
-                        idealCycleMinutes: data.byMachine.reduce((s, m) => s + m.idealCycleMinutes, 0),
-                        actualCycleMinutes: data.byMachine.reduce((s, m) => s + m.actualOperatingMinutes, 0),
-                        totalPiecesProduced: data.byMachine.reduce((s, m) => s + m.totalPiecesProduced, 0),
-                        goodPieces: data.byMachine.reduce((s, m) => s + m.goodPieces, 0),
-                        lostPieces: data.byMachine.reduce((s, m) => s + m.lostPieces, 0),
-                        totalJobs: data.byMachine.reduce((s, m) => s + m.totalJobs, 0),
-                        completedJobs: data.byMachine.reduce((s, m) => s + m.completedJobs, 0),
-                        oeeClass: 'excellent'
-                      }} 
-                    />
-                  )}
-                </Suspense>
-              </div>
-
-              <div className="mt-4 p-4 rounded-lg bg-muted/30 border border-border/50">
-                <p className="text-[11px] text-muted-foreground leading-relaxed italic">
-                   <strong>Nota sobre Benchmark:</strong> {currentBenchmark.desc} Estes valores servem como referência setorial para o seu processo de melhoria contínua.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+          <OEEAuditPanel data={data} machineId={machineId} industryBenchmark={industryBenchmark} onBenchmarkChange={setIndustryBenchmark} currentBenchmark={currentBenchmark} />
         )}
 
         {showSimulator && (
-          <Card className="border-primary/20 bg-muted/20 animate-in slide-in-from-top-4 duration-300">
-            <CardContent className="p-6">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="space-y-6">
-                  <div className="space-y-3">
-                    <div className="flex justify-between">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('oee.availability', 'Disponibilidade')}</Label>
-                      <span className="text-xs font-black">{simValues.availability}%</span>
-                    </div>
-                    <Slider value={[simValues.availability]} max={100} step={1} onValueChange={([v]) => setSimValues({...simValues, availability: v})} />
-                  </div>
-                  <div className="space-y-3">
-                    <div className="flex justify-between">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('common.performance', 'Performance')}</Label>
-                      <span className="text-xs font-black">{simValues.performance}%</span>
-                    </div>
-                    <Slider value={[simValues.performance]} max={100} step={1} onValueChange={([v]) => setSimValues({...simValues, performance: v})} />
-                  </div>
-                  <div className="space-y-3">
-                    <div className="flex justify-between">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('common.quality', 'Qualidade')}</Label>
-                      <span className="text-xs font-black">{simValues.quality}%</span>
-                    </div>
-                    <Slider value={[simValues.quality]} max={100} step={1} onValueChange={([v]) => setSimValues({...simValues, quality: v})} />
-                  </div>
-                </div>
-
-                <div className="lg:col-span-2 flex flex-col md:flex-row items-center justify-around gap-6 bg-background/50 rounded-2xl p-6 border border-border/50">
-                   <div className="text-center">
-                      <p className="text-xs font-bold text-muted-foreground uppercase mb-2">{t('oee.currentOEE', 'OEE Atual')}</p>
-                      <p className="text-5xl font-black text-muted-foreground/50">{data.overallOEE.toFixed(1)}%</p>
-                   </div>
-                   <ArrowRight className="h-8 w-8 text-muted-foreground/30 hidden md:block" />
-                   <div className="text-center">
-                      <p className="text-xs font-bold text-primary uppercase mb-2">{t('oee.projectedOEE', 'OEE Projetado')}</p>
-                      <p className="text-6xl font-black text-primary">
-                        {((simValues.availability/100) * (simValues.performance/100) * (simValues.quality/100) * 100).toFixed(1)}%
-                      </p>
-                   </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <OEESimulatorPanel simValues={simValues} onSimValuesChange={setSimValues} overallOEE={data.overallOEE} />
         )}
 
-        <Suspense fallback={<ChartSkeleton />}>
-          <HyperInsights />
-        </Suspense>
+        <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
+          <HyperInsights data={data} />
+        </Suspense></SectionErrorBoundary>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="bg-background/50 border border-primary/20 p-1 flex-wrap h-auto">
@@ -945,351 +667,100 @@ const OEEDashboard = memo(function OEEDashboard() {
             <TabsTrigger value="heatmap" className="gap-2 text-xs font-bold uppercase tracking-tight">
               <BarChart3 className="h-4 w-4" /> Produtividade
             </TabsTrigger>
+            <TabsTrigger value="downtime" className="gap-2 text-xs font-bold uppercase tracking-tight">
+              Paradas
+            </TabsTrigger>
             <TabsTrigger value="shifts" className="gap-2 text-xs font-bold uppercase tracking-tight">
               <Clock className="h-4 w-4" /> Comparativo de Turnos
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6 focus-visible:outline-none outline-none">
-            <Suspense fallback={<ChartSkeleton />}>
-              <StudioHealthMonitor studios={data.byStudio.filter(s => s.maintenanceStatus !== 'optimal') || []} />
-            </Suspense>
-
-
-            <Suspense fallback={<div className="h-48 animate-pulse bg-muted rounded-xl" />}>
-              <StudioEfficiencyGrid studios={data.byStudio || []} />
-            </Suspense>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <OEEGaugeCard 
-                title={t('oee.generalOEE', 'OEE Geral')} 
-                value={data.overallOEE} 
-                icon={<Target className="h-4 w-4" />} 
-                benchmark={currentBenchmark.target} 
-                variant="glass" 
-                trend={data.comparison ? data.overallOEE - data.comparison.previousOEE : undefined}
-                description="Eficiência global consolidada de todos os Studios e Máquinas."
-              />
-              <OEEGaugeCard 
-                title={t('oee.availability', 'Disponibilidade')} 
-                value={data.overallAvailability} 
-                icon={<Clock className="h-4 w-4" />} 
-                benchmark={90} 
-                variant="glass" 
-                trend={data.comparison ? data.overallAvailability - data.comparison.previousAvailability : undefined}
-                description="Tempo real de operação vs tempo planejado de produção."
-              />
-              <OEEGaugeCard 
-                title={t('common.performance', 'Performance')} 
-                value={data.overallPerformance} 
-                icon={<Zap className="h-4 w-4" />} 
-                benchmark={95} 
-                variant="glass" 
-                trend={data.comparison ? data.overallPerformance - data.comparison.previousPerformance : undefined}
-                description="Velocidade de produção vs capacidade nominal dos equipamentos."
-              />
-              <OEEGaugeCard 
-                title={t('common.quality', 'Qualidade')} 
-                value={data.overallQuality} 
-                icon={<ShieldCheck className="h-4 w-4" />} 
-                benchmark={99} 
-                variant="glass" 
-                trend={data.comparison ? data.overallQuality - data.comparison.previousQuality : undefined}
-                description="Índice de peças sem defeito (First Pass Yield) da FAST."
-              />
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-               <div className="lg:col-span-2 space-y-6">
-                 <Suspense fallback={<ChartSkeleton />}>
-                    <OEETrendChart data={data.trendData} worldClassBenchmark={data.worldClassBenchmark} />
-                 </Suspense>
-                 
-                 <Suspense fallback={<ChartSkeleton />}>
-                    <OEEHeatmap data={data.heatmapData.length > 0 ? data.heatmapData : data.byMachine.map(m => ({
-                      machineId: m.machineId,
-                      machineName: m.machineName,
-                      data: data.trendData
-                    }))} />
-                 </Suspense>
-               </div>
-               
-               <div className="space-y-6">
-                 <Card className="border-primary/20 bg-muted/5">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                        <AlertTriangle className="h-3 w-3 text-destructive" />
-                        Alertas de Eficiência
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      {data.maintenanceAlerts.map((alert, idx) => (
-                        <div key={idx} className="p-3 rounded-lg bg-background/50 border border-border/50 group hover:border-primary/20 transition-all">
-                          <div className="flex justify-between items-start mb-1">
-                            <span className="text-[10px] font-black uppercase text-primary">{alert.machineName}</span>
-                            <Badge variant={alert.severity === 'high' ? 'destructive' : 'outline'} className="text-[8px] h-4">
-                              {alert.severity.toUpperCase()}
-                            </Badge>
-                          </div>
-                          <p className="text-xs font-medium leading-tight mb-2">{alert.message}</p>
-                          <div className="flex items-center gap-2">
-                             <div className="flex items-center gap-1 text-[9px] font-bold text-destructive">
-                               <TrendingDown className="h-2.5 w-2.5" />
-                               {alert.trend}%
-                             </div>
-                             <span className="text-[9px] text-muted-foreground uppercase font-black tracking-tighter">Impacto em {alert.type}</span>
-                          </div>
-                        </div>
-                      ))}
-                      {data.maintenanceAlerts.length === 0 && (
-                        <div className="py-8 text-center">
-                          <CheckCircle2 className="h-8 w-8 text-success/20 mx-auto mb-2" />
-                          <p className="text-xs text-muted-foreground font-bold">Sem alertas críticos no momento</p>
-                        </div>
-                      )}
-                    </CardContent>
-                 </Card>
-
-                 <Card className="border-primary/20 bg-muted/5">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                        <Target className="h-3 w-3 text-primary" />
-                        Gaps de Classe Mundial
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-[10px] font-black uppercase">
-                          <span>Perda Disponibilidade</span>
-                          <span className="text-destructive">{data.availabilityLosses.toFixed(1)}%</span>
-                        </div>
-                        <Progress value={data.availabilityLosses} className="h-1 bg-muted/50" variant="destructive" />
-                      </div>
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-[10px] font-black uppercase">
-                          <span>Perda Performance</span>
-                          <span className="text-indicator-warning">{data.performanceLosses.toFixed(1)}%</span>
-                        </div>
-                        <Progress value={data.performanceLosses} className="h-1 bg-muted/50" variant="warning" />
-                      </div>
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-[10px] font-black uppercase">
-                          <span>Perda Qualidade</span>
-                          <span className="text-accent-purple">{data.qualityLosses.toFixed(1)}%</span>
-                        </div>
-                        <Progress value={data.qualityLosses} className="h-1 bg-muted/50" variant="default" />
-                      </div>
-                    </CardContent>
-                 </Card>
-               </div>
-            </div>
-
-            <Suspense fallback={<ChartSkeleton />}>
-               <OEERecommendations data={data} />
-            </Suspense>
-
-
+            <OEEOverviewTab data={data} machineId={machineId} currentBenchmark={currentBenchmark} />
           </TabsContent>
 
           <TabsContent value="studios" className="space-y-6 focus-visible:outline-none outline-none">
-            <Suspense fallback={<ChartSkeleton />}>
-              <StudioHealthMonitor studios={data.byStudio || []} />
-            </Suspense>
-            <Suspense fallback={<ChartSkeleton />}>
-              <StudioEfficiencyGrid studios={data.byStudio || []} />
-            </Suspense>
-
-
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="border-primary/20 bg-muted/5">
-                <CardHeader>
-                  <CardTitle className="text-sm font-black uppercase flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4 text-primary" />
-                    Top Ranking Máquinas (vs Meta 85%)
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ScrollArea className="h-[250px] pr-4">
-                    <div className="space-y-4">
-                      {data.byMachine.slice(0, 10).map((m, idx) => {
-                        const gap = m.oee - 85;
-                        return (
-                          <div key={m.machineId} className="flex items-center justify-between p-3 rounded-xl bg-background/40 border border-border/50 group hover:border-primary/30 transition-all">
-                            <div className="flex items-center gap-3">
-                              <span className="text-xs font-black text-muted-foreground w-4">{idx + 1}</span>
-                              <div>
-                                <p className="text-sm font-bold tracking-tight">{m.machineName}</p>
-                                <p className="text-[10px] text-muted-foreground uppercase">{m.techniqueName}</p>
-                              </div>
-                            </div>
-                            <div className="text-right">
-                              <p className={cn("text-sm font-black", getOEEColor(m.oee))}>{m.oee.toFixed(1)}%</p>
-                              <p className={cn("text-[9px] font-bold uppercase", gap >= 0 ? "text-success" : "text-destructive")}>
-                                {gap >= 0 ? `+${gap.toFixed(1)}%` : `${gap.toFixed(1)}%`}
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </ScrollArea>
-                </CardContent>
-              </Card>
-
-              <Card className="border-primary/20 bg-muted/5">
-                <CardHeader>
-                  <CardTitle className="text-sm font-black uppercase flex items-center gap-2">
-                    <AlertTriangle className="h-4 w-4 text-destructive" />
-                    Maiores Impactos de Perda
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ScrollArea className="h-[250px] pr-4">
-                    <div className="space-y-4">
-                      {[
-                        { label: 'Setup Studio Serigrafia', impact: '245 min', percent: 12, icon: <Clock className="h-3 w-3" /> },
-                        { label: 'Limpeza Cabeçotes UV', impact: '180 min', percent: 8, icon: <Droplets className="h-3 w-3" /> },
-                        { label: 'Troca de Matriz Laser', impact: '120 min', percent: 5, icon: <Settings2 className="h-3 w-3" /> },
-                        { label: 'Ajuste de Registro', impact: '95 min', percent: 4, icon: <Target className="h-3 w-3" /> },
-                        { label: 'Pequenas Paradas/Fricção', impact: '85 min', percent: 3, icon: <Activity className="h-3 w-3" /> }
-                      ].map((loss, idx) => (
-                        <div key={idx} className="p-3 rounded-xl bg-background/40 border border-border/50 group hover:border-destructive/30 transition-all">
-                           <div className="flex justify-between items-center mb-2">
-                             <div className="flex items-center gap-2">
-                               <div className="p-1.5 rounded-lg bg-destructive/10 text-destructive">
-                                 {loss.icon}
-                               </div>
-                               <span className="text-xs font-bold">{loss.label}</span>
-                             </div>
-                             <span className="text-xs font-black text-destructive">{loss.impact}</span>
-                           </div>
-                           <div className="flex items-center gap-2">
-                              <Progress value={loss.percent * 4} className="h-1 bg-muted" />
-                              <span className="text-[10px] font-black text-muted-foreground">{loss.percent}%</span>
-                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  </ScrollArea>
-                </CardContent>
-              </Card>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2">
-                 <Suspense fallback={<ChartSkeleton />}>
-                    <MaterialEfficiencyChart materials={data.byMaterial || []} />
-                 </Suspense>
-              </div>
-              <div className="space-y-6">
-                 <Card className="bg-primary/5 border-primary/20 h-full flex flex-col justify-center items-center p-8 text-center relative overflow-hidden">
-                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent" />
-                    <Sparkles className="h-12 w-12 text-primary mb-4 animate-pulse" />
-                    <h3 className="text-xl font-black italic tracking-tighter uppercase mb-2">Qualidade Hyper 10/10</h3>
-                    <p className="text-sm text-muted-foreground max-w-[200px]">
-                       A excelência operacional da FAST GRAVAÇÕES é monitorada em tempo real com inteligência Studio.
-                    </p>
-                    <div className="mt-6 font-display font-black text-6xl opacity-10 select-none">FAST</div>
-                 </Card>
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-
-              <Card className="bg-success/5 border-success/10 transition-transform hover:scale-[1.02]">
-                <CardContent className="pt-4">
-                   <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-success/20">
-                         <Award className="h-5 w-5 text-success" />
-                      </div>
-                      <div>
-                        <p className="text-2xl font-black text-success">{machinesAtWorldClass}</p>
-                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">World Class</p>
-                      </div>
-                   </div>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-destructive/5 border-destructive/10 transition-transform hover:scale-[1.02]">
-                <CardContent className="pt-4">
-                   <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-destructive/20">
-                         <AlertTriangle className="h-5 w-5 text-destructive" />
-                      </div>
-                      <div>
-                        <p className="text-2xl font-black text-destructive">{machinesBelowTarget}</p>
-                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">Crítico/Baixo</p>
-                      </div>
-                   </div>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-primary/5 border-primary/10 transition-transform hover:scale-[1.02]">
-                <CardContent className="pt-4">
-                   <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-primary/20">
-                         <Settings2 className="h-5 w-5 text-primary" />
-                      </div>
-                      <div>
-                        <p className="text-2xl font-black text-primary">{useMemo(() => data.byMachine.filter(m => m.totalJobs > 0).length, [data.byMachine])}</p>
-                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">Máquinas Ativas</p>
-                      </div>
-                   </div>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-indicator-info/5 border-indicator-info/10 transition-transform hover:scale-[1.02]">
-                <CardContent className="pt-4">
-                   <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-indicator-info/20">
-                         <BarChart3 className="h-5 w-5 text-indicator-info" />
-                      </div>
-                      <div>
-                        <p className="text-2xl font-black text-indicator-info">{data.byTechnique.length}</p>
-                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">Técnicas</p>
-                      </div>
-                   </div>
-                </CardContent>
-              </Card>
-            </div>
+            <OEEStudiosTab data={data} machineId={machineId} machinesAtWorldClass={machinesAtWorldClass} machinesBelowTarget={machinesBelowTarget} activeMachinesCount={activeMachinesCount} />
           </TabsContent>
 
 
           <TabsContent value="losses" className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 space-y-6">
-                <Suspense fallback={<ChartSkeleton />}><OEELossDrilldown filters={lossFilters} /></Suspense>
-                <Suspense fallback={<ChartSkeleton />}><OEELossesChart availabilityLosses={data.availabilityLosses} performanceLosses={data.performanceLosses} qualityLosses={data.qualityLosses} overallOEE={data.overallOEE} /></Suspense>
+                <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEELossDrilldown filters={lossFilters} /></Suspense></SectionErrorBoundary>
+                <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEELossesChart availabilityLosses={data.availabilityLosses} performanceLosses={data.performanceLosses} qualityLosses={data.qualityLosses} overallOEE={data.overallOEE} filters={lossFilters} /></Suspense></SectionErrorBoundary>
               </div>
               <div className="space-y-6">
-                <Suspense fallback={<ChartSkeleton />}><ParetoLossesChart losses={losses || []} /></Suspense>
+                <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><ParetoLossesChart losses={losses || []} /></Suspense></SectionErrorBoundary>
               </div>
             </div>
           </TabsContent>
 
           <TabsContent value="machines" className="space-y-6">
-            <Suspense fallback={<ChartSkeleton />}>
-              <OEERankingGap machines={data.byMachine} techniques={data.byTechnique} targetOEE={currentBenchmark.target} />
-            </Suspense>
-            <Suspense fallback={<TableSkeleton />}><OEEMachineTable machines={data.byMachine} /></Suspense>
-            <Suspense fallback={<ChartSkeleton />}><OEETechniqueComparison techniques={data.byTechnique} worldClassBenchmark={data.worldClassBenchmark} /></Suspense>
+            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
+              <OEERankingGap machines={data.byMachine} techniques={data.byTechnique} targetOEE={metaEfetiva.target} />
+            </Suspense></SectionErrorBoundary>
+            <SectionErrorBoundary compact><Suspense fallback={<TableSkeleton />}><OEEMachineTable machines={data.byMachine} /></Suspense></SectionErrorBoundary>
+            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEETechniqueComparison techniques={data.byTechnique} worldClassBenchmark={data.worldClassBenchmark} /></Suspense></SectionErrorBoundary>
           </TabsContent>
 
           <TabsContent value="heatmap" className="space-y-6">
-            <Suspense fallback={<ChartSkeleton />}><OEETrendChart data={data.trendData} worldClassBenchmark={data.worldClassBenchmark} comparison={data.comparison} /></Suspense>
-            <Suspense fallback={<ChartSkeleton />}><OEEHeatmap data={data.heatmapData} /></Suspense>
+            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEETrendChart data={data.trendData} worldClassBenchmark={data.worldClassBenchmark} comparison={data.comparison} /></Suspense></SectionErrorBoundary>
+            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEEHeatmap data={data.heatmapData} /></Suspense></SectionErrorBoundary>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Card className="bg-success/5 border-success/20"><CardContent className="pt-6"><h3 className="font-bold">Resíduos Evitados</h3><p className="text-3xl font-black text-success">{(data.overallQuality * 100).toFixed(0)} kg</p></CardContent></Card>
-              <Card className="bg-indicator-info/5 border-indicator-info/20"><CardContent className="pt-6"><h3 className="font-bold">Otimização</h3><p className="text-3xl font-black text-indicator-info">{(data.overallPerformance * 1.2).toFixed(1)}%</p></CardContent></Card>
-              <Card className="bg-warning/5 border-warning/20"><CardContent className="pt-6"><h3 className="font-bold">Eficiência Energética</h3><p className="text-3xl font-black text-warning">{(data.overallAvailability * 0.9).toFixed(1)}%</p></CardContent></Card>
+              {([
+                ['availability', perdas.availability, data.overallAvailability, 'bg-destructive/5 border-destructive/20', 'text-destructive'],
+                ['performance', perdas.performance, data.overallPerformance, 'bg-warning/5 border-warning/20', 'text-warning'],
+                ['quality', perdas.quality, data.overallQuality, 'bg-indicator-info/5 border-indicator-info/20', 'text-indicator-info'],
+              ] as const).map(([chave, perda, medido, borda, cor]) => (
+                <Card key={chave} className={borda}>
+                  <CardContent className="pt-6">
+                    <h3 className="font-bold text-sm">Perda de {OEE_LOSS_LABELS[chave]}</h3>
+                    <p className={`text-3xl font-black ${cor}`}>{perda.toFixed(1)} pp</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Medido {medido.toFixed(1)}% no período.
+                      {maiorPerda === chave ? ' Maior perda do período.' : ''}
+                    </p>
+                  </CardContent>
+                </Card>
+              ))}
             </div>
           </TabsContent>
           
+          <TabsContent value="downtime" className="space-y-6">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-bold uppercase tracking-tight">Registro de parada de máquina</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
+                  <span className="text-xs text-muted-foreground">Máquina:</span>
+                  <Select value={downtimeMachineId} onValueChange={setDowntimeMachineId}>
+                    <SelectTrigger className="h-9 max-w-xs">
+                      <SelectValue placeholder="Escolha a máquina" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {data.byMachine.map((m) => (
+                        <SelectItem key={m.machineId} value={m.machineId}>{m.machineName}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                {downtimeMachineId ? (
+                  <MachineDowntimeTab machineId={downtimeMachineId} />
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Escolha a máquina para registrar uma parada (setup, quebra, manutenção) ou encerrar a que está aberta.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           <TabsContent value="shifts" className="space-y-6">
-            <Suspense fallback={<ChartSkeleton />}>
+            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
               <OEEShiftComparison shifts={data.byShift || []} />
-            </Suspense>
+            </Suspense></SectionErrorBoundary>
           </TabsContent>
         </Tabs>
 
@@ -1311,6 +782,18 @@ const OEEDashboard = memo(function OEEDashboard() {
           </CardContent>
         </Card>
       </div>
+      {scheduleMachine && (
+        <CreateScheduleModal
+          machines={tpmMachines}
+          maintenanceTypes={tpmMaintenanceTypes}
+          onSubmit={(payload) => tpmCreateSchedule.mutate(payload)}
+          isSubmitting={tpmCreateSchedule.isPending}
+          initialMachineId={scheduleMachine.id}
+          isOpen
+          onOpenChange={(open) => { if (!open) setScheduleMachine(null); }}
+        />
+      )}
+    </MainLayout>
   );
 });
 
