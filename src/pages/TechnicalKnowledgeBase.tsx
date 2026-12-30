@@ -12,7 +12,7 @@ import { TechnicalSheetViewer } from '@/components/knowledge/TechnicalSheetViewe
 import { TechnicalSheetEditor } from '@/components/knowledge/TechnicalSheetEditor';
 import { KnowledgeBaseStats } from '@/components/knowledge/KnowledgeBaseStats';
 import { KnowledgeSheetList } from '@/components/knowledge/KnowledgeSheetList';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { toast } from 'sonner';
 
@@ -146,7 +146,7 @@ const TechnicalKnowledgeBase = () => {
               <span className="text-base sm:text-2xl">Base de Conhecimento</span>
             </h1>
             <p className="text-xs sm:text-base text-muted-foreground mt-1">
-              Fichas técnicas para personalização de brindes e presentes (FAST GRAVAÇÕES)
+              Fichas técnicas para personalização
             </p>
           </div>
           {canEdit && (
