@@ -1,7 +1,6 @@
 import { ReactNode, lazy, Suspense } from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Bell } from 'lucide-react';
 import { AppSidebar } from './AppSidebar';
 import { ThemeToggle } from './ThemeToggle';
 import { OfflineStatusBanner } from '../offline/OfflineStatusBanner';
@@ -10,9 +9,6 @@ import { NetworkStatusIndicator } from '@/hooks/useNetworkStatus';
 import { SessionProvider } from '@/hooks/useSessionTimeout';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { useNotifications } from '@/hooks/useNotifications';
-import { Badge } from '../ui/badge';
-import { Button } from '../ui/button';
 
 // Lazy-load non-critical layout components
 const AssistantButton = lazy(() => import('../assistant/AssistantButton').then(m => ({ default: m.AssistantButton })));
@@ -23,7 +19,6 @@ const QuickFavoritesBar = lazy(() => import('./QuickFavoritesBar').then(m => ({ 
 const OfflineReadyIndicator = lazy(() => import('../offline/OfflineReadyIndicator').then(m => ({ default: m.OfflineReadyIndicator })));
 const MobileNavigation = lazy(() => import('../navigation/MobileNavigation').then(m => ({ default: m.MobileNavigation })));
 const MobileQuickActions = lazy(() => import('../navigation/MobileQuickActions').then(m => ({ default: m.MobileQuickActions })));
-const CommandPaletteAdvanced = lazy(() => import('../navigation/CommandPaletteAdvanced').then(m => ({ default: m.CommandPaletteAdvanced })));
 
 import { useDevice } from '@/hooks/use-device';
 import { cn } from '@/lib/utils';
@@ -38,7 +33,6 @@ const EmptyFallback = null;
 export function MainLayout({ children }: MainLayoutProps) {
   const { isMobile, prefersReducedMotion } = useDevice();
   const location = useLocation();
-  const { unreadCount } = useNotifications();
 
   // Dynamic page title for SEO
   usePageTitle();
@@ -63,41 +57,32 @@ export function MainLayout({ children }: MainLayoutProps) {
           <OfflineStatusBanner />
           
           {/* Desktop top bar */}
-          <div className="fixed top-4 right-4 z-40 hidden md:flex items-center gap-2" role="toolbar" aria-label="Ações rápidas">
-            <SectionErrorBoundary section="Favoritos" compact>
+          <div className="fixed top-6 right-8 z-40 hidden md:flex items-center gap-3" role="toolbar" aria-label="Ações rápidas">
+            <div className="flex items-center gap-2 px-4 py-2 bg-card/40 backdrop-blur-xl border border-border/40 rounded-2xl shadow-xl ring-1 ring-white/5">
+              <SectionErrorBoundary section="Favoritos" compact>
+                <Suspense fallback={EmptyFallback}>
+                  <QuickFavoritesBar />
+                </Suspense>
+              </SectionErrorBoundary>
+              <div className="w-px h-6 bg-border/40 mx-1" />
+              <SectionErrorBoundary section="Máquinas" compact>
+                <Suspense fallback={EmptyFallback}>
+                  <OperatorMachinesIndicator />
+                </Suspense>
+              </SectionErrorBoundary>
+              <div className="w-px h-6 bg-border/40 mx-1" />
               <Suspense fallback={EmptyFallback}>
-                <QuickFavoritesBar />
+                <NetworkStatusIndicator />
               </Suspense>
-            </SectionErrorBoundary>
-            <SectionErrorBoundary section="Máquinas" compact>
-              <Suspense fallback={EmptyFallback}>
-                <OperatorMachinesIndicator />
-              </Suspense>
-            </SectionErrorBoundary>
-            <Suspense fallback={EmptyFallback}>
-              <NetworkStatusIndicator />
-            </Suspense>
-            <Suspense fallback={EmptyFallback}>
-              <OfflineReadyIndicator />
-            </Suspense>
-            <ThemeToggle />
-            
-            <Link to="/notifications">
-              <Button variant="ghost" size="icon" className="relative h-9 w-9">
-                <Bell className="h-5 w-5" />
-                {unreadCount > 0 && (
-                  <Badge variant="destructive" className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 rounded-full flex items-center justify-center text-[10px] font-bold border-2 border-background">
-                    {unreadCount > 99 ? '99+' : unreadCount}
-                  </Badge>
-                )}
-              </Button>
-            </Link>
-
-            <SectionErrorBoundary section="Realtime" compact>
-              <Suspense fallback={EmptyFallback}>
-                <RealtimeIndicator />
-              </Suspense>
-            </SectionErrorBoundary>
+              <div className="w-px h-6 bg-border/40 mx-1" />
+              <ThemeToggle className="border-0 bg-transparent hover:bg-primary/10 h-8 w-8" />
+              <div className="w-px h-6 bg-border/40 mx-1" />
+              <SectionErrorBoundary section="Realtime" compact>
+                <Suspense fallback={EmptyFallback}>
+                  <RealtimeIndicator />
+                </Suspense>
+              </SectionErrorBoundary>
+            </div>
           </div>
           
           {/* Mobile/Tablet top bar */}
@@ -108,25 +93,14 @@ export function MainLayout({ children }: MainLayoutProps) {
             <Suspense fallback={EmptyFallback}>
               <OfflineReadyIndicator />
             </Suspense>
-            <ThemeToggle />
-            
-            <Link to="/notifications">
-              <Button variant="ghost" size="icon" className="relative h-8 w-8">
-                <Bell className="h-4.5 w-4.5" />
-                {unreadCount > 0 && (
-                  <Badge variant="destructive" className="absolute -top-0.5 -right-0.5 h-3.5 min-w-[14px] px-0.5 rounded-full flex items-center justify-center text-[8px] font-black border border-background">
-                    {unreadCount > 9 ? '9+' : unreadCount}
-                  </Badge>
-                )}
-              </Button>
-            </Link>
+            <ThemeToggle className="bg-card/40 backdrop-blur-md" />
           </div>
           
           {/* Content with proper padding and safe-area insets */}
           <MainContent className={cn(
-            "pt-12 md:pt-4",
-            "pb-24 md:pb-4",
-            "px-4 sm:px-6 lg:px-8",
+            "pt-20 md:pt-10",
+            "pb-28 md:pb-10",
+            "px-6 sm:px-10 lg:px-16",
             "min-h-0"
           )}>
             {shouldAnimate ? (
@@ -169,9 +143,6 @@ export function MainLayout({ children }: MainLayoutProps) {
         </SectionErrorBoundary>
         <Suspense fallback={EmptyFallback}>
           <NotificationIntegrator />
-        </Suspense>
-        <Suspense fallback={EmptyFallback}>
-          <CommandPaletteAdvanced />
         </Suspense>
       </div>
     </SessionProvider>

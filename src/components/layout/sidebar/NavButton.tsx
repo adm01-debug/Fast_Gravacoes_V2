@@ -31,18 +31,14 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
       <Button
         variant="ghost"
         className={cn(
-          'w-full justify-start gap-3 h-11 px-3 relative transition-all duration-300 group/nav',
-          'hover:bg-sidebar-accent/50 hover:text-sidebar-foreground hover:pl-4',
-          isActive && [
-            'bg-sidebar-accent/80 text-primary font-bold border-l-4 border-primary shadow-sm',
-            'shadow-[inset_0_0_20px_hsl(var(--primary)/0.05),0_0_15px_hsl(var(--primary)/0.1)]',
-            'hover:pl-4',
-          ],
-          !isActive && 'border-l-4 border-transparent',
-          collapsed && !isMobile && 'justify-center px-0 hover:pl-0'
+          'w-full justify-start gap-4 h-14 px-4 relative transition-all duration-300 group/nav rounded-2xl',
+          'hover:bg-primary/[0.04] hover:text-primary active:scale-[0.98]',
+          isActive && 'bg-primary/25 text-primary font-black shadow-[0_25px_60px_-10px_hsl(var(--primary)/0.45),inset_0_0_40px_hsl(var(--primary)/0.2)] ring-1 ring-primary/80 scale-[1.05] z-10',
+          !isActive && 'text-muted-foreground font-semibold',
+          collapsed && !isMobile && 'justify-center px-0'
         )}
       >
-        <Icon className={cn('h-5 w-5 shrink-0 transition-all duration-300 group-hover/nav:scale-110', isActive && 'text-primary drop-shadow-[0_0_8px_hsl(var(--primary)/0.5)]')} />
+        <Icon className={cn('h-5 w-5 shrink-0 transition-transform duration-200 group-hover/nav:scale-110', isActive && 'text-primary')} />
         {(!collapsed || isMobile) && <span className="truncate">{item.label}</span>}
         {(!collapsed || isMobile) && item.badge && (
           <span className="ml-auto gradient-primary text-primary-foreground text-xs font-semibold px-2 py-0.5 rounded-full animate-pulse-glow">{item.badge}</span>

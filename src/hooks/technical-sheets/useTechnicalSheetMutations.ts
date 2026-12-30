@@ -29,6 +29,9 @@ export const useTechnicalSheetMutations = () => {
           challenges_notes: sheet.challenges_notes || null,
           failure_scenarios: sheet.failure_scenarios || null,
           quality_requirements: sheet.quality_requirements || null,
+          quality_checklist: sheet.quality_checklist || [],
+          consumables: (sheet as any).consumables || [],
+          setup_instructions: sheet.setup_instructions || null,
           version: 1,
           created_by: userData.user?.id,
           updated_by: userData.user?.id
@@ -213,30 +216,6 @@ export const useTechnicalSheetMutations = () => {
     }
   });
 
-  const toggleFavorite = useMutation({
-    mutationFn: async ({ sheetId, isFavorite }: { sheetId: string; isFavorite: boolean }) => {
-      const { data: userData } = await supabase.auth.getUser();
-      if (!userData.user) throw new Error('Not authenticated');
-
-      if (isFavorite) {
-        const { error } = await supabase
-          .from('technical_sheet_favorites')
-          .delete()
-          .eq('user_id', userData.user.id)
-          .eq('technical_sheet_id', sheetId);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase
-          .from('technical_sheet_favorites')
-          .insert([{ user_id: userData.user.id, technical_sheet_id: sheetId }]);
-        if (error) throw error;
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['technical-sheet-favorites'] });
-    }
-  });
-
   return {
     createSheet,
     updateSheet,
@@ -247,7 +226,6 @@ export const useTechnicalSheetMutations = () => {
     addMaterial,
     deleteMaterial,
     addTip,
-    deleteTip,
-    toggleFavorite
+    deleteTip
   };
 };

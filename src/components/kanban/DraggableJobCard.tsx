@@ -9,7 +9,6 @@ import { DbJob, DbTechnique, DbMachine } from '@/hooks/useJobs';
 import { format, differenceInHours, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ViewMode } from './KanbanFiltersBar';
-import { useJobInventoryCheck } from '@/hooks/useJobInventoryCheck';
 
 interface DraggableJobCardProps {
   job: DbJob;
@@ -49,8 +48,6 @@ function getDeadlineInfo(job: DbJob): { label: string; isOverdue: boolean; color
 }
 
 export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 'expanded', isSelected, onSelect, onQuickAction }: DraggableJobCardProps) {
-  const { isAvailable, lowStockItems, outOfStockItems } = useJobInventoryCheck(job.technique_id);
-
   const {
     attributes,
     listeners,
@@ -136,9 +133,9 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
       }}
       className={cn(
         "p-3 rounded-lg border border-l-[3px] cursor-pointer transition-all duration-200",
-        "bg-card/40 backdrop-blur-md border-border/40 shadow-sm",
-        "hover:bg-card/70 hover:border-primary/30 hover:shadow-xl hover:-translate-y-0.5",
-        "active:scale-95 transition-all duration-300",
+        "bg-card/50 backdrop-blur-sm border-border/50",
+        "hover:bg-card hover:border-border hover:shadow-lg",
+        "group touch-none relative",
         isDragging && "opacity-50 shadow-2xl scale-105 z-50 ring-2 ring-primary",
         isSorting && "cursor-grabbing",
         isSelected && "ring-2 ring-primary bg-primary/5"
@@ -165,8 +162,8 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           >
             <GripVertical className="h-4 w-4 text-muted-foreground hover:text-foreground transition-colors" />
           </div>
-          <Badge variant="outline" className={cn("text-[9px] px-1.5 py-0 h-4 gap-0.5 font-black uppercase tracking-widest", priority.color)}>
-            <PriorityIcon className="h-2.5 w-2.5" />
+          <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0 h-5 gap-0.5", priority.color)}>
+            <PriorityIcon className="h-3 w-3" />
             <span className="hidden sm:inline">{priority.label}</span>
           </Badge>
           {/* Aging dot */}
@@ -177,11 +174,11 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         </div>
         <Badge 
           variant="outline" 
-          className="text-[10px] font-black tracking-tighter shrink-0 border-2"
+          className="text-xs shrink-0"
           style={{ 
             borderColor: technique?.color,
             color: technique?.color,
-            backgroundColor: `${technique?.color}10`
+            backgroundColor: `${technique?.color}15`
           }}
         >
           {technique?.name || 'N/A'}
@@ -189,25 +186,23 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
       </div>
       
       {/* Client + Product */}
-      <div className="flex-1 min-w-0">
-        <p className="font-bold text-sm text-foreground truncate mb-0.5 group-hover:text-primary transition-colors">{job.client}</p>
-        <p className="text-[11px] leading-tight text-muted-foreground line-clamp-2 mb-2 h-8">{job.product}</p>
-      </div>
+      <p className="font-medium text-sm text-foreground truncate mb-0.5">{job.client}</p>
+      <p className="text-xs text-muted-foreground truncate mb-2">{job.product}</p>
       
       {/* Progress bar */}
-      {job.produced_quantity != null && job.quantity > 0 && job.status !== 'finished' && (
-        <div className="mb-2 bg-muted/40 p-1.5 rounded-md border border-border/20">
+      {job.produced_quantity != null && job.quantity > 0 && (
+        <div className="mb-2">
           <div className="flex items-center justify-between text-[10px] text-muted-foreground mb-1">
-            <span className="font-bold">{job.produced_quantity?.toLocaleString()} / {job.quantity.toLocaleString()} pçs</span>
-            <Badge variant="outline" className="text-[9px] h-3.5 px-1 leading-none font-bold border-primary/30 text-primary">{progress}%</Badge>
+            <span>{job.produced_quantity?.toLocaleString()} / {job.quantity.toLocaleString()} pçs</span>
+            <span className="font-medium">{progress}%</span>
           </div>
-          <Progress value={progress} className="h-1 bg-background" />
+          <Progress value={progress} className="h-1.5" />
         </div>
       )}
       
       {/* OS + qty */}
-      <div className="flex items-center justify-between text-[10px] font-bold text-muted-foreground bg-muted/20 px-2 py-1 rounded border border-border/10">
-        <span className="font-mono text-primary/80">OS {job.order_number}</span>
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <span className="font-mono">OS {job.order_number}</span>
         {!job.produced_quantity && <span>{job.quantity.toLocaleString()} pçs</span>}
       </div>
       
@@ -227,19 +222,13 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         </div>
       )}
 
-      {/* Stock warning */}
-      {(outOfStockItems.length > 0 || lowStockItems.length > 0) && job.status !== 'finished' && (
-        <div className="mt-2 flex flex-wrap gap-1">
-          {outOfStockItems.map(item => (
-            <Badge key={item} variant="destructive" className="text-[8px] px-1 py-0 h-4 font-black uppercase">
-              SEM {item}
-            </Badge>
-          ))}
-          {outOfStockItems.length === 0 && lowStockItems.map(item => (
-            <Badge key={item} variant="outline" className="text-[8px] px-1 py-0 h-4 font-black uppercase bg-amber-500/10 text-amber-500 border-amber-500/30">
-              BAIXO {item}
-            </Badge>
-          ))}
+      {/* Deadline warning */}
+      {deadline && (
+        <div className="mt-1.5">
+          <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0 h-5", deadline.color)}>
+            <Clock className="h-3 w-3 mr-0.5" />
+            {deadline.label}
+          </Badge>
         </div>
       )}
 
