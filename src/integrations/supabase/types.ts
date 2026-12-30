@@ -6222,6 +6222,10 @@ export type Database = {
       }
       rollup_cron_p95_daily: { Args: { _days?: number }; Returns: number }
       snapshot_cron_health: { Args: never; Returns: number }
+      transfer_inventory_items: {
+        Args: { p_item_ids: string[]; p_from_location: string; p_to_location: string }
+        Returns: number
+      }
       update_shipment_status: {
         Args: { p_shipment_id: string; p_status: string }
         Returns: string
