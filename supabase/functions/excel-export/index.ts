@@ -4,6 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 // Only allow export from these tables
 const ALLOWED_TABLES = [
@@ -51,6 +52,24 @@ serve(async (req) => {
     }
 
     const adminClient = createClient(supabaseUrl, supabaseServiceKey);
+
+    // A.16.50/A.16.59: exportar planilha le a tabela inteira e nao tinha teto.
+    const rateLimited = await checkRateLimit(adminClient, {
+      endpoint: "excel-export",
+      identity: {
+        userId: auth.ctx.userId,
+        email: auth.ctx.email,
+        ip: req.headers.get("x-forwarded-for"),
+      },
+      max: 20,
+      windowSeconds: 300,
+      corsHeaders: cors,
+      requestId,
+    });
+    if (rateLimited) {
+      log.warn("rate_limited", { userId: auth.ctx.userId });
+      return rateLimited;
+    }
 
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object" || Array.isArray(body)) {
