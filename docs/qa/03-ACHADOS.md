@@ -125,8 +125,6 @@ Impacto: a conta mais poderosa vê todos os botões liberados e falha ao salvar 
 **Laço de redirecionamento entre `/` e `/auth` quando o segundo fator não é TOTP ou a consulta de fatores falha.**
 `src/components/auth/ProtectedRoute.tsx:124-127` decide pelo nível da sessão (AAL); `src/pages/AuthPage.tsx:70-82` só segura o usuário se achar um fator `totp` com status `verified`; `src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts:58-67` apenas registra o erro de `listFactors` sem mudar a decisão. Os dois lados usam `replace`, então nem o botão "voltar" resolve.
 Impacto: numa instabilidade do serviço de autenticação, a pessoa fica presa numa tela que pisca entre login e painel, sem mensagem e sem saída.
-- Correção aplicada (PR #291): o AuthPage parou de navegar quando o desafio é impossível — mostra o motivo em `role="alert"` e oferece "Tentar novamente"/"Sair" (src/pages/AuthPage.tsx:73-92); `navigate` não é chamado nesses casos (src/pages/AuthPage.mfaBlocked.test.tsx).
-- Unificação (PR #291): a decisão de segundo fator passou a viver num só lugar — o hook `useAuthenticatorAssuranceLevel` expõe o fator desafiavel e o estado da consulta de fatores, e tanto o `AuthPage` quanto o `ProtectedRoute` leem essa mesma decisão (src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts, src/components/auth/ProtectedRoute.tsx:76, src/pages/AuthPage.tsx:64-96). O aviso de bloqueio só é descartado quando a sessão termina de verdade: falha no logout mantém o aviso com a explicação e logout por fora (paleta de comandos) devolve o formulário de login.
 
 ---
 
@@ -918,7 +916,6 @@ Total: **86 achados distintos** + 16 confirmações independentes (o mesmo defei
 - Causa raiz: Duas invocações independentes de `generateScenarios()` — uma no módulo da página, outra dentro de `runMassiveSimulation` — produzem ids distintos por construção (`Date.now()` + `Math.random()`), e o gráfico cruza os dois conjuntos por igualdade de id. A simulação em si é real (simulation.ts:114 chama de fato `supabase.functions.invoke('webhook-handler')`); só a agregação por cenário está quebrada.
 - Impacto no negócio: Depois de rodar 1.000 cenários contra as edge functions de produção, o gráfico "aprovados x falhas por cenário" aparece todo zerado — o resultado existe nos cards de KPI, mas a visão que diz QUAL cenário falhou não funciona. Quem usa a tela para validar webhook antes de um deploy não consegue localizar a falha.
 - Caminho de correção (resumo): Agregar pelo cenário base, não pelo id gerado: incluir um campo estável (ex.: o `base.id` já conhecido em src/lib/simulation.ts:82) no `SimulationResult` e agrupar `chartData` por ele, ou fazer `runMassiveSimulation` receber e devolver os cenários usados em vez de a página gerar os seus. Remover o `generateScenarios()` de nível de módulo em src/pages/SimulationDashboard.tsx:11 de qualquer forma — ele também torna o `{SCENARIOS.length} variantes` 
-- Correção aplicada (PR #289): `SimulationResult.scenarioBaseId` (src/lib/simulation.ts:22,134,145), `aggregateScenarioResults` (src/lib/simulation.ts:184), `chartData` (src/pages/SimulationDashboard.tsx:44) e teste src/test/simulationAggregation.test.ts.
 
 ### UI-22 · Media · confiança: confirmado
 **Chaves de Configurações salvas e nunca lidas: "Atualização Automática" e "Notificações Visuais" não têm efeito**
