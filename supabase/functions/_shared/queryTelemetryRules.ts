@@ -37,13 +37,6 @@ export function classificarSeveridade(
 export interface ResultadoDaValidacao {
   ok: boolean;
   erro?: string;
-  /**
-   * Campo que causou a recusa, para a edge function montar a lista de campos do
-   * formato unico (`error.fields`). `body` quando a recusa e do corpo inteiro.
-   * Este arquivo NAO pode importar zod: ele tambem entra no bundle do
-   * navegador (`src/lib/queryTelemetry.ts`).
-   */
-  campo?: string;
   valor?: ConsultaTelemetrica;
 }
 
@@ -53,26 +46,26 @@ export interface ResultadoDaValidacao {
  */
 export function validarCorpoDeTelemetria(body: unknown): ResultadoDaValidacao {
   if (!body || typeof body !== "object") {
-    return { ok: false, erro: "corpo invalido", campo: "body" };
+    return { ok: false, erro: "corpo invalido" };
   }
   const b = body as Record<string, unknown>;
 
   const operation = typeof b.operation === "string" ? b.operation.toUpperCase() : "";
   if (!OPERACOES.has(operation)) {
-    return { ok: false, erro: "operation invalida", campo: "operation" };
+    return { ok: false, erro: "operation invalida" };
   }
 
   const duration = Number(b.duration_ms);
   if (!Number.isFinite(duration) || duration < 0 || duration > LIMITE_DE_DURACAO_MS) {
-    return { ok: false, erro: "duration_ms invalida", campo: "duration_ms" };
+    return { ok: false, erro: "duration_ms invalida" };
   }
 
   const tabela = typeof b.table_name === "string" ? b.table_name : null;
   const rpc = typeof b.rpc_name === "string" ? b.rpc_name : null;
-  if (tabela && !NOME_VALIDO.test(tabela)) return { ok: false, erro: "table_name invalido", campo: "table_name" };
-  if (rpc && !NOME_VALIDO.test(rpc)) return { ok: false, erro: "rpc_name invalido", campo: "rpc_name" };
-  if (operation === "RPC" && !rpc) return { ok: false, erro: "rpc_name obrigatorio em RPC", campo: "rpc_name" };
-  if (operation !== "RPC" && !tabela) return { ok: false, erro: "table_name obrigatorio", campo: "table_name" };
+  if (tabela && !NOME_VALIDO.test(tabela)) return { ok: false, erro: "table_name invalido" };
+  if (rpc && !NOME_VALIDO.test(rpc)) return { ok: false, erro: "rpc_name invalido" };
+  if (operation === "RPC" && !rpc) return { ok: false, erro: "rpc_name obrigatorio em RPC" };
+  if (operation !== "RPC" && !tabela) return { ok: false, erro: "table_name obrigatorio" };
 
   const erroBruto = typeof b.error_message === "string" ? b.error_message : null;
   const errorMessage = erroBruto ? erroBruto.slice(0, TAMANHO_MAXIMO_DE_MENSAGEM) : null;
