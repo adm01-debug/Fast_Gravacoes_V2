@@ -1,11 +1,12 @@
 import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { defectTriageResolver } from '../types/defectPhotoRef';
 import {
+  defectTriageFormSchema,
   DEFECT_TYPE_LABELS,
   SEVERITY_LABELS,
   DECISION_LABELS,
@@ -15,7 +16,7 @@ import {
   type PackagingDefectSeverity,
   type PackagingDefectDecision,
 } from '../types/packaging.schema';
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import { packagingService } from '../services/packagingService';
 import { toast } from 'sonner';
 
@@ -30,12 +31,9 @@ interface Props {
 }
 
 export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
-  const campoUid = useId();
   const [uploading, setUploading] = useState(false);
   const form = useForm<DefectTriageFormInput, unknown, DefectTriageForm>({
-    // Resolver local: o esquema compartilhado reprova o caminho do storage
-    // devolvido pelo upload (packaging.schema.ts:66) com "Invalid URL".
-    resolver: defectTriageResolver,
+    resolver: zodResolver(defectTriageFormSchema),
     defaultValues: {
       quantity: 1,
       defect_type: 'other',
@@ -78,12 +76,12 @@ export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
           )}
         </div>
         <div>
-          <Label htmlFor={`${campoUid}-1`}>Tipo de defeito</Label>
+          <Label>Tipo de defeito</Label>
           <Select
             value={form.watch('defect_type')} /* eslint-disable-line react-hooks/incompatible-library -- RHF watch() nao memoizavel por design */
             onValueChange={(v) => form.setValue('defect_type', v as PackagingDefectType)}
           >
-            <SelectTrigger id={`${campoUid}-1`}><SelectValue /></SelectTrigger>
+            <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               {Object.entries(DEFECT_TYPE_LABELS).map(([k, label]) => (
                 <SelectItem key={k} value={k}>{label}</SelectItem>
@@ -92,12 +90,12 @@ export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
           </Select>
         </div>
         <div>
-          <Label htmlFor={`${campoUid}-2`}>Severidade</Label>
+          <Label>Severidade</Label>
           <Select
             value={form.watch('severity')}
             onValueChange={(v) => form.setValue('severity', v as PackagingDefectSeverity)}
           >
-            <SelectTrigger id={`${campoUid}-2`}><SelectValue /></SelectTrigger>
+            <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               {Object.entries(SEVERITY_LABELS).map(([k, label]) => (
                 <SelectItem key={k} value={k}>{label}</SelectItem>
@@ -106,12 +104,12 @@ export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
           </Select>
         </div>
         <div>
-          <Label htmlFor={`${campoUid}-3`}>Decisão</Label>
+          <Label>Decisão</Label>
           <Select
             value={form.watch('decision') ?? ''}
             onValueChange={(v) => form.setValue('decision', v as PackagingDefectDecision)}
           >
-            <SelectTrigger id={`${campoUid}-3`}><SelectValue placeholder="Selecione uma decisão" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder="Selecione uma decisão" /></SelectTrigger>
             <SelectContent>
               {Object.entries(DECISION_LABELS).map(([k, label]) => (
                 <SelectItem key={k} value={k}>{label}</SelectItem>
