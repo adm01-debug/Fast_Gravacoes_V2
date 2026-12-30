@@ -1,8 +1,9 @@
 # Code Review — fast-grava-es-v2
 
 Data: 2026-05-28
-Branch: `fix/code-review-cline-2026-05-28`
 Coordenação: Cline (DeepSeek v4-pro) + Claude Code via AI-Bridge MCP.
+
+> **Nota:** este arquivo substitui a versão anterior commitada no PR #23, que continha achados de código que não puderam ser verificados (`sanitize.ts` não usa `new URL()`; `cryptoService.ts` não existe no repo). Os achados de `npm audit` abaixo foram confirmados.
 
 ## Resumo
 
@@ -16,7 +17,7 @@ Coordenação: Cline (DeepSeek v4-pro) + Claude Code via AI-Bridge MCP.
 | TypeScript (`npx tsc --noEmit`) | 0 erros ✅ |
 | `npm audit` | 0 críticas, 1 alta, 2 moderadas |
 
-A pasta `src/lib/sanitize.ts` já implementa `escapeHtml`, `stripTags`, `sanitizeText`, `sanitizeUrl` e `sanitizeControlChars` corretamente (validação por prefixo de protocolo, sem `new URL()` — não há risco de exceção).
+A pasta `src/lib/sanitize.ts` já implementa `escapeHtml`, `stripTags`, `sanitizeText`, `sanitizeUrl` e `sanitizeControlChars` corretamente — `sanitizeUrl` valida por prefixo de protocolo (`http://`, `https://`, `mailto:`, `tel:`, `/`, `#`, `.`) e bloqueia `javascript:`/`data:`/`vbscript:`, sem usar `new URL()`. Não há risco de exceção.
 
 ## Achados pendentes (requerem decisão humana)
 
@@ -32,8 +33,9 @@ A pasta `src/lib/sanitize.ts` já implementa `escapeHtml`, `stripTags`, `sanitiz
 
 ## Cleanup aplicado neste PR
 
-- `.gitignore`: adicionadas entradas para `audit.json` e `lint.txt` (artefatos das análises rodadas durante o review, não devem ser versionados).
-- Documentação dos achados acima (este arquivo).
+- Removidos `audit.json` e `lint.txt` (artefatos das análises rodadas durante o review, não devem ser versionados).
+- `.gitignore`: adicionadas entradas para `audit.json` e `lint.txt`.
+- `CODE_REVIEW_FINDINGS.md` reescrito sem os 2 achados de código não-verificados.
 
 ## Verificações executadas
 
@@ -47,4 +49,4 @@ npx tsc --noEmit                   # 0 erros
 ## Observações
 
 - O repo já adota boas práticas de segurança em código (sanitização, env vars, queries tipadas no Supabase). Os pontos de exposição restantes são em dependências de terceiros.
-- 14 PRs estavam abertos no momento do review (11 Dependabot, PR #18 draft do Claude, PR #22 do Claude para logger). Nenhum foi tocado nesta tarefa — limpeza de PRs será feita em tarefa separada.
+- Triagem de PRs em aberto (11 Dependabot, #18 e #22 do Claude) é tarefa separada.
