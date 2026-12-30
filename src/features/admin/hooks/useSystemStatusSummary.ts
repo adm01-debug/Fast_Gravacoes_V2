@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { intervaloAuto } from '@/lib/queryConfig';
-import { useDocumentVisible } from '@/hooks/useDocumentVisible';
 
 /**
  * Resumo agregado da saúde do sistema (`public.get_system_status_summary`).
@@ -57,11 +56,9 @@ export function deriveOverallStatus(summary: SystemStatusSummary | null): Overal
   return SEVERITY[edge] > SEVERITY[cron] ? edge : cron;
 }
 
-export function useSystemStatusSummary(enabled = true) {
-  const abaVisivel = useDocumentVisible();
+export function useSystemStatusSummary() {
   return useQuery<SystemStatusSummary | null>({
     queryKey: ["system-status-summary"],
-    enabled: enabled && abaVisivel,
     refetchInterval: () => intervaloAuto(120_000),
     retry: false,
     queryFn: async () => {
