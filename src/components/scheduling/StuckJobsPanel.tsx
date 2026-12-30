@@ -1,17 +1,20 @@
-import { useStuckJobsDetection } from '@/features/jobs';
+import { useStuckJobsDetection, useJobNavigation } from '@/features/jobs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, ArrowRight, Clock } from 'lucide-react';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { DbJob } from '@/features/jobs';
 import { motion } from 'framer-motion';
+import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
 
 export function StuckJobsPanel() {
   const { stuckJobs, hasStuckJobs } = useStuckJobsDetection();
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  // A.18.138: ao fechar o detalhe, a linha investigada volta ao foco.
+  useHighlightAfterClose(isModalOpen, selectedJob?.id);
 
   // Abrir a OS parada e a unica acao do painel: tanto a linha inteira quanto o
   // botao "Investigar" chamam isto.
@@ -19,6 +22,10 @@ export function StuckJobsPanel() {
     setSelectedJob(job);
     setIsModalOpen(true);
   };
+
+  // A.18.137: anterior/proximo percorrem as OS listadas no painel.
+  const visibleJobs = useMemo(() => stuckJobs.slice(0, 3).map((s) => s.job), [stuckJobs]);
+  const jobNavigation = useJobNavigation(visibleJobs, selectedJob, setSelectedJob);
 
   if (!hasStuckJobs) return null;
 
@@ -28,6 +35,7 @@ export function StuckJobsPanel() {
         job={selectedJob}
         open={isModalOpen}
         onOpenChange={setIsModalOpen}
+        {...jobNavigation}
       />
 
       <CardHeader className="pb-3 pt-4 px-4">
@@ -39,7 +47,7 @@ export function StuckJobsPanel() {
             <span className="text-destructive font-black uppercase tracking-widest text-[11px]">Risco: Jobs Parados</span>
           </div>
           <div className="flex items-center gap-1.5">
-             <Badge variant="outline" className="h-5 px-1.5 text-[9px] font-black bg-destructive/10 text-destructive border-destructive/20 uppercase">Ação Requerida</Badge>
+             <Badge variant="outline" className="h-5 px-1.5 text-[11px] font-black bg-destructive/10 text-destructive border-destructive/20 uppercase">Ação Requerida</Badge>
              <Badge variant="destructive" className="h-5 px-1.5 text-[10px] animate-pulse">
                {stuckJobs.length} {stuckJobs.length === 1 ? 'Job' : 'Jobs'}
              </Badge>
@@ -51,6 +59,7 @@ export function StuckJobsPanel() {
           {stuckJobs.slice(0, 3).map((stuck, idx) => (
             <motion.div
               key={stuck.job.id}
+              data-focus-id={stuck.job.id}
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: idx * 0.1 }}

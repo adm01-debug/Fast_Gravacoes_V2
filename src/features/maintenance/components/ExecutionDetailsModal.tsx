@@ -16,18 +16,21 @@ import { saveAs } from 'file-saver';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { ExecutionRecordView } from '@/features/maintenance/components/ExecutionRecordView';
+import { ExecutionAuditTrail } from './ExecutionAuditTrail';
+import { TPMFrozenExecutionNote } from '@/features/maintenance/components/TPMFrozenExecutionNote';
 
 interface ExecutionDetailsModalProps {
   isOpen: boolean;
   onClose: () => void;
   recordId: string | null;
 }
-import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/types/execution';
+
+import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/types/execution';
 
 export type { ExecutionRecord, ExecutionRow };
 
 export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDetailsModalProps) {
-  const { fetchRecordDetails, approveMaintenance, requestCorrection } = useTPM();
+  const { fetchRecordDetails, approveMaintenance, requestCorrection, reopenExecution } = useTPM();
   const { user } = useAuth();
   const [record, setRecord] = useState<ExecutionRecord | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -45,6 +48,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
       const data = await fetchRecordDetails(recordId);
       setRecord(data);
     } catch (error) {
+      logger.warn('Falha em detalhe de execucao TPM', error, 'ExecutionDetailsModal');
       toast.error('Erro ao carregar detalhes da execução');
       onClose();
     } finally {
@@ -75,6 +79,18 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
     return errors;
   }, [record]);
 
+  // A.4.93: a solicitacao de correcao era so um selo. Reabre o registro para
+  // o tecnico refazer no modal de execucao, com o mesmo registro (sem duplicar).
+  const handleReopen = async () => {
+    if (!recordId) return;
+    try {
+      await reopenExecution.mutateAsync(recordId);
+      loadDetails();
+    } catch {
+      // erro ja sinalizado pela mutation
+    }
+  };
+
   const handleApprove = async () => {
     if (!recordId || !user) return;
 
@@ -92,6 +108,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
       });
       loadDetails();
     } catch (error) {
+      logger.warn('Falha em detalhe de execucao TPM', error, 'ExecutionDetailsModal');
       // Error handled by mutation
     }
   };
@@ -137,6 +154,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
       const content = await zip.generateAsync({ type: "blob" });
       saveAs(content, `tpm_execucao_${record.id.substring(0, 8)}.zip`);
     } catch (e) {
+      logger.warn('Falha em detalhe de execucao TPM', e, 'ExecutionDetailsModal');
       toast.error("Erro ao gerar ZIP");
     }
   };
@@ -180,6 +198,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
       doc.save(`OS_Tecnica_${record.id.substring(0, 8)}.pdf`);
       toast.success("PDF gerado com sucesso");
     } catch (e) {
+      logger.warn('Falha em detalhe de execucao TPM', e, 'ExecutionDetailsModal');
 
       toast.error("Erro ao gerar PDF profissional. Usando impressão padrão...");
       window.print();
@@ -280,6 +299,12 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
           </div>
         </DialogHeader>
 
+        {record?.status === 'approved' && (
+          <div className="px-6 pt-2">
+            <TPMFrozenExecutionNote recordId={record.id} currentNotes={record.notes} />
+          </div>
+        )}
+
         <Separator className="mt-4" />
 
         <ScrollArea className="flex-1 p-6">
@@ -288,7 +313,18 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
             </div>
           ) : record ? (
-          <ExecutionRecordView record={record} validationErrors={validationErrors} onApprove={handleApprove} onSendCorrection={handleRequestCorrection} />
+          <div className="space-y-6">
+            <ExecutionRecordView
+              record={record}
+              validationErrors={validationErrors}
+              onApprove={handleApprove}
+              onSendCorrection={handleRequestCorrection}
+              onReopen={record.status === 'correction_requested' ? handleReopen : undefined}
+              isReopening={reopenExecution.isPending}
+            />
+            <Separator />
+            <ExecutionAuditTrail recordId={record.id} />
+          </div>
           ) : (
             <div className="text-center py-20 text-muted-foreground">
               Nenhum dado encontrado para este registro.

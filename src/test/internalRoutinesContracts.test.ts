@@ -57,19 +57,18 @@ describe("startOfOperationalDayUtc", () => {
   });
 });
 /**
- * Trava a remocao do atalho public.create_operator
+ * Trava o fechamento do atalho public.create_operator
  * (supabase/migrations/20261206110200_remover_rpc_create_operator.sql).
  *
- * A funcao era SECURITY DEFINER e gravava direto em auth.users com a senha em
- * hash bcrypt — criando login fora da edge function create-operator, o unico
- * caminho da tela, que exige coordinator/admin + AAL2. Em producao o EXECUTE
- * era so de service_role, mas supabase/create_operator_fn.sql trazia
- * `GRANT EXECUTE ... TO anon, authenticated` pronto para colar no painel.
+ * A funcao e SECURITY DEFINER e grava direto em auth.users com a senha em hash
+ * bcrypt — criando login fora da edge function create-operator, o unico
+ * caminho da tela, que exige coordinator/admin + AAL2. Regra do dono: nao e
+ * apagada; a trava e que ninguem a exponha a anon/authenticated.
  *
  * Como a prova nao pode rodar SQL (producao e somente leitura), a trava e
- * estatica sobre os .sql do repo: a migration precisa dropar a assinatura de
- * producao, nenhuma migration pode recriar a funcao e nenhum .sql, nem solto
- * fora de migrations/, pode conceder EXECUTE dela a anon/authenticated.
+ * estatica sobre os .sql do repo: alguma migration precisa revogar o EXECUTE e
+ * nenhum .sql, nem solto fora de migrations/, pode conceder EXECUTE dela a
+ * anon/authenticated.
  */
 describe("public.create_operator (atalho de criacao de login)", () => {
   const repoRoot = path.resolve(__dirname, "../..");
@@ -111,22 +110,15 @@ describe("public.create_operator (atalho de criacao de login)", () => {
     expect(migrations.length).toBeGreaterThan(0);
   });
 
-  it("alguma migration dropa public.create_operator com a assinatura de producao", () => {
-    const assinaturas: string[] = [];
-    for (const file of migrations) {
-      const re = /DROP\s+FUNCTION\s+(?:IF\s+EXISTS\s+)?(?:public\.)?create_operator\s*\(([^)]*)\)/gi;
-      let match: RegExpExecArray | null;
-      while ((match = re.exec(sqlWithoutComments(file))) !== null) {
-        const tipos = match[1]
-          .split(",")
-          .map((arg) => arg.trim().split(/\s+/).pop()?.toLowerCase() ?? "")
-          .filter(Boolean);
-        assinaturas.push(tipos.join(","));
-      }
-    }
-    // functions.md (origin/contexto): (_email text, _password text,
-    // _full_name text, _phone text, _role text) -> uuid.
-    expect(assinaturas).toContain("text,text,text,text,text");
+  it("alguma migration revoga EXECUTE de public.create_operator de anon e authenticated", () => {
+    const revoga = migrations.some((file) => {
+      const sql = sqlWithoutComments(file);
+      return (
+        /'create_operator'/.test(sql) &&
+        /REVOKE\s+EXECUTE\s+ON\s+FUNCTION\s+%s\s+FROM\s+PUBLIC\s*,\s*anon\s*,\s*authenticated/i.test(sql)
+      );
+    });
+    expect(revoga).toBe(true);
   });
 
   it("nenhuma migration recria public.create_operator", () => {

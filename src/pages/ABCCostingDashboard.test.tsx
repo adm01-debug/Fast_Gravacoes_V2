@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
-import { HelmetProvider } from 'react-helmet-async';
+import { MemoryRouter } from 'react-router-dom';
 import ABCCostingDashboard from './ABCCostingDashboard';
 
 const refetchAll = vi.fn();
@@ -52,7 +52,7 @@ describe('ABCCostingDashboard — estado de erro (etapa 166)', () => {
 
   it('mostra bloco de erro no lugar dos custos quando a leitura falha', () => {
     abcState.error = new Error('falha de leitura');
-    render(<HelmetProvider><ABCCostingDashboard /></HelmetProvider>);
+    render(<MemoryRouter><ABCCostingDashboard /></MemoryRouter>);
 
     expect(screen.getByText('Não foi possível carregar os custos')).toBeInTheDocument();
     expect(screen.queryByTestId('abc-pools')).not.toBeInTheDocument();
@@ -62,14 +62,14 @@ describe('ABCCostingDashboard — estado de erro (etapa 166)', () => {
   });
 
   it('sem erro mantem a tela de custos, mesmo com lista vazia', () => {
-    render(<HelmetProvider><ABCCostingDashboard /></HelmetProvider>);
+    render(<MemoryRouter><ABCCostingDashboard /></MemoryRouter>);
 
     expect(screen.queryByText('Não foi possível carregar os custos')).not.toBeInTheDocument();
     expect(screen.getByTestId('abc-pools')).toBeInTheDocument();
   });
 
   it('a aba Configuração traz o cadastro de atividades', () => {
-    render(<HelmetProvider><ABCCostingDashboard /></HelmetProvider>);
+    render(<MemoryRouter><ABCCostingDashboard /></MemoryRouter>);
 
     expect(screen.queryByTestId('abc-activities')).not.toBeInTheDocument();
     // Radix Tabs troca a aba no mousedown do gatilho, nao no click sintetico.
