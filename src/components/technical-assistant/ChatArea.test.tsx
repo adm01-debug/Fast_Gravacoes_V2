@@ -8,10 +8,8 @@ import type { TechnicalMessage } from '@/hooks/useTechnicalConversations';
 vi.mock('@/features/jobs/hooks/useJobs', () => ({
   useJobs: () => ({ data: [], isLoading: false, error: null }),
 }));
-// As faixas das fichas tecnicas vem de useTechnicalSheets (A.11.44); aqui o
-// foco e a barra de acoes, entao a lista entra vazia.
-vi.mock('@/hooks/useTechnicalSheets', () => ({
-  useTechnicalSheets: () => ({ sheets: [], isLoadingSheets: false, sheetsError: null, categories: [], materials: [], refetchSheets: vi.fn() }),
+vi.mock('@/hooks/useTechnicalMessageFeedback', () => ({
+  useTechnicalMessageFeedback: () => ({ votos: new Map(), votar: { mutate: vi.fn() } }),
 }));
 vi.mock('./FileAnalyzer', () => ({ FileAnalyzer: () => <div /> }));
 vi.mock('./ChatMessage', () => ({
