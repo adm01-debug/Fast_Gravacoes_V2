@@ -2,17 +2,11 @@ import { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useHapticFeedback } from './use-haptic-feedback';
 import { SoundFeedback } from '@/lib/soundFeedback';
-import { useSmartBack } from './use-smart-back';
-import { useDirtyGuard } from '@/contexts/DirtyFormContext';
-import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
-import { trackNavBack } from '@/lib/navTelemetry';
 
 export function useNavigationHotkeys() {
   const navigate = useNavigate();
   const location = useLocation();
   const { trigger } = useHapticFeedback();
-  const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
-  const { confirmIfDirty } = useDirtyGuard();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -31,8 +25,7 @@ export function useNavigationHotkeys() {
         event.preventDefault();
         trigger('light');
         SoundFeedback.navBack();
-        trackNavBack('hotkey', hasInternalEntry ? 'history' : 'fallback');
-        if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
+        navigate(-1);
       }
 
       // Alt + H to go Home
@@ -40,19 +33,17 @@ export function useNavigationHotkeys() {
         event.preventDefault();
         trigger('medium');
         SoundFeedback.navForward();
-        confirmIfDirty(() => navigate('/'));
+        navigate('/');
       }
 
       // Alt + N to go Notifications
       if (event.altKey && (event.key === 'n' || event.key === 'N')) {
         event.preventDefault();
         trigger('light');
-        confirmIfDirty(() => navigate('/notifications'));
+        navigate('/notifications');
       }
 
-      // Alt + S to open Global Search (simulates Cmd+K) — não navega,
-      // então não passa pelo confirmIfDirty (evitaria dialog de
-      // descarte numa ação que só abre a paleta).
+      // Alt + S to open Global Search (simulates Cmd+K)
       if (event.altKey && (event.key === 's' || event.key === 'S')) {
         event.preventDefault();
         trigger('light');
@@ -65,7 +56,7 @@ export function useNavigationHotkeys() {
         event.preventDefault();
         trigger('medium');
         SoundFeedback.click();
-        confirmIfDirty(() => window.location.reload());
+        window.location.reload();
       }
 
       // Alt + B for Back (additional shortcut)
@@ -73,12 +64,11 @@ export function useNavigationHotkeys() {
         event.preventDefault();
         trigger('light');
         SoundFeedback.navBack();
-        trackNavBack('hotkey', hasInternalEntry ? 'history' : 'fallback');
-        if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
+        navigate(-1);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigate, location, trigger, goBack, hasInternalEntry, confirmIfDirty]);
+  }, [navigate, location, trigger]);
 }
