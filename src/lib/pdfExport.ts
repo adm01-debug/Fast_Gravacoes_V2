@@ -44,7 +44,7 @@ export interface PDFExportOptions {
 export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Promise<void> {
   const { default: jsPDF } = await import('jspdf');
   const { default: autoTable } = await import('jspdf-autotable');
-  const { title, subtitle, dateRange, kpis, companyName = 'FAST GRAVAÇÕES' } = options;
+  const { title, dateRange, kpis, companyName = 'FAST GRAVAÇÕES' } = options;
 
   const doc = new jsPDF({
     orientation: 'portrait',
@@ -55,7 +55,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 15;
-  let yPosition = margin;
+  let yPosition: number;
 
   // Header
   doc.setFillColor(15, 23, 42); // Dark blue
@@ -240,7 +240,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
     const performanceData = kpis.machinePerformance.map(m => [
       m.machine,
       `${m.utilization.toFixed(1)}%`,
-      `${m.oee.toFixed(1)}%`,
+          m.oee == null ? '—' : `${m.oee.toFixed(1)}%`,
     ]);
 
     autoTable(doc, {
