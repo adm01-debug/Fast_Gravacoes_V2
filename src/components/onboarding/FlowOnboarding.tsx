@@ -260,7 +260,7 @@ export function FlowOnboarding({ flow, userId, className }: FlowOnboardingProps)
             size="icon"
             onClick={encerrar}
             aria-label={t('onboarding.flow.pular', { defaultValue: 'Dispensar dica' })}
-            className="h-11 w-11 shrink-0 self-start text-muted-foreground hover:text-foreground"
+            className="h-8 w-8 shrink-0 self-start text-muted-foreground hover:text-foreground"
           >
             <X className="h-4 w-4" aria-hidden />
           </Button>
