@@ -4,6 +4,7 @@ import { Copy, Check, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { logger } from "@/lib/logger";
+import DOMPurify from "dompurify";
 
 // Etapa 40 do plano de consolidação: mermaid pesa ~2,9 MB e só é
 // necessário quando um diagrama é de fato renderizado. O import
@@ -45,7 +46,10 @@ export const MermaidDiagram = ({ chart }: MermaidDiagramProps) => {
         const id = `mermaid-${Math.random().toString(36).substr(2, 9)}`;
         const { svg } = await mermaid.render(id, chart);
         if (!mounted) return;
-        setSvg(svg);
+        // A.16.56: o SVG ia direto para dangerouslySetInnerHTML. O DOMPurify ja
+        // estava na arvore de dependencias sem uso; o markup passa por ele com
+        // o perfil de SVG (o unico que o diagrama legitimo precisa).
+        setSvg(DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true, svgFilters: true } }));
         setError(false);
       } catch (err) {
         logger.error('Mermaid rendering failed', err, 'MermaidDiagram');
@@ -101,7 +105,7 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
             <Settings2 className="h-3 w-3 text-primary" />
           </div>
           PARÂMETROS TÉCNICOS EXTRAÍDOS
-          <Badge variant="outline" className="text-[8px] h-4 border-primary/20 text-primary">SPC READY</Badge>
+          <Badge variant="outline" className="text-[11px] h-4 border-primary/20 text-primary">SPC READY</Badge>
         </div>
         <div className="flex items-center gap-2">
           {/* Etapa 081: o antigo "Sincronizar Tudo" so disparava um toast de sucesso;
@@ -119,7 +123,6 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
               {rows[0].map((cell, i) => (
                 <th key={i} className="px-4 py-2.5 font-black uppercase tracking-tighter text-muted-foreground">{cell.trim()}</th>
               ))}
-              <th className="px-4 py-2.5 font-black uppercase tracking-tighter text-muted-foreground w-10">Ação</th>
             </tr>
           </thead>
           <tbody>
@@ -129,10 +132,20 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
                   <td key={j} className="px-4 py-2 font-medium">{cell.trim()}</td>
                 ))}
                 <td className="px-4 py-2">
-                  <button className="p-1 rounded bg-muted opacity-0 group-hover:opacity-100 hover:text-primary transition-all">
+                  {/* Etapa 301: o icone aparecia no hover e nao fazia nada. */}
+                  <button
+                    type="button"
+                    aria-label={`Copiar linha ${row.join(" | ")}`}
+                    className="p-1 rounded bg-muted opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-primary transition-all"
+                    onClick={() => {
+                      void navigator.clipboard.writeText(row.join("\t"));
+                      toast.success("Linha copiada");
+                    }}
+                  >
                     <Check className="h-3 w-3" />
                   </button>
                 </td>
+
               </tr>
             ))}
             {/* Etapas 110/272 (UI-23): tabela do artefato sem linha de dado

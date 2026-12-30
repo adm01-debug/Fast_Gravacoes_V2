@@ -13,19 +13,7 @@ vi.mock('sonner', () => ({
 vi.mock('@/features/auth', () => ({ useAuth: () => ({ role: papel() }) }));
 
 vi.mock('@/integrations/supabase/client', () => ({
-  // O catalogo assina `supabase_realtime` (useRealtimeChannel): sem `channel`
-  // no mock, abrir o dialogo quebra com "supabase.channel is not a function".
-  supabase: {
-    from: vi.fn(),
-    channel: vi.fn(() => {
-      const ch: Record<string, unknown> = {};
-      ch.on = vi.fn(() => ch);
-      ch.subscribe = vi.fn(() => ch);
-      ch.unsubscribe = vi.fn(() => ch);
-      return ch;
-    }),
-    removeChannel: vi.fn(),
-  },
+  supabase: { from: vi.fn() },
 }));
 
 import { EditorBasicInfo, EditorFormData } from './EditorBasicInfo';
