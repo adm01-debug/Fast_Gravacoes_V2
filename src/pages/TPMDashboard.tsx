@@ -1,20 +1,31 @@
 import { Helmet } from 'react-helmet';
-import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTPM } from '@/hooks/useTPM';
+import { useTPMNotifications } from '@/hooks/useTPMNotifications';
 import { useAuth } from '@/contexts/AuthContext';
 import { TPMAlertsPanel } from '@/components/tpm/TPMAlertsPanel';
 import { TPMCalendar } from '@/components/tpm/TPMCalendar';
 import { TPMScheduleList } from '@/components/tpm/TPMScheduleList';
 import { CreateScheduleModal } from '@/components/tpm/CreateScheduleModal';
+import { TPMNotificationSettings } from '@/components/tpm/TPMNotificationSettings';
 import { MTBFMTTRWidget } from '@/components/reliability/MTBFMTTRWidget';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { FavoriteButton } from '@/components/favorites/FavoriteButton';
+import { FavoritesDropdown } from '@/components/favorites/FavoritesDropdown';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { KPITooltip } from '@/components/ui/kpi-tooltip';
+import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
+import { VoiceButton } from '@/components/voice/VoiceCommands';
 
 export default function TPMDashboard() {
+  const navigate = useNavigate();
   const { user, profile } = useAuth();
   const {
     maintenanceTypes,
@@ -29,6 +40,9 @@ export default function TPMDashboard() {
     checkAndGenerateAlerts,
     resolveAlert,
   } = useTPM();
+  
+  // Initialize TPM notifications listener
+  useTPMNotifications();
 
   const handleStartMaintenance = (scheduleId: string) => {
     if (!user || !profile) {
@@ -63,17 +77,41 @@ export default function TPMDashboard() {
       </Helmet>
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
+        <Breadcrumbs />
+        
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in">
           <div>
-            <h1 className="text-3xl font-display font-bold">
-              <span className="gradient-text animate-pulse-glow">TPM - Manutenção Preventiva</span>
-            </h1>
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl font-display font-bold">
+                <span className="gradient-text animate-pulse-glow">TPM - Manutenção Preventiva</span>
+              </h1>
+              <FavoriteButton 
+                pageId="tpm" 
+                pageName="TPM" 
+                pageUrl="/tpm" 
+              />
+            </div>
             <p className="text-muted-foreground">
               Total Productive Maintenance - Gestão de manutenções programadas
             </p>
           </div>
-          <div className="flex gap-3">
+          <div className="flex items-center gap-3">
+            <VoiceButton />
+            <FavoritesDropdown onNavigate={(url) => navigate(url)} />
+            <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
+              <Command className="h-3 w-3" />K para buscar
+            </Badge>
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300">
+                  <Settings className="h-4 w-4" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
+                <TPMNotificationSettings />
+              </SheetContent>
+            </Sheet>
             <Button 
               variant="outline" 
               onClick={() => checkAndGenerateAlerts.mutate()}
