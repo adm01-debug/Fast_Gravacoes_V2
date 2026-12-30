@@ -1,12 +1,12 @@
 // Main ABC Costing hook - combines data, mutations, and calculations
 // Refactored into smaller modules for maintainability
 
-import { useABCData, useABCMutations, useABCCalculations } from './abc';
-import { useABCCatalogMutations } from './abc/useABCCatalogMutations';
+import { useABCData } from './abc/useABCData';
+import { useABCMutations } from './abc/useABCMutations';
+import { useABCCalculations } from './abc/useABCCalculations';
 
 // Re-export types for backward compatibility
-export * from './abc';
-export type { ABCActivityInput, ABCCostPoolInput } from './abc/useABCCatalogMutations';
+export * from './abc/types';
 
 export function useABCCosts() {
   // Data fetching
@@ -18,8 +18,6 @@ export function useABCCosts() {
     jobs,
     techniques,
     isLoading,
-    error,
-    refetchAll,
   } = useABCData();
 
   // Mutations for cost calculations and updates
@@ -29,18 +27,6 @@ export function useABCCosts() {
     updateActivityRate,
     updateCostPoolBudget,
   } = useABCMutations({ activities, activityRates, jobs, techniques });
-
-  // Etapa: cadastro de atividade e de pool (antes so existia via SQL)
-  const {
-    podeGerenciarCatalogo,
-    isSavingCatalog,
-    createActivity,
-    updateActivity,
-    deactivateActivity,
-    createCostPool,
-    updateCostPool,
-    deactivateCostPool,
-  } = useABCCatalogMutations();
 
   // Cost calculation helpers
   const {
@@ -59,34 +45,21 @@ export function useABCCosts() {
     jobCosts,
     jobs,
     techniques,
-
+    
     // Loading states
     isLoading,
-    // Etapa 166: erro de leitura visivel na tela, em vez de custo zerado silencioso
-    error,
-    refetchAll,
-
+    
     // Calculations
     getJobCostSummary,
     getTechniqueCostSummary,
     totalBudget,
     totalAllocatedCost,
     averageUnitCost,
-
+    
     // Mutations
     calculateJobCost,
     calculateAllJobsCosts,
     updateActivityRate,
     updateCostPoolBudget,
-
-    // Catálogo (atividades e pools)
-    podeGerenciarCatalogo,
-    isSavingCatalog,
-    createActivity,
-    updateActivity,
-    deactivateActivity,
-    createCostPool,
-    updateCostPool,
-    deactivateCostPool,
   };
 }
