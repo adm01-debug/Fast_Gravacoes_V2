@@ -1,5 +1,9 @@
 # Lote 09 — Conhecimento, IA, Voz e Exportações
 
+> **Histórico de varredura, não estado vigente.** Boa parte dos itens marcados
+> `🟨 IMPLEMENTADO_PARCIAL` / `🟦 SUGERIDO_OU_INICIADO` aqui já foi implementada
+> depois desta varredura. Antes de "corrigir" qualquer linha, confira
+> `docs/estado/REVERIFICACAO-2026-12-11.md` e o código no `main`.
 > **Método:** auditoria estática do código do repositório em `/home/user/fast-grava-es-v2`.
 > Nenhum `.md` do repositório foi usado como fonte de verdade. **Sem acesso a runtime, banco ou
 > produção** — todo comportamento de execução é `NAO_VERIFICADO`.
