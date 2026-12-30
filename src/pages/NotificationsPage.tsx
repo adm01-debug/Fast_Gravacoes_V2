@@ -67,7 +67,7 @@ const NotificationsPage = () => {
   }, [queryClient, playSound, isSoundEnabled]);
 
   useEffect(() => {
-    const channel = supabase.channel('notifications-page-realtime')
+    const channel = supabase.channel('notifications-realtime')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'maintenance_alerts' }, () => handleNewNotification('maintenance'))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'machine_predictions' }, () => handleNewNotification('prediction'))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'daily_summaries' }, () => handleNewNotification('summary'))
@@ -79,17 +79,17 @@ const NotificationsPage = () => {
 
   const { data: maintenanceAlerts, isLoading: isLoadingAlerts, refetch: refetchAlerts } = useQuery({
     queryKey: ['maintenance-alerts-history', dateRange],
-    queryFn: async () => { const { data, error } = await supabase.from('maintenance_alerts').select('*, machines(name, code)').gte('created_at', subDays(new Date(), parseInt(dateRange, 10)).toISOString()).order('created_at', { ascending: false }).limit(100); if (error) throw error; return data as MaintenanceAlert[]; },
+    queryFn: async () => { const { data, error } = await supabase.from('maintenance_alerts').select('*, machines(name, code)').gte('created_at', subDays(new Date(), parseInt(dateRange)).toISOString()).order('created_at', { ascending: false }).limit(100); if (error) throw error; return data as MaintenanceAlert[]; },
   });
 
   const { data: predictions, isLoading: isLoadingPredictions, refetch: refetchPredictions } = useQuery({
     queryKey: ['ml-predictions-history', dateRange],
-    queryFn: async () => { const { data, error } = await supabase.from('machine_predictions').select('*, machines(name, code)').gte('created_at', subDays(new Date(), parseInt(dateRange, 10)).toISOString()).order('created_at', { ascending: false }).limit(100); if (error) throw error; return data as MachinePrediction[]; },
+    queryFn: async () => { const { data, error } = await supabase.from('machine_predictions').select('*, machines(name, code)').gte('created_at', subDays(new Date(), parseInt(dateRange)).toISOString()).order('created_at', { ascending: false }).limit(100); if (error) throw error; return data as MachinePrediction[]; },
   });
 
   const { data: summaries, isLoading: isLoadingSummaries, refetch: refetchSummaries } = useQuery({
     queryKey: ['daily-summaries-history', dateRange],
-    queryFn: async () => { const { data, error } = await supabase.from('daily_summaries').select('*').gte('created_at', subDays(new Date(), parseInt(dateRange, 10)).toISOString()).order('created_at', { ascending: false }).limit(30); if (error) throw error; return data as DailySummaryRecord[]; },
+    queryFn: async () => { const { data, error } = await supabase.from('daily_summaries').select('*').gte('created_at', subDays(new Date(), parseInt(dateRange)).toISOString()).order('created_at', { ascending: false }).limit(30); if (error) throw error; return data as DailySummaryRecord[]; },
   });
 
   const notifications = useMemo((): NotificationItem[] => {
@@ -119,7 +119,7 @@ const NotificationsPage = () => {
         <Breadcrumbs />
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-3xl text-title font-bold"><span className="gradient-text">Central de Notificações</span></h1>
+            <h1 className="text-3xl font-display font-bold"><span className="gradient-text">Central de Notificações</span></h1>
             <div className="flex items-center gap-2">
               <p className="text-muted-foreground">Histórico unificado de alertas, predições e resumos</p>
               <Badge variant={isRealtimeConnected ? "secondary" : "outline"} className={cn("gap-1 text-xs", isRealtimeConnected ? "bg-green-500/20 text-green-600 border-green-500/30" : "text-muted-foreground")}>

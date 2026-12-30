@@ -1,7 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps --
-   Dependências intencionalmente omitidas: incluí-las causaria loops
-   infinitos, invalidação excessiva de cache ou recomputação em cada
-   render. Callbacks/valores externos são estáveis por contrato. */
 import { useMemo } from 'react';
 import { useJobs, useTechniques, DbJob, DbMachine, DbTechnique } from '@/features/jobs';
 import { useMachines } from '@/features/production';
@@ -25,7 +21,7 @@ function isValidMachine(machine: DbMachine): boolean {
   );
 }
 
-function sanitizeNumber(value: unknown, fallback = 0): number {
+function sanitizeNumber(value: any, fallback = 0): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
   return Math.max(0, value);
 }
@@ -47,8 +43,8 @@ export function useLoadBalancing(targetDate?: Date) {
     const hours = getConfig('operating_hours', { start: '07:00', end: '18:00' });
     const startParts = (hours.start || '07:00').split(':');
     const endParts = (hours.end || '18:00').split(':');
-    const startMin = parseInt(startParts[0], 10) * 60 + parseInt(startParts[1], 10);
-    const endMin = parseInt(endParts[0], 10) * 60 + parseInt(endParts[1], 10);
+    const startMin = parseInt(startParts[0]) * 60 + parseInt(startParts[1]);
+    const endMin = parseInt(endParts[0]) * 60 + parseInt(endParts[1]);
     return Math.max(60, endMin - startMin);
   }, [getConfig]);
 
@@ -63,6 +59,9 @@ export function useLoadBalancing(targetDate?: Date) {
     const validTechniques = techniques.filter(t =>
       typeof t.id === 'string' && typeof t.name === 'string'
     );
+
+    if (validJobs.length === 0 && jobs.length > 0) {
+    }
 
     const date = targetDate || new Date();
     const dateStr = format(date, 'yyyy-MM-dd');
