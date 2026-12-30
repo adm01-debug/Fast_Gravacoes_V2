@@ -27,7 +27,7 @@ vi.mock('@/integrations/supabase/client', () => ({
     }),
   },
 }));
-vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn(), dismiss: vi.fn() }) }));
+vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
 
 import { useDocuments } from './useDocuments';
 
@@ -46,7 +46,7 @@ describe('useDocuments.uploadDocument ? magic bytes (A.1.44)', () => {
   });
 
   it('recusa arquivo cujo conteudo nao corresponde ao formato e nao sobe nada', async () => {
-    validateFileMagicBytes.mockResolvedValueOnce({ isValid: false, error: 'Tipo de arquivo invalido: application/x-msdownload.' });
+    validateFileMagicBytes.mockResolvedValueOnce({ isValid: false, error: 'Tipo de arquivo inv?lido: application/x-msdownload.' });
     const { result } = renderHook(() => useDocuments(), { wrapper: envolver });
 
     await act(async () => {
