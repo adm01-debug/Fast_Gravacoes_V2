@@ -1,6 +1,6 @@
 import { useEffect, useCallback } from "react";
 import { useLocation } from "react-router-dom";
-import { prefetchRoute } from "@/lib/prefetch";
+import { prefetchRoute, prefetchRoutes } from "@/lib/prefetch";
 import { routeModules } from "@/lib/prefetchRoutes";
 import { ROUTE_PATHS, type RoutePath } from "@/routes/routePaths";
 
@@ -49,14 +49,14 @@ export function useRoutePrefetch() {
   const location = useLocation();
 
   useEffect(() => {
-    return agendar(() => CRITICAL_PATHS.forEach(prefetchRoute), 2000, 3000);
+    return agendar(() => prefetchRoutes(CRITICAL_PATHS), 2000, 3000);
   }, []);
 
   useEffect(() => {
     const relacionados = RELATED_PATHS[location.pathname.split("?")[0] as RoutePath];
     if (!relacionados) return;
 
-    return agendar(() => relacionados.forEach(prefetchRoute), 1000, 2000);
+    return agendar(() => prefetchRoutes(relacionados), 1000, 2000);
   }, [location.pathname]);
 }
 
