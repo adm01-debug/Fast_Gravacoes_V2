@@ -3,7 +3,6 @@ import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { Routes, Route, useLocation, Navigate, useNavigationType } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import { RouteErrorBoundary } from "@/components/error/RouteErrorBoundary";
 import { type AppRole } from "@/features/auth";
 import { PageTransition } from "@/components/layout/PageTransition";
 import type { TransitionPreset } from "@/lib/transitions";
@@ -125,11 +124,9 @@ function ProtectedPage({
   const preset = transitionPreset ?? resolveRoutePreset(pathname);
   return (
     <ProtectedRoute allowedRoles={allowedRoles} requiredPermission={requiredPermission}>
-      <RouteErrorBoundary resetKey={pathname}>
-        <PageTransition direction={direction} preset={preset}>
-          <Suspense fallback={fallback}>{children}</Suspense>
-        </PageTransition>
-      </RouteErrorBoundary>
+      <PageTransition direction={direction} preset={preset}>
+        <Suspense fallback={fallback}>{children}</Suspense>
+      </PageTransition>
     </ProtectedRoute>
   );
 }
@@ -148,11 +145,9 @@ function PublicPage({
   const { pathname } = useLocation();
   const preset = transitionPreset ?? resolveRoutePreset(pathname);
   return (
-    <RouteErrorBoundary resetKey={pathname}>
-      <PageTransition direction={direction} preset={preset}>
-        <Suspense fallback={fallback}>{children}</Suspense>
-      </PageTransition>
-    </RouteErrorBoundary>
+    <PageTransition direction={direction} preset={preset}>
+      <Suspense fallback={fallback}>{children}</Suspense>
+    </PageTransition>
   );
 }
 

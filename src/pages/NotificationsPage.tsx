@@ -45,8 +45,6 @@ type NotificationItem = {
   id: string; type: 'maintenance' | 'prediction' | 'summary' | 'personal' | 'alert'; title: string; message: string;
   severity: 'critical' | 'warning' | 'info' | 'success'; timestamp: string;
   isRead?: boolean; isResolved?: boolean; metadata?: Record<string, unknown>;
-  // A.10.9: destino do clique no aviso (job, alerta, maquina).
-  actionUrl?: string | null; actionLabel?: string | null;
 };
 
 // `cron_email_sent` e marcador de dedupe do servidor (impede reenvio do e-mail),
@@ -73,8 +71,6 @@ const NotificationsPage = () => {
   const {
     notifications: personalNotifications,
     isLoading: isLoadingPersonal,
-    isError: isPersonalError,
-    error: personalError,
     markAllAsRead,
   } = useNotifications({ limit: 100 });
 
@@ -167,8 +163,6 @@ const NotificationsPage = () => {
             timestamp: n.created_at,
             isRead: n.is_read,
             metadata: { ...meta, action_url: n.action_url, action_label: n.action_label, source_system: n.source_system },
-            actionUrl: n.action_url ?? null,
-            actionLabel: n.action_label ?? null,
           });
         });
     return items
@@ -241,13 +235,7 @@ const NotificationsPage = () => {
             </Tabs>
           </CardHeader>
           <CardContent>
-            <NotificationsList
-              notifications={filteredNotifications}
-              isLoading={isLoading}
-              isError={isPersonalError}
-              errorMessage={personalError}
-              onRetry={() => { handleRefreshAll(); }}
-            />
+            <NotificationsList notifications={filteredNotifications} isLoading={isLoading} />
           </CardContent>
         </Card>
       </div>

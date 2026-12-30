@@ -20,7 +20,6 @@ import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { edgeFunctionFetch } from "@/lib/edgeFunctionFetch";
 import { exportConversationPdf, nomeDoArquivoRelatorioSPC } from "@/lib/assistantReportPdf";
-import type { DocumentoAnalisado } from "@/components/technical-assistant/lerDocumento";
 
 const techniqueSuggestions = [
   { label: "Fiber Laser", icon: Zap, question: "Quais são os parâmetros ideais para gravar aço inox com Fiber Laser?" },
@@ -84,20 +83,10 @@ const TechnicalAssistantPage = () => {
     catch { toast.error("Erro ao atualizar título"); }
   };
 
-  // A.11.29: `customKnowledge` e' o canal de contexto extra da função
-  // (até 20 mil caracteres) e estava sem uso. O documento anexado manda
-  // por ali; o texto da conversa continua igual.
-  const streamChat = async (
-    userMessages: { role: string; content: string }[],
-    documento?: DocumentoAnalisado | null,
-  ) => {
+  const streamChat = async (userMessages: { role: string; content: string }[]) => {
     const resp = await edgeFunctionFetch("technical-assistant", {
       method: "POST",
-      body: JSON.stringify(
-        documento
-          ? { messages: userMessages, customKnowledge: `DOCUMENTO ANEXADO: ${documento.nome}\n\n${documento.conteudo}` }
-          : { messages: userMessages },
-      ),
+      body: JSON.stringify({ messages: userMessages }),
     });
     if (!resp.ok || !resp.body) throw new Error("Falha ao conectar com o assistente");
 
@@ -146,8 +135,8 @@ const TechnicalAssistantPage = () => {
     return assistantContent;
   };
 
-  const sendMessage = async (text?: string, documento?: DocumentoAnalisado | null) => {
-    const messageText = text || input.trim() || (documento ? `Analise o documento anexado: ${documento.nome}` : '');
+  const sendMessage = async (text?: string) => {
+    const messageText = text || input.trim();
     if (!messageText || !selectedConversationId) return;
     
     if (localMessages.length === 0) {
@@ -169,10 +158,7 @@ const TechnicalAssistantPage = () => {
     
     try {
       await addMessage.mutateAsync({ role: "user", content: messageText });
-      const assistantResponse = await streamChat(
-        [...localMessages, userMsg].map(m => ({ role: m.role, content: m.content })),
-        documento,
-      );
+      const assistantResponse = await streamChat([...localMessages, userMsg].map(m => ({ role: m.role, content: m.content })));
       await addMessage.mutateAsync({ role: "assistant", content: assistantResponse });
     } catch (error) {
       toast.error("Erro no processamento");
@@ -184,9 +170,6 @@ const TechnicalAssistantPage = () => {
   return (
     <MainLayout>
       <div className="flex flex-col h-[calc(100vh-8rem)] gap-4 animate-in fade-in duration-500">
-        {/* A.18.38: a pagina nao tinha h1 — o assistente aparecia sem titulo
-            para leitor de tela. */}
-        <h1 className="sr-only">Assistente Técnico</h1>
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="text-[11px] font-black uppercase tracking-widest text-primary border-primary/30 bg-primary/10">Status: Online</Badge>

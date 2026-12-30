@@ -257,9 +257,7 @@ serve(async (req: Request): Promise<Response> => {
           achievement_type: `top_${rankingType}`,
           achievement_name: achievementNames[rankingType] || "Top Performer",
           description: `Primeiro lugar no ranking ${rankingType} com ${topOperator.total_points} pontos`,
-          // A.8.30 — a chave, nao o emoji: GamificationPage.tsx:24-32 mapeia
-          // 'trophy'|'medal'|'star'|... para o icone lucide.
-          icon: "trophy",
+          icon: "🏆",
           points: rankingType === "monthly" ? 500 : rankingType === "weekly" ? 200 : 50,
           achieved_at: new Date().toISOString(),
           period_start: periodStart.toISOString(),
@@ -284,7 +282,7 @@ serve(async (req: Request): Promise<Response> => {
               achievement_type: "quality_master",
               achievement_name: "Mestre da Qualidade",
               description: `Taxa de qualidade de ${ranking.quality_rate}% com ${ranking.total_produced} peças produzidas`,
-              icon: "star",
+              icon: "⭐",
               points: 100,
               achieved_at: new Date().toISOString(),
               period_start: periodStart.toISOString(),
