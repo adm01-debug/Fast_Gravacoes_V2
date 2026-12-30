@@ -30,7 +30,7 @@ import {
   Camera,
   Archive
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSchedulingData } from "@/features/jobs";
 import { jobsService } from "@/features/jobs/services/jobsService";
 import { QUERY_KEYS } from "@/lib/queryConfig";
@@ -45,6 +45,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { JobCostsTab } from "./JobCostsTab";
 import { JobTraceabilityTab } from "./JobTraceabilityTab";
 import { JobQualityTab } from "./JobQualityTab";
+import { baixarRelatorio, dadosRelatorioOs } from "@/features/jobs/lib/relatorioPdf";
 import { JobLossesTab } from "./JobLossesTab";
 import { JobInstructionsTab } from "./JobInstructionsTab";
 import { JobTechnicalSheetLink } from "./JobTechnicalSheetLink";
@@ -116,6 +117,7 @@ export function JobDetailsModal({
   const { duplicateJob } = useDuplicateJob();
   const { confirm } = useConfirmation();
   const { isManager, isAdmin } = useAuth();
+  const queryClient = useQueryClient();
   const updateJobMutation = useUpdateJob();
   const deleteJobMutation = useDeleteJob();
   const archiveJobMutation = useArchiveJob();
@@ -164,6 +166,23 @@ export function JobDetailsModal({
   });
   const jobView = (freshJob as unknown as DbJob | undefined) ?? job;
 
+  const [baixandoRelatorio, setBaixandoRelatorio] = useState(false);
+  const handleRelatorioOs = useCallback(async () => {
+    if (!jobView) return;
+    setBaixandoRelatorio(true);
+    try {
+      await baixarRelatorio('job-report', dadosRelatorioOs({
+        ...jobView,
+        machine_name: getMachineById(jobView.machine_id)?.name ?? null,
+      }), `relatorio_os_${jobView.order_number}`);
+      toast.success('Relatório da OS baixado');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível gerar o relatório');
+    } finally {
+      setBaixandoRelatorio(false);
+    }
+  }, [jobView, getMachineById]);
+
   if (!jobView) return null;
 
   const technique = getTechniqueById(jobView.technique_id);
@@ -171,7 +190,17 @@ export function JobDetailsModal({
   const canDelete = !jobView.produced_quantity && !jobView.lost_pieces && ['queue', 'scheduled', 'cancelled'].includes(jobView.status);
   const canArchive = jobView.status === 'finished' && (isManager || isAdmin);
 
+
   const handleSave = async (data: JobEditOutput) => {
+    const payload = {
+      order_number: data.order_number,
+      client: data.client,
+      product: data.product,
+      quantity: data.quantity,
+      priority: data.priority,
+      gravure_color: data.gravure_color ?? null,
+      notes: data.notes ?? null,
+    };
     try {
       // Etapa 237 (RN-03): envia a marca de versao lida na abertura do modal. Se
       // outra pessoa (ou outra aba) salvou antes, o servico recusa e o usuario
@@ -179,23 +208,57 @@ export function JobDetailsModal({
       await updateJobMutation.mutateAsync({
         jobId: jobView.id,
         expectedUpdatedAt: jobView.updated_at,
-        data: {
-          order_number: data.order_number,
-          client: data.client,
-          product: data.product,
-          quantity: data.quantity,
-          priority: data.priority,
-          gravure_color: data.gravure_color ?? null,
-          notes: data.notes ?? null,
-        },
+        data: payload,
       });
       toast.success(t('jobs.jobUpdated'));
       setIsEditing(false);
     } catch (error) {
-      if (error instanceof JobConflictError || (error as { cause?: unknown })?.cause instanceof JobConflictError) {
-        toast.error('Esta OS foi alterada por outra pessoa. Recarregue a lista antes de salvar de novo.');
+      const conflito = error instanceof JobConflictError
+        || (error as { cause?: unknown })?.cause instanceof JobConflictError;
+      if (!conflito) return; // Demais erros: tratados pelo handler da mutation.
+
+      // A.2.16: o aviso "recarregue a lista" jogava fora o que o operador
+      // digitou. Agora a escolha e explicita: sobrescrever a versao da outra
+      // pessoa (com a marca de versao removida de proposito) ou descartar o
+      // rascunho e seguir com a linha do servidor.
+      const manterMinha = await confirm({
+        title: 'Esta OS foi alterada por outra pessoa',
+        description: 'Manter a sua versão sobrescreve as alterações feitas por quem salvou antes. Usar a do servidor descarta o que você digitou e recarrega a OS.',
+        confirmLabel: 'Manter a minha',
+        cancelLabel: 'Usar a do servidor',
+      });
+
+      if (!manterMinha) {
+        const atual = await queryClient.fetchQuery({
+          queryKey: [QUERY_KEYS.JOBS, 'byId', jobView.id],
+          queryFn: () => jobsService.getById(jobView.id),
+          staleTime: 0,
+        });
+        if (atual) {
+          reset({
+            order_number: atual.order_number,
+            client: atual.client,
+            product: atual.product,
+            quantity: atual.quantity,
+            gravure_color: atual.gravure_color || '',
+            notes: atual.notes || '',
+            priority: atual.priority,
+          });
+        }
+        setIsEditing(false);
+        toast.info('OS recarregada com a versão do servidor. Confira antes de editar de novo.');
+        return;
       }
-      // Demais erros: tratados pelo handler da mutation.
+
+      try {
+        // Sem `expectedUpdatedAt` o servico grava sem comparar versao: e a
+        // sobrescrita que o usuario acabou de autorizar.
+        await updateJobMutation.mutateAsync({ jobId: jobView.id, expectedUpdatedAt: null, data: payload });
+        toast.success(t('jobs.jobUpdated'));
+        setIsEditing(false);
+      } catch {
+        // Demais erros: tratados pelo handler da mutation.
+      }
     }
   };
 
@@ -347,6 +410,17 @@ export function JobDetailsModal({
               )}
               {!isEditing && (
                 <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleRelatorioOs}
+                    disabled={baixandoRelatorio}
+                    title="Baixar o relatório desta OS em texto"
+                    className="border-border/50 text-muted-foreground hover:text-foreground"
+                  >
+                    <FileText className="h-4 w-4 mr-1" />
+                    Relatório
+                  </Button>
                   <Button
                     variant="outline"
                     size="sm"
@@ -617,7 +691,7 @@ export function JobDetailsModal({
           </TabsContent>
 
           <TabsContent value="quality">
-            <JobQualityTab jobId={jobView.id} techniqueId={jobView.technique_id} machineId={jobView.machine_id} />
+            <JobQualityTab jobId={jobView.id} techniqueId={jobView.technique_id} machineId={jobView.machine_id} job={jobView} />
           </TabsContent>
 
           <TabsContent value="losses">
