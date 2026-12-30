@@ -1,5 +1,5 @@
 import { Helmet } from 'react-helmet-async';
-import { Brain, RefreshCw, AlertTriangle, Shield, TrendingUp, Zap, Settings, RotateCcw } from 'lucide-react';
+import { Brain, RefreshCw, AlertTriangle, Shield, TrendingUp, Zap, Settings } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -13,16 +13,12 @@ import { MLPredictionCard } from '@/components/ml/MLPredictionCard';
 import { MLRiskDistributionChart } from '@/components/ml/MLRiskDistributionChart';
 import { MLNotificationSettings } from '@/components/ml/MLNotificationSettings';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { EmptyState } from '@/components/ui/empty-state';
 
 export default function MLPredictionsDashboard() {
   const {
     predictions,
-    predictionHistory,
     stats,
     isLoading,
-    error,
-    refetchAll,
     generatePredictions,
     acknowledgePrediction,
     getRiskLevel,
@@ -41,22 +37,6 @@ export default function MLPredictionsDashboard() {
             {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-28" />)}
           </div>
           <Skeleton className="h-[400px]" />
-        </div>
-      </MainLayout>
-    );
-  }
-
-  // Etapa 167: falha de leitura mostrava "nenhuma previsao", indistinguivel de maquina sem risco.
-  if (error) {
-    return (
-      <MainLayout>
-        <div className="space-y-6 p-6">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar as previsões"
-            description="A leitura das previsões de manutenção falhou, então esta tela não mostra o risco real das máquinas. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
-          />
         </div>
       </MainLayout>
     );
@@ -280,7 +260,7 @@ export default function MLPredictionsDashboard() {
             </div>
 
             <div className="space-y-6">
-              <MLRiskDistributionChart predictions={predictions} history={predictionHistory} />
+              <MLRiskDistributionChart predictions={predictions} />
 
               {/* Model Info */}
               <Card className="card-glass">
