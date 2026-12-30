@@ -91,7 +91,6 @@ export function LiveRegion({ message, politeness = "polite", className }: LiveRe
   );
 }
 
-// Recuperado de branches sem PR (claude/fix-limites-baldes-arquivo-261127-0140):
-// estavam prontos, sem consumidor e fora da main.
-export { AccessibleIconButton } from "./AccessibleIconButton";
+// Recuperado de branch sem PR (claude/fix-limites-baldes-arquivo-261127-0140);
+// hoje vivo em KioskIdleOverlay.tsx:3.
 export { FocusTrap } from "./FocusTrap";
