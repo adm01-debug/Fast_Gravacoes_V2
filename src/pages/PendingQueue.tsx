@@ -1,50 +1,56 @@
-import { useState, useMemo, useRef } from "react";
+/* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
+import { bulkDeleteBlocker, pendingStatuses, priorityOrder, selectBulkDeleteTargets, selectHiddenDeleteTargets, type SortField, type SortDirection } from '@/features/jobs/lib/pending-queue';
+import { jobsService } from '@/features/jobs/services/jobsService';
+import { PendingJobsView } from '@/components/planning/pending-queue/PendingJobsView';
+import { SmartSuggestionsSection, type PendingQueueAISelection } from '@/components/planning/pending-queue/SmartSuggestionsSection';
+
+import { useState, useMemo, useRef, useEffect } from 'react';
+import { parseDateOnly } from "@/lib/dateUtils";
 import { useFuseSearch } from "@/hooks/useFuseSearch";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import { useIsDesktop } from "@/hooks/use-device";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { StatusBadge } from "@/components/ui/status-badge";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { 
-  Search, 
-  Filter, 
-  Clock, 
-  AlertTriangle, 
-  Calendar,
+import { EmptyState } from "@/components/ui/empty-state";
+import {
+  Search,
+  Filter,
+  AlertTriangle,
   Package,
-  ArrowUpDown,
-  ChevronUp,
-  ChevronDown,
-  RotateCcw
-} from "lucide-react";
-import { useSchedulingData } from "@/hooks/useSchedulingData";
-import { DbJob, DbTechnique, DbMachine } from "@/hooks/useJobs";
+  RotateCcw,
+  Download,
+  Play,
+  Trash2,
+  Zap,
+  LayoutGrid,
+  List} from "lucide-react";
+import { useSchedulingData } from "@/features/jobs";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { DbJob } from "@/features/jobs";
 import { JobStatus } from "@/types/scheduling";
+import { canTransition } from "@/features/jobs/services/jobStateMachine";
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-
-type SortField = 'orderNumber' | 'client' | 'scheduledDate' | 'priority' | 'quantity';
-type SortDirection = 'asc' | 'desc';
-
-const priorityOrder = { urgent: 0, high: 1, medium: 2, low: 3 };
-const priorityColors = {
-  urgent: 'bg-red-500/20 text-red-400 border-red-500/30',
-  high: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
-  medium: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
-  low: 'bg-green-500/20 text-green-400 border-green-500/30'
-};
-
-const priorityLabels = {
-  urgent: 'Urgente',
-  high: 'Alta',
-  medium: 'Média',
-  low: 'Baixa'
-};
+import { PendingQueueStats } from "@/components/planning/PendingQueueStats";
+import { AISuggestionDetails } from "@/components/planning/AISuggestionDetails";
+import { motion } from "framer-motion";
+import { useDataExport } from "@/features/admin";
+import { useSmartSequencingWithActions } from "@/features/jobs";
+import { useRecordDuplication } from "@/features/jobs/hooks/useRecordDuplication";
+import type { SequencingSuggestion } from "@/features/jobs";
+import { useLoadBalancingWithActions } from "@/features/analytics/hooks/useLoadBalancingWithActions";
+import type { LoadBalancingSuggestion } from "@/features/analytics";
+import { useAutoBufferPromotion } from "@/features/jobs";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { isAfter, subHours } from "date-fns";
 
 export default function PendingQueue() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -55,19 +61,63 @@ export default function PendingQueue() {
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSmartSectionOpen, setIsSmartSectionOpen] = useState(false);
+  const [isAISidePanelOpen, setIsAISidePanelOpen] = useState(false);
+  // Valor inicial pelo tamanho da tela, mas acompanha redimensionamento:
+  // antes o modo ficava congelado no primeiro render e a tabela aparecia
+  // espremida no celular (ou grade solta no desktop) sem correcao.
+  const isDesktop = useIsDesktop();
+  const [viewMode, setViewMode] = useState<'table' | 'grid'>(() => {
+    return isDesktop ? 'table' : 'grid';
+  });
+  useEffect(() => {
+    setViewMode(isDesktop ? 'table' : 'grid');
+  }, [isDesktop]);
+  const [selectedAISuggestion, setSelectedAISuggestion] = useState<
+    | { type: 'setup'; data: SequencingSuggestion }
+    | { type: 'balancing'; data: LoadBalancingSuggestion }
+    | null
+  >(null);
+  const [selectedJobs, setSelectedJobs] = useState<Set<string>>(new Set());
+  const [isBulkDeleteOpen, setIsBulkDeleteOpen] = useState(false);
+
+  const handleExplainSuggestion = (selection: PendingQueueAISelection) => {
+    setSelectedAISuggestion(selection);
+    setIsAISidePanelOpen(true);
+  };
+
+  const queryClient = useQueryClient();
+  const { triggerPromotion, isPromoting, bufferTarget } = useAutoBufferPromotion();
+
+  const { exportData, isExporting } = useDataExport('jobs');
+  const { suggestions: seqSuggestions } = useSmartSequencingWithActions();
+  const { suggestions: balancingSuggestions } = useLoadBalancingWithActions();
+
+  // Create lookup maps for AI insights
+  const jobsInOptimizedSequence = useMemo(() => {
+    const set = new Set<string>();
+    seqSuggestions.forEach(s => {
+      s.optimizedSequence.forEach(j => set.add(j.id));
+    });
+    return set;
+  }, [seqSuggestions]);
+
+  const jobsWithBalancingSuggestion = useMemo(() => {
+    const map = new Map<string, string>();
+    balancingSuggestions.forEach(s => {
+      map.set(s.jobId, s.suggestedMachineName);
+    });
+    return map;
+  }, [balancingSuggestions]);
 
   // Fetch real data from Supabase
-  const { 
-    jobs, 
-    techniques, 
+  const {
+    jobs,
+    techniques,
     isLoading: isLoadingJobs,
     isLoadingTechniques,
-    getTechniqueById,
-    getMachineById
-  } = useSchedulingData();
-
-  // Filter pending jobs (queue, ready, scheduled, delayed, rework)
-  const pendingStatuses: JobStatus[] = ['queue', 'ready', 'scheduled', 'delayed', 'rework'];
+    error: schedulingError,
+    refetchAll  } = useSchedulingData();
 
   // Pre-filter by status first
   const pendingJobs = useMemo(() => {
@@ -91,7 +141,7 @@ export default function PendingQueue() {
       })
       .sort((a, b) => {
         let comparison = 0;
-        
+
         switch (sortField) {
           case 'orderNumber':
             comparison = a.order_number.localeCompare(b.order_number);
@@ -99,22 +149,26 @@ export default function PendingQueue() {
           case 'client':
             comparison = a.client.localeCompare(b.client);
             break;
-          case 'scheduledDate':
-            const dateA = a.scheduled_date ? new Date(a.scheduled_date).getTime() : 0;
-            const dateB = b.scheduled_date ? new Date(b.scheduled_date).getTime() : 0;
+          case 'scheduledDate': {
+            const dateA = parseDateOnly(a.scheduled_date)?.getTime() ?? 0;
+            const dateB = parseDateOnly(b.scheduled_date)?.getTime() ?? 0;
             comparison = dateA - dateB;
             break;
+          }
           case 'priority':
-            comparison = priorityOrder[a.priority] - priorityOrder[b.priority];
+            comparison = priorityOrder[a.priority as keyof typeof priorityOrder] - priorityOrder[b.priority as keyof typeof priorityOrder];
             break;
           case 'quantity':
             comparison = a.quantity - b.quantity;
+            break;
+          case 'created_at':
+            comparison = new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
             break;
         }
 
         return sortDirection === 'asc' ? comparison : -comparison;
       });
-  }, [jobs, searchTerm, selectedTechnique, selectedStatus, selectedPriority, sortField, sortDirection]);
+  }, [fuseSearchedJobs, selectedTechnique, selectedStatus, selectedPriority, sortField, sortDirection]);
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -134,20 +188,22 @@ export default function PendingQueue() {
     setSortDirection('asc');
   };
 
-  const SortIcon = ({ field }: { field: SortField }) => {
-    if (sortField !== field) return <ArrowUpDown className="h-4 w-4 opacity-50" />;
-    return sortDirection === 'asc' 
-      ? <ChevronUp className="h-4 w-4" /> 
-      : <ChevronDown className="h-4 w-4" />;
-  };
 
   // Stats
-  const stats = useMemo(() => ({
-    total: filteredJobs.length,
-    urgent: filteredJobs.filter(j => j.priority === 'urgent').length,
-    delayed: filteredJobs.filter(j => j.status === 'delayed').length,
-    rework: filteredJobs.filter(j => j.status === 'rework').length,
-  }), [filteredJobs]);
+  const stats = useMemo(() => {
+    const now = new Date();
+    const stuckThreshold = subHours(now, 4);
+
+    return {
+      total: filteredJobs.length,
+      urgent: filteredJobs.filter(j => j.priority === 'urgent').length,
+      delayed: filteredJobs.filter(j => j.status === 'delayed').length,
+      rework: filteredJobs.filter(j => j.status === 'rework').length,
+      stuck: filteredJobs.filter(j => j.status === 'ready' && isAfter(stuckThreshold, new Date(j.updated_at))).length,
+      optimizationPotential: seqSuggestions.reduce((acc, s) => acc + s.estimatedSavings, 0),
+    };
+  }, [filteredJobs, seqSuggestions]);
+
 
   // Virtualization
   const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -158,9 +214,130 @@ export default function PendingQueue() {
     overscan: 10,
   });
 
+  const { duplicateRecord, isDuplicating } = useRecordDuplication('jobs');
+
+  const handleDuplicateJob = (dbJob: DbJob) => {
+    const { id: _id, created_at: _c, updated_at: _u, ...resto } = dbJob as unknown as Record<string, unknown>;
+    duplicateRecord({
+      record: resto,
+      options: {
+        // OS duplicada nasce fechada no fluxo: sem numero, sem apontamento e
+        // com status inicial, senao entra na fila ja "em producao".
+        overrides: {
+          status: 'pending',
+          order_number: null,
+          is_urgent: false,
+          scheduled_date: null,
+          completed_at: null,
+        },
+      },
+    });
+  };
+
   const handleJobClick = (dbJob: DbJob) => {
     setSelectedJob(dbJob);
     setIsModalOpen(true);
+  };
+
+  const handleSelectJob = (id: string) => {
+    setSelectedJobs(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+
+
+  const handleSelectAll = () => {
+    if (selectedJobs.size === filteredJobs.length) {
+      setSelectedJobs(new Set());
+    } else {
+      setSelectedJobs(new Set(filteredJobs.map(j => j.id)));
+    }
+  };
+
+  // Usa a lista carregada inteira, nao a filtrada: a selecao sobrevive a troca de busca.
+    const bulkDeleteTargets = useMemo(
+      () => selectBulkDeleteTargets(jobs, selectedJobs),
+      [jobs, selectedJobs]
+  );
+  const bulkDeleteBlocked = useMemo(
+    () => bulkDeleteTargets
+      .map(job => ({ job, reason: bulkDeleteBlocker(job) }))
+      .filter((item): item is { job: DbJob; reason: string } => item.reason !== null),
+    [bulkDeleteTargets]
+  );
+  const bulkDeleteAllowed = useMemo(
+    () => bulkDeleteTargets.filter(job => bulkDeleteBlocker(job) === null),
+    [bulkDeleteTargets]
+  );
+  // Alvos que a busca/filtro atual esconde: continuam selecionados e serão
+  // apagados, então precisam aparecer no aviso antes da confirmação.
+  const bulkDeleteHidden = useMemo(
+    () => selectHiddenDeleteTargets(bulkDeleteAllowed, filteredJobs),
+    [bulkDeleteAllowed, filteredJobs]
+  );
+
+  const handleBulkDelete = async (ids: string[]) => {
+      setIsBulkDeleteOpen(false);
+      if (ids.length === 0) return;
+
+    try {
+        const { deleted, refused } = await jobsService.deleteMany(ids);
+
+        if (deleted.length > 0) {
+          toast.success(`${deleted.length} OS excluídas`, {
+            description: refused.length > 0
+              ? `${refused.length} OS foram mantidas: ${refused.map(item => item.reason).join('; ')}.`
+              : undefined,
+          });
+          queryClient.invalidateQueries({ queryKey: ['jobs'] });
+        } else if (refused.length > 0) {
+          toast.error('Nenhuma OS foi excluída', {
+            description: refused.map(item => item.reason).join('; '),
+          });
+        }
+
+        // Só o que sobrou continua selecionado: o que saiu do banco não pode
+        // permanecer marcado na tela.
+        setSelectedJobs(new Set(refused.map(item => item.id)));
+      } catch (error) {
+        toast.error('Erro ao excluir as OS selecionadas');
+      }
+    };
+
+    const handleBulkAction = async (action: 'production' | 'ready') => {
+      if (selectedJobs.size === 0) return;
+
+      try {
+        const targetStatus = action as JobStatus;
+        const selectedJobsList = filteredJobs.filter(j => selectedJobs.has(j.id));
+        const invalid = selectedJobsList.filter(j => !canTransition(j.status as JobStatus, targetStatus));
+        if (invalid.length > 0) {
+          toast.error(`${invalid.length} job(s) não podem ser movidos para "${targetStatus}" a partir do estado atual`);
+          return;
+        }
+
+        // Etapa 048 (RN-01) + 051: sem escrita direta em jobs. O servico carimba
+        // updated_at, valida a transicao do status real e faz o carimbo de inicio
+        // da producao do mesmo jeito que o resto do sistema.
+        const results = await Promise.allSettled(
+          selectedJobsList.map(j => jobsService.updateStatus(j.id, targetStatus))
+        );
+        const failed = results.filter(r => r.status === 'rejected') as PromiseRejectedResult[];
+        if (failed.length > 0) {
+          throw failed[0].reason;
+        }
+
+        toast.success(`${selectedJobs.size} jobs movidos para "${action === 'production' ? 'Em Produção' : 'No Jeito'}"`);
+
+      setSelectedJobs(new Set());
+      queryClient.invalidateQueries({ queryKey: ['jobs'] });
+    } catch (error) {
+      toast.error('Erro ao processar ação em massa');
+    }
   };
 
   if (isLoadingJobs || isLoadingTechniques) {
@@ -179,27 +356,108 @@ export default function PendingQueue() {
     );
   }
 
+  if (schedulingError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar a fila"
+            description="A leitura da fila, das técnicas ou das máquinas falhou, então a lista não representa a fila real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
+
   return (
     <MainLayout>
-      <div className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6"
+      >
         <Breadcrumbs />
-        
-        <JobDetailsModal 
-          job={selectedJob} 
-          open={isModalOpen} 
-          onOpenChange={setIsModalOpen} 
+
+        <JobDetailsModal
+          job={selectedJob}
+          open={isModalOpen}
+          onOpenChange={setIsModalOpen}
         />
-        
+
+                <AlertDialog open={isBulkDeleteOpen} onOpenChange={setIsBulkDeleteOpen}>
+                  {/* As listas de impedidas e de ocultas crescem: o limite de altura com
+                      rolagem mantem os botoes (inclusive Cancelar) ao alcance em telas baixas. */}
+                  <AlertDialogContent className="max-h-[85vh] overflow-y-auto">
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>
+                        {bulkDeleteAllowed.length === 0
+                          ? 'Nenhuma OS selecionada pode ser excluída'
+                          : `Excluir ${bulkDeleteAllowed.length} OS permanentemente?`}
+                      </AlertDialogTitle>
+                      <AlertDialogDescription asChild>
+                        <div className="space-y-2 text-sm">
+                          <p>
+                            Esta ação não pode ser desfeita. Junto com a OS são apagados os registros ligados a ela: tarefas de embalagem, histórico de leitura de QR, checklist de pré-produção, custos ABC e a trilha de auditoria de status. Perdas de produção e expedições NÃO são apagadas: a OS com perda ou expedição registrada é recusada pelo banco e aparece na lista de não excluídas abaixo.</p>
+                          {bulkDeleteBlocked.length > 0 && (
+                            <div className="rounded-md border border-warning/30 bg-warning/10 p-2">
+                              <p className="font-medium text-warning">
+                                {bulkDeleteBlocked.length} OS selecionada(s) não serão excluídas:
+                              </p>
+                              <ul className="list-disc pl-4 max-h-40 overflow-y-auto">
+                                                              {bulkDeleteBlocked.map(({ job, reason }) => (
+                                  <li key={job.id}>
+                                    {job.order_number} — {reason}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {bulkDeleteHidden.length > 0 && (
+                            <div className="rounded-md border border-border bg-muted/50 p-2">
+                              <p className="font-medium">
+                                {bulkDeleteHidden.length} OS selecionada(s) estão fora do filtro atual e também serão excluídas:
+                              </p>
+                              <ul className="list-disc pl-4 max-h-40 overflow-y-auto">
+                                {bulkDeleteHidden.map(job => (
+                                  <li key={job.id}>{job.order_number}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={() => handleBulkDelete(bulkDeleteAllowed.map(job => job.id))}
+                        disabled={bulkDeleteAllowed.length === 0}
+                      >
+                        Excluir {bulkDeleteAllowed.length} OS
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+
+        <AISuggestionDetails
+          isOpen={isAISidePanelOpen}
+          onOpenChange={setIsAISidePanelOpen}
+          suggestion={selectedAISuggestion}
+        />
+
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">Lista de Pendências</h1>
-            <p className="text-muted-foreground mt-1 text-sm sm:text-base">Backlog e jobs aguardando produção</p>
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">Fila de Produção</h1>
+            <p className="text-muted-foreground mt-1 text-sm sm:text-base">Gestão de backlog e buffer automático (Target: {bufferTarget} jobs/técnica)</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline" className="bg-muted/50 text-foreground border-border">
               <Package className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1" />
-              {stats.total} pendentes
+              {stats.total} jobs na fila
             </Badge>
             {stats.urgent > 0 && (
               <Badge className="bg-red-500/20 text-red-400 border-red-500/30">
@@ -207,65 +465,82 @@ export default function PendingQueue() {
                 {stats.urgent} urgentes
               </Badge>
             )}
+
+            <div className="flex items-center gap-2 ml-auto sm:ml-0">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => triggerPromotion()}
+                      disabled={isPromoting}
+                      className={`h-8 border-violet-500/30 text-violet-400 hover:bg-violet-500/10 ${isPromoting ? 'animate-pulse' : ''}`}
+                    >
+                      <Zap className={`h-4 w-4 mr-1 ${isPromoting ? 'animate-spin' : ''}`} />
+                      {isPromoting ? 'Promovendo...' : 'Buffer Force'}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Acionar promoção automática manual do Buffer agora</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 border-primary/20 hover:bg-primary/5"
+                onClick={() => exportData({
+                  fileName: `fila_producao_${new Date().toISOString().split('T')[0]}`,
+                  filters: {
+                    status: pendingStatuses,
+                    ...(selectedTechnique !== 'all' && { technique_id: selectedTechnique }),
+                    ...(selectedPriority !== 'all' && { priority: selectedPriority })
+                  }
+                })}
+                disabled={isExporting || filteredJobs.length === 0}
+              >
+                <Download className="h-4 w-4 mr-1" />
+                {isExporting ? 'Exportando...' : 'Exportar CSV'}
+              </Button>
+            </div>
           </div>
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-            <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
-              <div className="p-2 sm:p-3 rounded-xl bg-cyan-500/20">
-                <Package className="h-4 w-4 sm:h-5 sm:w-5 text-cyan-400" />
-              </div>
-              <div>
-                <p className="text-lg sm:text-2xl font-bold text-foreground">{stats.total}</p>
-                <p className="text-xs sm:text-sm text-muted-foreground">Total</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-            <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
-              <div className="p-2 sm:p-3 rounded-xl bg-red-500/20">
-                <AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5 text-red-400" />
-              </div>
-              <div>
-                <p className="text-lg sm:text-2xl font-bold text-foreground">{stats.urgent}</p>
-                <p className="text-xs sm:text-sm text-muted-foreground">Urgentes</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-            <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
-              <div className="p-2 sm:p-3 rounded-xl bg-orange-500/20">
-                <Clock className="h-4 w-4 sm:h-5 sm:w-5 text-orange-400" />
-              </div>
-              <div>
-                <p className="text-lg sm:text-2xl font-bold text-foreground">{stats.delayed}</p>
-                <p className="text-xs sm:text-sm text-muted-foreground">Atrasados</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-            <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
-              <div className="p-2 sm:p-3 rounded-xl bg-purple-500/20">
-                <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5 text-purple-400" />
-              </div>
-              <div>
-                <p className="text-lg sm:text-2xl font-bold text-foreground">{stats.rework}</p>
-                <p className="text-xs sm:text-sm text-muted-foreground">Retrabalho</p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        <PendingQueueStats stats={stats} />
+
 
         {/* Filters */}
         <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-          <CardHeader className="pb-3 sm:pb-4 px-3 sm:px-6">
+          <CardHeader className="pb-3 sm:pb-4 px-3 sm:px-6 flex flex-row items-center justify-between">
             <CardTitle className="text-base sm:text-lg flex items-center gap-2">
               <Filter className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
               Filtros
             </CardTitle>
+            <div className="flex items-center gap-1 bg-muted/30 p-1 rounded-lg">
+              <Button
+                variant={viewMode === 'table' ? 'secondary' : 'ghost'}
+                size="sm"
+                className="h-7 px-2"
+                onClick={() => setViewMode('table')}
+              >
+                <List className="h-4 w-4 mr-1" />
+                <span className="hidden sm:inline">Tabela</span>
+              </Button>
+              <Button
+                variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
+                size="sm"
+                className="h-7 px-2"
+                onClick={() => setViewMode('grid')}
+              >
+                <LayoutGrid className="h-4 w-4 mr-1" />
+                <span className="hidden sm:inline">Cards</span>
+              </Button>
+            </div>
           </CardHeader>
+
           <CardContent className="px-3 sm:px-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
               <div className="relative">
@@ -319,8 +594,8 @@ export default function PendingQueue() {
                 </SelectContent>
               </Select>
 
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 onClick={resetFilters}
                 className="border-border/50 hover:bg-muted/50"
               >
@@ -331,166 +606,56 @@ export default function PendingQueue() {
           </CardContent>
         </Card>
 
-        {/* Virtualized Table */}
-        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+        {/* Smart Recommendations Section */}
+        <SmartSuggestionsSection
+          open={isSmartSectionOpen}
+          onOpenChange={setIsSmartSectionOpen}
+          onExplain={handleExplainSuggestion}
+        />
+
+        {/* Bulk Actions Bar */}
+        {selectedJobs.size > 0 && (
+          <div className="flex flex-wrap items-center gap-3 p-3 rounded-lg bg-primary/5 border border-primary/20 sticky top-2 z-30 backdrop-blur-md shadow-lg animate-in slide-in-from-top-4 duration-300">
+            <Badge variant="secondary" className="font-bold">{selectedJobs.size} selecionados</Badge>
+            <div className="h-4 w-px bg-border/50 mx-1 hidden sm:block" />
+            <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10" onClick={() => handleBulkAction('production')}>
+              <Play className="h-3 w-3" /> Iniciar Produção
+            </Button>
+            <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-warning/30 text-warning hover:bg-warning/10" onClick={() => handleBulkAction('ready')}>
+              <Package className="h-3 w-3" /> Marcar No Jeito
+            </Button>
+            <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-red-500/30 text-red-400 hover:bg-red-500/10" onClick={() => setIsBulkDeleteOpen(true)}>
+              <Trash2 className="h-3 w-3" /> Excluir
+            </Button>
+            <Button size="sm" variant="ghost" className="h-7 text-[10px] uppercase font-bold tracking-wider ml-auto text-muted-foreground" onClick={() => setSelectedJobs(new Set())}>
+              Limpar seleção
+            </Button>
+          </div>
+        )}
+
+        {/* Main View Area */}
+        <Card className="bg-card/50 backdrop-blur-sm border-border/50 overflow-hidden">
           <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              {/* Fixed Header */}
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-border/50 hover:bg-transparent">
-                    <TableHead 
-                      className="cursor-pointer hover:text-foreground transition-colors w-[100px]"
-                      onClick={() => handleSort('orderNumber')}
-                    >
-                      <div className="flex items-center gap-2">
-                        OS <SortIcon field="orderNumber" />
-                      </div>
-                    </TableHead>
-                    <TableHead 
-                      className="cursor-pointer hover:text-foreground transition-colors"
-                      onClick={() => handleSort('client')}
-                    >
-                      <div className="flex items-center gap-2">
-                        Cliente <SortIcon field="client" />
-                      </div>
-                    </TableHead>
-                    <TableHead className="hidden md:table-cell">Produto</TableHead>
-                    <TableHead 
-                      className="cursor-pointer hover:text-foreground transition-colors hidden sm:table-cell"
-                      onClick={() => handleSort('quantity')}
-                    >
-                      <div className="flex items-center gap-2">
-                        Qtd <SortIcon field="quantity" />
-                      </div>
-                    </TableHead>
-                    <TableHead className="hidden lg:table-cell">Técnica</TableHead>
-                    <TableHead className="hidden xl:table-cell">Máquina</TableHead>
-                    <TableHead 
-                      className="cursor-pointer hover:text-foreground transition-colors hidden sm:table-cell"
-                      onClick={() => handleSort('scheduledDate')}
-                    >
-                      <div className="flex items-center gap-2">
-                        Data <SortIcon field="scheduledDate" />
-                      </div>
-                    </TableHead>
-                    <TableHead 
-                      className="cursor-pointer hover:text-foreground transition-colors"
-                      onClick={() => handleSort('priority')}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="hidden sm:inline">Prioridade</span>
-                        <span className="sm:hidden">Prio</span>
-                        <SortIcon field="priority" />
-                      </div>
-                    </TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-              </Table>
-
-              {/* Virtualized Body */}
-              {filteredJobs.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  Nenhum job pendente encontrado.
-                </div>
-              ) : (
-                <div
-                  ref={tableContainerRef}
-                  className="max-h-[600px] overflow-auto"
-                >
-                  <div
-                    style={{
-                      height: `${rowVirtualizer.getTotalSize()}px`,
-                      width: "100%",
-                      position: "relative",
-                    }}
-                  >
-                    <Table>
-                      <TableBody>
-                        {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-                          const job = filteredJobs[virtualRow.index];
-                          const technique = getTechniqueById(job.technique_id);
-                          const machine = job.machine_id ? getMachineById(job.machine_id) : null;
-
-                          return (
-                            <TableRow
-                              key={job.id}
-                              data-index={virtualRow.index}
-                              ref={rowVirtualizer.measureElement}
-                              className="border-border/50 hover:bg-muted/30 transition-colors cursor-pointer"
-                              onClick={() => handleJobClick(job)}
-                              style={{
-                                position: "absolute",
-                                top: 0,
-                                left: 0,
-                                width: "100%",
-                                height: `${virtualRow.size}px`,
-                                transform: `translateY(${virtualRow.start}px)`,
-                              }}
-                            >
-                              <TableCell className="font-medium text-foreground text-xs sm:text-sm w-[100px]">
-                                {job.order_number}
-                              </TableCell>
-                              <TableCell className="text-foreground text-xs sm:text-sm max-w-[120px] truncate">
-                                {job.client}
-                              </TableCell>
-                              <TableCell className="text-muted-foreground max-w-[150px] truncate hidden md:table-cell text-xs sm:text-sm">
-                                {job.product}
-                              </TableCell>
-                              <TableCell className="text-foreground hidden sm:table-cell text-xs sm:text-sm">
-                                {job.quantity.toLocaleString()}
-                              </TableCell>
-                              <TableCell className="hidden lg:table-cell">
-                                <Badge 
-                                  variant="outline" 
-                                  className="text-xs"
-                                  style={{ 
-                                    backgroundColor: `${technique?.color}20`,
-                                    borderColor: `${technique?.color}50`,
-                                    color: technique?.color 
-                                  }}
-                                >
-                                  {technique?.short_name || technique?.name}
-                                </Badge>
-                              </TableCell>
-                              <TableCell className="text-muted-foreground hidden xl:table-cell text-xs sm:text-sm">
-                                {machine?.code || '-'}
-                              </TableCell>
-                              <TableCell className="text-foreground hidden sm:table-cell text-xs sm:text-sm">
-                                <div className="flex items-center gap-1">
-                                  <Calendar className="h-3 w-3 text-muted-foreground" />
-                                  {job.scheduled_date ? new Date(job.scheduled_date).toLocaleDateString('pt-BR') : '-'}
-                                </div>
-                              </TableCell>
-                              <TableCell>
-                                <Badge className={`${priorityColors[job.priority]} border text-xs`}>
-                                  <span className="hidden sm:inline">{priorityLabels[job.priority]}</span>
-                                  <span className="sm:hidden">{job.priority.charAt(0).toUpperCase()}</span>
-                                </Badge>
-                              </TableCell>
-                              <TableCell>
-                                <StatusBadge status={job.status} />
-                              </TableCell>
-                            </TableRow>
-                          );
-                        })}
-                      </TableBody>
-                    </Table>
-                  </div>
-                </div>
-              )}
-            </div>
-            
-            {/* Info */}
-            {filteredJobs.length > 0 && (
-              <div className="px-4 py-3 border-t border-border/30 text-xs text-muted-foreground">
-                {filteredJobs.length} jobs pendentes
-              </div>
-            )}
+            <PendingJobsView
+              viewMode={viewMode}
+              filteredJobs={filteredJobs}
+              rowVirtualizer={rowVirtualizer}
+              tableContainerRef={tableContainerRef}
+              selectedJobs={selectedJobs}
+              jobsInOptimizedSequence={jobsInOptimizedSequence}
+              jobsWithBalancingSuggestion={jobsWithBalancingSuggestion}
+              onJobClick={handleJobClick}
+              onDuplicateJob={handleDuplicateJob}
+              isDuplicating={isDuplicating}
+              onSelectJob={handleSelectJob}
+              onSelectAll={handleSelectAll}
+              onSort={handleSort}
+              sortField={sortField}
+              sortDirection={sortDirection}
+            />
           </CardContent>
         </Card>
-      </div>
+      </motion.div>
     </MainLayout>
   );
 }
