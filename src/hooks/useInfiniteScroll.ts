@@ -1,104 +1,102 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useCallback, useRef, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import type { Database } from '@/integrations/supabase/types';
 
-export interface InfiniteScrollOptions {
-  tableName: string;
-  selectColumns?: string;
-  orderBy?: { column: string; ascending?: boolean };
-  filters?: Record<string, unknown>;
+type TableName = keyof Database['public']['Tables'];
+
+interface InfiniteScrollOptions {
+  tableName: TableName;
   pageSize?: number;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  filters?: Record<string, string | string[]>;
+  select?: string;
   enabled?: boolean;
 }
 
-export interface InfiniteScrollResult<T> {
-  data: T[];
-  fetchNextPage: () => void;
-  hasNextPage: boolean;
-  isFetchingNextPage: boolean;
-  isLoading: boolean;
-  isError: boolean;
-  error: Error | null;
-  totalCount: number;
-  loadMoreRef: (node: HTMLElement | null) => void;
-}
-
-export function useInfiniteScroll<T extends { id: string }>(
-  queryKey: string[],
-  options: InfiniteScrollOptions
-): InfiniteScrollResult<T> {
-  const {
-    tableName,
-    selectColumns = '*',
-    orderBy = { column: 'created_at', ascending: false },
-    filters = {},
-    pageSize = 20,
-    enabled = true,
-  } = options;
-
+export function useInfiniteScroll<T = Record<string, unknown>>({
+  tableName,
+  pageSize = 20,
+  sortBy = 'created_at',
+  sortOrder = 'desc',
+  filters,
+  select = '*',
+  enabled = true,
+}: InfiniteScrollOptions) {
   const observerRef = useRef<IntersectionObserver | null>(null);
-  const loadMoreRef = useRef<HTMLElement | null>(null);
+  const [sentinelRef, setSentinelRef] = useState<HTMLElement | null>(null);
 
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    isLoading,
-    isError,
-    error,
-  } = useInfiniteQuery({
-    queryKey: [...queryKey, 'infinite', filters],
-    queryFn: async ({ pageParam = 0 }) => {
-      const tableRef = supabase.from(tableName as any) as any;
-      let query = tableRef
-        .select(selectColumns, { count: 'exact' })
-        .order(orderBy.column, { ascending: orderBy.ascending ?? false })
-        .range(pageParam * pageSize, (pageParam + 1) * pageSize - 1);
+  const query = useInfiniteQuery<T[]>({
+    queryKey: ['infinite-scroll', tableName, pageSize, sortBy, sortOrder, filters, select],
+    queryFn: async ({ pageParam }) => {
+      const from = (pageParam as number) * pageSize;
+      const to = from + pageSize - 1;
 
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-          if (typeof value === 'string' && value.includes('%')) {
-            query = query.ilike(key, value);
-          } else {
-            query = query.eq(key, value);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- dynamic table name requires runtime cast
+      let q = (supabase.from(tableName) as any).select(select);
+
+      if (filters) {
+        Object.entries(filters).forEach(([key, value]) => {
+          if (value && value.length > 0) {
+            if (Array.isArray(value)) {
+              q = q.in(key, value);
+            } else {
+              q = q.eq(key, value);
+            }
           }
-        }
-      });
+        });
+      }
 
-      const { data: resultData, error: queryError, count } = await query;
+      q = q.order(sortBy, { ascending: sortOrder === 'asc' }).range(from, to);
 
-      if (queryError) throw queryError;
-
-      return {
-        items: (resultData || []) as unknown as T[],
-        nextPage: (resultData?.length ?? 0) === pageSize ? pageParam + 1 : undefined,
-        totalCount: count ?? 0,
-      };
+      const { data, error } = await q;
+      if (error) throw error;
+      return (data ?? []) as T[];
     },
-    getNextPageParam: (lastPage) => lastPage.nextPage,
     initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) => {
+      if (lastPage.length < pageSize) return undefined;
+      return allPages.length;
+    },
     enabled,
   });
 
-  const allItems = data?.pages.flatMap(page => page.items) ?? [];
-  const totalCount = data?.pages[0]?.totalCount ?? 0;
+  const allItems = query.data?.pages.flat() ?? [];
 
-  const setLoadMoreRef = useCallback((node: HTMLElement | null) => {
-    if (loadMoreRef.current) observerRef.current?.unobserve(loadMoreRef.current);
-    loadMoreRef.current = node;
-    if (node) {
-      observerRef.current = new IntersectionObserver(
-        (entries) => {
-          if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) fetchNextPage();
-        },
-        { threshold: 0.1, rootMargin: '100px' }
-      );
-      observerRef.current.observe(node);
-    }
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  useEffect(() => {
+    if (!sentinelRef) return;
 
-  useEffect(() => () => { observerRef.current?.disconnect(); }, []);
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        const [entry] = entries;
+        if (entry.isIntersecting && query.hasNextPage && !query.isFetchingNextPage) {
+          query.fetchNextPage();
+        }
+      },
+      { rootMargin: '200px' }
+    );
 
-  return { data: allItems, fetchNextPage, hasNextPage: hasNextPage ?? false, isFetchingNextPage, isLoading, isError, error: error as Error | null, totalCount, loadMoreRef: setLoadMoreRef };
+    observerRef.current.observe(sentinelRef);
+
+    return () => {
+      observerRef.current?.disconnect();
+    };
+  }, [sentinelRef, query.hasNextPage, query.isFetchingNextPage, query.fetchNextPage]);
+
+  const reset = useCallback(() => {
+    query.refetch();
+  }, [query]);
+
+  return {
+    items: allItems,
+    isLoading: query.isLoading,
+    isFetchingMore: query.isFetchingNextPage,
+    hasMore: query.hasNextPage ?? false,
+    error: query.error,
+    fetchMore: query.fetchNextPage,
+    reset,
+    setSentinelRef,
+    totalLoaded: allItems.length,
+  };
 }
