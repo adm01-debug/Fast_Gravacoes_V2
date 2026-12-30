@@ -30,9 +30,9 @@ export function TechnicalSheetVersionsTab({ sheetId, currentSheet }: TechnicalSh
   const restoreVersion = useRestoreTechnicalSheetVersion();
   const [selected, setSelected] = useState<TechnicalSheetVersion | null>(null);
 
-  // O numero do registro e o selo `v{n}` do cabecalho sao contagens diferentes
-  // (ver `versionSheetNumber`). Marca o registro que guarda a versao vigente da
-  // ficha para o operador casar o selo com a linha; a lista vem do mais novo
+  // O numero da versao e o selo `v{n}` do cabecalho sao contagens diferentes
+  // (ver `versionSheetNumber`). Marca a linha que guarda a versao vigente da
+  // ficha para o operador casar o selo com a lista; a lista vem do mais novo
   // para o mais antigo, entao o primeiro que bate e o atual.
   const currentSheetVersion = versionSheetNumber({ data: currentSheet });
   const currentVersionRecordId =
@@ -46,10 +46,10 @@ export function TechnicalSheetVersionsTab({ sheetId, currentSheet }: TechnicalSh
         <div className="mb-6">
           <h3 className="text-lg font-semibold">Versões da Ficha</h3>
           <p className="text-sm text-muted-foreground">
-            Cada salvamento gera um registro com os campos da ficha. O número do registro conta os salvamentos;
-            o selo <strong>v</strong> é a versão da ficha mostrada no cabeçalho, que só muda quando muda um
-            parâmetro vigiado — por isso vários registros podem ter o mesmo <strong>v</strong>. Compare com a
-            ficha atual e, se precisar, restaure.
+            Cada salvamento guarda os campos da ficha e recebe um número nesta lista. Esse número conta os
+            salvamentos e não é o selo <strong>v</strong> do cabeçalho, que só muda quando muda um parâmetro
+            vigiado — por isso vários salvamentos podem ter o mesmo <strong>v</strong>. Compare com a ficha
+            atual e, se precisar, restaure.
           </p>
         </div>
 
@@ -79,7 +79,7 @@ export function TechnicalSheetVersionsTab({ sheetId, currentSheet }: TechnicalSh
                     <p className="text-sm font-semibold">{versionRecordLabel(version)}</p>
                     {version.id === currentVersionRecordId && (
                       <Badge variant="secondary" className="text-[10px] font-bold uppercase">
-                        Versão vigente
+                        Versão vigente da ficha
                       </Badge>
                     )}
                   </div>

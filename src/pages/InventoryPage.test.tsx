@@ -3,7 +3,6 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import InventoryPage from './InventoryPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
 import React from 'react';
 import { useInventory } from '@/features/inventory';
 
@@ -81,13 +80,13 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-      <HelmetProvider>
+      <>
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
-      </HelmetProvider>
+      </>
     );
 
     const skeletons = document.querySelectorAll('.animate-pulse');
@@ -126,13 +125,13 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-      <HelmetProvider>
+      <>
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
-      </HelmetProvider>
+      </>
     );
 
     await waitFor(() => {
@@ -156,13 +155,13 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-      <HelmetProvider>
+      <>
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
-      </HelmetProvider>
+      </>
     );
 
     const searchInput = screen.getByPlaceholderText(/Buscar material/i);
@@ -218,13 +217,13 @@ describe('InventoryPage - edição de item (etapa 281)', () => {
   });
 
   const renderPage = () => render(
-    <HelmetProvider>
+    <>
       <MemoryRouter>
         <QueryClientProvider client={queryClient}>
           <InventoryPage />
         </QueryClientProvider>
       </MemoryRouter>
-    </HelmetProvider>
+    </>
   );
 
   beforeEach(() => {
@@ -319,13 +318,13 @@ describe('InventoryPage - cadastro e edicao de material', () => {
   });
 
   const renderPage = () => render(
-    <HelmetProvider>
+    <>
       <MemoryRouter>
         <QueryClientProvider client={queryClient}>
           <InventoryPage />
         </QueryClientProvider>
       </MemoryRouter>
-    </HelmetProvider>
+    </>
   );
 
   beforeEach(() => {
