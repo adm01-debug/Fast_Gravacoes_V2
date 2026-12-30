@@ -10,7 +10,7 @@
     "test:maintenance": "node --test scripts/maintenance/maintenance.unit.mjs",
     "prepare": "husky",
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/ci/inject-sw-version.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
