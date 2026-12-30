@@ -89,11 +89,9 @@ describe('SettingsBackupTab — status real', () => {
     backup.isLoading = false;
   });
 
-  it('mostra o CRM nativo no lugar do Bitrix24 e nao promete "Configurar"', () => {
+  it('nao mostra status fixo de integracao sem checar', () => {
     render(<SettingsBackupTab onExportData={vi.fn()} />);
     expect(screen.queryByText('Configurar')).toBeNull();
-    expect(screen.queryByText(/Bitrix/i)).toBeNull();
-    expect(screen.getByText('CRM / Negócios')).toBeInTheDocument();
   });
 
   it('mostra backup como conectado so quando ha registro', () => {

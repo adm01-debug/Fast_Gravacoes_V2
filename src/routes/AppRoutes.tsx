@@ -75,7 +75,6 @@ const OperatorView = lazyWithRetry(() => import("@/pages/OperatorView"));
 const EfficiencyDashboard = lazyWithRetry(() => import("@/pages/EfficiencyDashboard"));
 const TechnicalAssistantPage = lazyWithRetry(() => import("@/pages/TechnicalAssistantPage"));
 const QRScannerPage = lazyWithRetry(() => import("@/pages/QRScannerPage"));
-const CrmPipelinePage = lazyWithRetry(() => import("@/pages/CrmPipelinePage"));
 const TechnicalKnowledgeBase = lazyWithRetry(() => import("@/pages/TechnicalKnowledgeBase"));
 const DesignSystemPage = lazyWithRetry(() => import("@/pages/DesignSystemPage"));
 const NewJobPage = lazyWithRetry(() => import("@/pages/NewJobPage"));
@@ -206,8 +205,8 @@ export function AnimatedRoutes() {
 
   // Registra a profundidade de histórico interno (usado pelo useSmartBack)
   useEffect(() => {
-    recordLocation(navType, location.key);
-  }, [navType, location.key]);
+    recordLocation(navType, location.key, location.pathname);
+  }, [navType, location.key, location.pathname]);
 
   // Derived state pattern: compute during render when input changes (React docs recommended)
   if (location.pathname !== prevPath) {
@@ -302,9 +301,6 @@ export function AnimatedRoutes() {
         <Route path="/shift-handover" element={<ProtectedPage direction={direction} fallback={<ShiftHandoverSkeleton />} requiredPermission="shifts:read"><ShiftHandoverPage /></ProtectedPage>} />
         <Route path="/gamification" element={<ProtectedPage direction={direction} fallback={<GamificationSkeleton />} requiredPermission="gamification:read"><GamificationPage /></ProtectedPage>} />
         <Route path="/notifications" element={<ProtectedPage direction={direction} fallback={<NotificationsPageSkeleton />}><NotificationsPage /></ProtectedPage>} />
-
-        {/* CRM */}
-        <Route path="/crm" element={<ProtectedPage direction={direction} fallback={<TablePageSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="crm:read"><CrmPipelinePage /></ProtectedPage>} />
 
         {/* Admin */}
         <Route path="/mfa-enrollment" element={<ProtectedPage direction={direction} fallback={<FormPageSkeleton />}><MfaEnrollmentPage /></ProtectedPage>} />
