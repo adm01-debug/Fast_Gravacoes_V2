@@ -27,13 +27,16 @@ interface ChatMessageProps {
   fichas?: FichaComLimites[];
   /** Maquinas cadastradas: citacao do nome/codigo vira link para a maquina. */
   machines?: Array<{ id: string; name: string; code?: string | null }>;
+}
+
+export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText, jobs, fichas, machines }: ChatMessageProps) => {
   /** A.11.18: voto ja gravado para esta mensagem (null = sem voto). */
   rating?: 'up' | 'down' | null;
   /** A.11.18: grava o voto; sem isso (mensagem ainda sem id) fica so na tela. */
   onAvaliar?: (rating: 'up' | 'down') => void;
 }
 
-export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText, jobs, fichas, machines, rating, onAvaliar }: ChatMessageProps) => {
+export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText, jobs, rating, onAvaliar }: ChatMessageProps) => {
   const [copied, setCopied] = useState(false);
   // Etapa 303: confirmacao visual do compartilhamento (a acao existia sem sinal).
   const [shared, setShared] = useState(false);
@@ -300,7 +303,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                   <Link
                     key={mencao.machineId}
                     to={`/machines?maquina=${encodeURIComponent(mencao.nome)}`}
-                    title={`Abrir a máquina ${mencao.nome}`}
+                    title={`Abrir a m?quina ${mencao.nome}`}
                     className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/40 px-2 py-0.5 text-[11px] font-bold text-foreground/80 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <Wrench className="h-3 w-3" aria-hidden="true" />
