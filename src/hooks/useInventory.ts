@@ -18,10 +18,7 @@ export interface InventoryItem {
   price_per_unit: number;
   created_at: string;
   updated_at: string;
-  daily_usage_avg?: number; // Estimated pieces/units per day
-  days_of_supply?: number; // Days until stock runs out
 }
-
 
 export interface InventoryMovement {
   id: string;
@@ -48,22 +45,7 @@ export function useInventory() {
         .order('name');
 
       if (error) throw error;
-      
       return data as InventoryItem[];
-    },
-  });
-
-  const calculateAIIntelligence = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await supabase.functions.invoke('calculate-inventory-intelligence');
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
-      toast.success('IA Recalibrada', {
-        description: 'Previsões de estoque atualizadas com base nos consumos recentes.'
-      });
     },
   });
 
@@ -298,8 +280,6 @@ export function useInventory() {
     updateItem: updateItemMutation.mutateAsync,
     transferItems: transferItemsMutation.mutateAsync,
     deleteMovement: deleteMovementMutation.mutateAsync,
-    calculateAI: calculateAIIntelligence.mutate,
-    isCalculatingAI: calculateAIIntelligence.isPending,
     isTransferring: transferItemsMutation.isPending,
     stats,
   };
