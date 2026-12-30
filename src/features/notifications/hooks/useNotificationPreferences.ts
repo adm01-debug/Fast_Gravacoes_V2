@@ -95,7 +95,7 @@ export function useNotificationPreferences() {
 
   const persist = useCallback((prefs: NotificationPreferences) => {
     setPreferences(prefs);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs)); } catch { /* quota exceeded or private browsing */ }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
   }, []);
 
   const updateCategory = useCallback(
