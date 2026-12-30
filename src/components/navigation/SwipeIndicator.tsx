@@ -43,7 +43,7 @@ export function SwipeIndicator({
     if (atual === rotaAtualRef.current) return;
     const anterior = rotaAtualRef.current;
     rotaAtualRef.current = atual;
-    setDestino(anterior ? (routeLabel(anterior) ?? 'Voltar') : 'Voltar');
+    setDestino(anterior ? (ROUTE_LABELS[anterior] ?? 'Voltar') : 'Voltar');
   }, [location.pathname]);
 
   // A.18.61: pilha de rotas visitadas para nomear o destino do "Voltar".
@@ -71,11 +71,8 @@ export function SwipeIndicator({
   useEffect(() => {
     if (swiping && direction === 'right' && fromEdge && !isRoot) {
       setIsVisible(true);
-      return;
-    }
-    if (!swiping || !fromEdge) {
-      const timer = setTimeout(() => setIsVisible(false), 200);
-      return () => clearTimeout(timer);
+    } else if (!swiping || !fromEdge) {
+      setTimeout(() => setIsVisible(false), 200);
     }
   }, [swiping, direction, fromEdge, isRoot]);
 
