@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import { E2E_EMAIL, E2E_PASSWORD } from './helpers/credentials';
 
 test.describe('Auth Flow - Login/Logout', () => {
   test.beforeEach(async ({ page }) => {
@@ -8,15 +7,15 @@ test.describe('Auth Flow - Login/Logout', () => {
 
   test('should login successfully with valid credentials', async ({ page }) => {
     // Fill login
-    await page.fill('#login-email', E2E_EMAIL);
-    await page.fill('#login-password', E2E_PASSWORD);
+    await page.fill('#login-email', 'admin@fastgravacoes.com.br');
+    await page.fill('#login-password', 'Fast@2026!');
     await page.click('button[type="submit"]');
 
     // Wait for navigation to dashboard
     await expect(page).toHaveURL('/', { timeout: 10000 });
     
     // Check for dashboard content
-    await expect(page.locator('h1').first()).toContainText('FAST GRAVAÇÕES');
+    await expect(page.locator('h1')).toContainText('FAST GRAVAÇÕES');
     await expect(page.locator('aside')).toBeVisible();
   });
 
@@ -27,14 +26,13 @@ test.describe('Auth Flow - Login/Logout', () => {
 
     // Check for toast error message
     // Note: toast is usually in a portal, locator might vary
-    // Toast de erro e do sonner (seletor varia entre versoes: data-sonner-toast / li[role=status])
-    await expect(page.locator('[data-sonner-toast], li[role="status"]').first()).toBeVisible({ timeout: 8000 });
+    await expect(page.locator('li[role="status"]')).toBeVisible();
   });
 
   test('should logout successfully', async ({ page }) => {
     // Login first
-    await page.fill('#login-email', E2E_EMAIL);
-    await page.fill('#login-password', E2E_PASSWORD);
+    await page.fill('#login-email', 'admin@fastgravacoes.com.br');
+    await page.fill('#login-password', 'Fast@2026!');
     await page.click('button[type="submit"]');
     await expect(page).toHaveURL('/');
 
@@ -57,25 +55,20 @@ test.describe('Protected Routes', () => {
   test('should redirect authenticated operator to restricted routes', async ({ page }) => {
     // Login as operator
     await page.goto('/auth');
-    // O proprio usuario E2E tem role operator — usa-lo (o email hardcoded
-    // 'operador@...' nao existe no auth do projeto canonico).
-    await page.fill('#login-email', E2E_EMAIL);
-    await page.fill('#login-password', E2E_PASSWORD);
+    await page.fill('#login-email', 'operador@fastgravacoes.com.br');
+    await page.fill('#login-password', 'Fast@2026!');
     await page.click('button[type="submit"]');
     
     // Wait for dashboard or redirection
     // Based on ProtectedRoute.tsx, operator might be redirected to /operator
     await page.waitForURL(url => url.pathname === '/' || url.pathname === '/operator');
 
-    // Aguardar a hidratacao de papeis (sidebar renderizada) antes de forcar
-    // rota restrita — ProtectedRoute decide apos carregar user_roles.
-    await expect(page.locator('aside')).toBeVisible({ timeout: 10000 });
-
     // Try to access settings (manager/coordinator only)
     await page.goto('/settings');
-
-    // Should be redirected away from /settings (operator e barrado)
-    await expect.poll(() => page.url(), { timeout: 10000 }).not.toContain('/settings');
+    
+    // Should be redirected to /operator or / based on logic
+    const currentURL = page.url();
+    expect(currentURL).not.toContain('/settings');
   });
 });
 
@@ -83,22 +76,24 @@ test.describe('Navigation', () => {
   test.beforeEach(async ({ page }) => {
     // Login as admin for full access
     await page.goto('/auth');
-    await page.fill('#login-email', E2E_EMAIL);
-    await page.fill('#login-password', E2E_PASSWORD);
+    await page.fill('#login-email', 'admin@fastgravacoes.com.br');
+    await page.fill('#login-password', 'Fast@2026!');
     await page.click('button[type="submit"]');
     await expect(page).toHaveURL('/');
   });
 
   test('should navigate between main sections', async ({ page }) => {
-    // O usuario E2E tem papel operator: /machines e /inventory exigem
-    // coordinator/manager e NAO aparecem na sidebar. O operator ve:
-    // Dashboard, Kanban, Manuseio/Embalagem e Design System.
-    await page.getByRole('link', { name: 'Kanban' }).click();
-    await expect(page).toHaveURL(/kanban/, { timeout: 10000 });
-
+    // Navigate to Machines
+    await page.click('a[href="/machines"]');
+    await expect(page).toHaveURL('/machines');
+    
     // Navigate back to Dashboard using Brand Logo
     await page.click('a[href="/"]');
     await expect(page).toHaveURL('/');
+    
+    // Navigate to Inventory
+    await page.click('a[href="/inventory"]');
+    await expect(page).toHaveURL('/inventory');
   });
 
   test('should handle responsive mobile navigation', async ({ page }) => {
@@ -112,9 +107,8 @@ test.describe('Navigation', () => {
     // Sidebar should now be visible
     await expect(page.locator('aside')).toBeVisible();
     
-    // Navegacao final via URL (os itens visiveis da sidebar variam por papel;
-    // o cerne do teste e o menu mobile abrir com o aside visivel).
-    await page.goto('/scanner');
+    // Navigate via sidebar
+    await page.click('a[href="/scanner"]');
     await expect(page).toHaveURL('/scanner');
   });
 });
