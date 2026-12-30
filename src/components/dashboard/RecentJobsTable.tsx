@@ -85,7 +85,7 @@ function RecentJobsTableComponent() {
   };
 
   // Etapa 283 — a troca de status da tabela gravava direto em `jobs`, sem passar
-  // por `assertTransition` nem carimbar operador. Agora usa o mesmo
+  // por `assertTransition` nem carimbar operador/Bitrix24. Agora usa o mesmo
   // caminho do Kanban e das acoes rapidas.
   const handleStatusChange = async (jobId: string, newStatus: DbJob['status']) => {
     try {
@@ -96,10 +96,7 @@ function RecentJobsTableComponent() {
 
       await jobsService.updateStatus(jobId, newStatus as JobStatus, motivo);
 
-      // Traduzir aqui: com o codigo cru (production), o usuario lia o status
-      // em ingles tecnico mesmo com o app em portugues.
-      const statusLabel = t(`jobs.statuses.${newStatus}`, { defaultValue: newStatus });
-      toast.success(t('jobs.statusUpdated', { status: statusLabel }));
+      toast.success(t('jobs.statusUpdated', { status: newStatus }));
       refetchAll();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t('common.error'));
@@ -135,7 +132,7 @@ function RecentJobsTableComponent() {
           className="overflow-x-auto"
         >
           <div className="min-w-[700px]">
-            <Table caption="Ordens de servico recentes">
+            <Table>
               <TableHeader>
                 <TableRow className="border-border/30 hover:bg-transparent">
                   <TableHead className="w-[100px] text-muted-foreground">{t('jobs.orderNumber', 'OS')}</TableHead>
