@@ -8,11 +8,12 @@
 //   const cors = getCorsHeaders(req);
 
 // Kept in sync with what every per-function ALLOWED_ORIGINS array actually
-// allows today (APP_URL + the one active Lovable preview project domain).
-// Two additional preview domains (an old project preview + a "figma-fighter"
-// domain) previously lived only in this unused shared module and were never
-// part of any deployed function's allowlist — dropped rather than widening
-// every function's CORS exposure the moment they adopt this shared helper.
+// allows today (APP_URL + o dominio de producao da Vercel).
+// A.16.28/A.16.29: o dominio de preview do Lovable
+// (`...lovableproject.com`) saiu da lista. Ele ficou aqui depois que a
+// producao passou a ser servida pela Vercel e continuava aceitando chamadas de
+// uma origem que o sistema nao usa — qualquer preview publico podia falar com
+// as edges. Quem precisar de um preview temporario usa `EXTRA_ALLOWED_ORIGINS`.
 // `fast-gravacoes-v2.vercel.app` e o dominio de producao servido hoje pela
 // Vercel (campo `homepage` do repo; ver docs/agentes/vercel-deploy.md). Sem ele
 // aqui, `pickAllowedOrigin` caia no fallback e devolvia o dominio custom,
@@ -25,7 +26,6 @@
 const DEFAULT_ORIGINS = [
   Deno.env.get("APP_URL") || "https://fast-gravacoes-v2.vercel.app",
   "https://fast-gravacoes-v2.vercel.app",
-  "https://xxroejpvloldkmqdydar.lovableproject.com",
 ].filter(Boolean) as string[];
 
 const EXTRA_ORIGINS = (Deno.env.get("EXTRA_ALLOWED_ORIGINS") ?? "")
