@@ -247,37 +247,40 @@ const KPIOverviewTabComponent = ({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {/* Cores por status: o aria-label em cada Cell viaja para o setor do
-                Recharts (role="img"), que sem nome acessível cai em svg-img-alt. */}
-            <ResponsiveContainer width="100%" height={250}>
-              <PieChart>
-                <Pie
-                  data={statusData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={60}
-                  outerRadius={85}
-                  paddingAngle={5}
-                  dataKey="value"
-                >
-                  {statusData.map((entry, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={entry.color}
-                      aria-label={`${entry.name}: ${entry.value}`}
-                    />
-                  ))}
-                </Pie>
-                <RechartsTooltip
-                  contentStyle={{
-                    backgroundColor: 'hsl(var(--card))',
-                    border: '1px solid hsl(var(--border))',
-                    borderRadius: '8px'
-                  }}
-                />
-                <Legend verticalAlign="bottom" height={36}/>
-              </PieChart>
-            </ResponsiveContainer>
+            {/* Recharts marca cada setor com role="img": sem texto alternativo o axe
+                acusa svg-img-alt. O desenho é redundante com a legenda, então fica
+                oculto para leitores de tela e o resumo abaixo carrega os números. */}
+            <div aria-hidden="true">
+              <ResponsiveContainer width="100%" height={250}>
+                <PieChart>
+                  <Pie
+                    data={statusData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60}
+                    outerRadius={85}
+                    paddingAngle={5}
+                    dataKey="value"
+                  >
+                    {statusData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <RechartsTooltip
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--card))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px'
+                    }}
+                  />
+                  <Legend verticalAlign="bottom" height={36}/>
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <p className="sr-only">
+              Distribuição de status:{" "}
+              {statusData.map((entry) => `${entry.name}: ${entry.value}`).join("; ")}.
+            </p>
           </CardContent>
         </Card>
 
