@@ -1,0 +1,84 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (56)"
+  ],
+  "componentes": [
+   "src/components (435)",
+   "src/features (172)",
+   "src/pages (57)"
+  ],
+  "hooks": [
+   "src/features (137)",
+   "src/hooks (81)",
+   "src/components (13)"
+  ],
+  "servicos_logica": [
+   "src/lib (70)",
+   "scripts/graphify (5)",
+   "src/integrations (3)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (538)",
+   "outro (23)",
+   "tests/ (20)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (13)",
+   "scripts/graphify (5)",
+   "scripts/inventario (5)"
+  ],
+  "docs": [
+   "docs (12)",
+   "(raiz) (10)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (92%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (98%)",
+  "edge_functions": "kebab-case (100%)",
+  "tabelas": "snake_case (95%)"
+ },
+ "barrels_index": 20,
+ "extensao_componentes": [
+  ".tsx (680)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "fix(i18n): traduzir status no toast e completar rotulos de jobs.statuses (#747)",
+   "fix: recupera resíduo de trabalho parcial que ficou fora da main (#512, #567, ids do checklist) (#746)",
+   "chore(docs): corrige status DDL das regras R1.2-R5.4 para implementado (#745)",
+   "fix(admin): remove convite de usuario por email (sistema e fechado) (#743)",
+   "fix: revoga EXECUTE de PUBLIC nas funcoes definer que nao sao RPC publica (#730)"
+  ]
+ },
+ "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
+ "codeowners": null,
+ "contributing": null,
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": false,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}
