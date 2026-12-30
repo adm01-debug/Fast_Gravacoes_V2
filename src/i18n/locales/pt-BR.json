@@ -11,7 +11,7 @@
     "last90Days": "Últimos 90 dias",
     "performance": "Performance",
     "viewDetails": "Ver Detalhes",
-    "appName": "FAST GRAVAÇÕES",
+    "appName": "52 STÚDIOS DE GRAVAÇÃO",
     "loading": "Carregando...",
     "error": "Erro",
     "success": "Sucesso",
@@ -53,7 +53,6 @@
     "noResults": "Nenhum resultado encontrado",
     "required": "Obrigatório",
     "language": "Idioma",
-    "changeLanguage": "Alterar idioma",
     "optional": "Opcional",
     "today": "Hoje",
     "yesterday": "Ontem",
@@ -73,8 +72,7 @@
     "piecesShort": "PCS",
     "close": "Fechar",
     "finish": "Finalizar",
-    "skip": "Pular",
-    "average": "média"
+    "skip": "Pular"
   },
   "intelligence": {
     "title": "Inteligência"
@@ -87,7 +85,7 @@
     "loginWithGoogle": "Entrar com Google",
     "rememberMe": "Lembrar meu e-mail",
     "register": "Cadastrar",
-    "systemSlogan": "Qualidade + Velocidade",
+    "systemSlogan": "Sistema de Gestão de Produção",
     "email": "E-mail",
     "password": "Senha",
     "confirmPassword": "Confirmar senha",
@@ -101,17 +99,14 @@
     "backToLogin": "Voltar ao login",
     "invalidResetLink": "Link de redefinição inválido ou expirado",
     "resetEmailSent": "E-mail de redefinição enviado! Verifique sua caixa de entrada.",
-    "passwordRequirements": "Mínimo 8 caracteres, 1 maiúscula, 1 minúscula e 1 número",
+    "passwordRequirements": "Mínimo 6 caracteres, 1 maiúscula e 1 número",
     "invalidEmail": "E-mail inválido",
     "passwordMinLength": "Senha deve ter pelo menos {{min}} caracteres",
     "passwordMismatch": "As senhas não coincidem",
     "loginSuccess": "Login realizado com sucesso!",
     "loginError": "Erro ao fazer login",
     "logoutSuccess": "Logout realizado com sucesso!",
-    "resetRequestSent": "Solicitação enviada! Aguarde aprovação do gestor.",
-    "resetNeedsApproval": "Digite seu e-mail. A solicitação será enviada para aprovação do gestor.",
-    "resetApprovalNote": "Sua solicitação será analisada por um gestor antes do envio do e-mail de redefinição.",
-    "sendRequest": "Enviar Solicitação"
+    "resetRequestSent": "Solicitação enviada! Aguarde aprovação do gestor."
   },
   "dashboard": {
     "title": "Dashboard Principal",
@@ -129,9 +124,6 @@
     "recentJobs": "Jobs Recentes",
     "topOperators": "Top Operadores",
     "machineStatus": "Status das Máquinas",
-    "machineOccupancy": "Ocupação das Máquinas",
-    "noOccupancyData": "Nenhuma máquina com dados de ocupação",
-    "smartLogistics": "Logística Inteligente",
     "overview": "Visão Geral",
     "timeline": "Timeline"
   },
@@ -180,8 +172,7 @@
     "deleteJob": "Excluir Job",
     "deleteConfirmation": "Tem certeza que deseja excluir o job {{order}}? Esta ação não pode ser desfeita.",
     "detailsFor": "Detalhes do trabalho {{order}}",
-    "instructions": "Instruções",
-    "noJobsFound": "Nenhum job encontrado"
+    "instructions": "Instruções"
   },
   "operators": {
     "title": "Operadores",
@@ -366,7 +357,6 @@
     "integer": "Deve ser um número inteiro",
     "date": "Data inválida",
     "url": "URL inválida",
-    "passwordLowercase": "Deve conter pelo menos uma letra minúscula",
     "passwordUppercase": "Deve conter pelo menos uma letra maiúscula",
     "passwordNumber": "Deve conter pelo menos um número"
   },
@@ -431,8 +421,6 @@
     "insufficientBalance": "Saldo de pontos insuficiente",
     "pointsNeeded": "Faltam {{points}} pts",
     "sufficientBalance": "Saldo Suficiente",
-    "recalculate": "Recalcular",
-    "recalculateHint": "Recalcula o ranking do período com as ordens de serviço atuais",
     "stock": "Estoque: {{stock}}",
     "infiniteStock": "Estoque: ∞",
     "noRanking": "Nenhum dado de ranking para este período",
@@ -440,27 +428,5 @@
     "noRedemptions": "Nenhum resgate realizado ainda",
     "redemptionSuccess": "Resgate solicitado com sucesso! Aguardando aprovação.",
     "recentAchievements": "Conquistas Recentes"
-  },
-  "onboarding": {
-    "welcome": {
-      "title": "Bem-vindo ao FAST GRAVAÇÕES!",
-      "content": "Vamos fazer um tour rápido para você conhecer as principais funcionalidades da sua nova Fábrica Autônoma."
-    },
-    "navigation": {
-      "title": "Menu Principal",
-      "content": "Aqui você acessa todos os módulos do sistema: Produção, Inventário, OEE e muito mais."
-    },
-    "dashboard": {
-      "title": "Dashboard",
-      "content": "Nesta área você visualiza os principais indicadores de performance em tempo real."
-    },
-    "toolbar": {
-      "title": "Ações Rápidas",
-      "content": "Atalhos para favoritos, status de rede, notificações e troca de tema."
-    },
-    "newJob": {
-      "title": "Agendamentos",
-      "content": "Crie novos jobs e agende produções diretamente por aqui."
-    }
   }
 }
