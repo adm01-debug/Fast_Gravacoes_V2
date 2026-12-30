@@ -1,13 +1,13 @@
 import { useState, useMemo } from 'react';
-import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { useSchedulingData } from '@/features/jobs';
-import { useOEE } from '@/features/production';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { useOEE } from '@/hooks/useOEE';
 import {
   ResponsiveContainer,
   RadarChart,
@@ -22,13 +22,13 @@ import {
   CartesianGrid,
   Tooltip,
   Legend,
-} from '@/lib/recharts';
-import { Cpu , RefreshCw} from 'lucide-react';
+} from 'recharts';
+import { Cpu, ArrowLeftRight, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function MachineComparisonPage() {
-  const { machines, jobs, techniques, error: schedulingError, refetchAll } = useSchedulingData();
-  const { data: oeeData, error: oeeError } = useOEE();
+  const { machines, jobs, techniques } = useSchedulingData();
+  const { data: oeeData } = useOEE();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const activeMachines = useMemo(() => machines.filter(m => m.is_active), [machines]);
@@ -39,25 +39,7 @@ export default function MachineComparisonPage() {
     );
   };
 
-  interface MachineComparison {
-    id: string;
-    name: string;
-    code: string;
-    technique: string;
-    techniqueColor: string;
-    totalJobs: number;
-    completedJobs: number;
-    totalPieces: number;
-    totalLost: number;
-    lossRate: string;
-    avgDuration: number;
-    oeeScore: number;
-    availability: number;
-    performance: number;
-    quality: number;
-  }
-
-  const comparisonData = useMemo((): MachineComparison[] => {
+  const comparisonData = useMemo(() => {
     return selectedIds.map(id => {
       const machine = machines.find(m => m.id === id);
       if (!machine) return null;
@@ -90,15 +72,15 @@ export default function MachineComparisonPage() {
         performance: oee?.performance ?? 0,
         quality: oee?.quality ?? 0,
       };
-    }).filter((x): x is MachineComparison => x !== null);
+    }).filter(Boolean);
   }, [selectedIds, machines, jobs, techniques, oeeData]);
 
   const radarData = useMemo(() => {
     if (comparisonData.length === 0) return [];
-    const metrics = ['OEE', 'Disponibilidade', 'Performance', 'Qualidade'] as const;
+    const metrics = ['OEE', 'Disponibilidade', 'Performance', 'Qualidade'];
     return metrics.map(metric => {
-      const point: Record<string, string | number> = { metric };
-      comparisonData.forEach((m) => {
+      const point: any = { metric };
+      comparisonData.forEach((m: any) => {
         switch (metric) {
           case 'OEE': point[m.code] = m.oeeScore; break;
           case 'Disponibilidade': point[m.code] = m.availability; break;
@@ -111,7 +93,7 @@ export default function MachineComparisonPage() {
   }, [comparisonData]);
 
   const barData = useMemo(() => {
-    return comparisonData.map((m) => ({
+    return comparisonData.map((m: any) => ({
       name: m.code,
       'Jobs Concluídos': m.completedJobs,
       'Peças Produzidas': m.totalPieces,
@@ -121,34 +103,16 @@ export default function MachineComparisonPage() {
 
   const COLORS = ['hsl(var(--primary))', 'hsl(var(--accent-foreground))', '#22c55e', '#f59e0b'];
 
-  // Etapa 269: falha de leitura deixava o comparativo sem máquina, indistinguivel de "nenhuma cadastrada".
-  if (schedulingError || oeeError) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar a comparação"
-            description="A leitura das máquinas, das ordens de serviço ou do OEE falhou, então o comparativo não representa a produção real. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
   return (
     <MainLayout>
       <div className="space-y-6">
         <Breadcrumbs />
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <ArrowLeftRight className="h-6 w-6 text-primary" />
           <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl text-title font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">Benchmarking Industrial 10/10</span>
-              </h1>
-            </div>
-            <p className="text-muted-foreground">Comparativo analítico de performance e eficiência entre ativos</p>
+            <h1 className="text-2xl font-display font-bold gradient-text">Comparativo de Máquinas</h1>
+            <p className="text-muted-foreground">Selecione até 4 máquinas para comparar lado a lado</p>
           </div>
         </div>
 
@@ -194,7 +158,7 @@ export default function MachineComparisonPage() {
           <>
             {/* KPI Cards Side by Side */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {comparisonData.map((m, i) => (
+              {comparisonData.map((m: any, i: number) => (
                 <Card key={m.id} className="glass-card border-t-2" style={{ borderTopColor: COLORS[i] }}>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium">{m.code} - {m.name}</CardTitle>
@@ -244,7 +208,7 @@ export default function MachineComparisonPage() {
                     <PolarGrid stroke="hsl(var(--border))" />
                     <PolarAngleAxis dataKey="metric" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
                     <PolarRadiusAxis domain={[0, 100]} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
-                    {comparisonData.map((m, i) => (
+                    {comparisonData.map((m: any, i: number) => (
                       <Radar
                         key={m.id}
                         name={m.code}
