@@ -58,6 +58,21 @@ export interface JobWithRelations extends Job {
  */
 export type JobListRow = Omit<JobWithRelations, 'techniques'>;
 
+/**
+ * Teto da leitura em conjunto (`getAll`). Igual ao max-rows do projeto, mas
+ * declarado aqui para que o corte deixe de ser invisivel: quando a quantidade
+ * de linhas bate no teto, existe mais OS no periodo (ver `useJobs`).
+ */
+export const JOBS_LIST_LIMIT = 1000;
+
+export type JobListFilters = { status?: string; technique_id?: string; date?: string; recentOnly?: boolean };
+
+export interface JobListResult {
+  jobs: JobListRow[];
+  /** true quando o resultado bateu no teto — a tela avisa que há mais OS. */
+  truncated: boolean;
+}
+
 export interface JobDeleteRefusal {
   id: string;
   reason: string;
@@ -106,6 +121,41 @@ async function deleteJobsByIds(ids: string[]): Promise<JobDeleteResult> {
     else allowed.push(id);
   }
 
+  // As FKs production_losses.job_id e shipments.job_id sao ON DELETE RESTRICT
+  // (migrations 20261128110000 e 20261128120000): a OS com perda ou expedicao
+  // registrada nao sai. Sem esta checagem a tela prometia apagar junto e o
+  // banco recusava calado -- o usuario achava que tinha apagado.
+  if (allowed.length > 0) {
+    // Falha de leitura aqui nao pode travar exclusao legitima: o DELETE abaixo
+    // continua sujeito as FKs RESTRICT do banco, que recusam a OS com vinculo.
+    let perdas: { data: unknown } | null = null;
+    let envios: { data: unknown } | null = null;
+    try {
+      perdas = await supabase.from('production_losses').select('job_id').in('job_id', allowed);
+    } catch {
+      perdas = null;
+    }
+    try {
+      envios = await supabase.from('shipments').select('job_id').in('job_id', allowed);
+    } catch {
+      envios = null;
+    }
+    const comVinculo = new Map<string, string>();
+    for (const row of (perdas?.data ?? []) as { job_id: string }[]) {
+      comVinculo.set(row.job_id, 'tem perda de producao registrada (o banco recusa excluir)');
+    }
+    for (const row of (envios?.data ?? []) as { job_id: string }[]) {
+      comVinculo.set(row.job_id, 'tem expedicao registrada (o banco recusa excluir)');
+    }
+    for (let i = allowed.length - 1; i >= 0; i--) {
+      const motivo = comVinculo.get(allowed[i]);
+      if (motivo) {
+        refused.push({ id: allowed[i], reason: motivo });
+        allowed.splice(i, 1);
+      }
+    }
+  }
+
   const deleted: string[] = [];
   if (allowed.length > 0) {
     // Um unico DELETE para o lote inteiro: uma transacao, o que preserva a
@@ -134,7 +184,7 @@ async function deleteJobsByIds(ids: string[]): Promise<JobDeleteResult> {
 }
 
 export const jobsService = {
-  async getAll(filters?: { status?: string; technique_id?: string; date?: string; recentOnly?: boolean }): Promise<JobListRow[]> {
+  async getAll(filters?: JobListFilters): Promise<JobListRow[]> {
     let query = supabase.from('jobs').select('*, machines(name, code)');
     
     if (filters?.status) query = query.eq('status', filters.status);
@@ -145,7 +195,14 @@ export const jobsService = {
       query = query.or(`status.neq.finished,created_at.gt.${thirtyDaysAgo}`);
     }
     
-    const { data, error } = await query.order('created_at', { ascending: false });
+    // Etapa 180 — sem `limit` explicito a resposta vinha truncada no
+    // max-rows do projeto (~1000) em silencio. Pedir o mesmo numero de forma
+    // explicita permite comparar e avisar na tela quando existe mais OS do
+    // que a consulta entregou; a listagem paginada da tela usa
+    // `usePaginatedJobs` (range + count exato).
+    const { data, error } = await query
+      .order('created_at', { ascending: false })
+      .limit(JOBS_LIST_LIMIT);
     // Propagate the error instead of silently returning an empty list. Swallowing
     // it here made connectivity/RLS failures indistinguishable from "no jobs" in
     // the UI; callers (React Query) already handle thrown errors and surface them.
@@ -160,6 +217,15 @@ export const jobsService = {
       }
       return result.data as unknown as JobListRow;
     });
+  },
+
+  /**
+   * Etapa 180 — mesma leitura de `getAll`, mas diz se o resultado foi cortado
+   * no teto. `getAll` segue igual para os consumidores que só querem a lista.
+   */
+  async getAllWithMeta(filters?: JobListFilters): Promise<JobListResult> {
+    const jobs = await jobsService.getAll(filters);
+    return { jobs, truncated: jobs.length >= JOBS_LIST_LIMIT };
   },
 
   async getById(id: string): Promise<JobWithRelations> {
