@@ -1454,7 +1454,7 @@
   ],
   "ci": [
     {
-      "file": ".github/workflows/automation-local.yml",
+      "file": ".github/workflows/ci.yml",
       "events": [
         "PR"
       ],
