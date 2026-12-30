@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { paiDaRota } from '@/lib/navHierarchy';
 import { useSmartBack } from '@/hooks/use-smart-back';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
@@ -28,10 +28,11 @@ export function useBackNavigation({
   origin = 'button',
 }: UseBackNavigationOptions = {}) {
   const location = useLocation();
-  const [searchParams] = useSearchParams();
   // A.6.7: quem chegou pelo QR do scanner carrega `origem=/scanner`; o Voltar
   // devolve o operador ao leitor (e a OS seguinte) em vez da rota pai.
-  const destino = fallbackTo ?? scannerReturnPath(searchParams) ?? paiDaRota(location.pathname);
+  const destino = fallbackTo
+    ?? scannerReturnPath(new URLSearchParams(location.search))
+    ?? paiDaRota(location.pathname);
   const { canGoBack, goBack } = useSmartBack(destino);
   const { confirmIfDirty } = useDirtyGuard();
 
