@@ -143,48 +143,6 @@ export function PushNotificationPrompt({
   );
 }
 
-/**
- * Toggle button para ativar/desativar notificações
- * Pode ser usado em settings ou header
- */
-export function PushNotificationToggle() {
-  const {
-    isSupported,
-    isSubscribed,
-    permission,
-    isLoading,
-    requestPermission,
-    unsubscribe
-  } = usePushNotifications();
-
-  if (!isSupported) {
-    return null;
-  }
-
-  const handleToggle = async () => {
-    if (isSubscribed) {
-      await unsubscribe();
-    } else {
-      await requestPermission();
-    }
-  };
-
-  return (
-    <Button
-      variant={isSubscribed ? "default" : "outline"}
-      size="sm"
-      onClick={handleToggle}
-      disabled={isLoading || permission === "denied"}
-      className="gap-2"
-    >
-      {isLoading ? (
-        <Loader2 className="w-4 h-4 animate-spin" />
-      ) : isSubscribed ? (
-        <Bell className="w-4 h-4" />
-      ) : (
-        <BellOff className="w-4 h-4" />
-      )}
-      {isSubscribed ? "Notificações Ativas" : "Ativar Notificações"}
-    </Button>
-  );
-}
+// Etapa 199: PushNotificationToggle saiu. O comentario dizia "pode ser usado em
+// settings ou header" e nunca foi: nenhum consumidor em todo o src. O que esta
+// integrado e o PushNotificationPrompt acima.
