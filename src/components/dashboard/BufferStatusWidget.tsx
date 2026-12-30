@@ -17,18 +17,20 @@ import { cn } from '@/lib/utils';
 import { useBufferStatus, BufferTechniqueStatus } from '@/features/jobs';
 import { useAutoBufferPromotion } from '@/features/jobs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useOverflowing } from '@/hooks/use-overflowing';
 
-const BUFFER_TARGET = 3;
+
 
 interface BufferRowProps {
   data: BufferTechniqueStatus;
+  bufferTarget: number;
   onPromote: () => void;
   isPromoting: boolean;
 }
 
-const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting }: BufferRowProps) {
+const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting, bufferTarget }: BufferRowProps) {
   const { technique, readyCount, queueCount, isHealthy, isCritical } = data;
-  const progress = Math.min((readyCount / BUFFER_TARGET) * 100, 100);
+  const progress = Math.min((readyCount / bufferTarget) * 100, 100);
   const canPromote = !isHealthy && queueCount > 0;
 
   return (
@@ -48,7 +50,7 @@ const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting }: Buff
           />
           <span className="font-medium text-xs">{technique.name}</span>
         </div>
-        <div className="flex items-center gap-2 text-[10px]">
+        <div className="flex items-center gap-2 text-xs">
           <span className="text-muted-foreground">Fila: <span className="font-semibold text-foreground">{queueCount}</span></span>
           <ArrowRight className="h-2.5 w-2.5 text-muted-foreground" />
           <span className={cn(
@@ -56,7 +58,7 @@ const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting }: Buff
             !isCritical && !isHealthy && "text-warning",
             isHealthy && "text-green-400"
           )}>
-            Prontos: <span className="font-bold">{readyCount}/{BUFFER_TARGET}</span>
+            Prontos: <span className="font-bold">{readyCount}/{bufferTarget}</span>
           </span>
         </div>
       </div>
@@ -74,15 +76,15 @@ const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting }: Buff
       <div className="flex items-center justify-between mt-1">
         <div>
           {isCritical && (
-            <p className="text-[10px] text-primary flex items-center gap-1">
+            <p className="text-xs text-primary flex items-center gap-1">
               <AlertCircle className="h-2.5 w-2.5" />
               Buffer vazio!
             </p>
           )}
           {!isCritical && !isHealthy && (
-            <p className="text-[10px] text-warning flex items-center gap-1">
+            <p className="text-xs text-warning flex items-center gap-1">
               <AlertTriangle className="h-2.5 w-2.5" />
-              +{BUFFER_TARGET - readyCount} job(s)
+              +{bufferTarget - readyCount} job(s)
             </p>
           )}
         </div>
@@ -92,7 +94,7 @@ const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting }: Buff
             variant="ghost"
             aria-label={`Promover fila da técnica ${technique.name} para o buffer`}
             className={cn(
-              "h-6 text-[10px] px-1.5",
+              "h-6 text-xs px-1.5",
               isCritical && "text-primary hover:text-primary/80 hover:bg-primary/10",
               !isCritical && "text-warning hover:text-warning hover:bg-warning/10"
             )}
@@ -114,7 +116,11 @@ BufferRow.displayName = 'BufferRow';
 
 function BufferStatusWidgetComponent() {
   const { bufferByTechnique, isLoading } = useBufferStatus();
-  const { triggerPromotion, promoteForTechnique, isPromoting } = useAutoBufferPromotion({
+  // A lista de tecnicas rola na vertical (max-h-280px): sem tabIndex o teclado nao
+  // alcanca a area rolavel quando ela transborda (axe scrollable-region-focusable).
+  const { ref: listaRef, overflowing: listaOverflowing } = useOverflowing<HTMLDivElement>();
+  // Etapa 050: o painel passa a usar o mesmo alvo que o sistema le da configuracao.
+  const { triggerPromotion, promoteForTechnique, isPromoting, bufferTarget, isLoadingConfig } = useAutoBufferPromotion({
     showToasts: true
   });
 
@@ -126,7 +132,9 @@ function BufferStatusWidgetComponent() {
     hasUnhealthyTechniques: bufferByTechnique.some((b: BufferTechniqueStatus) => !b.isHealthy && b.queueCount > 0),
   }), [bufferByTechnique]);
 
-  if (isLoading) {
+  // A.2.6: enquanto a config nao chega, o alvo mostrado seria o 3 do padrao —
+  // exibe o carregando para nao sugerir um alvo que nao e o configurado.
+  if (isLoading || isLoadingConfig) {
     return (
       <Card className="glass-card">
         <CardHeader className="pb-2 pt-3 px-3">
@@ -172,19 +180,19 @@ function BufferStatusWidgetComponent() {
               </Button>
             )}
             {criticalCount > 0 && (
-              <Badge variant="destructive" className="gap-0.5 text-[10px] h-5 px-1.5">
+              <Badge variant="destructive" className="gap-0.5 text-xs h-5 px-1.5">
                 <AlertCircle className="h-2.5 w-2.5" />
                 {criticalCount}
               </Badge>
             )}
             {warningCount > 0 && (
-              <Badge variant="outline" className="border-warning text-warning gap-0.5 text-[10px] h-5 px-1.5">
+              <Badge variant="outline" className="border-warning text-warning gap-0.5 text-xs h-5 px-1.5">
                 <AlertTriangle className="h-2.5 w-2.5" />
                 {warningCount}
               </Badge>
             )}
             {healthyCount > 0 && (
-              <Badge variant="outline" className="border-green-500 text-green-500 gap-0.5 text-[10px] h-5 px-1.5">
+              <Badge variant="outline" className="border-green-500 text-green-500 gap-0.5 text-xs h-5 px-1.5">
                 <CheckCircle2 className="h-2.5 w-2.5" />
                 {healthyCount}
               </Badge>
@@ -192,7 +200,11 @@ function BufferStatusWidgetComponent() {
           </div>
         </div>
       </CardHeader>
-      <CardContent className="space-y-2 px-3 pb-3 max-h-[280px] overflow-y-auto scrollbar-thin">
+      <CardContent
+        ref={listaRef}
+        tabIndex={listaOverflowing ? 0 : undefined}
+        className="space-y-2 px-3 pb-3 max-h-[280px] overflow-y-auto scrollbar-thin"
+      >
         {bufferByTechnique.length === 0 ? (
           <div className="text-center py-4 text-muted-foreground">
             <Package className="h-8 w-8 mx-auto mb-1 opacity-30" />
@@ -205,6 +217,7 @@ function BufferStatusWidgetComponent() {
               data={data}
               onPromote={() => promoteForTechnique(data.technique.id)}
               isPromoting={isPromoting}
+              bufferTarget={bufferTarget}
             />
           ))
         )}
