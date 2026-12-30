@@ -42,6 +42,7 @@ export const ALLOWED_RPCS = new Set<string>([
   "verify_audit_chain",
   "increment_sheet_view_count",
   "check_and_notify_kpi_alert",
+  "refresh_operator_rankings",
 ]);
 
 /**

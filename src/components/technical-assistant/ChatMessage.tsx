@@ -59,9 +59,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
     for (const p of parametros) {
       const valorNum = Number(p.valor.replace(',', '.'));
       const refNum = Number(ref[1].replace(',', '.'));
-      // So compara grandezas da mesma unidade: "12 s" nao excede "limite 8 bar".
-      const mesmaUnidade = !p.unidade || p.unidade.toLowerCase() === ref[2].toLowerCase();
-      if (mesmaUnidade && Number.isFinite(valorNum) && Number.isFinite(refNum) && valorNum > refNum) {
+      if (Number.isFinite(valorNum) && Number.isFinite(refNum) && valorNum > refNum) {
         achados.push({
           nome: p.unidade ? `${p.nome} (${p.unidade})` : p.nome,
           valor: `${p.valor}${p.unidade ? ' ' + p.unidade : ''}`,
