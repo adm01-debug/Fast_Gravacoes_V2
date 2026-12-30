@@ -6,48 +6,48 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (437)",
-   "src/features (172)",
-   "src/pages (57)"
+   "src/components (403)",
+   "src/features (144)",
+   "src/pages (56)"
   ],
   "hooks": [
-   "src/features (137)",
-   "src/hooks (82)",
-   "src/components (13)"
+   "src/features (113)",
+   "src/hooks (54)",
+   "src/components (15)"
   ],
   "servicos_logica": [
-   "src/lib (74)",
+   "src/lib (42)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (585)",
-   "outro (23)",
-   "tests/ (22)"
+   "co-localizado (*.test) (105)",
+   "tests/ (19)",
+   "outro (18)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (13)",
+   "scripts/ci (6)",
    "scripts/graphify (5)",
    "scripts/inventario (5)"
   ],
   "docs": [
-   "docs (12)",
+   "docs (11)",
    "(raiz) (10)",
    ".github (1)"
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (92%)",
+  "componentes": "PascalCase (90%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (97%)",
+  "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (682)"
+  ".tsx (622)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(ui): alinhar rotulos das telas ao mapa oficial e remover item duplicado do menu (#819)",
-   "feat(senha): indicador de forca na tela de nova senha (A.15.43) (#824)",
-   "fix(operadores): exigir senha de novo ao remover ou desativar operador (A.15.5) (#825)",
-   "feat(assistente): citacao de maquina na resposta vira link para a tela da maquina (A.11.5) (#826)",
-   "feat(assistente): prompt pede diagrama mermaid em fluxo de diagnostico (A.11.33/A.11.51) (#828)"
+   "feat: cancelar OS com motivo obrigatorio e tipos do banco regenerados (etapas 046/047) (#297)",
+   "fix: fecha /design-system para visitante (SEG-01, etapa 011) (#296)",
+   "fix: fecha a escalada de privilegio no external-db-bridge (etapa 056 / SEG-04) (#295)",
+   "fix: dar nome acessivel aos setores do grafico de status em /kpis (#299)",
+   "chore: registra etapas 001-003 do plano de QA com a evidência de cada uma (#293)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

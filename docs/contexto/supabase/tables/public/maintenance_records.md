@@ -7,8 +7,8 @@
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
 | policies | 3 |
-| realtime (publication) | sim |
-| replica identity | full |
+| realtime (publication) | não |
+| replica identity | default |
 | vem de extensão | não |
 
 
@@ -114,8 +114,8 @@
 | comando | UPDATE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `((performed_by = ( SELECT auth.uid() AS uid)) OR (approver_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
-| WITH CHECK | `((performed_by = ( SELECT auth.uid() AS uid)) OR (approver_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| USING | `((performed_by = auth.uid()) OR (approver_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| WITH CHECK | `((performed_by = auth.uid()) OR (approver_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
 
 
 ## Triggers
@@ -123,8 +123,6 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | tr_maintenance_correction_notification | AFTER | UPDATE | ROW | enabled | public.handle_maintenance_correction_notification |
-| trg_freeze_tpm_execution_on_approval | AFTER | INSERT OR UPDATE | ROW | enabled | public.freeze_tpm_execution_on_approval |
-| trg_notify_tpm_email | AFTER | UPDATE | ROW | enabled | public.notify_tpm_email |
 | trigger_audit_tpm_execution | AFTER | UPDATE | ROW | enabled | public.audit_tpm_execution_changes |
 | trigger_save_checklist_snapshot | BEFORE | UPDATE | ROW | enabled | public.save_tpm_checklist_snapshot |
 
@@ -133,6 +131,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, SELECT, TRIGGER |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
