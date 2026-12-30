@@ -7,8 +7,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { History, CheckCircle2, AlertCircle, AlertTriangle, ArrowDownToLine, ArrowUpFromLine, Webhook, Filter, BarChart3, Clock, TrendingUp, Activity } from 'lucide-react';
 import { formatDistanceToNow, format, subDays, parseISO, startOfDay, differenceInSeconds } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from '@/lib/recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
+
+interface SyncDetails {
+  synced_ids?: string[];
+  failed_ids?: string[];
+  [key: string]: any;
+}
 
 interface SyncHistoryItem {
   id: string;
@@ -17,7 +23,7 @@ interface SyncHistoryItem {
   jobs_synced: number;
   jobs_failed: number;
   error_message: string | null;
-  details: any;
+  details: SyncDetails | null;
   started_at: string;
   completed_at: string | null;
   triggered_by: string;
@@ -33,9 +39,9 @@ export const Bitrix24SyncHistory = () => {
   const { data: history, isLoading } = useQuery({
     queryKey: ['bitrix24-sync-history'],
     queryFn: async () => {
-      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
       const response = await fetch(
-        `https://${projectId}.supabase.co/functions/v1/bitrix24-sync?action=history&limit=50`,
+        `${supabaseUrl}/functions/v1/bitrix24-sync?action=history&limit=50`,
         {
           headers: {
             'Content-Type': 'application/json',
@@ -290,20 +296,20 @@ export const Bitrix24SyncHistory = () => {
             <ChartContainer config={chartConfig} className="h-[160px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={dailyChartData} barSize={16}>
-                  <XAxis 
-                    dataKey="label" 
+                  <XAxis
+                    dataKey="label"
                     tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
                     axisLine={false}
                     tickLine={false}
                   />
-                  <YAxis 
+                  <YAxis
                     tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
                     axisLine={false}
                     tickLine={false}
                     allowDecimals={false}
                   />
                   <Tooltip content={<ChartTooltipContent />} />
-                  <Legend 
+                  <Legend
                     wrapperStyle={{ fontSize: '11px' }}
                     formatter={(value) => chartConfig[value as keyof typeof chartConfig]?.label || value}
                   />
@@ -320,7 +326,7 @@ export const Bitrix24SyncHistory = () => {
           <div className="text-center py-4 text-muted-foreground">Carregando...</div>
         ) : !filteredHistory || filteredHistory.length === 0 ? (
           <div className="text-center py-4 text-muted-foreground">
-            {history && history.length > 0 
+            {history && history.length > 0
               ? 'Nenhum registro encontrado com os filtros selecionados.'
               : 'Nenhuma sincronização registrada ainda.'
             }
@@ -343,7 +349,7 @@ export const Bitrix24SyncHistory = () => {
                       {formatDistanceToNow(new Date(item.started_at), { addSuffix: true, locale: ptBR })}
                     </span>
                   </div>
-                  
+
                   <div className="flex items-center gap-4 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <CheckCircle2 className="h-3 w-3 text-green-400" />
