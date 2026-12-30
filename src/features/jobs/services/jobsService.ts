@@ -5,7 +5,6 @@ import { fetchAllRows } from '@/lib/fetchAllRows';
 import { jobSchema, JobStatus, JobPriority } from '../types/job.schema';
 import { assertTransition } from './jobStateMachine';
 import { bulkDeleteBlocker, DELETE_ALLOWED_STATUSES, DELETE_QUANTITY_FILTERS } from '../lib/pending-queue';
-import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
 import { retryWithBackoff, isNetworkRetryable } from '@/lib/retryWithBackoff';
 import { safeParseArray } from '@/lib/validation';
 
@@ -372,7 +371,6 @@ export const jobsService = {
         },
         { ...opts, skipTransitionCheck: true },
       );
-      this.syncToBitrix24(id, status);
       return restaurado;
     }
 
@@ -412,19 +410,7 @@ export const jobsService = {
 
     const job = await this.update(id, updateData, opts);
 
-    // Push status update to Bitrix24 (fire and forget)
-    this.syncToBitrix24(id, status);
-
     return job;
-  },
-
-  async syncToBitrix24(jobId: string, status: JobStatus) {
-    edgeFunctionFetch('bitrix24-sync?action=push', {
-      method: 'POST',
-      body: JSON.stringify({ jobId, status }),
-    }).catch((err: unknown) => {
-      logger.warn('Bitrix24 sync failed (non-critical)', { jobId, status, error: String(err) }, 'jobsService');
-    });
   },
 
   async delete(id: string): Promise<void> {
