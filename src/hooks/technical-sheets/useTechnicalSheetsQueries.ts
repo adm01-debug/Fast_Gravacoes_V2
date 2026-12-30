@@ -1,6 +1,6 @@
+import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { createAppError } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 import {
@@ -12,7 +12,6 @@ import {
   Material,
   SHEETS_ERROR_CONTEXT,
 } from './technicalSheetsTypes';
-import { fetchSheetAuthors } from './sheetAuthors';
 
 export const useTechnicalSheets = () => {
   const queryClient = useQueryClient();
@@ -37,16 +36,29 @@ export const useTechnicalSheets = () => {
         return data as unknown as TechnicalSheet[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.sheets);
-        throw appError;
+        throw error;
       }
     },
     staleTime: STALE_TIMES.STATIC,
     ...defaultQueryOptions,
   });
 
-  useRealtimeChannel('technical-sheets-changes', [{ table: 'technical_sheets' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
-  });
+  useEffect(() => {
+    const channel = supabase
+      .channel('technical-sheets-changes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'technical_sheets' },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
 
   const categoriesQuery = useQuery({
     queryKey: ['product-categories'],
@@ -61,7 +73,7 @@ export const useTechnicalSheets = () => {
         return data as ProductCategory[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.categories);
-        throw appError;
+        throw error;
       }
     },
     staleTime: STALE_TIMES.STATIC,
@@ -81,7 +93,7 @@ export const useTechnicalSheets = () => {
         return data as Material[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.materials);
-        throw appError;
+        throw error;
       }
     },
     staleTime: STALE_TIMES.STATIC,
@@ -91,9 +103,6 @@ export const useTechnicalSheets = () => {
   return {
     sheets: sheetsQuery.data || [],
     isLoadingSheets: sheetsQuery.isLoading,
-    // Etapa 295: sem o erro aqui, a base de conhecimento mostrava a lista vazia
-    // quando a leitura falhava — igual a "nenhuma ficha cadastrada".
-    sheetsError: sheetsQuery.error,
     categories: categoriesQuery.data || [],
     materials: materialsQuery.data || [],
     refetchSheets: sheetsQuery.refetch
@@ -123,7 +132,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
         return data as unknown as TechnicalSheet;
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.sheetDetails);
-        throw appError;
+        throw error;
       }
     },
     enabled: !!sheetId,
@@ -146,7 +155,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
         return data as TechnicalSheetStep[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.steps);
-        throw appError;
+        throw error;
       }
     },
     enabled: !!sheetId,
@@ -168,7 +177,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
         return data as TechnicalSheetMaterial[];
       } catch (error) {
         const appError = createAppError(error, { entity: 'technical_sheet_materials', operation: 'fetch' });
-        throw appError;
+        throw error;
       }
     },
     enabled: !!sheetId,
@@ -190,7 +199,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
         return data as TechnicalSheetTip[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.tips);
-        throw appError;
+        throw error;
       }
     },
     enabled: !!sheetId,
@@ -207,43 +216,22 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
   };
 };
 
-export interface TechnicalSheetAuditEntry {
-  id: string;
-  action: string;
-  change_summary: string | null;
-  created_at: string | null;
-  authorName: string | null;
-  authorAvatarUrl: string | null;
-}
-
 export const useTechnicalSheetAudit = (sheetId: string | null) => {
   return useQuery({
     queryKey: ['technical-sheet-audit', sheetId],
-    queryFn: async (): Promise<TechnicalSheetAuditEntry[]> => {
+    queryFn: async () => {
       if (!sheetId) return [];
-      // `user_id` referencia auth.users: embed `profiles:user_id` nao existe para o
-      // PostgREST e fazia a leitura inteira falhar (log de alteracoes sempre vazio).
       const { data, error } = await supabase
         .from('technical_sheet_audit')
-        .select('id, action, change_summary, created_at, user_id')
+        .select(`
+          *,
+          profiles:user_id (display_name, avatar_url)
+        `)
         .eq('technical_sheet_id', sheetId)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-
-      const rows = data ?? [];
-      const authors = await fetchSheetAuthors(rows.map((row) => row.user_id));
-      return rows.map((row) => {
-        const author = row.user_id ? authors.get(row.user_id) : undefined;
-        return {
-          id: row.id,
-          action: row.action,
-          change_summary: row.change_summary,
-          created_at: row.created_at,
-          authorName: author?.name ?? null,
-          authorAvatarUrl: author?.avatarUrl ?? null,
-        };
-      });
+      return data;
     },
     enabled: !!sheetId,
     staleTime: STALE_TIMES.DYNAMIC,
