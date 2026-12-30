@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { 
+import { useTranslation } from "react-i18next";
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -21,25 +22,27 @@ import { Input } from "@/components/ui/input";
 import { FileSpreadsheet, FileText, Search, Filter, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { Job } from "@/types/job";
 
 
 interface DrillDownDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  jobs: any[];
+  jobs: Job[];
   onExport: (format: 'csv' | 'pdf') => void;
 }
 
 export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: DrillDownDialogProps) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
 
   const filteredJobs = useMemo(() => {
     let result = jobs;
     if (searchTerm) {
       const lowerSearch = searchTerm.toLowerCase();
-      result = result.filter(job => 
+      result = result.filter(job =>
         job.order_number?.toLowerCase().includes(lowerSearch) ||
         job.product?.toLowerCase().includes(lowerSearch) ||
         job.status?.toLowerCase().includes(lowerSearch)
@@ -62,7 +65,7 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
                   {title}
                 </DialogTitle>
                 <Badge variant="secondary" className="bg-primary/20 text-primary border-primary/30 h-6">
-                  {jobs.length} itens
+                  {jobs.length} {t('common.items', 'itens')}
                 </Badge>
               </div>
               <DialogDescription className="text-muted-foreground mt-1">
@@ -70,17 +73,17 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
               </DialogDescription>
             </div>
             <div className="flex items-center gap-2">
-              <Button 
-                variant="outline" 
-                size="sm" 
+              <Button
+                variant="outline"
+                size="sm"
                 className="h-9 gap-2 bg-white/5 border-white/10 hover:bg-primary/20 text-xs text-white"
                 onClick={() => onExport('csv')}
               >
                 <FileSpreadsheet className="h-4 w-4 text-emerald-400" /> CSV
               </Button>
-              <Button 
-                variant="outline" 
-                size="sm" 
+              <Button
+                variant="outline"
+                size="sm"
                 className="h-9 gap-2 bg-white/5 border-white/10 hover:bg-primary/20 text-xs text-white"
                 onClick={() => onExport('pdf')}
               >
@@ -98,7 +101,7 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
               className="pl-10 bg-white/5 border-white/10 focus:border-primary/50 transition-all h-10 pr-10"
             />
             {searchTerm && (
-              <button 
+              <button
                 onClick={() => setSearchTerm("")}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white"
               >
@@ -123,7 +126,7 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
               </TableHeader>
               <TableBody>
                 {filteredJobs.length > 0 ? (
-                  filteredJobs.map((job: any) => (
+                  filteredJobs.map((job: Job) => (
                     <TableRow key={job.id} className="border-white/5 hover:bg-primary/10 transition-colors cursor-pointer group/row" onClick={() => navigate(`/job/${job.id}`)}>
                       <TableCell className="font-mono text-sm font-bold group-hover:text-primary transition-colors">{job.order_number}</TableCell>
                       <TableCell className="text-xs max-w-[200px] truncate">{job.product}</TableCell>
@@ -140,7 +143,7 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
                       </TableCell>
                       <TableCell className="text-center font-bold text-white/90">{job.quantity}</TableCell>
                       <TableCell className="text-center">
-                        {job.lost_pieces > 0 ? (
+                        {(job.lost_pieces || 0) > 0 ? (
                           <span className="text-primary font-bold text-xs">-{job.lost_pieces}</span>
                         ) : (
                           <span className="text-emerald-400/50 text-xs">0</span>
@@ -158,9 +161,9 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
                         <Filter className="h-8 w-8 text-muted-foreground/30" />
                         <p>Nenhum pedido corresponde à sua pesquisa.</p>
                         {searchTerm && (
-                          <Button 
-                            variant="link" 
-                            className="text-primary h-auto p-0" 
+                          <Button
+                            variant="link"
+                            className="text-primary h-auto p-0"
                             onClick={() => setSearchTerm("")}
                           >
                             Limpar filtros
