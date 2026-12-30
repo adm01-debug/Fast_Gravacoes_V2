@@ -2,7 +2,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
-import { logger } from '@/lib/logger';
 
 export interface Notification {
   id: string;
@@ -140,9 +139,6 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      // Ensure we don't have multiple channels
-      if (channel) return;
-
       channel = supabase.channel('notifications-realtime').on('postgres_changes', {
         event: 'INSERT', schema: 'public', table: 'push_notifications', filter: `user_id=eq.${user.id}`,
       }, (payload) => {
@@ -151,14 +147,10 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
         toast.info(notif.title, { description: notif.body });
       }).subscribe();
     };
-    
     setupRealtime();
 
     return () => {
-      if (channel) {
-        supabase.removeChannel(channel);
-        channel = null;
-      }
+      if (channel) supabase.removeChannel(channel);
     };
   }, [queryClient]);
 
@@ -173,7 +165,5 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
 export function notifyStatusChange(clientName: string, oldStatus: string, newStatus: string) {
   // Logic shifted to database triggers + InAppNotificationWatcher
   // This helper can be used for manual client-side triggers if needed
-  if (process.env.NODE_ENV === 'development') {
-    logger.info(`Status changed for ${clientName}: ${oldStatus} -> ${newStatus}`, { clientName, oldStatus, newStatus }, 'Status Notification');
-  }
+  console.log(`[Status Notification] ${clientName}: ${oldStatus} -> ${newStatus}`);
 }
