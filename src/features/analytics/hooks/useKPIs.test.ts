@@ -132,4 +132,34 @@ describe('useKPIs', () => {
       expect(result.current.data.lossRate).toBeCloseTo(6.67, 1);
     }
   });
+
+
+  it('etapa 193: periodJobs devolve as OS do periodo, nao uma lista vazia', () => {
+    const hoje = formatDateOnly(new Date());
+    const antigo = formatDateOnly(new Date(Date.now() - 120 * 24 * 60 * 60 * 1000));
+    const jobs = [
+      { id: 'a', quantity: 10, produced_quantity: 10, lost_pieces: 0, status: 'finished', scheduled_date: hoje, created_at: new Date().toISOString(), estimated_duration: 30 },
+      { id: 'b', quantity: 20, produced_quantity: 20, lost_pieces: 0, status: 'finished', scheduled_date: antigo, created_at: new Date().toISOString(), estimated_duration: 30 },
+    ];
+    (useSchedulingDataHook.useSchedulingData as any).mockReturnValue({
+      jobs, techniques: [], machines: [], isLoading: false, error: null,
+    });
+
+    const todas = renderHook(() => useKPIs('all'), { wrapper: createWrapper() });
+    expect(todas.result.current.periodJobs.map((j) => j.id).sort()).toEqual(['a', 'b']);
+
+    const doDia = renderHook(() => useKPIs('day'), { wrapper: createWrapper() });
+    expect(doDia.result.current.periodJobs.map((j) => j.id)).toEqual(['a']);
+  });
+
+  it('etapa 266 nao regride: o erro de leitura continua exposto junto com periodJobs', () => {
+    const falha = new Error('falha de leitura');
+    (useSchedulingDataHook.useSchedulingData as any).mockReturnValue({
+      jobs: null, techniques: null, machines: null, isLoading: false, error: falha,
+    });
+
+    const { result } = renderHook(() => useKPIs('all'), { wrapper: createWrapper() });
+    expect(result.current.error).toBe(falha);
+    expect(result.current.periodJobs).toEqual([]);
+  });
 });
