@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { AUTO_REFRESH_INTERVAL_MS, intervaloAuto } from '@/lib/queryConfig';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Trophy, Medal } from 'lucide-react';
+import { Trophy, Medal, Award } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 interface LeaderboardEntry {
@@ -16,14 +15,11 @@ export function PackagingLeaderboard() {
   const { data: leaderboard, isLoading } = useQuery({
     queryKey: ['packaging-leaderboard'],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc(
-        'get_packaging_leaderboard' as unknown as Parameters<typeof supabase.rpc>[0]
-      );
+      const { data, error } = await supabase.rpc('get_packaging_leaderboard' as any);
       if (error) throw error;
       return data as unknown as LeaderboardEntry[];
     },
     staleTime: 60_000,
-    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 
   if (isLoading) {
