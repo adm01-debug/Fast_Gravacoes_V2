@@ -1,26 +1,17 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { requireCronSecret } from '../_shared/cronAuth.ts'
 
-const ALLOWED_ORIGINS = [
-  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
-  'https://xxroejpvloldkmqdydar.lovableproject.com',
-].filter(Boolean);
-
-function getCorsHeaders(req: Request): Record<string, string> {
-  const origin = req.headers.get('origin') || '';
-  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
-  return {
-    'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key, x-webhook-signature, x-forwarded-for, x-real-ip',
-    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
-    'Vary': 'Origin',
-  };
-}
+import { getCorsHeaders } from "../_shared/cors.ts";
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: getCorsHeaders(req) })
   }
+
+  // Internal/cron-only — no frontend caller. Fail closed.
+  const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
+  if (unauthorized) return unauthorized
 
   try {
     const supabase = createClient(
@@ -95,17 +86,18 @@ serve(async (req) => {
           status: 'success',
           sent_at: new Date().toISOString()
         })
-      } catch (e) {
+      } catch (e: unknown) {
+        console.error('Error processing TPM notification item:', item.id, e)
         const nextRetry = new Date()
-        nextRetry.setMinutes(nextRetry.getMinutes() + Math.pow(2, item.retry_count + 1)) // Exponential backoff
+        nextRetry.setMinutes(nextRetry.getMinutes() + Math.pow(2, item.retry_count + 1))
 
         await supabase
           .from('tpm_notification_queue')
-          .update({ 
+          .update({
             status: 'failed',
             retry_count: item.retry_count + 1,
             next_retry_at: nextRetry.toISOString(),
-            error_log: e.message
+            error_log: e instanceof Error ? e.message : String(e)
           })
           .eq('id', item.id)
       }
@@ -115,10 +107,10 @@ serve(async (req) => {
       JSON.stringify({ success: true, processed: queueItems?.length || 0 }),
       { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
     )
-  } catch (error) {
-    console.error('Erro no processamento TPM:', error)
+  } catch (error: unknown) {
+    console.error('Erro no processamento TPM:', error instanceof Error ? error.message : String(error))
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: 'Internal server error' }),
       { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
     )
   }
