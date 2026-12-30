@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 import { Loader2, CheckCircle, Activity, Gauge } from "lucide-react";
 import { HookDemo } from "./HookDemo";
 
@@ -57,7 +58,6 @@ await applySuggestion(suggestion);`}
               variant={applied.includes(s.job) ? "ghost" : "outline"}
               onClick={() => apply(s.job)}
               disabled={applying === s.job || applied.includes(s.job)}
-              aria-label={applying === s.job ? 'Aplicando' : applied.includes(s.job) ? 'Aplicado' : undefined}
             >
               {applying === s.job ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
