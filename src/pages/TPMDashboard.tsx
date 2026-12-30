@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { Helmet } from 'react-helmet';
 import { useNavigate } from 'react-router-dom';
 import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, Zap, BrainCircuit, Activity } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,7 +8,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
-import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
 import { useTPMNotifications } from '@/features/notifications';
 import { useAuth } from '@/features/auth';
 import { TPMAlertsPanel } from '@/features/maintenance/components/TPMAlertsPanel';
@@ -50,7 +49,7 @@ export default function TPMDashboard() {
   } = useTPM();
 
   const [executionModalOpen, setExecutionModalOpen] = useState(false);
-  const [selectedSchedule, setSelectedSchedule] = useState<MaintenanceSchedule | null>(null);
+  const [selectedSchedule, setSelectedSchedule] = useState<any>(null);
   const [currentRecordId, setCurrentRecordId] = useState<string | null>(null);
 
   // Initialize TPM notifications listener
@@ -62,22 +61,22 @@ export default function TPMDashboard() {
       return;
     }
 
-    const schedule = schedules.find((s) => s.id === scheduleId);
-    setSelectedSchedule(schedule ?? null);
+    const schedule = schedules.find((s: any) => s.id === scheduleId);
+    setSelectedSchedule(schedule);
 
     startMaintenance.mutate({
       schedule_id: scheduleId,
       performed_by: user.id,
       performed_by_name: profile.full_name || 'Usuário',
     }, {
-      onSuccess: (record) => {
+      onSuccess: (record: any) => {
         setCurrentRecordId(record.id);
         setExecutionModalOpen(true);
       }
     });
   };
 
-  const handleCompleteMaintenance: NonNullable<React.ComponentProps<typeof MaintenanceExecutionModal>['onComplete']> = (data) => {
+  const handleCompleteMaintenance = (data: any) => {
     if (!currentRecordId) return;
 
     completeMaintenance.mutate({
@@ -285,7 +284,7 @@ export default function TPMDashboard() {
               <div className="lg:col-span-2">
                 <TPMCalendar
                   schedules={schedules}
-                  onSelectSchedule={(schedule: MaintenanceSchedule) => handleStartMaintenance(schedule.id)}
+                  onSelectSchedule={(schedule: any) => handleStartMaintenance(schedule.id)}
                 />
               </div>
               <div className="space-y-6">
@@ -370,7 +369,6 @@ export default function TPMDashboard() {
           schedule={selectedSchedule}
           recordId={currentRecordId}
           onComplete={handleCompleteMaintenance}
-          isSubmitting={completeMaintenance.isPending}
         />
       </div>
     </MainLayout>
