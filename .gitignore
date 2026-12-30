@@ -16,18 +16,10 @@ dist-ssr
 coverage/
 test-results.json
 
-# Code review artifacts (npm audit / lint dumps)
-audit.json
-lint.txt
-
 # Environment files with secrets
 .env
 .env.local
 .env.*.local
-# Production/staging env files may contain real secrets — never commit them.
-# Use .env.production.example / .env.staging.example for templates.
-.env.production
-.env.staging
 
 # Editor directories and files
 .vscode/*
@@ -39,38 +31,3 @@ lint.txt
 *.njsproj
 *.sln
 *.sw?
-
-# Playwright artifacts
-playwright-report/
-test-results/
-
-# Local architecture graphs and Python tooling (never ship in Vite/public).
-graphify-out/
-graphify-local-out/
-.graphify-cache/
-.graphify_cache/
-.venv-graphify/
-__pycache__/
-*.pyc
-
-# Supabase CLI update marker is generated locally; linked project metadata is
-# tracked separately for the existing development workflow.
-supabase/.temp/cli-latest
-
-# Claude Code agent worktree checkouts (local scratch, never part of the repo).
-.claude/worktrees/
-
-# gerado pelo contexto.yml na branch contexto (nunca em main); manual/ é texto humano e fica em main
-docs/contexto/*
-!docs/contexto/regras/
-docs/contexto/regras/*
-!docs/contexto/regras/manual/
-
-# Relatórios gerados pelos scripts autofix/audit
-.autofix/
-.audit/
-.impeccable/
-
-# Artefatos de execução local (scripts de sessão e PDFs gerados pelo app)
-/s.sh
-conversa-tecnica-*.pdf
