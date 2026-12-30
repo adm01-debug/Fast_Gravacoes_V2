@@ -5,10 +5,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useDevice } from '@/hooks/use-device';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
-import { useSmartBack } from '@/hooks/use-smart-back';
-import { useDirtyGuard } from '@/contexts/DirtyFormContext';
-import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
-import { trackNavBack } from '@/lib/navTelemetry';
+import { useBackNavigation } from '@/hooks/use-back-navigation';
 
 interface MobileHeaderProps {
   title?: string;
@@ -47,14 +44,14 @@ export function MobileHeader({
 
   const { trigger } = useHapticFeedback();
 
-  const { canGoBack: hasInternalEntry, goBack } = useSmartBack(backTo ?? '/');
-  const { confirmIfDirty } = useDirtyGuard();
+  // A.18.27: sem `backTo` explicito o destino vem do pai logico da rota,
+  // nao de um "/" fixo.
+  const { voltar } = useBackNavigation({ fallbackTo: backTo, origin: 'mobile-header' });
 
   const handleBack = useCallback(() => {
     trigger('light');
-    trackNavBack('mobile-header', hasInternalEntry ? 'history' : 'fallback');
-    if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
-  }, [trigger, goBack, hasInternalEntry, confirmIfDirty]);
+    voltar();
+  }, [trigger, voltar]);
 
   const handleHome = useCallback(() => {
     trigger('light');
