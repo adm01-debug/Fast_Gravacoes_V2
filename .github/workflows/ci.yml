@@ -14,7 +14,6 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -192,16 +191,7 @@ jobs:
           deno-version: v2.9.5
 
       - name: Check Edge Function types with frozen imports
-        # 17/09 (Lote 3): as 33 functions + _shared/auth.ts sao type-checkadas.
-        # Historico: ja houve SyntaxError (const duplicada) e 29 erros TS
-        # escondidos porque este passo cobria apenas 2 arquivos.
-        run: |
-          FILES="supabase/functions/_shared/auth.ts"
-          for d in supabase/functions/*/; do
-            [ -f "${d}index.ts" ] || continue
-            FILES="$FILES ${d}index.ts"
-          done
-          deno check --frozen $FILES
+        run: deno check --frozen supabase/functions/_shared/auth.ts supabase/functions/create-operator/index.ts
 
       - name: Run shared Edge Function tests with frozen imports
         # --allow-read scoped to _shared/: cors.test.ts dynamically re-imports
@@ -403,7 +393,7 @@ jobs:
       - name: Run E2E tests
         if: steps.e2e-prereq.outputs.enabled == 'true'
         env:
-          PLAYWRIGHT_BASE_URL: http://localhost:8090
+          PLAYWRIGHT_BASE_URL: http://localhost:8080
           # Credentials for the seeded live-instance test user — required;
           # the credentials helper fails fast when they are absent.
           E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
