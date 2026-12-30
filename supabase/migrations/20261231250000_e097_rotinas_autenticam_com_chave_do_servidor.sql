@@ -63,12 +63,17 @@ DECLARE
     -- aspa escapada (\'Authorization\'), que NUNCA aparece num comando de cron: a
     -- reescrita devolvia NULL em todas as rotinas e nada era trocado.
     -- O `|| ` que concatenava o Bearer sai junto, senao sobra um operador solto.
+    -- Ordem: do mais especifico ao mais generico. O caso sem a aspa final cobre
+    -- jsonb_build_object('Authorization','Bearer CHAVE'), em que o valor nao tem aspa
+    -- de fechamento logo depois do espaco.
     $c$'Authorization', 'Bearer ' || $c$,
     $c$'Authorization', 'Bearer ' ||$c$,
     $c$'Authorization', 'Bearer '$c$,
     $c$'Authorization','Bearer ' || $c$,
+    $c$'Authorization','Bearer '$c$,
     $c$'Authorization','Bearer'$c$,
     $c$'Authorization', 'Bearer'$c$,
+    $c$'Authorization','Bearer'$c$,
     -- formato literal JSON (defensivo; nao ocorre em producao hoje)
     '"Authorization": "Bearer "',
     '"Authorization":"Bearer "'
