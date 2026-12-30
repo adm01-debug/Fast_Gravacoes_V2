@@ -1,10 +1,14 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
-vi.mock('./boundaryTelemetry', () => ({
-  reportarErroDeBoundary: vi.fn(),
-  registrarErroNoBanco: vi.fn().mockResolvedValue(undefined),
-}));
+vi.mock('./boundaryTelemetry', async (importOriginal) => {
+  const real = await importOriginal<typeof import('./boundaryTelemetry')>();
+  return {
+    ...real,
+    reportarErroDeBoundary: vi.fn(),
+    registrarErroNoBanco: vi.fn().mockResolvedValue(undefined),
+  };
+});
 
 import { GlobalErrorBoundary } from './GlobalErrorBoundary';
 import { reportarErroDeBoundary, registrarErroNoBanco } from './boundaryTelemetry';
@@ -45,6 +49,18 @@ describe('GlobalErrorBoundary', () => {
 
   it('erro que só cita "inventory" não é tratado como falha de infraestrutura', () => {
     renderComErro('Cannot read properties of undefined (reading inventory)');
-    expect(screen.getByText('Ops! Algo deu errado')).toBeInTheDocument();
+    expect(screen.getByText('Não foi possível abrir esta tela')).toBeInTheDocument();
+  });
+
+  it('mostra codigo de suporte e grava o mesmo codigo no registro do erro (A.18.86)', () => {
+    renderComErro('falha qualquer');
+    const codigo = screen.getByTestId('codigo-suporte').textContent ?? '';
+    expect(codigo).toMatch(/Código de suporte: FG-[A-Z0-9]+-[A-Z0-9]{4}/);
+    expect(registrarErroNoBanco).toHaveBeenCalledWith(
+      'GlobalErrorBoundary',
+      expect.any(Error),
+      expect.anything(),
+      { codigoSuporte: codigo.replace('Código de suporte: ', '') },
+    );
   });
 });
