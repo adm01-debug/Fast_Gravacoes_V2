@@ -1743,6 +1743,7 @@
     "useDirtyStateGuard",
     "useEffect",
     "useFeatureFlags",
+    "useFleetTelemetry",
     "useGestoVoltarPreferencia",
     "useHapticFeedback",
     "useInventory",
@@ -1840,6 +1841,7 @@
     "useDirtyGuard",
     "useDirtyStateGuard",
     "useFeatureFlags",
+    "useFleetTelemetry",
     "useGestoVoltarPreferencia",
     "useHapticFeedback",
     "useInventory",
@@ -1963,7 +1965,7 @@
     "operator",
     "user"
    ],
-   "arquivos_puxados": 168,
+   "arquivos_puxados": 169,
    "diretos": {
     "tabelas": [
      "technical_conversations",

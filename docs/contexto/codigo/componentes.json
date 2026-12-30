@@ -5958,9 +5958,10 @@
     "TechnicalTelemetryPanel"
    ],
    "export_default": null,
-   "linhas": 267,
+   "linhas": 287,
    "dominio": "components/technical-assistant",
    "hooks_locais": [
+    "useFleetTelemetry",
     "useSaudeManutencao"
    ],
    "tabelas": [],
