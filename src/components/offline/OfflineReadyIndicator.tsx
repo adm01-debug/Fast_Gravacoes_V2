@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/popover';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { offlineStorage } from '@/lib/offlineStorage';
+import { offlineStorage, requestPersistentStorage } from '@/lib/offlineStorage';
 
 interface OfflineReadyIndicatorProps {
   className?: string;
@@ -31,9 +31,7 @@ export function OfflineReadyIndicator({ className }: OfflineReadyIndicatorProps)
     pendingActionsCount,
     lastSyncedAt,
     forceSync,
-    cacheData,
-    hasCachedData
-  } = useOfflineSyncContext();
+    cacheData  } = useOfflineSyncContext();
 
   const [cachedCounts, setCachedCounts] = useState<{
     jobs: number;
@@ -42,12 +40,15 @@ export function OfflineReadyIndicator({ className }: OfflineReadyIndicatorProps)
   }>({ jobs: 0, machines: 0, techniques: 0 });
 
   const [isCaching, setIsCaching] = useState(false);
-  const [isStorageReady, setIsStorageReady] = useState(false);
+  const [, setIsStorageReady] = useState(false);
 
   useEffect(() => {
     const loadCounts = async () => {
       try {
         await offlineStorage.init();
+        // Pede ao navegador para nao descartar o IndexedDB: sem isso o cache
+        // offline pode ser apagado e a fila de acoes pendentes se perde.
+        void requestPersistentStorage();
         setIsStorageReady(true);
 
         const [jobs, machines, techniques] = await Promise.all([
@@ -99,10 +100,12 @@ export function OfflineReadyIndicator({ className }: OfflineReadyIndicatorProps)
           size="sm"
           className={cn('gap-2 h-9 px-3', className)}
           aria-label={
-            pendingActionsCount > 0
-              ? `Status offline: ${pendingActionsCount} ações pendentes`
-              : isOnline
-                ? 'Status de conexão: online'
+            isOnline
+              ? pendingActionsCount > 0
+                ? `Conexão online: ${pendingActionsCount} ações pendentes`
+                : 'Status de conexão: online'
+              : pendingActionsCount > 0
+                ? `Offline: ${pendingActionsCount} ações pendentes`
                 : 'Status de conexão: offline'
           }
         >
