@@ -1,4 +1,5 @@
 import { logger } from "./logger";
+import { foiReportado } from "./crashReporting";
 
 /**
  * Ponte unica entre o aplicativo e o monitoramento externo (Sentry).
@@ -29,11 +30,10 @@ let sdkRequested = false;
 function toError(error: unknown): Error {
   if (error instanceof Error) return error;
   if (typeof error === "string") return new Error(error);
-  try {
-    return new Error(JSON.stringify(error));
-  } catch {
-    return new Error("Erro desconhecido (nao serializavel)");
-  }
+  // Objeto qualquer pode carregar o registro inteiro: so codigo e mensagem saem.
+  const { code, message } = (error ?? {}) as { code?: unknown; message?: unknown };
+  const texto = [code, message].filter((v) => typeof v === "string" && v).join(" ");
+  return new Error(texto || "Erro desconhecido (sem codigo nem mensagem)");
 }
 
 function normalizePath(path: string): string {
@@ -101,6 +101,9 @@ export function captureException(error: unknown, context: ErrorContext): void {
   const fingerprint = errorFingerprint(error, context.boundary);
   // O mesmo erro atravessa o limite da interface e o tratador global: envia uma vez.
   if (alreadySent(fingerprint)) return;
+  // O limite de erro também passa por `reportException` (crashReporting): o mesmo
+  // objeto de erro não vai duas vezes ao Sentry por canais diferentes.
+  if (foiReportado(error)) return;
 
   if (!forwarder) void loadSentry();
 

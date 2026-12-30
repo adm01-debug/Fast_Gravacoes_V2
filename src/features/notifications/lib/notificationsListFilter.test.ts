@@ -24,6 +24,7 @@ function prefs(overrides: Partial<Record<string, Partial<NotificationPreferences
     realtimeAlerts: {
       delayedJobs: true,
       lowBuffer: true,
+      criticalBuffer: true,
       bottleneck: true,
       statusChanges: false,
       productionComplete: false,
