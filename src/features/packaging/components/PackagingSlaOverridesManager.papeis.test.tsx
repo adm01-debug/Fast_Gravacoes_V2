@@ -31,7 +31,6 @@ vi.mock('../hooks/usePackagingSlaOverrides', () => ({
     ],
     isLoading: false,
   }),
-  usePackagingSlaOverrideHistory: () => ({ data: [], isLoading: false, error: null }),
   usePackagingSlaOverrideMutations: () => ({
     save: { mutate: vi.fn(), isPending: false },
     remove: { mutate: vi.fn() },
