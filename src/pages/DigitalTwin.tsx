@@ -1,16 +1,16 @@
-import { Helmet } from 'react-helmet-async';
+import { Helmet } from 'react-helmet';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FactoryFloorMap } from '@/components/digital-twin/FactoryFloorMap';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Cpu,
-  Activity,
-  Zap,
-  TrendingUp,
-  Settings,
-  Play,
+import { 
+  Cpu, 
+  Activity, 
+  Zap, 
+  TrendingUp, 
+  Settings, 
+  Play, 
   RotateCcw,
   Sparkles,
   Info
@@ -18,38 +18,26 @@ import {
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { SupplyChainPanel } from '@/components/digital-twin/SupplyChainPanel';
 import { CostSimulationCard } from '@/components/digital-twin/CostSimulationCard';
-import { useKPIs } from '@/features/analytics/hooks/useKPIs';
-import { useEnergy } from '@/features/analytics/hooks/useEnergy';
 
 export default function DigitalTwin() {
-  const { data: kpiData } = useKPIs('day');
-  const { stats: energyStats } = useEnergy();
-
-  const oee = kpiData?.productivityByTechnique?.[0]?.occupancyRate || 92.4;
-  const machinesCount = kpiData?.totalJobs || 0;
-  const totalEnergyToday = energyStats?.totalConsumption || 0;
-
   return (
     <MainLayout>
       <Helmet>
-        <title>Digital Twin - Gêmeo Digital | Qualidade + Velocidade</title>
+        <title>Digital Twin - Gêmeo Digital | Sistema de Produção</title>
       </Helmet>
-
+      
       <div className="p-4 sm:p-6 lg:p-8 space-y-8 animate-fade-in">
         <Breadcrumbs />
-
+        
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-3">
-              <Cpu className="h-8 w-8 text-primary motion-safe:animate-pulse" />
+            <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-3">
+              <Cpu className="h-8 w-8 text-primary animate-pulse" />
               Gêmeo Digital 12/10 (IA Quântica)
             </h1>
             <p className="text-muted-foreground mt-1 font-medium italic">Simulação de Hiper-Performance e Orquestração Global Autônoma</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-             <Badge variant="outline" className="bg-success/10 text-success border-success/20 font-black gap-2 h-9 px-4">
-                <Sparkles className="h-4 w-4" /> SECURE HASH: 100% OK
-             </Badge>
+          <div className="flex gap-2">
              <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5">
                <RotateCcw className="h-4 w-4" />
                Resetar Simulação
@@ -64,19 +52,19 @@ export default function DigitalTwin() {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div className="lg:col-span-3 space-y-6">
             <FactoryFloorMap />
-
+            
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                <Card className="glass-card">
                   <CardHeader className="pb-2">
                     <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                       <Zap className="h-4 w-4 text-yellow-500" />
-                      Consumo Energético Real
+                      Consumo Energético Total
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-3xl font-black">{totalEnergyToday.toFixed(1)} <span className="text-sm font-bold text-muted-foreground">kW/h</span></p>
-                    <div className="mt-2 flex items-center gap-1 text-success text-[10px] font-bold">
-                       <TrendingUp className="h-3 w-3" /> Sincronizado com Fábrica
+                    <p className="text-3xl font-black">42.5 <span className="text-sm font-bold text-muted-foreground">kW/h</span></p>
+                    <div className="mt-2 flex items-center gap-1 text-emerald-500 text-[10px] font-bold">
+                       <TrendingUp className="h-3 w-3" /> -12% vs Ontem
                     </div>
                   </CardContent>
                </Card>
@@ -89,9 +77,9 @@ export default function DigitalTwin() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-3xl font-black text-primary">{oee.toFixed(1)} <span className="text-sm font-bold text-muted-foreground">%</span></p>
-                    <div className="mt-2 flex items-center gap-1 text-success text-[10px] font-bold">
-                       <TrendingUp className="h-3 w-3" /> {oee > 90 ? 'Excelente' : 'Abaixo da Meta'}
+                    <p className="text-3xl font-black text-primary">92.4 <span className="text-sm font-bold text-muted-foreground">%</span></p>
+                    <div className="mt-2 flex items-center gap-1 text-emerald-500 text-[10px] font-bold">
+                       <TrendingUp className="h-3 w-3" /> +2.1% Acima da Meta
                     </div>
                   </CardContent>
                </Card>
@@ -100,13 +88,13 @@ export default function DigitalTwin() {
                   <CardHeader className="pb-2">
                     <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                       <Settings className="h-4 w-4 text-blue-500" />
-                      Frota Ativa
+                      Utilização da Frota
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-3xl font-black">{machinesCount} <span className="text-sm font-bold text-muted-foreground">Estatísticas</span></p>
-                    <div className="mt-2 flex items-center gap-1 text-warning text-[10px] font-bold">
-                       <Info className="h-3 w-3" /> {kpiData?.inProgressJobs || 0} OPs em execução
+                    <p className="text-3xl font-black">78.0 <span className="text-sm font-bold text-muted-foreground">%</span></p>
+                    <div className="mt-2 flex items-center gap-1 text-amber-500 text-[10px] font-bold">
+                       <Info className="h-3 w-3" /> 2 Máquinas em Manutenção
                     </div>
                   </CardContent>
                </Card>
@@ -116,7 +104,7 @@ export default function DigitalTwin() {
           <div className="space-y-6">
             <SupplyChainPanel />
             <CostSimulationCard />
-
+            
             <Card className="glass-card border-primary/20 bg-primary/5 relative overflow-hidden group">
                <CardHeader>
                   <CardTitle className="text-sm font-black uppercase flex items-center gap-2">
