@@ -7,6 +7,8 @@ import { parseOrError } from "../_shared/validation.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { authenticate } from "../_shared/auth.ts";
 import { lockoutRequestSchema } from "../_shared/validation.ts";
+// Casa IP com entrada de allowlist/blocklist (IP solto ou CIDR), IPv4 e IPv6.
+import { ipMatchesCidr } from "../_shared/ipCidr.ts";
 
 const MAX_FAILED_ATTEMPTS = 5;
 
@@ -57,24 +59,6 @@ async function registrarAuditoriaLogin(
   if (error) {
     console.error('[check-login-lockout] falha ao gravar login_audit:', error);
   }
-}
-
-function ipv4ToInt(ip: string): number | null {
-  const parts = ip.split('.').map(Number);
-  if (parts.length !== 4 || parts.some(p => Number.isNaN(p) || p < 0 || p > 255)) return null;
-  return ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0;
-}
-
-function ipMatchesCidr(ip: string, cidr: string): boolean {
-  if (!cidr.includes('/')) return ip === cidr;
-  const [network, bitsStr] = cidr.split('/');
-  const bits = parseInt(bitsStr, 10);
-  const ipInt = ipv4ToInt(ip);
-  const networkInt = ipv4ToInt(network);
-  if (ipInt === null || networkInt === null || Number.isNaN(bits) || bits < 0 || bits > 32) return false;
-  if (bits === 0) return true;
-  const mask = (0xffffffff << (32 - bits)) >>> 0;
-  return (ipInt & mask) === (networkInt & mask);
 }
 
 /** Resposta dos provedores de geo (ipwho.is e ipapi.co). Ausente = null. */
