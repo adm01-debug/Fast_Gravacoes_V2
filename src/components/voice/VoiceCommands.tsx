@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, MicOff, Volume2, Loader2, X, MessageCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth';
 import { useQuery } from '@tanstack/react-query';
@@ -69,6 +69,7 @@ export function useVoiceCommands({
   type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     const w = window as unknown as {
@@ -106,7 +107,11 @@ export function useVoiceCommands({
 
       recognitionRef.current.onerror = () => {
         setIsListening(false);
-        toast.error('Erro no reconhecimento de voz', { description: 'Não foi possível processar sua voz.' });
+        toast({
+          title: 'Erro no reconhecimento de voz',
+          description: 'Não foi possível processar sua voz.',
+          variant: 'destructive',
+        });
       };
 
       recognitionRef.current.onend = () => {
@@ -119,7 +124,7 @@ export function useVoiceCommands({
     return () => {
       recognitionRef.current?.stop();
     };
-  }, [commands, continuous, language, onTranscript]);
+  }, [commands, continuous, language, onTranscript, toast]);
 
   const startListening = useCallback(() => {
     if (!recognitionRef.current) return;

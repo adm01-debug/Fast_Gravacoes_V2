@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import type { SecurityEvent, BlockedIP } from './useRateLimitLogs';
