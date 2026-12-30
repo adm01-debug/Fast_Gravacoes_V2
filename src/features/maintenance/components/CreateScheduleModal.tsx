@@ -12,7 +12,6 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MaintenanceType, MaintenanceSchedule } from '@/features/maintenance/hooks/useTPM';
-import { MaintenanceTypesManagerDialog } from './MaintenanceTypesManagerDialog';
 import { formatDateOnly, parseDateOnly } from '@/lib/dateUtils';
 
 interface CreateScheduleModalProps {
@@ -145,10 +144,7 @@ export function CreateScheduleModal({
           </div>
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <Label>Tipo de Manutenção *</Label>
-              <MaintenanceTypesManagerDialog maintenanceTypes={maintenanceTypes} />
-            </div>
+            <Label>Tipo de Manutenção *</Label>
             <Select
               value={formData.maintenance_type_id}
               onValueChange={(v) => {
