@@ -51,7 +51,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     const channel = supabase
       .channel(channelName)
       .on(
-        'postgres_changes' as never,
+        'postgres_changes',
         {
           event: options.event ?? '*',
           schema: 'public',

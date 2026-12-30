@@ -9,12 +9,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
-import { QUERY_KEYS } from '@/lib/queryConfig';
 import { DbJob } from '@/features/jobs';
-import { canTransition } from '@/features/jobs/services/jobStateMachine';
-import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { safeParseInt, safeParseFloat } from '@/lib/utils';
 import {
@@ -63,7 +59,7 @@ function sanitizeOperatorPayload(data: {
   actual_end_time?: string;
   production_photos?: string[] | null;
   notes?: string | null;
-  [key: string]: unknown;
+  [key: string]: any;
 }): SanitizedPayload {
   const sanitized: SanitizedPayload = {};
 
@@ -198,9 +194,12 @@ export function ProductionRegistrationModal({
       toast.error('Quantidades não podem ser negativas');
       return;
     }
-
-    if (!canTransition(job.status as JobStatus, 'finished')) {
-      toast.error(`Job não pode ser finalizado no estado atual: "${job.status}"`);
+    if (producedQuantity > job.quantity * 3) {
+      toast.error(`Quantidade produzida muito alta (máximo ${(job.quantity * 3).toLocaleString()})`);
+      return;
+    }
+    if (notes.length > 2000) {
+      toast.error('Observações excedem o limite de 2000 caracteres');
       return;
     }
 
@@ -231,13 +230,13 @@ export function ProductionRegistrationModal({
 
       if (error) throw error;
 
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SCHEDULING_DATA });
+      queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      queryClient.invalidateQueries({ queryKey: ['scheduling-data'] });
       toast.success('Produção finalizada com sucesso!');
       onOpenChange(false);
     } catch (error) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao salvar registro de produção');
+      const message = error instanceof Error ? error.message : 'Erro desconhecido';
+      toast.error(`Erro ao salvar registro de produção: ${message}`);
     } finally {
       setIsSaving(false);
     }
@@ -283,6 +282,7 @@ export function ProductionRegistrationModal({
                 id="produced"
                 type="number"
                 min={0}
+                max={job.quantity * 3}
                 value={producedQuantity}
                 onChange={(e) => setProducedQuantity(safeParseInt(e.target.value, 0))}
                 className="bg-background"
@@ -372,6 +372,7 @@ export function ProductionRegistrationModal({
                 placeholder="Adicione observações sobre a produção..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
+                maxLength={2000}
                 className="bg-background min-h-[80px]"
               />
             </div>
