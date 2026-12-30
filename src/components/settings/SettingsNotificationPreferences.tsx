@@ -43,7 +43,7 @@ export function SettingsNotificationPreferences() {
           <div key={category.id} className="space-y-2">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <Label>{category.label}</Label>
+                <Label htmlFor={`notif-cat-${category.id}`}>{category.label}</Label>
                 <p className="text-sm text-muted-foreground">
                   {category.channels.inApp ? 'No app' : 'Fora do app'}
                   {category.channels.push ? ' · navegador' : ''}
@@ -51,6 +51,7 @@ export function SettingsNotificationPreferences() {
                 </p>
               </div>
               <Switch
+                id={`notif-cat-${category.id}`}
                 checked={category.enabled}
                 onCheckedChange={(checked) => updateCategory(category.id, { enabled: checked })}
                 aria-label={`Ativar ${category.label}`}
@@ -77,7 +78,7 @@ export function SettingsNotificationPreferences() {
           </div>
         ))}
         <div className="space-y-2">
-          <Label>Avisos em tempo real</Label>
+          <span className="text-sm font-medium leading-none">Avisos em tempo real</span>
           <p className="text-sm text-muted-foreground">
             Estes avisos sao disparados por eventos do sistema, fora da lista de notificacoes.
             Antes eram gravados num formato paralelo que nada lia: desligar aqui nao tinha efeito.

@@ -107,16 +107,16 @@ export function TechnicalSheetHeader({ sheet, steps, isFavorite, onToggleFavorit
                 size="icon"
                 onClick={() => onToggleFavorite()}
                 className={isFavorite ? "text-warning fill-amber-500" : "text-muted-foreground"}
-                title={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+                title={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"} aria-label={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
               >
                 <Star className="h-4 w-4" />
               </Button>
               {onDuplicate && (
-                <Button variant="ghost" size="icon" onClick={onDuplicate} title="Duplicar ficha">
+                <Button variant="ghost" size="icon" onClick={onDuplicate} title="Duplicar ficha" aria-label={"Duplicar ficha"}>
                   <Copy className="h-4 w-4" />
                 </Button>
               )}
-              <Button variant="ghost" size="icon" onClick={onShowQR} title="QR Code">
+              <Button variant="ghost" size="icon" onClick={onShowQR} title="QR Code" aria-label={"QR Code"}>
                 <QrCode className="h-4 w-4" />
               </Button>
               <Button variant="outline" size="sm" onClick={onExportPDF} className="gap-1.5">
