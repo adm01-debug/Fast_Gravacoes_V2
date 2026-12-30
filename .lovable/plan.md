@@ -1,32 +1,24 @@
-Após um levantamento minucioso do projeto, identifiquei oportunidades críticas para elevar a robustez e a qualidade técnica do sistema. O foco será na erradicação de tipos genéricos (`any`), melhoria da consistência de dados e otimização da experiência de BI.
+O objetivo é elevar a estabilidade e observabilidade do sistema para 10/10, focando em testes E2E robustos, tratamento de falhas resiliente e monitoramento em tempo real.
 
-### Análise de Gaps e Melhorias
+### 1. Testes E2E (Playwright)
+* **Login/Logout sem Flicker:** Refinar `tests/e2e/auth.spec.ts` para validar transições suaves em Desktop e Mobile, garantindo que loaders não causem saltos de layout.
+* **Sincronização Offline:** Atualizar `tests/e2e/offline.spec.ts` para simular cenários reais de perda de conexão e verificar se as ações pendentes no `OfflineProvider` são persistidas e enviadas corretamente ao retornar.
+* **Bypass de Admin:** Adicionar validações em `tests/e2e/admin.spec.ts` para garantir que o papel de Administrador ignore restrições de rota de forma consistente.
 
-1.  **Segurança de Tipos (TypeScript):**
-    *   Substituir o uso excessivo de `any` em componentes de BI e páginas principais por interfaces rigorosas.
-    *   Consolidar os tipos de `biMetrics` e `jobs` em todo o ecossistema de relatórios e dashboards.
-    *   Refinar tipos em hooks customizados para evitar erros silenciosos em tempo de execução.
+### 2. Monitoramento e Telemetria
+* **Dashboard em Tempo Real:** Reforçar `AdminTelemetriaPage.tsx` para garantir captura imediata de erros de console e degradações de API.
+* **Sentry & Web Vitals:** Verificar a integração no `main.tsx` para garantir que erros silenciosos e métricas de performance (LCP, FID) cheguem ao dashboard.
 
-2.  **Performance e BI (Business Intelligence):**
-    *   Otimizar o processamento de dados no `FuturisticBI` e `BINormalView`.
-    *   Melhorar o gerenciamento de estado no `KPIDashboard` para evitar re-renderizações desnecessárias ao lidar com grandes volumes de jobs.
-    *   Adicionar validações de integridade nos cálculos de OEE e perdas.
+### 3. Resiliência da Interface
+* **Fallback de API/Supabase:** Melhorar o `GlobalErrorBoundary` para lidar especificamente com falhas de infraestrutura (telemetria, inventário, realtime) com mensagens amigáveis que não travam o layout principal.
+* **Error Boundaries Granulares:** Adicionar `SectionErrorBoundary` em áreas críticas (como `InventoryPage`) para isolar falhas de componentes específicos.
 
-3.  **Manutenibilidade:**
-    *   Remover logs de depuração residuais.
-    *   Padronizar as chamadas ao Supabase usando helpers tipados.
-    *   Unificar constantes de cores e labels de status.
+### 4. Reforço de Guards
+* **Segurança de Rotas:** Revisar `ProtectedRoute.tsx` para garantir que a lógica de bypass de admin seja processada antes de qualquer checagem de permissão assíncrona, eliminando flickers de "Acesso Negado".
 
-### Plano de Execução (Próximo Passo)
+---
 
-*   **Ação I [CONCLUÍDO]:** Refatoração do `src/pages/BIDashboard.tsx` e componentes relacionados. Removido uso de `any` e implementadas interfaces `Job` e `BIMetrics` integralmente.
-*   **Ação II [CONCLUÍDO]:** Refinados tipos em hooks customizados (`useKPIs`, `useOEE`, `useOperators`), saneamento de logs de depuração residuais com uso do `logger` e sincronização de constantes globais de status.
-*   **Ação III [CONCLUÍDO]:** Padronizadas as chamadas ao Supabase usando helpers tipados (`jobsService`, `machinesService`) no hook central `useSchedulingData`.
-*   **Ação IV:** Unificar constantes de cores (HSL) e adicionar validações extras de integridade em formulários de criação de jobs.
-
-Aguardando aprovação para iniciar a execução sequencial rumo ao 10/10.
-
-```text
-ESTADO ATUAL: 9.8/10 (Hooks tipados e logs saneados)
-META: 10/10 (Total Rigidez de Tipos e Performance Otimizada)
-```
+**Detalhes Técnicos:**
+- **Local:** `src/components/auth/ProtectedRoute.tsx`, `src/pages/AdminTelemetriaPage.tsx`, `tests/e2e/*.spec.ts`.
+- **Ferramentas:** Playwright para E2E, Sentry para observabilidade, Supabase Realtime para telemetria.
+- **Segurança:** O bypass de admin no `ProtectedRoute` será otimizado para ser determinístico e imediato.
