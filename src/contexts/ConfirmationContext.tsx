@@ -10,6 +10,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface ConfirmationOptions {
   title: string;
@@ -53,16 +54,23 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
     [confirm, isOpen, options, handleResolve],
   );
 
+  // A.18.41: o provider guardava a pergunta e nao desenhava nada. Quem chamava
+  // `confirm()` (Kanban, OS, energia, tecnicas, packaging) ficava com a
+  // Promise pendurada para sempre — a exclusao nunca acontecia. O dialogo
+  // agora e renderizado aqui, acima das telas.
   return (
     <ConfirmationContext.Provider value={value}>
       {children}
       <AlertDialog
         open={isOpen}
-        onOpenChange={(open) => {
-          if (!open) handleResolve(false);
+        onOpenChange={(aberto) => {
+          if (!aberto) handleResolve(false);
         }}
       >
-        <AlertDialogContent>
+        <AlertDialogContent
+          onEscapeKeyDown={() => handleResolve(false)}
+          data-testid="confirmacao-app"
+        >
           <AlertDialogHeader>
             <AlertDialogTitle>{options?.title}</AlertDialogTitle>
             {options?.description && (
@@ -74,12 +82,11 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
               {options?.cancelLabel ?? 'Cancelar'}
             </AlertDialogCancel>
             <AlertDialogAction
+              className={cn(
+                options?.variant === 'destructive' &&
+                  buttonVariants({ variant: 'destructive' }),
+              )}
               onClick={() => handleResolve(true)}
-              className={
-                options?.variant === 'destructive'
-                  ? buttonVariants({ variant: 'destructive' })
-                  : undefined
-              }
             >
               {options?.confirmLabel ?? 'Confirmar'}
             </AlertDialogAction>

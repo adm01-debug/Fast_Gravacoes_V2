@@ -103,4 +103,23 @@ describe('mesma regra de OS nos tres formularios (etapa 055)', () => {
     expect(jobFormFieldsSchema.safeParse({ ...base, quantity: '1', notes: longa }).success).toBe(false);
     expect(jobEditFieldsSchema.safeParse({ ...base, quantity: 1, notes: longa }).success).toBe(false);
   });
+  it('a data-limite de despacho e opcional e so aceita dia que existe', () => {
+    const semPrazo = jobFormFieldsSchema.safeParse({ ...base, quantity: '1' });
+    expect(semPrazo.success && semPrazo.data.dispatch_deadline).toBe('');
+    expect(jobFormFieldsSchema.safeParse({ ...base, quantity: '1', dispatch_deadline: '2026-12-30' }).success).toBe(true);
+    expect(jobEditFieldsSchema.safeParse({ ...base, quantity: 1, dispatch_deadline: '2026-12-30' }).success).toBe(true);
+    for (const invalida of ['30/12/2026', '2026-02-30', '2026-13-01', 'amanha']) {
+      expect(jobFormFieldsSchema.safeParse({ ...base, quantity: '1', dispatch_deadline: invalida }).success).toBe(false);
+      expect(jobEditFieldsSchema.safeParse({ ...base, quantity: 1, dispatch_deadline: invalida }).success).toBe(false);
+    }
+  });
+
+  it('a leitura aceita os estados de espera e a data-limite vinda do banco', () => {
+    const completo = { ...base, id: '11111111-1111-1111-1111-111111111111', quantity: 10, dispatch_deadline: '2026-12-30' };
+    for (const status of ['waiting_art', 'waiting_material']) {
+      const lida = jobSchema.safeParse({ ...completo, status });
+      expect(lida.success && lida.data.status).toBe(status);
+      expect(lida.success && lida.data.dispatch_deadline).toBe('2026-12-30');
+    }
+  });
 });

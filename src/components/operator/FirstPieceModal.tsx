@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 import {
   Dialog,
   DialogContent,
@@ -14,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Camera, Loader2, ScanEye, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { compressImage } from '@/lib/imageCompression';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
@@ -34,7 +34,6 @@ interface FirstPieceModalProps {
  * (magic bytes -> compressão -> balde privado `production-photos`).
  */
 export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProps) {
-  // A.18.41: `window.confirm` bloqueia a thread e ignora o tema; usa o dialogo do sistema.
   const { confirm } = useConfirmation();
   const { vigente, aprovada, isLoading } = usePrimeiraPeca(job?.id);
   const registrar = useRegistrarPrimeiraPeca();
@@ -88,13 +87,15 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
   };
 
   const removerFoto = async (foto: string) => {
-    const ok = await confirm({
-      title: 'Excluir permanentemente esta foto?',
-      description: 'A foto sai do servidor e a exclus?o n?o tem desfazer.',
-      confirmLabel: 'Excluir',
+    // A.18b.42/A.18b.43: mesma confirmacao da app usada no registro de producao.
+    const seguir = await confirm({
+      title: 'Excluir foto do servidor?',
+      description: 'A foto sera apagada permanentemente do servidor e desta primeira peca.',
+      confirmLabel: 'Excluir foto',
+      cancelLabel: 'Cancelar',
       variant: 'destructive',
     });
-    if (!ok) return;
+    if (!seguir) return;
     setRemovendo(foto);
     try {
       await removeStoredFile(foto, 'production-photos');
@@ -188,6 +189,7 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
                         variant="ghost"
                         disabled={removendo === foto}
                         onClick={() => removerFoto(foto)}
+                        aria-label={`Remover foto ${indice + 1}`}
                       >
                         <Trash2 className="h-3.5 w-3.5 text-destructive" />
                       </Button>
