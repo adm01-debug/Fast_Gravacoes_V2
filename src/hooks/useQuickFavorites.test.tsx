@@ -8,7 +8,7 @@ let leituraFalha = false;
 let linhaDoBanco: { favorites: unknown } | null = null;
 const gravacoes: unknown[] = [];
 
-vi.mock('sonner', () => ({ toast: Object.assign((...a: unknown[]) => toastSpy(...a), { success: (...a: unknown[]) => toastSpy(...a), error: (...a: unknown[]) => toastSpy(...a), warning: (...a: unknown[]) => toastSpy(...a), info: (...a: unknown[]) => toastSpy(...a), dismiss: vi.fn() }) }));
+vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: toastSpy }), toast: toastSpy }));
 vi.mock('@/features/auth', () => ({ useAuth: () => ({ user: { id: 'user-1' } }) }));
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -82,8 +82,7 @@ describe('useQuickFavorites — falha de leitura (etapa 102)', () => {
 
     expect(gravacoes).toHaveLength(0);
     expect(toastSpy).toHaveBeenCalledWith(
-      'Favoritos não carregados',
-      expect.objectContaining({ description: expect.any(String) }),
+      expect.objectContaining({ title: 'Favoritos não carregados', variant: 'destructive' }),
     );
   });
 
