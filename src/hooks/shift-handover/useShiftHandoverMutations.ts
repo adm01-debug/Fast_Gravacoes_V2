@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { useAuth } from '@/features/auth';
 import type { ShiftHandover, ShiftPendingTask, ShiftOccurrence } from './shiftHandoverTypes';
 import { getCurrentShiftType } from './shiftHandoverTypes';
@@ -11,9 +10,9 @@ export function useShiftHandoverMutations() {
   const { user } = useAuth();
 
   const createHandover = useMutation({
-    mutationFn: async (data: { shift_type?: 'morning' | 'afternoon' | 'night'; machine_id?: string | null; general_notes?: string; checklist_items?: string[]; context_links?: string[] }) => {
+    mutationFn: async (data: { shift_type?: 'morning' | 'afternoon' | 'night'; machine_id?: string | null; general_notes?: string; checklist_items?: string[] }) => {
       if (!user) throw new Error('Usuário não autenticado');
-      const { data: handover, error } = await supabase.from('shift_handovers').insert({ shift_type: data.shift_type || getCurrentShiftType(), outgoing_operator_id: user.id, machine_id: data.machine_id || null, general_notes: data.general_notes || null, context_links: data.context_links ?? [] }).select().single();
+      const { data: handover, error } = await supabase.from('shift_handovers').insert({ shift_type: data.shift_type || getCurrentShiftType(), outgoing_operator_id: user.id, machine_id: data.machine_id || null, general_notes: data.general_notes || null }).select().single();
       if (error) throw error;
       if (data.checklist_items && data.checklist_items.length > 0) {
         const items = data.checklist_items.map((item, index) => ({ handover_id: handover.id, item_description: item, item_order: index }));
@@ -23,7 +22,7 @@ export function useShiftHandoverMutations() {
       return handover;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-handovers'] }); toast.success('Passagem de turno iniciada'); },
-    onError: (error) => { showErrorToast(error, 'Erro ao iniciar passagem'); }
+    onError: (error) => { toast.error('Erro ao iniciar passagem: ' + error.message); }
   });
 
   const updateHandover = useMutation({
@@ -34,7 +33,7 @@ export function useShiftHandoverMutations() {
       if (error) throw error;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-handovers'] }); queryClient.invalidateQueries({ queryKey: ['shift-handover'] }); toast.success('Passagem atualizada'); },
-    onError: (error) => { showErrorToast(error, 'Erro ao atualizar'); }
+    onError: (error) => { toast.error('Erro ao atualizar: ' + error.message); }
   });
 
   const completeHandover = useMutation({
@@ -43,7 +42,7 @@ export function useShiftHandoverMutations() {
       if (error) throw error;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-handovers'] }); queryClient.invalidateQueries({ queryKey: ['shift-handover'] }); toast.success('Passagem finalizada, aguardando aceite'); },
-    onError: (error) => { showErrorToast(error, 'Erro ao finalizar'); }
+    onError: (error) => { toast.error('Erro ao finalizar: ' + error.message); }
   });
 
   const acceptHandover = useMutation({
@@ -66,7 +65,7 @@ export function useShiftHandoverMutations() {
       if (error) throw error;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-handovers'] }); queryClient.invalidateQueries({ queryKey: ['shift-handover'] }); toast.success('Passagem de turno aceita'); },
-    onError: (error) => { showErrorToast(error, 'Erro ao aceitar'); }
+    onError: (error) => { toast.error('Erro ao aceitar: ' + error.message); }
   });
 
   const updateChecklistItem = useMutation({
@@ -74,8 +73,7 @@ export function useShiftHandoverMutations() {
       const { error } = await supabase.from('shift_handover_checklist').update({ is_checked, checked_at: is_checked ? new Date().toISOString() : null, notes: notes || null }).eq('id', id);
       if (error) throw error;
     },
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-checklist'] }); },
-    onError: (error: Error) => { showErrorToast(error, 'Erro ao atualizar checklist'); }
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-checklist'] }); }
   });
 
   const addPendingTask = useMutation({
@@ -84,7 +82,7 @@ export function useShiftHandoverMutations() {
       if (error) throw error;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-pending-tasks'] }); toast.success('Pendência adicionada'); },
-    onError: (error) => { showErrorToast(error, 'Erro ao adicionar pendência'); }
+    onError: (error) => { toast.error('Erro ao adicionar pendência: ' + error.message); }
   });
 
   const updatePendingTask = useMutation({
@@ -97,7 +95,7 @@ export function useShiftHandoverMutations() {
       if (error) throw error;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-pending-tasks'] }); toast.success('Pendência atualizada'); },
-    onError: (error) => { showErrorToast(error, 'Erro ao atualizar'); }
+    onError: (error) => { toast.error('Erro ao atualizar: ' + error.message); }
   });
 
   const addOccurrence = useMutation({
@@ -106,7 +104,7 @@ export function useShiftHandoverMutations() {
       if (error) throw error;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-occurrences'] }); toast.success('Ocorrência registrada'); },
-    onError: (error) => { showErrorToast(error, 'Erro ao registrar ocorrência'); }
+    onError: (error) => { toast.error('Erro ao registrar ocorrência: ' + error.message); }
   });
 
   const resolveOccurrence = useMutation({
@@ -116,7 +114,7 @@ export function useShiftHandoverMutations() {
       if (error) throw error;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-occurrences'] }); toast.success('Ocorrência resolvida'); },
-    onError: (error) => { showErrorToast(error, 'Erro ao resolver'); }
+    onError: (error) => { toast.error('Erro ao resolver: ' + error.message); }
   });
 
   return {
