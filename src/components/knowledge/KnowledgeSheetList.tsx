@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Search, Clock, ChevronRight, FileText, Star } from 'lucide-react';
+import { Search, Plus, Clock, ChevronRight, FileText, Star, TrendingUp, Filter } from 'lucide-react';
 import { TechnicalSheet } from '@/hooks/technical-sheets/technicalSheetsTypes';
 import { useTechnicalSheetFavorites, useTechnicalSheetMutations } from '@/hooks/useTechnicalSheets';
 import { KnowledgeStatusBadge } from './KnowledgeStatusBadge';
@@ -118,7 +118,7 @@ export const KnowledgeSheetList = ({
                 Favoritos
               </div>
               <div className="space-y-2">
-                {Object.values(sheets).flat().filter((s: TechnicalSheet) => favorites.includes(s.id)).map((sheet: TechnicalSheet) => (
+                {Object.values(sheets).flat().filter((s: unknown) => favorites.includes(s.id)).map((sheet: unknown) => (
                   <button
                     key={`fav-${sheet.id}`}
                     onClick={() => onSheetClick(sheet.id)}

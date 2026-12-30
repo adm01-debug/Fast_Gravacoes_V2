@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
 export interface UserDevice {
@@ -27,7 +27,7 @@ export function useUserDevices() {
   const { data: devices, isLoading, refetch } = useQuery({
     queryKey: ['user-devices', user?.id],
     queryFn: async () => {
-      if (!user?.id) return [];
+      if (!user) return [];
 
       const { data, error } = await supabase
         .from('user_devices')
@@ -36,12 +36,13 @@ export function useUserDevices() {
         .order('last_seen_at', { ascending: false });
 
       if (error) {
+        if (import.meta.env.DEV) 
         throw error;
       }
 
       return data as UserDevice[];
     },
-    enabled: !!user?.id,
+    enabled: !!user,
   });
 
   const trustDevice = useMutation({
