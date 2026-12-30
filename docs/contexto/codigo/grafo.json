@@ -1,0 +1,368 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "nos": 1242,
+ "arestas": 6001,
+ "hubs": [
+  {
+   "arquivo": "src/components/ui/button.tsx",
+   "importado_por": 391
+  },
+  {
+   "arquivo": "src/components/ui/card.tsx",
+   "importado_por": 382
+  },
+  {
+   "arquivo": "src/components/ui/badge.tsx",
+   "importado_por": 309
+  },
+  {
+   "arquivo": "src/integrations/supabase/client.ts",
+   "importado_por": 277
+  },
+  {
+   "arquivo": "src/lib/utils.ts",
+   "importado_por": 219
+  },
+  {
+   "arquivo": "src/components/ui/input.tsx",
+   "importado_por": 147
+  },
+  {
+   "arquivo": "src/components/ui/label.tsx",
+   "importado_por": 140
+  },
+  {
+   "arquivo": "src/features/auth/index.ts",
+   "importado_por": 134
+  },
+  {
+   "arquivo": "src/components/ui/select.tsx",
+   "importado_por": 110
+  },
+  {
+   "arquivo": "src/features/jobs/index.ts",
+   "importado_por": 110
+  },
+  {
+   "arquivo": "src/components/ui/skeleton.tsx",
+   "importado_por": 101
+  },
+  {
+   "arquivo": "src/components/ui/dialog.tsx",
+   "importado_por": 98
+  },
+  {
+   "arquivo": "src/lib/logger.ts",
+   "importado_por": 89
+  },
+  {
+   "arquivo": "src/lib/errorHandling.ts",
+   "importado_por": 81
+  },
+  {
+   "arquivo": "src/features/production/index.ts",
+   "importado_por": 79
+  },
+  {
+   "arquivo": "src/components/ui/scroll-area.tsx",
+   "importado_por": 62
+  },
+  {
+   "arquivo": "src/components/ui/progress.tsx",
+   "importado_por": 53
+  },
+  {
+   "arquivo": "src/components/ui/textarea.tsx",
+   "importado_por": 53
+  },
+  {
+   "arquivo": "src/lib/queryConfig.ts",
+   "importado_por": 53
+  },
+  {
+   "arquivo": "src/components/layout/MainLayout.tsx",
+   "importado_por": 51
+  },
+  {
+   "arquivo": "src/lib/dateUtils.ts",
+   "importado_por": 51
+  },
+  {
+   "arquivo": "src/components/ui/empty-state.tsx",
+   "importado_por": 49
+  },
+  {
+   "arquivo": "src/components/ui/tabs.tsx",
+   "importado_por": 48
+  },
+  {
+   "arquivo": "src/components/ui/tooltip.tsx",
+   "importado_por": 48
+  },
+  {
+   "arquivo": "src/components/ui/table.tsx",
+   "importado_por": 43
+  },
+  {
+   "arquivo": "src/components/ui/code-block.tsx",
+   "importado_por": 40
+  },
+  {
+   "arquivo": "src/lib/recharts.ts",
+   "importado_por": 40
+  },
+  {
+   "arquivo": "src/integrations/supabase/types.ts",
+   "importado_por": 39
+  },
+  {
+   "arquivo": "src/components/ui/switch.tsx",
+   "importado_por": 36
+  },
+  {
+   "arquivo": "src/lib/realtimeChannel.ts",
+   "importado_por": 34
+  },
+  {
+   "arquivo": "supabase/functions/_shared/cors.ts",
+   "importado_por": 34
+  },
+  {
+   "arquivo": "src/features/inventory/index.ts",
+   "importado_por": 32
+  },
+  {
+   "arquivo": "supabase/functions/_shared/logger.ts",
+   "importado_por": 30
+  },
+  {
+   "arquivo": "src/components/ui/alert-dialog.tsx",
+   "importado_por": 29
+  },
+  {
+   "arquivo": "src/components/navigation/Breadcrumbs.tsx",
+   "importado_por": 28
+  },
+  {
+   "arquivo": "src/features/admin/index.ts",
+   "importado_por": 26
+  },
+  {
+   "arquivo": "src/features/jobs/services/jobsService.ts",
+   "importado_por": 26
+  },
+  {
+   "arquivo": "src/lib/format.ts",
+   "importado_por": 26
+  },
+  {
+   "arquivo": "src/contexts/DirtyFormContext.tsx",
+   "importado_por": 25
+  },
+  {
+   "arquivo": "src/routes/routePaths.ts",
+   "importado_por": 24
+  }
+ ],
+ "ciclos": {
+  "total": 7,
+  "maiores": [
+   {
+    "tamanho": 43,
+    "arquivos": [
+     "src/components/layout/AppSidebar.tsx",
+     "src/components/layout/MainLayout.tsx",
+     "src/components/layout/QuickFavoritesBar.tsx",
+     "src/components/layout/sidebar/NavButton.tsx",
+     "src/components/layout/sidebar/NavGroupComponent.tsx",
+     "src/components/layout/sidebar/sidebarNavConfig.ts",
+     "src/components/navigation/CommandPaletteAdvanced.tsx",
+     "src/components/navigation/CommandPaletteCommands.tsx",
+     "src/components/navigation/routeHierarchy.ts",
+     "src/components/navigation/useCommandEntities.tsx",
+     "src/components/shortcuts/KeyboardShortcuts.tsx",
+     "src/hooks/useCalendarHotkeys.ts"
+    ]
+   },
+   {
+    "tamanho": 26,
+    "arquivos": [
+     "src/features/admin/hooks/useOrphanedDataDetection.ts",
+     "src/features/admin/index.ts",
+     "src/features/analytics/hooks/useBottleneckPrediction.ts",
+     "src/features/analytics/hooks/useLoadBalancing.ts",
+     "src/features/analytics/types/index.ts",
+     "src/features/jobs/hooks/useSchedulingConflicts.ts",
+     "src/features/jobs/hooks/useSmartSequencing.ts",
+     "src/features/jobs/hooks/useSmartSequencingWithActions.ts",
+     "src/features/jobs/index.ts",
+     "src/features/notifications/components/EfficiencyNotificationProvider.tsx",
+     "src/features/notifications/components/NotificationIntegrator.tsx",
+     "src/features/notifications/components/SmartAlertsWatcher.tsx"
+    ]
+   },
+   {
+    "tamanho": 3,
+    "arquivos": [
+     "src/features/admin/hooks/useSecurityEvents.ts",
+     "src/features/auth/components/AuthProvider.tsx",
+     "src/features/auth/index.ts"
+    ]
+   },
+   {
+    "tamanho": 3,
+    "arquivos": [
+     "src/features/packaging/hooks/resolveEffectiveSlaSettings.ts",
+     "src/features/packaging/hooks/usePackagingSettings.ts",
+     "src/features/packaging/hooks/usePackagingSlaOverrides.ts"
+    ]
+   },
+   {
+    "tamanho": 3,
+    "arquivos": [
+     "src/integrations/supabase/client.ts",
+     "src/lib/logger.ts",
+     "src/lib/queryTelemetry.ts"
+    ]
+   },
+   {
+    "tamanho": 2,
+    "arquivos": [
+     "src/features/notifications/hooks/useNotificationPreferences.ts",
+     "src/features/notifications/lib/notificationPreferencesStore.ts"
+    ]
+   },
+   {
+    "tamanho": 2,
+    "arquivos": [
+     "supabase/functions/tpm-notifications/index.ts",
+     "supabase/functions/tpm-notifications/queueProcessor.ts"
+    ]
+   }
+  ]
+ },
+ "orfaos": [
+  "src/components/accessibility/AccessibleIconButton.tsx",
+  "src/components/accessibility/hooks.ts",
+  "src/components/alerts/AlertSummaryStats.tsx",
+  "src/components/auth/AuthSignupForm.tsx",
+  "src/components/operators/OperatorCardDetailed.tsx",
+  "src/components/operators/OperatorStatCard.tsx",
+  "src/components/settings/SettingsNotificationPreferences.tsx",
+  "src/components/technical-assistant/BiometricSecurity.tsx",
+  "src/components/ui/toaster.tsx",
+  "src/contexts/PermissionsContext.tsx",
+  "src/features/maintenance/hooks/index.ts",
+  "src/features/notifications/components/NotificationCard.tsx",
+  "src/features/production/services/maintenanceService.ts",
+  "src/features/production/services/operatorsService.ts",
+  "src/hooks/utils/index.ts",
+  "src/lib/index.ts",
+  "supabase/functions/external-db-bridge/validate_contract.ts",
+  "supabase/seed-users.mjs"
+ ],
+ "modulos_mais_acoplados": [
+  {
+   "modulo": "lib",
+   "depende_de": 7,
+   "importado_por": 63
+  },
+  {
+   "modulo": "hooks",
+   "depende_de": 20,
+   "importado_por": 43
+  },
+  {
+   "modulo": "pages",
+   "depende_de": 61,
+   "importado_por": 2
+  },
+  {
+   "modulo": "components/ui",
+   "depende_de": 5,
+   "importado_por": 53
+  },
+  {
+   "modulo": "features/auth",
+   "depende_de": 6,
+   "importado_por": 37
+  },
+  {
+   "modulo": "integrations/supabase",
+   "depende_de": 1,
+   "importado_por": 39
+  },
+  {
+   "modulo": "features/jobs",
+   "depende_de": 11,
+   "importado_por": 27
+  },
+  {
+   "modulo": "contexts",
+   "depende_de": 8,
+   "importado_por": 24
+  },
+  {
+   "modulo": "features/analytics",
+   "depende_de": 16,
+   "importado_por": 15
+  },
+  {
+   "modulo": "features/admin",
+   "depende_de": 11,
+   "importado_por": 19
+  },
+  {
+   "modulo": "features/production",
+   "depende_de": 9,
+   "importado_por": 21
+  },
+  {
+   "modulo": "components/layout",
+   "depende_de": 20,
+   "importado_por": 5
+  },
+  {
+   "modulo": "features/notifications",
+   "depende_de": 11,
+   "importado_por": 12
+  },
+  {
+   "modulo": "routes",
+   "depende_de": 10,
+   "importado_por": 11
+  },
+  {
+   "modulo": "components/jobs",
+   "depende_de": 17,
+   "importado_por": 3
+  },
+  {
+   "modulo": "components/navigation",
+   "depende_de": 12,
+   "importado_por": 8
+  },
+  {
+   "modulo": "features/inventory",
+   "depende_de": 8,
+   "importado_por": 10
+  },
+  {
+   "modulo": "components/dashboard",
+   "depende_de": 14,
+   "importado_por": 2
+  },
+  {
+   "modulo": "components/settings",
+   "depende_de": 14,
+   "importado_por": 2
+  },
+  {
+   "modulo": "features/maintenance",
+   "depende_de": 8,
+   "importado_por": 7
+  }
+ ],
+ "arestas_em": "docs/contexto/codigo/grafo-arestas.json"
+}
