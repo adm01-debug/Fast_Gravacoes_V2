@@ -1,7 +1,6 @@
 import { useState } from 'react';
+import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Helmet } from 'react-helmet-async';
-import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
@@ -10,20 +9,23 @@ import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
 import { Switch } from '@/components/ui/switch';
 import { useExecutiveDashboard, getDateRangePresets, DateRange } from '@/features/analytics/hooks/useExecutiveDashboard';
 import { exportExecutiveDashboardPDF } from '@/lib/pdfExport';
+import { logger } from '@/lib/logger';
 import { exportExecutiveDashboardExcel } from '@/lib/excelExport';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useTechniques } from '@/features/jobs';
+import { useBusinessConfig } from '@/features/admin';
+import { useRBAC } from '@/features/auth';
 import {
   FileDown,
   Factory,
   Package,
   Target,
-  AlertTriangle,
   CheckCircle2,
   ShieldCheck,
   FileSpreadsheet,
-  Settings2
+  Settings2,
+  RefreshCw,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -34,15 +36,31 @@ import { ExecutiveNorthStar } from '@/features/analytics/components/executive/Ex
 import { ExecutiveChartsRow1 } from '@/features/analytics/components/executive/ExecutiveChartsRow1';
 import { ExecutiveChartsRow2 } from '@/features/analytics/components/executive/ExecutiveChartsRow2';
 import { ExecutiveGoalDialog } from '@/features/analytics/components/executive/ExecutiveGoalDialog';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function ExecutiveDashboard() {
+  usePageTitle("FAST GRAVAÇÕES | Dashboard Executivo", { "description": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - QUALIDADE + VELOCIDADE", "og:title": "Dashboard Executivo - FAST GRAVAÇÕES", "og:description": "QUALIDADE + VELOCIDADE" });
   const datePresets = getDateRangePresets();
   const [selectedRange, setSelectedRange] = useState<DateRange>(datePresets[2] || datePresets[1]); // Este Mês
   const [machineId, setMachineId] = useState<string>('all');
   const [techniqueId, setTechniqueId] = useState<string>('all');
-  const [globalGoal, setGlobalGoal] = useState<number>(85);
   const [isGoalDialogOpen, setIsGoalDialogOpen] = useState(false);
   const [tempGoal, setTempGoal] = useState<string>('85');
+
+  // Etapa 197 (FUN-07): a meta vivia so no estado da tela — dizia "Meta salva"
+  // e voltava a 85% a cada recarregamento. A meta de OEE da empresa ja existe
+  // em `business_config.kpi_thresholds.oee_target` (e e de onde o resto do
+  // sistema le), entao e ali que ela e gravada: uma unica fonte, nao uma chave
+  // nova so para esta tela. O 85 fica como reserva.
+  const { getConfig, updateConfig, isUpdating: isSavingGoal } = useBusinessConfig();
+  // `Apenas gestores podem atualizar configs` (policy de UPDATE em
+  // business_config) so alcanca `manager` — nem admin grava. Quem nao pode ve
+  // a meta, mas nao o botao que daria erro.
+  const { isManager } = useRBAC();
+  const kpiThresholds = getConfig<Record<string, unknown>>('kpi_thresholds', {});
+  const oeeTargetSalvo = Number(kpiThresholds?.oee_target);
+  const globalGoal = Number.isFinite(oeeTargetSalvo) && oeeTargetSalvo > 0 ? oeeTargetSalvo : 85;
+
   const [showComparison, setShowComparison] = useState(false);
 
   const { data: machines } = useQuery({
@@ -57,7 +75,7 @@ export default function ExecutiveDashboard() {
 
   const { data: techniques } = useTechniques();
 
-  const { data: kpis, isLoading, error } = useExecutiveDashboard(
+  const { data: kpis, isLoading, error, refetch } = useExecutiveDashboard(
     selectedRange,
     {
       machineId: machineId === 'all' ? undefined : machineId,
@@ -76,6 +94,7 @@ export default function ExecutiveDashboard() {
       toast.success('Relatório PDF exportado com sucesso!');
     } catch (error) {
       toast.error('Erro ao exportar PDF');
+    logger.warn('Falha na exportacao do dashboard executivo', error, 'ExecutiveDashboard');
     }
   };
 
@@ -90,18 +109,28 @@ export default function ExecutiveDashboard() {
       toast.success('Relatório Excel exportado com sucesso!');
     } catch (error) {
       toast.error('Erro ao exportar Excel');
+    logger.warn('Falha na exportacao do dashboard executivo', error, 'ExecutiveDashboard');
     }
   };
 
-  const handleSaveGoal = () => {
+  const handleSaveGoal = async () => {
     const val = parseFloat(tempGoal);
     if (isNaN(val) || val < 0 || val > 100) {
       toast.error('Por favor, insira um valor válido entre 0 e 100');
       return;
     }
-    setGlobalGoal(val);
-    setIsGoalDialogOpen(false);
-    toast.success(`Meta global atualizada para ${val}%`);
+    try {
+      // Mescla no JSON existente: gravar só `oee_target` apagaria
+      // quality_target, performance_target e availability_target.
+      await updateConfig({
+        key: 'kpi_thresholds',
+        value: { ...(kpiThresholds ?? {}), oee_target: val } as never,
+      });
+      setIsGoalDialogOpen(false);
+    } catch {
+      // `updateConfig` ja mostra o erro; a janela fica aberta com o valor
+      // digitado para a pessoa tentar de novo.
+    }
   };
 
   if (isLoading) {
@@ -124,20 +153,21 @@ export default function ExecutiveDashboard() {
     );
   }
 
+  // Etapa 268: o bloco de erro não tinha ação; agora refaz a consulta em vez de exigir recarregar a página.
   if (error || !kpis) {
     return (
       <MainLayout>
         <div className="p-6">
-          <Card className="p-12 text-center">
-            <AlertTriangle className="h-12 w-12 mx-auto text-destructive mb-4" />
-            <p className="text-lg font-medium">Erro ao carregar dashboard</p>
-            <p className="text-muted-foreground">Tente novamente mais tarde</p>
-          </Card>
+          <EmptyState
+            variant="error"
+            title="Erro ao carregar o painel executivo"
+            description="A leitura dos indicadores falhou, então os números não representam a produção real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetch(), icon: <RefreshCw className="h-4 w-4" /> }}
+          />
         </div>
       </MainLayout>
     );
   }
-
   const kpiCards = [
     {
       title: 'Produção Total',
@@ -194,12 +224,6 @@ export default function ExecutiveDashboard() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-10 animate-fade-in-up">
-        <Helmet>
-          <title>FAST GRAVAÇÕES | Dashboard Executivo</title>
-          <meta name="description" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - QUALIDADE + VELOCIDADE" />
-          <meta property="og:title" content="Dashboard Executivo - FAST GRAVAÇÕES" />
-          <meta property="og:description" content="QUALIDADE + VELOCIDADE" />
-        </Helmet>
         <Breadcrumbs className="mb-0" />
 
         {/* Header Section */}
@@ -298,9 +322,11 @@ export default function ExecutiveDashboard() {
                 <Button onClick={handleExportExcel} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Exportar Excel">
                   <FileSpreadsheet className="h-4 w-4" />
                 </Button>
-                <Button onClick={() => setIsGoalDialogOpen(true)} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Configurar Metas">
-                  <Settings2 className="h-4 w-4" />
-                </Button>
+                {isManager && (
+                  <Button onClick={() => { setTempGoal(String(globalGoal)); setIsGoalDialogOpen(true); }} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Configurar Metas">
+                    <Settings2 className="h-4 w-4" />
+                  </Button>
+                )}
               </div>
             </div>
           </div>
@@ -323,7 +349,8 @@ export default function ExecutiveDashboard() {
           onOpenChange={setIsGoalDialogOpen}
           tempGoal={tempGoal}
           onTempGoalChange={setTempGoal}
-          onSave={handleSaveGoal}
+          onSave={() => { void handleSaveGoal(); }}
+          isSaving={isSavingGoal}
         />
       </div>
     </MainLayout>
