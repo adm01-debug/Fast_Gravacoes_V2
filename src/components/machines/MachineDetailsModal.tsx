@@ -15,23 +15,15 @@ import {
 import { useState, useCallback } from "react";
 import { useEntityAuditTrail } from "@/features/admin";
 import { useDataExport } from "@/features/admin";
-import { AuditEntryCard } from "@/features/admin/components/audit/AuditEntryCard";
-import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/features/admin/components/audit/HistoryPeriodFilter";
+import { AuditEntryCard } from "@/components/audit/AuditEntryCard";
+import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/components/audit/HistoryPeriodFilter";
 import { MachineReliabilityTab } from "./MachineReliabilityTab";
 import { Badge } from "@/components/ui/badge";
 import { calculateRealOEE } from "@/features/production";
 import { useSchedulingData } from "@/features/jobs";
 
-interface MachineSummary {
-  id: string;
-  code: string;
-  name: string;
-  is_active: boolean;
-  technique_id?: string | null;
-}
-
 interface MachineDetailsModalProps {
-  machine: MachineSummary | null;
+  machine: any | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -150,7 +142,7 @@ function MachineHistoryTab({ machineId }: { machineId: string }) {
     fromDate: period.fromDate,
     toDate: period.toDate,
   });
-  const { exportAuditTrail } = useDataExport('machines');
+  const { exportAuditTrail } = useDataExport('machines' as any);
 
   const handleExport = useCallback(() => {
     exportAuditTrail({

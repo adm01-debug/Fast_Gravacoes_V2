@@ -1,4 +1,4 @@
-import { Component, ErrorInfo, ReactNode } from 'react';
+import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { supabase } from "@/integrations/supabase/client";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -44,8 +44,8 @@ export class AuthErrorBoundary extends Component<Props, State> {
           timestamp: new Date().toISOString()
         }
       });
-    } catch {
-      // Persistir o log de erro é best-effort; nunca deve mascarar o erro original.
+    } catch (e) {
+
     }
   }
 
@@ -69,7 +69,7 @@ export class AuthErrorBoundary extends Component<Props, State> {
 
             <div className="bg-card border rounded-lg p-6 shadow-sm space-y-4 text-center">
               <p className="text-sm text-muted-foreground italic">
-                Ocorreu um erro inesperado na autenticação. Os detalhes foram registrados.
+                "{this.state.error?.message || "Erro de renderização desconhecido"}"
               </p>
 
               <Button
