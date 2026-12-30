@@ -62,7 +62,11 @@ export const packagingService = {
     let query = supabase
       .from('packaging_tasks')
       .select('*, jobs:job_id (id, order_number, client, product, quantity, status, cancel_reason, technique_id, techniques:technique_id (name, short_name))')
-      .order('created_at', { ascending: false });
+      // E401: fila e trabalho, nao mural. A tarefa que chegou primeiro tem de sair
+      // primeiro; com a mais nova no topo, a antiga envelhecia e estourava o SLA
+      // sem ninguem ver. O desempate por `id` deixa a ordem estavel entre consultas.
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true });
 
     if (filter?.status) {
       if (Array.isArray(filter.status)) {

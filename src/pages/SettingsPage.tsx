@@ -4,14 +4,13 @@ import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
-import { fetchAllRows } from '@/lib/fetchAllRows';
 import { UserManagement } from '@/components/settings/UserManagement';
 import { PasswordResetRequests } from '@/components/settings/PasswordResetRequests';
 import { TwoFactorSetup } from '@/components/settings/TwoFactorSetup';
 import { IPAllowlist } from '@/components/settings/IPAllowlist';
 import { LoginAuditLog } from '@/components/settings/LoginAuditLog';
 import { TechniqueManagement } from '@/components/settings/TechniqueManagement';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { PageHeader } from '@/components/layout/PageHeader';
 import IntegrationHub from '@/components/integrations/IntegrationHub';
 import { SettingsGeneralTab } from '@/components/settings/SettingsGeneralTab';
 import { SettingsNotificationsTab } from '@/components/settings/SettingsNotificationsTab';
@@ -118,34 +117,24 @@ export default function SettingsPage() {
     gravarLimiteDeEntidade(entityId, value);
     toast.success('Limite específico aplicado!');
   };
-  const handleExportData = async () => {
-    toast.loading('Exportando dados...', { id: 'export' });
-    try {
-      // Export/backup precisa de TODAS as linhas: .select() puro trunca em
-      // 1000 (cap do PostgREST) e o backup sairia incompleto sem aviso.
-      const jobsQuery = supabase.from('jobs').select('*').order('id');
-      const profilesQuery = supabase.from('profiles').select('*').order('id');
-      const [jobs, operators] = await Promise.all([
-        fetchAllRows((o, l) => jobsQuery.range(o, o + l - 1)),
-        fetchAllRows((o, l) => profilesQuery.range(o, o + l - 1)),
-      ]);
-      const { data: machines } = await supabase.from('machines').select('*');
-      const exportData = { exportedAt: new Date().toISOString(), jobs, operators, machines };
-      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `backup-${new Date().toISOString().split('T')[0]}.json`; a.click(); URL.revokeObjectURL(url);
-      toast.success('Dados exportados com sucesso!', { id: 'export' });
-    } catch { toast.error('Erro ao exportar dados', { id: 'export' }); }
+  // E153: a base nao sai do sistema pelo navegador. O backup diario ja roda no
+  // servidor (db-backup.yml: dump de public + app_private com teste de restauracao
+  // em todo run) e fica registrado em backup_logs. O botao antigo baixava jobs,
+  // operadores e maquinas da base inteira para o computador de quem clicasse —
+  // cada copia dessas virava um dado fora de controle, sem trilha e sem prazo.
+  const handleAbrirBackupServidor = () => {
+    window.open('https://github.com/adm01-debug/Fast_Gravacoes_V2/actions/workflows/db-backup.yml', '_blank', 'noopener,noreferrer');
   };
 
   return (
     <MainLayout>
       <div className="space-y-6">
-        <Breadcrumbs />
-        <div>
-          <h1 className="text-title gradient-text">Configurações Avançadas</h1>
-          <p className="text-muted-foreground">Gerencie todas as configurações do sistema</p>
-        </div>
+        {/* A.18.37: titulo no PageHeader (o breadcrumb vem do MainLayout). */}
+        <PageHeader
+          showBreadcrumbs={false}
+          title="Configurações Avançadas"
+          description="Gerencie todas as configurações do sistema"
+        />
         <Tabs value={settingsTab} onValueChange={(value) => setSettingsTab(value as SettingsTab)} className="space-y-4">
           <TabsList className="flex flex-wrap h-auto w-full gap-1">
             <TabsTrigger value="general">Geral</TabsTrigger>
@@ -166,7 +155,7 @@ export default function SettingsPage() {
           <TabsContent value="notifications"><SettingsNotificationsTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
           <TabsContent value="alerts"><SettingsAlertsTab thresholds={thresholds} entityThresholds={entityThresholds} onThresholdChange={handleThresholdChange} onEntityThresholdChange={handleEntityThresholdChange} onSave={() => toast.success('Limites de alerta salvos!')} onReset={() => { resetarLimites(); toast.success('Limites restaurados para padrão'); }} /></TabsContent>
           <TabsContent value="users" className="space-y-4"><UserManagement /><PasswordResetRequests /></TabsContent>
-          <TabsContent value="backup"><SettingsBackupTab onExportData={handleExportData} /></TabsContent>
+          <TabsContent value="backup"><SettingsBackupTab onAbrirBackupServidor={handleAbrirBackupServidor} /></TabsContent>
           <TabsContent value="import"><SettingsImportTab /></TabsContent>
           <TabsContent value="integrations"><IntegrationHub /></TabsContent>
         </Tabs>
