@@ -90,3 +90,7 @@ export function LiveRegion({ message, politeness = "polite", className }: LiveRe
     </div>
   );
 }
+
+// Recuperado de branch sem PR (claude/fix-limites-baldes-arquivo-261127-0140);
+// hoje vivo em KioskIdleOverlay.tsx:3.
+export { FocusTrap } from "./FocusTrap";
