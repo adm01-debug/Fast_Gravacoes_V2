@@ -1,5 +1,4 @@
 import { useState, useRef } from 'react';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
 import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { useQueryClient } from '@tanstack/react-query';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { DbJob, jobsService, JobConflictError } from '@/features/jobs';
@@ -103,8 +103,6 @@ export function ProductionRegistrationModal({
   open,
   onOpenChange
 }: ProductionRegistrationModalProps) {
-  // A.18.41: `window.confirm` bloqueia a thread e ignora o tema; usa o dialogo do sistema.
-  const { confirm } = useConfirmation();
   const [producedQuantity, setProducedQuantity] = useState<number>(0);
   const [lostPieces, setLostPieces] = useState<number>(0);
   const [notes, setNotes] = useState('');
@@ -123,6 +121,7 @@ export function ProductionRegistrationModal({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
+  const { confirm } = useConfirmation();
   const { isOnline, registerProductionOffline } = useOfflineSyncContext();
 
   // FAST[17]: o registro de producao fecha a OS, e o banco recusa esse
@@ -207,8 +206,8 @@ export function ProductionRegistrationModal({
   // (production-photos nao tinha policy de DELETE, migration 20261206121500).
   const handleRemovePhoto = async (photo: string) => {
     const ok = await confirm({
-      title: 'Excluir permanentemente esta foto?',
-      description: 'A foto sai do servidor e a exclus?o n?o tem desfazer.',
+      title: 'Excluir esta foto do servidor?',
+      description: 'A imagem é apagada permanentemente e sai da OS.',
       confirmLabel: 'Excluir',
       variant: 'destructive',
     });

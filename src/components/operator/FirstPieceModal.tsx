@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 import {
   Dialog,
   DialogContent,
@@ -18,6 +17,7 @@ import { compressImage } from '@/lib/imageCompression';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
 import { usePrimeiraPeca, useRegistrarPrimeiraPeca } from '@/features/jobs/hooks/useFirstPieceApproval';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 const MAX_FOTOS = 6;
 
@@ -34,10 +34,9 @@ interface FirstPieceModalProps {
  * (magic bytes -> compressão -> balde privado `production-photos`).
  */
 export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProps) {
-  // A.18.41: `window.confirm` bloqueia a thread e ignora o tema; usa o dialogo do sistema.
-  const { confirm } = useConfirmation();
   const { vigente, aprovada, isLoading } = usePrimeiraPeca(job?.id);
   const registrar = useRegistrarPrimeiraPeca();
+  const { confirm } = useConfirmation();
 
   const [fotos, setFotos] = useState<string[]>([]);
   const [observacao, setObservacao] = useState('');
@@ -89,8 +88,8 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
 
   const removerFoto = async (foto: string) => {
     const ok = await confirm({
-      title: 'Excluir permanentemente esta foto?',
-      description: 'A foto sai do servidor e a exclus?o n?o tem desfazer.',
+      title: 'Excluir esta foto do servidor?',
+      description: 'A imagem é apagada permanentemente e sai da primeira peça.',
       confirmLabel: 'Excluir',
       variant: 'destructive',
     });
