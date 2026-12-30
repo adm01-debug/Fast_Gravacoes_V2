@@ -40,7 +40,7 @@ export function EntryAnimations({ animationKey }: { animationKey: number }) {
           </div>
         </div>
         <div className="space-y-3 pt-4 border-t border-border">
-          <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
+          <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <CodeBlock code={'<div className="animate-fade-in">\n  Conteúdo com fade in\n</div>'} label="Fade In" />
             <CodeBlock code={'<div className="animate-scale-in">\n  Conteúdo com scale in\n</div>'} label="Scale In" />
