@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { Link } from "react-router-dom";
 import {
   Play,
   Pause,
@@ -408,9 +409,11 @@ export function KioskMode({
 
 export function KioskModeButton() {
   return (
-    <Button variant="outline" size="sm">
-      <Maximize className="h-4 w-4 mr-2" />
-      Modo Kiosk
+    <Button variant="outline" size="sm" asChild>
+      <Link to="/kiosk">
+        <Maximize className="h-4 w-4 mr-2" />
+        Modo Kiosk
+      </Link>
     </Button>
   );
 }
