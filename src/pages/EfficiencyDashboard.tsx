@@ -9,21 +9,20 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
 import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users } from 'lucide-react';
-import { useSmartSequencing } from '@/features/jobs';
-import { useLoadBalancing } from '@/features/analytics/hooks/useLoadBalancing';
-import { useBottleneckPrediction } from '@/features/analytics/hooks/useBottleneckPrediction';
-import { useEfficiencyAlertHistory } from '@/features/analytics/hooks/useEfficiencyAlertHistory';
-import { SequencingTab } from '@/features/analytics/components/efficiency/SequencingTab';
-import { BalancingTab } from '@/features/analytics/components/efficiency/BalancingTab';
-import { BottlenecksTab } from '@/features/analytics/components/efficiency/BottlenecksTab';
-import { HistoryTab } from '@/features/analytics/components/efficiency/HistoryTab';
+import { useSmartSequencing } from '@/hooks/useSmartSequencing';
+import { useLoadBalancing } from '@/hooks/useLoadBalancing';
+import { useBottleneckPrediction } from '@/hooks/useBottleneckPrediction';
+import { useEfficiencyAlertHistory } from '@/hooks/useEfficiencyAlertHistory';
+import { SequencingTab } from '@/components/efficiency/SequencingTab';
+import { BalancingTab } from '@/components/efficiency/BalancingTab';
+import { BottlenecksTab } from '@/components/efficiency/BottlenecksTab';
+import { HistoryTab } from '@/components/efficiency/HistoryTab';
 import { EfficiencyAlertHistoryWidget } from '@/components/dashboard/EfficiencyAlertHistoryWidget';
 import { OEELoadTrendWidget } from '@/components/dashboard/OEELoadTrendWidget';
 import { LeaderboardWidget } from '@/components/dashboard/LeaderboardWidget';
 import { EfficiencyAlertTrendChart } from '@/components/dashboard/EfficiencyAlertTrendChart';
-import { useOEE } from '@/features/production';
+import { useOEE } from '@/hooks/useOEE';
 import { OperatorGoalsWidget } from '@/components/dashboard/OperatorGoalsWidget';
-import { VoiceButton } from '@/components/voice/VoiceCommands';
 
 export default function EfficiencyDashboard() {
   const navigate = useNavigate();
@@ -32,7 +31,7 @@ export default function EfficiencyDashboard() {
   const { alerts, capacityByDate, isLoading: bottleneckLoading, criticalCount } = useBottleneckPrediction();
   const { alerts: allAlertHistory, resolvedAlerts, isLoading: historyLoading } = useEfficiencyAlertHistory();
   const { data: oeeData } = useOEE(30);
-
+  
   const overallOEE = oeeData?.overallOEE || 0;
 
   const totalSetupSaved = totalSavings;
@@ -49,15 +48,15 @@ export default function EfficiencyDashboard() {
         <div className="flex flex-col sm:flex-row justify-between gap-3 sm:gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-xl sm:text-2xl text-title font-bold text-foreground">Eficiência Operacional</h1>
+              <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">Eficiência Operacional</h1>
               <FavoriteButton path="/efficiency" name="Eficiência Operacional" />
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">Análises e otimizações para maximizar produtividade</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <FavoritesDropdown onNavigate={(url) => navigate(url)} />
-            <Badge
-              variant="outline"
+            <Badge 
+              variant="outline" 
               className="gap-1 text-xs hidden sm:flex cursor-pointer hover:bg-accent"
               onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }))}
             >
@@ -116,7 +115,7 @@ export default function EfficiencyDashboard() {
               <div className="lg:col-span-2">
                 <Card className="glass-card border-border/50">
                   <CardHeader>
-                    <CardTitle className="text-sm text-title flex items-center gap-2">
+                    <CardTitle className="text-sm font-display flex items-center gap-2">
                       <TrendingUp className="h-4 w-4 text-primary" />
                       Tendência de Alertas
                     </CardTitle>
