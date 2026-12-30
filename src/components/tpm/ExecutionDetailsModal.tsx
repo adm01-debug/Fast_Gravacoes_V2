@@ -14,6 +14,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
+import { supabase } from '@/integrations/supabase/client';
+import { AdjustmentParameters } from './ExecutionAdjustmentParameters';
+import { ExecutionSupplies } from './ExecutionSupplies';
 
 interface ExecutionDetailsModalProps {
   isOpen: boolean;
@@ -52,7 +55,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
   const validationErrors = useMemo(() => {
     if (!record) return [];
     const errors: string[] = [];
-    
+
     record.responses?.forEach((r: any) => {
       if (!r.is_checked && r.item?.is_critical) {
         errors.push(`Item Crítico Incompleto: ${r.item.description}`);
@@ -74,7 +77,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
 
   const handleApprove = async () => {
     if (!recordId || !user) return;
-    
+
     if (validationErrors.length > 0) {
       toast.error("Não é possível aprovar", {
         description: `Existem ${validationErrors.length} pendências que precisam ser corrigidas.`
@@ -117,18 +120,18 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
     try {
       const zip = new JSZip();
       const folder = zip.folder(`execucao_${record.id.substring(0, 8)}`);
-      
+
       // Photos
       const photosFolder = folder?.folder("fotos");
       const photoResponses = record.responses.filter((r: any) => r.photo_url);
-      
+
       for (let i = 0; i < photoResponses.length; i++) {
         const resp = photoResponses[i];
         try {
           const response = await fetch(resp.photo_url);
           const blob = await response.blob();
           photosFolder?.file(`item_${i+1}_${resp.item?.description.substring(0, 20)}.jpg`, blob);
-        } catch (e) { console.error(e); }
+        } catch (e) {  }
       }
 
       // Metadata
@@ -141,9 +144,43 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
     }
   };
 
+  const handleExportPDF = async () => {
+    if (!record) return;
+    try {
+      setIsLoading(true);
+      const { data, error } = await supabase.functions.invoke('pdf-generator', {
+        body: {
+          type: 'maintenance-report',
+          data: {
+            execution: record,
+            machine: record.machine,
+            technical_sheet: record.technical_sheet,
+            supplies: record.supplies_used,
+            alerts: record.execution_alerts
+          }
+        }
+      });
+
+      if (error) throw error;
+
+      const blob = new Blob([data], { type: 'application/pdf' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `OS_Tecnica_${record.id.substring(0, 8)}.pdf`;
+      link.click();
+      toast.success("PDF gerado com sucesso via servidor");
+    } catch (e) {
+
+      toast.error("Erro ao gerar PDF profissional. Usando impressão padrão...");
+      window.print();
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleExportCSV = () => {
     if (!record) return;
-    
+
     const rows = [
       ['Campo', 'Valor'],
       ['ID', record.id],
@@ -224,8 +261,8 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
                   <Button variant="outline" size="sm" onClick={handleExportCSV} className="gap-2">
                     <FileSpreadsheet className="h-4 w-4" /> CSV
                   </Button>
-                  <Button variant="outline" size="sm" onClick={() => window.print()} className="gap-2">
-                    <Download className="h-4 w-4" /> PDF
+                  <Button variant="outline" size="sm" onClick={handleExportPDF} className="gap-2 bg-primary/10 text-primary border-primary/20 hover:bg-primary/20">
+                    <Download className="h-4 w-4" /> PDF Técnico
                   </Button>
                 </div>
               )}
@@ -297,7 +334,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
                     <p className="text-xs">Emissão: {format(new Date(), 'dd/MM/yyyy HH:mm')}</p>
                   </div>
                 </div>
-                
+
                 <div className="grid grid-cols-2 gap-4 text-left border p-4 rounded-lg mb-4">
                   <div>
                     <p className="text-[10px] text-muted-foreground uppercase font-bold">Operador/Técnico</p>
@@ -308,12 +345,12 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
                     <p className="text-sm">{record.completed_at ? format(new Date(record.completed_at), 'dd/MM/yyyy HH:mm') : 'N/A'}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-muted-foreground uppercase font-bold">Máquina</p>
-                    <p className="text-sm">{record.machine?.name} ({record.machine?.code})</p>
+                    <p className="text-[10px] text-muted-foreground uppercase font-bold">Máquina / Equipamento</p>
+                    <p className="text-sm font-bold">{record.machine?.name} ({record.machine?.code})</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-muted-foreground uppercase font-bold">Status</p>
-                    <p className="text-sm font-bold">{record.status === 'approved' ? 'APROVADA' : 'PENDENTE'}</p>
+                    <p className="text-[10px] text-muted-foreground uppercase font-bold">Produto / Técnica</p>
+                    <p className="text-sm font-bold text-primary">{record.technical_sheet?.title || 'Não Vinculado'}</p>
                   </div>
                 </div>
               </div>
@@ -372,41 +409,55 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
                     <PenTool className="h-5 w-5 text-amber-500" />
                     Regulagem Técnica Aplicada
                   </h3>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {['squeegee_passes', 'pressure', 'speed', 'temperature'].map((param) => {
-                      const labels: Record<string, string> = {
-                        squeegee_passes: 'Passadas',
-                        pressure: 'Pressão',
-                        speed: 'Velocidade',
-                        temperature: 'Temperatura'
-                      };
-                      const value = record.adjustment_parameters[param];
-                      const range = record.adjustment_parameters.ranges?.[param];
-                      const isOutOfRange = (val: string, r: any) => {
-                        if (!r || (!r.min && !r.max)) return false;
-                        const v = parseFloat(val.replace(/[^0-9.]/g, ''));
-                        const min = r.min ? parseFloat(r.min.replace(/[^0-9.]/g, '')) : -Infinity;
-                        const max = r.max ? parseFloat(r.max.replace(/[^0-9.]/g, '')) : Infinity;
-                        return !isNaN(v) && (v < min || v > max);
-                      };
+                  <AdjustmentParameters adjustmentParameters={record.adjustment_parameters} />
+                </div>
+              )}
 
-                      const outOfRange = isOutOfRange(value || '', range);
+              {/* Insumos e Consumíveis na OS */}
+              {((record.technical_sheet?.consumables && record.technical_sheet.consumables.length > 0) || (record.supplies_used && record.supplies_used.length > 0)) && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold flex items-center gap-2">
+                    <Package className="h-5 w-5 text-primary" />
+                    Insumos e Consumíveis (OS)
+                  </h3>
+                  <ExecutionSupplies
+                    suppliesUsed={record.supplies_used}
+                    technicalSheet={record.technical_sheet}
+                  />
+                </div>
+              )}
 
-                      return (
-                        <div key={param} className={`p-3 rounded-lg border ${outOfRange ? 'bg-destructive/5 border-destructive/20' : 'bg-secondary/20 border-border/50'}`}>
-                          <p className="text-[10px] text-muted-foreground uppercase font-bold mb-1">{labels[param]}</p>
-                          <p className={`text-lg font-bold ${outOfRange ? 'text-destructive' : ''}`}>
-                            {value || '-'}
-                            {outOfRange && <AlertTriangle className="h-3 w-3 inline ml-1" />}
-                          </p>
-                          {range && (range.min || range.max) && (
-                            <p className="text-[10px] text-muted-foreground mt-1">
-                              Ref: {range.min || '-'} a {range.max || '-'}
-                            </p>
-                          )}
+              {/* Alertas de Risco e Cenários de Falha */}
+              {record.execution_alerts && record.execution_alerts.length > 0 && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold flex items-center gap-2 text-destructive">
+                    <AlertTriangle className="h-5 w-5" />
+                    Alertas de Risco e Falha
+                  </h3>
+                  <div className="space-y-3">
+                    {record.execution_alerts.map((alert: any, idx: number) => (
+                      <div key={idx} className="p-4 rounded-xl bg-destructive/5 border border-destructive/20 space-y-3">
+                        <div className="flex justify-between items-start">
+                          <div className="space-y-1">
+                            <p className="text-sm font-bold text-destructive">{alert.description}</p>
+                            <p className="text-xs text-muted-foreground">Parâmetro: {alert.parameter_name} | Range: {alert.expected_range} | Valor: {alert.actual_value}</p>
+                          </div>
+                          <Badge variant="destructive" className="uppercase text-[10px]">{alert.severity}</Badge>
                         </div>
-                      );
-                    })}
+                        {alert.evidence_urls && alert.evidence_urls.length > 0 && (
+                          <div className="flex flex-wrap gap-2 pt-2">
+                            {alert.evidence_urls.map((url: string, i: number) => (
+                              <a key={i} href={url} target="_blank" rel="noreferrer" className="block relative group">
+                                <img src={url} alt="Evidência" className="h-20 w-20 object-cover rounded-lg border border-destructive/20 transition-transform group-hover:scale-105" />
+                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg">
+                                  <Eye className="h-4 w-4 text-white" />
+                                </div>
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
@@ -421,20 +472,27 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {record.quality_responses.map((resp: any) => {
                       const sheet = record.technical_sheet_id ? record.technical_sheet : null;
-                      const crit = record.adjustment_parameters?.quality_checklist?.find((c: any) => c.id === resp.id) || 
+                      const crit = record.adjustment_parameters?.quality_checklist?.find((c: any) => c.id === resp.id) ||
                                    (record.technical_sheet?.quality_checklist?.find((c: any) => c.id === resp.id));
-                      
+
                       return (
-                        <div key={resp.id} className={`flex items-center gap-3 p-3 rounded-lg border ${resp.confirmed ? 'bg-emerald-500/5 border-emerald-500/10' : 'bg-rose-500/5 border-rose-500/10'}`}>
-                          {resp.confirmed ? (
-                            <CheckCircle2 className="h-4 w-4 text-emerald-600 flex-shrink-0" />
-                          ) : (
-                            <AlertTriangle className="h-4 w-4 text-rose-600 flex-shrink-0" />
+                        <div key={resp.id} className={`p-3 rounded-lg border ${resp.confirmed ? 'bg-emerald-500/5 border-emerald-500/10' : 'bg-rose-500/5 border-rose-500/10'}`}>
+                          <div className="flex items-center gap-3">
+                            {resp.confirmed ? (
+                              <CheckCircle2 className="h-4 w-4 text-emerald-600 flex-shrink-0" />
+                            ) : (
+                              <AlertTriangle className="h-4 w-4 text-rose-600 flex-shrink-0" />
+                            )}
+                            <span className="text-sm font-medium">{crit?.description || 'Critério de Qualidade'}</span>
+                            <Badge variant={resp.confirmed ? 'outline' : 'destructive'} className="ml-auto text-[10px]">
+                              {resp.confirmed ? 'APROVADO' : 'REPROVADO'}
+                            </Badge>
+                          </div>
+                          {resp.justification && (
+                            <p className="mt-2 text-[10px] italic text-muted-foreground pl-7 bg-muted/30 p-1.5 rounded">
+                              Obs: {resp.justification}
+                            </p>
                           )}
-                          <span className="text-sm font-medium">{crit?.description || 'Critério de Qualidade'}</span>
-                          <Badge variant={resp.confirmed ? 'outline' : 'destructive'} className="ml-auto text-[10px]">
-                            {resp.confirmed ? 'OK' : 'FALHA'}
-                          </Badge>
                         </div>
                       );
                     })}
@@ -491,61 +549,20 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
                 </div>
               </div>
 
-              {/* Adjustment Parameters */}
+              {/* Adjustment Parameters Summary */}
               {record.adjustment_parameters && Object.values(record.adjustment_parameters).some(v => v && typeof v === 'string') && (
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold flex items-center gap-2">
                     <Zap className="h-5 w-5 text-amber-500" />
                     Regulagem Técnica Aplicada
                   </h3>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {record.adjustment_parameters.squeegee_passes && (
-                      <div className={`p-3 rounded-lg border ${record.adjustment_parameters.recommended?.squeegee_passes && record.adjustment_parameters.squeegee_passes !== record.adjustment_parameters.recommended.squeegee_passes ? 'bg-amber-500/10 border-amber-500/30' : 'bg-secondary/20 border-border/50'}`}>
-                        <Label className="text-[10px] text-muted-foreground uppercase flex items-center gap-1">
-                          <MoveHorizontal className="h-3 w-3" /> Passadas
-                        </Label>
-                        <p className="text-sm font-bold">{record.adjustment_parameters.squeegee_passes}</p>
-                        {record.adjustment_parameters.recommended?.squeegee_passes && record.adjustment_parameters.squeegee_passes !== record.adjustment_parameters.recommended.squeegee_passes && (
-                          <p className="text-[9px] text-amber-600 font-medium">Rec: {record.adjustment_parameters.recommended.squeegee_passes}</p>
-                        )}
-                      </div>
-                    )}
-                    {record.adjustment_parameters.pressure && (
-                      <div className={`p-3 rounded-lg border ${record.adjustment_parameters.recommended?.pressure && record.adjustment_parameters.pressure !== record.adjustment_parameters.recommended.pressure ? 'bg-amber-500/10 border-amber-500/30' : 'bg-secondary/20 border-border/50'}`}>
-                        <Label className="text-[10px] text-muted-foreground uppercase">Pressão</Label>
-                        <p className="text-sm font-bold">{record.adjustment_parameters.pressure}</p>
-                        {record.adjustment_parameters.recommended?.pressure && record.adjustment_parameters.pressure !== record.adjustment_parameters.recommended.pressure && (
-                          <p className="text-[9px] text-amber-600 font-medium">Rec: {record.adjustment_parameters.recommended.pressure}</p>
-                        )}
-                      </div>
-                    )}
-                    {record.adjustment_parameters.speed && (
-                      <div className={`p-3 rounded-lg border ${record.adjustment_parameters.recommended?.speed && record.adjustment_parameters.speed !== record.adjustment_parameters.recommended.speed ? 'bg-amber-500/10 border-amber-500/30' : 'bg-secondary/20 border-border/50'}`}>
-                        <Label className="text-[10px] text-muted-foreground uppercase">Velocidade</Label>
-                        <p className="text-sm font-bold">{record.adjustment_parameters.speed}</p>
-                        {record.adjustment_parameters.recommended?.speed && record.adjustment_parameters.speed !== record.adjustment_parameters.recommended.speed && (
-                          <p className="text-[9px] text-amber-600 font-medium">Rec: {record.adjustment_parameters.recommended.speed}</p>
-                        )}
-                      </div>
-                    )}
-                    {record.adjustment_parameters.temperature && (
-                      <div className={`p-3 rounded-lg border ${record.adjustment_parameters.recommended?.temperature && record.adjustment_parameters.temperature !== record.adjustment_parameters.recommended.temperature ? 'bg-amber-500/10 border-amber-500/30' : 'bg-secondary/20 border-border/50'}`}>
-                        <Label className="text-[10px] text-muted-foreground uppercase flex items-center gap-1">
-                          <Thermometer className="h-3 w-3" /> Temp.
-                        </Label>
-                        <p className="text-sm font-bold">{record.adjustment_parameters.temperature}</p>
-                        {record.adjustment_parameters.recommended?.temperature && record.adjustment_parameters.temperature !== record.adjustment_parameters.recommended.temperature && (
-                          <p className="text-[9px] text-amber-600 font-medium">Rec: {record.adjustment_parameters.recommended.temperature}</p>
-                        )}
-                      </div>
-                    )}
-                  </div>
+                  <AdjustmentParameters adjustmentParameters={record.adjustment_parameters} />
 
                   {/* Print-only Observations Block */}
                   <div className="hidden print:block mt-6 border p-4 rounded-lg">
                     <h4 className="text-xs font-bold uppercase mb-2">Observações e Notas Técnicas</h4>
                     <p className="text-sm min-h-[60px]">{record.notes || 'Sem observações adicionais.'}</p>
-                    
+
                     <div className="grid grid-cols-2 gap-8 mt-12">
                       <div className="border-t pt-2 text-center">
                         <p className="text-[10px] uppercase">Assinatura do Técnico</p>
@@ -633,7 +650,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
                     <div className="flex flex-col items-center md:items-end gap-3">
                       {isRequestingCorrection ? (
                         <div className="w-full max-w-sm space-y-3 animate-in fade-in zoom-in-95">
-                          <Textarea 
+                          <Textarea
                             placeholder="Descreva o que precisa ser corrigido..."
                             value={correctionNotes}
                             onChange={(e) => setCorrectionNotes(e.target.value)}
@@ -649,8 +666,8 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
                           <Button variant="outline" onClick={() => setIsRequestingCorrection(true)} className="text-destructive hover:bg-destructive/5 gap-2">
                             <AlertTriangle className="h-4 w-4" /> Solicitar Correção
                           </Button>
-                          <Button 
-                            onClick={handleApprove} 
+                          <Button
+                            onClick={handleApprove}
                             disabled={validationErrors.length > 0}
                             className="bg-emerald-600 hover:bg-emerald-700 gap-2 shadow-glow-success"
                           >
@@ -669,9 +686,9 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
             </div>
           )}
         </ScrollArea>
-        
+
         <Separator />
-        
+
         <DialogFooter className="p-4 bg-muted/30">
           <Button variant="outline" onClick={onClose}>Fechar</Button>
         </DialogFooter>
