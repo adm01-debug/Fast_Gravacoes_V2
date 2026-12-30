@@ -6,9 +6,9 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 8 |
-| realtime (publication) | sim |
-| replica identity | full |
+| policies | 7 |
+| realtime (publication) | não |
+| replica identity | default |
 | vem de extensão | não |
 
 
@@ -60,16 +60,6 @@
 | USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
 | WITH CHECK |  |
 
-### `Staff can update other profiles`
-
-| campo | valor |
-|---|---|
-| comando | UPDATE |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `((( SELECT auth.uid() AS uid) <> id) AND (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) AND (NOT (EXISTS ( SELECT 1    FROM user_roles ur   WHERE ((ur.user_id = profiles.id) AND (ur.role = 'admin'::app_role))))))` |
-| WITH CHECK | `((( SELECT auth.uid() AS uid) <> id) AND (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) AND (NOT (EXISTS ( SELECT 1    FROM user_roles ur   WHERE ((ur.user_id = profiles.id) AND (ur.role = 'admin'::app_role))))))` |
-
 ### `Staff can view all profiles`
 
 | campo | valor |
@@ -77,7 +67,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `((id = ( SELECT auth.uid() AS uid)) OR is_staff())` |
+| USING | `((id = auth.uid()) OR is_staff())` |
 | WITH CHECK |  |
 
 ### `Users can insert own profile`
@@ -143,6 +133,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, SELECT, TRIGGER |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
