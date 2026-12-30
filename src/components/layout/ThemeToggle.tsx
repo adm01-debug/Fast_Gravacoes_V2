@@ -77,7 +77,12 @@ export function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <Button variant="ghost" size="icon" disabled aria-label="Carregando controle de tema">
+      <Button
+        variant="ghost"
+        size="icon"
+        disabled
+        aria-label="Carregando controle de tema"
+      >
         <span className="h-4 w-4" aria-hidden="true" />
       </Button>
     );

@@ -152,7 +152,12 @@ export function CalendarToolbar({
 
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" onClick={onShowOnboarding} aria-label="Ajuda e atalhos">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onShowOnboarding}
+              aria-label="Ajuda e atalhos"
+            >
               <HelpCircle className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
