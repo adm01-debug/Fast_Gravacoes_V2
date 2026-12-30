@@ -6,7 +6,7 @@ const mockSignInWithPassword = vi.fn();
 const mockSignOut = vi.fn();
 const mockGetSession = vi.fn();
 const mockGetUser = vi.fn();
-const mockOnAuthStateChange = vi.fn((..._args: unknown[]) => ({
+const mockOnAuthStateChange = vi.fn(() => ({
   data: { subscription: { unsubscribe: vi.fn() } },
 }));
 const mockRefreshSession = vi.fn();
@@ -126,6 +126,7 @@ describe('authLimiter', () => {
 
 // ── Validation — Zod schemas ───────────────────────────────
 
+import { z } from 'zod';
 import { safeParse, uuidSchema, paginationSchema, dateRangeSchema } from '@/lib/validation';
 
 describe('validation schemas', () => {

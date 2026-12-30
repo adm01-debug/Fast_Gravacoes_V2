@@ -2,10 +2,9 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/features/auth";
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
-import { createAppError, createMutationErrorHandler } from '@/lib/errorHandling';
+import { showErrorToast, createAppError, createMutationErrorHandler } from '@/lib/errorHandling';
 import { logger } from '@/lib/logger';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
-import { fetchAllRows } from '@/lib/fetchAllRows';
 
 const CONVERSATIONS_ERROR_CONTEXT = {
   conversations: { entity: 'technical_conversations', operation: 'fetch' },
@@ -42,18 +41,14 @@ export const useTechnicalConversations = () => {
       if (!user?.id) return [];
 
       try {
-        // A.5.4: lista sem pagina some a partir da 1000a conversa (max-rows
-        // do PostgREST), e a mais antiga e justamente a que some sem aviso.
-        const rows = await fetchAllRows<TechnicalConversation>((o, l) =>
-          supabase
-            .from('technical_conversations')
-            .select('*')
-            .eq('user_id', user.id)
-            .order('updated_at', { ascending: false })
-            .order('id', { ascending: false })
-            .range(o, o + l - 1),
-        );
-        return rows;
+        const { data, error } = await supabase
+          .from('technical_conversations')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('updated_at', { ascending: false });
+
+        if (error) throw error;
+        return data as TechnicalConversation[];
       } catch (error) {
         const appError = createAppError(error, CONVERSATIONS_ERROR_CONTEXT.conversations);
         throw error;
