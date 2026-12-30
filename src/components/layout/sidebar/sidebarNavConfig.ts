@@ -1,9 +1,9 @@
 import {
-  Calendar, CalendarDays, CalendarRange, LayoutGrid, List, AlertTriangle, Users, Home,
-  BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode,
+  Calendar, CalendarDays, CalendarRange, LayoutGrid, List, AlertTriangle, Settings, Users, Home,
+  BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode, RefreshCw,
   BookOpen, Palette, Download, Bell, ArrowRightLeft, Package, Activity,
   Trophy, BatteryCharging, FileText, Cog, TrendingUp, Cpu, UserCircle, ShieldCheck, Archive,
-  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield, ClipboardCheck, Settings
+  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield, ClipboardCheck
 } from 'lucide-react';
 import { NavGroup } from './NavGroupComponent';
 import { NavItem } from './NavButton';
@@ -61,6 +61,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { icon: Wrench, label: ROUTE_LABELS['/tpm'], href: '/tpm', allowedRoles: STAFF_ONLY },
       // A.4.62: tela do checklist autonomo aceita operador, ao contrario de /tpm.
+      { icon: ClipboardCheck, label: ROUTE_LABELS['/manutencao-autonoma'], href: '/manutencao-autonoma', allowedRoles: ALL_ROLES },
       { icon: ClipboardCheck, label: ROUTE_LABELS['/manutencao-autonoma'], href: '/manutencao-autonoma', allowedRoles: ALL_ROLES },
       { icon: Cpu, label: ROUTE_LABELS['/machines'], href: '/machines', allowedRoles: STAFF_ONLY },
       { icon: ArrowRightLeft, label: ROUTE_LABELS['/machines/compare'], href: '/machines/compare', allowedRoles: STAFF_ONLY },
@@ -124,6 +125,7 @@ export const adminNavItems: NavItem[] = [
   // Dispara milhares de chamadas reais à edge function webhook-handler (que não
   // tem modo de simulação), por isso fica restrito ao coordenador.
   { icon: FlaskConical, label: ROUTE_LABELS['/simulation'], href: '/simulation', allowedRoles: STAFF_ONLY },
+  { icon: RefreshCw, label: ROUTE_LABELS['/integrations/bitrix24'], href: '/integrations/bitrix24', allowedRoles: COORD_ONLY },
   { icon: Palette, label: ROUTE_LABELS['/design-system'], href: '/design-system', allowedRoles: ALL_ROLES },
   { icon: Download, label: ROUTE_LABELS['/install'], href: '/install', allowedRoles: ALL_ROLES },
 ];
@@ -151,15 +153,4 @@ export function itemDoMenuVisivel(
  */
 export function sidebarDeveRecolher(collapsed: boolean, isMobile: boolean, isTablet: boolean): boolean {
   return collapsed && !isMobile && !isTablet;
-}
-
-/**
- * A.18.93: o nome da tela estava em tres lugares — migalha e titulo da aba leem
- * `routeLabels.ts`, e o menu tinha o proprio texto. Resultado: `/kpis` dizia
- * "KPIs" na migalha e "KPIs e Ocupacao" no menu, e o mesmo valia para outras
- * telas. O menu passa a ler a fonte unica; `item.label` fica so como fallback
- * para rota ainda nao declarada em `ROUTE_LABELS`.
- */
-export function rotuloDoMenu(item: Pick<NavItem, 'href' | 'label'>): string {
-  return ROUTE_LABELS[item.href] ?? item.label;
 }
