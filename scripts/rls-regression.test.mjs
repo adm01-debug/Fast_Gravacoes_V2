@@ -52,6 +52,17 @@ test('sonda de auditoria: erro de rede nao passa como verde nem como falha do ga
   assert.equal(r.fatal, false);
 });
 
+// 42501 era lido como "inconclusivo" generico e derrubava o gate em toda PR
+// quando o chamador nao tinha papel de coordenacao. A funcao checa o papel de
+// proposito (rota /audit); nao e gatilho quebrado.
+test('sonda de auditoria: 42501 e falta de papel, nao gatilho quebrado', () => {
+  const r = classifyAuditTriggerProbe({ code: '42501', message: 'Access denied' });
+  assert.equal(r.ok, false);
+  assert.equal(r.fatal, false);
+  assert.equal(r.semPapel, true);
+  assert.doesNotMatch(r.reason, /42703/);
+});
+
 test('signInWithRetry: sucesso de primeira não espera nem repete', async () => {
   let calls = 0;
   const data = await signInWithRetry(async () => {

@@ -105,6 +105,13 @@ export function classifyAuditTriggerProbe(error) {
   if (ERROS_DE_TRIGGER.has(error.code)) {
     return { ok: false, fatal: true, reason: `${error.code}: ${error.message}` };
   }
+  // 42501 aqui não é gatilho quebrado: `verify_audit_chain` roda como
+  // SECURITY DEFINER e checa o papel do chamador (coordinator/manager) contra
+  // auth.uid(). Operador não tem o papel, então a função recusa antes de ler
+  // qualquer coisa — é o comportamento desenhado, não regressão.
+  if (error.code === '42501') {
+    return { ok: false, fatal: false, semPapel: true, reason: '42501: o chamador não tem papel de coordenação/gerência' };
+  }
   return { ok: false, fatal: false, reason: `codigo ${error.code ?? 'desconhecido'}: ${error.message}` };
 }
 
@@ -166,6 +173,45 @@ export async function signInWithRetry(signIn, { attempts = 6, delayMs = (n) => M
   return null;
 }
 
+/**
+ * Grava o veredito em public.rls_test_results, a tabela que o painel
+ * RlsTestResultsPanel (src/features/admin/components/security) le. Ate aqui
+ * nenhum codigo gravava nela e o painel aparecia sempre vazio (A.20.125).
+ *
+ * A policy de INSERT so existe para service_role (a de SELECT libera
+ * authenticated), por isso a gravacao usa SUPABASE_SERVICE_ROLE_KEY. Sem esse
+ * secret o gate de RLS continua valido - so nao alimenta o painel, e o motivo
+ * fica impresso em vez de virar falha silenciosa.
+ *
+ * Nunca derruba o gate: o veredito ja foi calculado e falhar aqui esconderia
+ * justamente a informacao que o painel existe para mostrar.
+ */
+async function recordResult({ testName, tableName, role, operation, passed, errorMessage }) {
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceRoleKey) {
+    console.log('# rls_test_results: gravacao pulada (sem SUPABASE_SERVICE_ROLE_KEY) - o painel de testes de RLS nao recebe esta execucao.');
+    return;
+  }
+  try {
+    const admin = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { error } = await admin.from('rls_test_results').insert({
+      test_name: testName,
+      table_name: tableName,
+      role,
+      operation,
+      passed,
+      error_message: errorMessage ?? null,
+    });
+    if (error) {
+      console.log(`# rls_test_results: nao gravou (${error.code}): ${error.message}`);
+    }
+  } catch (err) {
+    console.log(`# rls_test_results: nao gravou (${describe(err)})`);
+  }
+}
+
 async function main() {
   const foreignUserId = assertValidUuid(FOREIGN_USER_ID);
 
@@ -194,8 +240,32 @@ async function main() {
   // PostgREST respondia PGRST203 ("could not choose the best candidate") sem
   // passar nenhuma delas. Mandar `_limit` escolhe a assinatura com parametro,
   // que e a que recebe o GRANT da migration de correcao dos gatilhos.
-  const { error: auditProbeError } = await supabase.rpc('verify_audit_chain', { _limit: 1000 });
-  const auditProbe = classifyAuditTriggerProbe(auditProbeError);
+  //
+  // A funcao e SECURITY DEFINER e exige papel de coordinator/manager (a rota
+  // /audit, unico consumidor, tambem e restrita a esses papeis). O operador
+  // E2E autentica justamente para provar que a RLS o barra — ele nao serve
+  // como chamador desta sonda. Por isso ela roda com
+  // `RLS_AUDITOR_EMAIL`/`RLS_AUDITOR_PASSWORD` quando esses secrets existem;
+  // sem eles a sonda e declarada como nao executada, nunca como verde.
+  const auditorEmail = process.env.RLS_AUDITOR_EMAIL;
+  const auditorPassword = process.env.RLS_AUDITOR_PASSWORD;
+  let auditProbe = { ok: true, skipped: true };
+  if (auditorEmail && auditorPassword) {
+    const auditor = createClient(supabaseUrl, supabaseKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const auditorAuth = await signInWithRetry(() => auditor.auth.signInWithPassword({
+      email: auditorEmail,
+      password: auditorPassword,
+    }));
+    if (!auditorAuth) {
+      console.error('\n# RLS regression: inconclusivo — o auditor configurado em RLS_AUDITOR_EMAIL não autenticou.');
+      process.exit(1);
+    }
+    const { error: auditProbeError } = await auditor.rpc('verify_audit_chain', { _limit: 1000 });
+    auditProbe = classifyAuditTriggerProbe(auditProbeError);
+    await auditor.auth.signOut({ scope: 'local' });
+  }
   if (!auditProbe.ok) {
     if (auditProbe.fatal) {
       console.error(`\n# ❌ Auditoria de OS: FALHOU — funcao de trigger quebrada (${auditProbe.reason}).`);
@@ -207,6 +277,11 @@ async function main() {
     console.error('# Erro de rede ou de schema cache nao prova que os gatilhos estao bons; o gate falha fechado.');
     await supabase.auth.signOut({ scope: 'local' });
     process.exit(1);
+  }
+  if (auditProbe.skipped) {
+    console.log('# Auditoria de OS: sonda nao executada (sem RLS_AUDITOR_EMAIL/RLS_AUDITOR_PASSWORD nos secrets). A RLS de technical_conversations segue verificada abaixo.');
+  } else {
+    console.log('✅ Auditoria de OS: verify_audit_chain respondeu sem erro de gatilho.');
   }
 
   const { error: insertError } = await supabase.from('technical_conversations').insert({
@@ -220,6 +295,14 @@ async function main() {
   if (!insertError) {
     console.error('\n# ❌ RLS regression: FALHOU — operador conseguiu inserir technical_conversations em nome de outro usuário.');
     console.error('# A policy "Users can create their own conversations" (technical_conversations, INSERT) não está mais restringindo user_id.');
+    await recordResult({
+      testName: 'technical_conversations insert em nome de outro usuario',
+      tableName: 'technical_conversations',
+      role: 'authenticated',
+      operation: 'INSERT',
+      passed: false,
+      errorMessage: 'INSERT aceito: a policy deixou de restringir user_id',
+    });
     process.exit(1);
   }
 
@@ -230,6 +313,15 @@ async function main() {
   }
 
   console.log('✅ RLS regression: technical_conversations INSERT corretamente rejeitado para user_id de outro usuário (42501).');
+
+  await recordResult({
+    testName: 'technical_conversations insert em nome de outro usuario',
+    tableName: 'technical_conversations',
+    role: 'authenticated',
+    operation: 'INSERT',
+    passed: true,
+    errorMessage: insertError.message,
+  });
 }
 
 // Só executa quando chamado direto — importar o módulo (p.ex. para testar

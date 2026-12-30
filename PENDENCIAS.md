@@ -4,9 +4,11 @@
 
 Papéis `operator` + `coordinator` ativos (DB Admin `apply`, run
 40581585129), fator TOTP `verified` (run 40595010266) e baseline do
-snapshot da sidebar atualizado no PR #110 (mergeado). CI da main verde
-incluindo E2E (run 40669038502) e Deploy verde (run 40669038548).
-Nenhuma ação pendente.
+snapshot da sidebar atualizado no PR #110 (mergeado). Na época, CI da main
+verde incluindo E2E (run 40669038502) e Deploy verde (run 40669038548).
+Hoje o E2E é advisory: não entra no `needs` do `Quality Gate ✅` (ver
+`.github/workflows/ci.yml`, comentário do job `quality-gate`, #473) e
+aparece como check próprio. Nenhuma ação pendente.
 
 ## 1. Secrets E2E (GitHub Actions) — RESOLVIDO ✅
 
@@ -19,15 +21,15 @@ RELATORIO_CI). `E2E_OPERATOR_EMAIL`/`E2E_OPERATOR_PASSWORD` são opcionais
 para o Playwright, mas exigidos pelo job RLS Regression — como esse job está
 verde na main, já existem também. Nenhuma ação pendente.
 
-## 2. Bitrix OAuth callback vs. gateway JWT
+## 2. Bitrix OAuth callback vs. gateway JWT — RESOLVIDO ✅
 
-`supabase/config.toml` tem `verify_jwt = true` para `bitrix24-sync`. O
-redirect do OAuth (`action=oauth-callback`) chega do navegador do Bitrix sem
-Bearer JWT → o gateway responde 401 antes do handler. Para o fluxo OAuth
-funcionar de ponta a ponta é preciso `verify_jwt = false` nessa function — mas
-o config.toml exige validação contra o projeto canônico antes de mudar gateway.
-O handler já se protege (cada action exige a própria credencial), então a
-mudança é segura; falta a validação formal no projeto canônico.
+`supabase/config.toml` já tem `[functions.bitrix24-sync]` com
+`verify_jwt = false` (#114), e o projeto canônico confirma: `bitrix24-sync`
+ACTIVE com verify_jwt = não (`docs/contexto/supabase/edge-functions.md`, branch
+`contexto`). O handler se protege por action (webhook com
+`BITRIX24_WEBHOOK_SECRET`, oauth-* com credenciais próprias, push/sync com auth
+interna). Nenhuma ação técnica pendente; o destino da integração com o
+Bitrix24 segue como decisão do dono (etapa 017 de `docs/qa/05-PROGRESSO.md`).
 
 ## 3. Rate-limit do ghcr.io nos runners do GitHub
 
@@ -42,7 +44,10 @@ dump via `supabase db dump` (usa imagem `supabase/postgres`).
 
 7 agentes auditaram cada doc de plano contra a main — 547 itens: 202
 implementados, 160 parciais, 171 pendentes, 14 N/A. Detalhe completo em
-`docs/estado/BALANCO-DOCS-2026-10-28.md`. Resumo do que falta:
+`docs/estado/BALANCO-DOCS-2026-10-28.md`. **Reverificado em 10/12/2026**: 19 dos 20 itens da
+lista abaixo já estavam implementados na `main` — ver `docs/estado/REVERIFICACAO-2026-12-10.md`
+(`arquivo:linha` por item). Antes de abrir tarefa para algo desta lista, confira lá primeiro.
+Resumo original de 28/10:
 
 - **Só o Joaquim resolve**: rotação de credenciais antigas
   (service-role, DB password, Bitrix/Resend/Twilio), PITR/restore
