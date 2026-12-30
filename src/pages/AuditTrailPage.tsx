@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useTabDefault } from '@/hooks/use-tab-default';
 import { useUrlState } from '@/hooks/useUrlState';
 import { ShieldCheckIcon, LayoutDashboard, History, AlertTriangle, UserCheck, Fingerprint, Lock, Upload, Archive } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -24,7 +25,6 @@ import { clickableProps } from '@/lib/a11y';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import type { AuditFilters as AuditFiltersType } from '@/lib/schemas/auditLog';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { useTabParam } from '@/hooks/use-tab-param';
 
 interface EntidadeSelecionada {
   entityType: string;
@@ -32,12 +32,9 @@ interface EntidadeSelecionada {
   label: string;
 }
 
-
-// A.18.46 onda 2: a aba aberta mora em ?tab= para o link compartilhado abrir direto nela.
-type AbasTrilha = 'log' | '360' | 'import' | 'arquivadas';
-const ABAS_ABASTRILHA: readonly AbasTrilha[] = ['log','360','import','arquivadas'];
-
 export default function AuditTrailPage() {
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
+  const { propriedadesAbas } = useTabDefault('log', ['log', '360', 'import', 'arquivadas']);
   usePageTitle('Auditoria');
   // A.18.49: filtros da auditoria na URL (?entidade=&acao=&de=&ate=).
   const [entityTypeUrl, setEntityTypeUrl] = useUrlState('entidade');
@@ -69,8 +66,6 @@ export default function AuditTrailPage() {
   const { isManager, isAdmin } = useRBAC({ enabled: false });
   const podeVerArquivadas = isManager || isAdmin;
 
-  const [abaDaUrl, setAbaDaUrl] = useTabParam<AbasTrilha>('log', ABAS_ABASTRILHA);
-
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-8 animate-fade-in">
@@ -99,7 +94,7 @@ export default function AuditTrailPage() {
           </div>
         </header>
 
-        <Tabs value={abaDaUrl} onValueChange={(v) => setAbaDaUrl(v as AbasTrilha)} className="space-y-6">
+        <Tabs {...propriedadesAbas} className="space-y-6">
           <TabsList className="bg-muted/50 p-1">
             <TabsTrigger value="log" className="gap-2">
               <History className="h-4 w-4" />

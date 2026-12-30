@@ -62,6 +62,7 @@ const SHIFT_LABELS: Record<string, string> = {
 export default function ShiftHandoverPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  // A.18.46 (onda 2): a aba aberta mora em ?tab=.
   const [activeTab, setActiveTab] = useTabParam<'current' | 'history'>('current', ['current', 'history'] as const);
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [selectedMachine, setSelectedMachine] = useState<string>('all');
@@ -143,7 +144,7 @@ export default function ShiftHandoverPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="icon" onClick={() => refetch()}>
+          <Button variant="outline" size="icon" onClick={() => refetch()} aria-label="Atualizar">
             <RefreshCw className="h-4 w-4" />
           </Button>
           <Button onClick={() => setShowCreateModal(true)} className="shadow-glow-primary active:scale-95 transition-all">

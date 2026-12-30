@@ -2,6 +2,7 @@ import { sanitizeCsvCell } from '@/lib/csvSafety';
 import { formatDateOnly } from '@/lib/dateUtils';
 import { formatarNumero } from '@/lib/format';
 import { useState, useMemo } from 'react';
+import { useTabDefault } from '@/hooks/use-tab-default';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePackagingQueue } from '@/features/packaging/hooks/usePackagingQueue';
 import { usePackagingSettings, computeSla } from '@/features/packaging/hooks/usePackagingSettings';
@@ -33,15 +34,11 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
 import { packagingService, PACKAGING_QUEUE_LIMIT } from '@/features/packaging/services/packagingService';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { useTabParam } from '@/hooks/use-tab-param';
-
-// A.18.46 onda 2: a aba aberta mora em ?tab= para o link compartilhado abrir direto nela.
-type AbasEmpacotamento = 'pending' | 'in-progress' | 'triage' | 'done' | 'quality' | 'settings';
-const ABAS_ABASEMPACOTAMENTO: readonly AbasEmpacotamento[] = ['pending','in-progress','triage','done','quality','settings'];
 
 export default function PackagingDashboard() {
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
+  const { propriedadesAbas } = useTabDefault('pending', ['pending', 'in-progress', 'triage', 'done', 'quality', 'settings']);
   usePageTitle("Manuseio e Embalagem — Fast Gravações", { "description": "Fila do setor de manuseio e embalagem: triagem de defeitos, registro de embalagem e liberação para expedição." });
-  const [abaDaUrl, setAbaDaUrl] = useTabParam<AbasEmpacotamento>('pending', ABAS_ABASEMPACOTAMENTO);
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [overdueOnly, setOverdueOnly] = useLocalStorage<boolean>('packaging.filter.overdueOnly', false);
   const [mineOnly, setMineOnly] = useLocalStorage<boolean>('packaging.filter.mineOnly', false);
@@ -219,8 +216,7 @@ export default function PackagingDashboard() {
                 'task_id','pedido','cliente','produto','status','recebidas',
                 'atribuido_a','criado_em','iniciado_em','horas_decorridas','sla_horas','atraso_horas'
               ];
-              
-const escape = (v: unknown) => {
+              const escape = (v: unknown) => {
                 const s = v === null || v === undefined ? '' : String(v);
                 return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
               };
@@ -285,7 +281,7 @@ const escape = (v: unknown) => {
         <PackagingStatsCards tasks={allTasks ?? []} />
         <PackagingSlaAlerts tasks={allTasks ?? []} onOpen={setOpenTaskId} />
 
-        <Tabs value={abaDaUrl} onValueChange={(v) => setAbaDaUrl(v as AbasEmpacotamento)}>
+        <Tabs {...propriedadesAbas}>
           <TabsList className="grid grid-cols-2 md:grid-cols-6 w-full">
             <TabsTrigger value="pending">Fila ({grouped.pending.length})</TabsTrigger>
             <TabsTrigger value="in-progress">Em andamento ({grouped.inProgress.length})</TabsTrigger>
@@ -421,5 +417,3 @@ const escape = (v: unknown) => {
     </MainLayout>
   );
 }
-
-

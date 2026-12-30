@@ -119,11 +119,10 @@ const WIDGET_COMPONENTS: Record<string, WidgetComponentConfig> = {
 // Widgets that operators should NOT see (coordinator/manager only)
 const COORDINATOR_ONLY_WIDGETS = ['sequencing', 'loadbalancing', 'bottleneck', 'conflicts'];
 
-
-
-// A.18.46 onda 2: a aba aberta mora em ?tab= para o link compartilhado abrir direto nela.
+// A.18.46 (onda 2): as abas validas do painel, para validar o ?tab= da URL.
 type AbasDoPainel = 'overview' | 'efficiency' | 'timeline' | 'machines' | 'intelligence' | 'team' | 'chat' | 'jobs';
-const ABAS_ABASDOPAINEL: readonly AbasDoPainel[] = ['overview','efficiency','timeline','machines','intelligence','team','chat','jobs'];
+const ABAS_DO_PAINEL: readonly AbasDoPainel[] = ['overview', 'efficiency', 'timeline', 'machines', 'intelligence', 'team', 'chat', 'jobs'];
+
 const Index = () => {
   usePageTitle("Dashboard | FAST GRAVAÇÕES", { "description": "Painel de controle principal do sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO.", "og:title": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO", "og:description": "QUALIDADE + VELOCIDADE", "og:type": "website" });
   const { t } = useTranslation();
@@ -212,7 +211,8 @@ const Index = () => {
   const navigate = useNavigate();
 
   // State for active tab
-  const [activeTab, setActiveTab] = useTabParam<AbasDoPainel>('overview', ABAS_ABASDOPAINEL);
+  // A.18.46 (onda 2): a aba aberta mora em ?tab=.
+  const [activeTab, setActiveTab] = useTabParam<AbasDoPainel>('overview', ABAS_DO_PAINEL);
 
   return (
     <MainLayout>
