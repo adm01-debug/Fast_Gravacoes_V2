@@ -1,13 +1,10 @@
-/* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { useState, useRef, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
-import { useDebounce } from '@/hooks/useDebounce';
 import { useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
+import { Helmet } from 'react-helmet';
 import { format, differenceInDays } from 'date-fns';
-import { parseDateOnly } from '@/lib/dateUtils';
 import {
   Package, Search, Plus, Eye, GitBranch, AlertTriangle,
   FileText, Command, QrCode, Download, CheckSquare,
@@ -34,8 +31,8 @@ import {
 } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Progress } from '@/components/ui/progress';
-import { useProductionLots, useTraceabilityMutations, ProductionLot } from '@/features/inventory';
-import { useJobs } from '@/features/jobs';
+import { useProductionLots, useTraceabilityMutations, ProductionLot } from '@/hooks/useTraceability';
+import { useJobs } from '@/hooks/useJobs';
 import LotDetailsModal from '@/components/traceability/LotDetailsModal';
 import LotGenealogyView from '@/components/traceability/LotGenealogyView';
 import { TraceabilityStatsCards } from '@/components/traceability/TraceabilityStatsCards';
@@ -94,15 +91,13 @@ export default function TraceabilityPage() {
   const { data: jobs } = useJobs();
   const { createLot, updateLot } = useTraceabilityMutations();
 
-  const debouncedSearchTerm = useDebounce(searchTerm, 300);
-
-  const fuseSearchedLots = useFuseSearch(lots || [], debouncedSearchTerm, {
+  const fuseSearchedLots = useFuseSearch(lots || [], searchTerm, {
     keys: ['lot_number', 'product_name'],
     threshold: 0.3,
   });
 
   const filteredAndSortedLots = useMemo(() => {
-    const result = fuseSearchedLots.filter(lot => {
+    let result = fuseSearchedLots.filter(lot => {
       if (statusFilter !== 'all' && lot.status !== statusFilter) return false;
       if (dateFrom && lot.production_date < dateFrom) return false;
       if (dateTo && lot.production_date > dateTo) return false;
@@ -158,7 +153,7 @@ export default function TraceabilityPage() {
     });
   };
 
-  const processBulkStatusUpdate = useCallback((validLots: ProductionLot[], newStatus: string, reason?: string) => {
+  const processBulkStatusUpdate = (validLots: ProductionLot[], newStatus: string, reason?: string) => {
     validLots.forEach(lot => {
       updateLot.mutate({
         id: lot.id,
@@ -168,7 +163,7 @@ export default function TraceabilityPage() {
     });
     toast.success(`${validLots.length} lote(s) atualizados para ${STATUS_CONFIG[newStatus]?.label || newStatus}`);
     setSelectedIds(new Set());
-  }, [updateLot]);
+  };
 
   const handleBulkStatusChange = useCallback((newStatus: string) => {
     const validLots = filteredAndSortedLots.filter(l =>
@@ -184,16 +179,15 @@ export default function TraceabilityPage() {
     } else {
       processBulkStatusUpdate(validLots, newStatus);
     }
-  }, [filteredAndSortedLots, selectedIds, processBulkStatusUpdate]);
-
+  }, [filteredAndSortedLots, selectedIds]);
 
   const handleExportCSV = () => {
     const headers = ['Lote', 'Produto', 'Quantidade', 'Produzido', 'Status', 'Data Produção', 'Validade', 'Job'];
     const rows = filteredAndSortedLots.map(l => [
       l.lot_number, l.product_name, l.quantity, l.produced_quantity,
       STATUS_CONFIG[l.status]?.label || l.status,
-      format(parseDateOnly(l.production_date) ?? new Date(), 'dd/MM/yyyy'),
-      l.expiration_date ? format(parseDateOnly(l.expiration_date) ?? new Date(), 'dd/MM/yyyy') : '',
+      format(new Date(l.production_date), 'dd/MM/yyyy'),
+      l.expiration_date ? format(new Date(l.expiration_date), 'dd/MM/yyyy') : '',
       l.job?.order_number || ''
     ]);
     const csv = [headers, ...rows].map(r => r.join(';')).join('\n');
@@ -209,10 +203,10 @@ export default function TraceabilityPage() {
 
   const getExpirationBadge = (lot: ProductionLot) => {
     if (!lot.expiration_date || lot.status !== 'active') return null;
-    const daysLeft = differenceInDays(parseDateOnly(lot.expiration_date) ?? new Date(), new Date());
-    if (daysLeft < 0) return <Badge variant="destructive" className="text-[11px]">Expirado</Badge>;
-    if (daysLeft <= 3) return <Badge variant="destructive" className="text-[11px] motion-safe:animate-pulse">⚠ {daysLeft}d</Badge>;
-    if (daysLeft <= 7) return <Badge variant="outline" className="text-[11px] text-warning border-warning/40 bg-warning/10">⏰ {daysLeft}d</Badge>;
+    const daysLeft = differenceInDays(new Date(lot.expiration_date), new Date());
+    if (daysLeft < 0) return <Badge variant="destructive" className="text-[10px]">Expirado</Badge>;
+    if (daysLeft <= 3) return <Badge variant="destructive" className="text-[10px] animate-pulse">⚠ {daysLeft}d</Badge>;
+    if (daysLeft <= 7) return <Badge variant="outline" className="text-[10px] text-orange-500 border-orange-500/30">⏰ {daysLeft}d</Badge>;
     return null;
   };
 
@@ -244,7 +238,7 @@ export default function TraceabilityPage() {
   return (
     <MainLayout>
       <Helmet>
-        <title>Rastreabilidade | Qualidade + Velocidade</title>
+        <title>Rastreabilidade | Sistema de Produção</title>
       </Helmet>
 
       <div className="space-y-6 pb-20">
@@ -266,13 +260,13 @@ export default function TraceabilityPage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-3">
+              <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-3">
                 <Package className="h-8 w-8 text-primary animate-float" />
-                Hyper-Traceability Ultra
+                Hyper-Traceability 13/10
               </h1>
               <FavoriteButton path="/traceability" name="Rastreabilidade" />
             </div>
-            <p className="text-muted-foreground text-xs uppercase tracking-tighter">Genealogia Profunda, Monitoramento Blockchain e Compliance FDA/GAMP5</p>
+            <p className="text-muted-foreground">Genealogia Forward/Backward e Monitoramento Blockchain</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <VoiceButton />
@@ -315,7 +309,7 @@ export default function TraceabilityPage() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>Quantidade *</Label>
-                      <Input type="number" value={newLot.quantity} onChange={(e) => setNewLot(prev => ({ ...prev, quantity: parseInt(e.target.value, 10) || 0 }))} />
+                      <Input type="number" value={newLot.quantity} onChange={(e) => setNewLot(prev => ({ ...prev, quantity: parseInt(e.target.value) || 0 }))} />
                     </div>
                     <div className="space-y-2">
                       <Label>Data de Produção</Label>
@@ -356,13 +350,13 @@ export default function TraceabilityPage() {
         <AnimatePresence>
           {selectedIds.size > 0 && (
             <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 50 }}
-              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-card/80 border border-primary/20 shadow-2xl rounded-full px-6 py-3 flex items-center gap-6 backdrop-blur-xl">
+              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-card border border-primary/20 shadow-2xl rounded-full px-6 py-3 flex items-center gap-6 glass-card">
                <div className="flex items-center gap-2 pr-6 border-r border-border">
                   <CheckSquare className="h-5 w-5 text-primary" />
                   <span className="font-bold text-sm">{selectedIds.size} selecionados</span>
                </div>
                <div className="flex items-center gap-2">
-                 <Button size="sm" variant="outline" className="border-success/20 text-success hover:bg-success" onClick={() => handleBulkStatusChange('active')}>Liberar</Button>
+                 <Button size="sm" variant="outline" className="border-emerald-500/20 text-emerald-600 hover:bg-emerald-50" onClick={() => handleBulkStatusChange('active')}>Liberar</Button>
                  <Button size="sm" variant="outline" className="border-warning/20 text-warning hover:bg-warning/10" onClick={() => handleBulkStatusChange('quarantine')}>Quarentena</Button>
                  <Button size="sm" variant="outline" className="border-destructive/20 text-destructive hover:bg-destructive/10" onClick={() => handleBulkStatusChange('blocked')}>Bloquear</Button>
                  <Button size="sm" variant="ghost" onClick={() => setSelectedIds(new Set())}><X className="h-4 w-4" /></Button>
@@ -371,14 +365,14 @@ export default function TraceabilityPage() {
           )}
         </AnimatePresence>
 
-        <Card className="bg-card/40 backdrop-blur-xl border-border/50 overflow-hidden">
-          <CardHeader className="bg-muted/30 border-b border-border/50">
+        <Card className="glass-card border-border/50 overflow-hidden">
+          <CardHeader className="bg-muted/10 border-b border-border/50">
             <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
               <div>
                 <CardTitle className="text-xl flex items-center gap-2">
-                   <FileText className="h-5 w-5 text-primary" /> Orquestração de Lotes (Audit Trail Blockchain)
+                   <FileText className="h-5 w-5 text-primary" /> Orquestração de Lotes
                 </CardTitle>
-                <CardDescription className="font-mono text-[10px] uppercase tracking-widest">{filteredAndSortedLots.length} registros auditáveis com integridade verificada</CardDescription>
+                <CardDescription>{filteredAndSortedLots.length} registros auditáveis</CardDescription>
               </div>
               <div className="flex flex-wrap gap-2">
                 <div className="relative">
@@ -461,15 +455,7 @@ export default function TraceabilityPage() {
   );
 }
 
-interface SortableHeadProps {
-  label: string;
-  field: SortField;
-  current: SortField;
-  dir: SortDir;
-  onSort: (field: SortField) => void;
-}
-
-function SortableHead({ label, field, current, dir, onSort }: SortableHeadProps) {
+function SortableHead({ label, field, current, dir, onSort }: any) {
   return (
     <TableHead>
       <Button variant="ghost" size="sm" className="h-auto p-0 font-black uppercase text-[10px] tracking-widest hover:bg-transparent" onClick={() => onSort(field)}>
