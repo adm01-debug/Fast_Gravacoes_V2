@@ -28,6 +28,9 @@ export interface PackagingTaskWithJob extends PackagingTask {
     client: string | null;
     product: string | null;
     quantity: number | null;
+    // Status da OS: a tarefa so sabe que a espera veio do cancelamento olhando aqui.
+    status: string | null;
+    cancel_reason: string | null;
     technique_id: string | null;
     techniques?: { name: string; short_name: string } | null;
   } | null;
@@ -58,8 +61,12 @@ export const packagingService = {
   async listTasks(filter?: { status?: PackagingTaskStatus | PackagingTaskStatus[] }): Promise<PackagingTaskWithJob[]> {
     let query = supabase
       .from('packaging_tasks')
-      .select('*, jobs:job_id (id, order_number, client, product, quantity, technique_id, techniques:technique_id (name, short_name))')
-      .order('created_at', { ascending: false });
+      .select('*, jobs:job_id (id, order_number, client, product, quantity, status, cancel_reason, technique_id, techniques:technique_id (name, short_name))')
+      // E401: fila e trabalho, nao mural. A tarefa que chegou primeiro tem de sair
+      // primeiro; com a mais nova no topo, a antiga envelhecia e estourava o SLA
+      // sem ninguem ver. O desempate por `id` deixa a ordem estavel entre consultas.
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true });
 
     if (filter?.status) {
       if (Array.isArray(filter.status)) {
@@ -88,7 +95,7 @@ export const packagingService = {
   async getTask(id: string): Promise<PackagingTaskWithJob | null> {
     const { data, error } = await supabase
       .from('packaging_tasks')
-      .select('*, jobs:job_id (id, order_number, client, product, quantity, technique_id, techniques:technique_id (name, short_name))')
+      .select('*, jobs:job_id (id, order_number, client, product, quantity, status, cancel_reason, technique_id, techniques:technique_id (name, short_name))')
       .eq('id', id)
       .maybeSingle();
     if (error) {

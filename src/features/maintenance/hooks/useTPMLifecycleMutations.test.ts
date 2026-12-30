@@ -7,6 +7,7 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.f
 vi.mock('@/lib/errorHandling', () => ({ showErrorToast: vi.fn() }));
 
 const chamadas: Array<{ tabela: string; patch?: Record<string, unknown>; filtros: Array<[string, string, unknown]> }> = [];
+const rpcChamadas: Array<{ fn: string; params: Record<string, unknown> }> = [];
 let linhaDevolvida: { id: string } | null = { id: 'sched-1' };
 let linhasDevolvidas: Array<{ id: string }> | null = null;
 
@@ -35,8 +36,20 @@ vi.mock('@/integrations/supabase/client', () => ({
         return cadeia;
       },
       insert: () => Promise.resolve({ error: null }),
+      select: () => {
+        const cadeia: Record<string, unknown> = {
+          eq: () => cadeia,
+          maybeSingle: () => Promise.resolve({ data: linhaDevolvida, error: null }),
+          then: (resolve: (v: { data: unknown; error: null }) => void) =>
+            resolve({ data: linhasDevolvidas ?? [], error: null }),
+        };
+        return cadeia;
+      },
     }),
-    rpc: () => Promise.resolve({ data: null, error: null }),
+    rpc: (fn: string, params: Record<string, unknown>) => {
+      rpcChamadas.push({ fn, params });
+      return Promise.resolve({ data: null, error: null });
+    },
   },
 }));
 
@@ -186,5 +199,42 @@ describe('cancelExecution (F-6)', () => {
 
     await expect(result.current.cancelExecution.mutateAsync({ record_id: 'rec-1', reason: 'duplicidade' }))
       .rejects.toThrow(/não está em andamento/i);
+  });
+});
+
+describe('completeMaintenance (A.4.114)', () => {
+  const checklist = [{ item: 'acabamento', status: 'pass' as const }];
+
+  beforeEach(() => {
+    chamadas.length = 0;
+    rpcChamadas.length = 0;
+    linhaDevolvida = { id: 'rec-1' };
+    linhasDevolvidas = null;
+  });
+
+  it('envia o checklist de qualidade no payload da RPC atomica', async () => {
+    const { result } = render();
+
+    await result.current.completeMaintenance.mutateAsync({
+      record_id: 'rec-1',
+      quality_responses: checklist,
+    });
+    await waitFor(() => expect(result.current.completeMaintenance.isSuccess).toBe(true));
+
+    const rpc = rpcChamadas.find((c) => c.fn === 'complete_maintenance_record');
+    expect(rpc).toBeDefined();
+    expect((rpc!.params.payload as { update: Record<string, unknown> }).update.quality_responses).toEqual(checklist);
+  });
+
+  it('omite a chave quando o checklist nao veio, para a RPC nao zerar a coluna', async () => {
+    const { result } = render();
+
+    await result.current.completeMaintenance.mutateAsync({ record_id: 'rec-1' });
+    await waitFor(() => expect(result.current.completeMaintenance.isSuccess).toBe(true));
+
+    const rpc = rpcChamadas.find((c) => c.fn === 'complete_maintenance_record');
+    expect((rpc!.params.payload as { update: Record<string, unknown> }).update).not.toHaveProperty(
+      'quality_responses',
+    );
   });
 });
