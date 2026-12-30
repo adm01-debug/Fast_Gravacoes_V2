@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
-import { traduzirErroParaUsuario } from '@/lib/errorHandling';
+import { createAppError } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 import { operatingWindowMinutes } from '@/lib/businessHours';
 import { useBusinessConfig } from '@/features/admin';
@@ -86,7 +86,8 @@ export function useMTBFMTTR(periodDays: number = 90) {
         if (error) throw error;
         return data as MaintenanceRecord[];
       } catch (error) {
-        throw traduzirErroParaUsuario(error, MTBF_ERROR_CONTEXT.records);
+        const appError = createAppError(error, MTBF_ERROR_CONTEXT.records);
+        throw error;
       }
     },
     staleTime: STALE_TIMES.STATIC,
@@ -111,7 +112,8 @@ export function useMTBFMTTR(periodDays: number = 90) {
         if (error) throw error;
         return data;
       } catch (error) {
-        throw traduzirErroParaUsuario(error, MTBF_ERROR_CONTEXT.machines);
+        const appError = createAppError(error, MTBF_ERROR_CONTEXT.machines);
+        throw error;
       }
     },
     staleTime: STALE_TIMES.STATIC,

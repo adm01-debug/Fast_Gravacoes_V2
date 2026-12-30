@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FileSpreadsheet, FileText, Search, Filter, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Job } from "@/types/job";
 
@@ -33,6 +34,7 @@ interface DrillDownDialogProps {
 }
 
 export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: DrillDownDialogProps) {
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -111,7 +113,7 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
 
         <div className="mt-4">
           <ScrollArea className="h-[500px] pr-4">
-            <Table caption="Detalhamento das ordens">
+            <Table>
               <TableHeader className="sticky top-0 bg-black/95 z-10">
                 <TableRow className="border-white/20 hover:bg-transparent">
                   <TableHead className="text-primary text-xs uppercase font-bold w-[120px]">OS</TableHead>
