@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { navGroups, adminNavItems, sidebarDeveRecolher } from './sidebarNavConfig';
+import { navGroups, adminNavItems, sidebarDeveRecolher, itemDoMenuVisivel, rotuloDoMenu } from './sidebarNavConfig';
+import { ROUTE_LABELS } from '@/lib/routeLabels';
 
 // Etapa 099 / NAV-03: tela registrada no roteador precisa de porta de entrada
 // na interface. O teste lê o roteador de verdade para não depender de uma
@@ -55,5 +56,46 @@ describe('sidebarDeveRecolher', () => {
 
   it('no mobile nunca recolhe', () => {
     expect(sidebarDeveRecolher(true, true, false)).toBe(false);
+  });
+});
+
+describe('itemDoMenuVisivel (A.17.38)', () => {
+  const energial = navGroups
+    .flatMap((g) => g.items)
+    .find((i) => i.href === '/energy')!;
+
+  it('esconde a tela quando a feature flag esta desligada', () => {
+    expect(itemDoMenuVisivel(energial, 'admin', (f) => (f === 'energyDashboard' ? false : true))).toBe(false);
+  });
+
+  it('mostra a tela quando a flag esta ligada ou nem existe na tabela', () => {
+    expect(itemDoMenuVisivel(energial, 'admin', (_f, padrao) => padrao ?? false)).toBe(true);
+  });
+
+  it('papel sem permissao continua escondido mesmo com a flag ligada', () => {
+    expect(itemDoMenuVisivel(energial, 'operator', () => true)).toBe(false);
+  });
+});
+
+// A.18.93: menu, migalha e titulo da aba precisam dizer o mesmo nome para a
+// mesma tela; antes o menu mantinha o proprio texto ('KPIs e Ocupacao' contra
+// 'KPIs' na migalha).
+describe('rotuloDoMenu (A.18.93)', () => {
+  const itens = navGroups.flatMap((g) => g.items);
+
+  it('o menu usa o mesmo nome da migalha e do titulo da aba', () => {
+    const divergentes = itens
+      .filter((i) => ROUTE_LABELS[i.href] && rotuloDoMenu(i) !== ROUTE_LABELS[i.href])
+      .map((i) => `${i.href}: menu "${rotuloDoMenu(i)}" vs routeLabels "${ROUTE_LABELS[i.href]}"`);
+    expect(divergentes).toEqual([]);
+  });
+
+  it('a tela de KPIs passa a se chamar igual em todo lugar', () => {
+    const kpis = itens.find((i) => i.href === '/kpis')!;
+    expect(rotuloDoMenu(kpis)).toBe('KPIs');
+  });
+
+  it('rota fora de ROUTE_LABELS conserva o rotulo declarado no menu', () => {
+    expect(rotuloDoMenu({ href: '/rota-inexistente', label: 'Tela Nova' })).toBe('Tela Nova');
   });
 });

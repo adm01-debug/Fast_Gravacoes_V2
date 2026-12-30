@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calculator, Info, HelpCircle } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { MachineOEE } from '@/features/production';
 import { cn } from '@/lib/utils';
 
@@ -28,16 +28,14 @@ export const OEECalculationAudit = memo(function OEECalculationAudit({ machine, 
       <div className="flex items-center justify-between">
         <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-1">
           {label}
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger>
-                <HelpCircle className="h-3 w-3" />
-              </TooltipTrigger>
-              <TooltipContent className="max-w-[200px] text-[10px]">
-                {info}
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger>
+              <HelpCircle className="h-3 w-3" />
+            </TooltipTrigger>
+            <TooltipContent className="max-w-[200px] text-[10px]">
+              {info}
+            </TooltipContent>
+          </Tooltip>
         </span>
         <span className="text-sm font-bold font-mono" style={{ color: result >= 85 ? 'hsl(var(--success))' : 'inherit' }}>
           {result.toFixed(1)}{unit}
