@@ -21,6 +21,8 @@ import { Image } from "https://deno.land/x/imagescript@1.3.0/mod.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, jsonError } from "../_shared/auth.ts";
+import { camposDeZod, respostaDeContratoInvalido } from "../_shared/contractError.ts";
+import { imageOptimizerQuerySchema } from "../_shared/validation.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
