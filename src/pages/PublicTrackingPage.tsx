@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
-import { trackingLimiter } from '@/lib/rateLimiter';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -16,20 +15,22 @@ import {
   AlertTriangle,
   ShieldCheck,
   Calendar,
-  Hash,
-    XCircle
+  Hash
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
+import { ProductionPhotos } from '@/components/production/ProductionPhotos';
 import { Skeleton } from '@/components/ui/skeleton';
 
 interface TrackingJob {
   id: string;
   order_number: string;
   status: string;
+  client: string | null;
   product: string | null;
   scheduled_date: string | null;
+  production_photos?: string[] | null;
   shipment?: {
     tracking_code?: string | null;
     status?: string | null;
@@ -57,55 +58,69 @@ export default function PublicTrackingPage() {
     const safeQuery = query.trim();
     if (!safeQuery) return;
 
-    // Limite do lado do navegador e conveniencia de UI: evita rajada de
-    // clique martelando a RPC publica. Quem barra de verdade e o servidor.
-    if (!trackingLimiter.tryAcquire()) {
-      setError(t('tracking.tooManyRequests'));
-      return;
-    }
-
     setLoading(true);
     setError(null);
     setJob(null);
 
     try {
-      // Tracking público usa a RPC get_public_tracking (SECURITY DEFINER):
-      // expõe só os campos de rastreio, sem reabrir SELECT anon em `jobs`.
-      // O `j=<jobId>` da etiqueta resolve o job exato mesmo quando vários
-      // jobs dividem o mesmo order_number; num novo search manual o `j`
-      // original não seqüestra a consulta digitada.
-      const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-      const isUUID = UUID_RE.test(safeQuery);
-      const jobIdParam = e ? null : searchParams.get('j');
+      // Use separate parameterized queries instead of embedding user input in filter string
+      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safeQuery);
+
+      const selectClause = `
+          *,
+          shipment:shipments!jobs_shipment_id_fkey(
+            tracking_code,
+            status,
+            estimated_delivery,
+            actual_delivery,
+            provider:shipping_providers(name)
+          )
+        `;
 
       let data = null;
       let supabaseError = null;
-      let typed: TrackingJob[] = [];
 
-      if (jobIdParam && UUID_RE.test(jobIdParam)) {
+      // Etiquetas novas levam `j=<jobId>` junto do `q=<orderNumber>`: quando
+      // vários jobs dividem o mesmo pedido, o id resolve o job exato.
+      // Só na busca automática (abertura via QR) — numa nova busca manual o
+      // `j` original não pode seqüestrar a consulta digitada.
+      const jobIdParam = e ? null : searchParams.get('j');
+      if (jobIdParam) {
         ({ data, error: supabaseError } = await supabase
-          .rpc('get_public_tracking', { p_job_id: jobIdParam ?? undefined, p_order_number: undefined }));
-        typed = (data ?? []) as unknown as TrackingJob[];
+          .from('jobs')
+          .select(selectClause)
+          .eq('id', jobIdParam)
+          .maybeSingle());
       }
 
-      if (!supabaseError && typed.length === 0 && isUUID) {
+      if (!supabaseError && !data && isUUID) {
         ({ data, error: supabaseError } = await supabase
-          .rpc('get_public_tracking', { p_job_id: safeQuery, p_order_number: undefined }));
-        typed = (data ?? []) as unknown as TrackingJob[];
-      }
-
-      if (!supabaseError && typed.length === 0) {
+          .from('jobs')
+          .select(selectClause)
+          .eq('id', safeQuery)
+          .maybeSingle());
+        // A UUID-shaped string is a valid order_number value; fall back if id lookup missed.
+        if (!supabaseError && !data) {
+          ({ data, error: supabaseError } = await supabase
+            .from('jobs')
+            .select(selectClause)
+            .eq('order_number', safeQuery)
+            .maybeSingle());
+        }
+      } else if (!supabaseError && !data) {
         ({ data, error: supabaseError } = await supabase
-          .rpc('get_public_tracking', { p_job_id: undefined, p_order_number: safeQuery }));
-        typed = (data ?? []) as unknown as TrackingJob[];
+          .from('jobs')
+          .select(selectClause)
+          .eq('order_number', safeQuery)
+          .maybeSingle());
       }
 
       if (supabaseError) throw supabaseError;
 
-      if (typed.length === 0) {
+      if (!data) {
         setError(t('tracking.orderNotFound'));
       } else {
-        setJob(typed[0]);
+        setJob(data);
       }
     } catch {
       setError(t('tracking.errorFetching'));
@@ -131,7 +146,6 @@ export default function PublicTrackingPage() {
       paused: { label: t('jobs.statuses.paused'), color: 'bg-gray-500/10 text-gray-500 border-gray-500/20', icon: AlertTriangle },
       finished: { label: t('jobs.statuses.finished'), color: 'bg-green-500/10 text-green-500 border-green-500/20', icon: CheckCircle2 },
       rework: { label: 'Rework', color: 'bg-purple-500/10 text-purple-500 border-purple-500/20', icon: AlertTriangle },
-            cancelled: { label: t('jobs.statuses.cancelled'), color: 'bg-red-500/10 text-red-500 border-red-500/20', icon: XCircle },
     };
     return maps[status] || maps.queue;
   };
@@ -287,7 +301,16 @@ export default function PublicTrackingPage() {
                   </div>
                 </div>
 
-
+                {/* Production Photos Evidence */}
+                {job.production_photos && job.production_photos.length > 0 && (
+                  <div className="pt-8 border-t border-border/50">
+                    <ProductionPhotos
+                      photos={job.production_photos}
+                      className="border-none bg-transparent p-0"
+                      emptyMessage={t('tracking.productionEvidence') + ' ' + t('common.none')}
+                    />
+                  </div>
+                )}
               </CardContent>
             </Card>
 
