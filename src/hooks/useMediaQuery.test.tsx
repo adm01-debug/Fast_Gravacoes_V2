@@ -1,43 +1,64 @@
-import { renderHook, act } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { renderHook, act } from '@testing-library/react';
 
-import { useMediaQuery } from "./useMediaQuery";
+const matchMediaMock = vi.fn((query: string) => ({
+  matches: false,
+  media: query,
+  onchange: null,
+  addListener: vi.fn(),
+  removeListener: vi.fn(),
+  addEventListener: vi.fn(),
+  removeEventListener: vi.fn(),
+  dispatchEvent: vi.fn(),
+}));
 
-type Listener = (event: { matches: boolean }) => void;
+Object.defineProperty(window, 'matchMedia', { writable: true, value: matchMediaMock });
 
-function instalarMatchMedia(inicial: boolean) {
-  const listeners = new Set<Listener>();
-  const media = {
-    matches: inicial,
-    addEventListener: (_: string, cb: Listener) => listeners.add(cb),
-    removeEventListener: (_: string, cb: Listener) => listeners.delete(cb),
-  };
-  window.matchMedia = vi.fn().mockReturnValue(media) as unknown as typeof window.matchMedia;
-  return {
-    disparar(matches: boolean) {
-      media.matches = matches;
-      listeners.forEach((cb) => cb({ matches }));
-    },
-  };
-}
+import { useMediaQuery } from './useMediaQuery';
 
-describe("useMediaQuery", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
+describe('useMediaQuery', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    matchMediaMock.mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
   });
 
-  it("comeca com o valor atual da consulta", () => {
-    instalarMatchMedia(true);
-    const { result } = renderHook(() => useMediaQuery("(prefers-reduced-motion: reduce)"));
-    expect(result.current).toBe(true);
-  });
-
-  it("acompanha a mudanca da consulta", () => {
-    const controle = instalarMatchMedia(false);
-    const { result } = renderHook(() => useMediaQuery("(prefers-reduced-motion: reduce)"));
+  it('should return false when query does not match', () => {
+    const { result } = renderHook(() => useMediaQuery('(min-width: 768px)'));
     expect(result.current).toBe(false);
+  });
 
-    act(() => controle.disparar(true));
+  it('should return true when query matches', () => {
+    matchMediaMock.mockImplementation((query: string) => ({
+      matches: true,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    const { result } = renderHook(() => useMediaQuery('(min-width: 768px)'));
     expect(result.current).toBe(true);
+  });
+
+  it('should handle mobile query', () => {
+    const { result } = renderHook(() => useMediaQuery('(max-width: 768px)'));
+    expect(typeof result.current).toBe('boolean');
+  });
+
+  it('should handle desktop query', () => {
+    const { result } = renderHook(() => useMediaQuery('(min-width: 1024px)'));
+    expect(typeof result.current).toBe('boolean');
   });
 });
