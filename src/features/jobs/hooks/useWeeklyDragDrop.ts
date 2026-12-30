@@ -85,7 +85,7 @@ export function useWeeklyDragDrop({ onUpdate, allJobs }: UseWeeklyDragDropProps)
 
       toast.success('Agendamento movido com sucesso');
       onUpdate();
-    } catch (err) {
+    } catch {
 
       toast.error('Erro ao mover agendamento');
     }
