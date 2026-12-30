@@ -1,107 +1,68 @@
-import { useMemo, memo } from 'react';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Cell } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { BarChart3 } from 'lucide-react';
-import { useOperatorDashboardData } from '@/features/production';
-import { cn } from '@/lib/utils';
-import { useTranslation } from 'react-i18next';
+import { techniques } from '@/data/mockData';
 
-interface MachineLike {
-  id: string;
-  name: string;
-  code: string;
-}
-
-interface JobLike {
-  machine_id?: string | null;
-  status?: string | null;
-  estimated_duration?: number | string | null;
-}
-
-interface OccupancyRow {
-  id: string;
-  name: string;
-  code: string;
+interface OccupancyData {
+  technique: string;
+  shortName: string;
   occupancy: number;
-  jobs: number;
+  color: string;
 }
 
-function OccupancyChartComponent() {
-  const { t } = useTranslation();
-  const { jobs, machines } = useOperatorDashboardData() as { jobs: JobLike[]; machines: MachineLike[] };
+const mockOccupancyData: OccupancyData[] = techniques.slice(0, 10).map((tech) => ({
+  technique: tech.name,
+  shortName: tech.shortName,
+  occupancy: Math.floor(Math.random() * 60) + 30,
+  color: tech.color,
+}));
 
-  const occupancyData = useMemo<OccupancyRow[]>(() => {
-    if (!machines || !jobs || machines.length === 0) return [];
-
-    const activeStatuses = ['production', 'paused', 'scheduled', 'ready', 'queue'];
-
-    return machines.map((machine) => {
-      const machineJobs = jobs.filter((j) => j.machine_id === machine.id && activeStatuses.includes(j.status ?? ''));
-      const totalCapacityHours = 8;
-      const usedHours = machineJobs.reduce((sum, j) => sum + (Number(j.estimated_duration) || 0) / 60, 0);
-      const occupancy = totalCapacityHours > 0 ? Math.min(100, (usedHours / totalCapacityHours) * 100) : 0;
-
-      return {
-        id: machine.id,
-        name: machine.name,
-        code: machine.code,
-        occupancy: Math.round(occupancy),
-        jobs: machineJobs.length,
-      };
-    }).sort((a, b) => b.occupancy - a.occupancy);
-  }, [machines, jobs]);
-
-  const avgOccupancy = occupancyData.length > 0
-    ? Math.round(occupancyData.reduce((sum, m) => sum + m.occupancy, 0) / occupancyData.length)
-    : 0;
-
+export function OccupancyChart() {
   return (
-    <Card className="glass-card">
+    <Card className="col-span-2 glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.1s]">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium flex items-center gap-2">
-          <BarChart3 className="h-4 w-4 text-primary" />
-          {t('dashboard.machineOccupancy', 'Ocupação das Máquinas')}
-          <Badge variant="outline" className="ml-auto">{avgOccupancy}% {t('common.average', 'média')}</Badge>
-        </CardTitle>
+        <CardTitle className="text-lg font-display gradient-text">Ocupação por Técnica</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="space-y-3">
-          {occupancyData.slice(0, 10).map((machine) => (
-
-            <div key={machine.id} className="space-y-1">
-              <div className="flex justify-between text-xs">
-                <span className="font-medium truncate max-w-[60%]">{machine.name} ({machine.code})</span>
-                <span className="text-muted-foreground">{machine.occupancy}%</span>
-              </div>
-              <div
-                className="h-2 rounded-full bg-muted overflow-hidden"
-                role="progressbar"
-                aria-valuenow={machine.occupancy}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={`Ocupação da máquina ${machine.name}: ${machine.occupancy}%`}
-              >
-                <div
-                  className={cn(
-                    "h-full rounded-full transition-all duration-500",
-                    machine.occupancy >= 90 ? "bg-destructive" :
-                    machine.occupancy >= 70 ? "bg-warning" :
-                    machine.occupancy >= 40 ? "bg-primary" :
-                    "bg-success"
-                  )}
-                  style={{ width: `${machine.occupancy}%` }}
-                />
-              </div>
-            </div>
-          ))}
-          {occupancyData.length === 0 && (
-            <p className="text-xs text-muted-foreground text-center py-4">
-              {t('dashboard.noOccupancyData', 'Nenhuma máquina com dados de ocupação')}
-            </p>
-          )}
+        <div className="h-[300px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={mockOccupancyData} layout="vertical" margin={{ left: 0, right: 20 }}>
+              <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="hsl(var(--border))" />
+              <XAxis 
+                type="number" 
+                domain={[0, 100]} 
+                tickFormatter={(value) => `${value}%`}
+                stroke="hsl(var(--muted-foreground))"
+                fontSize={12}
+              />
+              <YAxis 
+                type="category" 
+                dataKey="shortName" 
+                width={70}
+                stroke="hsl(var(--muted-foreground))"
+                fontSize={11}
+              />
+              <Tooltip 
+                formatter={(value: number) => [`${value}%`, 'Ocupação']}
+                labelFormatter={(label) => mockOccupancyData.find(d => d.shortName === label)?.technique || label}
+                contentStyle={{
+                  backgroundColor: 'hsl(var(--card))',
+                  border: '1px solid hsl(var(--border))',
+                  borderRadius: '8px',
+                  boxShadow: '0 4px 20px -1px rgb(0 0 0 / 0.3)',
+                }}
+              />
+              <Bar dataKey="occupancy" radius={[0, 4, 4, 0]} maxBarSize={20}>
+                {mockOccupancyData.map((entry, index) => (
+                  <Cell 
+                    key={`cell-${index}`} 
+                    fill={entry.occupancy >= 80 ? 'hsl(142 71% 45%)' : entry.occupancy >= 50 ? 'hsl(25 95% 55%)' : 'hsl(215 20% 45%)'}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
         </div>
       </CardContent>
     </Card>
   );
 }
-export const OccupancyChart = memo(OccupancyChartComponent);
