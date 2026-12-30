@@ -35,12 +35,14 @@ import { useDuplicateJob } from "@/features/jobs";
 import { useEntityAuditTrail } from "@/features/admin";
 import { AuditEntryCard } from "@/features/admin/components/audit/AuditEntryCard";
 import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/features/admin/components/audit/HistoryPeriodFilter";
+import { JobStatusAuditLegacy } from "./JobStatusAuditLegacy";
 import { Skeleton } from "@/components/ui/skeleton";
 import { JobCostsTab } from "./JobCostsTab";
 import { JobTraceabilityTab } from "./JobTraceabilityTab";
 import { JobQualityTab } from "./JobQualityTab";
 import { JobLossesTab } from "./JobLossesTab";
 import { JobInstructionsTab } from "./JobInstructionsTab";
+import { JobTechnicalSheetLink } from "./JobTechnicalSheetLink";
 import { JobInfoGrid } from "./JobInfoGrid";
 import { JobQuickActions } from "./JobQuickActions";
 import { useState, useCallback, useEffect } from "react";
@@ -524,6 +526,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
           </TabsContent>
 
           <TabsContent value="instructions">
+            <JobTechnicalSheetLink jobId={job.id} techniqueId={job.technique_id} />
             <JobInstructionsTab techniqueId={job.technique_id} productCategoryId={job.product_category_id} />
           </TabsContent>
 
@@ -654,6 +657,7 @@ function JobHistoryTab({ jobId }: { jobId: string }) {
           </div>
         </ScrollArea>
       )}
+      <JobStatusAuditLegacy jobId={jobId} />
     </div>
   );
 }
