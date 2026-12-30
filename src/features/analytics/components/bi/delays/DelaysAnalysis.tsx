@@ -1,4 +1,3 @@
-import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -18,8 +17,6 @@ interface DelaysAnalysisProps {
 
 export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnalysisProps) {
   const navigate = useNavigate();
-  // A.18.73: o toque que troca de tela responde antes da rota montar.
-  const { avancar: avancarImediato } = useNavFeedback();
   const { t } = useTranslation();
 
   return (
@@ -72,7 +69,7 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
                       <TableRow
                         key={job.id}
                         className="border-white/5 hover:bg-white/5 cursor-pointer"
-                        onPointerDown={avancarImediato} onClick={() => navigate(`/alerts?focus=${job.id}`)}
+                        onClick={() => navigate(`/alerts?focus=${job.id}`)}
                       >
                         <TableCell className="text-xs font-medium">
                           {job.order_number || `OS-${job.id.slice(0, 5)}`}
@@ -117,8 +114,8 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
                     </motion.div>
                   </div>
                   <div className="mt-2 opacity-0 group-hover/cause:opacity-100 transition-opacity flex items-center gap-2">
-                    <span className="text-[11px] text-muted-foreground uppercase">Ação Recomendada:</span>
-                    <span className="text-[11px] text-primary font-bold uppercase">
+                    <span className="text-[9px] text-muted-foreground uppercase">Ação Recomendada:</span>
+                    <span className="text-[9px] text-primary font-bold uppercase">
                       {cause.label.includes('Máquina') ? 'Manutenção Preventiva' :
                        cause.label.includes('Material') ? 'Revisão de Lote' :
                        'Ajuste de Fluxo'}
