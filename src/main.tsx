@@ -1,5 +1,8 @@
+// Env validation must precede every other import — see envGuard.ts.
+import "@/lib/envGuard";
 import { createRoot } from "react-dom/client";
 import { onCLS, onFID, onLCP, onTTFB, onINP } from "web-vitals";
+import { initWebVitals } from "@/lib/webVitals";
 import * as Sentry from "@sentry/react";
 import App from "./App.tsx";
 import "./index.css";
@@ -8,21 +11,8 @@ import { logger } from "./lib/logger";
 // Initialize i18n
 import "./i18n";
 
-// Fail fast on missing required env vars. Without this, createClient() in
-// integrations/supabase/client.ts receives undefined and the app dies later
-// with a cryptic "Failed to construct 'URL'" on the first network call —
-// with no hint that a misnamed CI secret or absent .env.local is the cause.
-const REQUIRED_ENV_VARS = ["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"] as const;
-const missingEnvVars = REQUIRED_ENV_VARS.filter((key) => !import.meta.env[key]);
-if (missingEnvVars.length > 0) {
-  const message = `Configuração ausente: ${missingEnvVars.join(", ")}. Verifique o arquivo .env (ou os secrets de CI/deploy).`;
-  document.body.innerHTML = `<div style="font-family:system-ui;padding:2rem;color:#dc2626"><h1 style="font-size:1.25rem">Erro de configuração</h1><pre style="white-space:pre-wrap">${message}</pre></div>`;
-  throw new Error(message);
-}
-
 // Import global providers
 import { AccessibilityProvider } from "./components/accessibility/AccessibilityProvider";
-import { OfflineProvider } from "./hooks/useLocalStorage";
 
 // Sentry: initialize only when DSN is configured. Without init(),
 // captureMessage/captureException são no-ops silenciosos.
@@ -49,13 +39,47 @@ const sendToSentry = ({ name, delta, id, value }: { name: string; delta: number;
   });
 };
 
+// Grava as medições reais em telemetry_traces para o painel do admin
+// (etapa 075). Sem isto o painel lê a tabela e não encontra nada.
+initWebVitals();
+
 onCLS(sendToSentry);
 onFID(sendToSentry);
 onLCP(sendToSentry);
 onTTFB(sendToSentry);
 onINP(sendToSentry);
 
+// A política CSP em modo Report-Only é acompanhada no cliente até existir um
+// endpoint de reports dedicado. Assim, uma violação não fica restrita ao
+// console do navegador: ela é correlacionada à release no Sentry.
+if (SENTRY_ENABLED) {
+  window.addEventListener('securitypolicyviolation', (event) => {
+    Sentry.captureMessage('CSP violation', {
+      level: 'warning',
+      tags: { directive: event.violatedDirective, disposition: event.disposition },
+      extra: {
+        blockedUri: event.blockedURI,
+        effectiveDirective: event.effectiveDirective,
+        originalPolicy: event.originalPolicy,
+        sourceFile: event.sourceFile,
+        lineNumber: event.lineNumber,
+      },
+    });
+  });
+}
+
 // Register Service Worker for PWA / push notifications.
+// Etapa 210 (OBS-01): tratador global — erros fora de componente React
+// (promise rejeitada, callback, listener) nao passam por nenhum limite.
+// `captureException` descarta a repeticao do mesmo erro dentro de 10 s, entao o
+// mesmo defeito que derruba um limite e sobe ao tratador sai uma vez so.
+const reportToMonitoring = (error: unknown) => {
+  import('@/lib/errorMonitoring').then(({ captureException }) => {
+    captureException(error, { boundary: 'window' });
+  });
+};
+window.addEventListener('unhandledrejection', (event) => reportToMonitoring(event.reason));
+window.addEventListener('error', (event) => reportToMonitoring(event.error ?? event.message));
 // The hooks in features/notifications/* aguardam `navigator.serviceWorker.ready`,
 // portanto sem registro elas ficariam esperando indefinidamente.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
@@ -70,8 +94,6 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 
 createRoot(document.getElementById("root") as HTMLElement).render(
   <AccessibilityProvider>
-    <OfflineProvider>
-      <App />
-    </OfflineProvider>
+    <App />
   </AccessibilityProvider>
 );
