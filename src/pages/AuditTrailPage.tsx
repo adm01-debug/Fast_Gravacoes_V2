@@ -1,27 +1,67 @@
-import { useEffect, useState } from 'react';
-import { ShieldCheckIcon, LayoutDashboard, History, AlertTriangle, UserCheck, Settings2, Fingerprint, Lock, ShieldAlert } from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
+import { useUrlState } from '@/hooks/useUrlState';
+import { ShieldCheckIcon, LayoutDashboard, History, AlertTriangle, UserCheck, Fingerprint, Lock, Upload, Archive } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
 import { useAuditTrail } from '@/features/admin';
-import { AuditFilters } from '@/components/audit/AuditFilters';
-import { AuditEntryCard } from '@/components/audit/AuditEntryCard';
-import { AuditChainStatus } from '@/components/audit/AuditChainStatus';
+import { AuditFilters } from '@/features/admin/components/audit/AuditFilters';
+import { AuditEntryCard } from '@/features/admin/components/audit/AuditEntryCard';
+import { AuditChainStatus } from '@/features/admin/components/audit/AuditChainStatus';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { AuditAIAdvisor } from '@/components/audit/AuditAIAdvisor';
+import { AuditAIAdvisor } from '@/features/admin/components/audit/AuditAIAdvisor';
+import { AuditTrailDrawer } from '@/features/admin/components/audit/AuditTrailDrawer';
+import { AuditDataImportTab } from '@/features/admin/components/audit/AuditDataImportTab';
+import { AuditDataImportPanel } from '@/features/admin/components/audit/AuditDataImportPanel';
+import { TechnicalSheetAuditSection } from '@/features/admin/components/audit/TechnicalSheetAuditSection';
+import { AuditModuleBreakdown } from '@/features/admin/components/audit/AuditModuleBreakdown';
+import { ArchivedJobsTab } from '@/components/jobs/ArchivedJobsTab';
+import { useRBAC } from '@/features/auth/hooks/useRBAC';
+import { clickableProps } from '@/lib/a11y';
 
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import type { AuditFilters as AuditFiltersType } from '@/lib/schemas/auditLog';
-import { motion } from 'framer-motion';
+import { usePageTitle } from '@/hooks/usePageTitle';
+
+interface EntidadeSelecionada {
+  entityType: string;
+  entityId: string;
+  label: string;
+}
 
 export default function AuditTrailPage() {
-  const [filters, setFilters] = useState<AuditFiltersType>({ limit: 100 });
-  const { data, isLoading, error } = useAuditTrail(filters);
-
-  useEffect(() => {
-    document.title = 'Trilha de Auditoria — FAST GRAVAÇÕES';
-  }, []);
+  usePageTitle('Auditoria');
+  // A.18.49: filtros da auditoria na URL (?entidade=&acao=&de=&ate=).
+  const [entityTypeUrl, setEntityTypeUrl] = useUrlState('entidade');
+  const [actionUrl, setActionUrl] = useUrlState('acao');
+  const [fromUrl, setFromUrl] = useUrlState('de');
+  const [toUrl, setToUrl] = useUrlState('ate');
+  const filters = useMemo<AuditFiltersType>(
+    () => ({
+      limit: 100,
+      entityType: entityTypeUrl || undefined,
+      action: (actionUrl || undefined) as AuditFiltersType['action'],
+      fromDate: fromUrl || undefined,
+      toDate: toUrl || undefined,
+    }),
+    [entityTypeUrl, actionUrl, fromUrl, toUrl],
+  );
+  const setFilters = useCallback((next: AuditFiltersType) => {
+    setEntityTypeUrl(next.entityType ?? '');
+    setActionUrl(next.action ?? '');
+    setFromUrl(next.fromDate ?? '');
+    setToUrl(next.toDate ?? '');
+  }, [setEntityTypeUrl, setActionUrl, setFromUrl, setToUrl]);
+  const [entidade, setEntidade] = useState<EntidadeSelecionada | null>(null);
+  const { data, isLoading, error, hasNextPage, fetchNextPage, isFetchingNextPage } =
+    useAuditTrail(filters);
+  // /audit libera coordinator+manager, mas a policy de archived_jobs so atende
+  // manager e admin (has_role e' estrito: admin nao herda coordinator). Sem este
+  // gate o coordenador abriria a aba e receberia lista vazia/erro de RLS.
+  const { isManager, isAdmin } = useRBAC({ enabled: false });
+  const podeVerArquivadas = isManager || isAdmin;
 
   return (
     <MainLayout>
@@ -34,14 +74,14 @@ export default function AuditTrailPage() {
               <ShieldCheckIcon className="h-7 w-7 text-primary" aria-hidden />
             </div>
             <div>
-              <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-2">
-                <span className="gradient-text animate-pulse-glow">Hyper-Audit Traceability 10/10</span>
-                <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500 border-emerald-500/20">
+              <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-2 uppercase">
+                <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
+                <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest bg-success/10 text-success border-success/20">
                   <Lock className="h-2 w-2 mr-1" /> Imutável
                 </Badge>
               </h1>
-              <p className="text-sm text-muted-foreground font-medium">
-                Governança Industrial: Cadeia de hash SHA-256 (21 CFR Part 11)
+              <p className="text-sm text-muted-foreground font-black uppercase tracking-widest opacity-70">
+                QUALIDADE + VELOCIDADE
               </p>
             </div>
           </div>
@@ -61,6 +101,16 @@ export default function AuditTrailPage() {
               <LayoutDashboard className="h-4 w-4" />
               Visão 360º
             </TabsTrigger>
+            <TabsTrigger value="import" className="gap-2">
+              <Upload className="h-4 w-4" />
+              Importação
+            </TabsTrigger>
+            {podeVerArquivadas && (
+              <TabsTrigger value="arquivadas" className="gap-2">
+                <Archive className="h-4 w-4" />
+                Arquivadas
+              </TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="log" className="space-y-6">
@@ -86,7 +136,35 @@ export default function AuditTrailPage() {
                 </div>
               )}
 
-              {data?.map((entry) => <AuditEntryCard key={entry.id} entry={entry} />)}
+              {data?.map((entry) => (
+                <div
+                  key={entry.id}
+                  {...clickableProps(() =>
+                    setEntidade({
+                      entityType: entry.entity_type,
+                      entityId: entry.entity_id,
+                      label: `${entry.entity_type}#${entry.entity_id.slice(0, 8)}`,
+                    }),
+                    { label: `Ver trilha completa de ${entry.entity_type} ${entry.entity_id.slice(0, 8)}` },
+                  )}
+                  className="cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <AuditEntryCard entry={entry} />
+                </div>
+              ))}
+
+              {hasNextPage && (
+                <div className="flex justify-center pt-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fetchNextPage()}
+                    disabled={isFetchingNextPage}
+                  >
+                    {isFetchingNextPage ? 'Carregando...' : 'Carregar mais registros'}
+                  </Button>
+                </div>
+              )}
             </section>
           </TabsContent>
 
@@ -109,10 +187,10 @@ export default function AuditTrailPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center justify-between">
-                    <p className="text-2xl font-black text-amber-600">
+                    <p className="text-2xl font-black text-warning">
                       {data?.filter(e => e.action === 'UPDATE').length || 0}
                     </p>
-                    <AlertTriangle className="h-5 w-5 text-amber-500 opacity-50" />
+                    <AlertTriangle className="h-5 w-5 text-warning opacity-50" />
                   </div>
                 </CardContent>
               </Card>
@@ -122,10 +200,10 @@ export default function AuditTrailPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center justify-between">
-                    <p className="text-2xl font-black text-emerald-600">
+                    <p className="text-2xl font-black text-success">
                       {new Set(data?.map(e => e.actor_id)).size}
                     </p>
-                    <UserCheck className="h-5 w-5 text-emerald-500 opacity-50" />
+                    <UserCheck className="h-5 w-5 text-success opacity-50" />
                   </div>
                 </CardContent>
               </Card>
@@ -133,40 +211,35 @@ export default function AuditTrailPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 space-y-6">
-                <Card className="glass-card">
-                  <CardHeader>
-                    <CardTitle className="text-sm font-bold flex items-center gap-2">
-                      <Settings2 className="h-4 w-4" />
-                      Alterações por Módulo
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      {['jobs', 'machines', 'technical_sheets', 'maintenance'].map(module => {
-                        const count = data?.filter(e => e.entity_type === module).length || 0;
-                        const percentage = data?.length ? (count / data.length) * 100 : 0;
-                        return (
-                          <div key={module} className="space-y-1">
-                            <div className="flex justify-between text-xs font-medium uppercase tracking-tight">
-                              <span>{module}</span>
-                              <span>{count} eventos</span>
-                            </div>
-                            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                              <div className="h-full bg-primary" style={{ width: `${percentage}%` }} />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </CardContent>
-                </Card>
+                <AuditModuleBreakdown entries={data ?? []} filters={filters} />
               </div>
               <div className="lg:col-span-1">
                 <AuditAIAdvisor />
               </div>
             </div>
+
+            <TechnicalSheetAuditSection />
           </TabsContent>
+
+          <TabsContent value="import" className="space-y-6">
+            <AuditDataImportTab />
+            <AuditDataImportPanel />
+          </TabsContent>
+
+          {podeVerArquivadas && (
+            <TabsContent value="arquivadas" className="space-y-6">
+              <ArchivedJobsTab />
+            </TabsContent>
+          )}
         </Tabs>
+
+        <AuditTrailDrawer
+          open={entidade !== null}
+          onOpenChange={(aberto) => { if (!aberto) setEntidade(null); }}
+          entityType={entidade?.entityType ?? ''}
+          entityId={entidade?.entityId}
+          entityLabel={entidade?.label}
+        />
       </div>
     </MainLayout>
   );

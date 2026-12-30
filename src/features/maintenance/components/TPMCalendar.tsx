@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { MaintenanceSchedule } from '@/hooks/useTPM';
+import { MaintenanceSchedule } from '@/features/maintenance/hooks/useTPM';
 import {
   format,
   startOfMonth,
@@ -45,7 +45,7 @@ export function TPMCalendar({ schedules, onSelectSchedule }: TPMCalendarProps) {
     <Card className="card-glass">
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2 text-lg font-display">
+          <CardTitle className="flex items-center gap-2 text-lg text-title">
             <Calendar className="h-5 w-5 text-primary" />
             Calendário de Manutenções
           </CardTitle>
