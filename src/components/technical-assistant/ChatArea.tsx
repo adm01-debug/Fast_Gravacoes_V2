@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useRef, useMemo, useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,7 +6,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Bot, Send, User, Loader2, Sparkles, Plus, Search, ChevronUp, ChevronDown, X, Keyboard, Mic, Copy, Download, Paperclip, Activity, ShieldCheck } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { FileAnalyzer } from "./FileAnalyzer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
@@ -46,7 +40,6 @@ export function ChatArea({
   const [messageSearchActive, setMessageSearchActive] = useState(false);
   const [messageSearchQuery, setMessageSearchQuery] = useState("");
   const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
-  const [diagnosticMode, setDiagnosticMode] = useState(false);
 
   const matchingMessageIndices = useMemo(() => {
     if (!messageSearchQuery.trim()) return [];
@@ -96,37 +89,53 @@ export function ChatArea({
 
   return (
     <Card className="flex-1 flex flex-col glass-card border-border/50">
-      <CardHeader className="pb-3 border-b border-border/50 bg-card/50 backdrop-blur-sm sticky top-0 z-10">
+      <CardHeader className="pb-3 border-b border-border/50">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-gradient-to-br from-primary/20 to-purple-500/20 shadow-lg">
-              <Bot className="h-5 w-5 text-primary" />
+            <div className="p-2 rounded-lg bg-gradient-to-br from-primary/20 to-purple-500/20">
+              <Bot className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <CardTitle className="flex items-center gap-2 text-sm font-black uppercase tracking-widest">
+              <CardTitle className="flex items-center gap-2">
                 Assistente Técnico IA
-                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 animate-pulse text-[8px]">ELITE 10/10</Badge>
+                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20">Elite 10/10</Badge>
               </CardTitle>
-              <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
-                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-success" /> System Online</span>
-                <span className="flex items-center gap-1">CPU: 4%</span>
-                <span className="flex items-center gap-1">LAT: 12ms</span>
-              </div>
+              <p className="text-sm text-muted-foreground">Especialista em técnicas de gravação e personalização</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            {selectedConversationId && messages.length > 0 && (
-                <Button size="icon" variant="ghost" className="h-8 w-8 hover:text-primary transition-colors" onClick={() => setMessageSearchActive(true)}>
+          {selectedConversationId && messages.length > 0 && (
+            <div className="flex items-center gap-2">
+              {messageSearchActive ? (
+                <div className="flex items-center gap-2">
+                  <div className="relative">
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input placeholder="Buscar nas mensagens..." value={messageSearchQuery} onChange={(e) => setMessageSearchQuery(e.target.value)} className="pl-9 h-8 w-56 text-sm" autoFocus />
+                  </div>
+                  {messageSearchQuery && matchingMessageIndices.length > 0 && (
+                    <div className="flex items-center gap-1">
+                      <span className="text-xs text-muted-foreground whitespace-nowrap">{currentMatchIndex + 1}/{matchingMessageIndices.length}</span>
+                      <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => setCurrentMatchIndex(p => p === 0 ? matchingMessageIndices.length - 1 : p - 1)}>
+                        <ChevronUp className="h-3 w-3" />
+                      </Button>
+                      <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => setCurrentMatchIndex(p => p === matchingMessageIndices.length - 1 ? 0 : p + 1)}>
+                        <ChevronDown className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  )}
+                  {messageSearchQuery && matchingMessageIndices.length === 0 && (
+                    <span className="text-xs text-muted-foreground whitespace-nowrap">0 resultados</span>
+                  )}
+                  <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => { setMessageSearchActive(false); setMessageSearchQuery(""); }}>
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ) : (
+                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setMessageSearchActive(true)}>
                   <Search className="h-4 w-4" />
                 </Button>
-            )}
-            <div className="h-8 w-px bg-border/50 mx-1" />
-            <div className="flex -space-x-2">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="w-7 h-7 rounded-full bg-muted border-2 border-card flex items-center justify-center text-[9px] font-black text-muted-foreground">E{i}</div>
-              ))}
+              )}
             </div>
-          </div>
+          )}
         </div>
       </CardHeader>
 
@@ -241,94 +250,57 @@ export function ChatArea({
           )}
         </ScrollArea>
 
-          <div className={cn(
-            "p-4 border-t border-border/50 bg-background/50 backdrop-blur-sm transition-all duration-500",
-            diagnosticMode && "bg-primary/5 ring-1 ring-primary/20"
-          )}>
+          <div className="p-4 border-t border-border/50 bg-background/50 backdrop-blur-sm">
             <div className="flex flex-col gap-2 max-w-4xl mx-auto">
               <div className="flex gap-2 items-end">
                 <div className="relative flex-1 group">
-                  <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-2 z-10">
-                    <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-                    <span className="text-[8px] font-black uppercase text-success/70 tracking-tighter">Secure Link</span>
-                  </div>
                   <Textarea 
                     value={input} 
                     onChange={(e) => onInputChange(e.target.value)} 
                     onKeyDown={handleKeyDown} 
-                    placeholder="Solicite diagnósticos, parâmetros ou análise de manuais..." 
-                    className="min-h-[52px] max-h-40 resize-none pl-24 pr-24 py-3.5 rounded-2xl border-primary/20 focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all bg-black/20 backdrop-blur-md text-sm font-medium" 
+                    placeholder="Pergunte sobre parâmetros, técnicas ou resolva problemas..." 
+                    className="min-h-[44px] max-h-40 resize-none pr-20 py-3 rounded-xl border-border/50 focus:border-primary/50 transition-all bg-muted/30" 
                     disabled={isStreaming} 
                   />
-                  <div className="absolute right-3 bottom-3 flex items-center gap-1.5">
+                  <div className="absolute right-3 bottom-3 flex items-center gap-2">
                     <Popover>
                       <PopoverTrigger asChild>
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
-                          title="Anexar documentação técnica"
-                        >
+                        <button className="text-muted-foreground hover:text-primary transition-colors p-1" title="Anexar arquivo">
                           <Paperclip className="h-4 w-4" />
-                        </Button>
+                        </button>
                       </PopoverTrigger>
-                      <PopoverContent className="w-80 p-0 border-primary/20 bg-black/90 backdrop-blur-2xl shadow-2xl" align="end" side="top">
+                      <PopoverContent className="w-80 p-0" align="end" side="top">
                         <FileAnalyzer onFileProcessed={(file) => {
-                          onInputChange(`${input} [DOCUMENTO TÉCNICO: ${file.name}]`);
+                          onInputChange(`${input} [Arquivo anexado: ${file.name}]`);
                         }} />
                       </PopoverContent>
                     </Popover>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
-                      title="Entrada por Voz (Industrial Mode)"
-                    >
+                    <button className="text-muted-foreground hover:text-primary transition-colors p-1" title="Comando de voz (Beta)">
                       <Mic className="h-4 w-4" />
-                    </Button>
+                    </button>
                   </div>
                 </div>
                 <Button 
                   onClick={() => onSend()} 
                   disabled={isStreaming || !input.trim()} 
-                  className="h-[52px] px-6 rounded-2xl shrink-0 shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 transition-all active:scale-95 group overflow-hidden relative"
+                  className="h-[44px] w-[44px] rounded-xl shrink-0 shadow-lg shadow-primary/20"
                 >
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]" />
-                  {isStreaming ? (
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                  ) : (
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-black uppercase tracking-widest hidden sm:inline">Executar</span>
-                      <Send className="h-4 w-4" />
-                    </div>
-                  )}
+                  {isStreaming ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                 </Button>
               </div>
-              <div className="flex items-center justify-between px-3">
-                <div className="flex items-center gap-5">
-                  <div className="flex items-center gap-1.5">
-                    <Keyboard className="h-3 w-3 text-muted-foreground/50" />
-                    <span className="text-[9px] font-bold uppercase text-muted-foreground">
-                      <kbd className="bg-muted px-1 rounded text-[8px]">ENT</kbd> Enviar
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Sparkles className="h-3 w-3 text-primary/50" />
-                    <span className="text-[9px] font-bold uppercase text-primary/70">AI Optimizer On</span>
-                  </div>
-                  <div role="button" tabIndex={0} aria-label="Alternar modo diagnóstico" className="flex items-center gap-1.5 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => setDiagnosticMode(!diagnosticMode)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDiagnosticMode(!diagnosticMode); } }}>
-                    <Activity className={cn("h-3 w-3 transition-colors", diagnosticMode ? "text-primary animate-pulse" : "text-muted-foreground/50")} />
-                    <span className={cn("text-[9px] font-black uppercase tracking-widest", diagnosticMode ? "text-primary" : "text-muted-foreground group-hover:text-primary transition-colors")}>
-                      {diagnosticMode ? "Diagnostic Active" : "Diagnostic Mode"}
-                    </span>
-                  </div>
+              <div className="flex items-center justify-between px-2">
+                <div className="flex items-center gap-4">
+                  <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                    <Keyboard className="h-3 w-3" />
+                    <kbd className="bg-muted px-1 rounded">Enter</kbd> para enviar
+                  </span>
+                  <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                    <kbd className="bg-muted px-1 rounded">Shift + Enter</kbd> para nova linha
+                  </span>
                 </div>
-                <div className="flex items-center gap-3">
-                  <Button variant="ghost" size="sm" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
-                    <Copy className="h-3 w-3" /> Copiar Tudo
-                  </Button>
-                  <Button variant="ghost" size="sm" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
-                    <Download className="h-3 w-3" /> Gerar PDF Técnico
+                <div className="flex items-center gap-2">
+                  <Button variant="ghost" size="sm" className="h-7 text-[10px] gap-1 text-muted-foreground">
+                    <Download className="h-3 w-3" /> Exportar
                   </Button>
                 </div>
               </div>
