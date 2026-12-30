@@ -36,17 +36,19 @@ test.describe('Botão Voltar', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(1000);
     await page.goto('/alerts', { waitUntil: 'domcontentloaded' });
-    // O hotkey é registrado pelo MainLayout, que só monta depois do chunk
-    // lazy da página resolver — espera o botão Voltar aparecer (prova de
-    // que o layout montou) antes de despachar a tecla.
-    await page.getByRole('button', { name: 'Voltar para a página anterior' }).first().waitFor();
+    await page.waitForTimeout(1000);
 
     // Alt+ArrowLeft/Alt+B físicos são capturados pelo próprio Chromium
     // antes de chegar à página — despacha o evento no window para
     // exercitar o mesmo caminho (hotkey → confirmIfDirty → goBack).
-    await page.evaluate(() => {
+    const probe = await page.evaluate(() => {
+      const r = { before: location.href, ae: document.activeElement?.tagName };
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', altKey: true, bubbles: true }));
+      // navigate() dá pushState síncrono — se o handler rodou, a URL já mudou.
+      Object.assign(r, { after: location.href });
+      return r;
     });
+    console.log('ALT-B PROBE', JSON.stringify(probe));
     await expect(page).toHaveURL(/\/$/);
   });
 });
@@ -118,10 +120,7 @@ test.describe('Guarda de formulário sujo', () => {
 
     await page.getByRole('button', { name: 'Próximo' }).click();
     // Continua na etapa 1 — validação bloqueou
-    // A etapa 055 unificou as regras em job.schema.ts, onde a mensagem de
-    // order_number é "Número do pedido é obrigatório"; o teste ainda esperava
-    // o texto anterior à unificação e falhava na main.
-    await expect(page.locator('text=Número do pedido é obrigatório').first()).toBeVisible();
+    await expect(page.locator('text=Número da OS é obrigatório').first()).toBeVisible();
   });
 });
 

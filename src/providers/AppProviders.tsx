@@ -17,12 +17,6 @@ import { NetworkStatusProvider } from "@/hooks/useNetworkStatus";
 // OfflineProvider removed (redundant)
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { NavigationListener } from "@/components/navigation/NavigationListener";
-import { Suspense } from "react";
-import { lazyWithRetry } from "@/lib/lazyWithRetry";
-
-// Montado aqui (não no MainLayout) para cobrir também rotas públicas e
-// páginas sem layout — o guard é só DOM/history, não depende do layout.
-const DialogHistoryGuard = lazyWithRetry(() => import("@/components/navigation/DialogHistoryGuard").then(m => ({ default: m.DialogHistoryGuard })));
 import { InAppNotificationWatcher } from "@/features/notifications/components/InAppNotificationWatcher";
 import { SmartAlertsWatcher } from "@/features/notifications/components/SmartAlertsWatcher";
 import { BIAlertsWatcher } from "@/features/analytics/components/bi/BIAlertsWatcher";
@@ -31,6 +25,7 @@ import { BreadcrumbProvider } from "@/contexts/BreadcrumbContext";
 import { ConfirmationProvider } from "@/contexts/ConfirmationContext";
 import { FeatureFlagsProvider } from "@/contexts/FeatureFlagsContext";
 import { NotificationsProvider } from "@/contexts/NotificationsContext";
+import { PermissionsProvider } from "@/contexts/PermissionsContext";
 import { SearchProvider } from "@/contexts/SearchContext";
 import { SidebarProvider } from "@/contexts/SidebarContext";
 import { ThemeContextProvider } from "@/contexts/ThemeContext";
@@ -70,14 +65,6 @@ function ProductDesignFeatureProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// A ordem é significativa — não é alfabética nem estética:
-//   AuthProvider   fornece user; tudo que consulta papel depende dele.
-//   ReauthProvider vem logo depois porque reaproveita a sessão do Auth.
-//   OfflineSync precisa vir antes de Notification/WebSocket: as filas de
-//                  escrita offline são o que evita perda de produção no kiosk.
-//   NetworkStatus  é lido por OfflineSync e pelos indicadores de layout.
-//   WebSocket      expõe o status do socket de tempo real ao kiosk.
-//   Notifications  e os providers de UX ficam por último: consomem os demais.
 const APP_PROVIDERS: ComponentType<{ children: ReactNode }>[] = [
   ThemeContextProvider,
   TransitionConfigProvider,
@@ -91,6 +78,7 @@ const APP_PROVIDERS: ComponentType<{ children: ReactNode }>[] = [
   NotificationsProvider,
   AuthProvider,
   ReauthProvider,
+  PermissionsProvider,
   OfflineSyncProvider,
   NetworkStatusProvider,
   WebSocketProvider,
@@ -122,9 +110,6 @@ function Observers() {
   return (
     <>
       <NavigationListener />
-      <Suspense fallback={null}>
-        <DialogHistoryGuard />
-      </Suspense>
       {isAuthenticated && (
         <>
           <InAppNotificationWatcher />
