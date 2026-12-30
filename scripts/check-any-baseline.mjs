@@ -28,6 +28,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // Independente de cwd: tudo deriva da localização deste arquivo.
 const ROOT = join(__dirname, '..');
 const SRC_DIR = join(ROOT, 'src');
+// Etapa 214 (TST-06/CI-03): o servidor entra na mesma trava. Baseline única
+// (soma das raízes) — a dívida que já existe fica congelada e visível, e
+// qualquer `any` novo no servidor reprova como no aplicativo.
+const FUNCTIONS_DIR = join(ROOT, 'supabase/functions');
 const BASELINE_FILE = join(ROOT, '.any-baseline.json');
 const KNOWN_FLAGS = new Set(['--update', '--force', '--list']);
 
@@ -49,7 +53,7 @@ async function loadTs() {
 export function isCounted(rel) {
   if (!/\.(ts|tsx|mts|cts)$/.test(rel)) return false;
   if (/\.(test|spec)\./.test(basename(rel))) return false;
-  return rel !== 'src/integrations/supabase/types.ts';
+  return rel !== 'src/integrations/supabase/types.ts' && rel !== 'supabase/functions/deno.lock';
 }
 
 /** Linhas (1-based) de cada `any` em posição de tipo no código-fonte dado. */
@@ -107,7 +111,12 @@ export function readBaseline(file) {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
     return { state: 'invalid', detail: `"baseline" precisa ser inteiro >= 0, veio ${JSON.stringify(value)}` };
   }
-  return { state: 'ok', value };
+  const functions = parsed?.functions;
+  return {
+    state: 'ok',
+    value,
+    functions: typeof functions === 'number' && Number.isInteger(functions) && functions >= 0 ? functions : undefined,
+  };
 }
 
 /** Decisão do modo validação: { code, verdict }. Pura, para teste. */
@@ -134,14 +143,19 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     return 2;
   }
   const ts = await loadTs();
-  const hits = collectAny(ts, SRC_DIR, ROOT);
+  const appHits = collectAny(ts, SRC_DIR, ROOT);
+  const fnHits = existsSync(FUNCTIONS_DIR) ? collectAny(ts, FUNCTIONS_DIR, ROOT) : [];
+  const hits = [...appHits, ...fnHits];
   const current = hits.length;
+  const currentApp = appHits.length;
+  const currentFn = fnHits.length;
   const prev = readBaseline(BASELINE_FILE);
 
   if (update) {
     // Ratchet "só reduzir": rejeita aumento do baseline (a menos que --force).
     const raised = prev.state === 'ok' && current > prev.value;
-    if (raised && !force) {
+    const raisedFn = prev.state === 'ok' && typeof prev.functions === 'number' && currentFn > prev.functions;
+    if ((raised || raisedFn) && !force) {
       console.error(`❌ Recusando aumentar baseline: atual ${current} > baseline ${prev.value}.`);
       console.error(`   Primeiro remova os 'any' novos, ou use --force se a redução for impossível.`);
       console.error(fmtHits(hits));
@@ -149,9 +163,9 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     }
     writeFileSync(
       BASELINE_FILE,
-      JSON.stringify({ baseline: current, updatedAt: new Date().toISOString() }, null, 2) + '\n',
+      JSON.stringify({ baseline: currentApp, functions: currentFn, updatedAt: new Date().toISOString() }, null, 2) + '\n',
     );
-    console.log(`✅ Baseline atualizada: ${current} ocorrências de 'any'${raised ? ' (--force)' : ''}.`);
+    console.log(`✅ Baseline atualizada: ${currentApp} no aplicativo, ${currentFn} nas funções de servidor${raised || raisedFn ? ' (--force)' : ''}.`);
     return 0;
   }
 
@@ -169,9 +183,17 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
 
   const baseline = prev.value;
   console.log(`📊 Ocorrências de 'any' — baseline: ${baseline} | atual: ${current}`);
+  if (typeof prev.functions === 'number') {
+    console.log(`   aplicativo: ${currentApp}/${baseline} · servidor: ${currentFn}/${prev.functions}`);
+  }
   if (list && hits.length) console.log(fmtHits(hits));
 
-  const { code, verdict } = decide({ current, baseline, ci: Boolean(env.CI) });
+  // Etapa 214: com `functions` no baseline, os dois tetos são comparados
+  // separadamente — a dívida do servidor não é diluída na do aplicativo.
+  const hasFn = typeof prev.functions === 'number';
+  const { code, verdict } = hasFn
+    ? decide({ current: currentApp + currentFn, baseline: baseline + prev.functions, ci: Boolean(env.CI) })
+    : decide({ current, baseline, ci: Boolean(env.CI) });
   if (verdict === 'regrediu') {
     console.error(`\n❌ QUALITY GATE FALHOU: ${current - baseline} novo(s) 'any' introduzido(s).`);
     console.error(`   Substitua por 'unknown' + validação, tipos concretos ou generics.`);

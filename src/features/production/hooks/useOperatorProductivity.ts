@@ -56,7 +56,7 @@ interface OperatorMachineItem {
 export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
   const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
-  const { jobs, isLoading: isLoadingScheduling } = useSchedulingData();
+  const { jobs, isLoading: isLoadingScheduling, error: schedulingError } = useSchedulingData();
 
   // Calculate period start date
   const periodStartDate = useMemo(() => {
@@ -65,7 +65,7 @@ export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
   }, [period]);
 
   // Fetch operators with profiles
-  const { data: operators, isLoading: isLoadingOperators } = useQuery({
+  const { data: operators, isLoading: isLoadingOperators, error: operatorsError } = useQuery({
     queryKey: ['operators-productivity'],
     queryFn: async () => {
       // First get user_roles
@@ -97,7 +97,7 @@ export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
   });
 
   // Fetch QR scan history for activity metrics
-  const { data: scanHistory, isLoading: isLoadingScans } = useQuery({
+  const { data: scanHistory, isLoading: isLoadingScans, error: scansError } = useQuery({
     queryKey: ['scan-history-productivity', period],
     queryFn: async () => {
       let query = supabase
@@ -117,7 +117,7 @@ export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
   });
 
   // Fetch operator machine assignments
-  const { data: machineAssignments, isLoading: isLoadingAssignments } = useQuery({
+  const { data: machineAssignments, isLoading: isLoadingAssignments, error: assignmentsError } = useQuery({
     queryKey: ['operator-machines-productivity'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -327,5 +327,6 @@ export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
     operators: sortedMetrics,
     overallStats,
     isLoading: isLoadingOperators || isLoadingScheduling || isLoadingScans || isLoadingAssignments,
+    error: operatorsError || schedulingError || scansError || assignmentsError,
   };
 }
