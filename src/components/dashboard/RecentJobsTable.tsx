@@ -9,7 +9,6 @@ import { JobStatus } from '@/types/scheduling';
 import { DbJob, DbTechnique, DbMachine, jobsService } from '@/features/jobs';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { useOverflowing } from '@/hooks/use-overflowing';

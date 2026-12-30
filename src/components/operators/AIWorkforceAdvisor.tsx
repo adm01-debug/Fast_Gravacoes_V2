@@ -5,7 +5,7 @@ import { BrainCircuit, TrendingUp, AlertCircle, Zap, CheckCircle2, Lightbulb, In
 import { Badge } from '@/components/ui/badge';
 import type { OperatorProductivityMetrics } from '@/features/production/hooks/useOperatorProductivity';
 import type { OperatorGoal } from '@/features/production/hooks/useOperatorGoals';
-import { buildWorkforceInsights, pct, type Insight, type InsightType } from './workforceInsights';
+import { buildWorkforceInsights, pct, type InsightType } from './workforceInsights';
 
 /**
  * Etapa 073 (achado UI-15): o painel exibia quatro "recomendacoes de IA"
