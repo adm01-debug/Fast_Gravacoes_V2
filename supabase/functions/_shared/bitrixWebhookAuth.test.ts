@@ -1,6 +1,7 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   BITRIX_WEBHOOK_SECRET_HEADER,
+  BITRIX_WEBHOOK_SECRET_QUERY,
   verifyBitrixWebhookSecret,
 } from "./bitrixWebhookAuth.ts";
 
@@ -55,15 +56,40 @@ Deno.test("recusa segredo errado no cabeçalho com 401", () => {
   });
 });
 
-// O segredo não pode valer por parâmetro de URL: query string vai para o
-// registro de acesso do gateway e vazaria a credencial em log.
-Deno.test("recusa o segredo correto quando vem só em ?token=", () => {
+// ESTE é o caminho que o Bitrix de verdade usa: no webhook de saída dele
+// configura-se só a URL, não há campo para cabeçalho. Recusar o parâmetro
+// deixaria o webhook sem nenhuma forma de autenticar e todo negócio fechado no
+// CRM voltaria 401 sem virar OS (achado INT-02).
+Deno.test("aceita o segredo correto em ?token= — único canal do webhook do Bitrix", () => {
   withSecret("s3cr3t", () => {
-    assertEquals(verifyBitrixWebhookSecret(req({ query: "&token=s3cr3t" })), {
-      ok: false,
-      status: 401,
-      error: "Não autorizado",
-    });
+    assertEquals(
+      verifyBitrixWebhookSecret(req({ query: `&${BITRIX_WEBHOOK_SECRET_QUERY}=s3cr3t` })),
+      { ok: true },
+    );
+  });
+});
+
+Deno.test("recusa segredo errado em ?token= com 401", () => {
+  withSecret("s3cr3t", () => {
+    assertEquals(
+      verifyBitrixWebhookSecret(req({ query: `&${BITRIX_WEBHOOK_SECRET_QUERY}=errado` })),
+      { ok: false, status: 401, error: "Não autorizado" },
+    );
+  });
+});
+
+// Cabeçalho presente e errado não deve ser "salvo" pelo parâmetro: quem manda
+// cabeçalho está escolhendo esse canal, e aceitar o fallback aqui permitiria
+// contornar uma chamada feita com credencial velha.
+Deno.test("cabeçalho errado não cai no ?token= correto", () => {
+  withSecret("s3cr3t", () => {
+    assertEquals(
+      verifyBitrixWebhookSecret(req({
+        headers: { [BITRIX_WEBHOOK_SECRET_HEADER]: "errado" },
+        query: `&${BITRIX_WEBHOOK_SECRET_QUERY}=s3cr3t`,
+      })),
+      { ok: false, status: 401, error: "Não autorizado" },
+    );
   });
 });
 

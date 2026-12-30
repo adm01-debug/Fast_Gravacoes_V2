@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -14,7 +15,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   ExternalLink,
-  Filter,
   MoreVertical,
   RotateCcw,
   DollarSign,
@@ -96,6 +96,24 @@ export default function LogisticsPage() {
         data: isDelivering ? { status, actual_delivery: new Date().toISOString() } : { status },
       });
   };
+
+  // Etapa 168: falha na leitura dos envios deixava a tela com zero em todos os
+  // cartoes e a lista vazia, indistinguivel de "nenhum envio" — e os custos
+  // somavam 0, o que leva a decisao errada.
+  if (shipments.error) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os envios"
+            description="A leitura dos envios falhou, então os números de frete, prazo e custo nesta tela não representam a operação real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: 'Tentar novamente', onClick: () => shipments.refetch(), icon: <RotateCcw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
@@ -224,11 +242,6 @@ export default function LogisticsPage() {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="icon">
-                    <Filter className="h-4 w-4" />
-                  </Button>
                 </div>
               </CardContent>
             </Card>
