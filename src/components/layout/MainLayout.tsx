@@ -9,8 +9,6 @@ import { UpdateAvailableBanner } from '../pwa/UpdateAvailableBanner';
 import { SkipLinks, MainContent } from '../accessibility';
 import { NetworkStatusIndicator, NetworkStatusIcon, useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { SessionProvider, useAuth } from '@/features/auth';
-import { FadeTransition } from '@/components/loading';
-import { AnimatePresence, motion } from 'framer-motion';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useNotifications } from '@/features/notifications';
@@ -42,7 +40,6 @@ import { useDevice } from '@/hooks/use-device';
 import { cn } from '@/lib/utils';
 import { useNavigationHotkeys } from '@/hooks/use-navigation-hotkeys';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
-import { useGestoVoltarPreferencia } from '@/hooks/useGestoVoltarPreferencia';
 import { useBackNavigation } from '@/hooks/use-back-navigation';
 import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
 import { CommandPaletteTriggerAdvanced } from '@/components/navigation/CommandPaletteAdvanced';
@@ -132,9 +129,6 @@ export function MainLayout({ children }: MainLayoutProps) {
     return () => window.clearTimeout(timer);
   }, [location.pathname]);
 
-  // A.18b.7: o gesto e preferencia do dispositivo (ligado por padrao).
-  const gestoVoltarAtivo = useGestoVoltarPreferencia();
-
   // Swipe to back on mobile
   const { ref: swipeRef, direction: swipeDirection, distance: swipeDistance, swiping: swipingBack } = useSwipeGesture({
     onSwipeRight: () => {
@@ -148,7 +142,6 @@ export function MainLayout({ children }: MainLayoutProps) {
     preventScroll: false,
     // A.18.153: so a borda esquerda inicia o "Voltar" por gesto.
     edgeWidth: 32,
-    disabled: !gestoVoltarAtivo,
   });
 
 
@@ -175,21 +168,7 @@ export function MainLayout({ children }: MainLayoutProps) {
           id="main-content-scroll"
         >
 
-          <AnimatePresence initial={false}>
-            <motion.div
-              key="offline-status"
-              initial={false}
-              animate={{ height: 'auto' }}
-              exit={{ height: 0 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="overflow-hidden"
-            >
-              {/* A.18b.75: o aviso de offline entra/sai com fade em vez de pular o conteudo. */}
-              <FadeTransition show>
-                <OfflineStatusBanner />
-              </FadeTransition>
-            </motion.div>
-          </AnimatePresence>
+          <OfflineStatusBanner />
           <UpdateAvailableBanner />
           <Suspense fallback={null}>
             <SwipeIndicator
@@ -198,85 +177,6 @@ export function MainLayout({ children }: MainLayoutProps) {
               distance={swipeDistance}
             />
           </Suspense>
-
-          {/* Content with proper padding and safe-area insets */}
-          <MainContent className={cn(
-            "pt-12 md:pt-4",
-            "pb-24 md:pb-4",
-            "px-4 sm:px-6 lg:px-8",
-            "min-h-0",
-            "transition-all duration-300"
-          )}>
-
-            {/* Global Navigation Header - Only show when not on home page or auth pages */}
-            {!['/', '/auth', '/reset-password', '/install', '/track'].includes(location.pathname) && (
-              <header className="print-hidden flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 no-export border-b border-border/10 pb-6">
-              <div className="flex items-center gap-4">
-                <Suspense fallback={null}>
-                  <BackButton className="shadow-sm" />
-                </Suspense>
-
-                <div className="flex flex-col gap-1">
-                  <Suspense fallback={<div className="h-6 bg-muted/40 animate-pulse rounded-md w-48" />}>
-                    <Breadcrumbs />
-                  </Suspense>
-                </div>
-              </div>
-
-              {/* Busca global no celular: a barra desktop some abaixo de md. */}
-              <div className="md:hidden">
-                <SectionErrorBoundary section="Busca global" compact>
-                  <Suspense fallback={EmptyFallback}>
-                    <GlobalSearchBar compact />
-                  </Suspense>
-                </SectionErrorBoundary>
-              </div>
-
-              <div className="hidden sm:flex items-center gap-4">
-                <Suspense fallback={null}>
-                  <CommandPaletteTriggerAdvanced />
-                </Suspense>
-                <CopyViewLinkButton />
-                <SectionErrorBoundary section="Busca global" compact>
-                  <Suspense fallback={EmptyFallback}>
-                    <GlobalSearchBar className="hidden md:block w-full min-w-[14rem] max-w-sm" />
-                  </Suspense>
-                </SectionErrorBoundary>
-                <div className="flex items-center gap-2 text-xs font-medium text-foreground/70 bg-muted/30 px-3 py-1.5 rounded-full border border-border/40 shadow-inner">
-                  <NetworkStatusIcon />
-                  {isOnline ? 'Sistema Online' : 'Sem Conexão'}
-                </div>
-                <Suspense fallback={null}>
-                  <RealtimeIndicator />
-                </Suspense>
-              </div>
-            </header>
-
-                )}
-
-          {/* Mobile/Tablet top bar */}
-          <div className="print-hidden fixed top-2 right-3 z-40 flex md:hidden items-center gap-1.5 safe-area-top" role="toolbar" aria-label="Ações rápidas mobile">
-            <Suspense fallback={EmptyFallback}>
-              <NetworkStatusIndicator />
-            </Suspense>
-            <Suspense fallback={EmptyFallback}>
-              <OfflineReadyIndicator />
-            </Suspense>
-            <ThemeToggle />
-
-            {/* Etapa 274 (UI-24): asChild deixa um unico <a> e um unico aria-label. */}
-            <Button asChild variant="ghost" size="icon" className="relative min-h-11 min-w-11">
-              <Link to="/notifications" aria-label={`Notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}>
-                <Bell className="h-5 w-5" />
-                {unreadCount > 0 && (
-                  <Badge variant="destructive" className="absolute -top-0.5 -right-0.5 h-5 min-w-[20px] px-1 rounded-full flex items-center justify-center text-[11px] font-bold border-2 border-background">
-                    {unreadCount > 9 ? '9+' : unreadCount}
-                  </Badge>
-                  )}
-              </Link>
-            </Button>
-            <InAppNotificationBell compactBadge />
-          </div>
 
           {/* Desktop top bar */}
           <div className="print-hidden fixed top-4 right-4 z-40 hidden md:flex items-center gap-2" role="toolbar" aria-label="Ações rápidas">
@@ -318,6 +218,75 @@ export function MainLayout({ children }: MainLayoutProps) {
               </Suspense>
             </SectionErrorBoundary>
           </div>
+
+          {/* Mobile/Tablet top bar */}
+          <div className="fixed top-2 right-3 z-40 flex md:hidden items-center gap-1.5 safe-area-top" role="toolbar" aria-label="Ações rápidas mobile">
+            <Suspense fallback={EmptyFallback}>
+              <NetworkStatusIndicator />
+            </Suspense>
+            <Suspense fallback={EmptyFallback}>
+              <OfflineReadyIndicator />
+            </Suspense>
+            <ThemeToggle />
+
+            {/* Etapa 274 (UI-24): asChild deixa um unico <a> e um unico aria-label. */}
+            <Button asChild variant="ghost" size="icon" className="relative min-h-11 min-w-11">
+              <Link to="/notifications" aria-label={`Notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}>
+                <Bell className="h-5 w-5" />
+                {unreadCount > 0 && (
+                  <Badge variant="destructive" className="absolute -top-0.5 -right-0.5 h-5 min-w-[20px] px-1 rounded-full flex items-center justify-center text-[11px] font-bold border-2 border-background">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </Badge>
+                )}
+              </Link>
+            </Button>
+            <InAppNotificationBell compactBadge />
+          </div>
+
+          {/* Content with proper padding and safe-area insets */}
+          <MainContent className={cn(
+            "pt-12 md:pt-4",
+            "pb-24 md:pb-4",
+            "px-4 sm:px-6 lg:px-8",
+            "min-h-0",
+            "transition-all duration-300"
+          )}>
+
+            {/* Global Navigation Header - Only show when not on home page or auth pages */}
+            {!['/', '/auth', '/reset-password', '/install', '/track'].includes(location.pathname) && (
+              <header className="print-hidden flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 no-export border-b border-border/10 pb-6">
+              <div className="flex items-center gap-4">
+                <Suspense fallback={null}>
+                  <BackButton className="shadow-sm" />
+                </Suspense>
+
+                <div className="flex flex-col gap-1">
+                  <Suspense fallback={<div className="h-6 bg-muted/40 animate-pulse rounded-md w-48" />}>
+                    <Breadcrumbs />
+                  </Suspense>
+                </div>
+              </div>
+
+              <div className="hidden sm:flex items-center gap-4">
+                <Suspense fallback={null}>
+                  <CommandPaletteTriggerAdvanced />
+                </Suspense>
+                <CopyViewLinkButton />
+                <SectionErrorBoundary section="Busca global" compact>
+                  <Suspense fallback={EmptyFallback}>
+                    <GlobalSearchBar className="hidden md:block w-full min-w-[14rem] max-w-sm" />
+                  </Suspense>
+                </SectionErrorBoundary>
+                <div className="flex items-center gap-2 text-xs font-medium text-foreground/70 bg-muted/30 px-3 py-1.5 rounded-full border border-border/40 shadow-inner">
+                  <NetworkStatusIcon />
+                  {isOnline ? 'Sistema Online' : 'Sem Conexão'}
+                </div>
+                <Suspense fallback={null}>
+                  <RealtimeIndicator />
+                </Suspense>
+              </div>
+            </header>
+            )}
 
 
             {/* Render direct children as PageTransition is handled in AppRoutes for better SPA experience */}
