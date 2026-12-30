@@ -40,9 +40,9 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
+                className="text-muted-foreground hover:text-primary"
                 onClick={() => onExport('csv', 'Perdas_Por_Pedido')}
-              >
+               aria-label="Ação">
                 <FileSpreadsheet className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
@@ -54,9 +54,9 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
+                className="text-muted-foreground hover:text-primary"
                 onClick={() => onExport('pdf', 'Perdas_Por_Pedido')}
-              >
+               aria-label="Ver documento">
                 <FileText className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
@@ -66,7 +66,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
       </CardHeader>
       <CardContent>
         <ScrollArea className="h-[350px] pr-4">
-          <Table>
+          <Table caption="Perdas por ordem">
             <TableHeader>
               <TableRow className="border-white/10 hover:bg-transparent">
                 <TableHead className="text-muted-foreground text-[10px] uppercase font-bold tracking-widest">{t('jobs.orderNumber', 'OS')} / {t('common.product', 'Produto')}</TableHead>

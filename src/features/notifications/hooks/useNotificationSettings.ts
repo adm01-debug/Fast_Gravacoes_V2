@@ -69,7 +69,7 @@ export function useNotificationSettings() {
       queryClient.invalidateQueries({ queryKey: ['user-notification-settings', user?.id] });
       toast.success('Configurações atualizadas');
     },
-    onError: (error) => {
+    onError: () => {
 
       toast.error('Erro ao atualizar configurações');
     }

@@ -4,6 +4,7 @@ import { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import { type Job as DbJob, JobConflictError, jobsService } from '@/features/jobs/services/jobsService';
 import { assertTransition } from '@/features/jobs/services/jobStateMachine';
+import { checkWipCapacity } from '@/features/jobs/services/kanbanWipLimits';
 import { JobStatus } from '@/features/jobs/types/job.schema';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -112,12 +113,24 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       return;
     }
 
+    // O limite de WIP era só decorativo: a coluna desenhava "10/10" e o drop
+    // acima da capacidade era aceito. A regra vive em kanbanWipLimits para que
+    // a barra e o bloqueio leiam o mesmo número.
+    const capacity = checkWipCapacity(targetStatus, jobs, draggedJob.id);
+    if (!capacity.allowed) {
+      toast.error('Limite de WIP atingido', {
+        description: `${capacity.current}/${capacity.limit} em ${targetStatus}. Conclua uma OS desta coluna antes de mover outra para cá.`,
+      });
+      return;
+    }
+
     setIsUpdating(true);
     try {
       // Passa pelo jobsService.updateStatus (não por update direto):
       // ele revalida a transição, carimba actual_start/end_time e
-      // dispara o sync de status para o Bitrix24 — tudo em um só lugar.
-      await jobsService.updateStatus(draggedJob.id, targetStatus, undefined, {
+      // dispara a atualização de status — tudo em um só lugar.
+      // A.18.75: guardamos o retorno para o desfazer usar o updated_at novo.
+      const movido = await jobsService.updateStatus(draggedJob.id, targetStatus, undefined, {
         expectedUpdatedAt: draggedJob.updated_at,
       });
       // N61: o sistema tinha um toast "Desfazer" completo (toast.undo em
@@ -125,11 +138,19 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       // Arrastar a OS entre colunas e a acao mais destrutiva por engano no
       // Kanban: aqui o desfazer volta pelo mesmo jobsService.updateStatus da
       // ida, entao revalida a transicao reversa, reescreve as carimbacoes de
-      // tempo e resincroniza o Bitrix24 - nao e um update cru.
+      // tempo e revalida as telas - nao e um update cru.
       undoToast.undo(`Job movido para "${getStatusLabel(targetStatus)}"`, () => {
         jobsService
           .updateStatus(draggedJob.id, currentStatus, undefined, {
-            expectedUpdatedAt: null,
+            // A.18.75: a marca de versao do desfazer e a que o banco devolveu
+            // no movimento (updated_at novo). Antes ia um update cru sem
+            // carimbos e com expectedUpdatedAt nulo, que nada protegia.
+            expectedUpdatedAt: movido?.updated_at ?? null,
+            restore: {
+              actual_start_time: draggedJob.actual_start_time ?? null,
+              actual_end_time: draggedJob.actual_end_time ?? null,
+              operator_id: draggedJob.operator_id ?? null,
+            },
           })
           .then(() => {
             toast.success(`Job devolvido para "${getStatusLabel(currentStatus)}"`);
@@ -177,6 +198,8 @@ function getStatusLabel(status: JobStatus): string {
     'rework': 'Retrabalho',
     'buffer': 'Buffer',
     'packaging': 'Embalagem',
+    'waiting_art': 'Aguardando arte',
+    'waiting_material': 'Aguardando material',
   };
   return labels[status] || status;
 }

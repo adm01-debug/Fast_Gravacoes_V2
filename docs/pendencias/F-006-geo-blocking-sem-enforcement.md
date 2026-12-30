@@ -4,7 +4,7 @@ id: F-006
 titulo: Geo-blocking sem enforcement
 prioridade: P1
 status: parcial (codigo pronto, aplicacao em producao pendente)
-revisado_em: 2026-12-05
+revisado_em: 2026-12-14
 fonte: BALANCO-DOCS-2026-10-28.md (secao C)
 resolvida_em: 2026-11-21
 pr: adm01-debug/Fast_Gravacoes_V2#240
@@ -84,11 +84,18 @@ obrigatorio por onde toda autenticacao por senha atravessa — inclusive quem ch
 - `supabase/config.toml`: entrada da function com `verify_jwt = false` e justificativa
   (a protecao e o HMAC, nao o JWT do usuario).
 
-## Pendente para valer em producao
-- Deploy da function `auth-hooks-password-verification`.
-- Gerar `AUTH_HOOK_SECRET` e grava-lo como segredo da function.
-- `PATCH /v1/projects/{ref}/config/auth` com `hook_password_verification_attempt_enabled=true`,
-  a URI do gancho e os segredos.
-- Verificacao final: `POST /auth/v1/token` de um IP bloqueado tem de responder 403.
-  **Nao validado**: o banco do projeto esta fora do ar (`57P03` / `PGRST002`, health
-  `UNHEALTHY`), o que impede qualquer teste de ponta a ponta.
+## Estado medido em 14/12/2026 (banco do projeto de volta ao ar)
+
+- **Deploy da function**: feito (`auth-hooks-password-verification` ACTIVE, `verify_jwt = false`).
+- **Segredo**: `AUTH_HOOK_SECRET` gravado (`updated_at = 2026-12-14T17:39:41Z`).
+- **Ligar o gancho**: **bloqueado pelo plano do Supabase**. `PATCH /v1/projects/{ref}/config/auth`
+  com `hook_password_verification_attempt_enabled=true` responde **HTTP 402**
+  `entitlement_required` / `feature: "auth.hooks"` — auth hooks sao recurso pago. A
+  configuracao nao foi alterada; o gancho segue desligado.
+
+## O que falta para fechar de verdade
+1. **Upgrade de plano** do Supabase (feature `auth.hooks`) — depois disso, um unico
+   `PATCH /config/auth` liga o gancho; nenhum codigo novo.
+2. Verificacao final: `POST /auth/v1/token` de um IP bloqueado tem de responder 403.
+
+Detalhe completo e resposta crua do 402 em `F-004-bloqueio-de-ip-in-cuo.md`.
