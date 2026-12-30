@@ -16,7 +16,7 @@
  * endpoint de usuário.
  */
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
@@ -133,37 +133,13 @@ serve(async (req) => {
       .eq("is_active", true);
 
     const recipientIds = Array.from(new Set((roles ?? []).map((r) => r.user_id as string)));
-
-    // Preferência do usuário (#40): opt-out explícito. O usuário deixa de
-    // receber e-mail se desligar e-mails (`email_enabled = false`) ou marcar
-    // 'cron_alerts_off' em `notification_types`. Sem registro => recebe,
-    // para nunca silenciar alerta crítico por omissão de configuração.
-    const { data: prefs } = await supabase
-      .from("user_notification_settings")
-      .select("user_id, email_enabled, notification_types")
-      .in("user_id", recipientIds.length > 0 ? recipientIds : ["00000000-0000-0000-0000-000000000000"]);
-
-    const optedOut = new Set(
-      (prefs ?? [])
-        .filter((p) => {
-          const types = (p.notification_types as string[] | null) ?? [];
-          const emailOn = p.email_enabled !== false;
-          return !emailOn || types.includes("cron_alerts_off");
-        })
-        .map((p) => p.user_id as string),
-    );
-
-    const emailRecipientIds = recipientIds.filter((id) => !optedOut.has(id));
     const emails: string[] = [];
-    for (const id of emailRecipientIds) {
+    for (const id of recipientIds) {
       const { data: u } = await supabase.auth.admin.getUserById(id);
       if (u?.user?.email) emails.push(u.user.email);
     }
 
-    if (emails.length === 0) {
-      return json({ sent: 0, reason: "sem destinatários (opt-out ou sem e-mail)" });
-    }
-
+    if (emails.length === 0) return json({ sent: 0, reason: "sem destinatários" });
 
     const dedupeSince = new Date(Date.now() - DEDUPE_HOURS * 60 * 60 * 1000).toISOString();
     const { data: recent } = await supabase
