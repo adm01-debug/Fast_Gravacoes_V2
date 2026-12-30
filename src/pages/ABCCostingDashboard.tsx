@@ -1,8 +1,9 @@
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { Calculator, DollarSign, TrendingUp, Package } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
 import { useABCCosts } from '@/hooks/useABCCosts';
 import { ABCCostPoolsCard } from '@/components/abc/ABCCostPoolsCard';
 import { ABCTechniqueChart } from '@/components/abc/ABCTechniqueChart';
@@ -41,25 +42,22 @@ export default function ABCCostingDashboard() {
 
   if (isLoading) {
     return (
-      <div className="space-y-6 p-6">
-        <Skeleton className="h-10 w-64" />
-        <div className="grid grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => (
-            <Skeleton key={i} className="h-28" />
-          ))}
+      <MainLayout>
+        <div className="space-y-6 p-6">
+          <div className="flex flex-col gap-2 mb-8">
+            <Skeleton className="h-10 w-64" />
+            <Skeleton className="h-4 w-96" />
+          </div>
+          <DashboardSkeleton rows={6} columns={4} />
         </div>
-        <div className="grid grid-cols-2 gap-6">
-          <Skeleton className="h-[400px]" />
-          <Skeleton className="h-[400px]" />
-        </div>
-      </div>
+      </MainLayout>
     );
   }
 
   return (
     <MainLayout>
       <Helmet>
-        <title>Financial Intelligence | Sistema de Gravação</title>
+        <title>FAST GRAVAÇÕES | Financial Intelligence</title>
       </Helmet>
 
       <div className="space-y-6">
@@ -69,12 +67,12 @@ export default function ABCCostingDashboard() {
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-display font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">Financial Intelligence 10/10</span>
-              </h1>
+                <h1 className="text-3xl text-title font-black tracking-tighter uppercase">
+                  <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
+                </h1>
             </div>
-            <p className="text-muted-foreground">
-              Activity-Based Costing (ABC) e Gestão Estratégica de Lucratividade
+            <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
+              QUALIDADE + VELOCIDADE
             </p>
           </div>
         </div>
@@ -89,7 +87,7 @@ export default function ABCCostingDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Orçamento Mensal</p>
-                  <p className="text-2xl font-bold font-display">
+                  <p className="text-2xl font-bold text-title">
                     {totalBudget.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                   </p>
                 </div>
@@ -100,12 +98,12 @@ export default function ABCCostingDashboard() {
           <Card className="card-glass hover-lift">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-emerald-500/10">
-                  <Calculator className="h-6 w-6 text-emerald-500" />
+                <div className="p-3 rounded-xl bg-success/10">
+                  <Calculator className="h-6 w-6 text-success" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Custo Alocado</p>
-                  <p className="text-2xl font-bold font-display text-emerald-500">
+                  <p className="text-2xl font-bold text-title text-success">
                     {totalAllocatedCost.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                   </p>
                 </div>
@@ -116,12 +114,12 @@ export default function ABCCostingDashboard() {
           <Card className="card-glass hover-lift">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-amber-500/10">
-                  <TrendingUp className="h-6 w-6 text-amber-500" />
+                <div className="p-3 rounded-xl bg-warning/10">
+                  <TrendingUp className="h-6 w-6 text-warning" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Custo Unitário Médio</p>
-                  <p className="text-2xl font-bold font-display text-amber-500">
+                  <p className="text-2xl font-bold text-title text-warning">
                     {averageUnitCost.toLocaleString('pt-BR', {
                       style: 'currency',
                       currency: 'BRL',
@@ -141,7 +139,7 @@ export default function ABCCostingDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Jobs Custeados</p>
-                  <p className="text-2xl font-bold font-display text-purple-500">
+                  <p className="text-2xl font-bold text-title text-purple-500">
                     {jobSummaries.length}
                   </p>
                 </div>
