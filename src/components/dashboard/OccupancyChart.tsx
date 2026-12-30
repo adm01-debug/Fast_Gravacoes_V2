@@ -1,72 +1,66 @@
-import { useMemo } from 'react';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Cell } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { BarChart3 } from 'lucide-react';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { cn } from '@/lib/utils';
+import { techniques } from '@/data/mockData';
+
+interface OccupancyData {
+  technique: string;
+  shortName: string;
+  occupancy: number;
+  color: string;
+}
+
+const mockOccupancyData: OccupancyData[] = techniques.slice(0, 10).map((tech) => ({
+  technique: tech.name,
+  shortName: tech.shortName,
+  occupancy: Math.floor(Math.random() * 60) + 30,
+  color: tech.color,
+}));
 
 export function OccupancyChart() {
-  const { jobs, machines } = useSchedulingData();
-
-  const occupancyData = useMemo(() => {
-    if (!machines || !jobs) return [];
-
-    return machines.map(machine => {
-      const machineJobs = jobs.filter(j => j.machine_id === machine.id && j.status === 'production');
-      const totalCapacityHours = 8;
-      const usedHours = machineJobs.reduce((sum, j) => sum + (j.estimated_duration || 0) / 60, 0);
-      const occupancy = Math.min(100, (usedHours / totalCapacityHours) * 100);
-
-      return {
-        id: machine.id,
-        name: machine.name,
-        code: machine.code,
-        occupancy: Math.round(occupancy),
-        jobs: machineJobs.length,
-      };
-    }).sort((a, b) => b.occupancy - a.occupancy);
-  }, [machines, jobs]);
-
-  const avgOccupancy = occupancyData.length > 0
-    ? Math.round(occupancyData.reduce((sum, m) => sum + m.occupancy, 0) / occupancyData.length)
-    : 0;
-
   return (
-    <Card className="glass-card">
+    <Card className="col-span-2">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium flex items-center gap-2">
-          <BarChart3 className="h-4 w-4 text-primary" />
-          Ocupação das Máquinas
-          <Badge variant="outline" className="ml-auto">{avgOccupancy}% média</Badge>
-        </CardTitle>
+        <CardTitle className="text-lg font-display">Ocupação por Técnica</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="space-y-3">
-          {occupancyData.slice(0, 6).map((machine) => (
-            <div key={machine.id} className="space-y-1">
-              <div className="flex justify-between text-xs">
-                <span className="font-medium truncate max-w-[60%]">{machine.name}</span>
-                <span className="text-muted-foreground">{machine.occupancy}%</span>
-              </div>
-              <div className="h-2 rounded-full bg-muted overflow-hidden">
-                <div
-                  className={cn(
-                    "h-full rounded-full transition-all",
-                    machine.occupancy >= 90 ? "bg-destructive" :
-                    machine.occupancy >= 70 ? "bg-yellow-500" :
-                    machine.occupancy >= 40 ? "bg-primary" :
-                    "bg-muted-foreground/30"
-                  )}
-                  style={{ width: `${machine.occupancy}%` }}
-                />
-              </div>
-            </div>
-          ))}
-          {occupancyData.length === 0 && (
-            <p className="text-xs text-muted-foreground text-center py-4">
-              Nenhuma máquina com dados de ocupação
-            </p>
-          )}
+        <div className="h-[300px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={mockOccupancyData} layout="vertical" margin={{ left: 0, right: 20 }}>
+              <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="hsl(var(--border))" />
+              <XAxis 
+                type="number" 
+                domain={[0, 100]} 
+                tickFormatter={(value) => `${value}%`}
+                stroke="hsl(var(--muted-foreground))"
+                fontSize={12}
+              />
+              <YAxis 
+                type="category" 
+                dataKey="shortName" 
+                width={70}
+                stroke="hsl(var(--muted-foreground))"
+                fontSize={11}
+              />
+              <Tooltip 
+                formatter={(value: number) => [`${value}%`, 'Ocupação']}
+                labelFormatter={(label) => mockOccupancyData.find(d => d.shortName === label)?.technique || label}
+                contentStyle={{
+                  backgroundColor: 'hsl(var(--card))',
+                  border: '1px solid hsl(var(--border))',
+                  borderRadius: '8px',
+                  boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+                }}
+              />
+              <Bar dataKey="occupancy" radius={[0, 4, 4, 0]} maxBarSize={20}>
+                {mockOccupancyData.map((entry, index) => (
+                  <Cell 
+                    key={`cell-${index}`} 
+                    fill={entry.occupancy >= 80 ? 'hsl(var(--accent))' : entry.occupancy >= 50 ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))'}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
         </div>
       </CardContent>
     </Card>
