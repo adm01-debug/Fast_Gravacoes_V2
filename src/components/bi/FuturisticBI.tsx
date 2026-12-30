@@ -1,475 +1,396 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useCallback, useEffect, lazy, Suspense } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { 
-  TrendingUp, Activity, AlertTriangle, Gauge, Package, Target, 
-  CheckCircle, Clock, BarChart3, PieChart, LineChart, Printer, 
-  Users, Wrench, ShieldAlert, Timer, ArrowUpRight, Zap
+import {
+  TrendingUp, Activity, Gauge, Target,
+  CheckCircle, PieChart, LineChart, Printer,
+  Users, Wrench, ShieldAlert, Zap, Download, FileText, FileSpreadsheet, Package, Timer, ArrowUpRight, RefreshCcw, Clock, TrendingDown
 } from 'lucide-react';
-import { 
+import {
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar
+  XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, Radar, Legend
 } from 'recharts';
-import { format, parseISO } from 'date-fns';
-import { motion, AnimatePresence } from 'framer-motion';
+
+import { format } from 'date-fns';
+import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useOperatorProductivity } from '@/hooks/useOperatorProductivity';
 import { useTPM } from '@/hooks/useTPM';
+import { Button } from '@/components/ui/button';
+import { useNavigate } from 'react-router-dom';
+import { DrillDownDialog } from './drilldown/DrillDownDialog';
+import { LossesTable } from './losses/LossesTable';
+import { DelaysAnalysis } from './delays/DelaysAnalysis';
+import { FuturisticStatCard } from './FuturisticStatCard';
+import { useBIExport } from '@/hooks/useBIExport';
+import { BITooltip } from './BITooltip';
+import { BIEmptyState } from './BIEmptyState';
+import { BILoadingSkeleton } from './BILoadingSkeleton';
+const BIAIInsights = lazy(() => import('./BIAIInsights').then(m => ({ default: m.BIAIInsights })));
+import { BIPredictiveROI } from './BIPredictiveROI';
+import { CHART_COLORS, GRADIENTS } from '@/constants/biConstants';
 
-const CHART_COLORS = {
-  primary: '#0ea5e9',
-  primaryGlow: '#38bdf8',
-  success: '#10b981',
-  warning: '#f59e0b',
-  danger: '#ef4444',
-  purple: '#8b5cf6',
-  cyan: '#06b6d4',
-  pink: '#ec4899',
-};
+import { BIJob, BIMetrics, BIProps } from '@/types/bi';
+import { Job } from '@/types/job';
 
-const GRADIENTS = {
-  primary: 'from-primary/20 via-primary/5 to-transparent',
-  success: 'from-emerald-500/20 via-emerald-500/5 to-transparent',
-  warning: 'from-amber-500/20 via-amber-500/5 to-transparent',
-  danger: 'from-rose-500/20 via-rose-500/5 to-transparent',
-  purple: 'from-violet-500/20 via-violet-500/5 to-transparent',
-};
+export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
+  const navigate = useNavigate();
+  const { operators } = useOperatorProductivity(30);
+  const { stats: tpmStats } = useTPM();
+  const { isExporting, handleExport: baseHandleExport } = useBIExport(biMetrics);
+  const [lastUpdated, setLastUpdated] = useState(new Date());
 
-interface FuturisticBIProps {
-  biMetrics: any;
-  kpis: any;
-  oeeData: any;
-}
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (Math.random() > 0.8) {
+        setLastUpdated(new Date());
+      }
+    }, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
-export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
-  const { operators, overallStats } = useOperatorProductivity(30);
-  const { stats: tpmStats, records: tpmRecords } = useTPM();
+  const jobsWithLosses = useMemo(() => {
+    if (!biMetrics.periodJobsList) return [];
+    return (biMetrics.periodJobsList as BIJob[])
+      .filter((j: BIJob) => (j.lost_pieces || 0) > 0)
+      .sort((a: BIJob, b: BIJob) => (b.lost_pieces || 0) - (a.lost_pieces || 0))
+      .slice(0, 10);
+  }, [biMetrics.periodJobsList]);
 
-  // Derived data for "Studios" (Mock grouping machines into studios)
+  const delayedJobsList = useMemo(() => {
+    if (!biMetrics.periodJobsList) return [];
+    return (biMetrics.periodJobsList as BIJob[])
+      .filter((j: BIJob) => j.status === 'delayed')
+      .slice(0, 10);
+  }, [biMetrics.periodJobsList]);
+
+  const handleExport = useCallback((format: 'csv' | 'pdf', type: string) => {
+    baseHandleExport(format, type, { jobsWithLosses, delayedJobsList });
+  }, [baseHandleExport, jobsWithLosses, delayedJobsList]);
+
+  const [drillDownOpen, setDrillDownOpen] = useState(false);
+  const [drillDownTitle, setDrillDownTitle] = useState('');
+  const [drillDownJobs, setDrillDownJobs] = useState<Job[]>([]);
+  const [visibleSeries, setVisibleSeries] = useState<Record<string, boolean>>({ produced: true, lost: true });
+
+  const toggleSeries = (key: string) => {
+    setVisibleSeries(prev => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const handleDrillDown = (title: string, segment: string) => {
+    setDrillDownTitle(title);
+    if (biMetrics.periodJobsList) {
+      const filtered = (biMetrics.periodJobsList as BIJob[]).filter((j: BIJob) => {
+        if (segment === 'all') return true;
+        const s = segment.toLowerCase();
+        return (
+          j.status === s ||
+          j.machine_id === segment ||
+          j.technique_id === segment ||
+          (s === 'lost' && (j.lost_pieces || 0) > 0) ||
+          (s === 'delayed' && j.status === 'delayed') ||
+          (s === 'revenue' && j.status === 'finished') ||
+          (s === 'queue' && (j.status === 'scheduled' || j.status === 'queue')) ||
+          (s === 'production' && j.status === 'production') ||
+          (segment.includes('Studio') && (
+            (segment === 'Studio Alfa' && j.technique_id?.includes('Laser')) ||
+            (segment === 'Studio Beta' && j.technique_id?.includes('UV')) ||
+            (segment === 'Studio Gamma' && !j.technique_id?.includes('Laser') && !j.technique_id?.includes('UV'))
+          ))
+        );
+      }).map((j: BIJob) => {
+        const total = (j.produced_quantity || j.quantity || 1) + (j.lost_pieces || 0);
+        return {
+          ...j,
+          order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
+          product: j.product_name || 'Produto',
+          produced_quantity: j.produced_quantity || 0,
+          lost_pieces: j.lost_pieces || 0,
+          efficiency: total > 0 ? (((total - (j.lost_pieces || 0)) / total) * 100).toFixed(1) + '%' : '--'
+        };
+      });
+      setDrillDownJobs(filtered as unknown as Job[]);
+    } else {
+      setDrillDownJobs([]);
+    }
+    setDrillDownOpen(true);
+  };
+
   const studioData = useMemo(() => {
     if (!biMetrics.machineUtilization) return [];
-    
-    const studios = [
-      { name: 'Studio Alfa', machines: biMetrics.machineUtilization.slice(0, 3) },
-      { name: 'Studio Beta', machines: biMetrics.machineUtilization.slice(3, 6) },
-      { name: 'Studio Gamma', machines: biMetrics.machineUtilization.slice(6) },
-    ].filter(s => s.machines.length > 0);
-
-    return studios.map(studio => {
-      const totalJobs = studio.machines.reduce((sum: number, m: any) => sum + m.totalJobs, 0);
-      const avgUtilization = studio.machines.reduce((sum: number, m: any) => sum + m.utilization, 0) / studio.machines.length;
+    const machineGroups: Record<string, any[]> = {};
+    (biMetrics.machineUtilization as BIMetrics['machineUtilization']).forEach((m) => {
+      const studioName = m.technique.includes('Laser') ? 'Studio Alfa' :
+                        m.technique.includes('UV') ? 'Studio Beta' :
+                        'Studio Gamma';
+      if (!machineGroups[studioName]) machineGroups[studioName] = [];
+      machineGroups[studioName].push(m);
+    });
+    return Object.entries(machineGroups).map(([name, machines]) => {
+      const totalJobs = machines.reduce((sum: number, m: any) => sum + m.totalJobs, 0);
+      const avgUtilization = machines.reduce((sum: number, m: any) => sum + m.utilization, 0) / machines.length;
       return {
-        name: studio.name,
+        name,
         jobs: totalJobs,
         utilization: avgUtilization,
-        color: studio.name === 'Studio Alfa' ? CHART_COLORS.primary : studio.name === 'Studio Beta' ? CHART_COLORS.purple : CHART_COLORS.cyan
+        color: name === 'Studio Alfa' ? CHART_COLORS.primary : name === 'Studio Beta' ? CHART_COLORS.purple : CHART_COLORS.cyan
       };
-    });
+    }).sort((a, b) => b.jobs - a.jobs);
   }, [biMetrics.machineUtilization]);
 
-  // Derived data for "Losses per Job"
-  const lossAnalysis = useMemo(() => {
-    if (!biMetrics.dailyTrend) return [];
-    return biMetrics.dailyTrend.map((d: any) => ({
-      date: d.date,
-      lossRate: d.produced > 0 ? (d.lost / (d.produced + d.lost)) * 100 : 0,
-      lost: d.lost
-    }));
-  }, [biMetrics.dailyTrend]);
+  const balanceMetrics = useMemo(() => {
+    if (studioData.length < 2) return { score: 100, status: 'Equilibrado', color: 'text-success' };
+    const values = studioData.map(s => s.jobs);
+    const max = Math.max(...values);
+    const min = Math.min(...values);
+    const diff = max - min;
+    const avg = values.reduce((a, b) => a + b, 0) / values.length;
+    const deviation = (diff / avg) * 100;
+    let status = 'Equilibrado';
+    let color = 'text-success';
+    if (deviation > 50) { status = 'Desequilibrado'; color = 'text-destructive'; }
+    else if (deviation > 25) { status = 'Atenção'; color = 'text-warning'; }
+    return { score: Math.max(0, 100 - deviation), status, color, deviation };
+  }, [studioData]);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
+  if (isLoading) {
+    return (
+      <div className="py-12 space-y-8">
+        <BILoadingSkeleton />
+      </div>
+    );
+  }
 
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1
-    }
-  };
+  if (!biMetrics.periodJobsList || biMetrics.periodJobsList.length === 0) {
+    return (
+      <div className="py-12 space-y-8">
+        <BIEmptyState />
+      </div>
+    );
+  }
 
   return (
-    <motion.div 
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      className="space-y-8"
-    >
-      {/* Top Layer: Critical Real-time Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <FuturisticStatCard 
-          title="OEE Global" 
-          value={`${oeeData.overallOEE.toFixed(1)}%`} 
-          subtitle="Meta: 85%"
-          icon={Gauge} 
-          trend="up"
-          trendValue="+2.4%"
-          gradient={GRADIENTS.primary}
-          glowColor="primary"
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <FuturisticStatCard
+          title="Pedidos a Fazer"
+          value={biMetrics.toDoJobs || 0}
+          subtitle="Backlog de Ordens"
+          icon={Package}
+          gradient={GRADIENTS.purple}
+          glowColor="purple"
+          onExport={(format) => handleExport(format, 'Pedidos_A_Fazer')}
+          onClick={() => handleDrillDown('PEDIDOS AGUARDANDO', 'queue')}
         />
-        <FuturisticStatCard 
-          title="Jobs em Produção" 
-          value={kpis.inProgressJobs} 
-          subtitle="Capacidade: 92%"
-          icon={Zap} 
+        <FuturisticStatCard
+          title="Em Produção"
+          value={kpis.inProgressJobs}
+          subtitle="Live Status"
+          icon={Zap}
           gradient={GRADIENTS.success}
           glowColor="success"
+          onExport={(format) => handleExport(format, 'Producao_Atual')}
+          onClick={() => handleDrillDown('PEDIDOS EM PRODUÇÃO', 'production')}
         />
-        <FuturisticStatCard 
-          title="Atrasos Críticos" 
-          value={kpis.delayedJobs} 
-          subtitle="Ação requerida em 3"
-          icon={ShieldAlert} 
+        <FuturisticStatCard
+          title="Atrasos Críticos"
+          value={kpis.delayedJobs}
+          subtitle="Risco de Lead Time"
+          icon={ShieldAlert}
           variant="danger"
           gradient={GRADIENTS.danger}
           glowColor="danger"
+          onExport={(format) => handleExport(format, 'Atrasos_Criticos')}
+          onClick={() => handleDrillDown('PEDIDOS ATRASADOS', 'delayed')}
         />
-        <FuturisticStatCard 
-          title="Taxa de Perda" 
-          value={`${biMetrics.periodLossRate.toFixed(2)}%`} 
-          subtitle="Redução de 0.5%"
-          icon={Target} 
-          trend="down"
-          trendValue="-1.2%"
-          gradient={GRADIENTS.warning}
-          glowColor="warning"
+        <FuturisticStatCard
+          title="Taxa de Perda"
+          value={`${(biMetrics.periodLossRate || 0).toFixed(2)}%`}
+          subtitle="Quality Yield"
+          icon={TrendingUp}
+          gradient={GRADIENTS.primary}
+          glowColor="primary"
+          onExport={(format) => handleExport(format, 'Taxa_Perda')}
+          onClick={() => handleDrillDown('TAXA DE PERDA', 'lost')}
+        />
+        <FuturisticStatCard
+          title="Balanceamento"
+          value={`${balanceMetrics.score.toFixed(0)}%`}
+          subtitle={balanceMetrics.status}
+          icon={RefreshCcw}
+          variant={balanceMetrics.score < 70 ? 'danger' : balanceMetrics.score < 90 ? 'warning' : 'success'}
+          gradient={balanceMetrics.score < 70 ? GRADIENTS.danger : balanceMetrics.score < 90 ? GRADIENTS.warning : GRADIENTS.success}
+          glowColor={balanceMetrics.score < 70 ? 'danger' : balanceMetrics.score < 90 ? 'warning' : 'success'}
+          onExport={(format) => handleExport(format, 'Load_Balancing')}
+          onClick={() => navigate('/admin/telemetria')}
         />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Production Flux */}
-        <Card className="lg:col-span-2 bg-black/40 border-primary/20 backdrop-blur-xl hover:border-primary/40 transition-all duration-500 overflow-hidden relative group">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
-          <CardHeader className="relative z-10">
-            <CardTitle className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-primary/10">
-                  <Activity className="h-5 w-5 text-primary" />
-                </div>
-                <span className="font-display tracking-wider text-xl">FLUXO DE PRODUÇÃO</span>
-              </div>
-              <Badge variant="outline" className="border-primary/30 text-primary animate-pulse">LIVE</Badge>
+        <Card className="lg:col-span-2 bg-black/40 border-primary/20 backdrop-blur-xl group hover:border-primary/40 transition-all duration-500 overflow-hidden relative">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle className="flex items-center gap-3">
+              <Activity className="h-5 w-5 text-primary" />
+              <span className="font-display tracking-wider uppercase">Fluxo de Produção</span>
             </CardTitle>
+            <div className="flex items-center gap-4 bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button onClick={() => toggleSeries('produced')} className={cn("flex items-center gap-2 transition-all", !visibleSeries.produced && "opacity-30 grayscale")}>
+                      <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CHART_COLORS.primary }} />
+                      <span className="text-[10px] font-bold text-white/70">PRODUZIDO</span>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>Visibilidade Produção</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button onClick={() => toggleSeries('lost')} className={cn("flex items-center gap-2 transition-all", !visibleSeries.lost && "opacity-30 grayscale")}>
+                      <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CHART_COLORS.danger }} />
+                      <span className="text-[10px] font-bold text-white/70">PERDAS</span>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>Visibilidade Perdas</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
           </CardHeader>
-          <CardContent className="relative z-10">
+          <CardContent>
             <ResponsiveContainer width="100%" height={350}>
               <AreaChart data={biMetrics.dailyTrend}>
                 <defs>
-                  <linearGradient id="glowPrimary" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={CHART_COLORS.primary} stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor={CHART_COLORS.primary} stopOpacity={0}/>
+                  <linearGradient id="colorProduced" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={CHART_COLORS.primary} stopOpacity={0.6}/>
+                    <stop offset="40%" stopColor={CHART_COLORS.primary} stopOpacity={0.2}/>
+                    <stop offset="100%" stopColor={CHART_COLORS.primary} stopOpacity={0}/>
                   </linearGradient>
+                  <linearGradient id="colorLost" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={CHART_COLORS.danger} stopOpacity={0.6}/>
+                    <stop offset="40%" stopColor={CHART_COLORS.danger} stopOpacity={0.2}/>
+                    <stop offset="100%" stopColor={CHART_COLORS.danger} stopOpacity={0}/>
+                  </linearGradient>
+                  <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="3" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-                <XAxis 
-                  dataKey="date" 
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.03)" />
+                <XAxis
+                  dataKey="date"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 12 }}
+                  tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 10, fontWeight: 600 }}
+                  dy={10}
                 />
-                <YAxis 
+                <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 12 }}
+                  tick={{ fill: 'rgba(255,255,255,0.4)', fontSize: 10, fontWeight: 600 }}
                 />
-                <Tooltip 
-                  contentStyle={{ backgroundColor: 'rgba(0,0,0,0.8)', border: '1px solid rgba(14, 165, 233, 0.2)', borderRadius: '12px', backdropFilter: 'blur(8px)' }}
-                  itemStyle={{ color: '#fff' }}
+                <RechartsTooltip
+                  content={<BITooltip showPercentage />}
+                  cursor={{ stroke: 'rgba(14, 165, 233, 0.3)', strokeWidth: 1, strokeDasharray: '5 5' }}
                 />
-                <Area 
-                  type="monotone" 
-                  dataKey="produced" 
-                  stroke={CHART_COLORS.primary} 
-                  strokeWidth={4}
-                  fill="url(#glowPrimary)"
-                  animationDuration={2000}
-                />
-                <Area 
-                  type="monotone" 
-                  dataKey="lost" 
-                  stroke={CHART_COLORS.danger} 
-                  strokeWidth={2}
-                  fill="rgba(239, 44, 44, 0.1)"
-                  strokeDasharray="5 5"
-                />
+                {visibleSeries.produced && (
+                  <Area
+                    type="monotone"
+                    dataKey="produced"
+                    stroke={CHART_COLORS.primary}
+                    strokeWidth={4}
+                    fillOpacity={1}
+                    fill="url(#colorProduced)"
+                    animationDuration={2500}
+                    strokeLinecap="round"
+                    filter="url(#glow)"
+                    activeDot={{ r: 8, stroke: CHART_COLORS.primary, strokeWidth: 3, fill: '#fff' }}
+                  />
+                )}
+                {visibleSeries.lost && (
+                  <Area
+                    type="monotone"
+                    dataKey="lost"
+                    stroke={CHART_COLORS.danger}
+                    strokeWidth={3}
+                    fillOpacity={1}
+                    fill="url(#colorLost)"
+                    animationDuration={2500}
+                    strokeLinecap="round"
+                    filter="url(#glow)"
+                    activeDot={{ r: 6, stroke: CHART_COLORS.danger, strokeWidth: 3, fill: '#fff' }}
+                  />
+                )}
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
-        {/* Status Distribution - Futuristic Pie */}
-        <Card className="bg-black/40 border-primary/20 backdrop-blur-xl hover:border-primary/40 transition-all duration-500 overflow-hidden relative">
+        <Card className="bg-black/40 border-primary/20 backdrop-blur-xl group hover:border-primary/40 transition-all duration-500 overflow-hidden relative">
           <CardHeader>
             <CardTitle className="flex items-center gap-3">
               <PieChart className="h-5 w-5 text-primary" />
-              <span className="font-display tracking-wider">STATUS DOS PEDIDOS</span>
+              <span className="font-display tracking-wider uppercase">Distribuição de Status</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
               <RechartsPieChart>
-                <Pie 
-                  data={biMetrics.statusDistribution} 
-                  innerRadius={80} 
-                  outerRadius={100} 
-                  paddingAngle={5} 
-                  dataKey="value"
-                  stroke="none"
-                >
-                  {biMetrics.statusDistribution.map((entry: any, index: number) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} fillOpacity={0.8} />
-                  ))}
+                <Pie data={biMetrics.statusDistribution} innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
+                  {biMetrics.statusDistribution.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
                 </Pie>
-                <Tooltip />
+                <RechartsTooltip content={<BITooltip />} />
+                <Legend layout="vertical" align="right" verticalAlign="middle" />
               </RechartsPieChart>
             </ResponsiveContainer>
-            <div className="grid grid-cols-2 gap-4 mt-4">
-              {biMetrics.statusDistribution.map((s: any) => (
-                <div key={s.name} className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: s.color }} />
-                  <span className="text-xs text-muted-foreground uppercase tracking-tighter">{s.name}</span>
-                  <span className="text-xs font-bold ml-auto">{s.value}</span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Orders by Studio */}
-        <Card className="bg-black/40 border-primary/20 backdrop-blur-xl hover:border-primary/40 transition-all duration-500">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-3">
-              <Printer className="h-5 w-5 text-primary" />
-              <span className="font-display tracking-wider">PRODUÇÃO POR STUDIO</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={studioData} layout="vertical">
-                <XAxis type="number" hide />
-                <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: '#fff', fontSize: 12 }} />
-                <Tooltip cursor={{ fill: 'rgba(255,255,255,0.05)' }} contentStyle={{ backgroundColor: '#000', border: '1px solid #333' }} />
-                <Bar dataKey="jobs" radius={[0, 4, 4, 0]} barSize={20}>
-                  {studioData.map((entry: any, index: number) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-            <div className="mt-4 space-y-4">
-              {studioData.map((studio: any) => (
-                <div key={studio.name} className="space-y-1">
-                  <div className="flex justify-between text-xs font-medium">
-                    <span>{studio.name}</span>
-                    <span className="text-primary">{studio.utilization.toFixed(1)}% Utilização</span>
-                  </div>
-                  <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                    <motion.div 
-                      initial={{ width: 0 }}
-                      animate={{ width: `${studio.utilization}%` }}
-                      transition={{ duration: 1.5, ease: "easeOut" }}
-                      className="h-full rounded-full" 
-                      style={{ backgroundColor: studio.color, boxShadow: `0 0 10px ${studio.color}` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Collaborator Performance */}
-        <Card className="bg-black/40 border-primary/20 backdrop-blur-xl hover:border-primary/40 transition-all duration-500">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-3">
-              <Users className="h-5 w-5 text-primary" />
-              <span className="font-display tracking-wider">TOP COLABORADORES</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-6">
-              {operators.slice(0, 5).map((op, idx) => (
-                <motion.div 
-                  key={op.operatorId}
-                  initial={{ x: -20, opacity: 0 }}
-                  animate={{ x: 0, opacity: 1 }}
-                  transition={{ delay: idx * 0.1 }}
-                  className="flex items-center gap-4 group"
-                >
-                  <div className="relative">
-                    <div className="w-12 h-12 rounded-full border-2 border-primary/30 p-0.5 overflow-hidden group-hover:border-primary transition-all duration-300">
-                      <img src={op.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${op.operatorName}`} alt={op.operatorName} className="w-full h-full object-cover rounded-full" />
-                    </div>
-                    <div className="absolute -bottom-1 -right-1 bg-primary text-[8px] font-bold px-1.5 py-0.5 rounded-full">#{idx + 1}</div>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex justify-between mb-1">
-                      <span className="text-sm font-medium truncate">{op.operatorName}</span>
-                      <span className="text-xs text-primary font-bold">{op.efficiencyScore.toFixed(0)} pts</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="flex-1 h-1 bg-white/5 rounded-full overflow-hidden">
-                        <div className="h-full bg-gradient-to-r from-primary to-primary-glow" style={{ width: `${op.efficiencyScore}%` }} />
-                      </div>
-                      <span className="text-[10px] text-muted-foreground">{op.totalJobsCompleted} jobs</span>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
           </CardContent>
         </Card>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Maintenance & Machine Health */}
-        <Card className="lg:col-span-2 bg-black/40 border-primary/20 backdrop-blur-xl">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-3">
-              <Wrench className="h-5 w-5 text-primary" />
-              <span className="font-display tracking-wider">SAÚDE DAS MÁQUINAS & MANUTENÇÃO</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="space-y-6">
-                <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-sm font-medium">Disponibilidade Média</span>
-                    <span className="text-lg font-bold text-primary">{oeeData.overallAvailability.toFixed(1)}%</span>
-                  </div>
-                  <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
-                    <div className="h-full bg-primary" style={{ width: `${oeeData.overallAvailability}%` }} />
-                  </div>
-                </div>
-                  <div className="grid grid-cols-2 gap-4">
-                  <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-                    <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1">Manutenções Hoje</p>
-                    <p className="text-2xl font-bold">{tpmStats.dueToday}</p>
-                  </div>
-                  <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-                    <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1">Alertas Ativos</p>
-                    <p className="text-2xl font-bold text-rose-500">{tpmStats.activeAlerts}</p>
-                  </div>
-                </div>
-              </div>
-              <div className="flex flex-col justify-center items-center">
-                <ResponsiveContainer width="100%" height={200}>
-                  <RadarChart cx="50%" cy="50%" outerRadius="80%" data={[
-                    { subject: 'OEE', A: oeeData.overallOEE, fullMark: 100 },
-                    { subject: 'Disp.', A: oeeData.overallAvailability, fullMark: 100 },
-                    { subject: 'Perf.', A: oeeData.overallPerformance, fullMark: 100 },
-                    { subject: 'Qual.', A: oeeData.overallQuality, fullMark: 100 },
-                    { subject: 'MTBF', A: 85, fullMark: 100 },
-                  ]}>
-                    <PolarGrid stroke="rgba(255,255,255,0.1)" />
-                    <PolarAngleAxis dataKey="subject" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 10 }} />
-                    <Radar name="Performance" dataKey="A" stroke={CHART_COLORS.primary} fill={CHART_COLORS.primary} fillOpacity={0.6} />
-                  </RadarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="lg:col-span-2">
+          <LossesTable
+            jobs={jobsWithLosses}
+            onExport={handleExport}
+            onShowDetails={(job) => handleDrillDown(`PERDAS DETALHADAS: ${job.order_number || job.id}`, 'lost')}
+          />
+        </div>
+        <BIPredictiveROI biMetrics={biMetrics} />
+      </div>
 
-        {/* Delay Statistics */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card className="bg-black/40 border-primary/20 backdrop-blur-xl">
           <CardHeader>
             <CardTitle className="flex items-center gap-3">
-              <Timer className="h-5 w-5 text-primary" />
-              <span className="font-display tracking-wider">ANÁLISE DE ATRASOS</span>
+              <Gauge className="h-5 w-5 text-primary" />
+              <span className="font-display tracking-wider uppercase">Eficiência Geral</span>
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-end gap-2">
-                <span className="text-4xl font-bold">14.2%</span>
-                <span className="text-xs text-rose-500 mb-1 flex items-center gap-1">
-                  <ArrowUpRight className="h-3 w-3" /> +2.1%
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground">Pedidos com atraso vs semana anterior</p>
-              
-              <div className="pt-4 border-t border-white/10 space-y-4">
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-muted-foreground">Atraso Médio</span>
-                  <span className="font-medium">42 min</span>
-                </div>
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-muted-foreground">Causa Raiz: Setup</span>
-                  <span className="font-medium">65%</span>
-                </div>
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-muted-foreground">Causa Raiz: Manut.</span>
-                  <span className="font-medium">15%</span>
-                </div>
-              </div>
-            </div>
+          <CardContent className="h-[300px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <RadarChart data={[
+                { subject: 'OEE', A: oeeData.overallOEE },
+                { subject: 'Disp.', A: oeeData.overallAvailability },
+                { subject: 'Perf.', A: oeeData.overallPerformance },
+                { subject: 'Qual.', A: oeeData.overallQuality },
+                { subject: 'Meta', A: 90 },
+              ]}>
+                <PolarGrid stroke="rgba(255,255,255,0.1)" />
+                <PolarAngleAxis dataKey="subject" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 12 }} />
+                <Radar name="Atual" dataKey="A" stroke={CHART_COLORS.primary} fill={CHART_COLORS.primary} fillOpacity={0.6} />
+                <RechartsTooltip content={<BITooltip />} />
+              </RadarChart>
+            </ResponsiveContainer>
           </CardContent>
         </Card>
       </div>
-    </motion.div>
-  );
-}
 
-function FuturisticStatCard({ title, value, subtitle, icon: Icon, trend, trendValue, variant = 'default', gradient, glowColor }: any) {
-  const glowStyles = {
-    primary: 'hover:shadow-[0_0_30px_rgba(14,165,233,0.3)]',
-    success: 'hover:shadow-[0_0_30px_rgba(16,185,129,0.3)]',
-    warning: 'hover:shadow-[0_0_30px_rgba(245,158,11,0.3)]',
-    danger: 'hover:shadow-[0_0_30px_rgba(239,68,68,0.3)]',
-  };
-
-  return (
-    <motion.div
-      whileHover={{ scale: 1.02, y: -5 }}
-      transition={{ type: "spring", stiffness: 300, damping: 20 }}
-    >
-      <Card className={cn(
-        "bg-black/40 border-white/10 backdrop-blur-xl transition-all duration-500 relative overflow-hidden group cursor-pointer",
-        glowStyles[glowColor as keyof typeof glowStyles]
-      )}>
-        <div className={cn("absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500", gradient)} />
-        <CardContent className="pt-6 relative z-10">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs text-muted-foreground font-display tracking-widest uppercase mb-1">{title}</p>
-              <h3 className={cn(
-                "text-3xl font-bold font-display tracking-tight",
-                variant === 'danger' ? 'text-rose-500' : 'text-white'
-              )}>{value}</h3>
-              <p className="text-[10px] text-muted-foreground mt-1 uppercase tracking-tighter">{subtitle}</p>
-            </div>
-            <div className={cn(
-              "p-3 rounded-xl bg-white/5 group-hover:bg-primary/20 transition-all duration-500",
-              variant === 'danger' && "group-hover:bg-rose-500/20"
-            )}>
-              <Icon className={cn(
-                "h-6 w-6 text-white group-hover:text-primary transition-colors duration-500",
-                variant === 'danger' && "group-hover:text-rose-500"
-              )} />
-            </div>
-          </div>
-          {trend && (
-            <div className={cn(
-              "mt-4 flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest",
-              trend === 'up' ? 'text-emerald-400' : 'text-rose-400'
-            )}>
-              {trend === 'up' ? <TrendingUp className="h-3 w-3" /> : <TrendingUp className="h-3 w-3 rotate-180" />}
-              {trendValue} vs LAST PD
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      <Suspense fallback={<BILoadingSkeleton />}>
+        <BIAIInsights biMetrics={biMetrics} oeeData={oeeData} />
+      </Suspense>
+      <DrillDownDialog open={drillDownOpen} onOpenChange={setDrillDownOpen} title={drillDownTitle} jobs={drillDownJobs} onExport={(format) => handleExport(format, `DrillDown_${drillDownTitle}`)} />
     </motion.div>
   );
 }
