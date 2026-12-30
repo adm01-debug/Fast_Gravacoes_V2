@@ -29,7 +29,7 @@ import {
   Archive
 } from "lucide-react";
 import { useSchedulingData } from "@/features/jobs";
-import { DbJob, useUpdateJob, useDeleteJob, useUpdateJobStatus, useArchiveJob } from "@/features/jobs";
+import { DbJob, JobConflictError, useUpdateJob, useDeleteJob, useUpdateJobStatus, useArchiveJob } from "@/features/jobs";
 import { JobQRCode } from "@/components/qrcode/JobQRCode";
 import { useDuplicateJob } from "@/features/jobs";
 import { useEntityAuditTrail } from "@/features/admin";
@@ -53,7 +53,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { jobEditFieldsSchema } from "@/features/jobs/types/job.schema";
 import { toast } from "sonner";
-import { ProductionPhotos } from "@/components/production/ProductionPhotos";
+import { ProductionPhotos, PhotosCountBadge } from "@/components/production/ProductionPhotos";
 
 // Etapa 055: campos e regras vem do schema canonico da OS, para que a edicao
 // no detalhe cobre os mesmos limites que a criacao e a leitura.
@@ -136,8 +136,12 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
 
   const handleSave = async (data: JobEditOutput) => {
     try {
+      // Etapa 237 (RN-03): envia a marca de versao lida na abertura do modal. Se
+      // outra pessoa (ou outra aba) salvou antes, o servico recusa e o usuario
+      // recebe o aviso de recarregar em vez de sobrescrever em silencio.
       await updateJobMutation.mutateAsync({
         jobId: job.id,
+        expectedUpdatedAt: job.updated_at,
         data: {
           order_number: data.order_number,
           client: data.client,
@@ -151,7 +155,10 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
       toast.success(t('jobs.jobUpdated'));
       setIsEditing(false);
     } catch (error) {
-      // Error handled by mutation
+      if (error instanceof JobConflictError || (error as { cause?: unknown })?.cause instanceof JobConflictError) {
+        toast.error('Esta OS foi alterada por outra pessoa. Recarregue a lista antes de salvar de novo.');
+      }
+      // Demais erros: tratados pelo handler da mutation.
     }
   };
 
@@ -352,6 +359,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
             <TabsTrigger value="photos" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <Camera className="h-3 w-3" />
               {t('common.photos')}
+              <PhotosCountBadge count={job.production_photos?.length ?? 0} />
             </TabsTrigger>
             <TabsTrigger value="costs" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <DollarSign className="h-3 w-3" />

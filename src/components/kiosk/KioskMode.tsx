@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { Link } from "react-router-dom";
 import {
   Play,
   Pause,
@@ -406,11 +407,19 @@ export function KioskMode({
   );
 }
 
-export function KioskModeButton() {
+// Etapa 084 (reaberta): o botão existia sem ação e por isso foi removido.
+// Agora leva de fato ao modo kiosk (rota /kiosk), então volta a ser o ponto
+// único de entrada — OperatorView usa este componente em vez de repetir o
+// botao com o próprio navigate().
+export function KioskModeButton({ className }: { className?: string }) {
+
   return (
-    <Button variant="outline" size="sm">
-      <Maximize className="h-4 w-4 mr-2" />
-      Modo Kiosk
+    <Button variant="outline" size="sm" asChild className={cn('gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-primary/30', className)}>
+      <Link to="/kiosk" aria-label="Abrir modo quiosque">
+        <Maximize className="h-4 w-4" />
+        <span className="hidden sm:inline">Modo Kiosk</span>
+      </Link>
+
     </Button>
   );
 }
