@@ -35,7 +35,9 @@ vi.mock('@/features/jobs', async (importOriginal) => {
 // A tabela da fila pagina no servidor (etapa 180). O simulado devolve a pagina
 // com as mesmas OS pendentes da lista carregada, como o banco faria.
 const paginatedState: { error: Error | null } = { error: null };
+const contagensState: { data?: { total: number; urgent: number; delayed: number; stuck: number } } = {};
 vi.mock('@/features/jobs/hooks/usePaginatedJobs', () => ({
+  useQueueCounts: () => ({ data: contagensState.data, refetch: vi.fn() }),
   usePaginatedJobs: () => {
     const pendentes = ['queue', 'ready', 'scheduled', 'delayed', 'rework'];
     const data = ((schedulingState.jobs as Array<{ status: string }>) ?? []).filter(j => pendentes.includes(j.status));
@@ -149,6 +151,15 @@ describe('PendingQueue - estado de erro da fila (etapa 260)', () => {
     refetchAll.mockClear();
     schedulingState.jobs = [];
     schedulingState.error = null;
+    contagensState.data = undefined;
+  });
+
+  it('o cabecalho usa a contagem do banco, nao a da lista carregada', () => {
+    contagensState.data = { total: 1234, urgent: 7, delayed: 0, stuck: 0 };
+    renderPage();
+
+    expect(screen.getByText(/7 urgentes/)).toBeInTheDocument();
+    expect(screen.getByText(/1234 jobs na fila/)).toBeInTheDocument();
   });
 
   it('mostra bloco de erro com ação de tentar novamente no lugar da fila', () => {
