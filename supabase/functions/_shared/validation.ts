@@ -1,4 +1,13 @@
 import { z, ZodTypeAny } from "npm:zod@4.6.7";
+import {
+  type CampoInvalido,
+  camposDeZod,
+  type ContractVersion,
+  resolverVersaoDeContrato,
+  respostaDeContratoInvalido,
+  respostaDeJsonInvalido,
+  respostaDeVersaoNaoSuportada,
+} from "./contractError.ts";
 
 export const stripeDataSchema = z.object({
   id: z.string(),
@@ -50,7 +59,10 @@ export const approvePasswordResetSchema = z.object({
 export type ApprovePasswordResetPayload = z.infer<typeof approvePasswordResetSchema>;
 
 export const lockoutRequestSchema = z.object({
-  email: z.string().email("E-mail inválido"),
+  // A.15.41: action=check aceita e-mail vazio como gate pre-OAuth (Google),
+  // onde ainda nao existe e-mail — so IP, allowlist global e geo sao avaliados.
+  // record_success/record_server_failure continuam exigindo e-mail valido.
+  email: z.union([z.string().email("E-mail inválido"), z.literal("")]),
   // `record_failure` saiu na etapa 058: era o navegador contando a falha de
   // senha sem provar que tentou, e qualquer um podia travar a conta alheia.
   // Quem conta agora e o gancho de autenticacao do Supabase
@@ -190,6 +202,380 @@ export const pushNotificationPayloadSchema = z.object({
 
 export type PushNotificationPayload = z.infer<typeof pushNotificationPayloadSchema>;
 
+/**
+ * Etapa de contratos — schemas dos endpoints que validavam o corpo à mão.
+ *
+ * Cada um reproduz a regra que já existia no `index.ts` (allowlist, campo
+ * obrigatório, default), agora como schema: o que muda é que o cliente passa a
+ * receber QUAL campo falhou e por quê, em vez de uma frase só. A mensagem da
+ * v1 é preservada por `ctx.mensagemLegada` em cada function, para a tela que
+ * mostra esse texto não mudar.
+ */
+
+/** `admin-reset-mfa`: id OU e-mail, nunca nenhum dos dois (index.ts:126). */
+export const adminResetMfaSchema = z.object({
+  userId: z.string().trim().min(1).max(64).optional(),
+  email: z.string().trim().toLowerCase().max(254).optional(),
+}).refine((c) => Boolean(c.userId) || Boolean(c.email), {
+  error: 'Informe o userId ou o e-mail do usuario.',
+  path: ['userId'],
+});
+
+export type AdminResetMfaPayload = z.infer<typeof adminResetMfaSchema>;
+
+/**
+ * `auto-promote-jobs`: corpo vazio = rebalancear tudo (cron e botão global);
+ * `techniqueId` presente só pode ser texto não-vazio. A function lia o corpo
+ * com `.catch(() => null)`, então JSON malformado virava "sem corpo" e
+ * disparava o rebalanceamento global calado — o comentário em index.ts:168
+ * prometia 400. Com `parseOrError` o malformado volta a ser 400.
+ */
+export const autoPromoteJobsSchema = z.object({
+  techniqueId: z.string().trim().min(1, 'techniqueId invalido').max(120).optional(),
+}).strict();
+
+export type AutoPromoteJobsPayload = z.infer<typeof autoPromoteJobsSchema>;
+
+/** `calculate-rankings`: default 'weekly' quando ausente (index.ts:147). */
+export const RANKING_TYPES = ['daily', 'weekly', 'monthly'] as const;
+
+export const calculateRankingsSchema = z.object({
+  ranking_type: z.enum(RANKING_TYPES, {
+    error: 'ranking_type inválido. Use: daily, weekly ou monthly',
+  }).default('weekly'),
+});
+
+export type CalculateRankingsPayload = z.infer<typeof calculateRankingsSchema>;
+
+/**
+ * `new-device-alert`: `device_fingerprint` era obrigatório de fato — ia direto
+ * para o `.eq()` (index.ts:82) e para o insert (index.ts:121) — e nunca era
+ * conferido: corpo sem ele gravava um dispositivo com fingerprint `undefined`.
+ * Os campos de identidade (`user_id`, `user_email`, `ip_address`) não entram
+ * aqui de propósito: vêm do JWT e do `x-forwarded-for`, nunca do corpo.
+ */
+export const newDeviceAlertSchema = z.object({
+  device_fingerprint: z.string().trim().min(1, 'device_fingerprint é obrigatório').max(256),
+  user_agent: z.string().max(512).optional(),
+  browser_name: z.string().max(120).optional(),
+  os_name: z.string().max(120).optional(),
+  device_type: z.string().max(60).optional(),
+  user_name: z.string().max(180).optional(),
+});
+
+export type NewDeviceAlertPayload = z.infer<typeof newDeviceAlertSchema>;
+
+/**
+ * `pdf-generator`: `type` na allowlist e `data` objeto. `options` era aceito,
+ * nunca lido (chegava como `_options`) — segue aceito e descartado, para não
+ * recusar um cliente que ainda o mande.
+ */
+export const PDF_REPORT_TYPES = ['job-report', 'quality-report', 'maintenance-report'] as const;
+
+export const pdfGeneratorSchema = z.object({
+  type: z.enum(PDF_REPORT_TYPES, { error: 'Tipo de relatório inválido' }),
+  data: z.record(z.string(), z.unknown()).optional(),
+  options: z.unknown().optional(),
+});
+
+export type PdfGeneratorPayload = z.infer<typeof pdfGeneratorSchema>;
+
+/**
+ * `excel-export`: tabela na allowlist e `columns` só com identificadores
+ * simples — a regex barra select de relação embutida ("*, user_roles(role)"),
+ * que pelo cliente de service role exfiltraria dado de junção.
+ * `filters` fica como registro: o VALOR não é validável aqui (depende da
+ * coluna) e segue indo por `.eq`/`.in` parametrizados.
+ */
+export const EXCEL_EXPORT_TABLES = [
+  'jobs',
+  'machines',
+  'techniques',
+  'maintenance_schedules',
+  'maintenance_records',
+  'production_lots',
+  'energy_consumption',
+  'spc_measurements',
+  'operator_rankings',
+  'shift_handovers',
+] as const;
+
+const IDENTIFICADOR_SIMPLES = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
+
+export const excelExportSchema = z.object({
+  table: z.enum(EXCEL_EXPORT_TABLES, { error: 'Tabela não permitida para exportação' }),
+  columns: z
+    .array(z.string().regex(IDENTIFICADOR_SIMPLES, "Parâmetro 'columns' inválido"))
+    .max(100)
+    .nullable()
+    .optional(),
+  // A CHAVE do filtro continua conferida no handler (index.ts:99), que já tem
+  // mensagem própria ("Chave de filtro inválida"); duplicar a regex aqui só
+  // criaria duas fontes para a mesma regra. O VALOR não é validável em
+  // contrato — depende da coluna — e segue por `.eq`/`.in` parametrizados.
+  filters: z.record(z.string(), z.unknown()).nullable().optional(),
+});
+
+export type ExcelExportPayload = z.infer<typeof excelExportSchema>;
+
+/**
+ * `security-alert` — trilha de auditoria em `security_events`.
+ * Os dois enums eram dois `Set` no handler; o bloco condicional de
+ * `notification_test` e o de `geo_blocked` eram dois `if` com mensagem própria,
+ * por isso viram `superRefine` (e não um `discriminatedUnion`: o tipo do evento
+ * já é o enum e a maioria dos eventos não tem campo extra).
+ */
+export const SECURITY_EVENT_TYPES = [
+  'login_success',
+  'login_failed',
+  'logout',
+  'password_change',
+  'mfa_enabled',
+  'mfa_disabled',
+  'new_device',
+  'suspicious_activity',
+  'rate_limit_exceeded',
+  'permission_denied',
+  'token_refresh',
+  'electronic_signature',
+  'reauth_success',
+  'reauth_failed',
+  'notification_test',
+  'geo_blocked',
+] as const;
+
+export const SECURITY_SEVERITIES = [
+  'info',
+  'low',
+  'medium',
+  'high',
+  'warning',
+  'error',
+  'critical',
+] as const;
+
+export const SECURITY_ALERT_CHANNELS = ['email', 'whatsapp', 'push'] as const;
+export const SECURITY_ALERT_NOTIFICATION_STATUS = [
+  'success',
+  'failure',
+  'provider_not_configured',
+] as const;
+
+export const securityAlertSchema = z
+  .object({
+    event_type: z.enum(SECURITY_EVENT_TYPES, { error: 'Invalid event_type' }),
+    severity: z.enum(SECURITY_SEVERITIES, { error: 'Invalid severity' }),
+    user_id: z.string().max(100).nullable().optional(),
+    user_email: z.string().max(320).nullable().optional(),
+    ip_address: z.string().max(100).nullable().optional(),
+    user_agent: z.string().max(1000).nullable().optional(),
+    details: z.record(z.string(), z.unknown()).nullable().optional(),
+    // Campos extras das duas trilhas com forma própria.
+    channel: z.enum(SECURITY_ALERT_CHANNELS).optional(),
+    status: z.enum(SECURITY_ALERT_NOTIFICATION_STATUS).optional(),
+    machine_id: z.string().max(100).nullable().optional(),
+    recipient: z.string().max(320).nullable().optional(),
+    error_message: z.string().optional(),
+    payload: z.record(z.string(), z.unknown()).nullable().optional(),
+    country_code: z.string().min(1).max(10).optional(),
+    country_name: z.string().max(120).nullable().optional(),
+    action: z.string().min(1).max(60).optional(),
+    request_path: z.string().max(500).nullable().optional(),
+  })
+  .superRefine((valor, ctx) => {
+    // `invalid_type` e não `custom` de propósito: o campo realmente não veio, e
+    // é esse code que `camposDeZod` converte em `required` ao olhar o corpo cru
+    // — o cliente recebe "campo ausente", não "regra própria falhou".
+    const exigir = (campo: 'channel' | 'status' | 'country_code' | 'action', mensagem: string) => {
+      ctx.addIssue({ code: 'invalid_type', expected: 'string', path: [campo], message: mensagem });
+    };
+    if (valor.event_type === 'notification_test') {
+      if (valor.channel === undefined) exigir('channel', 'Invalid channel or status');
+      if (valor.status === undefined) exigir('status', 'Invalid channel or status');
+    }
+    if (valor.event_type === 'geo_blocked') {
+      if (valor.country_code === undefined) exigir('country_code', 'Invalid geo event');
+      if (valor.action === undefined) exigir('action', 'Invalid geo event');
+    }
+  });
+
+export type SecurityAlertPayload = z.infer<typeof securityAlertSchema>;
+
+/**
+ * Mensagem que a v1 do `security-alert` devolvia para cada campo: era um `if`
+ * por campo, cada um com o seu texto. A ordem segue a do handler antigo
+ * (event_type, severity, depois os condicionais).
+ */
+export function mensagemLegadaSecurityAlert(campos: readonly CampoInvalido[]): string {
+  const nomes = new Set(campos.map((c) => c.field));
+  if (nomes.has('event_type')) return 'Invalid event_type';
+  if (nomes.has('severity')) return 'Invalid severity';
+  if (nomes.has('channel') || nomes.has('status')) return 'Invalid channel or status';
+  if (nomes.has('country_code') || nomes.has('action')) return 'Invalid geo event';
+  return 'Invalid request body';
+}
+
+/**
+ * `send-email-report`. Regex de data, e-mail e UUID eram locais do handler; o
+ * teto de 25 destinatários CONTINUA no handler porque só vale fora do cron
+ * (`!isCron`), e isso não está no corpo.
+ */
+export const REPORT_TYPES = ['daily', 'weekly', 'monthly', 'custom'] as const;
+const DATA_ISO = /^\d{4}-\d{2}-\d{2}(T[\d:.Z+-]+)?$/;
+const EMAIL_SIMPLES = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const UUID_V_QUALQUER = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const sendEmailReportSchema = z
+  .object({
+    report_type: z.enum(REPORT_TYPES, { error: 'Invalid report_type' }),
+    recipients: z
+      .array(z.string().regex(EMAIL_SIMPLES, 'Informe ao menos um destinatário com e-mail válido'))
+      .min(1, 'Informe ao menos um destinatário com e-mail válido'),
+    start_date: z.string().regex(DATA_ISO, 'start_date must be a valid ISO date string'),
+    end_date: z.string().regex(DATA_ISO, 'end_date must be a valid ISO date string'),
+    include_charts: z.boolean().optional(),
+    include_details: z.boolean().optional(),
+    technique_ids: z
+      .array(z.string().regex(UUID_V_QUALQUER, 'technique_ids must be an array of UUIDs'))
+      .optional(),
+    machine_ids: z
+      .array(z.string().regex(UUID_V_QUALQUER, 'machine_ids must be an array of UUIDs'))
+      .optional(),
+  })
+  .refine((v) => new Date(v.start_date) <= new Date(v.end_date), {
+    path: ['end_date'],
+    message: 'start_date must not be after end_date',
+  });
+
+export type SendEmailReportPayload = z.infer<typeof sendEmailReportSchema>;
+
+/** Mensagem da v1 do `send-email-report`, na ordem dos `if` que ela substituiu. */
+export function mensagemLegadaSendEmailReport(campos: readonly CampoInvalido[]): string {
+  const nomes = new Set(campos.map((c) => c.field));
+  if (nomes.has('report_type')) return 'Invalid report_type';
+  if ([...nomes].some((n) => n === 'recipients' || n.startsWith('recipients['))) {
+    return 'Informe ao menos um destinatário com e-mail válido';
+  }
+  if (nomes.has('start_date')) return 'start_date must be a valid ISO date string';
+  if (nomes.has('end_date')) {
+    // O `.refine` de intervalo aponta para `end_date` com code `custom`; a
+    // regex de formato aponta para o mesmo campo com outro code.
+    return campos.some((c) => c.field === 'end_date' && c.code === 'custom')
+      ? 'start_date must not be after end_date'
+      : 'end_date must be a valid ISO date string';
+  }
+  if ([...nomes].some((n) => n.startsWith('technique_ids'))) {
+    return 'technique_ids must be an array of UUIDs';
+  }
+  if ([...nomes].some((n) => n.startsWith('machine_ids'))) {
+    return 'machine_ids must be an array of UUIDs';
+  }
+  return 'Invalid request body';
+}
+
+/**
+ * `tpm-notifications` (cron-only). Sem schema, `req.json().catch(() => ({}))`
+ * transformava corpo ilegível em `{}` e a chamada rodava a fila inteira como se
+ * fosse o cron — um teste com JSON torto virava processamento de produção.
+ */
+export const TPM_NOTIFICATION_ACTIONS = ['run', 'test'] as const;
+
+export const tpmNotificationsSchema = z.object({
+  action: z.enum(TPM_NOTIFICATION_ACTIONS).default('run'),
+  recipient: z.string().regex(EMAIL_SIMPLES, 'recipient inválido').max(320).nullable().optional(),
+  machine_id: z.string().max(100).nullable().optional(),
+});
+
+export type TpmNotificationsPayload = z.infer<typeof tpmNotificationsSchema>;
+
+/**
+ * `tpm-notification-test`. `recipient_ids` não era validado: um valor que não
+ * fosse array quebrava o `.filter` e virava 500 em vez de 400.
+ */
+export const TPM_TEST_CHANNELS = ['email', 'whatsapp'] as const;
+
+export const tpmNotificationTestSchema = z.object({
+  channel: z.enum(TPM_TEST_CHANNELS, {
+    error: `Canal de teste suportado: ${TPM_TEST_CHANNELS.join(', ')}.`,
+  }),
+  machine_id: z.string().max(100).nullable().optional(),
+  recipient_ids: z.array(z.string().regex(UUID_V_QUALQUER, 'recipient_ids deve conter UUIDs')).max(500).optional(),
+});
+
+export type TpmNotificationTestPayload = z.infer<typeof tpmNotificationTestSchema>;
+
+/**
+ * `auth-hooks-password-verification`. O hook fazia `payload = bruto.user ?? bruto`
+ * sem conferir nada: um corpo escalar (`"x"`, `42`) passava e o login era
+ * liberado com 200 sem nenhum gate consultado. O contrato de resposta é o do
+ * Supabase (texto puro em 400/401), por isso o handler NÃO usa `parseOrError` —
+ * só este schema.
+ */
+export const authHookPasswordVerificationSchema = z.object({
+  user_id: z.string().max(100).optional(),
+  email: z.string().max(320).optional(),
+  phone: z.string().max(40).optional(),
+  ip_address: z.string().max(100).nullable().optional(),
+});
+
+export type AuthHookPasswordVerificationPayload = z.infer<typeof authHookPasswordVerificationSchema>;
+
+/**
+ * `image-optimizer` — os dois parâmetros de QUERY. O corpo é binário (os bytes
+ * da imagem), então não há schema de corpo: o que faltava validar era isto, que
+ * antes era clampado em silêncio por um `inteiroEntre` local.
+ *
+ * Vazio ou ausente cai no padrão (1920 / 82), que é o que o chamador que não
+ * passa nada já recebia; valor que não é número inteiro na faixa é recusado.
+ */
+const INTEIRO_EM_TEXTO = /^\d+$/;
+
+export const imageOptimizerQuerySchema = z.object({
+  maxDimension: z
+    .string()
+    .regex(INTEIRO_EM_TEXTO, 'maxDimension precisa ser um número inteiro')
+    .transform(Number)
+    .refine((n) => n >= 320 && n <= 4096, 'maxDimension fora da faixa 320–4096')
+    .optional()
+    .default(1920),
+  quality: z
+    .string()
+    .regex(INTEIRO_EM_TEXTO, 'quality precisa ser um número inteiro')
+    .transform(Number)
+    .refine((n) => n >= 1 && n <= 100, 'quality fora da faixa 1–100')
+    .optional()
+    .default(82),
+});
+
+export type ImageOptimizerQuery = z.infer<typeof imageOptimizerQuerySchema>;
+
+/**
+ * `csp-report` — relatório de violação de CSP que o navegador envia. O schema
+ * morava no `index.ts`, que chama `Deno.serve` no topo do módulo e por isso não
+ * podia ser importado em teste; aqui ele fica exercitável como os outros.
+ *
+ * Sem `passthrough` de propósito: campo não declarado é descartado, e o `raw`
+ * que vai para o banco fica limitado ao que tem `max()` próprio.
+ */
+export const cspReportSchema = z.object({
+  "csp-report": z.object({
+    "document-uri": z.string().max(2048).optional(),
+    referrer: z.string().max(2048).optional(),
+    "violated-directive": z.string().max(512).optional(),
+    "effective-directive": z.string().max(512).optional(),
+    "original-policy": z.string().max(4096).optional(),
+    "blocked-uri": z.union([z.string().max(2048), z.number()]).optional(),
+    "source-file": z.string().max(2048).optional(),
+    "line-number": z.number().optional(),
+    "column-number": z.number().optional(),
+    "status-code": z.number().optional(),
+    disposition: z.enum(["enforce", "report", "reporting"]).optional(),
+    "script-sample": z.string().max(1024).optional(),
+  }),
+});
+
+export type CspReportPayload = z.infer<typeof cspReportSchema>;
+
 // --- Helper de validação (antigo `_shared/validate.ts`) ------------------
 // Fonte única de validação das Edge Functions: os schemas e o `parseOrError`
 // vivem juntos para não haver dois módulos com a mesma responsabilidade.
@@ -207,6 +593,28 @@ export type PushNotificationPayload = z.infer<typeof pushNotificationPayloadSche
 export interface ParseContext {
   corsHeaders: Record<string, string>;
   requestId?: string;
+  /**
+   * Versão do contrato de erro. Ausente com um `Request` na entrada: lida do
+   * `x-contract-version`/`?contract_version` do próprio pedido. Ausente sem
+   * `Request`: v1, o legado (400 + `{error, details, requestId}`).
+   */
+  contractVersion?: ContractVersion;
+  /**
+   * Mensagem que a v1 devolve em `error`. Serve para um endpoint que já tinha
+   * mensagem própria ("Tabela não permitida para exportação") continuar
+   * devolvendo a mesma coisa ao migrar para o schema — a tela que mostra esse
+   * texto não muda. Ausente: "Validation failed".
+   *
+   * Função quando o endpoint tinha uma mensagem DIFERENTE por campo
+   * ("Invalid event_type", "Invalid severity"): recebe os campos inválidos na
+   * ordem em que a v2 os devolve e escolhe o texto da v1.
+   */
+  mensagemLegada?: string | ((campos: readonly CampoInvalido[]) => string);
+  /**
+   * Mensagem devolvida quando o corpo nem é JSON válido. Ausente: "Invalid
+   * JSON payload". Serve pelo mesmo motivo de `mensagemLegada`.
+   */
+  mensagemJsonInvalida?: string;
 }
 
 export type ParseResult<T> =
@@ -223,43 +631,49 @@ async function readJson(req: Request): Promise<unknown | { __parseError: true }>
   }
 }
 
-function badRequest(
-  message: string,
-  details: unknown,
-  ctx: ParseContext,
-): Response {
-  return new Response(
-    JSON.stringify({ error: message, details, requestId: ctx.requestId }),
-    {
-      status: 400,
-      headers: {
-        ...ctx.corsHeaders,
-        "Content-Type": "application/json",
-        ...(ctx.requestId ? { "x-request-id": ctx.requestId } : {}),
-      },
-    },
-  );
-}
-
 export async function parseOrError<S extends ZodTypeAny>(
   schema: S,
   input: Request | unknown,
   ctx: ParseContext,
 ): Promise<ParseResult<z.infer<S>>> {
   let raw: unknown = input;
+  let contractVersion: ContractVersion | undefined = ctx.contractVersion;
 
   if (input instanceof Request) {
+    if (contractVersion === undefined) {
+      const resolucao = resolverVersaoDeContrato(input);
+      if (resolucao.versao === null) {
+        return {
+          data: null,
+          response: respostaDeVersaoNaoSuportada(resolucao.valorRecebido, ctx),
+        };
+      }
+      contractVersion = resolucao.versao;
+    }
     raw = await readJson(input);
     if (raw && typeof raw === "object" && "__parseError" in (raw as Record<string, unknown>)) {
-      return { data: null, response: badRequest("Invalid JSON payload", null, ctx) };
+      return {
+        data: null,
+        response: respostaDeJsonInvalido({ ...ctx, contractVersion }, ctx.mensagemJsonInvalida),
+      };
     }
   }
 
   const result = schema.safeParse(raw);
   if (!result.success) {
+    const campos = camposDeZod(result.error, raw);
     return {
       data: null,
-      response: badRequest("Validation failed", result.error.format(), ctx),
+      response: respostaDeContratoInvalido({
+        campos,
+        ctx: { ...ctx, contractVersion },
+        // v1 continua devolvendo exatamente o que devolvia: "Validation failed"
+        // (ou a mensagem própria do endpoint) e o `format()` do zod em `details`.
+        mensagemLegada: typeof ctx.mensagemLegada === "function"
+          ? ctx.mensagemLegada(campos)
+          : ctx.mensagemLegada ?? "Validation failed",
+        detailsLegado: result.error.format(),
+      }),
     };
   }
   return { data: result.data, response: null };
