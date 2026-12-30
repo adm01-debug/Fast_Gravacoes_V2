@@ -10,8 +10,10 @@
  * Este script e o `ignoreCommand` do `vercel.json`: o Vercel o chama antes de
  * construir e a saida 0 significa "pode publicar", saida 1 "ainda nao".
  * Acompanha a execucao de `deploy.yml` do mesmo commit e so libera quando ela
- * termina com sucesso. Se a execucao nem existir (ou o repositorio nao for o
- * esperado), libera - o site nao pode ficar travado por falta de informacao.
+ * termina com sucesso. Enquanto a execucao nao existir, espera: o deploy.yml e
+ * encadeado na CI e so nasce quando o Quality Gate termina. Se o repositorio
+ * nao for o esperado, libera - o site nao pode ficar travado por falta de
+ * informacao.
  *
  * Regras de seguranca:
  *  - so vale para producao (main); preview de PR nunca espera;
@@ -56,7 +58,12 @@ export function decidir({
 
 /** Traduz o status/conclusao de uma execucao em decisao de publicacao. */
 export function interpretar(execucao) {
-  if (!execucao) return { liberar: true, motivo: 'nenhuma execucao de deploy.yml para este commit' };
+  // Com o deploy.yml encadeado na CI (`workflow_run`), a execucao so nasce
+  // depois que o Quality Gate termina — minutos apos o push que dispara este
+  // build. Liberar por "ainda nao existe" publicaria o site antes da migration,
+  // que e justamente o que este script evita. Espera; o teto de tempo do main()
+  // libera se a execucao nunca aparecer.
+  if (!execucao) return { liberar: false, motivo: 'deploy.yml ainda nao comecou para este commit' };
   const { status, conclusion } = execucao;
   if (status !== 'completed') return { liberar: false, motivo: `deploy.yml ${status}` };
   if (conclusion === 'success') return { liberar: true, motivo: 'deploy.yml concluido com sucesso' };
