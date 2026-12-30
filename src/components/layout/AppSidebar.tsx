@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, memo, useMemo, useRef, forwardRef } from 'react';
+import { useState, useEffect, useCallback, memo, useMemo, useRef } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -118,7 +118,6 @@ const navGroups: NavGroup[] = [
     items: [
       { icon: Wrench, label: 'TPM', href: '/tpm' },
       { icon: Cpu, label: 'Máquinas', href: '/machines' },
-      { icon: ArrowRightLeft, label: 'Comparativo Máquinas', href: '/machines/compare' },
       { icon: BatteryCharging, label: 'Energia', href: '/energy' },
       { icon: Package, label: 'Rastreabilidade', href: '/traceability' },
     ],
@@ -130,7 +129,6 @@ const navGroups: NavGroup[] = [
     items: [
       { icon: Users, label: 'Operadores', href: '/operators' },
       { icon: TrendingUp, label: 'Produtividade', href: '/operators/productivity' },
-      { icon: Activity, label: 'Histórico de Ações', href: '/operator-history' },
       { icon: Trophy, label: 'Gamificação', href: '/gamification' },
       { icon: ArrowRightLeft, label: 'Passagem de Turno', href: '/shift-handover' },
       { icon: UserCircle, label: 'Visão Operador', href: '/operator' },
@@ -175,7 +173,7 @@ interface NavButtonProps {
   isActive: boolean;
 }
 
-const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(function NavButton({ item, collapsed, isMobile, isActive }, ref) {
+const NavButton = memo(function NavButton({ item, collapsed, isMobile, isActive }: NavButtonProps) {
   const Icon = item.icon;
   
   const handlePrefetch = useCallback(() => {
@@ -192,20 +190,16 @@ const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(function NavBu
       <Button
         variant="ghost"
         className={cn(
-          'w-full justify-start gap-3 h-11 px-3 relative transition-all duration-200 group/nav',
-          'hover:bg-primary/8 hover:text-sidebar-foreground',
-          isActive && 'bg-primary/12 text-primary font-medium border-l-[3px] border-primary shadow-[inset_0_0_20px_hsl(var(--primary)/0.05)]',
-          !isActive && 'border-l-[3px] border-transparent',
+          'w-full justify-start gap-3 h-11 px-3 relative transition-all duration-200',
+          'hover:bg-sidebar-muted/50 hover:text-sidebar-foreground',
+          isActive && 'bg-gradient-to-r from-primary/20 to-accent/10 text-primary font-medium border-l-2 border-primary',
           collapsed && !isMobile && 'justify-center px-0'
         )}
       >
-        <Icon className={cn(
-          'h-5 w-5 shrink-0 transition-transform duration-200 group-hover/nav:scale-110',
-          isActive && 'text-primary'
-        )} />
+        <Icon className={cn('h-5 w-5 shrink-0', isActive && 'text-primary')} />
         {(!collapsed || isMobile) && <span className="truncate">{item.label}</span>}
         {(!collapsed || isMobile) && item.badge && (
-          <span className="ml-auto gradient-primary text-primary-foreground text-xs font-semibold px-2 py-0.5 rounded-full animate-pulse-glow">
+          <span className="ml-auto gradient-primary text-primary-foreground text-xs font-semibold px-2 py-0.5 rounded-full">
             {item.badge}
           </span>
         )}
@@ -235,7 +229,7 @@ const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(function NavBu
   }
 
   return button;
-}));
+});
 NavButton.displayName = 'NavButton';
 
 // ============ COLLAPSIBLE NAV GROUP ============
@@ -408,7 +402,7 @@ export function AppSidebar() {
   // Filter nav groups based on role
   const filteredNavGroups = useMemo(() => {
     const operatorAllowedPaths = ['/operator', '/alerts', '/assistant', '/scanner', '/knowledge', '/shift-handover'];
-    const managerAllowedPaths = ['/', '/bi', '/executive', '/calendar/daily', '/calendar/weekly', '/kpis', '/oee', '/abc', '/spc', '/tpm', '/ml-predictions', '/alerts', '/notifications', '/efficiency', '/operators', '/operators/productivity', '/machines', '/energy', '/traceability', '/assistant', '/knowledge', '/documents', '/shift-handover', '/gamification', '/settings', '/security', '/kanban', '/new-job'];
+    const managerAllowedPaths = ['/', '/bi', '/calendar/daily', '/calendar/weekly', '/kpis', '/oee', '/abc', '/tpm', '/ml-predictions', '/alerts', '/notifications', '/efficiency', '/assistant', '/knowledge', '/shift-handover'];
 
     return navGroups.map(group => ({
       ...group,
@@ -454,12 +448,22 @@ export function AppSidebar() {
     restoreFocus: true,
   });
 
-  // Mobile hamburger button - hidden when bottom nav is present (avoid duplicate navigation)
-  // Sidebar is still accessible via swipe gesture from left edge
-  const mobileMenuButton = isMobile ? null : null; // Removed: bottom MobileNavigation handles mobile nav
+  // Mobile hamburger button
+  const MobileMenuButton = () => (
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={() => setMobileOpen(!mobileOpen)}
+      aria-label={mobileOpen ? 'Fechar menu' : 'Abrir menu'}
+      aria-expanded={mobileOpen}
+      className="fixed top-4 left-4 z-50 md:hidden h-10 w-10 bg-background/80 backdrop-blur-sm border border-border shadow-lg focus:ring-2 focus:ring-primary focus:ring-offset-2"
+    >
+      {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+    </Button>
+  );
 
   // Mobile overlay
-  const mobileOverlay = (
+  const MobileOverlay = () => (
     <div
       className={cn(
         'fixed inset-0 bg-background/80 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300',
@@ -472,8 +476,8 @@ export function AppSidebar() {
 
   return (
     <>
-      {/* Mobile overlay for swipe-opened sidebar */}
-      {mobileOverlay}
+      <MobileMenuButton />
+      <MobileOverlay />
       
       {/* Swipe detection zone for opening sidebar */}
       {isMobile && !mobileOpen && (
@@ -488,8 +492,7 @@ export function AppSidebar() {
         ref={isMobile ? focusTrapRef : undefined}
         className={cn(
           'flex flex-col h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300',
-          'dark:bg-gradient-to-b dark:from-sidebar dark:via-sidebar dark:to-background',
-          'shadow-[2px_0_12px_-4px_hsl(220_10%_12%/0.08)] dark:shadow-[2px_0_20px_-4px_hsl(0_0%_0%/0.3)]',
+          'shadow-[2px_0_12px_-4px_hsl(220_20%_20%/0.08)] dark:shadow-none',
           // Desktop styles
           'hidden md:flex',
           collapsed ? 'w-16' : 'w-64',
@@ -509,12 +512,12 @@ export function AppSidebar() {
         )}>
           {(!collapsed || isMobile) && (
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center glow-primary shadow-lg">
+              <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center glow-primary">
                 <Printer className="w-5 h-5 text-primary-foreground" />
               </div>
               <div>
-                <h1 className="font-display font-bold text-sidebar-foreground text-base tracking-tight">Fast Gravações</h1>
-                <p className="text-[10px] font-medium text-primary/60 uppercase tracking-widest">Sistema de Gestão</p>
+                <h1 className="font-display font-bold text-sidebar-foreground text-base">Gravação</h1>
+                <p className="text-xs text-sidebar-foreground/50">Promo Brindes</p>
               </div>
             </div>
           )}
@@ -532,27 +535,25 @@ export function AppSidebar() {
           )}
         </div>
 
-        {/* New Job Button - hidden from operators */}
-        {role !== 'operator' && (
-          <div className={cn('p-3', collapsed && !isMobile && 'px-2')}>
-            <Link 
-              to="/new-job"
-              onMouseEnter={handleNewJobPrefetch}
-              onFocus={handleNewJobPrefetch}
+        {/* New Job Button */}
+        <div className={cn('p-3', collapsed && !isMobile && 'px-2')}>
+          <Link 
+            to="/new-job"
+            onMouseEnter={handleNewJobPrefetch}
+            onFocus={handleNewJobPrefetch}
+          >
+            <Button 
+              className={cn(
+                'w-full gap-2 gradient-primary hover:opacity-90 transition-opacity glow-primary',
+                'focus:ring-2 focus:ring-primary focus:ring-offset-2',
+                collapsed && !isMobile && 'px-0'
+              )}
             >
-              <Button 
-                className={cn(
-                  'w-full gap-2 gradient-primary hover:opacity-90 transition-opacity glow-primary',
-                  'focus:ring-2 focus:ring-primary focus:ring-offset-2',
-                  collapsed && !isMobile && 'px-0'
-                )}
-              >
-                <Plus className="h-4 w-4" />
-                {(!collapsed || isMobile) && <span>Novo Agendamento</span>}
-              </Button>
-            </Link>
-          </div>
-        )}
+              <Plus className="h-4 w-4" />
+              {(!collapsed || isMobile) && <span>Novo Agendamento</span>}
+            </Button>
+          </Link>
+        </div>
 
         {/* Main Navigation with Collapsible Groups */}
         <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1" id="main-navigation">

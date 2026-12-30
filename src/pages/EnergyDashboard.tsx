@@ -16,7 +16,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
+import { FavoriteButton } from '@/components/favorites/FavoriteButton';
+import { FavoritesDropdown } from '@/components/favorites/FavoritesDropdown';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { KPITooltip } from '@/components/ui/kpi-tooltip';
 import { useEnergy } from '@/hooks/useEnergy';
@@ -138,8 +139,9 @@ export default function EnergyDashboard() {
                 <span className="gradient-text">Monitoramento de Energia</span>
               </h1>
               <FavoriteButton 
-                path="/energy" 
-                name="Energia" 
+                pageId="energy" 
+                pageName="Energia" 
+                pageUrl="/energy" 
               />
             </div>
             <p className="text-muted-foreground">
