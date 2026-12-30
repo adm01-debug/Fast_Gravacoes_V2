@@ -117,7 +117,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 070 — Calcular a projeção de prazo do BI com dados reais — onda 2 — Alta
 - [ ] 081 — Remover o botão que diz ter enviado parâmetros para a máquina — onda 2 — Alta
 - [ ] 095 — Não expulsar o usuário quando a leitura do papel demora — onda 2 — Alta
-- [x] 096 — Corrigir os dois links que levam a página inexistente — onda 2 — Alta · **entregue nesta PR**: `KanbanFiltersBar.tsx:151` passa a navegar para `/new-job` (rota real em `AppRoutes.tsx:208`) e `useWebPushNotifications.ts:197` para `/security` (`AppRoutes.tsx:262`). Nenhum dos dois caminhos antigos (`/jobs/new`, `/seguranca`) existe no registro de rotas. Verificado: `tsc --noEmit -p tsconfig.app.json` e `eslint` limpos nos dois arquivos.
+- [ ] 096 — Corrigir os dois links que levam a página inexistente — onda 2 — Alta
 - [ ] 113 — Fazer a tela de permissões refletir o que o sistema realmente verifica — onda 2 — Alta · **aprovação do dono**
 - [ ] 123 — Deixar uma única verificação de assinatura no webhook do CRM — onda 2 — Alta
 - [ ] 124 — Parar de registrar sincronização bem-sucedida quando a gravação falhou — onda 2 — Alta
@@ -182,7 +182,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 083 — Ligar ou remover os botões das abas de sequenciamento e balanceamento — onda 4 — Alta
 - [ ] 084 — Varrer e resolver os demais botões sem ação — onda 4 — Média
 - [ ] 085 — Fazer as duas configurações que não têm efeito funcionarem (ou sair da tela) — onda 4 — Média
-- [ ] 097 — Resolver os três links que apontam para um detalhe de OS que não existe — onda 4 — Média
+- [x] 097 — Resolver os três links que apontam para um detalhe de OS que não existe — onda 4 — Média · **entregue nesta PR**: a rota `/job/:id` não existe em `AppRoutes.tsx` e os três pontos quebravam ao clicar. `LossesTable.tsx` agora chama `onShowDetails?.(job)` (o `FuturisticBI.tsx:347` já passa esse callback e abre o drill-down da OS); `DrillDownDialog.tsx:130` e `DelaysAnalysis.tsx:67` deixaram de navegar e de exibir `cursor-pointer`, porque mostram a própria linha de OS com status, quantidade e perdas — clicar de novo na mesma linha não levava a nada. Não foi criada rota nova. Verificado: `grep "/job/"` em `src` = 0 ocorrências; `tsc --noEmit -p tsconfig.app.json` e `eslint` limpos.
 - [ ] 099 — Dar entrada na interface (ou remover) as quatro telas acessíveis só por URL — onda 4 — Média
 - [ ] 132 — Decidir o destino da fila de notificações de manutenção, que não tem quem a alimente — onda 4 — Alta · **aprovação do dono**
 - [ ] 170 — Resolver os dois botões do painel de eficiência — onda 4 — Média
