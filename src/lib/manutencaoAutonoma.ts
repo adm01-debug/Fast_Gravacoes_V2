@@ -182,3 +182,103 @@ export function montarRespostas(
     };
   });
 }
+
+/**
+ * Rascunho de um item na tela da coordenação. Tudo texto porque vem de
+ * `<input>`; `id` vazio = item novo, que ainda vai ganhar identificador.
+ */
+export interface RascunhoItem {
+  id: string;
+  label: string;
+  obrigatorio: boolean;
+  tipo: TipoItem;
+  unidade: string;
+  min: string;
+  max: string;
+}
+
+/** Item existente de volta para a tela de edição. */
+export function rascunhoDoItem(item: ItemChecklist): RascunhoItem {
+  return {
+    id: item.id,
+    label: item.label,
+    obrigatorio: item.obrigatorio,
+    tipo: item.tipo,
+    unidade: item.unidade ?? '',
+    min: item.min === null ? '' : String(item.min),
+    max: item.max === null ? '' : String(item.max),
+  };
+}
+
+function identificadorDoRotulo(label: string): string {
+  return label
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 40);
+}
+
+/**
+ * Converte o rascunho no `items` que vai para o jsonb do modelo.
+ *
+ * O `item_id` das respostas já gravadas aponta para este `id`, então item que
+ * já existia conserva o seu: renomear o rótulo não pode desconectar o
+ * histórico. Item novo ganha identificador derivado do rótulo, único dentro do
+ * modelo. Linha sem rótulo é descartada — é a linha em branco do formulário.
+ */
+export function montarItensDoModelo(rascunhos: readonly RascunhoItem[]): ItemChecklist[] {
+  const usados = new Set<string>();
+  const itens: ItemChecklist[] = [];
+
+  for (const rascunho of rascunhos) {
+    const label = rascunho.label.trim();
+    if (label === '') continue;
+
+    const base = rascunho.id.trim() || identificadorDoRotulo(label) || 'item';
+    let id = base;
+    let sufixo = 2;
+    while (usados.has(id)) {
+      id = `${base}_${sufixo}`;
+      sufixo += 1;
+    }
+    usados.add(id);
+
+    const medida = rascunho.tipo === 'medida';
+    itens.push({
+      id,
+      label,
+      obrigatorio: rascunho.obrigatorio,
+      tipo: rascunho.tipo,
+      unidade: medida ? texto(rascunho.unidade) : null,
+      min: medida ? numeroOuNulo(rascunho.min) : null,
+      max: medida ? numeroOuNulo(rascunho.max) : null,
+    });
+  }
+
+  return itens;
+}
+
+/**
+ * Impedimentos para salvar o modelo. Lista vazia = pode gravar.
+ *
+ * A faixa invertida tem de travar aqui: o banco não a valida e `avaliarMedida`
+ * marcaria toda medida como 'nao_ok', enchendo o painel de abnormalidade falsa.
+ */
+export function validarModelo(nome: string, rascunhos: readonly RascunhoItem[]): string[] {
+  const erros: string[] = [];
+
+  if (nome.trim() === '') erros.push('Dê um nome ao modelo de checklist.');
+
+  const itens = montarItensDoModelo(rascunhos);
+  if (itens.length === 0) erros.push('Inclua pelo menos um item com descrição.');
+
+  for (const item of itens) {
+    if (item.tipo === 'medida' && item.min !== null && item.max !== null && item.min > item.max) {
+      erros.push(`A faixa de "${item.label}" está invertida: o mínimo é maior que o máximo.`);
+    }
+  }
+
+  return erros;
+}
