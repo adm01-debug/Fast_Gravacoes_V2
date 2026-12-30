@@ -19,9 +19,7 @@ export function useMachineStatusHub() {
     try {
       const [{ data: machines, error: machinesError }, { data: activeJobs, error: jobsError }] = await Promise.all([
         supabase.from('machines').select('id, is_active'),
-        // Teto explicito: 'production' pode acumular OS paradas sem
-        // finalizacao; 2000 cobre o parque inteiro sem carregar o historico.
-        supabase.from('jobs').select('id, machine_id, status').eq('status', 'production').limit(2000),
+        supabase.from('jobs').select('id, machine_id, status').eq('status', 'production'),
       ]);
 
       if (machinesError) throw machinesError;
