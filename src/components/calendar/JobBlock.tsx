@@ -2,13 +2,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Badge } from '@/components/ui/badge';
 import { AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { DbJob } from '@/features/jobs';
+import { DbJob } from '@/hooks/useJobs';
 import { JobStatus } from '@/types/scheduling';
 import { statusColors, statusLabels } from './types';
-import { MACHINE_BLOCKING_STATUSES } from '@/constants';
-import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
-import { useDraggable } from '@dnd-kit/core';
-import { toSpoken } from '@/lib/a11y';
 
 interface JobBlockProps {
   job: DbJob;
@@ -16,64 +12,30 @@ interface JobBlockProps {
   hasConflict?: boolean;
   ghost?: boolean;
   onClick: (job: DbJob) => void;
-  draggable?: boolean;
 }
 
-export function JobBlock({ job, position, hasConflict, ghost, onClick, draggable = true }: JobBlockProps) {
-  const { trigger } = useHapticFeedback();
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-    id: job.id,
-    disabled: !draggable,
-  });
-
-  // OS que nao ocupam mais a maquina (concluida/cancelada) sao desenhadas por
-  // baixo. Se elas subissem no hover, roubariam o clique da OS que ainda produz
-  // no mesmo horario (etapa 053). Elevar so no foco mantem o anel visivel para
-  // quem navega pelo teclado.
-  const occupiesMachine = MACHINE_BLOCKING_STATUSES.includes(job.status);
-
-  const style = transform ? {
-    transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
-    zIndex: 100,
-    ...position
-  } : position;
-
-  const handleJobClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    trigger('light');
-    onClick(job);
-  };
-
+export function JobBlock({ job, position, hasConflict, ghost, onClick }: JobBlockProps) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <button
-          ref={setNodeRef}
-          {...listeners}
-          {...attributes}
-          onClick={handleJobClick}
-          data-focus-id={job.id}
-          // A.18.115: "1023" saia como "mil e vinte e tres" e "14:30" como "catorze
-          // dois pontos trinta". A forma falada diz OS digito por digito e o horario
-          // por extenso; o texto visual do bloco nao muda.
-          aria-label={`Job OS ${toSpoken(job.order_number)} ? ${toSpoken(job.start_time) || 'sem hora de inicio'} ? ${statusLabels[job.status as JobStatus]}`}
+          onClick={() => onClick(job)}
+          aria-label={`Job ${job.order_number} — ${statusLabels[job.status as JobStatus]}`}
           className={cn(
-            'absolute top-2 rounded-md border cursor-grab active:cursor-grabbing',
+            'absolute top-2 rounded-md border cursor-pointer',
             'flex items-center justify-center overflow-hidden',
-            'transition-all duration-200 hover:scale-[1.02] focus:z-10',
-            occupiesMachine && 'hover:z-10',
+            'transition-all duration-200 hover:scale-[1.02] hover:z-10',
             'shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary/40',
             statusColors[job.status as JobStatus],
             ghost ? 'bottom-5 opacity-70 border-dashed' : 'bottom-2',
-            hasConflict && 'ring-2 ring-destructive/70 motion-safe:animate-pulse',
-            isDragging && 'opacity-50 grayscale scale-95'
+            hasConflict && 'ring-2 ring-destructive/70 animate-pulse'
           )}
-          style={style}
+          style={position}
         >
           {hasConflict && (
             <AlertTriangle className="absolute top-0.5 right-0.5 w-3 h-3 text-destructive" />
           )}
-          <div className="px-2 text-xs font-medium truncate pointer-events-none">
+          <div className="px-2 text-xs font-medium truncate">
             {job.order_number.replace('OS-2024-', '')}
           </div>
         </button>
