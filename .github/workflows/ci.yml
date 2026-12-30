@@ -600,7 +600,15 @@ jobs:
     name: Quality Gate ✅
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    needs: [lint, security, unit-tests, deno-tests, simulation-tests, build, e2e, rls-regression]
+    # `e2e` NAO entra em `needs`. Dois motivos, ambos medidos neste repo:
+    #  (1) o E2E esta em quarentena e nunca bloqueou o merge (o loop abaixo ja
+    #      o tratava como advisory);
+    #  (2) o job E2E tem concurrency `ci-e2e-global` com cancel-in-progress
+    #      false, entao a run cancelada continua segurando a fila global e este
+    #      gate — que so depende de `needs` — ficava `queued` para sempre
+    #      (runs 47337834882, 47339103646, 47337632937 em 04/12/2026).
+    # O E2E continua rodando e aparece como check proprio na PR.
+    needs: [lint, security, unit-tests, deno-tests, simulation-tests, build, rls-regression]
     if: always()
     steps:
       - name: Check all gates
@@ -614,7 +622,6 @@ jobs:
             ["deno-tests"]="${{ needs.deno-tests.result }}"
             ["simulation-tests"]="${{ needs.simulation-tests.result }}"
             ["build"]="${{ needs.build.result }}"
-            ["e2e"]="${{ needs.e2e.result }}"
             ["rls-regression"]="${{ needs.rls-regression.result }}"
 
           )
@@ -629,13 +636,6 @@ jobs:
               # iniciaram quando a run é cancelada/substituída por concorrência —
               # mesmo tratamento de "cancelled": a run nova é quem decide.
               echo "⏭️ $gate: $status (superseded by newer push)" >> $GITHUB_STEP_SUMMARY
-            elif [ "$gate" = "e2e" ]; then
-              # A suíte E2E roda contra o Supabase real (login + MFA TOTP +
-              # rate limit do GoTrue + latência de rede) e está em quarentena:
-              # nunca ficou verde de forma estável. Falhas aqui reportam, mas
-              # não bloqueiam o merge — reabilitar quando a suíte for
-              # determinística (instância local de teste ou mocks de backend).
-              echo "⚠️ $gate: $status (advisory — suíte em quarentena)" >> $GITHUB_STEP_SUMMARY
             else
               echo "❌ $gate: $status" >> $GITHUB_STEP_SUMMARY
               FAILED=1
