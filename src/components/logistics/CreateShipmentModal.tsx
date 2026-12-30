@@ -5,10 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useLogistics } from '@/features/inventory';
-import { useJobs } from '@/features/jobs';
+import { useLogistics } from '@/hooks/useLogistics';
+import { useJobs } from '@/hooks/useJobs';
 import { Truck } from 'lucide-react';
-import { safeParseFloat } from '@/lib/utils';
 
 interface CreateShipmentModalProps {
   open: boolean;
@@ -24,8 +23,6 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
   const [trackingCode, setTrackingCode] = useState('');
   const [destination, setDestination] = useState('');
   const [freightCost, setFreightCost] = useState('0');
-  const [insuranceCost, setInsuranceCost] = useState('0');
-  const [taxCost, setTaxCost] = useState('0');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,9 +31,7 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
       provider_id: selectedProviderId || null,
       tracking_code: trackingCode,
       destination: destination,
-      freight_cost: safeParseFloat(freightCost, 0),
-      insurance_cost: safeParseFloat(insuranceCost, 0),
-      tax_cost: safeParseFloat(taxCost, 0),
+      freight_cost: parseFloat(freightCost) || 0,
       status: 'pending'
     }, {
       onSuccess: () => onOpenChange(false)
@@ -85,8 +80,7 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
                 <SelectValue placeholder={t('common.search')} />
               </SelectTrigger>
               <SelectContent>
-                {/* F-169: a lista completa alimenta a aba de gestao; aqui so as ativas. */}
-                {providers.data?.filter(provider => provider.is_active).map(provider => (
+                {providers.data?.map(provider => (
                   <SelectItem key={provider.id} value={provider.id}>
                     {provider.name}
                   </SelectItem>
@@ -97,55 +91,31 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
 
           <div className="space-y-2">
             <Label htmlFor="tracking">{t('logistics.trackingCode')} ({t('common.optional')})</Label>
-            <Input
-              id="tracking"
-              value={trackingCode}
-              onChange={(e) => setTrackingCode(e.target.value)}
+            <Input 
+              id="tracking" 
+              value={trackingCode} 
+              onChange={(e) => setTrackingCode(e.target.value)} 
               placeholder="Ex: LOG-123456"
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="dest">{t('logistics.destination')}</Label>
-            <Input
-              id="dest"
-              value={destination}
-              onChange={(e) => setDestination(e.target.value)}
+            <Input 
+              id="dest" 
+              value={destination} 
+              onChange={(e) => setDestination(e.target.value)} 
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="freight">{t('logistics.freightCost')}</Label>
-            <Input
-              id="freight"
+            <Input 
+              id="freight" 
               type="number"
               step="0.01"
-              value={freightCost}
-              onChange={(e) => setFreightCost(e.target.value)}
-              placeholder="0.00"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="insurance">{t('logistics.insuranceCost')}</Label>
-            <Input
-              id="insurance"
-              type="number"
-              step="0.01"
-              value={insuranceCost}
-              onChange={(e) => setInsuranceCost(e.target.value)}
-              placeholder="0.00"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="tax">{t('logistics.taxCost')}</Label>
-            <Input
-              id="tax"
-              type="number"
-              step="0.01"
-              value={taxCost}
-              onChange={(e) => setTaxCost(e.target.value)}
+              value={freightCost} 
+              onChange={(e) => setFreightCost(e.target.value)} 
               placeholder="0.00"
             />
           </div>
