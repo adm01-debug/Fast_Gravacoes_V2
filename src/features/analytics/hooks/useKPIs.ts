@@ -160,8 +160,14 @@ const DEFAULT_TARGETS: KPITargets = {
   avgDuration: 45,
 };
 
-export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITargets>): { data: KPIData | null; isLoading: boolean } {
-  const { jobs, techniques, machines, isLoading } = useSchedulingData();
+export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITargets>): {
+  data: KPIData | null;
+  /** Etapa 193: as mesmas OS do periodo que alimentam os numeros, para a exportacao levar dado real. */
+  periodJobs: DbJob[];
+  isLoading: boolean;
+  error: unknown;
+} {
+  const { jobs, techniques, machines, isLoading, error } = useSchedulingData();
   const { averageUnitCost } = useABCCosts();
   const { getConfig } = useBusinessConfig();
   // business_config aceita qualquer valor — coage e valida para não
@@ -327,15 +333,37 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
 
     // Flat rolling-average forecast — no sinusoidal noise that would fabricate
     // a meaningful pattern from a fixed mathematical function.
-    const dailyAvgPieces = totalPieces / (daysCount || 1);
+    // A.9.79/A.9.82: a confiança era 0.9 - i*0.05 (um relógio, não um dado).
+    // Agora vem da dispersão real: quantas OS concluídas por dia existem na
+    // janela, como a produção diária varia em torno da média e quanto do
+    // período tem apontamento. Dia sem base de dados vale 0, não 90%.
+    const jobsConcluidos = validJobs.filter((j: DbJob) => j.status === 'finished');
+    const producaoPorDia = new Map<string, number>();
+    for (const job of jobsConcluidos) {
+      const dia = parseDateOnly(job.actual_end_time ?? job.scheduled_date);
+      if (!dia) continue;
+      const chave = dia.toISOString().slice(0, 10);
+      producaoPorDia.set(chave, (producaoPorDia.get(chave) ?? 0) + sanitizeNumber(job.produced_quantity ?? 0));
+    }
+    const serieDiaria = Array.from(producaoPorDia.values());
+    const mediaDiaria = serieDiaria.length > 0
+      ? serieDiaria.reduce((a, b) => a + b, 0) / serieDiaria.length
+      : 0;
+    const desvioDiario = serieDiaria.length > 1
+      ? Math.sqrt(serieDiaria.reduce((acc, v) => acc + (v - mediaDiaria) ** 2, 0) / serieDiaria.length) / mediaDiaria
+      : 1;
+    const cobertura = daysCount > 0 ? Math.min(1, producaoPorDia.size / daysCount) : 0;
+    const confiancaBase = Math.max(0, Math.min(1, (1 - desvioDiario) * cobertura));
+    const diarioMedioPorSerie = serieDiaria.length > 0 ? mediaDiaria : totalPieces / (daysCount || 1);
     const predictions: KPIPrediction[] = Array.from({ length: 7 }, (_, i) => {
       const date = new Date();
       date.setDate(date.getDate() + i + 1);
       return {
         date: date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
-        estimatedVolume: Math.round(dailyAvgPieces),
+        estimatedVolume: Math.round(diarioMedioPorSerie),
         estimatedLossRate: Math.max(0.5, lossRate),
-        confidence: 0.9 - (i * 0.05)
+        // Horizonte mais distante aproveita menos o histórico disponível.
+        confidence: Number((confiancaBase / (1 + i * 0.1)).toFixed(3)),
       };
     });
 
@@ -406,7 +434,22 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
     };
   }, [jobs, techniques, machines, period, customTargets, averageUnitCost, pricePerPiece]);
 
-  return { data, isLoading };
+  // Etapa 193: a exportacao do painel recebia uma lista vazia e entregava
+  // planilha sem linha. Recorta aqui o mesmo periodo usado nos indicadores.
+  const periodJobs = useMemo(() => {
+    if (!jobs) return [];
+    const valid = jobs.filter(isValidJob);
+    if (period === 'all') return valid;
+    const now = new Date();
+    const days = { day: 1, week: 7, month: 30, year: 365 }[period];
+    return valid.filter((job) => {
+      const jobDate = parseDateOnly(job.scheduled_date || job.created_at) ?? now;
+      const diffDays = (now.getTime() - jobDate.getTime()) / (1000 * 60 * 60 * 24);
+      return diffDays >= 0 && diffDays <= days;
+    });
+  }, [jobs, period]);
+
+  return { data, periodJobs, isLoading, error };
 }
 
 export function calculateEstimatedTime(params: {
