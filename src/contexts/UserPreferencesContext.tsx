@@ -1,5 +1,4 @@
-import { createContext, useContext, useState, useCallback, useEffect, useMemo, ReactNode } from 'react';
-import { settingsSchema } from '@/schemas/settingsSchema';
+import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 
 interface UserPreferences {
   language: string;
@@ -33,19 +32,7 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
   const [preferences, setPreferences] = useState<UserPreferences>(() => {
     try {
       const stored = localStorage.getItem('user-preferences');
-      if (!stored) return defaultPreferences;
-      const raw = JSON.parse(stored) as Record<string, unknown>;
-      // Preferencia gravada pode estar corrompida (versao antiga, edicao manual).
-      // Settings valida campo a campo; layout fica fora do schema e e preservado se for lista.
-      const parsed = settingsSchema.partial().safeParse(raw);
-      const layout = Array.isArray(raw.dashboardLayout)
-        ? (raw.dashboardLayout as unknown[]).filter((w): w is string => typeof w === 'string')
-        : defaultPreferences.dashboardLayout;
-      return {
-        ...defaultPreferences,
-        ...(parsed.success ? parsed.data : {}),
-        dashboardLayout: layout,
-      };
+      return stored ? { ...defaultPreferences, ...JSON.parse(stored) } : defaultPreferences;
     } catch {
       return defaultPreferences;
     }
@@ -59,24 +46,13 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  // A.18.84: densidade real — index.css reage a html[data-density="compact"].
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    document.documentElement.dataset.density = preferences.compactMode ? 'compact' : 'comfortable';
-  }, [preferences.compactMode]);
-
   const resetPreferences = useCallback(() => {
     setPreferences(defaultPreferences);
     try { localStorage.removeItem('user-preferences'); } catch { /* noop */ }
   }, []);
 
-  const value = useMemo(
-    () => ({ preferences, updatePreference, resetPreferences }),
-    [preferences, updatePreference, resetPreferences],
-  );
-
   return (
-    <UserPreferencesContext.Provider value={value}>
+    <UserPreferencesContext.Provider value={{ preferences, updatePreference, resetPreferences }}>
       {children}
     </UserPreferencesContext.Provider>
   );
