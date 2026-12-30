@@ -46,21 +46,103 @@ comeca por elas. Uma linha por entrega, veredito do metodo em GARIMPO.md.
 | G-PR1369 | #1369 | freio de atualizacao so sob demanda para de consumir a cota de Actions | C -> **CONFLITO** (CI) | 228 arquivos; conflita com a main | **chama o dono** (CI) — rebase necessario, mesma area da #1395 |
 | G-PR1368 | #1368 | recupera o trabalho das 127 branches locais e corrige as regressoes que os testes provavam | C -> **CONFLITO** (grande) | 249 arquivos; conflita com a main | **chama o dono** — rebase necessario, e ele alimenta #1369/#1389 |
 
+## F2 — Ramos e PRs fechadas (medido com \gh\ + \git\, não por confiança no título)
+
+| Item | Fonte | O que é | Veredito | Evidência | Destino |
+|---|---|---|---|---|---|
+| G-F2-01 | #1364 | entrega unica de 29/12 — consolida 9 PRs fechadas sem merge | C | 159 arqs, 7860 lin, 69 novos; merge sem conflito sobre cd8a6fcd83 | **RESGATADO** na #1402 |
+| G-F2-02 | #1398 + #1381 | 13 indicadores 360 do Fast (E321) | C | migration ausente da main; \indicadores360.ts\ existe | **RESGATADO** na #1403 |
+| G-F2-03 | #1330 | audit gate exige dono e prazo na excecao | C | 0 ocorrencias de dono/prazo na main | **RESGATADO** na #1403 |
+| G-F2-04 | #1233 | SwipeIndicator cancela o timer no desmonte | A | main linha 78: \
+eturn () => clearTimeout(timer)\ | nada a fazer |
+| G-F2-05 | #1124 | magic bytes nas evidencias da execucao | A | main linhas 373 e 401 com o comentario A.1.44 | nada a fazer |
+| G-F2-06 | #1113 | exclusao de foto usa o dialogo do sistema | A | main linhas 106 (useConfirmation) e 208-213 | nada a fazer |
+| G-F2-07 | #1134 | gêmeo digital mostra carregando, não sem leitura | A | main linhas 25-27 com A.4.34 | nada a fazer |
+| G-F2-08 | #1159 | kanban desfazer usa a marca gravada | A | main tem A.18.75 em 2 pontos | nada a fazer |
+| G-F2-09 | #1140 | idem #1159 | A | mesma correcao, duplicata | nada a fazer |
+| G-F2-10 | #1267 | quantidade do lote nao e trocada em silencio | A | main linhas 43-91 de CreateLotModal.tsx | nada a fazer |
+| G-F2-11 | entrega-unica-261229-0130 | ramo unico sobrevivente de 9 PRs | C | 25 commits, 69 arqs que nao existem na main | nao apagar; tag ja enviada |
+| G-F2-12 | stash@{0} | trabalho ja entregue | A | o ramo correspondente foi mergeado | descartavel |
+| G-F2-13 | stash@{1}, stash@{2}, stash@{3} | tres stashes antigos | C | NÃO VERIFICADO — falta abrir o diff de cada um | avaliar antes de qualquer remocao |
+| G-F2-14 | 411 PRs fechadas | ramo apagado do remoto | C | \git ls-remote\ devolve 0 para todas | resguardo em refs/arquivo |
+| G-F2-15 | 125 tags | refs/arquivo/20261231/garimpo-pr<N> | A | \git ls-remote origin 'refs/arquivo/20261231/*'\ = 125 | resguardo concluido |
+| G-F2-16 | #1313 | 29 itens grandes da auditoria | C | 299 arqs; #1368 cobre so 84, #1369 65, #1374 46 | espera a #1368 |
+| G-F2-17 | #1365 | entrega de banco: migrations pendentes e trava do Bitrix | C | 112 arqs, todos fora da main | espera DDL (regra 8) |
+| G-F2-18 | #1198 | resgate de trabalho NAO-COMMITADO | C | 90 arqs, todos fora da main | avaliar |
+| G-F2-19 | #1165 | rotulos A.18b.48/A.18b.50 | C | 90 arqs, todos fora da main | avaliar |
+| G-F2-20 | #1346 | trabalho unico da #1313 | C | 46 arqs; nao contem a #1313 inteira | avaliar junto da #1368 |
+
+## F3 — Apagados na historia inteira e ausentes hoje (63 arquivos)
+
+A ferramenta do coordenador conta 63. Quase todos sao remocao deliberada do Bitrix24 (a meta pede)
+ou UI morta legitima. Cada familia tem veredito:
+
+| Item | Fonte | O que é | Veredito | Evidência | Destino |
+|---|---|---|---|---|---|
+| G-F3-01 | Bitrix24SyncPanel.tsx, Bitrix24SyncHistory.tsx, Bitrix24FieldMapping.tsx, Bitrix24MappingDialog.tsx, Bitrix24ConfigPage.tsx, bitrix24-sync/index.ts, bitrixWebhookAuth.ts, useBitrix24Sync.ts | remocao do Bitrix24 | E | 8 arquivos, o substituto proprio entrou | nao volta |
+| G-F3-02 | 8 testes Bitrix (bitrix24Pagination, bitrix24ProviderConfigurado, bitrix24SyncHistoryErro, bitrix24SyncWriteErrors, bitrix24SyncPanel, bitrix24SyncHistory, bitrixWebhookAuth, bitrix24-sync/schemas) | testes do que foi removido | E | seguem o codigo removido | nao volta |
+| G-F3-03 | 11 componentes ui/ mortos (accordion, carousel, drawer, sidebar, toast, toaster, toggle-group, resizable, input-otp, aspect-ratio, demo-data-badge) | shadcn sem import | B | removidos por limpeza; nenhum consumidor | nao volta |
+| G-F3-04 | extrairParametros.ts + teste | virou diagnosticParameters.ts | A | main tem diagnosticParameters.ts, extrai os pares | substituto no lugar |
+| G-F3-05 | useSmartSequencing.ts | quebrou ciclo de import | A | main tem useSmartSequencingWithActions; 8 consumidores usam ele | substituto no lugar |
+| G-F3-06 | NotificationCenter.tsx | substituido pelo sino | A | main tem InAppNotificationBell.tsx + NotificationsList.tsx | substituto no lugar |
+| G-F3-07 | PushNotificationManager.tsx | substituido | A | main tem PushNotificationPrompt.tsx | substituto no lugar |
+| G-F3-08 | invite-user/index.ts | convite por email sai | E | sistema e fechado (commit #743) | nao volta |
+| G-F3-09 | migrate-helper/index.ts | helper de migracao | E | funcao de apoio que nao e chamada | nao volta |
+| G-F3-10 | rate-limit-check/index.ts | rate limit proprio | A | substituido pelo controle no banco | substituto no lugar |
+| G-F3-11 | FloatingAIAssistant.tsx | assistente flutuante | C | NÃO VERIFICADO — falta ver se a tela dele existe | avaliar |
+| G-F3-12 | AICyberAdvisor.tsx, CyberResilienceScore.tsx, HolographicReliabilityWidget.tsx | widgets de seguranca/manutencao | C | NÃO VERIFICADO | avaliar |
+| G-F3-13 | useActivityLog.ts, useCodeQualityMetrics.ts, CodeQualityDashboard.tsx, CodeQualityPerformanceTab.tsx, CodeQualityTestsTab.tsx | painel de qualidade de codigo | C | NÃO VERIFICADO — pode ser tela que sumiu | avaliar |
+| G-F3-14 | SearchContext.tsx, SidebarContext.tsx, SidebarNavData.tsx | contextos de navegacao | A | a navegacao atual nao usa contexto proprio | nada a fazer |
+| G-F3-15 | useSessionManager.tsx | sessao | A | Supabase Auth assume o papel | nada a fazer |
+| G-F3-16 | useSchedulingData.realtime.test.tsx | teste | A | o arquivo de teste mudou de nome/formato | nada a fazer |
+| G-F3-17 | 20261205130000_f090_fechar_execute_de_funcoes_existentes.sql | migration | A | o efeito dela ja esta no banco; migration antiga nao se reaplica | nada a fazer |
+| G-F3-18 | create_operator_fn.sql | SQL solto em supabase/ | A | nao e migration; a funcao existe | nada a fazer |
+| G-F3-19 | _shared/validate.ts | formato unico de erro | A | virou contrato 422 (#1243) | substituto no lugar |
+| G-F3-20 | import_map.json | mapa de import das edges | A | cada funcao tem o seu | nada a fazer |
+| G-F3-21 | useConfirmation / conviteUsuarioEmail.ts | convite por email | E | sistema fechado | nao volta |
+
+## F4 — Codigo ligado pela metade
+
+| Item | Fonte | O que é | Veredito | Evidência | Destino |
+|---|---|---|---|---|---|
+| G-F4-01 | .skip( / .todo( | testes desligados | A | \grep\ em src/ = 0 ocorrencias | nada a fazer |
+| G-F4-02 | TODO / FIXME em src/ | marcadores | A | 1 so, em auditLog.ts:32, e a palavra "TODO" em maiusculas numa frase | nada a fazer |
+| G-F4-03 | "Em breve" | selo de promessa | A | so comentarios e testes que proibem o selo | nada a fazer |
+| G-F4-04 | useSaudeAssistente | hook sem import | A | TechnicalAssistantPage.tsx linha 26 importa e a linha 196 usa | ligado |
+| G-F4-05 | technical-assistant action=health | a tela ja pedia, a edge nao respondia | C | edge sem o ramo health; a tela ja mede a saude | **RESGATADO** na #1401 |
+
+## F5 — Banco (so leitura)
+
+| Item | Fonte | O que é | Veredito | Evidência | Destino |
+|---|---|---|---|---|---|
+| G-F5-01 | 20261231210000_pausa_rotinas_de_expurgo.sql | rotinas de expurgo pausadas | A | a migration esta na main | aplicada pelo caminho do repo |
+| G-F5-02 | #1365 entrega de banco | migrations pendentes de 29/12 | C | 112 arqs fora da main | regra 8, espera o dono |
+| G-F5-03 | 20261230161000 porta 360 | migration que faltava | C | ausente da main | **RESGATADO** na #1403, provada em banco descartavel |
+
+## F6 — Planejado e nao entregue
+
+| Item | Fonte | O que é | Veredito | Evidência | Destino |
+|---|---|---|---|---|---|
+| G-F6-01 | docs/auditorias/atualizacao-2026-12-14/itens.csv | 61 itens triados | C | 29 na #1313, 6 esperam decisao do dono | seguir pela #1368 |
+| G-F6-02 | docs/plano-mestre-10-10.md | plano de 10 etapas | C | itens fechados por #1138/#1147/#1135; base do que resta | seguir a fila |
+| G-F6-03 | docs/garimpo/INVENTARIO.md | este inventario | A | F1 a F6 cobertas | manter |
+
 ## Leitura do conjunto
 
-1. **15 das 26 sao DDL** (migration em producao) e por isso estao na regra 8 — prontas,
-   esperando a marca do dono. Nao e falta de trabalho: e a fila.
-2. **4 sao CI** (#1395, #1396, #1370, #1369) e **2 delas destravam todas as outras**.
-   Enquanto a CI estiver vermelha por causa do guard, nada fica verde — inclusive o que ja esta pronto.
-3. **3 estao prontas e podem juntar sem esperar nada**, assim que houver verificacao verde:
-   #1401, #1385, #1375 (as duas ultimas compoem com a #1400).
-4. **2 tem conflito** (#1368, #1369) e sao as maiores; precisam de rebase em ramo proprio.
+1. **A perda maior nao estava nas PRs abertas: estava nas fechadas.** 411 ramos apagados, 375 commits
+   fora da main. O que parecia perdido em 7 correcoes (#1233, #1124, #1113, #1134, #1159, #1140, #1267)
+   **ja estava na main** — conferido por conteudo, arquivo e linha, nao por commit.
+2. **Tres perdas eram reais e foram resgatadas**: a entrega unica de 29/12 (#1402) e os indicadores 360
+   mais o audit gate (#1403).
+3. **O que ainda espera**: #1313 (299 arqs, coberta em 84 pela #1368), #1365 (DDL, regra 8) e 3 stashes
+   abertos.
+4. **Resguardo feito**: 125 tags 
+efs/arquivo/20261231/garimpo-pr<N> no remoto, antes de qualquer
+   exclusao. O ramo entrega-unica-261229-0130 continua la.
 
 ## Perguntas para o dono (regra de negocio, nao travam o resto)
 
 1. O download da base pelo navegador (E153, #1379) sai de vez, ou volta como exportacao
-   auditada por um perfil especifico? O veredito E (exportar/baixar dado nao volta)
-   fecha o assunto, mas ninguem registrou o porque ao usuario.
-2. As 15 entregas de DDL: aplicar em leva unica (mais rapido, mais risco por rodada) ou em
-   duas levas (as de seguranca primeiro)? A #1388 e a de maior efeito imediato: 16 rotinas
-   automaticas tomam 401 hoje.
+   auditada por um perfil especifico?
+2. As entregas de DDL: aplicar em leva unica ou em duas levas (as de seguranca primeiro)?
+   A #1388 e a de maior efeito imediato: 16 rotinas automaticas tomam 401 hoje.
