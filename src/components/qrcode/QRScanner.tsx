@@ -3,6 +3,7 @@ import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { logger } from "@/lib/logger";
 import {
   Camera,
   CameraOff,
@@ -14,8 +15,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
-import { useOfflineSync } from "@/hooks/useOfflineSync";
+import { useAuth } from "@/features/auth";
+import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
 
 interface ScannedJob {
   id: string;
@@ -30,7 +31,7 @@ interface ScannedJob {
 
 export const QRScanner = () => {
   const { user } = useAuth();
-  const { isOnline, recordQRScanOffline, updateJobOffline, getCachedJobs } = useOfflineSync();
+  const { isOnline, recordQRScanOffline, updateJobOffline, getCachedJobs } = useOfflineSyncContext();
   const [isScanning, setIsScanning] = useState(false);
   const [scannedJob, setScannedJob] = useState<ScannedJob | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -44,13 +45,14 @@ export const QRScanner = () => {
       const deviceInfo = navigator.userAgent;
       await recordQRScanOffline(jobId, user.id, action, deviceInfo);
     } catch (error) {
+      logger.warn('Falha ao registrar leitura de QR offline', error, 'QRScanner');
     }
   };
 
   useEffect(() => {
     return () => {
       if (scannerRef.current?.isScanning) {
-        scannerRef.current.stop().catch(() => {});
+        scannerRef.current.stop().catch((e) => logger.debug('Parada do scanner no cleanup', e, 'QRScanner'));
       }
     };
   }, []);
@@ -81,6 +83,7 @@ export const QRScanner = () => {
       }
       setIsScanning(false);
     } catch (error) {
+      logger.warn('Falha ao parar o leitor de QR', error, 'QRScanner');
     }
   };
 
@@ -100,7 +103,7 @@ export const QRScanner = () => {
         if (error) throw error;
         job = res;
       } else {
-        const cached = getCachedJobs() as ScannedJob[];
+        const cached = getCachedJobs() as unknown as ScannedJob[];
         job = cached.find(j => j.id === data.id);
       }
 
