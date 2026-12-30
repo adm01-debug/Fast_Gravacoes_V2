@@ -6,3 +6,5 @@ export { InventoryCard } from './components/inventory-page/InventoryCard';
 export { InventoryHistoryTable } from './components/inventory-page/InventoryHistoryTable';
 export { BatchQRLabelModal } from './components/inventory-page/BatchQRLabelModal';
 export { AIPredictionValidationModal } from './components/inventory-page/AIPredictionValidationModal';
+export { InventoryItemFormModal } from './components/inventory-page/InventoryItemFormModal';
+export * from './types/inventory.schema';
