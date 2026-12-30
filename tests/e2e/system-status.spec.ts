@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { login } from './helpers/e2e-setup';
+import { E2E_EMAIL, E2E_PASSWORD } from './helpers/credentials';
 
 /**
  * Cobre a página consolidada de status interno (`/status`) e o painel
@@ -9,7 +9,11 @@ import { login } from './helpers/e2e-setup';
 test.describe('Status do sistema', () => {
   test.beforeEach(async ({ page }) => {
     // Login para /admin/monitoring (rota protegida)
-    await login(page);
+    await page.goto('/auth');
+    await page.fill('#login-email', E2E_EMAIL);
+    await page.fill('#login-password', E2E_PASSWORD);
+    await page.click('button[type="submit"]');
+    await page.waitForURL(url => !url.pathname.startsWith('/auth'), { timeout: 15_000 });
   });
 
   test('renderiza o painel consolidado com os agregados', async ({ page }) => {
@@ -44,11 +48,7 @@ test.describe('Status do sistema', () => {
 
     const periodButtons = page.getByRole('button').filter({ hasText: /\d+d/ });
     if (await periodButtons.first().isVisible({ timeout: 3000 }).catch(() => false)) {
-      // /admin/monitoring tem 2 seletores de período independentes
-      // (CronHealthHistoryCard e CronP95TrendCard), cada um com seu botão
-      // "30d" — sem .first() o locator resolve a 2 elementos e
-      // isVisible()/click() estouram "strict mode violation".
-      const btn30 = periodButtons.filter({ hasText: '30d' }).first();
+      const btn30 = periodButtons.filter({ hasText: '30d' });
       if (await btn30.isVisible()) await btn30.click();
       await expect(periodButtons.first()).toBeVisible();
     }
