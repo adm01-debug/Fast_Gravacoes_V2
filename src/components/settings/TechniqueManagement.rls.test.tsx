@@ -48,6 +48,12 @@ vi.mock('@/features/jobs', () => ({
 
 vi.mock('@/features/auth', () => ({ useAuth: () => ({ role: estado.role }) }));
 
+// A exclusao pede confirmacao pelo dialogo acessivel do ConfirmationContext.
+const confirmMock = vi.fn(async () => true);
+vi.mock('@/contexts/ConfirmationContext', () => ({
+  useConfirmation: () => ({ confirm: confirmMock }),
+}));
+
 const toastSuccess = vi.fn();
 vi.mock('sonner', () => ({ toast: { success: (...a: unknown[]) => toastSuccess(...a), error: vi.fn() } }));
 
