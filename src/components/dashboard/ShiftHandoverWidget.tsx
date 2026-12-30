@@ -58,7 +58,7 @@ export function ShiftHandoverWidget() {
           <div className="p-2 rounded-lg bg-secondary/30 border border-border/20 space-y-2">
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Último Turno</p>
-              <Badge variant="outline" className="text-[9px] h-4 border-orange-500/30 text-orange-400">
+              <Badge variant="outline" className="text-[11px] h-4 border-orange-500/30 text-orange-400">
                 {SHIFT_TYPE_LABELS[lastHandover.shift_type as keyof typeof SHIFT_TYPE_LABELS].split(' ')[0]}
               </Badge>
             </div>
@@ -75,7 +75,7 @@ export function ShiftHandoverWidget() {
                 <p className="text-[11px] font-medium truncate">
                   {lastHandover.outgoing_profile?.full_name?.split(' ')[0]} → {lastHandover.incoming_profile?.full_name?.split(' ')[0] || 'Pendente'}
                 </p>
-                <p className="text-[9px] text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   {format(parseDateOnly(lastHandover.shift_date) ?? new Date(), "dd 'de' MMM", { locale: ptBR })}
                 </p>
               </div>
@@ -107,7 +107,7 @@ export function ShiftHandoverWidget() {
                     task.priority === 'critical' ? "bg-red-500" : task.priority === 'high' ? "bg-orange-500" : "bg-blue-500"
                   )} />
                   <p className="text-[10px] font-medium flex-1 truncate">{task.title}</p>
-                  <Badge variant="secondary" className="text-[8px] h-3.5 px-1 font-mono uppercase">
+                  <Badge variant="secondary" className="text-[11px] h-3.5 px-1 font-mono uppercase">
                     {task.machine?.code || 'GERAL'}
                   </Badge>
                 </div>
