@@ -1,6 +1,17 @@
 {
   "common": {
-    "appName": "Fast Grava ES",
+    "efficiency": "Eficiência",
+    "product": "Produto",
+    "reportExported": "Relatório exportado!",
+    "report": "Relatório",
+    "period": "Período",
+    "last7Days": "Últimos 7 dias",
+    "last14Days": "Últimos 14 dias",
+    "last30Days": "Últimos 30 dias",
+    "last90Days": "Últimos 90 dias",
+    "performance": "Performance",
+    "viewDetails": "Ver Detalhes",
+    "appName": "FAST GRAVAÇÕES",
     "loading": "Carregando...",
     "error": "Erro",
     "success": "Sucesso",
@@ -8,7 +19,10 @@
     "cancel": "Cancelar",
     "delete": "Excluir",
     "edit": "Editar",
+    "duplicate": "Duplicar",
     "add": "Adicionar",
+    "saving": "Salvando...",
+    "chat": "Chat",
     "search": "Buscar",
     "filter": "Filtrar",
     "clear": "Limpar",
@@ -20,10 +34,16 @@
     "no": "Não",
     "all": "Todos",
     "none": "Nenhum",
+    "or": "ou",
     "actions": "Ações",
     "status": "Status",
     "date": "Data",
     "time": "Hora",
+    "quality": "Qualidade",
+    "photos": "Fotos",
+    "costs": "Custos",
+    "tracking": "Rastreio",
+    "history": "Histórico",
     "name": "Nome",
     "description": "Descrição",
     "notes": "Observações",
@@ -32,17 +52,43 @@
     "logout": "Sair",
     "noResults": "Nenhum resultado encontrado",
     "required": "Obrigatório",
+    "language": "Idioma",
+    "changeLanguage": "Alterar idioma",
     "optional": "Opcional",
     "today": "Hoje",
     "yesterday": "Ontem",
     "tomorrow": "Amanhã",
     "week": "Semana",
     "month": "Mês",
-    "year": "Ano"
+    "year": "Ano",
+    "pieces": "peças",
+    "minutes": "minutos",
+    "notDefined": "Não definida",
+    "notScheduled": "Não agendada",
+    "notAssigned": "Não atribuída",
+    "order": "Pedido",
+    "delay": "Atraso",
+    "responsible": "Responsável",
+    "items": "itens",
+    "piecesShort": "PCS",
+    "close": "Fechar",
+    "finish": "Finalizar",
+    "skip": "Pular",
+    "average": "média",
+    "languageCoverageNote": "Português (Brasil) é o idioma oficial. Inglês e espanhol têm cobertura parcial: algumas telas seguem em português."
+  },
+  "intelligence": {
+    "title": "Inteligência"
+  },
+  "team": {
+    "title": "Equipe"
   },
   "auth": {
     "login": "Entrar",
+    "loginWithGoogle": "Entrar com Google",
+    "rememberMe": "Lembrar meu e-mail",
     "register": "Cadastrar",
+    "systemSlogan": "Qualidade + Velocidade",
     "email": "E-mail",
     "password": "Senha",
     "confirmPassword": "Confirmar senha",
@@ -56,14 +102,17 @@
     "backToLogin": "Voltar ao login",
     "invalidResetLink": "Link de redefinição inválido ou expirado",
     "resetEmailSent": "E-mail de redefinição enviado! Verifique sua caixa de entrada.",
-    "passwordRequirements": "Mínimo 6 caracteres, 1 maiúscula e 1 número",
+    "passwordRequirements": "Mínimo 8 caracteres, 1 maiúscula, 1 minúscula e 1 número",
     "invalidEmail": "E-mail inválido",
     "passwordMinLength": "Senha deve ter pelo menos {{min}} caracteres",
     "passwordMismatch": "As senhas não coincidem",
     "loginSuccess": "Login realizado com sucesso!",
     "loginError": "Erro ao fazer login",
     "logoutSuccess": "Logout realizado com sucesso!",
-    "resetRequestSent": "Solicitação enviada! Aguarde aprovação do gestor."
+    "resetRequestSent": "Solicitação enviada! Aguarde aprovação do gestor.",
+    "resetNeedsApproval": "Digite seu e-mail. A solicitação será enviada para aprovação do gestor.",
+    "resetApprovalNote": "Sua solicitação será analisada por um gestor antes do envio do e-mail de redefinição.",
+    "sendRequest": "Enviar Solicitação"
   },
   "dashboard": {
     "title": "Dashboard Principal",
@@ -80,7 +129,12 @@
     "weeklyOverview": "Visão Semanal",
     "recentJobs": "Jobs Recentes",
     "topOperators": "Top Operadores",
-    "machineStatus": "Status das Máquinas"
+    "machineStatus": "Status das Máquinas",
+    "machineOccupancy": "Ocupação das Máquinas",
+    "noOccupancyData": "Nenhuma máquina com dados de ocupação",
+    "smartLogistics": "Logística Inteligente",
+    "overview": "Visão Geral",
+    "timeline": "Timeline"
   },
   "jobs": {
     "title": "Jobs",
@@ -103,6 +157,7 @@
       "high": "Alta",
       "urgent": "Urgente"
     },
+    "statusUpdated": "Status atualizado para {{status}}",
     "statuses": {
       "queue": "Na Fila",
       "ready": "Pronto",
@@ -123,7 +178,13 @@
     "startProduction": "Iniciar Produção",
     "pauseProduction": "Pausar Produção",
     "finishProduction": "Finalizar Produção",
-    "cancelJob": "Cancelar Job"
+    "cancelJob": "Cancelar Job",
+    "deleteJob": "Excluir Job",
+    "deleteConfirmation": "Tem certeza que deseja excluir o job {{order}}? Esta ação não pode ser desfeita.",
+    "detailsFor": "Detalhes do trabalho {{order}}",
+    "instructions": "Instruções",
+    "noJobsFound": "Nenhum job encontrado",
+    "viewDetailsAndManage": "Ver detalhes e gerenciar"
   },
   "operators": {
     "title": "Operadores",
@@ -138,7 +199,13 @@
     "lossRate": "Taxa de Perda",
     "averageTime": "Tempo Médio",
     "goals": "Metas",
-    "evolution": "Evolução"
+    "evolution": "Evolução",
+    "operatorRemoved": "Operador removido",
+    "operatorRemovedDesc": "O operador foi removido do sistema com sucesso.",
+    "operatorActivated": "Operador ativado",
+    "operatorActivatedDesc": "O operador foi reativado e pode acessar o sistema.",
+    "operatorDeactivated": "Operador desativado",
+    "operatorDeactivatedDesc": "O operador foi desativado temporariamente."
   },
   "machines": {
     "title": "Máquinas",
@@ -224,7 +291,44 @@
     "productivity": "Produtividade",
     "efficiency": "Eficiência",
     "losses": "Perdas",
-    "oee": "OEE"
+    "oee": {
+      "description": "Overall Equipment Effectiveness - Eficiência Global dos Equipamentos",
+      "loadingError": "Não foi possível carregar os dados de OEE.",
+      "consolidated": "OEE Consolidado",
+      "aiPerformanceInsight": "Sua planta está operando <span class='text-primary font-bold'>{{val}} acima</span> do benchmark do último trimestre. A técnica <span class='font-bold text-foreground'>{{tech}}</span> é o destaque com <span class='text-indicator-success font-bold'>{{avg}}%</span> de eficiência global.",
+      "losses": "Perdas",
+      "loss": "PERDA",
+      "estCost": "Custo Est.",
+      "highImpact": "Alto Impacto",
+      "materialCost": "Custo Material",
+      "machineHour": "Hora Máquina",
+      "noLosses": "Nenhuma perda registrada no período",
+      "availability": "Disponibilidade",
+      "availabilityShort": "Disponib.",
+      "performanceBottleneck": "Gargalo de Performance",
+      "simulator": "Simulador OEE",
+      "simulatorDescription": "Simule o impacto de melhorias operacionais no seu OEE final.",
+      "openSimulator": "Abrir Simulador",
+      "closeSimulator": "Fechar Simulador",
+      "currentOEE": "OEE Atual",
+      "projectedOEE": "OEE Projetado",
+      "gain": "de ganho",
+      "drilldownTitle": "Drill-down de Performance (Fórmula OEE)",
+      "generalOEE": "OEE Geral",
+      "generalOEEDesc": "Eficiência geral de todas as máquinas",
+      "availabilityDesc": "Tempo operando / Tempo planejado",
+      "performanceDesc": "Produção Real / Produção Estimada",
+      "qualityDesc": "Peças Boas / Total Produzido",
+      "availabilityCalculation": "Cálculo de Disponibilidade",
+      "performanceCalculation": "Cálculo de Performance"
+    },
+    "bi": {
+      "delaysAndCauses": "Atrasos & Causa Raiz",
+      "delayList": "Lista de Atrasos",
+      "rootCauses": "Causas Raiz",
+      "lossMetrics": "Métricas de Perda por Pedido",
+      "anomallyIdentification": "Identificação de anomalias críticas"
+    }
   },
   "settings": {
     "title": "Configurações",
@@ -265,7 +369,106 @@
     "integer": "Deve ser um número inteiro",
     "date": "Data inválida",
     "url": "URL inválida",
+    "passwordLowercase": "Deve conter pelo menos uma letra minúscula",
     "passwordUppercase": "Deve conter pelo menos uma letra maiúscula",
     "passwordNumber": "Deve conter pelo menos um número"
+  },
+  "logistics": {
+    "title": "Gestão de Logística",
+    "description": "Acompanhe e gerencie todos os envios e fretes.",
+    "newShipment": "Novo Envio",
+    "editShipment": "Editar Envio",
+    "shipmentDetails": "Detalhes do Envio",
+    "trackingCode": "Código de Rastreio",
+    "provider": "Transportadora",
+    "destination": "Destino",
+    "estimatedDelivery": "Previsão de Entrega",
+    "actualDelivery": "Data de Entrega",
+    "freightCost": "Custo de Frete",
+    "insuranceCost": "Custo de Seguro",
+    "taxCost": "Custo de Impostos",
+    "status": {
+      "pending": "Pendente",
+      "in_transit": "Em Trânsito",
+      "delivered": "Entregue",
+      "returned": "Devolvido",
+      "cancelled": "Cancelado"
+    },
+    "copyLink": "Copiar Link de Rastreio",
+    "markAsDelivered": "Marcar como Entregue",
+    "cancelShipment": "Cancelar Envio",
+    "noShipments": "Nenhum envio encontrado",
+    "viewPublicPortal": "Ver Portal Público",
+    "shipmentCreated": "Envio criado com sucesso",
+    "shipmentUpdated": "Envio atualizado com sucesso"
+  },
+  "tracking": {
+    "title": "Rastreie seu Pedido",
+    "portalName": "Portal Oficial de Rastreamento",
+    "description": "Informe o número da OS e o código de verificação que está impresso nela para acompanhar o status em tempo real.",
+    "placeholder": "Ex: ORD-1791726972006",
+    "trackButton": "Rastrear",
+    "trackingButton": "Buscando...",
+    "orderNotFound": "Nenhum pedido encontrado com este código.",
+    "errorFetching": "Erro ao buscar pedido. Tente novamente.",
+    "tooManyRequests": "Muitas buscas seguidas. Aguarde alguns segundos e tente de novo.",
+    "orderNumber": "Pedido OS",
+    "client": "Cliente",
+    "product": "Produto",
+    "deliveryForecast": "Previsão de Entrega",
+    "shippingStatus": "Status de Envio",
+    "supportMessage": "Alguma dúvida sobre seu pedido? Entre em contato com seu consultor comercial mencionando a OS {{order}}.",
+    "steps": {
+      "received": "Recebido",
+      "production": "Produção",
+      "finished": "Finalizado"
+    },
+    "codePlaceholder": "Código de verificação (4 caracteres)",
+    "codeHint": "O código de 4 caracteres está impresso na OS/etiqueta, ao lado do número do pedido. Com o código de rastreio da transportadora? Também serve.",
+    "missingCode": "Informe também o código de verificação impresso na OS."
+  },
+  "gamification": {
+    "ranking": "Ranking de Operadores",
+    "shop": "Loja de Recompensas",
+    "history": "Histórico de Resgates",
+    "balance": "Seu Saldo",
+    "level": "NÍVEL {{level}}",
+    "xpProgress": "PROGRESSO XP",
+    "redeem": "Resgatar Agora",
+    "redeeming": "Processando...",
+    "insufficientBalance": "Saldo de pontos insuficiente",
+    "pointsNeeded": "Faltam {{points}} pts",
+    "sufficientBalance": "Saldo Suficiente",
+    "recalculate": "Recalcular",
+    "recalculateHint": "Recalcula o ranking do período com as ordens de serviço atuais",
+    "stock": "Estoque: {{stock}}",
+    "infiniteStock": "Estoque: ∞",
+    "noRanking": "Nenhum dado de ranking para este período",
+    "noAchievements": "Nenhuma conquista ainda",
+    "noRedemptions": "Nenhum resgate realizado ainda",
+    "redemptionSuccess": "Resgate solicitado com sucesso! Aguardando aprovação.",
+    "recentAchievements": "Conquistas Recentes"
+  },
+  "onboarding": {
+    "welcome": {
+      "title": "Bem-vindo ao FAST GRAVAÇÕES!",
+      "content": "Vamos fazer um tour rápido para você conhecer as principais funcionalidades da sua nova Fábrica Autônoma."
+    },
+    "navigation": {
+      "title": "Menu Principal",
+      "content": "Aqui você acessa todos os módulos do sistema: Produção, Inventário, OEE e muito mais."
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "content": "Nesta área você visualiza os principais indicadores de performance em tempo real."
+    },
+    "toolbar": {
+      "title": "Ações Rápidas",
+      "content": "Atalhos para favoritos, status de rede, notificações e troca de tema."
+    },
+    "newJob": {
+      "title": "Agendamentos",
+      "content": "Crie novos jobs e agende produções diretamente por aqui."
+    }
   }
 }
