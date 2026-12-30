@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const APP_NAME = 'Fast Gravações';
+const APP_NAME = 'FAST GRAVAÇÕES';
 
 /**
  * Map of route paths to page titles.
@@ -25,6 +25,11 @@ const ROUTE_TITLES: Record<string, string> = {
   '/bi': 'Business Intelligence',
   '/abc-costing': 'Custeio ABC',
   '/tpm': 'TPM',
+  // Etapa 099: as tres telas ganharam entrada no menu; sem isto a aba do
+  // navegador mostraria so o nome do sistema.
+  '/logistics': 'Logística',
+  '/simulation': 'Simulador de Stress e Webhooks',
+  '/status': 'Status do Sistema',
   '/ml-predictions': 'Predições ML',
   '/operator': 'Painel do Operador',
   '/operators': 'Operadores',
@@ -44,7 +49,6 @@ const ROUTE_TITLES: Record<string, string> = {
   '/integrations/bitrix24': 'Integração Bitrix24',
   '/settings': 'Configurações',
   '/security': 'Segurança',
-  '/code-quality': 'Qualidade de Código',
   '/admin/telemetria': 'Telemetria',
   '/kiosk': 'Kiosk',
   '/install': 'Instalar App',
