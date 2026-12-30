@@ -1,6 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap");
+/* Fonts loaded via <link> in index.html — do NOT duplicate with @import */
 
 @tailwind base;
 @tailwind components;
@@ -183,9 +181,9 @@
     --foreground: 210 15% 95%;
 
     /* ===== CARDS ===== */
-    --card: 220 10% 8%;
+    --card: 220 10% 10%;
     --card-foreground: 210 15% 95%;
-    --card-elevated: 220 10% 11%;
+    --card-elevated: 220 10% 12%;
 
     /* ===== POPOVER/DIALOG ===== */
     --popover: 220 10% 8%;
@@ -213,8 +211,8 @@
     --destructive-foreground: 0 0% 100%;
 
     /* ===== BORDAS E INPUTS ===== */
-    --border: 220 10% 16%;
-    --input: 220 10% 16%;
+    --border: 220 10% 18%;
+    --input: 220 10% 18%;
     --ring: 24 95% 55%;
 
     /* ===== ESTADOS ===== */
@@ -364,6 +362,30 @@
       --destructive: 0 100% 60%;
     }
   }
+
+  /* ===== AMOLED BLACK MODE - Pure black for OLED power saving ===== */
+  .dark.amoled {
+    --background: 0 0% 0%;
+    --foreground: 210 15% 95%;
+    --card: 0 0% 3%;
+    --card-foreground: 210 15% 95%;
+    --card-elevated: 0 0% 5%;
+    --popover: 0 0% 3%;
+    --popover-foreground: 210 15% 95%;
+    --secondary: 0 0% 6%;
+    --secondary-foreground: 210 15% 90%;
+    --muted: 0 0% 6%;
+    --muted-foreground: 220 8% 50%;
+    --border: 0 0% 10%;
+    --input: 0 0% 10%;
+    --elevated: 0 0% 5%;
+    --elevated-hover: 0 0% 8%;
+    --surface-muted: 0 0% 3%;
+    --sidebar-background: 0 0% 0%;
+    --sidebar: 0 0% 0%;
+    --sidebar-muted: 0 0% 5%;
+    --sidebar-border: 0 0% 10%;
+  }
 }
 
 @layer base {
@@ -422,17 +444,18 @@
   }
 
   h1 {
-    @apply text-3xl md:text-4xl font-bold;
+    font-size: clamp(1.75rem, 1.2rem + 1.5vw, 2.5rem);
+    @apply font-bold;
     letter-spacing: -0.025em;
   }
 
   h2 {
-    @apply text-2xl md:text-3xl;
+    font-size: clamp(1.5rem, 1rem + 1.2vw, 2rem);
     letter-spacing: -0.02em;
   }
 
   h3 {
-    @apply text-xl md:text-2xl;
+    font-size: clamp(1.25rem, 0.9rem + 0.8vw, 1.5rem);
   }
 
   h4, h5, h6 {
@@ -482,6 +505,12 @@
   /* ===== GRADIENT BACKGROUNDS ===== */
   .gradient-primary {
     background: var(--gradient-primary);
+    box-shadow: 0 4px 15px hsl(24 95% 53% / 0.3), 0 1px 3px hsl(24 95% 53% / 0.2);
+    transition: box-shadow 0.3s ease, transform 0.2s ease;
+  }
+
+  .gradient-primary:hover {
+    box-shadow: 0 6px 25px hsl(24 95% 53% / 0.45), 0 2px 6px hsl(24 95% 53% / 0.3);
   }
 
   .gradient-secondary {
@@ -1284,4 +1313,14 @@
     @apply overflow-auto overscroll-contain;
     -webkit-overflow-scrolling: touch;
   }
+}
+
+/* ===== OPERATOR VIEW ANIMATIONS ===== */
+@keyframes pulse-border {
+  0%, 100% { border-color: hsl(var(--status-production) / 0.3); }
+  50% { border-color: hsl(var(--status-production) / 0.7); box-shadow: 0 0 12px hsl(var(--status-production) / 0.15); }
+}
+
+.animate-pulse-border {
+  animation: pulse-border 2s ease-in-out infinite;
 }

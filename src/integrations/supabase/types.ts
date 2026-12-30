@@ -194,6 +194,54 @@ export type Database = {
           },
         ]
       }
+      audit_log: {
+        Row: {
+          action: string
+          actor_email: string | null
+          actor_id: string | null
+          changed_fields: string[] | null
+          created_at: string
+          entity_id: string
+          entity_type: string
+          hash: string
+          id: string
+          metadata: Json | null
+          new_data: Json | null
+          old_data: Json | null
+          previous_hash: string | null
+        }
+        Insert: {
+          action: string
+          actor_email?: string | null
+          actor_id?: string | null
+          changed_fields?: string[] | null
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          hash: string
+          id?: string
+          metadata?: Json | null
+          new_data?: Json | null
+          old_data?: Json | null
+          previous_hash?: string | null
+        }
+        Update: {
+          action?: string
+          actor_email?: string | null
+          actor_id?: string | null
+          changed_fields?: string[] | null
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          hash?: string
+          id?: string
+          metadata?: Json | null
+          new_data?: Json | null
+          old_data?: Json | null
+          previous_hash?: string | null
+        }
+        Relationships: []
+      }
       bitrix24_field_mappings: {
         Row: {
           created_at: string
@@ -2292,6 +2340,54 @@ export type Database = {
           },
         ]
       }
+      query_telemetry: {
+        Row: {
+          count_mode: string | null
+          created_at: string
+          duration_ms: number
+          error_message: string | null
+          id: string
+          operation: string
+          query_limit: number | null
+          query_offset: number | null
+          record_count: number | null
+          rpc_name: string | null
+          severity: string
+          table_name: string | null
+          user_id: string | null
+        }
+        Insert: {
+          count_mode?: string | null
+          created_at?: string
+          duration_ms?: number
+          error_message?: string | null
+          id?: string
+          operation: string
+          query_limit?: number | null
+          query_offset?: number | null
+          record_count?: number | null
+          rpc_name?: string | null
+          severity?: string
+          table_name?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          count_mode?: string | null
+          created_at?: string
+          duration_ms?: number
+          error_message?: string | null
+          id?: string
+          operation?: string
+          query_limit?: number | null
+          query_offset?: number | null
+          record_count?: number | null
+          rpc_name?: string | null
+          severity?: string
+          table_name?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       rate_limit_logs: {
         Row: {
           created_at: string
@@ -3331,6 +3427,171 @@ export type Database = {
         }
         Relationships: []
       }
+      tpm_notification_logs: {
+        Row: {
+          channel: string
+          error_message: string | null
+          id: string
+          machine_id: string | null
+          payload: Json | null
+          recipient: string | null
+          sent_at: string | null
+          severity: string
+          status: string
+          user_id: string | null
+        }
+        Insert: {
+          channel: string
+          error_message?: string | null
+          id?: string
+          machine_id?: string | null
+          payload?: Json | null
+          recipient?: string | null
+          sent_at?: string | null
+          severity: string
+          status: string
+          user_id?: string | null
+        }
+        Update: {
+          channel?: string
+          error_message?: string | null
+          id?: string
+          machine_id?: string | null
+          payload?: Json | null
+          recipient?: string | null
+          sent_at?: string | null
+          severity?: string
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tpm_notification_logs_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tpm_notification_templates: {
+        Row: {
+          channel: string
+          created_at: string | null
+          id: string
+          is_active: boolean | null
+          last_published_at: string | null
+          severity: string
+          status: string | null
+          subject: string | null
+          template_body: string
+          updated_at: string | null
+        }
+        Insert: {
+          channel: string
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_published_at?: string | null
+          severity: string
+          status?: string | null
+          subject?: string | null
+          template_body: string
+          updated_at?: string | null
+        }
+        Update: {
+          channel?: string
+          created_at?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_published_at?: string | null
+          severity?: string
+          status?: string | null
+          subject?: string | null
+          template_body?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      tpm_notification_templates_published: {
+        Row: {
+          channel: string
+          id: string
+          published_at: string | null
+          severity: string
+          subject: string | null
+          template_body: string
+          template_id: string | null
+        }
+        Insert: {
+          channel: string
+          id?: string
+          published_at?: string | null
+          severity: string
+          subject?: string | null
+          template_body: string
+          template_id?: string | null
+        }
+        Update: {
+          channel?: string
+          id?: string
+          published_at?: string | null
+          severity?: string
+          subject?: string | null
+          template_body?: string
+          template_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tpm_notification_templates_published_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "tpm_notification_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tpm_severity_configs: {
+        Row: {
+          created_at: string | null
+          days_threshold: number | null
+          id: string
+          is_enabled: boolean | null
+          machine_id: string | null
+          message_override: string | null
+          severity: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          days_threshold?: number | null
+          id?: string
+          is_enabled?: boolean | null
+          machine_id?: string | null
+          message_override?: string | null
+          severity: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          days_threshold?: number | null
+          id?: string
+          is_enabled?: boolean | null
+          machine_id?: string | null
+          message_override?: string | null
+          severity?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tpm_severity_configs_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_devices: {
         Row: {
           browser_name: string | null
@@ -3436,6 +3697,45 @@ export type Database = {
         }
         Relationships: []
       }
+      user_notification_settings: {
+        Row: {
+          created_at: string | null
+          email_enabled: boolean | null
+          id: string
+          machine_filters: string[] | null
+          notification_types: string[] | null
+          push_enabled: boolean | null
+          updated_at: string | null
+          user_id: string
+          whatsapp_enabled: boolean | null
+          whatsapp_number: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          email_enabled?: boolean | null
+          id?: string
+          machine_filters?: string[] | null
+          notification_types?: string[] | null
+          push_enabled?: boolean | null
+          updated_at?: string | null
+          user_id: string
+          whatsapp_enabled?: boolean | null
+          whatsapp_number?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          email_enabled?: boolean | null
+          id?: string
+          machine_filters?: string[] | null
+          notification_types?: string[] | null
+          push_enabled?: boolean | null
+          updated_at?: string | null
+          user_id?: string
+          whatsapp_enabled?: boolean | null
+          whatsapp_number?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -3531,6 +3831,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_tpm_schedules_notifications: { Args: never; Returns: undefined }
+      compute_audit_hash: {
+        Args: {
+          _action: string
+          _actor_id: string
+          _created_at: string
+          _entity_id: string
+          _entity_type: string
+          _new_data: Json
+          _old_data: Json
+          _previous_hash: string
+        }
+        Returns: string
+      }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
@@ -3541,6 +3855,15 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      verify_audit_chain: {
+        Args: { _limit?: number }
+        Returns: {
+          broken: number
+          first_broken_id: string
+          total_records: number
+          verified: number
+        }[]
       }
     }
     Enums: {
