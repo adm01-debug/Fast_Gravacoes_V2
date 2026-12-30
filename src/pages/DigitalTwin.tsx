@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { toast } from 'sonner';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FactoryFloorMap } from '@/components/digital-twin/FactoryFloorMap';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -16,6 +18,7 @@ import {
   Info
 } from 'lucide-react';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { EmptyState } from '@/components/ui/empty-state';
 import { SupplyChainPanel } from '@/components/digital-twin/SupplyChainPanel';
 import { CostSimulationCard } from '@/components/digital-twin/CostSimulationCard';
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
@@ -23,7 +26,8 @@ import { useEnergy } from '@/features/analytics/hooks/useEnergy';
 import { useRBAC } from '@/features/auth';
 
 export default function DigitalTwin() {
-  const { data: kpiData } = useKPIs('day');
+  const simulationRef = useRef<HTMLDivElement>(null);
+  const { data: kpiData, error: kpiError } = useKPIs('day');
   const { hasPermission } = useRBAC();
   const canReadEnergy = hasPermission('energy:read');
     // Sem energy:read o RLS filtraria a leitura (retorno vazio, indistinguivel
@@ -42,6 +46,26 @@ export default function DigitalTwin() {
   const totalEnergyToday = energyStats?.totalConsumption || 0;
   const energyUnavailable = !canReadEnergy || energyError;
 
+  // Etapa 169: falha de leitura dos indicadores deixava o gemeo sem OEE e sem
+  // contagem de OS, o que a tela desenha como fabrica parada.
+  if (kpiError) {
+    return (
+      <MainLayout>
+        <Helmet>
+          <title>Digital Twin - Gêmeo Digital | Qualidade + Velocidade</title>
+        </Helmet>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o gêmeo digital"
+            description="A leitura dos indicadores de produção falhou, então o mapa e os cartões não representariam o estado real da fábrica. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Recarregar", onClick: () => window.location.reload(), icon: <RotateCcw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
+
   return (
     <MainLayout>
       <Helmet>
@@ -55,19 +79,30 @@ export default function DigitalTwin() {
           <div>
             <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-3">
               <Cpu className="h-8 w-8 text-primary motion-safe:animate-pulse" />
-              Gêmeo Digital 12/10 (IA Quântica)
+              Gêmeo Digital (IA Quântica)
             </h1>
             <p className="text-muted-foreground mt-1 font-medium italic">Simulação de Hiper-Performance e Orquestração Global Autônoma</p>
           </div>
           <div className="flex flex-wrap gap-2">
-             <Badge variant="outline" className="bg-success/10 text-success border-success/20 font-black gap-2 h-9 px-4">
-                <Sparkles className="h-4 w-4" /> SECURE HASH: 100% OK
-             </Badge>
-             <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5">
+             <Button
+               variant="outline"
+               onClick={() => {
+                 window.dispatchEvent(new Event('fast:twin-reset'));
+                 toast.info('Simulação voltou aos números reais do dia');
+               }}
+               className="gap-2 border-primary/20 hover:bg-primary/5"
+             >
                <RotateCcw className="h-4 w-4" />
                Resetar Simulação
              </Button>
-             <Button className="gap-2 shadow-glow-primary">
+             <Button
+               onClick={() => {
+                 window.dispatchEvent(new Event('fast:twin-whatif'));
+                 simulationRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                 toast.success('Cenário "What-If" aplicado: perdas -35%, receita +10%');
+               }}
+               className="gap-2 shadow-glow-primary"
+             >
                <Play className="h-4 w-4" />
                Iniciar "What-If"
              </Button>
@@ -140,7 +175,9 @@ export default function DigitalTwin() {
 
           <div className="space-y-6">
             <SupplyChainPanel />
-            <CostSimulationCard />
+            <div ref={simulationRef}>
+              <CostSimulationCard />
+            </div>
 
             {/* Etapa 069 (UI-11): os cards "Insight Espacial IA" (movimentacao de
                 Almoxarifado de Tintas com ganho de 12%) e "Alertas de Espelhamento"

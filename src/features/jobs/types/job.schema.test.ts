@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { jobSchema, jobFormSchema } from './job.schema';
+import { jobSchema, jobFormSchema, jobFormFieldsSchema, jobEditFieldsSchema } from './job.schema';
 
 // Linha como o PostgREST devolve de public.jobs: technique_id textual
 // (public.techniques.id) e as relações juntadas na consulta de jobsService.
@@ -63,5 +63,44 @@ describe('jobSchema', () => {
     expect('status' in form).toBe(false);
     expect('produced_quantity' in form).toBe(false);
     expect('created_at' in form).toBe(false);
+  });
+});
+
+// Etapa 055: criacao, edicao e leitura tem que recusar a mesma coisa.
+describe('mesma regra de OS nos tres formularios (etapa 055)', () => {
+  const base = {
+    order_number: 'ORD-1', client: 'Cliente', product: 'Caneca',
+    technique_id: 'bordado', priority: 'medium',
+  };
+
+  it('a criacao recusa quantidade acima de 1.000.000', () => {
+    const ok = jobFormFieldsSchema.safeParse({ ...base, quantity: '1000' });
+    if (!ok.success) console.log('ISSUES ' + JSON.stringify(ok.error.issues));
+    expect(ok.success).toBe(true);
+
+    const alto = jobFormFieldsSchema.safeParse({ ...base, quantity: '1000001' });
+    expect(alto.success).toBe(false);
+
+    const zero = jobFormFieldsSchema.safeParse({ ...base, quantity: '0' });
+    expect(zero.success).toBe(false);
+  });
+
+  it('a edicao recusa quantidade acima de 1.000.000', () => {
+    const okEdit = jobEditFieldsSchema.safeParse({ ...base, quantity: 1000 });
+    if (!okEdit.success) console.log(JSON.stringify(okEdit.error.issues));
+    expect(okEdit.success).toBe(true);
+    expect(jobEditFieldsSchema.safeParse({ ...base, quantity: 1_000_001 }).success).toBe(false);
+  });
+
+  it('a leitura recusa quantidade acima de 1.000.000', () => {
+    const completo = { ...base, id: '11111111-1111-1111-1111-111111111111' };
+    expect(jobSchema.safeParse({ ...completo, quantity: 1000 }).success).toBe(true);
+    expect(jobSchema.safeParse({ ...completo, quantity: 1_000_001 }).success).toBe(false);
+  });
+
+  it('os dois formularios cobram o mesmo limite de observacoes', () => {
+    const longa = 'x'.repeat(2001);
+    expect(jobFormFieldsSchema.safeParse({ ...base, quantity: '1', notes: longa }).success).toBe(false);
+    expect(jobEditFieldsSchema.safeParse({ ...base, quantity: 1, notes: longa }).success).toBe(false);
   });
 });

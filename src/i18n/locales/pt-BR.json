@@ -406,6 +406,7 @@
     "trackingButton": "Buscando...",
     "orderNotFound": "Nenhum pedido encontrado com este código.",
     "errorFetching": "Erro ao buscar pedido. Tente novamente.",
+    "tooManyRequests": "Muitas buscas seguidas. Aguarde alguns segundos e tente de novo.",
     "orderNumber": "Pedido OS",
     "client": "Cliente",
     "product": "Produto",
