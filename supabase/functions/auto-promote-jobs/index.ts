@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
+import { createClient } from "npm:@supabase/supabase-js"
 import { requireCronSecret } from "../_shared/cronAuth.ts"
 
 const BUFFER_TARGET = 3
@@ -16,12 +16,20 @@ serve(async (req) => {
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     const supabaseClient = createClient(supabaseUrl, serviceRoleKey)
 
-    // Allow either a verified cron invocation (x-cron-secret) OR an
-    // authenticated coordinator/manager/admin call. A missing Authorization header no
-    // longer implies "trusted cron" — that was bypassable by simply omitting
-    // the header, running job-state mutations unauthenticated.
+    // Allow either a verified cron invocation (x-cron-secret, or Bearer equal
+    // to CRON_SECRET) OR an authenticated coordinator/manager/admin call. A
+    // missing Authorization header no longer implies "trusted cron" — that
+    // was bypassable by simply omitting the header.
+    // The cron check runs BEFORE the user-JWT branch: a cron bearer would
+    // fail auth.getUser() and 401 before requireCronSecret was reached.
     const authHeader = req.headers.get('Authorization')
-    if (authHeader) {
+    const bearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : ''
+    const cronSecret = Deno.env.get('CRON_SECRET') ?? ''
+    const isCronAttempt = req.headers.get('x-cron-secret') !== null || (cronSecret !== '' && bearer === cronSecret)
+    if (isCronAttempt) {
+      const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
+      if (unauthorized) return unauthorized
+    } else if (authHeader) {
       const userClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
         global: { headers: { Authorization: authHeader } },
       })
@@ -53,6 +61,29 @@ serve(async (req) => {
 
     console.log('Starting auto-promotion check...')
 
+        // F-009: honor an optional techniqueId from the body. A per-technique
+        // call (BufferStatusWidget -> promoteForTechnique) must only touch that
+        // technique; an absent/empty body means "rebalance all techniques"
+        // (cron / global button). A present-but-invalid techniqueId or malformed
+        // JSON is a contract violation -> 400, never a silent global rebalance.
+        let requestedTechniqueId: string | undefined
+        const rawBody = await req.json().catch(() => null)
+        if (rawBody) {
+          if (typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+            return new Response(JSON.stringify({ error: 'Body deve ser um objeto JSON' }), {
+              headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+              status: 400,
+            })
+          }
+          if ('techniqueId' in rawBody && (typeof rawBody.techniqueId !== 'string' || rawBody.techniqueId.trim() === '')) {
+            return new Response(JSON.stringify({ error: 'techniqueId invalido' }), {
+              headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+              status: 400,
+            })
+          }
+          requestedTechniqueId = typeof rawBody.techniqueId === 'string' ? rawBody.techniqueId.trim() : undefined
+        }
+
     // 1. Fetch all techniques
     const { data: techniques, error: techError } = await supabaseClient
       .from('techniques')
@@ -60,9 +91,20 @@ serve(async (req) => {
 
     if (techError) throw techError
 
+        if (requestedTechniqueId && !(techniques || []).some((t: { id: string }) => t.id === requestedTechniqueId)) {
+          return new Response(JSON.stringify({ error: 'Technique nao encontrada' }), {
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+            status: 404,
+          })
+        }
+
     const results = []
 
-    for (const technique of techniques || []) {
+        const targetTechniques = (techniques || []).filter((t: { id: string }) =>
+          requestedTechniqueId ? t.id === requestedTechniqueId : true
+        )
+
+        for (const technique of targetTechniques) {
       // 2. Count current 'ready' jobs for this technique
       const { count: readyCount, error: countError } = await supabaseClient
         .from('jobs')
