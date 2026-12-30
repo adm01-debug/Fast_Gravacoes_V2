@@ -18,7 +18,7 @@ export function ColorsSection() {
               <CardContent className="space-y-8">
                 {/* Primary Colors */}
                 <div className="space-y-4">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Cores Principais</h3>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Cores Principais</h4>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="space-y-2">
                       <div className="h-20 rounded-lg bg-primary glow-primary" />
@@ -45,7 +45,7 @@ export function ColorsSection() {
 
                 {/* Semantic Colors */}
                 <div className="space-y-4">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Cores Semânticas</h3>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Cores Semânticas</h4>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="space-y-2">
                       <div className="h-20 rounded-lg bg-[hsl(var(--success))] glow-success" />
@@ -72,7 +72,7 @@ export function ColorsSection() {
 
                 {/* Gamification Colors */}
                 <div className="space-y-4">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Cores Gamificação</h3>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Cores Gamificação</h4>
                   <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
                     <div className="space-y-2">
                       <div className="h-16 rounded-lg bg-[hsl(var(--xp))]" />
@@ -109,7 +109,7 @@ export function ColorsSection() {
 
                 {/* Gradients */}
                 <div className="space-y-4">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Gradientes Base</h3>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Gradientes Base</h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-2">
                       <div className="h-20 rounded-lg gradient-primary" />
@@ -131,7 +131,7 @@ export function ColorsSection() {
 
                 {/* New Gradient Variants */}
                 <div className="space-y-4">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Gradientes Primary - Variantes</h3>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Gradientes Primary - Variantes</h4>
                   <p className="text-sm text-muted-foreground">Variantes de intensidade do gradiente primary para diferentes contextos de UI</p>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="space-y-2">
@@ -171,7 +171,7 @@ export function ColorsSection() {
 
                 {/* Gradient Usage Examples */}
                 <div className="space-y-4">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Uso</h3>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Uso</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-3">
                       <p className="text-sm font-medium">Cards com Gradientes</p>
@@ -199,7 +199,7 @@ export function ColorsSection() {
 
                 {/* Gradient Code Examples */}
                 <div className="space-y-4">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Código CSS</h3>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Código CSS</h4>
                   <CodeBlock
                     label="index.css"
                     showLineNumbers
@@ -246,7 +246,7 @@ export function ColorsSection() {
 
                 {/* Gradient Comparison Table */}
                 <div className="space-y-4">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Comparação de Variantes</h3>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Comparação de Variantes</h4>
                   <div className="overflow-x-auto">
                     <Table>
                       <TableHeader>
