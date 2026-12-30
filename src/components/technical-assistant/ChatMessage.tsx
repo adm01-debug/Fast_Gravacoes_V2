@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson, FileText } from "lucide-react";
+import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson, FileText, Wrench } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SafetyAlert } from './SafetyAlert';
 import { VoiceFeedbackButton } from '@/components/voice/VoiceCommands';
@@ -11,7 +11,8 @@ import { MermaidDiagram, ParameterTable } from './TechnicalArtifacts';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { extrairParametros } from '@/components/technical-assistant/diagnosticParameters';
-import { extrairMencoesDeOS } from '@/components/technical-assistant/jobMentions';
+import { extrairMencoesDeOS, extrairMencoesDeMaquina } from '@/components/technical-assistant/jobMentions';
+import { fichaCitada, parametrosForaDaFaixa, type FichaComLimites } from './parameterLimits';
 import { jobDeepLinkUrl } from '@/hooks/useJobDeepLink';
 import { useUpdateJob } from '@/features/jobs/hooks/useJobs';
 
@@ -22,14 +23,31 @@ interface ChatMessageProps {
   highlightText?: (text: string) => React.ReactNode;
   /** OS abertas: destino possivel para os parametros da resposta. */
   jobs?: Array<{ id: string; order_number: string; notes?: string | null }>;
+  /** Faixas reais das fichas tecnicas (A.11.44): vencem o limite citado no texto. */
+  fichas?: FichaComLimites[];
+  /** Maquinas cadastradas: citacao do nome/codigo vira link para a maquina. */
+  machines?: Array<{ id: string; name: string; code?: string | null }>;
+  /** A.11.18: voto ja gravado para esta mensagem (null = sem voto). */
+  rating?: 'up' | 'down' | null;
+  /** A.11.18: grava o voto; sem isso (mensagem ainda sem id) fica so na tela. */
+  onAvaliar?: (rating: 'up' | 'down') => void;
 }
 
-export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText, jobs }: ChatMessageProps) => {
+export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText, jobs, fichas, machines, rating, onAvaliar }: ChatMessageProps) => {
   const [copied, setCopied] = useState(false);
   // Etapa 303: confirmacao visual do compartilhamento (a acao existia sem sinal).
   const [shared, setShared] = useState(false);
-  const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
+  // A.11.18: o voto salvo no banco manda; o estado local cobre o clique antes
+  // da resposta do servidor e as mensagens que ainda nao tem id.
+  const [feedbackLocal, setFeedbackLocal] = useState<'up' | 'down' | null>(null);
+  const feedback = rating ?? feedbackLocal;
+  const avaliarResposta = (nota: 'up' | 'down') => {
+    setFeedbackLocal(nota);
+    onAvaliar?.(nota);
+  };
   const [targetJobId, setTargetJobId] = useState('');
+  // A.11.30: depois de assumir ou ignorar, o alerta nao reaparece a cada render.
+  const [riscoResolvido, setRiscoResolvido] = useState(false);
   const updateJob = useUpdateJob();
   // So oferece o que existe de fato: parametro reconhecido na resposta e alguma
   // OS aberta para receber a anotacao.
@@ -46,11 +64,21 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
     [content, jobs, role],
   );
 
+  // A.11.5: mesma ideia para maquina citada pelo nome ou codigo.
+  const mencoesMaquina = useMemo(
+    () => (role === 'assistant' ? extrairMencoesDeMaquina(content, machines ?? []) : []),
+    [content, machines, role],
+  );
+
   // Alerta de seguranca so quando o modelo cita um valor E uma referencia
   // explicita no mesmo texto ("limite", "maximo", "referencia"). Sem essa
   // comparacao no texto nao ha como afirmar que algo excedeu limite.
   const parametrosDeRisco = useMemo(() => {
     if (role !== 'assistant') return [] as Array<{ nome: string; valor: string; referencia: string }>;
+    // A.11.44: quando a resposta trata de uma ficha cadastrada, as faixas reais
+    // de `settings_ranges` mandam; o limite que a IA escreveu no texto nao basta.
+    const ficha = fichaCitada(content, fichas ?? []);
+    if (ficha) return parametrosForaDaFaixa(parametros, ficha);
     const achados: Array<{ nome: string; valor: string; referencia: string }> = [];
     const referenciaRe = /(?:limite|m[aá]ximo|m[aá]xima|refer[eê]ncia)\s*[^\n\d]{0,40}(\d+(?:[.,]\d+)?)\s*(mm\/s|°C|rpm|bar|Hz|MPa|psi|%)/i;
     const ref = referenciaRe.exec(content);
@@ -59,7 +87,9 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
     for (const p of parametros) {
       const valorNum = Number(p.valor.replace(',', '.'));
       const refNum = Number(ref[1].replace(',', '.'));
-      if (Number.isFinite(valorNum) && Number.isFinite(refNum) && valorNum > refNum) {
+      // So compara grandezas da mesma unidade: "12 s" nao excede "limite 8 bar".
+      const mesmaUnidade = !p.unidade || p.unidade.toLowerCase() === ref[2].toLowerCase();
+      if (mesmaUnidade && Number.isFinite(valorNum) && Number.isFinite(refNum) && valorNum > refNum) {
         achados.push({
           nome: p.unidade ? `${p.nome} (${p.unidade})` : p.nome,
           valor: `${p.valor}${p.unidade ? ' ' + p.unidade : ''}`,
@@ -68,7 +98,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
       }
     }
     return achados;
-  }, [content, parametros, role]);
+  }, [content, fichas, parametros, role]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(content);
@@ -111,7 +141,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
 
   // Grava os parametros nas observacoes da OS escolhida: ficam visiveis no
   // detalhe da OS e no apontamento, onde o operador confirma na maquina.
-  const handleApplyParameters = async () => {
+  const handleApplyParameters = async (motivo?: string) => {
     if (!canApplyParameters) return;
     const job = jobs?.find((item) => item.id === targetJobId) ?? jobs?.[0];
     if (!job) return;
@@ -122,7 +152,8 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
       .join('\n');
     const entrada =
       `[Parametros sugeridos pelo assistente em ${carimbo}]\n${bloco}` +
-      '\nConfirme a altera\u00e7\u00e3o na m\u00e1quina antes de salvar.';
+      '\nConfirme a altera\u00e7\u00e3o na m\u00e1quina antes de salvar.' +
+      (motivo ? `\n${motivo}` : '');
     const notes = job.notes ? `${job.notes}\n\n${entrada}` : entrada;
 
     try {
@@ -136,6 +167,26 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
     } catch {
       toast.error('Nao foi possivel anotar os parametros na OS. Tente de novo.');
     }
+  };
+
+  // A.11.30: "Assumir a altera\u00e7\u00e3o" s\u00f3 mostrava um toast \u2014 o aceite n\u00e3o ficava
+  // registrado em lugar nenhum. Quem autoriza um valor acima da refer\u00eancia
+  // precisa estar rastre\u00e1vel, ent\u00e3o o aceite vai para as observa\u00e7\u00f5es da OS
+  // pelo mesmo caminho dos par\u00e2metros.
+  const handleAssumeRisk = async () => {
+    const destino = jobs?.find((item) => item.id === targetJobId) ?? jobs?.[0];
+    const motivo = parametrosDeRisco[0]
+      ? `Risco assumido: ${parametrosDeRisco[0].nome} = ${parametrosDeRisco[0].valor}` +
+        ` (referencia citada: ${parametrosDeRisco[0].referencia.replace(/\u00a0/g, ' ')}).`
+      : undefined;
+    setRiscoResolvido(true);
+    if (!destino) {
+      toast.success('Aceite registrado nesta conversa. Nenhuma OS aberta para anotar.', {
+        description: 'Abra a OS da m\u00e1quina para deixar o aceite rastre\u00e1vel.',
+      });
+      return;
+    }
+    await handleApplyParameters(motivo);
   };
 
   const handleShare = async () => {
@@ -220,19 +271,19 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
               >
                 {content}
               </ReactMarkdown>
-              {(parametrosDeRisco.length > 0) && (
+              {(parametrosDeRisco.length > 0 && !riscoResolvido) && (
                 <div className="mt-4">
                   <SafetyAlert
                     parameter={parametrosDeRisco[0].nome}
                     suggestedValue={parametrosDeRisco[0].valor}
                     limit={parametrosDeRisco[0].referencia}
-                    onConfirm={() => toast.success('Alteracao anotada - confirme na maquina antes de salvar')}
-                    onCancel={() => toast.info('Sugestao ignorada')}
+                    onConfirm={() => { void handleAssumeRisk(); }}
+                    onCancel={() => { setRiscoResolvido(true); toast.info('Sugestao ignorada'); }}
                   />
                 </div>
               )}
             </div>
-            {(mencoesOS.length > 0 || parametros.length > 0) && (
+            {(mencoesOS.length > 0 || mencoesMaquina.length > 0 || parametros.length > 0) && (
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
                 {mencoesOS.map((mencao) => (
                   <Link
@@ -243,6 +294,18 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                   >
                     <FileText className="h-3 w-3" aria-hidden="true" />
                     OS {mencao.orderNumber}
+                  </Link>
+                ))}
+                {mencoesMaquina.map((mencao) => (
+                  <Link
+                    key={mencao.machineId}
+                    to={`/machines?maquina=${encodeURIComponent(mencao.nome)}`}
+                    title={`Abrir a m?quina ${mencao.nome}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/40 px-2 py-0.5 text-[11px] font-bold text-foreground/80 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <Wrench className="h-3 w-3" aria-hidden="true" />
+                    {mencao.nome}
+                    {mencao.codigo ? ` (${mencao.codigo})` : ''}
                   </Link>
                 ))}
                 {parametros.map((parametro) => (
@@ -276,14 +339,20 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                 <VoiceFeedbackButton text={content} />
 
                 <div className="w-px h-3 bg-border/50 mx-0.5" />
-                <button 
-                  onClick={() => setFeedback('up')} 
+                <button
+                  onClick={() => avaliarResposta('up')}
+                  aria-pressed={feedback === 'up'}
+                  aria-label="Marcar resposta como util"
+                  title="Resposta util"
                   className={cn("p-1.5 rounded-md hover:bg-muted transition-colors", feedback === 'up' ? "text-success bg-success/10" : "text-muted-foreground")}
                 >
                   <ThumbsUp className="h-3.5 w-3.5" />
                 </button>
-                <button 
-                  onClick={() => setFeedback('down')} 
+                <button
+                  onClick={() => avaliarResposta('down')}
+                  aria-pressed={feedback === 'down'}
+                  aria-label="Marcar resposta como incorreta"
+                  title="Resposta incorreta"
                   className={cn("p-1.5 rounded-md hover:bg-muted transition-colors", feedback === 'down' ? "text-red-500 bg-red-500/10" : "text-muted-foreground")}
                 >
                   <ThumbsDown className="h-3.5 w-3.5" />

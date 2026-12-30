@@ -44,6 +44,7 @@ import { useModalParam } from '@/hooks/use-modal-param';
 import { useSchedulingData } from '@/features/jobs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useAnuncioDeCarga } from '@/hooks/useLiveAnnounce';
 
 export default function InventoryPage() {
   usePageTitle("Gestão de Materiais | Inventory Intelligence", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
@@ -52,6 +53,12 @@ export default function InventoryPage() {
     createItem, isCreatingItem, updateItem, isUpdatingItem,
     setItemActive,
   } = useInventory();
+  useAnuncioDeCarga({
+    carregando: isLoading,
+    erro: Boolean(inventoryError),
+    rotulo: 'Estoque',
+    quantidade: items.length,
+  });
   const { data: movements } = useInventoryMovements();
   // OS em producao: opcoes para vincular a saida de material ao lote que a
   // consumiu (inventory_movements.job_id).
@@ -246,9 +253,7 @@ export default function InventoryPage() {
 
         {/* Inventory Stats */}
         <SectionErrorBoundary section="Estatísticas de Inventário">
-          <SectionErrorBoundary section="Stats Inner">
-            <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
-          </SectionErrorBoundary>
+          <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
         </SectionErrorBoundary>
 
         {/* A.18.4: leitura falha virava "estoque vazio" e o chao de fabrica
@@ -296,7 +301,7 @@ export default function InventoryPage() {
                 />
               </div>
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-full sm:w-[200px]">
+                <SelectTrigger aria-label="Filtrar materiais por categoria" className="w-full sm:w-[200px]">
                   <Filter className="h-4 w-4 mr-2" />
                   <SelectValue placeholder="Categoria" />
                 </SelectTrigger>
