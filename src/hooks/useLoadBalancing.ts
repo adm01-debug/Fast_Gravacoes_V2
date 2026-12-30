@@ -1,6 +1,32 @@
 import { useMemo } from 'react';
 import { useJobs, useMachines, useTechniques, DbJob, DbMachine, DbTechnique } from './useJobs';
+import { useBusinessConfig } from './useBusinessConfig';
 import { parseISO, format, isValid } from 'date-fns';
+
+// Data validation helpers
+function isValidJob(job: DbJob): boolean {
+  return (
+    typeof job.id === 'string' && job.id.length > 0 &&
+    typeof job.estimated_duration === 'number' && job.estimated_duration >= 0 &&
+    typeof job.status === 'string'
+  );
+}
+
+function isValidMachine(machine: DbMachine): boolean {
+  return (
+    typeof machine.id === 'string' && machine.id.length > 0 &&
+    typeof machine.technique_id === 'string'
+  );
+}
+
+function sanitizeNumber(value: any, fallback = 0): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  return Math.max(0, value);
+}
+
+function clampPercentage(value: number): number {
+  return Math.min(100, Math.max(0, value));
+}
 
 export interface MachineLoad {
   machine: DbMachine;
@@ -35,16 +61,36 @@ export interface TechniqueLoadSummary {
   suggestions: LoadBalancingSuggestion[];
 }
 
-const DAILY_CAPACITY_MINUTES = 11 * 60; // 07:00 - 18:00 = 11 hours
+// DAILY_CAPACITY_MINUTES is now derived inside the hook from business_config
 
 export function useLoadBalancing(targetDate?: Date) {
   const { data: jobs } = useJobs();
   const { data: machines } = useMachines();
   const { data: techniques } = useTechniques();
+  const { getConfig, isLoading: configLoading } = useBusinessConfig();
+
+  const DAILY_CAPACITY_MINUTES = useMemo(() => {
+    const hours = getConfig('operating_hours', { start: '07:00', end: '18:00' });
+    const startParts = (hours.start || '07:00').split(':');
+    const endParts = (hours.end || '18:00').split(':');
+    const startMin = parseInt(startParts[0]) * 60 + parseInt(startParts[1]);
+    const endMin = parseInt(endParts[0]) * 60 + parseInt(endParts[1]);
+    return Math.max(60, endMin - startMin);
+  }, [getConfig]);
 
   const analysis = useMemo(() => {
-    if (!jobs || !machines || !techniques) {
+    if (!jobs || !machines || !techniques || configLoading) {
       return { byTechnique: [], suggestions: [], isLoading: true };
+    }
+
+    // Validate input data
+    const validJobs = jobs.filter(isValidJob);
+    const validMachines = machines.filter(isValidMachine);
+    const validTechniques = techniques.filter(t =>
+      typeof t.id === 'string' && typeof t.name === 'string'
+    );
+
+    if (validJobs.length === 0 && jobs.length > 0) {
     }
 
     const date = targetDate || new Date();
@@ -53,23 +99,23 @@ export function useLoadBalancing(targetDate?: Date) {
     // Calculate load per machine
     const machineLoads = new Map<string, MachineLoad>();
 
-    machines.forEach(machine => {
-      const technique = techniques.find(t => t.id === machine.technique_id);
+    validMachines.forEach(machine => {
+      const technique = validTechniques.find(t => t.id === machine.technique_id);
       if (!technique) return;
 
       machineLoads.set(machine.id, {
         machine,
         technique,
         scheduledMinutes: 0,
-        availableMinutes: DAILY_CAPACITY_MINUTES,
+        availableMinutes: DAILY_CAPACITY_MINUTES as number,
         occupancyRate: 0,
         jobCount: 0,
         jobs: []
       });
     });
 
-    // Assign jobs to machines
-    jobs.forEach(job => {
+    // Assign jobs to machines with validation
+    validJobs.forEach(job => {
       if (!job.machine_id || !job.scheduled_date) return;
       if (['finished', 'cancelled'].includes(job.status)) return;
 
@@ -79,21 +125,21 @@ export function useLoadBalancing(targetDate?: Date) {
       const load = machineLoads.get(job.machine_id);
       if (!load) return;
 
-      load.scheduledMinutes += job.estimated_duration;
+      load.scheduledMinutes += sanitizeNumber(job.estimated_duration);
       load.jobCount++;
       load.jobs.push(job);
     });
 
-    // Calculate occupancy rates
+    // Calculate occupancy rates with clamping
     machineLoads.forEach(load => {
-      load.occupancyRate = Math.min(100, (load.scheduledMinutes / DAILY_CAPACITY_MINUTES) * 100);
-      load.availableMinutes = Math.max(0, DAILY_CAPACITY_MINUTES - load.scheduledMinutes);
+      load.occupancyRate = clampPercentage((load.scheduledMinutes / (DAILY_CAPACITY_MINUTES as number)) * 100);
+      load.availableMinutes = Math.max(0, (DAILY_CAPACITY_MINUTES as number) - load.scheduledMinutes);
     });
 
     // Group by technique and find imbalances
     const techniqueMap = new Map<string, TechniqueLoadSummary>();
 
-    techniques.forEach(technique => {
+    validTechniques.forEach(technique => {
       const techniqueMachines = Array.from(machineLoads.values())
         .filter(l => l.technique.id === technique.id);
 
@@ -120,13 +166,13 @@ export function useLoadBalancing(targetDate?: Date) {
 
         overloaded.forEach(overMachine => {
           // Get movable jobs (not in production, not urgent priority)
-          const movableJobs = overMachine.jobs.filter(j => 
-            !['production', 'finished'].includes(j.status) && 
+          const movableJobs = overMachine.jobs.filter(j =>
+            !['production', 'finished'].includes(j.status) &&
             j.priority !== 'urgent'
           );
 
           movableJobs.forEach(job => {
-            const bestTarget = underloaded.find(m => 
+            const bestTarget = underloaded.find(m =>
               m.availableMinutes >= job.estimated_duration
             );
 
@@ -148,6 +194,9 @@ export function useLoadBalancing(targetDate?: Date) {
         });
       }
 
+      // Sort suggestions by load difference (most impactful first)
+      const sortedSuggestions = suggestions.sort((a, b) => b.loadDifference - a.loadDifference);
+
       techniqueMap.set(technique.id, {
         technique,
         machines: techniqueMachines.sort((a, b) => b.occupancyRate - a.occupancyRate),
@@ -155,7 +204,7 @@ export function useLoadBalancing(targetDate?: Date) {
         maxOccupancy,
         minOccupancy,
         isUnbalanced,
-        suggestions: suggestions.slice(0, 3) // Top 3 suggestions per technique
+        suggestions: sortedSuggestions // Return all suggestions, not limited to 3
       });
     });
 
