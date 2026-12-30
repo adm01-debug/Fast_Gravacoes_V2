@@ -155,7 +155,7 @@ export function EditGoalModal({ open, onOpenChange, goal, operatorName }: EditGo
             )}
 
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              <Button type="button" variant="outline" onClick={() => { descartar(); onOpenChange(false); }}>
                 Cancelar
               </Button>
               <Button type="submit" disabled={isUpdating || periodoInvalido}>
