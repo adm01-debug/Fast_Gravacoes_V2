@@ -161,6 +161,12 @@ FROM (VALUES
   ('manager'::app_role, 'inventory:read'),
   ('manager'::app_role, 'inventory:transfer'),
   ('manager'::app_role, 'inventory:adjust'),
+  -- security:read / security:manage ja existem do seed original 20251231125744;
+  -- aqui apenas garantimos que os papeis administrativos nao fiquem sem o par,
+  -- porque as rotas /security e /audit passaram a exigir a permissao.
+  ('coordinator'::app_role, 'security:read'),
+  ('coordinator'::app_role, 'security:manage'),
+  ('manager'::app_role, 'security:read'),
   -- operator (somente o conjunto limitado)
   ('operator'::app_role, 'jobs:read'),
   ('operator'::app_role, 'jobs:update'),
