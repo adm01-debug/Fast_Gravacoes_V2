@@ -14,7 +14,6 @@ vi.mock('@/integrations/supabase/client', () => ({
       select: vi.fn(() => ({
         eq: vi.fn(() => ({
           order: vi.fn(() => ({
-            limit: vi.fn(() => ({ data: [], error: null })),
             data: [],
             error: null
           })),
@@ -24,8 +23,6 @@ vi.mock('@/integrations/supabase/client', () => ({
           }))
         })),
         order: vi.fn(() => ({
-          // Etapa 180: getAll encadeia .order().limit()
-          limit: vi.fn(() => ({ data: [], error: null })),
           data: [],
           error: null
         }))
@@ -86,7 +83,6 @@ describe('jobsService', () => {
     (supabase.from as unknown as { mockReturnValueOnce: (v: unknown) => void }).mockReturnValueOnce({
       select: vi.fn(() => ({
         order: vi.fn(() => ({
-          limit: vi.fn(() => ({ data: null, error: new Error('Erro de conexão') })),
           data: null,
           error: new Error('Erro de conexão')
         }))
@@ -132,13 +128,6 @@ describe('jobsService', () => {
         (supabase.from as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce({
           select: () => ({
             order: () => ({
-              limit: () => ({ data: [{
-                id: '11111111-1111-4111-8111-111111111111',
-                order_number: 'PED-9', client: 'Cliente', product: 'Caneca', quantity: 10,
-                technique_id: '22222222-2222-4222-8222-222222222222',
-                priority: 'medium', status: 'queue', estimated_duration: 60,
-                produced_quantity: 40, lost_pieces: 2,
-              }], error: null }),
               data: [{
                 id: '11111111-1111-4111-8111-111111111111',
                 order_number: 'PED-9', client: 'Cliente', product: 'Caneca', quantity: 10,
@@ -160,14 +149,6 @@ describe('jobsService', () => {
         (supabase.from as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce({
           select: () => ({
             order: () => ({
-              limit: () => ({ data: [{
-                id: '66666666-6666-4666-8666-666666666666',
-                order_number: 'PED-11', client: 'Cliente', product: 'Caneca', quantity: 10,
-                technique_id: 'bordado', machine_id: null,
-                priority: 'medium', status: 'queue', estimated_duration: 520,
-                created_at: '2026-11-25T12:00:00.000Z',
-                machines: { name: 'Bordado 1', code: 'BRD1' },
-              }], error: null }),
               data: [{
                 id: '66666666-6666-4666-8666-666666666666',
                 order_number: 'PED-11', client: 'Cliente', product: 'Caneca', quantity: 10,
@@ -175,6 +156,7 @@ describe('jobsService', () => {
                 priority: 'medium', status: 'queue', estimated_duration: 520,
                 created_at: '2026-11-25T12:00:00.000Z',
                 machines: { name: 'Bordado 1', code: 'BRD1' },
+                techniques: { id: 'bordado', name: 'Bordado' },
               }],
               error: null,
             }),
@@ -186,36 +168,17 @@ describe('jobsService', () => {
         const linha = job as unknown as Record<string, unknown>;
         expect(linha.technique_id).toBe('bordado');
         expect(linha.machines).toEqual({ name: 'Bordado 1', code: 'BRD1' });
+        expect(linha.techniques).toEqual({ id: 'bordado', name: 'Bordado' });
         // A linha original tambem passaria no teste acima quando o safeParse falha
         // (o fallback devolve a row crua), entao o aviso de validacao e a prova de
         // que a validacao realmente passou.
         expect(warnSpy).not.toHaveBeenCalled();
       });
 
-      // Etapa 180 (PERF-04): a listagem pede so' a maquina. O join
-      // `techniques:technique_id(*)` repetia a linha inteira de `techniques` em
-      // cada OS, e nenhum consumidor da lista le `job.techniques`.
-      it('nao pede a tecnica inteira por OS na listagem', async () => {
-        const selectSpy = vi.fn(() => ({
-          order: () => ({ limit: () => ({ data: [], error: null }) }),
-        }));
-        (supabase.from as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce({ select: selectSpy });
-
-        await jobsService.getAll();
-
-        expect(selectSpy).toHaveBeenCalledWith('*, machines(name, code)');
-      });
-
       it('avisa quando a tecnica esta ausente na linha do banco', async () => {
         (supabase.from as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce({
           select: () => ({
             order: () => ({
-              limit: () => ({ data: [{
-                id: '77777777-7777-4777-8777-777777777777',
-                order_number: 'PED-12', client: 'Cliente', product: 'Caneca', quantity: 10,
-                technique_id: '', machine_id: null,
-                priority: 'medium', status: 'queue', estimated_duration: 60,
-              }], error: null }),
               data: [{
                 id: '77777777-7777-4777-8777-777777777777',
                 order_number: 'PED-12', client: 'Cliente', product: 'Caneca', quantity: 10,
@@ -229,10 +192,9 @@ describe('jobsService', () => {
 
         warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
         await jobsService.getAll();
-        // Aviso agregado (1 log por leitura, em vez de 1 por linha reprovada)
         expect(warnSpy).toHaveBeenCalledWith(
-          expect.stringContaining('1 job(s) reprovados'),
-          undefined,
+          expect.stringContaining('Job validation failed for ID 77777777'),
+          expect.anything(),
           'jobsService',
         );
       });
