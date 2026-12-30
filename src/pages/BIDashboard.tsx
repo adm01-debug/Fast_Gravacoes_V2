@@ -8,7 +8,6 @@ import { useOEE } from '@/features/production';
 import { useSchedulingData } from '@/features/jobs';
 import { useOperators } from '@/features/production';
 import { useOperatorMachines } from '@/features/production';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { BILoadingSkeleton } from '@/features/analytics/components/bi/BILoadingSkeleton';
 import { BIPeriodFilters } from '@/features/analytics/components/bi/BIPeriodFilters';
 import { BIHeader } from '@/features/analytics/components/bi/BIHeader';
@@ -321,7 +320,6 @@ export default function BIDashboard() {
   return (
     <MainLayout>
       <div className="p-6 space-y-8" id="bi-dashboard-content">
-        <Breadcrumbs />
         <BIHeader comparisonMode={comparisonMode} setComparisonMode={setComparisonMode} onNavigate={navigate} />
         
         <BIPeriodFilters
