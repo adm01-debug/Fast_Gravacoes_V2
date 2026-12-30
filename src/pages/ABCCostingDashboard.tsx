@@ -1,5 +1,5 @@
 import { Helmet } from 'react-helmet-async';
-import { Calculator, DollarSign, TrendingUp, Package } from 'lucide-react';
+import { Calculator, DollarSign, TrendingUp, Package, RotateCcw } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -13,6 +13,7 @@ import { ABCActivityRatesCard } from '@/components/abc/ABCActivityRatesCard';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { AIFinancialAdvisor } from '@/components/abc/AIFinancialAdvisor';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { EmptyState } from '@/components/ui/empty-state';
 
 
 export default function ABCCostingDashboard() {
@@ -23,6 +24,8 @@ export default function ABCCostingDashboard() {
     jobCosts,
     jobs,
     isLoading,
+    error,
+    refetchAll,
     getJobCostSummary,
     getTechniqueCostSummary,
     totalBudget,
@@ -49,6 +52,22 @@ export default function ABCCostingDashboard() {
             <Skeleton className="h-4 w-96" />
           </div>
           <DashboardSkeleton rows={6} columns={4} />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  // Etapa 166: falha de leitura zerava os custos e a tela dizia "sem custo apurado".
+  if (error) {
+    return (
+      <MainLayout>
+        <div className="space-y-6 p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os custos"
+            description="A leitura das atividades, dos centros de custo ou das ordens de serviço falhou, então os valores desta tela não representam o custo real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
+          />
         </div>
       </MainLayout>
     );
