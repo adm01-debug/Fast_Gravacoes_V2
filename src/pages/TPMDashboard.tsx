@@ -1,17 +1,15 @@
 import { useState } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { Helmet } from 'react-helmet';
 import { useNavigate } from 'react-router-dom';
-import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, BrainCircuit, Activity } from 'lucide-react';
+import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, Zap, BrainCircuit, Activity } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/empty-state';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
-import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
 import { useTPMNotifications } from '@/features/notifications';
-import { useAuth, useRBAC } from '@/features/auth';
+import { useAuth } from '@/features/auth';
 import { TPMAlertsPanel } from '@/features/maintenance/components/TPMAlertsPanel';
 import { TPMParameterAlerts } from '@/features/maintenance/components/TPMParameterAlerts';
 import { TPMCalendar } from '@/features/maintenance/components/TPMCalendar';
@@ -31,6 +29,7 @@ import { toast } from 'sonner';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { PredictiveHealthCard } from '@/features/maintenance/components/PredictiveHealthCard';
 import { VirtualSensorPanel } from '@/features/maintenance/components/VirtualSensorPanel';
+import { HolographicReliabilityWidget } from '@/features/maintenance/components/HolographicReliabilityWidget';
 
 export default function TPMDashboard() {
   const navigate = useNavigate();
@@ -42,11 +41,7 @@ export default function TPMDashboard() {
     machines,
     stats,
     isLoading,
-    error,
-    refetchAll,
     createSchedule,
-    updateSchedule,
-    deactivateSchedule,
     startMaintenance,
     completeMaintenance,
     checkAndGenerateAlerts,
@@ -54,11 +49,7 @@ export default function TPMDashboard() {
   } = useTPM();
 
   const [executionModalOpen, setExecutionModalOpen] = useState(false);
-  const [selectedSchedule, setSelectedSchedule] = useState<MaintenanceSchedule | null>(null);
-  // Etapas 282/283: o mesmo modal de criacao abre em modo de edicao.
-  const [scheduleEmEdicao, setScheduleEmEdicao] = useState<MaintenanceSchedule | null>(null);
-  const { isAdmin, isManager, isCoordinator } = useRBAC();
-  const podeGerenciarAgendamentos = isAdmin || isManager || isCoordinator;
+  const [selectedSchedule, setSelectedSchedule] = useState<any>(null);
   const [currentRecordId, setCurrentRecordId] = useState<string | null>(null);
 
   // Initialize TPM notifications listener
@@ -70,22 +61,22 @@ export default function TPMDashboard() {
       return;
     }
 
-    const schedule = schedules.find((s) => s.id === scheduleId);
-    setSelectedSchedule(schedule ?? null);
+    const schedule = schedules.find((s: any) => s.id === scheduleId);
+    setSelectedSchedule(schedule);
 
     startMaintenance.mutate({
       schedule_id: scheduleId,
       performed_by: user.id,
       performed_by_name: profile.full_name || 'Usuário',
     }, {
-      onSuccess: (record) => {
+      onSuccess: (record: any) => {
         setCurrentRecordId(record.id);
         setExecutionModalOpen(true);
       }
     });
   };
 
-  const handleCompleteMaintenance: NonNullable<React.ComponentProps<typeof MaintenanceExecutionModal>['onComplete']> = (data) => {
+  const handleCompleteMaintenance = (data: any) => {
     if (!currentRecordId) return;
 
     completeMaintenance.mutate({
@@ -109,24 +100,6 @@ export default function TPMDashboard() {
             {[...Array(5)].map((_, i: number) => <Skeleton key={i} className="h-28" />)}
           </div>
           <Skeleton className="h-[400px]" />
-        </div>
-      </MainLayout>
-    );
-  }
-
-  // Etapa 295: sem este bloco, falha de leitura deixava o painel com zero em
-  // todos os cartoes de manutencao, e maquina parada nao aparecia em lugar
-  // nenhum — o gestor concluia que a planta estava em dia.
-  if (error) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6 lg:p-8">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar a manutenção"
-            description="A leitura dos agendamentos, alertas e registros falhou, então os números desta tela não representam a planta. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: 'Tentar novamente', onClick: () => void refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
-          />
         </div>
       </MainLayout>
     );
@@ -201,7 +174,7 @@ export default function TPMDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Agendadas</p>
-                  <p className="text-2xl font-bold text-title gradient-text">{stats.totalScheduled}</p>
+                  <p className="text-2xl font-bold font-display gradient-text">{stats.totalScheduled}</p>
                 </div>
               </div>
             </CardContent>
@@ -215,7 +188,7 @@ export default function TPMDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Vence Hoje</p>
-                  <p className="text-2xl font-bold text-title text-blue-500">{stats.dueToday}</p>
+                  <p className="text-2xl font-bold font-display text-blue-500">{stats.dueToday}</p>
                 </div>
               </div>
             </CardContent>
@@ -229,7 +202,7 @@ export default function TPMDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Próximos 7 dias</p>
-                  <p className="text-2xl font-bold text-title text-warning">{stats.upcoming7Days}</p>
+                  <p className="text-2xl font-bold font-display text-warning">{stats.upcoming7Days}</p>
                 </div>
               </div>
             </CardContent>
@@ -243,7 +216,7 @@ export default function TPMDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Atrasadas</p>
-                  <p className="text-2xl font-bold text-title text-primary">{stats.overdue}</p>
+                  <p className="text-2xl font-bold font-display text-primary">{stats.overdue}</p>
                 </div>
               </div>
             </CardContent>
@@ -257,7 +230,7 @@ export default function TPMDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Concluídas/Mês</p>
-                  <p className="text-2xl font-bold text-title text-success">{stats.completedThisMonth}</p>
+                  <p className="text-2xl font-bold font-display text-success">{stats.completedThisMonth}</p>
                 </div>
               </div>
             </CardContent>
@@ -311,7 +284,7 @@ export default function TPMDashboard() {
               <div className="lg:col-span-2">
                 <TPMCalendar
                   schedules={schedules}
-                  onSelectSchedule={(schedule: MaintenanceSchedule) => handleStartMaintenance(schedule.id)}
+                  onSelectSchedule={(schedule: any) => handleStartMaintenance(schedule.id)}
                 />
               </div>
               <div className="space-y-6">
@@ -328,6 +301,7 @@ export default function TPMDashboard() {
           <TabsContent value="predictive" className="space-y-6 animate-fade-in">
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
               <div className="lg:col-span-1 space-y-6">
+                <HolographicReliabilityWidget />
                 <PredictiveHealthCard machineId={machines[0]?.id} />
                 <Card className="glass-card">
                   <CardContent className="pt-6">
@@ -362,10 +336,6 @@ export default function TPMDashboard() {
             <TPMScheduleList
               schedules={schedules}
               onStartMaintenance={handleStartMaintenance}
-              canManageSchedules={podeGerenciarAgendamentos}
-              onEditSchedule={setScheduleEmEdicao}
-              onDeactivateSchedule={(schedule) => deactivateSchedule.mutate(schedule.id)}
-              isDeactivating={deactivateSchedule.isPending}
             />
           </TabsContent>
 
@@ -393,30 +363,12 @@ export default function TPMDashboard() {
           </TabsContent>
         </Tabs>
 
-        {/* Etapas 282/283: edicao reaproveita o modal de criacao. Montado so
-            com um agendamento escolhido, para os campos virem preenchidos. */}
-        {scheduleEmEdicao && (
-          <CreateScheduleModal
-            machines={machines}
-            maintenanceTypes={maintenanceTypes}
-            schedule={scheduleEmEdicao}
-            isOpen
-            onOpenChange={(aberto) => { if (!aberto) setScheduleEmEdicao(null); }}
-            onSubmit={(data) => {
-              updateSchedule.mutate({ id: scheduleEmEdicao.id, ...data });
-              setScheduleEmEdicao(null);
-            }}
-            isSubmitting={updateSchedule.isPending}
-          />
-        )}
-
         <MaintenanceExecutionModal
           isOpen={executionModalOpen}
           onClose={() => setExecutionModalOpen(false)}
           schedule={selectedSchedule}
           recordId={currentRecordId}
           onComplete={handleCompleteMaintenance}
-          isSubmitting={completeMaintenance.isPending}
         />
       </div>
     </MainLayout>

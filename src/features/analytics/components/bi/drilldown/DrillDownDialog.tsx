@@ -61,7 +61,7 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
           <div className="flex flex-row items-center justify-between">
             <div className="flex flex-col">
               <div className="flex items-center gap-3">
-                <DialogTitle className="text-2xl text-title tracking-widest text-primary uppercase">
+                <DialogTitle className="text-2xl font-display tracking-widest text-primary uppercase">
                   {title}
                 </DialogTitle>
                 <Badge variant="secondary" className="bg-primary/20 text-primary border-primary/30 h-6">
@@ -127,7 +127,7 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
               <TableBody>
                 {filteredJobs.length > 0 ? (
                   filteredJobs.map((job: Job) => (
-                    <TableRow key={job.id} className="border-white/5 hover:bg-primary/10 transition-colors group/row">
+                    <TableRow key={job.id} className="border-white/5 hover:bg-primary/10 transition-colors cursor-pointer group/row" onClick={() => navigate(`/job/${job.id}`)}>
                       <TableCell className="font-mono text-sm font-bold group-hover:text-primary transition-colors">{job.order_number}</TableCell>
                       <TableCell className="text-xs max-w-[200px] truncate">{job.product}</TableCell>
                       <TableCell className="text-center">
