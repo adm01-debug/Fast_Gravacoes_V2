@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { AUTO_REFRESH_INTERVAL_MS, intervaloAuto } from '@/lib/queryConfig';
 
 export interface OperatorThroughput {
   operatorId: string;
@@ -86,6 +85,5 @@ export function usePackagingThroughput(days = 30) {
         .sort((a, b) => b.piecesApproved - a.piecesApproved);
     },
     staleTime: 60_000,
-    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 }
