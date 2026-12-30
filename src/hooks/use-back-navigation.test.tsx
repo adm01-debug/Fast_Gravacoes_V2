@@ -49,4 +49,24 @@ describe('useBackNavigation - retorno ao scanner (A.6.7)', () => {
     const destino = navigate.mock.calls[0][0] as string;
     expect(destino).not.toBe('/scanner');
   });
+
+  it('sem historico, usa state.from vindo da busca (A.18.142)', () => {
+    const { result } = renderHook(
+      () => useBackNavigation({ origin: 'button' }),
+      { wrapper: wrapper({ pathname: '/machines/m1', state: { from: '/kanban?tab=em-andamento' } } as never) },
+    );
+    act(() => result.current.voltar());
+    expect(navigate).toHaveBeenCalledWith('/kanban?tab=em-andamento', { replace: true });
+  });
+
+  it('ignora state.from externo e cai no pai logico', () => {
+    const { result } = renderHook(
+      () => useBackNavigation({ origin: 'button' }),
+      { wrapper: wrapper({ pathname: '/machines/m1', state: { from: '//evil.example/x' } } as never) },
+    );
+    act(() => result.current.voltar());
+    const destino = navigate.mock.calls[0][0] as string;
+    expect(destino.startsWith('/')).toBe(true);
+    expect(destino).not.toContain('evil');
+  });
 });
