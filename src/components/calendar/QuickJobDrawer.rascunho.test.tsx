@@ -26,9 +26,6 @@ vi.mock('@/components/ui/sheet', () => ({
 }));
 vi.mock('@/components/ui/button', () => ({
   Button: (p: React.ButtonHTMLAttributes<HTMLButtonElement>) => <button {...p} />,
-  LoadingButton: ({ children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) => (
-    <button {...p}>{children}</button>
-  ),
 }));
 vi.mock('@/components/ui/input', () => ({
   Input: (p: React.InputHTMLAttributes<HTMLInputElement>) => <input {...p} />,
