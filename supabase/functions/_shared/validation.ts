@@ -1,19 +1,5 @@
 import { z, ZodTypeAny } from "npm:zod@4.6.7";
 
-/**
- * @deprecated Envelope de webhook — o contrato em uso é `WebhookPayloadSchema`
- * em `_shared/contracts.ts` (fonte de `source`/`event`/`data` no
- * `webhook-handler`). Mantido só para não perder o histórico de quem importe
- * daqui; use o de `contracts.ts`.
- */
-export const webhookPayloadSchema = z.object({
-  source: z.string().min(1, "Source is required"),
-  event: z.string().min(1, "Event is required"),
-  data: z.record(z.string(), z.any()).optional().default({}),
-});
-
-export type WebhookPayload = z.infer<typeof webhookPayloadSchema>;
-
 export const bitrix24DataSchema = z.object({
   id: z.union([z.string(), z.number()]),
   title: z.string().optional(),
@@ -82,7 +68,7 @@ export const lockoutRequestSchema = z.object({
   action: z.enum(["check", "record_success", "record_server_failure"]),
   // A senha so e exigida em `record_server_failure`, onde a funcao confere no
   // Supabase Auth que ela realmente esta errada antes de contar a tentativa.
-  password: z.string().max(1024).optional(),
+  password: z.string().min(1).max(1024).optional(),
 });
 
 export type LockoutRequestPayload = z.infer<typeof lockoutRequestSchema>;
@@ -130,6 +116,8 @@ export const tpmExecutionAlertWebhookSchema = z.object({
   schema: z.string().optional(),
   table: z.string().optional(),
   record: z.object({
+    // `id` da linha em tpm_execution_alerts: chave de idempotencia do aviso.
+    id: z.string().optional().nullable(),
     execution_id: z.string().optional().nullable(),
     parameter_name: z.string().optional().nullable(),
     actual_value: z.string().optional().nullable(),

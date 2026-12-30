@@ -8,6 +8,18 @@ import type { TechnicalMessage } from '@/hooks/useTechnicalConversations';
 vi.mock('@/features/jobs/hooks/useJobs', () => ({
   useJobs: () => ({ data: [], isLoading: false, error: null }),
 }));
+vi.mock('@/hooks/useTechnicalMessageFeedback', () => ({
+  useTechnicalMessageFeedback: () => ({ votos: new Map(), votar: { mutate: vi.fn() } }),
+}));
+// As faixas das fichas tecnicas vem de useTechnicalSheets (A.11.44); aqui o
+// foco e a barra de acoes, entao a lista entra vazia.
+vi.mock('@/hooks/useTechnicalSheets', () => ({
+  useTechnicalSheets: () => ({ sheets: [], isLoadingSheets: false, sheetsError: null, categories: [], materials: [], refetchSheets: vi.fn() }),
+}));
+// A.11.5: o chat le as maquinas para linkar citacao pelo nome.
+vi.mock('@/features/production', () => ({
+  useMachines: () => ({ data: [], isLoading: false, error: null }),
+}));
 vi.mock('./FileAnalyzer', () => ({ FileAnalyzer: () => <div /> }));
 vi.mock('./ChatMessage', () => ({
   ChatMessage: ({ content }: { content: string }) => <div>{content}</div>,
@@ -127,5 +139,28 @@ describe('ChatArea — barra de ações (etapa 084)', () => {
     // O botao continua visivel: sumir sem explicacao fazia o operador achar
     // que o recurso nao existia. O clique diz o que falta.
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/n.o tem reconhecimento de voz/i)));
+  });
+});
+
+// A.11.31: "Diagnostic Mode" so mudava a cor do rotulo. Agora o liga/desliga
+// viaja junto com a mensagem e muda o roteiro da resposta da IA.
+describe('ChatArea — modo diagnostico (A.11.31)', () => {
+  it('com o modo ligado, o envio avisa a IA que e diagnostico', async () => {
+    const onSend = vi.fn();
+    renderChat({ onSend, input: 'eixo Z vibrando acima do normal' });
+
+    fireEvent.click(screen.getByLabelText(/alternar modo diagn.stico/i));
+    fireEvent.click(screen.getByRole('button', { name: /executar/i }));
+
+    await waitFor(() => expect(onSend).toHaveBeenCalledWith(undefined, null, true));
+  });
+
+  it('com o modo desligado, o envio continua padrao', async () => {
+    const onSend = vi.fn();
+    renderChat({ onSend, input: 'qual a potencia para aco?' });
+
+    fireEvent.click(screen.getByRole('button', { name: /executar/i }));
+
+    await waitFor(() => expect(onSend).toHaveBeenCalledWith(undefined, null, false));
   });
 });

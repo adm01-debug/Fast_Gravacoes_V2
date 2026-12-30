@@ -90,17 +90,16 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
   // Compact view
   if (viewMode === 'compact') {
     return (
+      // O caminho de teclado é o botão sr-only dentro do card; o clique aqui é só o alvo do mouse.
+      // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
       <div
         ref={setNodeRef}
-        role="button"
-        tabIndex={0}
         // Deep-link `?focus=<jobId>` (busca global) precisa deste atributo.
         data-focus-id={job.id}
-        aria-label={rotuloFaladoDoJob(job)}
         className={cn(
-          "flex items-center gap-2 px-2 py-1.5 rounded-md border border-l-2 cursor-pointer transition-all",
+          "relative flex items-center gap-2 px-2 py-1.5 rounded-md border border-l-2 cursor-pointer transition-all",
           "bg-card/50 border-border/30 hover:bg-card hover:border-border",
-          "group touch-none text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+          "group touch-none text-xs",
           isDragging && "opacity-50 shadow-xl scale-105 z-50 ring-2 ring-primary",
           isSelected && "ring-2 ring-primary bg-primary/5"
         )}
@@ -109,13 +108,18 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           borderLeftColor: technique?.color || 'transparent',
         }}
         onClick={onClick}
-        onKeyDown={(e) => {
-          if ((e.key === 'Enter' || e.key === ' ') && onClick) {
-            e.preventDefault();
-            onClick();
-          }
-        }}
       >
+        <button
+          type="button"
+          aria-label={rotuloFaladoDoJob(job)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onClick?.();
+          }}
+          className="sr-only focus:not-sr-only focus:absolute focus:left-1 focus:top-1 focus:z-30 focus:rounded focus:bg-primary focus:px-2 focus:py-0.5 focus:text-xs focus:text-primary-foreground"
+        >
+          Abrir detalhes
+        </button>
         <div
           {...attributes}
           {...listeners}
@@ -131,8 +135,10 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         {onSelect && (
           <input
             type="checkbox"
+            aria-label={`Selecionar OS ${job.order_number} para ação em lote`}
             checked={isSelected}
             onChange={() => onSelect(job.id)}
+            onKeyDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
             className="h-3 w-3 rounded border-border accent-primary"
           />
@@ -168,12 +174,11 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
 
   // Expanded view
   return (
+    // O caminho de teclado é o botão sr-only dentro do card; o clique aqui é só o alvo do mouse.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <div
       ref={setNodeRef}
-      role="button"
-      tabIndex={0}
       data-focus-id={job.id}
-      aria-label={rotuloFaladoDoJob(job)}
       style={{
         ...style,
         borderLeftColor: technique?.color || undefined,
@@ -189,13 +194,20 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         isSelected && "ring-2 ring-primary bg-primary/10"
       )}
       onClick={onClick}
-      onKeyDown={(e) => {
-        if ((e.key === 'Enter' || e.key === ' ') && onClick) {
-          e.preventDefault();
-          onClick();
-        }
-      }}
     >
+      {/* Abrir detalhes: único alvo focável do card — os controles internos
+          (checkbox, alça de arraste) não podem viver dentro de um role="button". */}
+      <button
+        type="button"
+        aria-label={rotuloFaladoDoJob(job)}
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick?.();
+        }}
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-30 focus:rounded focus:bg-primary focus:px-2 focus:py-1 focus:text-xs focus:text-primary-foreground"
+      >
+        Abrir detalhes
+      </button>
       {/* Background Glow Effect */}
       <div
         className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 pointer-events-none"
@@ -207,8 +219,10 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           {onSelect && (
             <input
               type="checkbox"
+              aria-label={`Selecionar OS ${job.order_number} para ação em lote`}
               checked={isSelected}
               onChange={() => onSelect(job.id)}
+              onKeyDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
               className="h-3.5 w-3.5 rounded border-border accent-primary"
             />

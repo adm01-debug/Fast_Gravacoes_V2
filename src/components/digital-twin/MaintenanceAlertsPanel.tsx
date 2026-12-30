@@ -83,7 +83,7 @@ export function MaintenanceAlertsPanel() {
                 {alerta.machine?.name ?? 'Máquina não identificada'}
                 {alerta.machine?.code ? <span className="font-mono text-muted-foreground"> · {alerta.machine.code}</span> : null}
               </p>
-              <Badge variant={VARIANTE_TIPO[alerta.alert_type]} className="text-[9px] uppercase shrink-0">
+              <Badge variant={VARIANTE_TIPO[alerta.alert_type]} className="text-[11px] uppercase shrink-0">
                 {ROTULO_TIPO[alerta.alert_type] ?? alerta.alert_type}
               </Badge>
             </div>

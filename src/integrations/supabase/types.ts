@@ -390,7 +390,15 @@ export type Database = {
           shift?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "autonomous_checklist_templates_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       autonomous_maintenance_checks: {
         Row: {
@@ -438,7 +446,22 @@ export type Database = {
           template_id?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "autonomous_maintenance_checks_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autonomous_maintenance_checks_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "autonomous_checklist_templates"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       cadastros_espelho: {
         Row: {
@@ -4958,6 +4981,41 @@ export type Database = {
           },
         ]
       }
+      technical_message_feedback: {
+        Row: {
+          created_at: string
+          id: string
+          message_id: string
+          rating: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message_id: string
+          rating: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message_id?: string
+          rating?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technical_message_feedback_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "technical_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       technical_messages: {
         Row: {
           content: string
@@ -5245,6 +5303,35 @@ export type Database = {
           {
             foreignKeyName: "technical_sheet_versions_sheet_id_fkey"
             columns: ["sheet_id"]
+            isOneToOne: false
+            referencedRelation: "technical_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      technical_sheet_checklist_progress: {
+        Row: {
+          completed_items: string[]
+          technical_sheet_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_items?: string[]
+          technical_sheet_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_items?: string[]
+          technical_sheet_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technical_sheet_checklist_progress_technical_sheet_id_fkey"
+            columns: ["technical_sheet_id"]
             isOneToOne: false
             referencedRelation: "technical_sheets"
             referencedColumns: ["id"]
@@ -5617,6 +5704,94 @@ export type Database = {
             columns: ["execution_id"]
             isOneToOne: false
             referencedRelation: "maintenance_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tpm_executions: {
+        Row: {
+          adjustment_parameters: Json | null
+          checklist_snapshot: Json | null
+          checklist_version: number | null
+          created_at: string | null
+          duration_minutes: number | null
+          failure_risk_detected: boolean | null
+          finished_at: string | null
+          id: string
+          machine_id: string | null
+          notes: string | null
+          quality_checklist_results: Json | null
+          schedule_id: string | null
+          signature_url: string | null
+          started_at: string | null
+          status: string | null
+          technical_sheet_id: string | null
+          technical_sheet_version: number | null
+          technician_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          adjustment_parameters?: Json | null
+          checklist_snapshot?: Json | null
+          checklist_version?: number | null
+          created_at?: string | null
+          duration_minutes?: number | null
+          failure_risk_detected?: boolean | null
+          finished_at?: string | null
+          id?: string
+          machine_id?: string | null
+          notes?: string | null
+          quality_checklist_results?: Json | null
+          schedule_id?: string | null
+          signature_url?: string | null
+          started_at?: string | null
+          status?: string | null
+          technical_sheet_id?: string | null
+          technical_sheet_version?: number | null
+          technician_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          adjustment_parameters?: Json | null
+          checklist_snapshot?: Json | null
+          checklist_version?: number | null
+          created_at?: string | null
+          duration_minutes?: number | null
+          failure_risk_detected?: boolean | null
+          finished_at?: string | null
+          id?: string
+          machine_id?: string | null
+          notes?: string | null
+          quality_checklist_results?: Json | null
+          schedule_id?: string | null
+          signature_url?: string | null
+          started_at?: string | null
+          status?: string | null
+          technical_sheet_id?: string | null
+          technical_sheet_version?: number | null
+          technician_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tpm_executions_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tpm_executions_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "maintenance_schedules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tpm_executions_technical_sheet_id_fkey"
+            columns: ["technical_sheet_id"]
+            isOneToOne: false
+            referencedRelation: "technical_sheets"
             referencedColumns: ["id"]
           },
         ]
@@ -6363,21 +6538,10 @@ export type Database = {
         }
         Returns: string
       }
-      create_operator: {
-        Args: {
-          _email: string
-          _full_name: string
-          _password: string
-          _phone?: string
-          _role?: string
-        }
-        Returns: string
-      }
       cron_expected_interval_minutes: {
         Args: { _schedule: string }
         Returns: number
       }
-      exec_sql: { Args: { query: string }; Returns: Json }
       escalate_job_priorities: {
         Args: never
         Returns: {
@@ -6571,6 +6735,10 @@ export type Database = {
       deactivate_user: {
         Args: { p_user_id: string }
         Returns: number
+      }
+      export_user_data: {
+        Args: { p_user_id: string }
+        Returns: Json
       }
       enfileirar_webhook: {
         Args: { p_evento: string; p_payload: Json }
