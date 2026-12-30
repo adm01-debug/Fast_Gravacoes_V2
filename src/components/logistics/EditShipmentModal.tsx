@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -10,9 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useLogistics, DbShipment } from '@/features/inventory';
+import { useLogistics, DbShipment } from '@/hooks/useLogistics';
 import { Truck } from 'lucide-react';
-import { safeParseFloat } from '@/lib/utils';
 
 interface EditShipmentModalProps {
   shipment: DbShipment | null;
@@ -52,7 +46,7 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
         tracking_code: trackingCode,
         destination: destination,
         status: status,
-        freight_cost: safeParseFloat(freightCost, 0),
+        freight_cost: parseFloat(freightCost) || 0,
         estimated_delivery: estimatedDelivery ? new Date(estimatedDelivery).toISOString() : null,
         actual_delivery: status === 'delivered' ? new Date().toISOString() : shipment.actual_delivery
       }
@@ -87,7 +81,7 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>{t('common.status')}</Label>
-              <Select value={status} onValueChange={(v) => setStatus(v as DbShipment['status'])}>
+              <Select value={status} onValueChange={(v: any) => setStatus(v)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
