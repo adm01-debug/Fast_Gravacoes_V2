@@ -132,6 +132,9 @@ export function JobTraceabilityTab({ jobId }: JobTraceabilityTabProps) {
                         {mov.from_location || 'Origem'} → {mov.to_location || 'Destino'}
                       </p>
                       {mov.reason && <p className="text-[10px] italic">"{mov.reason}"</p>}
+                      {mov.performed_by_name && (
+                        <p className="text-[10px] text-muted-foreground">por {mov.performed_by_name}</p>
+                      )}
                     </div>
                   </div>
                 ))
