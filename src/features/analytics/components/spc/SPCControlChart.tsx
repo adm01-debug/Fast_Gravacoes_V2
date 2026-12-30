@@ -100,12 +100,12 @@ export function SPCControlChart({ selectedParameter, chartData, capability, onCa
                     stroke="hsl(var(--primary))"
                     strokeWidth={3}
                     animationDuration={1000}
-                    dot={(props) => {
-                      const { cx, cy, payload } = props as { cx?: number; cy?: number; payload?: { inControl: boolean } };
+                    dot={(props: { cx: number; cy: number; payload: { inControl: boolean } }) => {
+                      const { cx, cy, payload } = props;
                       return (
                         <circle
                           cx={cx} cy={cy} r={5}
-                          fill={payload?.inControl ? 'hsl(var(--primary))' : '#ef4444'}
+                          fill={payload.inControl ? 'hsl(var(--primary))' : '#ef4444'}
                           stroke="white"
                           strokeWidth={2}
                           className="drop-shadow-sm"
