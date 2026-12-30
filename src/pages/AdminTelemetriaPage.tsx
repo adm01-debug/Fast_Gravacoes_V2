@@ -300,7 +300,7 @@ export default function AdminTelemetriaPage() {
               <Zap className={cn("h-4 w-4", realtimeEnabled && "fill-current")} />
             </Button>
 
-            <Button variant="outline" size="icon" className="max-md:h-11 max-md:w-11" onClick={() => {
+            <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => {
               refetchQueries();
               refetchPerf();
               refetchErrors();
@@ -585,7 +585,7 @@ export default function AdminTelemetriaPage() {
                                 <AlertTriangle className="h-4 w-4" />
                               </div>
                               <div className="space-y-1">
-                                <h3 className="text-sm font-bold tracking-tight">{err.message}</h3>
+                                <h2 className="text-sm font-bold tracking-tight">{err.message}</h2>
                                 <p className="text-[10px] text-muted-foreground flex items-center gap-2">
                                   <Monitor className="h-3 w-3" />
                                   {err.component_name || 'Componente Global'} 
