@@ -16,18 +16,12 @@ import { Badge } from '@/components/ui/badge';
 import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/FavoritesManager';
 import { ActivityLog, useActivityLog } from '@/components/activity/ActivityLog';
 import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineMode';
-import { GamificationBanner } from '@/components/dashboard/GamificationBanner';
-import { useSmartDelayAlerts } from '@/hooks/useSmartDelayAlerts';
 
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { ActivityFeedWidget } from '@/components/dashboard/ActivityFeedWidget';
-import { BufferPromotionStatus } from '@/components/dashboard/BufferPromotionStatus';
 import { LiveMachineStatusPanel } from '@/components/dashboard/LiveMachineStatusPanel';
 import { AutoShiftSummary } from '@/components/shift/AutoShiftSummary';
 import { QuickChat } from '@/components/chat/QuickChat';
-import { MaintenanceAlertsWidget } from '@/components/dashboard/MaintenanceAlertsWidget';
-import { EnergyWidget } from '@/components/dashboard/EnergyWidget';
-import { PredictiveAnalyticsWidget } from '@/components/dashboard/PredictiveAnalyticsWidget';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { 
@@ -43,8 +37,7 @@ import {
   Clock,
   Cpu,
   MessageCircle,
-  FileText,
-  Brain
+  FileText
 } from 'lucide-react';
 
 // Type definitions for widget components
@@ -63,7 +56,6 @@ const ConflictAlertsWidget = lazy(() => import('@/components/dashboard/ConflictA
 const SmartSequencingWidget = lazy(() => import('@/components/dashboard/SmartSequencingWidget').then(m => ({ default: m.SmartSequencingWidget })));
 const LoadBalancingWidget = lazy(() => import('@/components/dashboard/LoadBalancingWidget').then(m => ({ default: m.LoadBalancingWidget })));
 const BottleneckWidget = lazy(() => import('@/components/dashboard/BottleneckWidget').then(m => ({ default: m.BottleneckWidget })));
-const OEELoadTrendWidget = lazy(() => import('@/components/dashboard/OEELoadTrendWidget').then(m => ({ default: m.OEELoadTrendWidget })));
 
 // Widget skeleton fallback with shimmer
 function WidgetSkeleton({ className = "h-64" }: { className?: string }) {
@@ -90,7 +82,6 @@ const WIDGET_COMPONENTS: Record<string, WidgetComponentConfig> = {
   sequencing: { component: SmartSequencingWidget, skeletonHeight: 'h-48' },
   loadbalancing: { component: LoadBalancingWidget, skeletonHeight: 'h-48' },
   bottleneck: { component: BottleneckWidget, skeletonHeight: 'h-48' },
-  trends: { component: OEELoadTrendWidget, skeletonHeight: 'h-64' },
   timeline: { component: CompactTimeline, skeletonHeight: 'h-40' },
   jobs: { component: RecentJobsTable, skeletonHeight: 'h-64' },
 };
@@ -102,7 +93,6 @@ const Index = () => {
   const { t } = useTranslation();
   const { stats, machines, isLoading, isOperator } = useOperatorDashboardData();
   const { profile } = useAuth();
-  useSmartDelayAlerts(); // Run background delay monitoring
   const {
     widgets,
     isEditMode,
@@ -197,9 +187,6 @@ const Index = () => {
           </div>
         </div>
 
-        <GamificationBanner />
-        <BufferPromotionStatus />
-
         {/* Edit Mode Indicator */}
         {isEditMode && (
           <div className="bg-primary/10 border border-primary/20 rounded-lg p-2 text-center text-sm text-primary mb-3 shrink-0">
@@ -275,10 +262,6 @@ const Index = () => {
               <Cpu className="h-4 w-4" />
               <span className="hidden sm:inline">Máquinas</span>
             </TabsTrigger>
-            <TabsTrigger value="intelligence" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
-              <Brain className="h-4 w-4" />
-              <span className="hidden sm:inline">Inteligência</span>
-            </TabsTrigger>
             <TabsTrigger value="chat" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
               <MessageCircle className="h-4 w-4" />
               <span className="hidden sm:inline">Chat</span>
@@ -315,9 +298,6 @@ const Index = () => {
                     <AutoShiftSummary />
                     <ActivityFeedWidget />
                     <DailySummaryCard />
-                    <MaintenanceAlertsWidget />
-                    <EnergyWidget />
-                    <PredictiveAnalyticsWidget />
                     <SortableWidgetSection
                       widgets={sidebarWidgets}
                       section="sidebar"
@@ -367,17 +347,6 @@ const Index = () => {
             <ScrollArea className="h-full">
               <div className="pr-2">
                 <LiveMachineStatusPanel />
-              </div>
-            </ScrollArea>
-          </TabsContent>
-
-          {/* Intelligence & Insights Tab */}
-          <TabsContent value="intelligence" className="flex-1 mt-4 min-h-0">
-            <ScrollArea className="h-full">
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 pr-2">
-                <PredictiveAnalyticsWidget />
-                <OEELoadTrendWidget />
-                <AlertsWidget />
               </div>
             </ScrollArea>
           </TabsContent>
