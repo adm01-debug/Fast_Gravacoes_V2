@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
-import { useJobs, useTechniques, DbJob, DbMachine, DbTechnique } from '../index';
-import { useMachines } from '@/features/production';
+import { useJobs, useMachines, useTechniques, DbJob, DbMachine, DbTechnique } from './useJobs';
 
 // Data validation helpers
 function isValidJob(job: DbJob): boolean {

@@ -4,7 +4,7 @@ import { DbJob } from '@/features/jobs';
 import { Clock, TrendingUp, AlertTriangle, BarChart3, Zap, Scale, Activity } from 'lucide-react';
 import { differenceInHours, differenceInDays } from 'date-fns';
 import { useSmartSequencing } from '@/features/jobs';
-import { useLoadBalancing } from '@/features/analytics/hooks/useLoadBalancing';
+import { useLoadBalancing } from '@/hooks/useLoadBalancing';
 
 interface KanbanMetricsBarProps {
   jobs: DbJob[];

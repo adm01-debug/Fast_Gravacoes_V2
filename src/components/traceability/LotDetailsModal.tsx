@@ -7,7 +7,7 @@ import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Layers, ClipboardCheck } from 'lucide-react';
-import { ProductionLot, useLotComponents, useLotMovements, useLotInspections, useTraceabilityMutations } from '@/features/inventory';
+import { ProductionLot, useLotComponents, useLotMovements, useLotInspections, useTraceabilityMutations } from '@/hooks/useTraceability';
 import { QualityDashboardCards } from './QualityDashboardCards';
 import { LotComponentsTab } from './LotComponentsTab';
 import { LotMovementsTab } from './LotMovementsTab';

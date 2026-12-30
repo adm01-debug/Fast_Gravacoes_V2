@@ -7,7 +7,7 @@ import { Progress } from '@/components/ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { useSchedulingData } from '@/features/jobs';
-import { useOEE } from '@/features/production';
+import { useOEE } from '@/hooks/useOEE';
 import {
   ResponsiveContainer,
   RadarChart,

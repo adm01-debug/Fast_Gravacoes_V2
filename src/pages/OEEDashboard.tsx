@@ -1,7 +1,6 @@
 import { useState, lazy, Suspense, useMemo, memo, useCallback, useEffect } from 'react';
 import { startOfDay, endOfDay, subDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { jsPDF } from 'jspdf';
 import { useTranslation } from 'react-i18next';
 import { Helmet } from 'react-helmet';
 import { cn } from '@/lib/utils';
@@ -55,14 +54,14 @@ import {
   Trash2,
   Info
 } from 'lucide-react';
-import { useOEE, WORLD_CLASS_OEE, getOEEColor } from '@/features/production';
-import { useOEEAlerts } from '@/features/production';
-import { useProductionLosses } from '@/features/production';
+import { useOEE, WORLD_CLASS_OEE, getOEEColor } from '@/hooks/useOEE';
+import { useOEEAlerts } from '@/hooks/useOEEAlerts';
+import { useProductionLosses } from '@/hooks/useProductionLosses';
 import { Slider } from '@/components/ui/slider';
 import { Progress } from '@/components/ui/progress';
 import { Label } from '@/components/ui/label';
-const OEEGaugeCard = lazy(() => import('@/features/analytics/components/oee/OEEGaugeCard').then(m => ({ default: m.OEEGaugeCard })));
-const OEECalculationAudit = lazy(() => import('@/features/analytics/components/oee/OEECalculationAudit').then(m => ({ default: m.OEECalculationAudit })));
+const OEEGaugeCard = lazy(() => import('@/components/oee/OEEGaugeCard').then(m => ({ default: m.OEEGaugeCard })));
+const OEECalculationAudit = lazy(() => import('@/components/oee/OEECalculationAudit').then(m => ({ default: m.OEECalculationAudit })));
 import { Skeleton } from '@/components/ui/skeleton';
 import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
@@ -71,45 +70,29 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
-import { useDashboardPresets, DashboardPreset } from '@/features/admin';
+import { useDashboardPresets } from '@/hooks/useDashboardPresets';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 import { KPIPageSkeleton, ChartSkeleton, TableSkeleton } from '@/components/loading';
 
 // Lazy load heavy dashboard components
-const OEEMachineTable = lazy(() => import('@/features/analytics/components/oee/OEEMachineTable').then(m => ({ default: m.OEEMachineTable })));
-const OEETrendChart = lazy(() => import('@/features/analytics/components/oee/OEETrendChart').then(m => ({ default: m.OEETrendChart })));
-const OEELossesChart = lazy(() => import('@/features/analytics/components/oee/OEELossesChart').then(m => ({ default: m.OEELossesChart })));
-const OEETechniqueComparison = lazy(() => import('@/features/analytics/components/oee/OEETechniqueComparison').then(m => ({ default: m.OEETechniqueComparison })));
-const OEEHeatmap = lazy(() => import('@/features/analytics/components/oee/OEEHeatmap').then(m => ({ default: m.OEEHeatmap })));
-const PredictiveAlerts = lazy(() => import('@/features/analytics/components/oee/PredictiveAlerts').then(m => ({ default: m.PredictiveAlerts })));
-const ParetoLossesChart = lazy(() => import('@/features/analytics/components/oee/ParetoLossesChart').then(m => ({ default: m.ParetoLossesChart })));
-const OEELossDrilldown = lazy(() => import('@/features/analytics/components/oee/OEELossDrilldown').then(m => ({ default: m.OEELossDrilldown })));
-const OEEShiftComparison = lazy(() => import('@/features/analytics/components/oee/OEEShiftComparison').then(m => ({ default: m.OEEShiftComparison })));
-const OEERecommendations = lazy(() => import('@/features/analytics/components/oee/OEERecommendations').then(m => ({ default: m.OEERecommendations })));
-const OEERankingGap = lazy(() => import('@/features/analytics/components/oee/OEERankingGap').then(m => ({ default: m.OEERankingGap })));
-const StudioEfficiencyGrid = lazy(() => import('@/features/analytics/components/oee/StudioEfficiencyGrid').then(m => ({ default: m.StudioEfficiencyGrid })));
-const MaterialEfficiencyChart = lazy(() => import('@/features/analytics/components/oee/MaterialEfficiencyChart').then(m => ({ default: m.MaterialEfficiencyChart })));
-const StudioHealthMonitor = lazy(() => import('@/features/analytics/components/oee/StudioHealthMonitor').then(m => ({ default: m.StudioHealthMonitor })));
-const HyperInsights = lazy(() => import('@/features/analytics/components/oee/HyperInsights').then(m => ({ default: m.HyperInsights })));
+const OEEMachineTable = lazy(() => import('@/components/oee/OEEMachineTable').then(m => ({ default: m.OEEMachineTable })));
+const OEETrendChart = lazy(() => import('@/components/oee/OEETrendChart').then(m => ({ default: m.OEETrendChart })));
+const OEELossesChart = lazy(() => import('@/components/oee/OEELossesChart').then(m => ({ default: m.OEELossesChart })));
+const OEETechniqueComparison = lazy(() => import('@/components/oee/OEETechniqueComparison').then(m => ({ default: m.OEETechniqueComparison })));
+const OEEHeatmap = lazy(() => import('@/components/oee/OEEHeatmap').then(m => ({ default: m.OEEHeatmap })));
+const PredictiveAlerts = lazy(() => import('@/components/oee/PredictiveAlerts').then(m => ({ default: m.PredictiveAlerts })));
+const ParetoLossesChart = lazy(() => import('@/components/oee/ParetoLossesChart').then(m => ({ default: m.ParetoLossesChart })));
+const OEELossDrilldown = lazy(() => import('@/components/oee/OEELossDrilldown').then(m => ({ default: m.OEELossDrilldown })));
+const OEEShiftComparison = lazy(() => import('@/components/oee/OEEShiftComparison').then(m => ({ default: m.OEEShiftComparison })));
+const OEERecommendations = lazy(() => import('@/components/oee/OEERecommendations').then(m => ({ default: m.OEERecommendations })));
+const OEERankingGap = lazy(() => import('@/components/oee/OEERankingGap').then(m => ({ default: m.OEERankingGap })));
+const StudioEfficiencyGrid = lazy(() => import('@/components/oee/StudioEfficiencyGrid').then(m => ({ default: m.StudioEfficiencyGrid })));
+const MaterialEfficiencyChart = lazy(() => import('@/components/oee/MaterialEfficiencyChart').then(m => ({ default: m.MaterialEfficiencyChart })));
+const StudioHealthMonitor = lazy(() => import('@/components/oee/StudioHealthMonitor').then(m => ({ default: m.StudioHealthMonitor })));
+const HyperInsights = lazy(() => import('@/components/oee/HyperInsights').then(m => ({ default: m.HyperInsights })));
 
 
-
-interface OEEPreset {
-  name: string;
-  filters: {
-    period?: string;
-    machineId?: string;
-    techniqueId?: string;
-    shift?: string;
-  };
-}
-
-interface jsPDFWithAutoTable extends jsPDF {
-  lastAutoTable: {
-    finalY: number;
-  };
-}
 
 const OEEDashboard = memo(function OEEDashboard() {
   const { t } = useTranslation();
@@ -173,13 +156,12 @@ const OEEDashboard = memo(function OEEDashboard() {
   const { data, isLoading, downloadReport } = useOEE(parseInt(period), 30, oeeFilters);
   const { losses, isLoading: lossesLoading } = useProductionLosses(undefined, lossFilters);
 
-  const applyPreset = (preset: DashboardPreset) => {
-    const p = preset as unknown as OEEPreset;
-    if (p.filters.period) setPeriod(p.filters.period);
-    if (p.filters.machineId) setMachineId(p.filters.machineId);
-    if (p.filters.techniqueId) setTechniqueId(p.filters.techniqueId);
-    if (p.filters.shift) setShift(p.filters.shift);
-    toast.success(`Filtro "${p.name}" aplicado`);
+  const applyPreset = (preset: any) => {
+    if (preset.filters.period) setPeriod(preset.filters.period);
+    if (preset.filters.machineId) setMachineId(preset.filters.machineId);
+    if (preset.filters.techniqueId) setTechniqueId(preset.filters.techniqueId);
+    if (preset.filters.shift) setShift(preset.filters.shift);
+    toast.success(`Filtro "${preset.name}" aplicado`);
   };
 
   const handleSavePreset = () => {
@@ -251,6 +233,7 @@ const OEEDashboard = memo(function OEEDashboard() {
       link.click();
       document.body.removeChild(link);
     } else if (reportFormat === 'pdf') {
+      const { jsPDF } = await import('jspdf');
       const { default: autoTable } = await import('jspdf-autotable');
       const doc = new jsPDF();
       
@@ -338,7 +321,7 @@ const OEEDashboard = memo(function OEEDashboard() {
       });
       
       // Action Plan section
-      const finalY = (doc as jsPDFWithAutoTable).lastAutoTable.finalY + 15;
+      const finalY = (doc as any).lastAutoTable.finalY + 15;
       if (finalY < 250) {
         doc.setFontSize(14);
         doc.setTextColor(232, 93, 58);
@@ -374,10 +357,6 @@ const OEEDashboard = memo(function OEEDashboard() {
     window.scrollTo(0, 0);
   }, []);
 
-  const machinesAtWorldClass = useMemo(() => data?.byMachine.filter(m => m.oee >= WORLD_CLASS_OEE).length ?? 0, [data?.byMachine]);
-  const machinesBelowTarget = useMemo(() => data?.byMachine.filter(m => m.oee < 65 && m.totalJobs > 0).length ?? 0, [data?.byMachine]);
-  const activeMachinesCount = useMemo(() => data?.byMachine.filter(m => m.totalJobs > 0).length ?? 0, [data?.byMachine]);
-
   if (isLoading) {
     return <KPIPageSkeleton />;
   }
@@ -394,6 +373,9 @@ const OEEDashboard = memo(function OEEDashboard() {
       </div>
     );
   }
+
+  const machinesAtWorldClass = useMemo(() => data.byMachine.filter(m => m.oee >= WORLD_CLASS_OEE).length, [data.byMachine]);
+  const machinesBelowTarget = useMemo(() => data.byMachine.filter(m => m.oee < 65 && m.totalJobs > 0).length, [data.byMachine]);
 
   return (
       <div className="p-6 space-y-6">
@@ -1250,7 +1232,7 @@ const OEEDashboard = memo(function OEEDashboard() {
                          <Settings2 className="h-5 w-5 text-primary" />
                       </div>
                       <div>
-                        <p className="text-2xl font-black text-primary">{activeMachinesCount}</p>
+                        <p className="text-2xl font-black text-primary">{useMemo(() => data.byMachine.filter(m => m.totalJobs > 0).length, [data.byMachine])}</p>
                         <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">Máquinas Ativas</p>
                       </div>
                    </div>

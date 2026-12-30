@@ -2,9 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BrandLogo } from '@/components/ui/BrandLogo';
 import { ChevronLeft, ChevronRight, Printer, Plus, LogOut, ArrowLeft, Settings, Shield, Menu } from 'lucide-react';
-
 import { SoundFeedback } from '@/lib/soundFeedback';
 import { cn } from '@/lib/utils';
 import { prefetchRoute } from '@/lib/prefetch';
@@ -12,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth';
 import { useDevice } from '@/hooks/use-device';
 import { useAlertCount } from '@/hooks/useAlertCount';
-import { useNotifications } from '@/features/notifications';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -90,10 +88,12 @@ export function AppSidebar() {
           >
             <Menu className="h-5 w-5" />
           </Button>
-          <div className="flex items-center">
-            <BrandLogo size="sm" showSubtitle={false} />
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center glow-primary">
+              <Printer className="w-5 h-5 text-primary-foreground" />
+            </div>
+            <span className="font-display font-black text-xs tracking-tighter uppercase">FAST</span>
           </div>
-
           <div className="w-10" /> {/* Spacer */}
         </div>
       )}
@@ -118,55 +118,67 @@ export function AppSidebar() {
       >
         {/* Header */}
         <div className={cn('flex items-center h-16 px-4 border-b border-sidebar-border relative', collapsed && !isMobile ? 'justify-center' : 'justify-between')}>
-          <div className="flex items-center overflow-hidden flex-1">
+          <div className="flex items-center gap-3 overflow-hidden">
             <AnimatePresence mode="wait">
               {(!collapsed || isMobile) && location.pathname !== '/' && location.pathname !== '/operator' && location.pathname !== '/auth' ? (
-                <motion.div
-                  key="back-icon"
-                  initial={{ x: -20, opacity: 0 }}
-                  animate={{ x: 0, opacity: 1 }}
-                  exit={{ x: -20, opacity: 0 }}
-                  className="flex-shrink-0"
-                >
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    onClick={() => {
-                      SoundFeedback.navBack();
-                      navigate(-1);
-                    }}
-                    className="h-9 w-9 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all"
+                  <motion.div
+                    key="back-icon"
+                    initial={{ x: -20, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    exit={{ x: -20, opacity: 0 }}
+                    className="flex-shrink-0"
                   >
-                    <ChevronLeft className="w-5 h-5" />
-                  </Button>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="logo-icon"
-                  initial={{ x: 20, opacity: 0 }}
-                  animate={{ x: 0, opacity: 1 }}
-                  exit={{ x: 20, opacity: 0 }}
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => {
+                        SoundFeedback.navBack();
+                        navigate(-1);
+                      }}
+                      className="h-9 w-9 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </Button>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="logo-icon"
+                    initial={{ x: 20, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    exit={{ x: 20, opacity: 0 }}
+                    className={cn(
+                      "rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0",
+                      collapsed && !isMobile ? "w-10 h-10" : "w-14 h-14"
+                    )}
+                    style={collapsed && !isMobile ? { width: 40, height: 40 } : { width: 68, height: 68 }}
+                    role="img"
+                    aria-label="FAST GRAVAÇÕES - Qualidade + Velocidade"
+                  >
+                    <picture>
+                      <source srcSet="/logo.webp" type="image/webp" />
+                      <img 
+                        src="/logo.png" 
+                        alt="FAST" 
+                        className="w-full h-full object-contain"
+                        fetchPriority="high"
+                        loading="eager"
+                        decoding="async"
+                      />
+                    </picture>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              
+              {(!collapsed || isMobile) && (
+                <motion.div 
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="flex-1 min-w-0"
                 >
-                  <BrandLogo 
-                    collapsed={collapsed && !isMobile} 
-                    size={collapsed && !isMobile ? "sm" : "md"} 
-                    showSubtitle={false}
-                  />
+                  <p className="text-[11px] font-black text-primary/70 uppercase tracking-[0.2em] truncate opacity-90">QUALIDADE + VELOCIDADE</p>
                 </motion.div>
               )}
-            </AnimatePresence>
-            {(!collapsed || isMobile) && (
-              <motion.div 
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="flex-1 min-w-0 ml-3"
-              >
-                <p className="text-[11px] font-black text-primary/70 uppercase tracking-[0.2em] truncate opacity-90">QUALIDADE + VELOCIDADE</p>
-              </motion.div>
-            )}
-          </div>
-
-
+            </div>
           {!isMobile && (
             <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} className="h-8 w-8 text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-muted focus:ring-2 focus:ring-primary">
               {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
@@ -216,7 +228,6 @@ export function AppSidebar() {
               );
             })}
           </StaggeredList>
-
           {filteredAdminNavItems.length > 0 && (
             <>
               <div className="my-4 border-t border-sidebar-border/50" />

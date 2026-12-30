@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { useSchedulingData } from '@/features/jobs';
 import { AlertScheduleModal } from './AlertScheduleModal';
 import { useStuckJobsDetection } from '@/features/jobs';
-import { useOEE } from '@/features/production';
+import { useOEE } from '@/hooks/useOEE';
 
 interface Alert {
   id: string;

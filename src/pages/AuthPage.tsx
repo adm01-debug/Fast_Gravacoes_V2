@@ -19,8 +19,6 @@ import { AuthLoginForm } from '@/components/auth/AuthLoginForm';
 import { MFALoginVerification } from '@/components/auth/MFALoginVerification';
 import { AuthErrorBoundary } from '@/components/auth/AuthErrorBoundary';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BrandLogo } from '@/components/ui/BrandLogo';
-
 
 const ORANGE = '#FF5A1F';
 
@@ -100,10 +98,22 @@ export default function AuthPage() {
           <div className="absolute -right-20 top-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-gradient-to-br from-[#FF5A1F]/20 to-transparent blur-[120px] pointer-events-none" />
 
           <div className="relative z-10 p-12 xl:p-16 flex flex-col justify-between h-full w-full">
-            <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="flex items-center">
-              <BrandLogo size="lg" />
+            <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="flex items-center gap-4">
+              <div 
+                className="w-[72px] h-[72px] bg-transparent flex items-center justify-center flex-shrink-0"
+                role="img"
+                aria-label="Logo FAST GRAVAÇÕES"
+              >
+                <picture>
+                  <source srcSet="/logo.webp" type="image/webp" />
+                  <img src="/logo.png" alt="FAST" className="w-full h-full object-contain" />
+                </picture>
+              </div>
+              <div>
+                <h1 className="text-2xl font-extrabold tracking-tight uppercase leading-none text-white">FAST GRAVAÇÕES</h1>
+                <p className="text-[12px] text-primary tracking-[0.25em] font-black uppercase mt-1">Qualidade + Velocidade</p>
+              </div>
             </motion.div>
-
 
             <div className="max-w-2xl space-y-6">
               <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10">
@@ -139,10 +149,18 @@ export default function AuthPage() {
         {/* RIGHT — Login form */}
         <div className="w-full lg:w-[540px] flex flex-col p-6 sm:p-10 lg:p-16 justify-center relative bg-[#050505]">
           {/* Mobile brand */}
-          <div className="lg:hidden flex items-center mb-10">
-            <BrandLogo size="md" />
+          <div className="lg:hidden flex items-center gap-4 mb-10">
+            <div className="w-[56px] h-[56px] flex items-center justify-center flex-shrink-0">
+              <picture>
+                <source srcSet="/logo.webp" type="image/webp" />
+                <img src="/logo.png" alt="FAST" className="w-full h-full object-contain" />
+              </picture>
+            </div>
+            <div className="flex flex-col">
+              <span className="font-extrabold tracking-tight uppercase text-xl leading-none">FAST GRAVAÇÕES</span>
+              <span className="text-[10px] text-primary tracking-[0.2em] font-black uppercase mt-1">Qualidade + Velocidade</span>
+            </div>
           </div>
-
 
           {/* Top utility */}
           <div className="absolute top-6 right-6 lg:top-8 lg:right-8 flex items-center gap-3">

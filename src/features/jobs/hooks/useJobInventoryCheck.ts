@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useInventory } from '@/features/inventory';
+import { useInventory } from './useInventory';
 
 export function useJobInventoryCheck(techniqueId?: string) {
   const { items: inventoryItems, isLoading: isLoadingInventory } = useInventory();
