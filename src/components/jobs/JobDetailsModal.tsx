@@ -35,21 +35,24 @@ import {
   X,
   Camera
 } from "lucide-react";
-import { useSchedulingData } from "@/hooks/useSchedulingData";
-import { DbJob, useUpdateJob, useDeleteJob } from "@/hooks/useJobs";
+import { useSchedulingData } from "@/features/jobs";
+import { DbJob, useUpdateJob, useDeleteJob } from "@/features/jobs";
+import { JobPriority, JobStatus } from "@/features/jobs";
 import { JobQRCode } from "@/components/qrcode/JobQRCode";
-import { useDuplicateJob } from "@/hooks/useDuplicateJob";
-import { useEntityAuditTrail } from "@/hooks/useAuditTrail";
-import { AuditEntryCard } from "@/components/audit/AuditEntryCard";
-import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/components/audit/HistoryPeriodFilter";
+import { useDuplicateJob } from "@/features/jobs";
+import { useEntityAuditTrail } from "@/features/admin";
+import { AuditEntryCard } from "@/features/admin/components/audit/AuditEntryCard";
+import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/features/admin/components/audit/HistoryPeriodFilter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { JobCostsTab } from "./JobCostsTab";
 import { JobTraceabilityTab } from "./JobTraceabilityTab";
 import { JobQualityTab } from "./JobQualityTab";
 import { JobInstructionsTab } from "./JobInstructionsTab";
+import { JobInfoGrid } from "./JobInfoGrid";
+import { JobQuickActions } from "./JobQuickActions";
 import { useState, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useDataExport } from "@/hooks/useDataExport";
+import { useDataExport } from "@/features/admin";
 import { useConfirmation } from "@/contexts/ConfirmationContext";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -76,14 +79,14 @@ interface JobDetailsModalProps {
   onStatusChange?: (jobId: string, newStatus: DbJob['status']) => void;
 }
 
-const priorityColors = {
+const priorityColors: Record<string, string> = {
   urgent: 'bg-priority-urgent/20 text-priority-urgent border-priority-urgent/30',
   high: 'bg-priority-high/20 text-priority-high border-priority-high/30',
   medium: 'bg-priority-medium/20 text-priority-medium border-priority-medium/30',
   low: 'bg-priority-low/20 text-priority-low border-priority-low/30'
 };
 
-const priorityLabels = {
+const priorityLabels: Record<string, string> = {
   urgent: 'Urgente',
   high: 'Alta',
   medium: 'Média',
@@ -152,17 +155,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
     }
   };
 
-  const InfoRow = ({ icon: Icon, label, value, color }: { icon: React.ElementType; label: string; value: string; color?: string }) => (
-    <div className="flex items-center gap-3 py-2">
-      <div className={`p-2 rounded-lg ${color || 'bg-muted/50'}`}>
-        <Icon className="h-4 w-4 text-foreground" />
-      </div>
-      <div className="flex-1">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="text-sm font-medium text-foreground">{value}</p>
-      </div>
-    </div>
-  );
+  // InfoRow was moved to JobInfoRow.tsx
 
   const handleAction = (action: string) => {
     if (onStatusChange) {
@@ -248,10 +241,9 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
               <StatusBadge status={job.status} />
             </div>
           </div>
-          <DialogDescription id="job-details-description" className="sr-only">
+          <DialogDescription className="sr-only">
             {t('jobs.detailsFor', { order: job.order_number })}
           </DialogDescription>
-
         </DialogHeader>
 
         <Tabs defaultValue="details" className="mt-4">
@@ -383,49 +375,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                 </div>
 
                 {/* Details Grid */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1 p-4 rounded-xl bg-muted/20 border border-border/30">
-                    <InfoRow
-                      icon={Package}
-                      label={t('jobs.quantity')}
-                      value={`${job.quantity.toLocaleString()} ${t('common.pieces')}`}
-                      color="bg-indicator-success/20"
-                    />
-                    <InfoRow
-                      icon={Palette}
-                      label={t('jobs.gravureColor')}
-                      value={job.gravure_color || t('common.notDefined')}
-                      color="bg-accent-purple/20"
-                    />
-                    <InfoRow
-                      icon={Clock}
-                      label={t('jobs.estimatedDuration')}
-                      value={`${job.estimated_duration} ${t('common.minutes')}`}
-                      color="bg-priority-high/20"
-                    />
-                  </div>
-
-                  <div className="space-y-1 p-4 rounded-xl bg-muted/20 border border-border/30">
-                    <InfoRow
-                      icon={Calendar}
-                      label={t('jobs.scheduledDate')}
-                      value={job.scheduled_date ? new Date(job.scheduled_date).toLocaleDateString('pt-BR') : t('common.notScheduled')}
-                      color="bg-indicator-info/20"
-                    />
-                    <InfoRow
-                      icon={Clock}
-                      label={t('common.time')}
-                      value={job.start_time && job.end_time ? `${job.start_time} - ${job.end_time}` : t('common.notDefined')}
-                      color="bg-indicator-warning/20"
-                    />
-                    <InfoRow
-                      icon={User}
-                      label={t('jobs.machine')}
-                      value={machine ? `${machine.code} - ${machine.name}` : t('common.notAssigned')}
-                      color="bg-accent-pink/20"
-                    />
-                  </div>
-                </div>
+                <JobInfoGrid job={job} machine={machine} />
 
                 {/* Technique & Machine */}
                 <div className="flex gap-4">
@@ -476,64 +426,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                 <Separator className="bg-border/50" />
 
                 {/* Quick Actions */}
-                <div className="flex flex-wrap gap-2">
-                  {(job.status === 'queue' || job.status === 'ready' || job.status === 'scheduled') && (
-                    <Button
-                      onClick={() => handleAction('start')}
-                      className="bg-indicator-success/20 text-indicator-success hover:bg-indicator-success/30 border border-indicator-success/30"
-                    >
-                      <Play className="h-4 w-4 mr-2" />
-                      Iniciar Produção
-                    </Button>
-                  )}
-
-                   {job.status === 'production' && (
-                    <>
-                      <Button
-                        onClick={() => handleAction('pause')}
-                        className="bg-indicator-warning/20 text-indicator-warning hover:bg-indicator-warning/30 border border-indicator-warning/30"
-                      >
-                        <Pause className="h-4 w-4 mr-2" />
-                        Pausar
-                      </Button>
-                      <Button
-                        onClick={() => handleAction('finish')}
-                        className="bg-indicator-success/20 text-indicator-success hover:bg-indicator-success/30 border border-indicator-success/30"
-                      >
-                        <CheckCircle className="h-4 w-4 mr-2" />
-                        Finalizar
-                      </Button>
-                    </>
-                  )}
-
-                   {job.status === 'paused' && (
-                    <Button
-                      onClick={() => handleAction('start')}
-                      className="bg-indicator-success/20 text-indicator-success hover:bg-indicator-success/30 border border-indicator-success/30"
-                    >
-                      <Play className="h-4 w-4 mr-2" />
-                      Retomar
-                    </Button>
-                  )}
-
-                   {job.status !== 'rework' && job.status !== 'finished' && job.status !== 'cancelled' && (
-                    <Button
-                      onClick={() => handleAction('rework')}
-                      variant="outline"
-                      className="border-accent-purple/30 text-accent-purple hover:bg-accent-purple/20"
-                    >
-                      <RotateCcw className="h-4 w-4 mr-2" />
-                      Marcar Retrabalho
-                    </Button>
-                  )}
-
-                   {job.status === 'delayed' && (
-                    <Badge className="bg-indicator-danger/20 text-indicator-danger border border-indicator-danger/30 px-3 py-2">
-                      <AlertTriangle className="h-4 w-4 mr-2" />
-                      Job Atrasado
-                    </Badge>
-                  )}
-                </div>
+                <JobQuickActions job={job} handleAction={handleAction} />
               </>
             )}
           </TabsContent>
