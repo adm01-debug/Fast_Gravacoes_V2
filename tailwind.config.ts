@@ -31,8 +31,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Outfit", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
-        display: ["Plus Jakarta Sans", "Outfit", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
+        display: ["Plus Jakarta Sans", "Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       colors: {
@@ -153,22 +153,6 @@ export default {
           DEFAULT: "hsl(var(--rank-bronze))",
           foreground: "hsl(var(--rank-bronze-foreground))",
         },
-      },
-      // Extended Z-Index Scale
-      zIndex: {
-        "hide": "-1",
-        "base": "0",
-        "docked": "10",
-        "dropdown": "1000",
-        "sticky": "1100",
-        "banner": "1200",
-        "overlay": "1300",
-        "modal": "1400",
-        "popover": "1500",
-        "toast": "1600",
-        "tooltip": "1700",
-        "spotlight": "1800",
-        "max": "9999",
       },
       borderRadius: {
         lg: "var(--radius)",
