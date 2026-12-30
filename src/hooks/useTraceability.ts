@@ -29,12 +29,12 @@ export interface LotComponent {
   material_id: string | null;
   component_name: string;
   quantity_used: number;
-  unit: string | null;
+  unit: string;
   supplier: string | null;
   batch_number: string | null;
   notes: string | null;
   created_at: string;
-  component_lot?: ProductionLot | null;
+  component_lot?: ProductionLot;
 }
 
 export interface LotMovement {
@@ -159,7 +159,7 @@ export function useLotGenealogy(lotId: string | null) {
     queryKey: ['lot-genealogy', lotId],
     queryFn: async () => {
       if (!lotId) return { parents: [], children: [] };
-
+      
       // Get components (parents)
       const { data: components, error: compError } = await supabase
         .from('lot_components')
@@ -168,9 +168,9 @@ export function useLotGenealogy(lotId: string | null) {
           component_lot:production_lots!lot_components_component_lot_id_fkey(*)
         `)
         .eq('lot_id', lotId);
-
+      
       if (compError) throw compError;
-
+      
       // Get where this lot is used as component (children)
       const { data: usedIn, error: usedError } = await supabase
         .from('lot_components')
@@ -179,9 +179,9 @@ export function useLotGenealogy(lotId: string | null) {
           lot:production_lots!lot_components_lot_id_fkey(*)
         `)
         .eq('component_lot_id', lotId);
-
+      
       if (usedError) throw usedError;
-
+      
       return {
         parents: components || [],
         children: usedIn || []
@@ -296,7 +296,6 @@ export function useTraceabilityMutations() {
       sample_size?: number;
       defects_found?: number;
       notes?: string;
-      photos?: string[];
     }) => {
       const { error } = await supabase
         .from('lot_quality_inspections')

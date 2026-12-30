@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef, forwardRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, MicOff, Volume2, Loader2, X, MessageCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -27,25 +27,24 @@ export function useVoiceCommands({
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [isSupported, setIsSupported] = useState(false);
-  const recognitionRef = useRef<ReturnType<typeof Object> | null>(null);
+  const recognitionRef = useRef<any>(null);
   const { toast } = useToast();
 
   useEffect(() => {
-    const w = window as any;
-    const SpeechRecognitionAPI = w.SpeechRecognition || w.webkitSpeechRecognition;
+    const SpeechRecognitionAPI = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     setIsSupported(!!SpeechRecognitionAPI);
 
     if (SpeechRecognitionAPI) {
-      recognitionRef.current = new (SpeechRecognitionAPI as any)();
+      recognitionRef.current = new SpeechRecognitionAPI();
       recognitionRef.current.continuous = continuous;
       recognitionRef.current.interimResults = true;
       recognitionRef.current.lang = language;
 
-      recognitionRef.current.onresult = (event: any) => {
+      recognitionRef.current.onresult = (event) => {
         const current = event.resultIndex;
         const result = event.results[current];
         const transcriptText = result[0].transcript.toLowerCase();
-
+        
         setTranscript(transcriptText);
         onTranscript?.(transcriptText);
 
@@ -61,7 +60,8 @@ export function useVoiceCommands({
         }
       };
 
-      recognitionRef.current.onerror = (event: any) => {
+      recognitionRef.current.onerror = (event) => {
+        if (import.meta.env.DEV) console.error('Speech recognition error:', event.error);
         setIsListening(false);
         toast({
           title: 'Erro no reconhecimento de voz',
@@ -114,16 +114,15 @@ export function useVoiceCommands({
 }
 
 // Voice Button Component
-export const VoiceButton = forwardRef<HTMLDivElement, {
-  onCommand?: (transcript: string) => void;
-  className?: string;
-}>(function VoiceButton({
+export function VoiceButton({
   onCommand,
   className,
-}, ref) {
+}: {
+  onCommand?: (transcript: string) => void;
+  className?: string;
+}) {
   const [showFeedback, setShowFeedback] = useState(false);
   const [lastCommand, setLastCommand] = useState('');
-  const { speak } = useVoiceFeedback();
 
   const commands: VoiceCommand[] = [
     {
@@ -154,41 +153,6 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       description: 'Criar novo item',
     },
     {
-      pattern: /(?:qual a eficiência da máquina|status da máquina) (.+)/i,
-      action: (matches) => {
-        const machine = matches[1];
-        const responseText = `A máquina ${machine} está operando com 92% de eficiência e não possui alertas pendentes.`;
-        setLastCommand(responseText);
-        onCommand?.(`query:efficiency:${machine}`);
-      },
-      description: 'Consultar status de máquina',
-    },
-    {
-      pattern: /(?:quantos jobs|o que tem) em produção/i,
-      action: () => {
-        const responseText = `No momento temos 8 jobs em produção ativa.`;
-        setLastCommand(responseText);
-        onCommand?.('query:jobs_in_production');
-      },
-      description: 'Consultar jobs ativos',
-    },
-    {
-      pattern: /(?:ativar mapa de carga|ver carga)/i,
-      action: () => {
-        setLastCommand('Ativando visão de carga nominal no mapa.');
-        onCommand?.('heatmap:load');
-      },
-      description: 'Ativar mapa de carga',
-    },
-    {
-      pattern: /(?:ativar mapa térmico|ver temperatura)/i,
-      action: () => {
-        setLastCommand('Ativando visão de stress térmico no mapa.');
-        onCommand?.('heatmap:temp');
-      },
-      description: 'Ativar mapa térmico',
-    },
-    {
       pattern: /(?:ajuda|help|comandos)/i,
       action: () => {
         setShowFeedback(true);
@@ -213,13 +177,6 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
     }
   }, [isListening, showFeedback]);
 
-  useEffect(() => {
-    if (lastCommand && !isListening) {
-      const timer = setTimeout(() => speak(lastCommand), 500);
-      return () => clearTimeout(timer);
-    }
-  }, [lastCommand, isListening, speak]);
-
   if (!isSupported) return null;
 
   return (
@@ -238,7 +195,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
         ) : (
           <MicOff className="h-4 w-4" />
         )}
-
+        
         {isListening && (
           <motion.div
             className="absolute inset-0 rounded-md border-2 border-primary"
@@ -274,13 +231,13 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
                 <X className="h-4 w-4 text-muted-foreground" />
               </button>
             </div>
-
+            
             {transcript && (
               <p className="text-sm text-muted-foreground italic mb-2">
                 "{transcript}"
               </p>
             )}
-
+            
             {lastCommand && (
               <p className="text-sm text-chart-2">
                 {lastCommand}
@@ -302,7 +259,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       </AnimatePresence>
     </div>
   );
-});
+}
 
 // Voice Feedback (Text-to-Speech)
 export function useVoiceFeedback() {
@@ -337,7 +294,7 @@ export function VoiceFeedbackButton({ text }: { text: string }) {
     } else {
       speak(text);
       setIsSpeaking(true);
-
+      
       // Reset after speaking
       const duration = (text.length / 10) * 1000;
       setTimeout(() => setIsSpeaking(false), duration);
