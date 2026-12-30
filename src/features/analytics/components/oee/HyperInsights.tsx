@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Lightbulb, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useNavigate } from "react-router-dom";
 
 interface HyperInsight {
   id: string;
@@ -10,6 +11,7 @@ interface HyperInsight {
   description: string;
   impact: string;
   action: string;
+  actionTo: string;
   priority: 'high' | 'medium' | 'low';
 }
 
@@ -21,6 +23,7 @@ const INSIGHTS: HyperInsight[] = [
     description: 'Produtos de Metal gravados no Studio Laser Precision estão com OEE 12% superior à média. Sugerido priorizar Laser para lotes acima de 500 unidades.',
     impact: '+8.5% Produtividade',
     action: 'Ajustar Roteiro',
+    actionTo: '/pending',
     priority: 'high'
   },
   {
@@ -30,6 +33,7 @@ const INSIGHTS: HyperInsight[] = [
     description: 'Aumento de 2.1% no refugo em materiais Plásticos nas últimas 4 horas. Provável necessidade de limpeza do cabeçote ou ajuste de cura.',
     impact: '-15% Perdas',
     action: 'Checklist de Qualidade',
+    actionTo: '/oee',
     priority: 'high'
   },
   {
@@ -39,11 +43,13 @@ const INSIGHTS: HyperInsight[] = [
     description: 'O tempo de setup no Studio Serigrafia Têxtil aumentou 18min por lote devido à troca de tintas vinílicas. Considere agrupar ordens por cor.',
     impact: '+22min Disponibilidade/dia',
     action: 'Agrupar OPs',
+    actionTo: '/pending',
     priority: 'medium'
   }
 ];
 
 export function HyperInsights() {
+  const navigate = useNavigate();
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-2">
@@ -85,7 +91,11 @@ export function HyperInsights() {
               </p>
               <div className="flex items-center justify-between mt-auto pt-3 border-t border-primary/5">
                 <span className="text-[10px] font-bold uppercase text-muted-foreground">Action Needed</span>
-                <button className="flex items-center gap-1 text-[10px] font-black uppercase text-primary hover:gap-2 transition-all">
+                <button
+                  type="button"
+                  onClick={() => navigate(insight.actionTo)}
+                  className="flex items-center gap-1 text-[10px] font-black uppercase text-primary hover:gap-2 transition-all"
+                >
                   {insight.action}
                   <ArrowRight className="h-3 w-3" />
                 </button>
