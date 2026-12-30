@@ -1,107 +1,24 @@
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
-import { createClient } from "npm:@supabase/supabase-js"
-import { requireCronSecret } from "../_shared/cronAuth.ts"
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 
-
-import { getCorsHeaders } from "../_shared/cors.ts";
+const BUFFER_TARGET = 3
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: getCorsHeaders(req) })
+    return new Response('ok', { headers: corsHeaders })
   }
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
-    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    const supabaseClient = createClient(supabaseUrl, serviceRoleKey)
-
-    // Allow either a verified cron invocation (x-cron-secret, or Bearer equal
-    // to CRON_SECRET) OR an authenticated coordinator/manager/admin call. A
-    // missing Authorization header no longer implies "trusted cron" — that
-    // was bypassable by simply omitting the header.
-    // The cron check runs BEFORE the user-JWT branch: a cron bearer would
-    // fail auth.getUser() and 401 before requireCronSecret was reached.
-    const authHeader = req.headers.get('Authorization')
-    const bearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : ''
-    const cronSecret = Deno.env.get('CRON_SECRET') ?? ''
-    const isCronAttempt = req.headers.get('x-cron-secret') !== null || (cronSecret !== '' && bearer === cronSecret)
-    if (isCronAttempt) {
-      const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
-      if (unauthorized) return unauthorized
-    } else if (authHeader) {
-      const userClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
-        global: { headers: { Authorization: authHeader } },
-      })
-      const { data: { user } } = await userClient.auth.getUser()
-      if (!user) {
-        return new Response(JSON.stringify({ error: 'Não autorizado' }), {
-          status: 401,
-          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-        })
-      }
-      const { data: roleRows } = await supabaseClient
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', user.id)
-        .eq('is_active', true)
-      const roles = (roleRows ?? []).map((r: { role: string }) => r.role)
-      if (!roles.some((role) => ['coordinator', 'manager', 'admin'].includes(role))) {
-        return new Response(JSON.stringify({ error: 'Sem permissão' }), {
-          status: 403,
-          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-        })
-      }
-    } else {
-      // failClosed: this function mutates job statuses across the board;
-      // must not run unauthenticated on an unconfigured deployment.
-      const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
-      if (unauthorized) return unauthorized
-    }
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    )
 
     console.log('Starting auto-promotion check...')
-
-        // F-009: honor an optional techniqueId from the body. A per-technique
-        // call (BufferStatusWidget -> promoteForTechnique) must only touch that
-        // technique; an absent/empty body means "rebalance all techniques"
-        // (cron / global button). A present-but-invalid techniqueId or malformed
-        // JSON is a contract violation -> 400, never a silent global rebalance.
-        let requestedTechniqueId: string | undefined
-        const rawBody = await req.json().catch(() => null)
-        if (rawBody) {
-          if (typeof rawBody !== 'object' || Array.isArray(rawBody)) {
-            return new Response(JSON.stringify({ error: 'Body deve ser um objeto JSON' }), {
-              headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-              status: 400,
-            })
-          }
-          if ('techniqueId' in rawBody && (typeof rawBody.techniqueId !== 'string' || rawBody.techniqueId.trim() === '')) {
-            return new Response(JSON.stringify({ error: 'techniqueId invalido' }), {
-              headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-              status: 400,
-            })
-          }
-          requestedTechniqueId = typeof rawBody.techniqueId === 'string' ? rawBody.techniqueId.trim() : undefined
-        }
-
-    // Etapa 049: o alvo do buffer e um parametro de negocio (business_config.buffer_size),
-    // nao uma constante. Uma unica leitura por execucao; ausencia da linha mantem o
-    // comportamento anterior (3), senao a promocao pararia com a config incompleta.
-    const DEFAULT_BUFFER_TARGET = 3
-    let bufferTarget = DEFAULT_BUFFER_TARGET
-    const { data: bufferConfig, error: bufferConfigError } = await supabaseClient
-      .from('business_config')
-      .select('value')
-      .eq('key', 'buffer_size')
-      .maybeSingle()
-
-    if (bufferConfigError) {
-      console.error('Error reading business_config.buffer_size:', bufferConfigError)
-    } else {
-      const parsed = parseInt(String(bufferConfig?.value ?? ''), 10)
-      if (Number.isFinite(parsed) && parsed >= 1) {
-        bufferTarget = parsed
-      }
-    }
 
     // 1. Fetch all techniques
     const { data: techniques, error: techError } = await supabaseClient
@@ -110,20 +27,9 @@ serve(async (req) => {
 
     if (techError) throw techError
 
-        if (requestedTechniqueId && !(techniques || []).some((t: { id: string }) => t.id === requestedTechniqueId)) {
-          return new Response(JSON.stringify({ error: 'Technique nao encontrada' }), {
-            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-            status: 404,
-          })
-        }
-
     const results = []
 
-        const targetTechniques = (techniques || []).filter((t: { id: string }) =>
-          requestedTechniqueId ? t.id === requestedTechniqueId : true
-        )
-
-        for (const technique of targetTechniques) {
+    for (const technique of techniques) {
       // 2. Count current 'ready' jobs for this technique
       const { count: readyCount, error: countError } = await supabaseClient
         .from('jobs')
@@ -136,7 +42,7 @@ serve(async (req) => {
         continue
       }
 
-      const neededCount = Math.max(0, bufferTarget - (readyCount || 0))
+      const neededCount = Math.max(0, BUFFER_TARGET - (readyCount || 0))
 
       if (neededCount > 0) {
         // 3. Fetch 'queue' jobs to promote
@@ -172,15 +78,11 @@ serve(async (req) => {
           if (jobIds.length > 0) {
             const { error: updateError } = await supabaseClient
               .from('jobs')
-              .update({
+              .update({ 
                 status: 'ready',
                 updated_at: new Date().toISOString()
               })
               .in('id', jobIds)
-              // Guard: only promote jobs still in 'queue' — without this, a job
-              // that moved to 'production' between the fetch and this update would
-              // be silently regressed back to 'ready'.
-              .eq('status', 'queue')
 
             if (updateError) {
               console.error(`Error promoting jobs for ${technique.name}:`, updateError)
@@ -219,14 +121,14 @@ serve(async (req) => {
       promoted: results,
       stuckDetected: stuckJobs?.length || 0
     }), {
-      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,
     })
 
-  } catch (error: unknown) {
-    console.error('Unexpected error:', error instanceof Error ? error.message : String(error))
-    return new Response(JSON.stringify({ error: 'Internal server error' }), {
-      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+  } catch (error) {
+    console.error('Unexpected error:', error)
+    return new Response(JSON.stringify({ error: error.message }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 500,
     })
   }
