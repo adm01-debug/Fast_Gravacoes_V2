@@ -1,9 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useEffect } from 'react';
 import { showErrorToast, createAppError } from '@/lib/errorHandling';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
-import { useAuth, useRBAC } from '@/features/auth';
+import { useAuth } from '@/features/auth';
 
 const OPERATOR_MACHINES_CONTEXT = {
   fetch: { entity: 'operator_machines', operation: 'fetch' },
@@ -23,11 +24,6 @@ export function useOperatorMachines(operatorId?: string) {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
-  // A policy `Coordinators can manage operator machines` (ALL) exige
-  // app_private.has_role(uid, 'coordinator') no USING e no WITH CHECK. Gestor
-  // alcanca a rota /operators, entao a tela precisa esconder a acao.
-  const { isCoordinator } = useRBAC();
-  const canManageMachines = isCoordinator;
 
   const { data: assignments, isLoading } = useQuery({
     queryKey: ['operator-machines', operatorId],
@@ -91,19 +87,13 @@ export function useOperatorMachines(operatorId?: string) {
   const unassignMachine = useMutation({
     mutationFn: async ({ operatorId, machineId }: { operatorId: string; machineId: string }) => {
       try {
-        // DELETE barrado pela RLS volta 204 com 0 linhas, nao erro: sem o
-        // .select('id') a tela confirmaria uma desalocacao que nao houve.
-        const { data, error } = await supabase
+        const { error } = await supabase
           .from('operator_machines')
           .delete()
           .eq('operator_id', operatorId)
-          .eq('machine_id', machineId)
-          .select('id');
+          .eq('machine_id', machineId);
 
         if (error) throw error;
-        if (!data || data.length === 0) {
-          throw new Error('Nenhuma máquina foi removida. Verifique sua permissão (coordenador).');
-        }
       } catch (error) {
         const appError = createAppError(error, OPERATOR_MACHINES_CONTEXT.unassign);
         throw error;
@@ -127,7 +117,6 @@ export function useOperatorMachines(operatorId?: string) {
   return {
     assignments,
     isLoading,
-    canManageMachines,
     assignMachine,
     unassignMachine,
     getAssignedMachineIds,
