@@ -16,7 +16,7 @@ import { BINormalView } from '@/features/analytics/components/bi/BINormalView';
 import { BIComparisonView, ComparisonKPICard } from '@/features/analytics/components/bi/BIComparisonView';
 import { DrillDownDialog } from '@/features/analytics/components/bi/drilldown/DrillDownDialog';
 import { BIJob, BIMetrics as BIMetricsTyped } from '@/features/analytics/components/bi/types';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/use-toast';
 import { ClipboardList, Package, AlertTriangle, Target } from 'lucide-react';
 import { sanitizeCsvCell } from '@/lib/csvSafety';
 import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO, differenceInDays } from 'date-fns';
@@ -34,6 +34,7 @@ import { formatarNumero } from '@/lib/format';
 export default function BIDashboard() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>('30d');
   const [customRange, setCustomRange] = useState<DateRange>({ from: subDays(new Date(), 30), to: new Date() });
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
@@ -224,7 +225,7 @@ export default function BIDashboard() {
 
   const handleExport = useCallback(async (formatType: 'csv' | 'pdf') => {
     if (!drillDownJobs.length) {
-      toast.error('Nada para exportar', { description: 'A seleção atual não tem ordens.' });
+      toast({ title: 'Nada para exportar', description: 'A seleção atual não tem ordens.', variant: 'destructive' });
       return;
     }
 
@@ -270,8 +271,8 @@ export default function BIDashboard() {
       URL.revokeObjectURL(url);
     }
 
-    toast('Exportação concluída', { description: `${drillDownJobs.length} ordem(ns) em ${formatType.toUpperCase()}.` });
-  }, [drillDownJobs, drillDownTitle]);
+    toast({ title: 'Exportação concluída', description: `${drillDownJobs.length} ordem(ns) em ${formatType.toUpperCase()}.` });
+  }, [drillDownJobs, drillDownTitle, toast]);
 
   // Etapa 166: antes disso, falha de leitura caia no esqueleto de carregamento
   // para sempre — a tela parecia estar esperando dado que nunca chegaria.
