@@ -1,17 +1,13 @@
 import { useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { logger } from '@/lib/logger';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
+import { EmptyState } from '@/components/ui/empty-state';
 import { useOEE } from '@/features/production';
 import { useSchedulingData } from '@/features/jobs';
 import { useOperators } from '@/features/production';
 import { useOperatorMachines } from '@/features/production';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { BIStatCard } from '@/features/analytics/components/bi/BIStatCard';
 import { BILoadingSkeleton } from '@/features/analytics/components/bi/BILoadingSkeleton';
 import { BIPeriodFilters } from '@/features/analytics/components/bi/BIPeriodFilters';
 import { BIHeader } from '@/features/analytics/components/bi/BIHeader';
@@ -20,58 +16,16 @@ import { BINormalView } from '@/features/analytics/components/bi/BINormalView';
 import { DrillDownDialog } from '@/features/analytics/components/bi/drilldown/DrillDownDialog';
 import { BIJob, BIMetrics as BIMetricsTyped } from '@/features/analytics/components/bi/types';
 import { useToast } from '@/hooks/use-toast';
-import {
-  TrendingUp, AlertTriangle, Printer, CheckCircle, Clock, Target,
-  BarChart3, PieChart, LineChart, ArrowUp, ArrowDown, Minus,
-  Gauge, Activity, ArrowRight, Package, Layout
-} from 'lucide-react';
-import {
-  AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
-  LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, Legend
-} from '@/lib/recharts';
 import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { cn } from '@/lib/utils';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { DelaysAnalysis } from '@/features/analytics/components/bi/delays/DelaysAnalysis';
-import { LossesTable } from '@/features/analytics/components/bi/losses/LossesTable';
-import { AIInsights } from '@/features/analytics/components/bi/AIInsights';
 
-import { BIMetrics as BIMetricsLegacy, BIJob as BIJobLegacy } from '@/features/analytics/types';
 type PeriodFilter = '7d' | '30d' | '90d' | 'custom';
 interface DateRange { from: Date; to: Date; }
 
-import { CHART_COLORS, PIE_COLORS, STUDIO_MAP, STUDIO_LIST } from '@/constants/biConstants';
+import { PIE_COLORS, buildStudioOptions, getStudioTechniqueIds } from '@/constants/biConstants';
+import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
 
-function getComparisonDelta(current: number, previous: number) {
-  if (previous === 0) return { delta: 0, trend: 'neutral' as const };
-  const delta = ((current - previous) / previous) * 100;
-  return { delta: Math.abs(delta), trend: delta > 0 ? 'up' as const : delta < 0 ? 'down' as const : 'neutral' as const };
-}
 
-function ComparisonKPICard({ title, value1, value2, icon: Icon, format: formatFn = (v: number) => v.toLocaleString(), higherIsBetter = true }: { title: string; value1: number; value2: number; icon: React.ElementType; format?: (v: number) => string; higherIsBetter?: boolean }) {
-  const { delta, trend } = getComparisonDelta(value1, value2);
-  const isPositive = higherIsBetter ? trend === 'up' : trend === 'down';
-  return (
-    <Card className="card-interactive overflow-hidden group hover:shadow-glow-primary transition-all duration-300">
-      <CardContent className="pt-6">
-        <div className="flex items-start justify-between mb-4">
-          <p className="text-sm font-medium text-muted-foreground">{title}</p>
-          <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-all"><Icon className="h-5 w-5 text-primary" /></div>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          <div><p className="text-xs text-muted-foreground">Período 1</p><p className="text-2xl font-bold gradient-text">{formatFn(value1)}</p></div>
-          <div><p className="text-xs text-muted-foreground">Período 2</p><p className="text-2xl font-bold text-muted-foreground">{formatFn(value2)}</p></div>
-        </div>
-        <div className={cn("mt-4 flex items-center gap-2 text-sm font-medium", isPositive ? "text-success" : trend === 'neutral' ? "text-muted-foreground" : "text-primary")}>
-          {trend === 'up' ? <ArrowUp className="h-4 w-4" /> : trend === 'down' ? <ArrowDown className="h-4 w-4" /> : <Minus className="h-4 w-4" />}
-          <span>{delta.toFixed(1)}% {trend === 'up' ? 'maior' : trend === 'down' ? 'menor' : 'igual'}</span>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
 
 export default function BIDashboard() {
   const navigate = useNavigate();
@@ -83,7 +37,7 @@ export default function BIDashboard() {
   const [periodFilter2, setPeriodFilter2] = useState<PeriodFilter>('30d');
   const [customRange2, setCustomRange2] = useState<DateRange>({ from: subDays(new Date(), 60), to: subDays(new Date(), 31) });
   const [isCalendarOpen2, setIsCalendarOpen2] = useState(false);
-  const [viewMode, setViewMode] = useState<'futuristic' | 'classic'>('futuristic');
+  const [viewMode] = useState<'futuristic' | 'classic'>('futuristic');
   const [studioFilter, setStudioFilter] = useState<string>('all');
   const [collaboratorFilter, setCollaboratorFilter] = useState<string>('all');
   const [machineFilter, setMachineFilter] = useState<string>('all');
@@ -96,12 +50,15 @@ export default function BIDashboard() {
     return periodFilter === '7d' ? 7 : periodFilter === '90d' ? 90 : 30;
   }, [periodFilter, customRange]);
 
-  const { data: kpis, isLoading: kpisLoading } = useKPIs();
-  const { data: oeeData, isLoading: oeeLoading } = useOEE(periodDays);
-  const { jobs, machines, techniques, isLoading: schedulingLoading } = useSchedulingData();
+  const { data: kpis, isLoading: kpisLoading, error: kpisError } = useKPIs();
+  const { data: oeeData, isLoading: oeeLoading, error: oeeError } = useOEE(periodDays);
+  const { jobs, machines, techniques, isLoading: schedulingLoading, error: schedulingError } = useSchedulingData();
   const { data: operators } = useOperators();
   const { assignments } = useOperatorMachines();
   const isLoading = kpisLoading || oeeLoading || schedulingLoading;
+  // Etapa 167: falha de leitura caía no esqueleto de carregamento e nunca saía
+  // dele — a tela ficava "carregando" para sempre, sem dizer que o dado não veio.
+  const loadError = kpisError || oeeError || schedulingError;
 
   const dateRange = useMemo((): DateRange => {
     if (periodFilter === 'custom') return customRange;
@@ -136,12 +93,10 @@ export default function BIDashboard() {
     }
 
     if (studioFilter !== 'all') {
-      const studioMap: Record<string, string[]> = {
-        'Studio Alfa': ['laser-co2', 'laser-fiber'],
-        'Studio Beta': ['uv-print', 'sublimation'],
-        'Studio Gamma': ['pad-printing', 'silkscreen', 'embroidery']
-      };
-      const allowedTechniques = studioMap[studioFilter] || [];
+      // O segmento é o próprio id da técnica (`jobs.technique_id`), tirado do
+      // cadastro em `buildStudioOptions` — antes o de-para listava ids que não
+      // existiam em `public.techniques` e o filtro deixava a tela vazia.
+      const allowedTechniques = getStudioTechniqueIds(studioFilter, techniques);
       filteredJobs = filteredJobs.filter(j => j.technique_id && allowedTechniques.includes(j.technique_id));
     }
 
@@ -166,12 +121,12 @@ export default function BIDashboard() {
       const produced = dayJobs.reduce((sum, j) => sum + (j.produced_quantity ?? 0), 0);
       const lost = dayJobs.reduce((sum, j) => sum + (j.lost_pieces ?? 0), 0);
       dailyTrend.push({
-        date: format(date, 'dd/MM', { locale: ptBR }), 
+        date: format(date, 'dd/MM', { locale: ptBR }),
         fullDate: format(date, 'dd MMM', { locale: ptBR }),
-        jobs: dayJobs.length, 
-        produced, 
-        lost, 
-        efficiency: produced > 0 ? ((produced - lost) / produced * 100) : 0,
+        jobs: dayJobs.length,
+        produced,
+        lost,
+        efficiency: produced > 0 ? Math.max(0, (produced - lost) / produced * 100) : 0,
       });
     }
 
@@ -182,7 +137,7 @@ export default function BIDashboard() {
       return {
         id: tech.id, name: tech.short_name || tech.name, jobs: techJobs.length,
         produced: totalProduced, lost: totalLost, machines: machines.filter(m => m.technique_id === tech.id).length,
-        quality: totalProduced > 0 ? ((totalProduced - totalLost) / totalProduced * 100) : 100, color: tech.color,
+        quality: totalProduced > 0 ? Math.max(0, (totalProduced - totalLost) / totalProduced * 100) : 100, color: tech.color,
       };
     }).filter(t => t.jobs > 0).sort((a, b) => b.produced - a.produced);
 
@@ -213,14 +168,14 @@ export default function BIDashboard() {
       totalPieces: filteredJobs.reduce((sum, j) => sum + (j.quantity || 0), 0),
       completedPieces: periodCompletedPieces,
       lostPieces: periodLostPieces,
-      avgEfficiency: '95%',
-      lossImpact: periodLostPieces * 15,
       statusDistribution, 
       dailyTrend, 
       techniquePerformance,
       machineUtilization: machineUtilization.slice(0, 10),
       periodJobs: filteredJobs.length, 
-      periodJobsList: filteredJobs.map(j => ({ ...j, efficiency: '95%' } as BIJob)), 
+      // Rendimento calculado do que foi registrado na OS. O '95%' fixo que
+      // ficava aqui vazava para o CSV exportado (useBIExport) como se fosse medição.
+      periodJobsList: filteredJobs.map(j => ({ ...j, efficiency: jobEfficiencyLabel(j) } as BIJob)),
       periodCompletedJobs, 
       periodCompletedPieces,
       periodLostPieces, 
@@ -261,6 +216,25 @@ export default function BIDashboard() {
     // Basic export implementation
   };
 
+  const handleRefresh = useCallback(() => {
+    window.location.reload();
+  }, []);
+
+  if (loadError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os indicadores"
+            description="A leitura dos dados falhou, então os números de produção, OEE e receita nesta tela não representam a operação real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: 'Tentar novamente', onClick: handleRefresh }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
+
   if (isLoading || !biMetrics || !kpis || !oeeData) {
     return (
       <MainLayout>
@@ -295,7 +269,7 @@ export default function BIDashboard() {
           studioFilter={studioFilter} setStudioFilter={setStudioFilter}
           collaboratorFilter={collaboratorFilter} setCollaboratorFilter={setCollaboratorFilter}
           machineFilter={machineFilter} setMachineFilter={setMachineFilter}
-          studios={['Studio Alfa', 'Studio Beta', 'Studio Gamma']}
+          studios={buildStudioOptions(techniques)}
           collaborators={(operators || []).map((o) => ({ id: o.user_id, name: o.full_name || 'Sem nome' }))}
           machines={machines.map(m => ({ id: m.id, name: m.name }))}
         />
@@ -308,10 +282,10 @@ export default function BIDashboard() {
             isLoading={isLoading} 
           />
         ) : (
-          <BINormalView 
-            biMetrics={biMetrics} 
-            kpis={kpis} 
-            oeeData={oeeData} 
+          <BINormalView
+            biMetrics={biMetrics}
+            kpis={kpis}
+            oeeData={oeeData}
             getPeriodLabel={getPeriodLabel}
             onDrillDown={handleDrillDown}
           />
