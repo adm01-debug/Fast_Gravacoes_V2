@@ -16,6 +16,33 @@ servers:
   - url: https://uoujzvpecohinketylud.supabase.co
 security:
   - bearerAuth: []
+  /functions/v1/apply-signed-lot-status:
+    post:
+      summary: >-
+        A.17/AT28 — mudança de status de lote em massa **assinada** pelo usuário.
+        O servidor reconfere a senha no Auth (nunca confia no cliente) e aplica a
+        transição na RPC `apply_signed_lot_status_bulk`, que valida papel ativo,
+        transição permitida e grava a auditoria na mesma transação.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password, reason, new_status, lot_ids]
+              properties:
+                password: { type: string, minLength: 1, description: 'senha do próprio usuário (reconferida no Auth)' }
+                reason: { type: string, minLength: 5, maxLength: 2000, description: 'motivo da alteração, exigido para auditoria' }
+                new_status: { type: string, enum: [consumed, quarantine, blocked, active, expired] }
+                lot_ids: { type: array, minItems: 1, maxItems: 500, items: { type: string, format: uuid } }
+      responses:
+        '200': { description: '{ applied_ids, aborted_ids, security_event_id }' }
+        '400': { description: 'Schema inválido, ou conta sem e-mail (SEM_EMAIL)' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '405': { description: 'Método diferente de POST (METODO_INVALIDO)' }
+        '500': { description: 'Config ausente (CONFIG_AUSENTE) ou RPC falhou (OPERACAO_FALHOU)' }
+
   /functions/v1/eventos-inbox:
     post:
       summary: >-
@@ -481,6 +508,32 @@ paths:
                       Chaves hoje: database:read, storage:list, auth:session,
                       queue:tpm_notifications (backlog > 500 = warn) e
                       config:secrets (secret crítico ausente = fail, sem expor valores).
+  /functions/v1/delete-user-account:
+    post:
+      summary: >-
+        Elimina??o de dados pessoais (LGPD A.17.42). Exige admin em AAL2.
+        Chama a RPC `anonymize_user` com o JWT do chamador (port?es da RPC
+        continuam valendo) e depois, com service_role, troca o e-mail de login
+        por endere?o `.invalid`, zera `user_metadata` e bane a conta por 100 anos.
+        Nunca apaga a linha de `auth.users`: o hist?rico de produ??o aponta para
+        o id com ON DELETE CASCADE e a rastreabilidade ? obriga??o legal (LGPD art. 16).
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string, format: uuid }
+      responses:
+        '200': { description: '{ success, userId, vinculosDesativados, emailNoAuthAnonimizado, contaBanida }' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: 'PAPEL_INSUFICIENTE ou AAL2_NECESSARIO' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '502': { description: 'Perfil anonimizado mas Auth n?o neutralizado (AUTH_ALVO_INEXISTENTE / FALHA_AUTH)' }
   /functions/v1/health-monitor:
     post:
       summary: Monitor agendado de saúde (pg_cron)
