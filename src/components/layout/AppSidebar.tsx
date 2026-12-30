@@ -127,7 +127,7 @@ export function AppSidebar() {
         <div className="print-hidden fixed top-0 left-0 right-0 h-14 z-[45] bg-sidebar/80 backdrop-blur-md border-b border-sidebar-border flex items-center px-4 justify-between md:hidden">
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             onClick={() => setMobileOpen(true)}
             aria-label="Abrir menu de navegação"
             className="text-sidebar-foreground"
@@ -174,7 +174,7 @@ export function AppSidebar() {
                 >
                   <Button
                     variant="ghost"
-                    size="icon-sm"
+                    size="icon"
                     aria-label={t('common.back', 'Voltar')}
                     onClick={() => {
                       SoundFeedback.navBack();
@@ -189,7 +189,7 @@ export function AppSidebar() {
                       }
                       confirmIfDirty(goBack);
                     }}
-                    className="rounded-lg bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all"
+                    className="h-8 w-8 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </Button>
@@ -208,7 +208,7 @@ export function AppSidebar() {
 
 
           {!isMobile && !isTablet && (
-            <Button variant="ghost" size="icon-sm" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} aria-expanded={!collapsed} aria-controls="main-navigation" className="text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-muted">
+            <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} className="h-8 w-8 text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-muted">
               {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
             </Button>
           )}
@@ -332,7 +332,7 @@ export function AppSidebar() {
           {compacto ? (
             <Tooltip delayDuration={0}>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon-sm" aria-label={t('common.logout')} onClick={handleSignOut} className="w-full mt-4 flex items-center justify-center text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all">
+                <Button variant="ghost" size="icon" aria-label={t('common.logout')} onClick={handleSignOut} className="w-full mt-4 h-10 flex items-center justify-center text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all">
                   <LogOut className="h-4 w-4" />
                 </Button>
               </TooltipTrigger>

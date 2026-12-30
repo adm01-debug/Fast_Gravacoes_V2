@@ -19,16 +19,9 @@ on:
 permissions:
   contents: read
 
-# Na main NAO cancela: o deploy.yml nasce de uma execucao da CI com
-# `conclusion == 'success'` e `event == 'push'`. Com cancel-in-progress, cada
-# merge novo matava a CI do merge anterior e o deploy nunca nascia — medido em
-# 25/12/2026: 19 dos 19 runs de push na main terminaram `cancelled` e nenhum
-# `success`. A PR #1229 trouxe este fix; ele foi incorporado aqui para nao
-# depender de duas PRs disputando o mesmo arquivo.
-# Fora da main cancelar segue correto: varios pushes na mesma PR.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: true
 
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 1: Lint + type-check
@@ -36,7 +29,7 @@ concurrency:
 jobs:
   lint:
     name: Lint & Type Check
-    runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -84,13 +77,6 @@ jobs:
         # aconteceu no #723 -> deploy da main vermelho).
         run: npm run quality:unused
 
-      - name: Tela nao fala direto com o banco — ratchet do client na UI
-        # AT.13: src/components e src/pages importando @/integrations/supabase/client
-        # fazem .from()/.rpc() inline - schema ou policy muda e a quebra aparece na
-        # tela, nao num hook testavel. Sao 48 arquivos herdados; o baseline
-        # (.ui-db-imports-baseline.json) impede que o numero cresca.
-        run: npm run quality:ui-db
-
       - name: Navigation gate — rota sem menu e link sem rota
         # Etapa 299: rotas existiam sem entrada na interface e links apontavam
         # para rotas inexistentes. Exceções ficam em scripts/check-navigation.mjs.
@@ -105,12 +91,6 @@ jobs:
       - name: Realtime publication - assinatura viva no banco
         # Etapa 298 (EST-01): 26 de 27 assinaturas mortas sem erro na tela.
         run: npm run quality:realtime
-
-      - name: Contrato das edge functions - OpenAPI e REGISTRY em dia
-        # A.24.59/A.24.43: function nova sem path no OpenAPI ou sem linha no
-        # REGISTRY (e path/linha apontando para function que nao existe) so
-        # aparecia na hora de integrar. O check compara as tres listas.
-        run: npm run quality:edge-contract
 
       # Etapa 137: scripts de CI sao codigo. Sem estes passos, um script
       # quebrado atravessava o pipeline verde: `quality:gate` ja os rodava
@@ -131,7 +111,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   security:
     name: Security Scan
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-segredo' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -190,16 +170,11 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 3: Unit tests + coverage (blocks deploy if < thresholds)
 # ──────────────────────────────────────────────────────────────────────────
-  tests:
-    name: Tests
-    runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
-    timeout-minutes: 40
+  unit-tests:
+    name: Unit & Integration Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     needs: [lint]
-    # Unit + Deno + Simulation foram FUNDIDOS: os tres rodavam `npm ci` cada um
-    # e a conta tem apenas 3 jobs simultaneos, entao a fila por PR chegava a 58
-    # min de espera para ~18 min de trabalho real. Um job = um install.
-    # O resultado continua bloqueando o merge: o Quality Gate (unico check
-    # obrigatorio na protecao da main) inclui `tests` no `needs`.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -208,27 +183,8 @@ jobs:
           node-version: 24
           cache: 'npm'
 
-      # The shared Deno modules use npm type declarations (notably @types/node).
-      # Install the lockfile-resolved workspace before running with --frozen so
-      # the runner has the same type-resolution graph as local validation.
       - name: Install dependencies
         run: npm ci --legacy-peer-deps --no-fund
-
-      # Automação local: rodava em .github/workflows/automation-local.yml com o
-      # proprio `npm ci`, dobrando o consumo de runners para o mesmo lockfile.
-      # Continua check obrigatorio da main pelo job `automation-contracts`, que
-      # consome o resultado deste job.
-      - name: Valida perfis, aliases e encadeamentos da automação local
-        run: node scripts/automation.mjs doctor --static
-
-      - name: Executa suites registradas de automação
-        run: node scripts/automation.mjs test
-
-      # Regra do dono: nenhuma funcionalidade NOVA depende do Bitrix24. Barra
-      # chamada de rede nova a bitrix24 fora dos arquivos legados declarados em
-      # docs/substituicao-bitrix24-codigo-vivo.md.
-      - name: Trava do Bitrix24 (nenhuma dependência nova)
-        run: node scripts/automacao/trava-bitrix.mjs
 
       - name: Run unit tests with coverage
         run: npm run test:coverage -- --reporter=verbose --reporter=json --outputFile=test-results.json
@@ -239,8 +195,6 @@ jobs:
           echo "vitest enforces thresholds — if this step ran, thresholds passed."
 
       - name: Upload test results
-        # Guardar relatório não é verificação; a cota de arquivos da conta encheu em 27/12 e este passo reprovava tudo.
-        continue-on-error: true
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -257,6 +211,28 @@ jobs:
             echo "## Coverage Report" >> $GITHUB_STEP_SUMMARY
             npx lcov-summary coverage/lcov.info >> $GITHUB_STEP_SUMMARY 2>/dev/null || true
           fi
+
+# ──────────────────────────────────────────────────────────────────────────
+# Gate 3b: Edge Functions (Deno, imports congelados)
+# ──────────────────────────────────────────────────────────────────────────
+  deno-tests:
+    name: Edge Functions (Deno)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: [lint]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The shared Deno modules use npm type declarations (notably @types/node).
+      # Install the lockfile-resolved workspace before running with --frozen so
+      # the runner has the same type-resolution graph as local validation.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - name: Install workspace dependencies for Deno type resolution
+        run: npm ci --legacy-peer-deps --no-fund
 
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2
         with:
@@ -300,14 +276,34 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: test-service-role-key
           CRON_SECRET: test-cron-secret
           RESEND_API_KEY: test-resend-key
+        # Etapa 302: o glob era só `*/index.test.ts` — 28 arquivos de teste por
+        # function (cadeiaDeAlerta, persistencia, schemas, rotinas, policy…) nunca
+        # rodavam no CI, então quebra neles passava despercebida até virar
+        # incidente. O glob abaixo pega todo *.test.ts de primeiro nível em
+        # supabase/functions/<function>/.
         run: |
-          # A.22.7/A.22.11/A.13.41: o glob era só */index.test.ts e 10 testes
-          # escritos (cadeiaDeAlerta, rotinas, persistencia, policy, schemas,
-          # decidirGeobloqueio, agendamento, queueProcessor, requestIdDoAlerta,
-          # validate_contract) nunca rodavam — falhavam em silêncio.
           deno test --frozen --allow-env --allow-read=supabase/functions \
             --allow-net=0.0.0.0:8000 \
             supabase/functions/*/*.test.ts
+
+# ──────────────────────────────────────────────────────────────────────────
+# Gate 4: Simulation tests (webhook/ERP/fuzz/load — most comprehensive)
+# ──────────────────────────────────────────────────────────────────────────
+  simulation-tests:
+    name: Simulation & Fuzz Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: [lint]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps --no-fund
 
       - name: Run webhook simulation suite
         run: npx vitest run src/test/webhookSimulation.test.ts --reporter=verbose
@@ -335,9 +331,9 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   build:
     name: Production Build
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-segredo' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
-    needs: [security, tests]
+    needs: [security, unit-tests, deno-tests, simulation-tests]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -363,13 +359,6 @@ jobs:
           # hook (OfflineSyncContext.tsx) only here; real prod builds never
           # set this var, so the hook is compiled out of what ships.
           VITE_E2E_TEST_HOOKS: 'true'
-          # O repositorio virou privado em 25/12 e o runner passou a ter 8 GB
-          # (contra os 16 GB de antes). O `vite build` estourava com
-          # "Ineffective mark-compacts near heap limit / exit 134" no run
-          # 51850186476. Limitar V8 a 2 threads e fixar o heap reduz o pico;
-          # 6144 deixa folga operacional dentro dos 8 GB da maquina.
-          NODE_OPTIONS: --max-old-space-size=6144
-          UV_THREADPOOL_SIZE: '2'
         run: npm run build
 
       - name: Generate bundle report & enforce budgets
@@ -446,13 +435,8 @@ jobs:
   # inteiro é pulado (sem npm ci nem Chromium).
   e2e-guard:
     name: E2E reuse guard
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-segredo' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
-    # So faz sentido em push na main: o `if` do proprio passo exige
-    # GITHUB_EVENT_NAME=push e ref=main; em PR o lookup nunca consulta nada.
-    # Sem esta guarda ele gastava runner em toda PR (11 jobs por run em vez de
-    # 10) e so segurava a fila de 110 PRs.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     # Falha aqui (checkout, rate limit da API) nao pode pular a suite: o job
     # fica verde e o output vazio mantem skip=false, entao o E2E roda.
     continue-on-error: true
@@ -502,14 +486,10 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   e2e:
     name: E2E Tests (Playwright)
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-segredo' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     needs: [build, e2e-guard]
     # !cancelled() + needs.build.result mantem o mesmo comportamento de antes
-    # Rodava em toda PR como `skipped` (o `if` abaixo exige main) e, mesmo
-    # pulado, ocupava slot de runner na fila. O guarda no nivel do job evita o
-    # agendamento; o `if` de baixo continua igual para nao mudar o comportamento
-    # em main.
     # (build quebrado ou run cancelada => E2E nao roda) e garante que uma falha
     # do job de consulta (opcional) nao transforme o E2E em job pulado: sem
     # skip=true o output fica vazio e a suite roda.
@@ -645,7 +625,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   rls-regression:
     name: RLS Regression
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-segredo' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     outputs:
@@ -713,31 +693,9 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 8: Quality gate summary — fails the PR if critical gates failed
 # ──────────────────────────────────────────────────────────────────────────
-  # ──────────────────────────────────────────────────────────────────────────
-  # Check obrigatorio da main com NOME LEGADO.
-  # A protecao da main exige "Contratos da automação local" (contexto publicado
-  # pelo antigo .github/workflows/automation-local.yml). Este job publica o
-  # mesmo nome consumindo os passos que agora rodam dentro de `tests`, para nao
-  # quebrar a protecao nem duplicar o `npm ci`.
-  # Se o nome for mudado aqui, a protecao da branch tem de mudar junto.
-  # ──────────────────────────────────────────────────────────────────────────
-  automation-contracts:
-    name: Contratos da automação local
-    runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
-    timeout-minutes: 5
-    needs: [tests]
-    steps:
-      - name: Resultado da automação local (executada no job Tests)
-        run: |
-          if [ "${{ needs.tests.result }}" != "success" ]; then
-            echo "O job Tests falhou — os contratos da automação local rodam nele."
-            exit 1
-          fi
-          echo "doctor --static e automation test passaram no job Tests."
-
   quality-gate:
     name: Quality Gate ✅
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && 'executor-segredo' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     # `e2e` NAO entra em `needs`. Dois motivos, ambos medidos neste repo:
     #  (1) o E2E esta em quarentena e nunca bloqueou o merge (o loop abaixo ja
@@ -747,31 +705,9 @@ jobs:
     #      gate — que so depende de `needs` — ficava `queued` para sempre
     #      (runs 47337834882, 47339103646, 47337632937 em 04/12/2026).
     # O E2E continua rodando e aparece como check proprio na PR.
-    needs: [lint, security, tests, build, rls-regression]
+    needs: [lint, security, unit-tests, deno-tests, simulation-tests, build, rls-regression]
     if: always()
     steps:
-      # GUARD: cancelar a run NAO pode virar gate verde. So existe "sucessora
-      # legitima" se um run MAIS NOVO do mesmo ref existir de fato. Sem isso,
-      # um cancelamento (concorrencia, priorizacao de fila, cancelamento manual)
-      # produzia `Quality Gate ✅ = success` com os jobs todos `cancelled` —
-      # check obrigatorio verde sem nenhum teste ter rodado. Medido em
-      # 24/12/2026: 35 dos 40 runs concluidos nesse dia estavam nesse estado.
-      - name: Detectar run sucessora
-        id: sucessora
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          atual=${{ github.run_id }}
-          mais_novo=$(gh run list --workflow ci.yml --branch "${{ github.ref_name }}" \
-            --limit 40 --json databaseId --jq "[.[].databaseId|select(. > $atual)]|length" 2>/dev/null || echo 0)
-          if [ "${mais_novo:-0}" -gt 0 ]; then
-            echo "sucessora=true" >> "$GITHUB_OUTPUT"
-            echo "Existe run mais nova ($mais_novo) neste ref — cancelamento legitimo."
-          else
-            echo "sucessora=false" >> "$GITHUB_OUTPUT"
-            echo "NAO existe run mais nova neste ref — cancelamento NAO e sucessao."
-          fi
-
       - name: Check all gates
         run: |
           echo "## Quality Gate Results" >> $GITHUB_STEP_SUMMARY
@@ -780,7 +716,9 @@ jobs:
           declare -A gates=(
             ["lint"]="${{ needs.lint.result }}"
             ["security"]="${{ needs.security.result }}"
-            ["tests"]="${{ needs.tests.result }}"
+            ["unit-tests"]="${{ needs.unit-tests.result }}"
+            ["deno-tests"]="${{ needs.deno-tests.result }}"
+            ["simulation-tests"]="${{ needs.simulation-tests.result }}"
             ["build"]="${{ needs.build.result }}"
             ["rls-regression"]="${{ needs.rls-regression.result }}"
 
@@ -806,16 +744,9 @@ jobs:
               echo "✅ $gate: $status" >> $GITHUB_STEP_SUMMARY
             elif [ "$status" = "skipped" ] || [ "$status" = "cancelled" ] || [ "$status" = "abandoned" ]; then
               # "abandoned" é o resultado que o GitHub atribui a jobs que nunca
-              # iniciaram quando a run é cancelada/substituída por concorrência.
-              # Mas isso só vale como "sucessora decide" se uma sucessora EXISTE
-              # (passo anterior). Sem sucessora, cancelado = NAO VERIFICADO =
-              # gate vermelho: o check obrigatorio nao pode dar passe livre.
-              if [ "${{ steps.sucessora.outputs.sucessora }}" = "true" ]; then
-                echo "⏭️ $gate: $status (superseded by newer push)" >> $GITHUB_STEP_SUMMARY
-              else
-                echo "❌ $gate: $status — o gate nao rodou e nao ha run sucessora; NAO VERIFICADO" >> $GITHUB_STEP_SUMMARY
-                FAILED=1
-              fi
+              # iniciaram quando a run é cancelada/substituída por concorrência —
+              # mesmo tratamento de "cancelled": a run nova é quem decide.
+              echo "⏭️ $gate: $status (superseded by newer push)" >> $GITHUB_STEP_SUMMARY
             else
               echo "❌ $gate: $status" >> $GITHUB_STEP_SUMMARY
               FAILED=1

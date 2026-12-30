@@ -1,5 +1,3 @@
-// Só cron: chamada servidor a servidor (pg_cron, com o CRON_SECRET). Não há
-// navegador, logo não há preflight nem cabeçalho CORS a devolver.
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
