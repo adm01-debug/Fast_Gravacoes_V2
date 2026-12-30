@@ -1,18 +1,19 @@
 import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 import { KeyRound } from 'lucide-react';
 
 export function useRealtimeResetRequests() {
   const { isCoordinator, isManager, user } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     // Only subscribe for coordinators and managers
     if (!isCoordinator && !isManager) return;
     if (!user) return;
 
-    if (import.meta.env.DEV) console.log('[Realtime] Setting up password reset requests subscription');
 
     const channel = supabase
       .channel('password-reset-notifications')
@@ -24,8 +25,7 @@ export function useRealtimeResetRequests() {
           table: 'password_reset_requests',
         },
         (payload) => {
-          if (import.meta.env.DEV) console.log('[Realtime] New password reset request:', payload);
-          
+
           const newRequest = payload.new as {
             user_email: string;
             requested_by_name: string | null;
@@ -42,20 +42,17 @@ export function useRealtimeResetRequests() {
               action: {
                 label: 'Ver',
                 onClick: () => {
-                  window.location.href = '/settings?tab=users';
+                  navigate('/settings?tab=users');
                 },
               },
             }
           );
         }
       )
-      .subscribe((status) => {
-        if (import.meta.env.DEV) console.log('[Realtime] Subscription status:', status);
-      });
+      .subscribe();
 
     return () => {
-      if (import.meta.env.DEV) console.log('[Realtime] Cleaning up password reset requests subscription');
       supabase.removeChannel(channel);
     };
-  }, [isCoordinator, isManager, user]);
+  }, [isCoordinator, isManager, user, navigate]);
 }
