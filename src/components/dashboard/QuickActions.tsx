@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/features/auth';
 import type { AppRole } from '@/features/auth';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 
 // `roles` espelha o allowedRoles da rota em AppRoutes: sem isso o operador via
 // tres atalhos que caem em "acesso negado". `admin` passa por cima de tudo,
@@ -16,7 +17,7 @@ const actions: Array<{
   primary: boolean;
   roles: AppRole[];
 }> = [
-  { icon: Plus, label: 'Novo Job', href: '/new-job', primary: true, roles: ['coordinator', 'manager'] },
+  { icon: Plus, label: 'Novo Job', href: ROUTE_PATHS.newJob, primary: true, roles: ['coordinator', 'manager'] },
   { icon: Calendar, label: 'Calendário', href: '/calendar/daily', primary: false, roles: ['coordinator', 'manager'] },
   { icon: LayoutGrid, label: 'Kanban', href: '/kanban', primary: false, roles: ['coordinator', 'manager', 'operator'] },
   { icon: BarChart3, label: 'KPIs', href: '/kpis', primary: false, roles: ['coordinator', 'manager'] },
@@ -53,7 +54,9 @@ export function QuickActions() {
                 action.primary && "gradient-primary border-0 text-primary-foreground hover:opacity-90 animate-glow-pulse"
               )}
             >
-              <Link to={action.href}>
+              {/* A.18.140: o atalho repete o rotulo do item da sidebar; o nome
+                  acessivel diz que e atalho, senao dois links "Kanban" aparecem. */}
+              <Link to={action.href} aria-label={`Ir para ${action.label}`}>
                 <Icon className="w-5 h-5 transition-transform group-hover:scale-110" />
                 <span className="text-xs font-medium">{action.label}</span>
               </Link>
