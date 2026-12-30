@@ -1,28 +1,29 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { 
-  BrainCircuit, ArrowRight, Zap, AlertTriangle, 
+import { cn } from '@/lib/utils';
+import {
+  BrainCircuit, ArrowRight, Zap, AlertTriangle,
   CheckCircle2, Sparkles, ChevronRight, Bell, Settings,
-  Clock, Info, LayoutList, Split
+  Clock, Info, LayoutList, Split, TrendingUp, ShieldCheck
 } from 'lucide-react';
-import { 
+import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
   DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
-import { 
-  Sheet, SheetContent, SheetHeader, SheetTitle, 
-  SheetDescription, SheetFooter, SheetTrigger 
+import {
+  Sheet, SheetContent, SheetHeader, SheetTitle,
+  SheetDescription, SheetFooter, SheetTrigger
 } from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
-import { useSmartSequencing, SequencingSuggestion } from '@/hooks/useSmartSequencing';
-import { useLoadBalancing, LoadBalancingSuggestion } from '@/hooks/useLoadBalancing';
-import { useBottleneckPrediction } from '@/hooks/useBottleneckPrediction';
+import { useSmartSequencing, SequencingSuggestion } from '@/features/jobs';
+import { useLoadBalancing, useBottleneckPrediction, LoadBalancingSuggestion } from '@/features/analytics';
+
 import { motion, AnimatePresence } from 'framer-motion';
 
 export function KanbanAIAdvisor() {
@@ -30,6 +31,20 @@ export function KanbanAIAdvisor() {
   const { suggestions: balancingSuggestions } = useLoadBalancing();
   const { alerts: bottleneckAlerts } = useBottleneckPrediction();
   
+  const [healthScore, setHealthScore] = useState(100);
+
+  useEffect(() => {
+    // Cálculo dinâmico da saúde do planejamento
+    let score = 100;
+    if (bottleneckAlerts.some(a => a.severity === 'critical')) score -= 30;
+    else if (bottleneckAlerts.some(a => a.severity === 'warning')) score -= 15;
+    
+    if (balancingSuggestions.length > 5) score -= 10;
+    if (totalSavings > 120) score -= 5; // Indica que há muito setup a otimizar
+    
+    setHealthScore(Math.max(0, score));
+  }, [bottleneckAlerts, balancingSuggestions, totalSavings]);
+
   const [showSettings, setShowSettings] = useState(false);
   const [selectedAdviceType, setSelectedAdviceType] = useState<'setup' | 'load' | 'bottleneck' | null>(null);
 
@@ -42,8 +57,8 @@ export function KanbanAIAdvisor() {
           bottleneckHigh: parsed.bottleneckHigh || 480,
           bottleneckMedium: parsed.bottleneckRiskMinutes || 300,
         };
-      } catch (e) {
-        console.error('Error loading thresholds', e);
+      } catch {
+        // Configuração corrompida no localStorage: usa os valores padrão abaixo.
       }
     }
     return {
@@ -57,34 +72,53 @@ export function KanbanAIAdvisor() {
   if (totalInsights === 0) return null;
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       className="space-y-3"
     >
       <div className="flex items-center justify-between px-1">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-            <BrainCircuit className="h-4 w-4" />
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
+              <BrainCircuit className="h-4 w-4" />
+            </div>
+            <h2 className="text-sm font-semibold flex items-center gap-2">
+              IA Strategist Advisor
+              <Badge variant="secondary" className="text-[10px] h-4 px-1.5 bg-primary/5 text-primary border-primary/20">
+                {totalInsights} Insights
+              </Badge>
+            </h2>
           </div>
-          <h2 className="text-sm font-semibold flex items-center gap-2">
-            IA Strategist Advisor
-            <Badge variant="secondary" className="text-[10px] h-4 px-1.5 bg-primary/5 text-primary border-primary/20">
-              {totalInsights} Insights
-            </Badge>
-          </h2>
+          
+          <Separator orientation="vertical" className="h-4 bg-border/50" />
+          
+          <div className="flex items-center gap-2">
+            <TrendingUp className={cn(
+              "h-3.5 w-3.5",
+              healthScore > 80 ? "text-success" : healthScore > 50 ? "text-warning" : "text-red-400"
+            )} />
+            <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+              Planejamento: <span className={cn(
+                healthScore > 80 ? "text-success" : healthScore > 50 ? "text-warning" : "text-red-400"
+              )}>{healthScore}/100</span>
+            </span>
+          </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button 
-            variant="ghost" 
-            size="icon" 
+          <Button
+            variant="ghost"
+            size="icon"
             className="h-8 w-8 text-muted-foreground hover:text-primary"
             onClick={() => setShowSettings(true)}
           >
             <Settings className="h-4 w-4" />
           </Button>
-          <div className="p-1.5 rounded-lg bg-background border border-border/50 text-muted-foreground">
+          <div className="p-1.5 rounded-lg bg-background border border-border/50 text-muted-foreground relative">
             <Bell className="h-4 w-4" />
+            {totalInsights > 0 && (
+              <span className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full motion-safe:animate-pulse" />
+            )}
           </div>
         </div>
       </div>
@@ -97,7 +131,7 @@ export function KanbanAIAdvisor() {
             title="Otimização de Setup"
             description={`Economize até ${totalSavings}min agrupando por cor.`}
             actionLabel="Otimizar Sequência"
-            color="text-amber-400"
+            color="text-warning"
             badge={`${sequenceSuggestions.length} Máquinas`}
             onClick={() => setSelectedAdviceType('setup')}
           />
@@ -134,7 +168,7 @@ export function KanbanAIAdvisor() {
         <SheetContent className="sm:max-w-md md:max-w-lg bg-card/95 backdrop-blur-md border-primary/20 p-0 flex flex-col">
           <SheetHeader className="p-6 pb-2">
             <SheetTitle className="flex items-center gap-2 text-xl">
-              {selectedAdviceType === 'setup' && <><Zap className="h-5 w-5 text-amber-400" /> Detalhes de Sequenciamento</>}
+              {selectedAdviceType === 'setup' && <><Zap className="h-5 w-5 text-warning" /> Detalhes de Sequenciamento</>}
               {selectedAdviceType === 'load' && <><ArrowRight className="h-5 w-5 text-blue-400" /> Detalhes de Balanceamento</>}
               {selectedAdviceType === 'bottleneck' && <><AlertTriangle className="h-5 w-5 text-red-400" /> Alertas de Gargalo</>}
             </SheetTitle>
@@ -159,11 +193,11 @@ export function KanbanAIAdvisor() {
                       </h4>
                       <p className="text-[10px] text-muted-foreground">OS Sugeridas: {s.optimizedSequence.length} jobs</p>
                     </div>
-                    <Badge variant="secondary" className="bg-amber-400/10 text-amber-400 border-amber-400/20 gap-1 text-[10px]">
+                    <Badge variant="secondary" className="bg-warning/10 text-warning border-warning/20 gap-1 text-[10px]">
                       <Clock className="h-3 w-3" /> -{s.estimatedSavings}min setup
                     </Badge>
                   </div>
-                  
+
                   <div className="space-y-2">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
                       <LayoutList className="h-3 w-3" /> Grupos de Setup (Cores)
@@ -171,8 +205,8 @@ export function KanbanAIAdvisor() {
                     <div className="flex flex-wrap gap-2">
                       {s.colorGroups.map((g, gIdx) => (
                         <div key={gIdx} className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-background border border-border/50">
-                          <div 
-                            className="w-2 h-2 rounded-full border border-white/20" 
+                          <div
+                            className="w-2 h-2 rounded-full border border-white/20"
                             style={{ backgroundColor: g.color === 'sem-cor' ? '#888' : g.color }}
                           />
                           <span className="text-[10px] font-medium">{g.jobCount} jobs</span>
@@ -245,13 +279,13 @@ export function KanbanAIAdvisor() {
                     <h4 className="font-bold text-sm text-red-400 flex items-center gap-2">
                       <AlertTriangle className="h-4 w-4" /> Alerta de Gargalo
                     </h4>
-                    <Badge variant="destructive" className="text-[10px] uppercase font-black px-1.5 animate-pulse">
+                    <Badge variant="destructive" className="text-[11px] uppercase font-black px-1.5 motion-safe:animate-pulse">
                       Crítico
                     </Badge>
                   </div>
-                  
+
                   <div className="space-y-2">
-                    <p className="text-xs font-bold">{a.machineName}</p>
+                    <p className="text-xs font-bold">{a.techniqueName}</p>
                     <p className="text-[11px] leading-relaxed text-muted-foreground">
                       {a.message}
                     </p>
@@ -293,11 +327,11 @@ export function KanbanAIAdvisor() {
             <div className="space-y-2">
               <Label htmlFor="high">Risco Alto (Gargalo Crítico)</Label>
               <div className="flex items-center gap-2">
-                <Input 
-                  id="high" 
-                  type="number" 
-                  value={thresholds.bottleneckHigh} 
-                  onChange={(e) => setThresholds(prev => ({ ...prev, bottleneckHigh: parseInt(e.target.value) }))}
+                <Input
+                  id="high"
+                  type="number"
+                  value={thresholds.bottleneckHigh}
+                  onChange={(e) => setThresholds(prev => ({ ...prev, bottleneckHigh: parseInt(e.target.value, 10) }))}
                 />
                 <span className="text-xs text-muted-foreground font-mono w-16">minutos</span>
               </div>
@@ -306,11 +340,11 @@ export function KanbanAIAdvisor() {
             <div className="space-y-2">
               <Label htmlFor="medium">Risco Médio (Atenção)</Label>
               <div className="flex items-center gap-2">
-                <Input 
-                  id="medium" 
-                  type="number" 
-                  value={thresholds.bottleneckMedium} 
-                  onChange={(e) => setThresholds(prev => ({ ...prev, bottleneckMedium: parseInt(e.target.value) }))}
+                <Input
+                  id="medium"
+                  type="number"
+                  value={thresholds.bottleneckMedium}
+                  onChange={(e) => setThresholds(prev => ({ ...prev, bottleneckMedium: parseInt(e.target.value, 10) }))}
                 />
                 <span className="text-xs text-muted-foreground font-mono w-16">minutos</span>
               </div>
@@ -326,7 +360,7 @@ export function KanbanAIAdvisor() {
               }));
               toast.success("Configurações de alerta salvas!");
               setShowSettings(false);
-              window.location.reload(); 
+              window.location.reload();
             }}>Salvar Configurações</Button>
           </DialogFooter>
         </DialogContent>
@@ -335,27 +369,27 @@ export function KanbanAIAdvisor() {
   );
 }
 
-function AdviceCard({ 
-  icon: Icon, 
-  title, 
-  description, 
-  actionLabel, 
-  color, 
+function AdviceCard({
+  icon: Icon,
+  title,
+  description,
+  actionLabel,
+  color,
   badge,
   severity,
   onClick
-}: { 
-  icon: any, 
-  title: string, 
-  description: string, 
-  actionLabel: string, 
+}: {
+  icon: any,
+  title: string,
+  description: string,
+  actionLabel: string,
   color: string,
   badge?: string,
   severity?: 'critical' | 'warning',
   onClick?: () => void
 }) {
   return (
-    <Card 
+    <Card
       className={`overflow-hidden border-l-4 ${
         severity === 'critical' ? 'border-l-red-500 bg-red-500/5' : 'border-l-primary/50 bg-card/50'
       } hover:bg-card/80 transition-all cursor-pointer group shadow-sm hover:shadow-md`}
