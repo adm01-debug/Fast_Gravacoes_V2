@@ -356,173 +356,6 @@ export type Database = {
         }
         Relationships: []
       }
-      autonomous_checklist_templates: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          id: string
-          is_active: boolean
-          items: Json
-          machine_id: string
-          name: string
-          shift: string | null
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          is_active?: boolean
-          items?: Json
-          machine_id: string
-          name: string
-          shift?: string | null
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          is_active?: boolean
-          items?: Json
-          machine_id?: string
-          name?: string
-          shift?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "autonomous_checklist_templates_machine_id_fkey"
-            columns: ["machine_id"]
-            isOneToOne: false
-            referencedRelation: "machines"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      autonomous_maintenance_checks: {
-        Row: {
-          abnormality_found: boolean
-          completed_at: string
-          created_at: string
-          id: string
-          machine_id: string
-          notes: string | null
-          operator_id: string
-          photo_urls: string[]
-          responses: Json
-          shift: string | null
-          status: string
-          template_id: string | null
-          updated_at: string
-        }
-        Insert: {
-          abnormality_found?: boolean
-          completed_at?: string
-          created_at?: string
-          id?: string
-          machine_id: string
-          notes?: string | null
-          operator_id: string
-          photo_urls?: string[]
-          responses?: Json
-          shift?: string | null
-          status?: string
-          template_id?: string | null
-          updated_at?: string
-        }
-        Update: {
-          abnormality_found?: boolean
-          completed_at?: string
-          created_at?: string
-          id?: string
-          machine_id?: string
-          notes?: string | null
-          operator_id?: string
-          photo_urls?: string[]
-          responses?: Json
-          shift?: string | null
-          status?: string
-          template_id?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "autonomous_maintenance_checks_machine_id_fkey"
-            columns: ["machine_id"]
-            isOneToOne: false
-            referencedRelation: "machines"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "autonomous_maintenance_checks_template_id_fkey"
-            columns: ["template_id"]
-            isOneToOne: false
-            referencedRelation: "autonomous_checklist_templates"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      cadastros_espelho: {
-        Row: {
-          atualizado_em: string | null
-          detalhe: Json
-          documento: string | null
-          id: string
-          id_origem: string
-          nome: string | null
-          origem: string
-          papeis: string[]
-          sincronizado_em: string
-        }
-        Insert: {
-          atualizado_em?: string | null
-          detalhe?: Json
-          documento?: string | null
-          id: string
-          id_origem: string
-          nome?: string | null
-          origem: string
-          papeis?: string[]
-          sincronizado_em?: string
-        }
-        Update: {
-          atualizado_em?: string | null
-          detalhe?: Json
-          documento?: string | null
-          id?: string
-          id_origem?: string
-          nome?: string | null
-          origem?: string
-          papeis?: string[]
-          sincronizado_em?: string
-        }
-        Relationships: []
-      }
-      cadastros_espelho_fontes: {
-        Row: {
-          descricao: string
-          entregue_em: string
-          origem: string
-          registros: Json
-          total: number
-        }
-        Insert: {
-          descricao: string
-          entregue_em?: string
-          origem: string
-          registros?: Json
-          total?: number
-        }
-        Update: {
-          descricao?: string
-          entregue_em?: string
-          origem?: string
-          registros?: Json
-          total?: number
-        }
-        Relationships: []
-      }
       backup_logs: {
         Row: {
           backup_id: string
@@ -2008,7 +1841,6 @@ export type Database = {
           notes: string | null
           quantity_used: number
           supplier: string | null
-          id_origem_fornecedor: string | null
           unit: string | null
         }
         Insert: {
@@ -2022,7 +1854,6 @@ export type Database = {
           notes?: string | null
           quantity_used?: number
           supplier?: string | null
-          id_origem_fornecedor?: string | null
           unit?: string | null
         }
         Update: {
@@ -2036,7 +1867,6 @@ export type Database = {
           notes?: string | null
           quantity_used?: number
           supplier?: string | null
-          id_origem_fornecedor?: string | null
           unit?: string | null
         }
         Relationships: [
@@ -2742,59 +2572,6 @@ export type Database = {
             columns: ["technical_sheet_id"]
             isOneToOne: false
             referencedRelation: "technical_sheets"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      maintenance_sensor_readings: {
-        Row: {
-          created_at: string
-          id: string
-          machine_id: string
-          notes: string | null
-          power_w: number | null
-          recorded_at: string
-          recorded_by: string | null
-          sensor_id: string | null
-          source: string
-          speed_rpm: number | null
-          temperature: number | null
-          vibration: number | null
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          machine_id: string
-          notes?: string | null
-          power_w?: number | null
-          recorded_at?: string
-          recorded_by?: string | null
-          sensor_id?: string | null
-          source?: string
-          speed_rpm?: number | null
-          temperature?: number | null
-          vibration?: number | null
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          machine_id?: string
-          notes?: string | null
-          power_w?: number | null
-          recorded_at?: string
-          recorded_by?: string | null
-          sensor_id?: string | null
-          source?: string
-          speed_rpm?: number | null
-          temperature?: number | null
-          vibration?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "maintenance_sensor_readings_machine_id_fkey"
-            columns: ["machine_id"]
-            isOneToOne: false
-            referencedRelation: "machines"
             referencedColumns: ["id"]
           },
         ]
@@ -3713,8 +3490,6 @@ export type Database = {
       production_lots: {
         Row: {
           created_at: string
-          deleted_at: string | null
-          deleted_by: string | null
           expiration_date: string | null
           id: string
           job_id: string | null
@@ -3726,12 +3501,9 @@ export type Database = {
           quantity: number
           status: string
           updated_at: string
-          updated_by: string | null
         }
         Insert: {
           created_at?: string
-          deleted_at?: string | null
-          deleted_by?: string | null
           expiration_date?: string | null
           id?: string
           job_id?: string | null
@@ -3743,12 +3515,9 @@ export type Database = {
           quantity?: number
           status?: string
           updated_at?: string
-          updated_by?: string | null
         }
         Update: {
           created_at?: string
-          deleted_at?: string | null
-          deleted_by?: string | null
           expiration_date?: string | null
           id?: string
           job_id?: string | null
@@ -4299,7 +4068,6 @@ export type Database = {
         Row: {
           accepted_at: string | null
           completed_at: string | null
-          context_links: string[]
           created_at: string
           general_notes: string | null
           id: string
@@ -4315,7 +4083,6 @@ export type Database = {
         Insert: {
           accepted_at?: string | null
           completed_at?: string | null
-          context_links?: string[]
           created_at?: string
           general_notes?: string | null
           id?: string
@@ -4331,7 +4098,6 @@ export type Database = {
         Update: {
           accepted_at?: string | null
           completed_at?: string | null
-          context_links?: string[]
           created_at?: string
           general_notes?: string | null
           id?: string
@@ -4580,7 +4346,6 @@ export type Database = {
           contact_info: string | null
           created_at: string
           id: string
-          id_origem: string | null
           is_active: boolean | null
           name: string
           updated_at: string
@@ -4589,7 +4354,6 @@ export type Database = {
           contact_info?: string | null
           created_at?: string
           id?: string
-          id_origem?: string | null
           is_active?: boolean | null
           name: string
           updated_at?: string
@@ -4598,7 +4362,6 @@ export type Database = {
           contact_info?: string | null
           created_at?: string
           id?: string
-          id_origem?: string | null
           is_active?: boolean | null
           name?: string
           updated_at?: string
@@ -6378,10 +6141,6 @@ export type Database = {
           ultimo_resultado: string | null
         }
       }
-      remove_operator: {
-        Args: { p_operator_id: string }
-        Returns: boolean
-      }
       remover_agendamento_sync: {
         Args: { p_id: string }
         Returns: boolean
@@ -6419,44 +6178,6 @@ export type Database = {
         Returns: undefined
       }
       check_tpm_schedules_notifications: { Args: never; Returns: undefined }
-      check_backup_freshness: {
-        Args: never
-        Returns: {
-          ok: boolean
-          status: string
-          ultimo_backup: string | null
-          idade_dias: number | null
-        }
-      }
-      listar_abnormalidades_autonomas: {
-        Args: { p_dias?: number }
-        Returns: {
-          check_id: string
-          completed_at: string
-          machine_id: string
-          machine_name: string
-          notes: string | null
-          operator_id: string
-        }[]
-      }
-      buscar_cadastro_espelho: {
-        Args: { p_origem: string; p_termo?: string | null; p_limite?: number }
-        Returns: {
-          id: string
-          nome: string | null
-          documento: string | null
-          papeis: string[]
-          atualizado_em: string | null
-        }[]
-      }
-      executar_fonte_cadastros: {
-        Args: { p_origem?: string | null }
-        Returns: {
-          origem: string
-          registros: Json
-          entregue_em: string
-        }[]
-      }
       complete_maintenance_record: {
         Args: { payload: Json }
         Returns: undefined
@@ -6474,10 +6195,21 @@ export type Database = {
         }
         Returns: string
       }
+      create_operator: {
+        Args: {
+          _email: string
+          _full_name: string
+          _password: string
+          _phone?: string
+          _role?: string
+        }
+        Returns: string
+      }
       cron_expected_interval_minutes: {
         Args: { _schedule: string }
         Returns: number
       }
+      exec_sql: { Args: { query: string }; Returns: Json }
       escalate_job_priorities: {
         Args: never
         Returns: {
@@ -6664,17 +6396,9 @@ export type Database = {
         Args: { p_type: string }
         Returns: undefined
       }
-      anonymize_user: {
-        Args: { p_user_id: string }
-        Returns: number
-      }
       deactivate_user: {
         Args: { p_user_id: string }
         Returns: number
-      }
-      export_user_data: {
-        Args: { p_user_id: string }
-        Returns: Json
       }
       enfileirar_webhook: {
         Args: { p_evento: string; p_payload: Json }

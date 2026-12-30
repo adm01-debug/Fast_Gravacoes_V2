@@ -8,7 +8,6 @@ import { exportElementToPdf, downloadICalFeed } from '@/lib/calendarExports';
 import { CalendarDays, AlertTriangle, ChevronRight, ChevronDown, RefreshCw } from 'lucide-react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -165,10 +164,6 @@ export default function WeeklyCalendar() {
   // `() => {}`. Mesmo comportamento da visao diaria: nao reabre sozinho depois
   // que o usuario concluiu.
   useEffect(() => {
-    // Navegador automatizado (Playwright/e2e): o tour não abre sozinho — o
-    // overlay do Dialog intercepta cliques e quebra os testes de agenda.
-    if (typeof navigator !== 'undefined' && navigator.webdriver) return;
-
     if (!prefs.onboardingDone) {
       const t = setTimeout(() => setOnboardingOpen(true), 600);
       return () => clearTimeout(t);
@@ -396,9 +391,6 @@ export default function WeeklyCalendar() {
       <Suspense fallback={null}>
         <CalendarOnboarding open={onboardingOpen} onClose={handleOnboardingClose} />
       </Suspense>
-      {/* A.18.22: PullToRefresh ficou sem consumidor. No celular, o coordenador
-          puxa a semana para baixo e recarrega as ordens sem procurar botao. */}
-      <MobilePullToRefresh onRefresh={async () => { await refetchJobs(); }} className="min-h-full">
       <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up calendar-print-area" ref={printAreaRef}>
         <Breadcrumbs />
 
@@ -573,7 +565,6 @@ export default function WeeklyCalendar() {
 
       <CalendarLegend />
     </div>
-      </MobilePullToRefresh>
     <MobileFAB />
   </MainLayout>
 );
