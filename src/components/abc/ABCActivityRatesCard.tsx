@@ -108,7 +108,7 @@ export function ABCActivityRatesCard({
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="font-medium">{activity.name}</h3>
+                  <h4 className="font-medium">{activity.name}</h4>
                   <p className="text-sm text-muted-foreground">{activity.description}</p>
                 </div>
                 <Badge variant="secondary" className="text-xs">
@@ -145,10 +145,18 @@ export function ABCActivityRatesCard({
                     />
                     <span className="text-sm text-muted-foreground">/unidade</span>
                   </div>
-                  <Button size="icon" variant="ghost" aria-label="Salvar taxa" title={!editData.cost_pool_id ? 'Selecione o pool de custo para salvar' : undefined} disabled={!editData.cost_pool_id} onClick={() => handleSave(activity.id)}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="h-9 w-9"
+                    aria-label="Salvar taxa"
+                    title={!editData.cost_pool_id ? 'Selecione o pool de custo para salvar' : undefined}
+                    disabled={!editData.cost_pool_id}
+                    onClick={() => handleSave(activity.id)}
+                  >
                     <Save className="h-4 w-4 text-green-500" />
                   </Button>
-                  <Button size="icon" variant="ghost" aria-label="Cancelar edição" onClick={handleCancel}>
+                  <Button size="icon" variant="ghost" className="h-9 w-9" aria-label="Cancelar edição" onClick={handleCancel}>
                     <X className="h-4 w-4 text-red-500" />
                   </Button>
                 </div>

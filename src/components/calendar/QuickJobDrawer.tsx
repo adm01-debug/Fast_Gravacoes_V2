@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useCallback, useState, useEffect } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -73,13 +73,6 @@ export function QuickJobDrawer({
     }
   }, [reset, setValue, selectedMachineId, selectedTime, machines]);
   useDirtyForm(open && sujo, descartar);
-
-  // Cancelar tem de passar pelo descarte: sem isso o reset do efeito de
-  // abertura nao roda e o texto digitado volta na proxima abertura.
-  const cancelar = useCallback(() => {
-    descartar();
-    onOpenChange(false);
-  }, [descartar, onOpenChange]);
 
   useEffect(() => {
     if (open) {
@@ -266,9 +259,9 @@ export function QuickJobDrawer({
           </div>
 
           <SheetFooter className="pt-6">
-            <LoadingButton type="button" variant="outline" onClick={cancelar} isLoading={isSubmitting}>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
               Cancelar
-            </LoadingButton>
+            </Button>
             <Button type="submit" className="gradient-primary" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>

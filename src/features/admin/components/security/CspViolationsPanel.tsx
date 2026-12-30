@@ -116,7 +116,7 @@ const CspViolationsPanelComponent = () => {
             </div>
 
             <ScrollArea className="h-[320px] rounded-md border">
-              <Table caption="Violacoes de CSP">
+              <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Quando</TableHead>
