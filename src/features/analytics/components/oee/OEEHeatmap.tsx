@@ -77,6 +77,7 @@ export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- região rolável focável (WCAG scrollable-region-focusable) */}
         <div className="overflow-x-auto" role="region" aria-label="Heatmap de OEE por máquina" tabIndex={0}>
           <table className="w-full border-separate border-spacing-x-1 border-spacing-y-2">
+            <caption className="sr-only">OEE por maquina</caption>
             <thead>
               <tr>
                 <th className="text-left text-[10px] font-bold text-muted-foreground uppercase p-1 sticky left-0 bg-background/80 backdrop-blur-sm z-10 w-24">

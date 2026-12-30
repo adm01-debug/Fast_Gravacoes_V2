@@ -16,7 +16,8 @@ import {
   type StockItemLike,
 } from '@/features/production/lib/studioConsumables';
 import { STUDIOS } from '@/features/analytics/constants/oee';
-import { normalizeShiftSchedule, shiftOfHour } from '@/hooks/shift-handover/shiftSchedule';
+import { shiftOfHour } from '@/hooks/shift-handover/shiftSchedule';
+import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
 
 const SP_TIMEZONE = 'America/Sao_Paulo';
 
@@ -193,7 +194,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
   const { jobs, machines, techniques, isLoading: schedulingLoading, error } = useSchedulingData();
   const { getConfig, isLoading: configLoading } = useBusinessConfig();
   // A.8.72: turnos vêm de business_config.shift_schedule (fallback 06/14/22).
-  const scheduleTurnos = normalizeShiftSchedule(getConfig<unknown>('shift_schedule', null));
+  const { schedule: scheduleTurnos } = useShiftSchedule();
   
   // A.4.21 — fonte real dos consumíveis por estúdio: a ficha técnica de cada
   // máquina diz o insumo recomendado e o estoque diz quanto resta. Antes daqui
