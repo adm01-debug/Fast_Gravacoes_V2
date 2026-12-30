@@ -1,19 +1,22 @@
 import { useState } from 'react';
-import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 import {
   Package,
   Search,
   Plus,
   Eye,
   GitBranch,
+  ArrowRight,
+  ArrowLeft,
   CheckCircle,
   XCircle,
   AlertTriangle,
   Layers,
   FileText,
+  ClipboardCheck,
   Command
 } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -84,16 +87,13 @@ export default function TraceabilityPage() {
   const { data: jobs } = useJobs();
   const { createLot } = useTraceabilityMutations();
 
-  // Apply Fuse.js fuzzy search for lots
-  const fuseSearchedLots = useFuseSearch(lots || [], searchTerm, {
-    keys: ['lot_number', 'product_name'],
-    threshold: 0.3,
-  });
-
-  const filteredLots = fuseSearchedLots.filter(lot => {
+  const filteredLots = lots?.filter(lot => {
+    const matchesSearch = 
+      lot.lot_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      lot.product_name.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || lot.status === statusFilter;
-    return matchesStatus;
-  });
+    return matchesSearch && matchesStatus;
+  }) || [];
 
   const stats = {
     total: lots?.length || 0,

@@ -173,12 +173,11 @@ export function useWebAuthn() {
       toast.success('Passkey registrada com sucesso!');
       await fetchCredentials();
       return true;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error registering passkey:', error);
-      const err = error as { name?: string };
-      if (err.name === 'NotAllowedError') {
+      if (error.name === 'NotAllowedError') {
         toast.error('Registro cancelado pelo usuário');
-      } else if (err.name === 'InvalidStateError') {
+      } else if (error.name === 'InvalidStateError') {
         toast.error('Este dispositivo já está registrado');
       } else {
         toast.error('Erro ao registrar passkey');
@@ -262,10 +261,9 @@ export function useWebAuthn() {
 
       toast.success('Autenticação bem-sucedida!');
       return { success: true, userId: credData.user_id };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error authenticating:', error);
-      const err = error as { name?: string };
-      if (err.name === 'NotAllowedError') {
+      if (error.name === 'NotAllowedError') {
         toast.error('Autenticação cancelada');
       } else {
         toast.error('Erro na autenticação biométrica');

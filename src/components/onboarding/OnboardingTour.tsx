@@ -5,7 +5,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Progress } from "@/components/ui/progress";
 import { X, ChevronLeft, ChevronRight, Sparkles, Lightbulb, Target, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import confetti from "canvas-confetti";
+import confetti from "@/lib/confetti";
 
 interface TourStep {
   id: string;
@@ -75,7 +75,7 @@ export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourPr
   };
 
   const handleComplete = () => {
-    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+    confetti.fire();
     localStorage.setItem("onboarding_completed", "true");
     onComplete();
   };

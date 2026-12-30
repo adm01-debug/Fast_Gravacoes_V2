@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, memo, useMemo, useRef, forwardRef } from 'react';
+import { useState, useEffect, useCallback, memo, useMemo, useRef } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -173,7 +173,7 @@ interface NavButtonProps {
   isActive: boolean;
 }
 
-const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(function NavButton({ item, collapsed, isMobile, isActive }, ref) {
+const NavButton = memo(function NavButton({ item, collapsed, isMobile, isActive }: NavButtonProps) {
   const Icon = item.icon;
   
   const handlePrefetch = useCallback(() => {
@@ -229,7 +229,7 @@ const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(function NavBu
   }
 
   return button;
-}));
+});
 NavButton.displayName = 'NavButton';
 
 // ============ COLLAPSIBLE NAV GROUP ============
@@ -449,7 +449,7 @@ export function AppSidebar() {
   });
 
   // Mobile hamburger button
-  const mobileMenuButton = (
+  const MobileMenuButton = () => (
     <Button
       variant="ghost"
       size="icon"
@@ -463,7 +463,7 @@ export function AppSidebar() {
   );
 
   // Mobile overlay
-  const mobileOverlay = (
+  const MobileOverlay = () => (
     <div
       className={cn(
         'fixed inset-0 bg-background/80 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300',
@@ -476,8 +476,8 @@ export function AppSidebar() {
 
   return (
     <>
-      {mobileMenuButton}
-      {mobileOverlay}
+      <MobileMenuButton />
+      <MobileOverlay />
       
       {/* Swipe detection zone for opening sidebar */}
       {isMobile && !mobileOpen && (

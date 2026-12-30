@@ -17,7 +17,6 @@ import { NavigationListener } from "@/components/navigation/NavigationListener";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { ProductDesignProvider } from "@/components/design-system/ProductDesignProvider";
 import { CelebrationProvider } from "@/components/ui/celebration";
-import { FeedbackProvider } from "@/components/feedback/FeedbackProvider";
 import { PushNotificationPrompt } from "@/components/notifications/PushNotificationPrompt";
 import { useRoutePrefetch } from "@/hooks/useRoutePrefetch";
 import { NetworkStatusProvider } from "@/hooks/useNetworkStatus";
@@ -144,7 +143,7 @@ function AnimatedRoutes() {
           </ProtectedRoute>
         } />
         <Route path="/kanban" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
+          <ProtectedRoute allowedRoles={['coordinator']}>
             <PageTransition>
               <Suspense fallback={<KanbanPageSkeleton />}>
                 <KanbanBoard />
@@ -232,7 +231,7 @@ function AnimatedRoutes() {
           </ProtectedRoute>
         } />
         <Route path="/machines" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
+          <ProtectedRoute allowedRoles={['coordinator']}>
             <PageTransition>
               <Suspense fallback={<ListPageSkeleton />}>
                 <MachinesPage />
@@ -241,7 +240,7 @@ function AnimatedRoutes() {
           </ProtectedRoute>
         } />
         <Route path="/operators" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
+          <ProtectedRoute allowedRoles={['coordinator']}>
             <PageTransition>
               <Suspense fallback={<ListPageSkeleton />}>
                 <OperatorsPage />
@@ -385,7 +384,7 @@ function AnimatedRoutes() {
           </ProtectedRoute>
         } />
         <Route path="/settings" element={
-          <ProtectedRoute allowedRoles={['coordinator', 'manager']}>
+          <ProtectedRoute allowedRoles={['coordinator']}>
             <PageTransition>
               <Suspense fallback={<DashboardPageSkeleton />}>
                 <SettingsPage />
@@ -450,10 +449,8 @@ const App = () => (
                           enableToastWithUndo={true}
                         >
                           <CelebrationProvider>
-                            <FeedbackProvider>
-                              <AnimatedRoutes />
-                              <PushNotificationPrompt delay={15000} />
-                            </FeedbackProvider>
+                            <AnimatedRoutes />
+                            <PushNotificationPrompt delay={15000} />
                           </CelebrationProvider>
                         </ProductDesignProvider>
                       </RealtimeNotificationsProvider>

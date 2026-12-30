@@ -1,5 +1,4 @@
 import { useState, useMemo, useCallback } from 'react';
-import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useNavigate } from 'react-router-dom';
 import { 
   DndContext, 
@@ -65,8 +64,8 @@ const isValidPriority = (priority: string): priority is Job['priority'] => {
   return ['low', 'medium', 'high', 'urgent'].includes(priority);
 };
 
-// Helper to convert DbJob to Job format for modal - used by JobDetailsModal
-const _dbJobToJob = (dbJob: DbJob): Job => {
+// Helper to convert DbJob to Job format for modal
+const dbJobToJob = (dbJob: DbJob): Job => {
   const status: JobStatus = isValidJobStatus(dbJob.status) ? dbJob.status : 'queue';
   const priority: Job['priority'] = isValidPriority(dbJob.priority) ? dbJob.priority : 'medium';
   
@@ -141,18 +140,18 @@ export default function KanbanBoard() {
     })
   );
 
-  // Apply Fuse.js fuzzy search
-  const fuseSearchedJobs = useFuseSearch(jobs, searchTerm, {
-    keys: ['client', 'product', 'order_number'],
-    threshold: 0.3,
-  });
-
   const filteredJobs = useMemo(() => {
-    return fuseSearchedJobs.filter(job => {
+    return jobs.filter(job => {
+      const matchesSearch = searchTerm === '' || 
+        job.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.product.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.order_number.toLowerCase().includes(searchTerm.toLowerCase());
+      
       const matchesTechnique = selectedTechnique === 'all' || job.technique_id === selectedTechnique;
-      return matchesTechnique;
+      
+      return matchesSearch && matchesTechnique;
     });
-  }, [fuseSearchedJobs, selectedTechnique]);
+  }, [jobs, searchTerm, selectedTechnique]);
 
   const getJobsByStatus = useCallback((status: JobStatus) => {
     return filteredJobs.filter(job => job.status === status);
