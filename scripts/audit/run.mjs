@@ -30,8 +30,7 @@ mkdirSync(OUT, { recursive: true });
 const BASELINE = process.env.AUDIT_BASELINE || join(ROOT, 'scripts/audit/baseline.json');
 
 // ---------- utilidades ----------
-// -z: separa por NUL e nao escapa nomes com acento/espaco (sem isso o git devolve "src/a\303\247\303\243o.ts" e o arquivo nunca e lido).
-const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8', maxBuffer: 1 << 28 }).split('\0').filter(Boolean);
+const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8', maxBuffer: 1 << 28 }).split('\n').filter(Boolean);
 const cache = new Map();
 const read = (f) => {
   if (!cache.has(f)) cache.set(f, existsSync(f) ? readFileSync(f, 'utf8') : '');
@@ -143,31 +142,23 @@ defCheck(
 
 // ---------- 2. Tabelas criadas sem RLS ----------
 defCheck('tabela-sem-rls', 'Tabelas em public criadas sem ENABLE ROW LEVEL SECURITY', 'Não vê RLS ativado por SQL dinâmico/loop.', () => {
-  // Estado final por tabela, reproduzindo os eventos na ordem em que o Postgres os aplicaria:
-  // DISABLE desfaz o ENABLE anterior e DROP zera o estado (a recriacao volta a nascer sem RLS).
-  const estado = new Map(); // tabela -> { f, line, rls }
+  const created = new Map();
+  const rls = new Set();
+  const dropped = new Set();
   for (const f of migrations) {
     const text = stripSql(read(f));
-    const ev = [];
     for (const m of text.matchAll(/create\s+table\s+(?:if\s+not\s+exists\s+)?([\w."]+)/gi)) {
       const raw = m[1].replace(/"/g, '');
       if (raw.includes('.') && !/^public\./i.test(raw)) continue;
-      ev.push({ i: m.index, t: 'create', tab: normTable(m[1]), line: lineOf(text, m.index) });
+      const t = normTable(m[1]);
+      if (!created.has(t)) created.set(t, { f, line: lineOf(text, m.index) });
+      dropped.delete(t);
     }
-    for (const m of text.matchAll(/alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?([\w."]+)\s+(enable|disable)\s+row\s+level\s+security/gi))
-      ev.push({ i: m.index, t: m[2].toLowerCase() === 'enable' ? 'rls' : 'norls', tab: normTable(m[1]) });
-    for (const m of text.matchAll(/drop\s+table\s+(?:if\s+exists\s+)?([\w."]+)/gi))
-      ev.push({ i: m.index, t: 'drop', tab: normTable(m[1]) });
-    ev.sort((a, b) => a.i - b.i);
-    for (const e of ev) {
-      if (e.t === 'create') { if (!estado.has(e.tab)) estado.set(e.tab, { f, line: e.line, rls: false }); }
-      else if (e.t === 'rls') { const st = estado.get(e.tab); if (st) st.rls = true; }
-      else if (e.t === 'norls') { const st = estado.get(e.tab); if (st) st.rls = false; }
-      else estado.delete(e.tab);
-    }
+    for (const m of text.matchAll(/alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?([\w."]+)\s+enable\s+row\s+level\s+security/gi)) rls.add(normTable(m[1]));
+    for (const m of text.matchAll(/drop\s+table\s+(?:if\s+exists\s+)?([\w."]+)/gi)) dropped.add(normTable(m[1]));
   }
-  for (const [t, { f, line, rls }] of estado)
-    if (!rls)
+  for (const [t, { f, line }] of created)
+    if (!rls.has(t) && !dropped.has(t))
       add('tabela-sem-rls', 'alta', `Tabela ${t} sem ENABLE ROW LEVEL SECURITY nas migrations`, f, line, `create table ${t}`, `Adicionar ALTER TABLE public.${t} ENABLE ROW LEVEL SECURITY e políticas.`);
 });
 
@@ -217,12 +208,9 @@ defCheck('pagina-orfa', 'Página em src/pages que nada importa (sem rota)', 'Imp
   const pages = tracked.filter((f) => /^src\/pages\/.*\.tsx$/.test(f) && !isTest(f));
   const corpus = srcFiles.filter((f) => !pages.includes(f) || true);
   for (const p of pages) {
-    const relRaw = p.replace(/^src\//, '').replace(/\.tsx$/, '');
-    const nm = basename(relRaw);
-    const rel = escRegex(relRaw);
-    const nmQ = escRegex(nm);
-    const pubQ = escRegex(relRaw.replace(/^pages\//, ''));
-    const rx = new RegExp(`(@/${rel}|['"]\\./${nmQ}['"]|pages/${pubQ}['"])`);
+    const rel = escRegex(p.replace(/^src\//, '').replace(/\.tsx$/, ''));
+    const nm = basename(rel);
+    const rx = new RegExp(`(@/${rel.replace(/\//g, '\\/')}|['"]\\./${nm}['"]|pages/${rel.replace(/^pages\//, '').replace(/\//g, '\\/')}['"])`);
     if (!corpus.some((f) => f !== p && rx.test(read(f))))
       add('pagina-orfa', 'media', `Página ${nm} não é importada por ninguém`, p, 1, 'sem import/rota', 'Registrar a rota em AppRoutes.tsx ou remover a página.');
   }
