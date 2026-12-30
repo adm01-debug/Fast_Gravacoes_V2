@@ -507,10 +507,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const signUp = async (_email: string, _password: string, _fullName: string) => {
-    return { error: new Error('Cadastro público desabilitado. Solicite acesso ao gestor.') };
-  };
-
   const avisarSaidaEmOutraAba = () => {
     if (avisoDeSaidaRef.current) return;
     avisoDeSaidaRef.current = true;
@@ -555,7 +551,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refetchUserData,
     isLoading,
     signIn,
-    signUp,
     signOut,
     isCoordinator: role === 'coordinator' || role === 'admin',
     isOperator: role === 'operator',
