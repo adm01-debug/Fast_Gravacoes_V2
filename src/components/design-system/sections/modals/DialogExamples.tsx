@@ -56,7 +56,7 @@ export function DialogExamples() {
           </Dialog>
         </div>
         <div className="space-y-4 pt-4 border-t">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
           <CodeBlock label="Dialog" code={`<Dialog>
   <DialogTrigger asChild>
     <Button variant="outline">Abrir Dialog</Button>
