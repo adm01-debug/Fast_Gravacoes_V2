@@ -1,5 +1,4 @@
 import { test, expect, Page } from '@playwright/test';
-import { E2E_EMAIL, E2E_PASSWORD } from './helpers/credentials';
 
 /**
  * E2E — Manuseio e Embalagem (/packaging)
@@ -11,10 +10,10 @@ import { E2E_EMAIL, E2E_PASSWORD } from './helpers/credentials';
  *  4. Destaque visual do item de sidebar quando em /packaging e sub-rotas
  */
 
-const PASSWORD = E2E_PASSWORD;
+const PASSWORD = 'Fast@2026!';
 
 const ACCOUNTS = {
-  admin: E2E_EMAIL,
+  admin: 'admin@fastgravacoes.com.br',
   coordinator: 'coordenador@fastgravacoes.com.br',
   manager: 'gerente@fastgravacoes.com.br',
   operator: 'operador@fastgravacoes.com.br',
