@@ -1,0 +1,84 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (56)"
+  ],
+  "componentes": [
+   "src/components (435)",
+   "src/features (172)",
+   "src/pages (57)"
+  ],
+  "hooks": [
+   "src/features (137)",
+   "src/hooks (81)",
+   "src/components (13)"
+  ],
+  "servicos_logica": [
+   "src/lib (71)",
+   "scripts/graphify (5)",
+   "src/integrations (3)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (557)",
+   "outro (23)",
+   "tests/ (22)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (13)",
+   "scripts/graphify (5)",
+   "scripts/inventario (5)"
+  ],
+  "docs": [
+   "docs (12)",
+   "(raiz) (10)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (92%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (98%)",
+  "edge_functions": "kebab-case (100%)",
+  "tabelas": "snake_case (95%)"
+ },
+ "barrels_index": 20,
+ "extensao_componentes": [
+  ".tsx (680)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "fix(banco): harden de audit_log, default privileges de anon e poda de job_run_details (#794)",
+   "fix(banco): auth.uid() deixa de ser reavaliado por linha em 42 policies (#799)",
+   "fix(banco): destrava o replay de migrations (BOM, seed e search_path do digest) (#800)",
+   "fix(os): conflito de versao da OS deixa o operador escolher (A.2.16) (#805)",
+   "fix(seguranca): comparação de CRON_SECRET em tempo constante (A.16.78) (#795)"
+  ]
+ },
+ "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
+ "codeowners": null,
+ "contributing": null,
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": false,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}
