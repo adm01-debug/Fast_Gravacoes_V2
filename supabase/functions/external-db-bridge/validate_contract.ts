@@ -1,16 +1,13 @@
-// A.21.58: era um script solto que chamava testBridge() no topo do modulo —
-// ninguem executava e, se alguem rodasse, batia na bridge em producao com
-// service role. Virou funcao exportada (import.meta.main abaixo).
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js";
 
 const EDGE_FUNCTION_URL = `${Deno.env.get("SUPABASE_URL")}/functions/v1/external-db-bridge`;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-export async function testBridge(): Promise<number> {
+async function testBridge() {
   console.log("🚀 Starting Edge Function Contract Validation...");
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, SERVICE_ROLE_KEY);
 
-  const contratos = [
+  const tests = [
     {
       name: "Select Action Contract",
       payload: {
@@ -50,7 +47,7 @@ export async function testBridge(): Promise<number> {
   ];
 
   let passed = 0;
-  for (const test of contratos) {
+  for (const test of tests) {
     try {
       console.log(`\nTesting: ${test.name}...`);
       const response = await fetch(EDGE_FUNCTION_URL, {
@@ -75,11 +72,8 @@ export async function testBridge(): Promise<number> {
     }
   }
 
-  console.log(`\n📊 Summary: ${passed}/${contratos.length} tests passed.`);
-  return passed;
+  console.log(`\n📊 Summary: ${passed}/${tests.length} tests passed.`);
+  if (passed !== tests.length) Deno.exit(1);
 }
 
-if (import.meta.main) {
-  const passaram = await testBridge();
-  if (passaram === 0) Deno.exit(1);
-}
+testBridge();
