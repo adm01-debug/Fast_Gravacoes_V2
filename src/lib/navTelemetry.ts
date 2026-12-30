@@ -1,13 +1,16 @@
 import * as Sentry from '@sentry/react';
 
 // Mesma condição do init em main.tsx — sem DSN (ou fora de produção) o SDK
-// não está inicializado e não há para onde mandar.
+// não está inicializado e captureMessage viraria ruído no console.
 const enabled = Boolean(import.meta.env.VITE_SENTRY_DSN) && import.meta.env.PROD;
 
 export type NavBackVia = 'button' | 'swipe' | 'hotkey' | 'breadcrumb' | 'mobile-header';
 
-// A.23.18: o voltar só gerava breadcrumb, e breadcrumb não é contável. A
-// contagem vai como métrica do Sentry: mensagem gastaria a cota de erros.
+// A.23.18: o voltar só gerava breadcrumb, e breadcrumb não é contável — não
+// dava para dizer "quantas vezes o usuário voltou". O evento vai ao Sentry
+// amostrado (10%): a contagem se estima dividindo pelo fator da amostra, e a
+// cota de eventos não é consumida por um clique comum de menu.
+const AMOSTRA = 0.1;
 
 /** A.23.19: voltas seguidas sem navegar para frente. */
 let sequenciaDeVoltas = 0;
@@ -21,6 +24,10 @@ export function sequenciaDeVoltasAtual() {
   return sequenciaDeVoltas;
 }
 
+function amostrado() {
+  return Math.random() < AMOSTRA;
+}
+
 export function trackNavBack(via: NavBackVia, to: 'history' | 'fallback') {
   sequenciaDeVoltas += 1;
   if (!enabled) return;
@@ -32,16 +39,21 @@ export function trackNavBack(via: NavBackVia, to: 'history' | 'fallback') {
   // A.23.19: três voltas seguidas sem pageview = o usuário está preso.
   // Emite uma vez por sequência (no terceiro), não a cada clique seguinte.
   if (sequenciaDeVoltas === 3) {
-    Sentry.metrics.count('nav.back.streak', 1, { attributes: { via, to } });
+    Sentry.captureMessage('nav.back.streak', {
+      level: 'warning',
+      extra: { via, to, sequencia: sequenciaDeVoltas },
+    });
     return;
   }
-  Sentry.metrics.count('nav.back', 1, { attributes: { via, to } });
+  if (amostrado()) {
+    Sentry.captureMessage('nav.back', { level: 'info', extra: { via, to } });
+  }
 }
 
 /** A.23.21 — toda tela de "não encontrado" vira evento contável. */
 export function trackNav404(pathname: string) {
   if (!enabled) return;
-  Sentry.metrics.count('nav.404', 1, { attributes: { pathname } });
+  Sentry.captureMessage('nav.404', { level: 'info', extra: { pathname } });
 }
 
 /** A.23.24 — abandono por etapa de fluxo (nova ordem, orçamento, etc.). */
@@ -52,9 +64,12 @@ export function trackFlowStep(fluxo: string, etapa: number, total: number, rotul
     message: `flow.step ${fluxo} ${etapa}/${total}${rotulo ? ` (${rotulo})` : ''}`,
     level: 'info',
   });
-  Sentry.metrics.count('flow.step', 1, {
-    attributes: { fluxo, etapa, total, rotulo: rotulo ?? '' },
-  });
+  if (amostrado()) {
+    Sentry.captureMessage('flow.step', {
+      level: 'info',
+      extra: { fluxo, etapa, total, rotulo },
+    });
+  }
 }
 
 /**
@@ -91,11 +106,12 @@ export function registrarClique(evento: { clientX: number; clientY: number; time
   if (evento.timeStamp - ultimoAlerta < INTERVALO_MINIMO_ENTRE_ALERTAS_MS) return;
   ultimoAlerta = evento.timeStamp;
   if (!enabled) return;
-  Sentry.metrics.count('nav.rageclick', 1, {
-    attributes: {
+  Sentry.captureMessage('nav.rageclick', {
+    level: 'warning',
+    extra: {
       cliques: cliques.length,
       caminho: typeof window !== 'undefined' ? window.location.pathname : '',
-      alvo: (evento as { target?: { tagName?: string } }).target?.tagName ?? '',
+      alvo: (evento as { target?: { tagName?: string } }).target?.tagName ?? null,
     },
   });
 }
@@ -120,10 +136,12 @@ export function medirTempoAtePrimeiraAcao(pathname: string, duracaoMs: number) {
     message: `nav.firstaction ${pathname} ${Math.round(duracaoMs)}ms`,
     level: 'info',
   });
-  Sentry.metrics.distribution('nav.firstaction', Math.round(duracaoMs), {
-    unit: 'millisecond',
-    attributes: { pathname },
-  });
+  if (amostrado()) {
+    Sentry.captureMessage('nav.firstaction', {
+      level: 'info',
+      extra: { pathname, duracaoMs: Math.round(duracaoMs) },
+    });
+  }
 }
 
 export function trackNavEvent(name: string, data?: Record<string, string | number | boolean>) {
@@ -139,5 +157,8 @@ export function trackNavEvent(name: string, data?: Record<string, string | numbe
 
 export function trackDeepLinkExit(pathname: string) {
   if (!enabled) return;
-  Sentry.metrics.count('nav.deeplink.fallback', 1, { attributes: { pathname } });
+  Sentry.captureMessage('nav.deeplink.fallback', {
+    level: 'info',
+    extra: { pathname },
+  });
 }
