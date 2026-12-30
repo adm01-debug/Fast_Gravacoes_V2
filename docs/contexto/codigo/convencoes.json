@@ -6,48 +6,48 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (402)",
-   "src/features (144)",
-   "src/pages (56)"
+   "src/components (442)",
+   "src/features (174)",
+   "src/pages (57)"
   ],
   "hooks": [
-   "src/features (113)",
-   "src/hooks (53)",
-   "src/components (15)"
+   "src/features (140)",
+   "src/hooks (83)",
+   "src/components (14)"
   ],
   "servicos_logica": [
-   "src/lib (42)",
+   "src/lib (69)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (94)",
-   "outro (18)",
-   "tests/ (18)"
+   "co-localizado (*.test) (532)",
+   "outro (23)",
+   "tests/ (20)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (6)",
+   "scripts/ci (13)",
    "scripts/graphify (5)",
    "scripts/inventario (5)"
   ],
   "docs": [
-   "docs (11)",
+   "docs (12)",
    "(raiz) (10)",
    ".github (1)"
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (90%)",
+  "componentes": "PascalCase (92%)",
   "hooks": "use + PascalCase",
   "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
- "barrels_index": 20,
+ "barrels_index": 23,
  "extensao_componentes": [
-  ".tsx (621)"
+  ".tsx (692)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix: teste de crash da trava falha rapido em vez de pendurar a suite (#281)",
-   "fix: não reportar envio de notificação TPM sem provedor configurado (#278)",
-   "fix: usar dia local nos testes de agenda (evita falha apos 21h) (#279)",
-   "fix: aceitar technique_id TEXT e tornar POST /jobs idempotente (#272)",
-   "chore: i18next 27 e react-i18next 18 (bumps acoplados + deno.lock) (#274)"
+   "fix(producao): checklist pre-producao restaura o rascunho ao reabrir a OS (#677)",
+   "fix(ci): deploy deixa de reprovar testes verdes por log pendente no teardown (#671)",
+   "fix(auth): redefinição de senha aceita prévias da equipe Vercel promo-brindes-2027 (#673)",
+   "test: devolve as guardas de coluna, i18n, rota administrativa e historico de ficha (#676)",
+   "fix(edge): tipa o client do despacho de push em vez de any (#675)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

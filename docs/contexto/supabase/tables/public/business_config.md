@@ -6,7 +6,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 3 |
+| policies | 4 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -41,16 +41,6 @@
 
 ## Policies (RLS)
 
-### `Apenas gestores podem atualizar configs`
-
-| campo | valor |
-|---|---|
-| comando | UPDATE |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
-| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
-
 ### `Configs são visíveis por todos autenticados`
 
 | campo | valor |
@@ -69,7 +59,27 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `app_private.has_role(auth.uid(), 'manager'::app_role)` |
+| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
+
+### `Gestores, coordenadores e admins atualizam configs`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `has_any_active_role()` |
+| WITH CHECK | `has_any_active_role()` |
+
+### `Gestores, coordenadores e admins inserem configs`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `has_any_active_role()` |
 
 
 ## Triggers
@@ -83,6 +93,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

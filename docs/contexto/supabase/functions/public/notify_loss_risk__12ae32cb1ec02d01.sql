@@ -2,6 +2,7 @@ CREATE OR REPLACE FUNCTION public.notify_loss_risk()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
   v_base_url text := app_private.runtime_config_get('functions_base_url');

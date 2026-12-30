@@ -6,7 +6,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 2 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -46,6 +46,7 @@
 |---|---|---|---|---|---|---|
 | idx_tpm_notification_templates_published_template_id | btree | template_id | não | sim |  | `CREATE INDEX idx_tpm_notification_templates_published_template_id ON public.tpm_notification_templates_published USING btree (template_id)` |
 | tpm_notification_templates_published_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX tpm_notification_templates_published_pkey ON public.tpm_notification_templates_published USING btree (id)` |
+| uq_tpm_notification_templates_published_template | btree | template_id | sim | sim |  | `CREATE UNIQUE INDEX uq_tpm_notification_templates_published_template ON public.tpm_notification_templates_published USING btree (template_id)` |
 
 
 ## Policies (RLS)
@@ -60,6 +61,16 @@
 | USING | `has_any_active_role()` |
 | WITH CHECK |  |
 
+### `tpm_notification_templates_published_write`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))` |
+| WITH CHECK | `(has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))` |
+
 
 ## Triggers
 
@@ -70,6 +81,6 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
