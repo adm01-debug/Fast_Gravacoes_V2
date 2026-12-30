@@ -159,7 +159,7 @@ export function useSchedulingData() {
     const result = {
       total: jobs.length,
       completed: 0, inProgress: 0, delayed: 0, queue: 0,
-      ready: 0, scheduled: 0, paused: 0, rework: 0,
+      ready: 0, scheduled: 0, paused: 0, rework: 0, buffer: 0,
       todayScheduled: 0, todayCompleted: 0, todayInProgress: 0, todayDelayed: 0,
       totalPieces: 0, completedPieces: 0, lostPieces: 0,
     };
@@ -193,6 +193,7 @@ export function useSchedulingData() {
         case 'scheduled': result.scheduled++; break;
         case 'paused': result.paused++; break;
         case 'rework': result.rework++; break;
+        case 'buffer': result.buffer++; break;
       }
     }
 
@@ -319,10 +320,19 @@ export function useSchedulingData() {
   };
 }
 
-// Etapa 199: useJobsData e useMachinesData sairam — eram "selectors for backward
-// compatibility" sem nenhum consumidor. useTechniquesData FICA: e usado por
-// PackagingSlaOverridesManager.tsx:18.
+// Export individual hook selectors for backward compatibility
+// These use the shared query cache, so there's no duplicate fetching
+export function useJobsData() {
+  const { jobs, isLoadingJobs, refetchJobs } = useSchedulingData();
+  return { data: jobs, isLoading: isLoadingJobs, refetch: refetchJobs };
+}
+
 export function useTechniquesData() {
   const { techniques, isLoadingTechniques } = useSchedulingData();
   return { data: techniques, isLoading: isLoadingTechniques };
+}
+
+export function useMachinesData() {
+  const { machines, isLoadingMachines } = useSchedulingData();
+  return { data: machines, isLoading: isLoadingMachines };
 }
