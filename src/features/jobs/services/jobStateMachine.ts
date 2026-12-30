@@ -3,14 +3,9 @@
  * Prevents illegal state changes (e.g. "finished" → "queue").
  */
 
-import type { JobStatus } from '../types/job.schema';
+import { JobStatus } from './jobsService';
 
-// Etapa 109: 'buffer' e 'packaging' continuam no CHECK de jobs.status (histórico),
-// mas nada grava esses valores — a embalagem é a tabela própria packaging_tasks,
-// criada pelo gatilho on_job_finished_create_packaging_task quando a OS vai para
-// 'finished'. Sem origem nem destino, saíram do mapa: 'finished' é terminal e
-// qualquer transição para os dois estados é recusada.
-const TRANSITIONS: Partial<Record<JobStatus, JobStatus[]>> = {
+const TRANSITIONS: Record<JobStatus, JobStatus[]> = {
   queue: ['scheduled', 'ready', 'cancelled'],
   scheduled: ['ready', 'production', 'queue', 'cancelled'],
   ready: ['production', 'scheduled', 'queue', 'cancelled'],
@@ -18,7 +13,9 @@ const TRANSITIONS: Partial<Record<JobStatus, JobStatus[]>> = {
   paused: ['production', 'cancelled'],
   delayed: ['production', 'cancelled'],
   rework: ['production', 'finished', 'cancelled'],
-  finished: [],
+  buffer: ['ready', 'scheduled', 'cancelled'],
+  packaging: ['finished', 'rework', 'cancelled'],
+  finished: ['packaging'], // finished can be sent (auto) to packaging
   cancelled: ['queue'],
 };
 
