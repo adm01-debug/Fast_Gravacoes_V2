@@ -19,21 +19,28 @@ interface NavGroupComponentProps {
   isMobile: boolean;
   isActive: (href: string) => boolean;
   alertCount: number;
+  notificationCount: number;
   openGroups: string[];
   toggleGroup: (id: string) => void;
 }
 
 export const NavGroupComponent = memo(function NavGroupComponent({
-  group, collapsed, isMobile, isActive, alertCount, openGroups, toggleGroup,
+  group, collapsed, isMobile, isActive, alertCount, notificationCount, openGroups, toggleGroup,
 }: NavGroupComponentProps) {
   const Icon = group.icon;
   const isOpen = openGroups.includes(group.id);
   const hasActiveItem = group.items.some(item => isActive(item.href));
 
-  const itemsWithBadge = group.items.map(item => ({
-    ...item,
-    badge: item.href === '/alerts' && alertCount > 0 ? alertCount : undefined
-  }));
+  const itemsWithBadge = group.items.map(item => {
+    let badgeCount: number | undefined = undefined;
+    if (item.href === '/alerts') badgeCount = alertCount;
+    if (item.href === '/notifications') badgeCount = notificationCount;
+
+    return {
+      ...item,
+      badge: (badgeCount !== undefined && badgeCount > 0) ? badgeCount : undefined
+    };
+  });
 
   if (collapsed && !isMobile) {
     return <>{itemsWithBadge.map(item => <NavButton key={item.href} item={item} collapsed={collapsed} isMobile={isMobile} isActive={isActive(item.href)} />)}</>;
@@ -48,12 +55,17 @@ export const NavGroupComponent = memo(function NavGroupComponent({
       <Button
         variant="ghost"
         onClick={() => toggleGroup(group.id)}
-        className={cn("w-full justify-between gap-3 h-10 px-3", "hover:bg-sidebar-muted/50 hover:text-sidebar-foreground", "text-sidebar-foreground/70", hasActiveItem && "text-sidebar-foreground font-medium")}
+        className={cn(
+          "w-full justify-between gap-3 h-10 px-3 transition-all duration-300 group/btn",
+          "hover:bg-sidebar-accent/50 hover:text-sidebar-foreground hover:pl-4 transition-all duration-300 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:bg-sidebar-accent/50",
+          "text-sidebar-foreground/70",
+          hasActiveItem && "text-sidebar-foreground font-medium bg-sidebar-accent/80 shadow-sm"
+        )}
         aria-expanded={isOpen}
         aria-controls={`nav-group-${group.id}`}
       >
         <div className="flex items-center gap-3">
-          <Icon className={cn("h-4 w-4 shrink-0", hasActiveItem && "text-primary")} />
+          <Icon className={cn("h-4 w-4 shrink-0 transition-all duration-500 group-hover/btn:scale-125 group-hover/btn:rotate-6 group-hover/btn:text-primary", hasActiveItem && "text-primary drop-shadow-[0_0_8px_hsl(var(--primary)/0.5)]")} />
           <span className="text-sm">{group.label}</span>
         </div>
         <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
