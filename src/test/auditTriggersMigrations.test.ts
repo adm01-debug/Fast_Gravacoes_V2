@@ -1,0 +1,229 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync, readdirSync } from 'fs';
+import path from 'path';
+
+// Trava a correcao dos gatilhos de auditoria de OS
+// (supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql).
+//
+// O defeito original: log_job_status_change (20260516172507) e
+// audit_job_status_change (20260516174623) gravavam em public.audit_log usando
+// colunas inexistentes (old_values/new_values) e action='status_change', fora do
+// CHECK audit_log_action_check. Como sao triggers AFTER UPDATE em public.jobs,
+// QUALQUER mudanca de status abortava com 42703/23514: o fluxo central da
+// fabrica (Kanban, finalizar job, promocao automatica de buffer) parava.
+//
+// A migration de correcao tirou o INSERT em audit_log das duas funcoes (a
+// auditoria generica audit_trigger_func ja grava todo UPDATE com hash em
+// cadeia) e devolveu o historico para public.job_status_history. Nada impedia
+// uma migration futura de redefinir a funcao com o nome de coluna errado e
+// quebrar o fluxo de novo sem ninguem notar.
+//
+// Este teste le o estado VIGENTE das migrations: para cada funcao, vale a
+// ultima definicao (CREATE OR REPLACE), que e a que existe no banco. As
+// migrations historicas quebradas continuam no repo (forward-only) sem falhar o
+// gate, mas uma nova definicao errada falha aqui.
+const migrationsDir = path.resolve(__dirname, '../../supabase/migrations');
+const files = readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort();
+
+function read(file: string): string {
+  // Comentarios fora: um `-- old_values` em texto explicativo nao e codigo.
+  return readFileSync(path.join(migrationsDir, file), 'utf8').replace(/--[^\n]*/g, '');
+}
+
+/** Corpo de uma funcao a partir do dollar-quote que abre depois da assinatura. */
+function functionBodyAt(sql: string, fromIndex: number): string | null {
+  const tag = /\$([A-Za-z_]*)\$/.exec(sql.slice(fromIndex));
+  if (!tag) return null;
+  const bodyStart = fromIndex + tag.index + tag[0].length;
+  const bodyEnd = sql.indexOf(tag[0], bodyStart);
+  return bodyEnd === -1 ? null : sql.slice(bodyStart, bodyEnd);
+}
+
+interface FunctionDefinition {
+  file: string;
+  body: string;
+}
+
+/** Ultima definicao de cada funcao na ordem das migrations = definicao vigente. */
+function effectiveFunctions(): Map<string, FunctionDefinition> {
+  const defs = new Map<string, FunctionDefinition>();
+  for (const file of files) {
+    const sql = read(file);
+    const re = /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(?:public\.)?([a-z0-9_]+)\s*\(/gi;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(sql)) !== null) {
+      const body = functionBodyAt(sql, match.index + match[0].length);
+      if (body !== null) defs.set(match[1].toLowerCase(), { file, body });
+    }
+  }
+  return defs;
+}
+
+const CREATE_AUDIT_LOG_RE = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?public\.audit_log\s*\(([\s\S]*?)\n\s*\)\s*;/i;
+const TABLE_LEVEL_KEYWORDS = new Set(['constraint', 'primary', 'unique', 'check', 'foreign', 'exclude']);
+
+function auditLogColumns(): Set<string> {
+  const columns = new Set<string>();
+  for (const file of files) {
+    const sql = read(file);
+    const create = CREATE_AUDIT_LOG_RE.exec(sql);
+    if (create) {
+      for (const line of create[1].split('\n')) {
+        const col = /^\s*([a-z_][a-z0-9_]*)\s+\S/i.exec(line);
+        if (col && !TABLE_LEVEL_KEYWORDS.has(col[1].toLowerCase())) columns.add(col[1].toLowerCase());
+      }
+    }
+    const addColumn = /ALTER\s+TABLE\s+(?:public\.)?audit_log\s+ADD\s+COLUMN\s+(?:IF\s+NOT\s+EXISTS\s+)?([a-z_][a-z0-9_]*)/gi;
+    let match: RegExpExecArray | null;
+    while ((match = addColumn.exec(sql)) !== null) columns.add(match[1].toLowerCase());
+  }
+  if (columns.size === 0) throw new Error('nao encontrei a definicao de public.audit_log nas migrations');
+  return columns;
+}
+
+function quotedLiterals(text: string): string[] {
+  return Array.from(text.matchAll(/'([^']*)'/g)).map((m) => m[1]);
+}
+
+/** Valores aceitos por audit_log_action_check, na versao vigente. */
+function auditLogActions(): Set<string> {
+  let literals: string[] | null = null;
+  for (const file of files) {
+    const sql = read(file);
+    const create = CREATE_AUDIT_LOG_RE.exec(sql);
+    if (create) {
+      const inline = /CHECK\s*\(\s*action\s+IN\s*\(([^)]*)\)\s*\)/i.exec(create[1]);
+      if (inline) literals = quotedLiterals(inline[1]);
+    }
+    const constraint = /ADD\s+CONSTRAINT\s+audit_log_action_check\s+CHECK\s*\(([\s\S]*?)\)\s*;/gi;
+    let match: RegExpExecArray | null;
+    while ((match = constraint.exec(sql)) !== null) literals = quotedLiterals(match[1]);
+  }
+  if (!literals || literals.length === 0) throw new Error('nao encontrei audit_log_action_check nas migrations');
+  return new Set(literals);
+}
+
+/** Separa por virgula no nivel zero (ignora parenteses, arrays e literais). */
+function splitTopLevel(text: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "'") {
+      const end = text.indexOf("'", i + 1);
+      const literal = end === -1 ? text.slice(i) : text.slice(i, end + 1);
+      current += literal;
+      i += literal.length - 1;
+      continue;
+    }
+    if (ch === '(' || ch === '[') depth++;
+    if (ch === ')' || ch === ']') depth--;
+    if (ch === ',' && depth === 0) {
+      parts.push(current);
+      current = '';
+      continue;
+    }
+    current += ch;
+  }
+  if (current.trim()) parts.push(current);
+  return parts.map((p) => p.trim()).filter(Boolean);
+}
+
+function balancedGroup(sql: string, from: number): string | null {
+  const start = sql.indexOf('(', from);
+  if (start === -1) return null;
+  let depth = 0;
+  for (let i = start; i < sql.length; i++) {
+    const ch = sql[i];
+    if (ch === "'") {
+      i = sql.indexOf("'", i + 1);
+      if (i === -1) return null;
+      continue;
+    }
+    if (ch === '(') depth++;
+    else if (ch === ')') {
+      depth--;
+      if (depth === 0) return sql.slice(start + 1, i);
+    }
+  }
+  return null;
+}
+
+interface AuditLogInsert {
+  columns: string[];
+  values: string[] | null;
+}
+
+function auditLogInserts(body: string): AuditLogInsert[] {
+  const inserts: AuditLogInsert[] = [];
+  const re = /INSERT\s+INTO\s+(?:public\.)?audit_log\s*\(([\s\S]*?)\)\s*(VALUES|SELECT)/gi;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(body)) !== null) {
+    const columns = splitTopLevel(match[1]).map((c) => c.toLowerCase());
+    let values: string[] | null = null;
+    if (match[2].toUpperCase() === 'VALUES') {
+      const tuple = balancedGroup(body, re.lastIndex);
+      if (tuple !== null) values = splitTopLevel(tuple);
+    }
+    inserts.push({ columns, values });
+  }
+  return inserts;
+}
+
+describe('gatilhos de auditoria de OS (estado vigente das migrations)', () => {
+  const columns = auditLogColumns();
+  const actions = auditLogActions();
+  const functions = effectiveFunctions();
+
+  it('audit_log guarda old_data/new_data — old_values/new_values nunca existiram', () => {
+    expect(columns.has('old_data')).toBe(true);
+    expect(columns.has('new_data')).toBe(true);
+    expect(columns.has('old_values')).toBe(false);
+    expect(columns.has('new_values')).toBe(false);
+  });
+
+  it('nenhuma funcao vigente grava em audit_log usando coluna inexistente', () => {
+    const offenders: string[] = [];
+    for (const [name, def] of functions) {
+      for (const insert of auditLogInserts(def.body)) {
+        for (const column of insert.columns) {
+          if (!columns.has(column)) offenders.push(`${name} (${def.file}): coluna "${column}" nao existe em audit_log`);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('nenhuma funcao vigente grava action fora de audit_log_action_check', () => {
+    const offenders: string[] = [];
+    for (const [name, def] of functions) {
+      for (const insert of auditLogInserts(def.body)) {
+        const index = insert.columns.indexOf('action');
+        if (index === -1 || !insert.values || insert.values.length !== insert.columns.length) continue;
+        const literal = /^'([^']*)'(?:::text)?$/i.exec(insert.values[index]);
+        if (literal && !actions.has(literal[1])) {
+          offenders.push(`${name} (${def.file}): action '${literal[1]}' viola audit_log_action_check`);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it.each(['audit_job_status_change', 'log_job_status_change'])(
+    '%s nao grava em audit_log (quem audita o UPDATE e audit_trigger_func) nem usa NEW.code',
+    (name) => {
+      const def = functions.get(name);
+      expect(def, `${name} nao esta definida em nenhuma migration`).toBeDefined();
+      expect(auditLogInserts(def!.body)).toEqual([]);
+      // jobs nao tem coluna code — o identificador e order_number.
+      expect(def!.body).not.toMatch(/NEW\.code\b/);
+    },
+  );
+
+  it('audit_job_status_change mantem o historico em job_status_history', () => {
+    const def = functions.get('audit_job_status_change');
+    expect(def).toBeDefined();
+    expect(def!.body).toMatch(/INSERT\s+INTO\s+(?:public\.)?job_status_history/i);
+  });
+});
