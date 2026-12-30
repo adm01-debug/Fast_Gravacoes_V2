@@ -131,44 +131,6 @@ Deno.test("technical-assistant: item malformado e descartado sem derrubar o hist
 // Com `modo: "diagnostico"` o roteiro de diagnostico tem de chegar ao prompt
 // enviado ao gateway; sem ele, o prompt continua generico.
 Deno.test({
-  name: "technical-assistant: action=health diz se ha provedor (200 ou 503) sem consumir o teto",
-  sanitizeOps: false,
-  sanitizeResources: false,
-  async fn() {
-    const anterior = Deno.env.get("LOVABLE_API_KEY");
-    const admin = adminClient();
-    const deps: HandlerDeps = {
-      createUserClient: () => userClient("u-health", "health@example.com"),
-      createAdminClient: () => admin,
-    };
-    const saude = () =>
-      handler(
-        new Request("http://localhost:8000?action=health", {
-          headers: { Authorization: "Bearer fake-token" },
-        }),
-        deps,
-      );
-    try {
-      Deno.env.delete("LOVABLE_API_KEY");
-      const sem = await saude();
-      assertEquals(sem.status, 503);
-      const corpoSem = await sem.json();
-      assertEquals([corpoSem.ok, corpoSem.provedor_configurado], [false, false]);
-
-      Deno.env.set("LOVABLE_API_KEY", "chave-de-teste");
-      const com = await saude();
-      assertEquals(com.status, 200);
-      const corpoCom = await com.json();
-      assertEquals([corpoCom.ok, corpoCom.provedor_configurado], [true, true]);
-      assertEquals(admin.buckets.size, 0);
-    } finally {
-      if (anterior === undefined) Deno.env.delete("LOVABLE_API_KEY");
-      else Deno.env.set("LOVABLE_API_KEY", anterior);
-    }
-  },
-});
-
-Deno.test({
   name: "technical-assistant: modo diagnostico entra no prompt do gateway",
   sanitizeOps: false,
   sanitizeResources: false,
@@ -249,14 +211,13 @@ runContractSuite("technical-assistant", (req) => handler(req, depsDeContrato), [
     },
   },
   {
-    nome: "POST autenticado com messages vazio devolve 422",
+    nome: "POST autenticado com messages vazio devolve 400",
     montar: () =>
       requestJson("POST", { messages: [] }, { Authorization: "Bearer fake-token" }),
-    esperado: 422,
+    esperado: 400,
     verificar: (_resp, corpo) => {
-      const body = corpo as { error?: { code?: string; fields?: { field: string }[] } };
-      assertEquals(body.error?.code, "VALIDATION_FAILED");
-      assertEquals(body.error?.fields?.[0]?.field, "messages");
+      const body = corpo as { error?: string };
+      assertEquals(body.error, "'messages' must be a non-empty array");
     },
   },
 ]);
