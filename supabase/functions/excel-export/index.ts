@@ -1,24 +1,115 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const ALLOWED_ORIGINS = [
+  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
+  'https://xxroejpvloldkmqdydar.lovableproject.com',
+].filter(Boolean);
+
+function getCorsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin') || '';
+  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key, x-webhook-signature, x-forwarded-for, x-real-ip',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
+    'Vary': 'Origin',
+  };
+}
+
+// Only allow export from these tables
+const ALLOWED_TABLES = [
+  'jobs',
+  'machines',
+  'techniques',
+  'maintenance_schedules',
+  'maintenance_records',
+  'production_lots',
+  'energy_consumption',
+  'spc_measurements',
+  'operator_rankings',
+  'shift_handovers',
+];
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   try {
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-    );
+    const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+
+    // Verify the requesting user is authenticated
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "Não autorizado" }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+
+    const userClient = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+
+    const { data: { user } } = await userClient.auth.getUser();
+    if (!user) {
+      return new Response(JSON.stringify({ error: "Não autorizado" }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+
+    // Check user role - only coordinators and managers can export
+    const adminClient = createClient(supabaseUrl, supabaseServiceKey);
+    const { data: roleRows, error: roleError } = await adminClient
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', user.id)
+      .eq('is_active', true);
+
+    if (roleError) {
+      // Surface backend failures as 500, not a misleading "permission denied".
+      return new Response(JSON.stringify({ error: "Falha ao verificar permissão" }), {
+        status: 500,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+
+    const allowedRoles = ['coordinator', 'manager', 'admin'];
+    const hasExportRole = (roleRows ?? []).some((r: { role: string }) => allowedRoles.includes(r.role));
+    if (!hasExportRole) {
+      return new Response(JSON.stringify({ error: "Permissão insuficiente" }), {
+        status: 403,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
 
     const { table, filters, columns } = await req.json();
 
-    // Build query
-    let query = supabase.from(table).select(columns?.join(",") || "*");
+    // Validate table name against allowlist
+    if (!table || !ALLOWED_TABLES.includes(table)) {
+      return new Response(JSON.stringify({ error: "Tabela não permitida para exportação" }), {
+        status: 400,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+
+    // Validate caller-supplied columns: only plain identifiers are allowed.
+    // This blocks embedded-relation selects (e.g. "*, user_roles(role)") that
+    // would exfiltrate joined data through the service-role client.
+    const COLUMN_RE = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
+    if (columns !== undefined && columns !== null) {
+      if (!Array.isArray(columns) || !columns.every((c: unknown) => typeof c === "string" && COLUMN_RE.test(c))) {
+        return new Response(JSON.stringify({ error: "Parâmetro 'columns' inválido" }), {
+          status: 400,
+          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        });
+      }
+    }
+
+    // Build query using service role for data access
+    let query = adminClient.from(table).select(columns?.join(",") || "*");
 
     if (filters) {
       Object.entries(filters).forEach(([key, value]) => {
@@ -29,24 +120,37 @@ serve(async (req) => {
     const { data, error } = await query;
     if (error) throw error;
 
-    // Convert to CSV (simple Excel-compatible format)
+    if (!data || data.length === 0) {
+      return new Response("", {
+        headers: {
+          ...getCorsHeaders(req),
+          "Content-Type": "text/csv",
+          "Content-Disposition": `attachment; filename="${table}-export-${Date.now()}.csv"`,
+        },
+      });
+    }
+
+    // Convert to CSV
     const headers = columns || Object.keys(data[0] || {});
     const csvContent = [
       headers.join(","),
-      ...data.map((row: any) => headers.map((h: string) => `"${row[h] ?? ""}"`).join(",")),
+      ...data.map((row: Record<string, unknown>) => 
+        headers.map((h: string) => `"${String(row[h] ?? "").replace(/"/g, '""')}"`).join(",")
+      ),
     ].join("\n");
 
     return new Response(csvContent, {
       headers: {
-        ...corsHeaders,
+        ...getCorsHeaders(req),
         "Content-Type": "text/csv",
         "Content-Disposition": `attachment; filename="${table}-export-${Date.now()}.csv"`,
       },
     });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    return new Response(JSON.stringify({ error: message }), {
       status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   }
 });
