@@ -62,7 +62,7 @@ Produtor: `scripts/supabase_snapshot/snapshot.py`, sessão `default_transaction_
    `is_admin`/`has_permission` **não existem** nas migrations. Papéis: enum `public.app_role`
    (`coordinator`, `operator`, `manager`, + `admin`).
 3. **Tabela ou coluna nova precisa de RLS** e de policy por operação. SELECT combina por `OR`: uma policy
-   `true` anula as restritas da mesma tabela (`rls-inventario.md:18,48-50`).
+   `true` anula as restritas da mesma tabela (`docs/estado/rls-inventario.md`, "Efeito do `OR`").
 4. **Grant é parte da policy.** Padrão recente: `REVOKE EXECUTE … FROM public, anon, authenticated` +
    `GRANT … TO service_role`; as policies chamam o helper via `SECURITY DEFINER`.
 5. `public.exec_sql(text)` é infraestrutura em uso (gateway MCP) com `EXECUTE` só para `postgres` e
@@ -70,11 +70,18 @@ Produtor: `scripts/supabase_snapshot/snapshot.py`, sessão `default_transaction_
 6. Não confie em `test_rls_policies()` como cobertura: só checa GRANT de tabela, não a policy
    (`scripts/rls-regression.mjs:14-24`). O gate real de CI é um teste negativo único
    (`node scripts/rls-regression.mjs`: INSERT em nome de outro usuário precisa falhar com 42501).
+7. Exceção à regra 3: `app_private.runtime_config` (URL das functions, segredo de cron e service_role)
+   fica **sem RLS**. O schema `app_private` não está entre os expostos pela API (`public`,
+   `graphql_public`) e a tabela não dá grant a `anon`/`authenticated`/`service_role` (`REVOKE ALL` em
+   `supabase/migrations/20261008160000_runtime_config_edge_auth.sql`). Quem lê é função
+   `SECURITY DEFINER` e cron do banco. Não conceda grant nela nem exponha o schema sem antes ligar RLS.
 
 ## Regras de migration
 
 1. Nome: `<timestamp 14 dígitos>_<slug>.sql` em `supabase/migrations/`. SQL fora de `migrations/`
-   (`supabase/fix_*.sql`, `seed.sql`, …) **não** é aplicado por ninguém — não conte com ele.
+   (`supabase/fix_*.sql`, `seed.sql`, …) **não** é aplicado por ninguém — não conte com ele. Os arquivos
+   antigos `<14 dígitos>_<uuid>.sql` (gerados pelo Lovable) **ficam como estão**: a versão já aplicada é
+   o prefixo numérico e o histórico é forward-only, então não renomeie; migration nova usa `<slug>`.
 2. Fluxo único: arquivo na branch → PR → merge em `main` → `deploy.yml` roda
    `supabase db push --project-ref … --yes` (passo "Aplicar migrations" em `deploy.yml:190`) e só depois
    `supabase functions deploy` (`deploy.yml:247`). Nunca aplique DDL de branch aberta nem pelo painel.3. DDL/migration em produção = **PR aberta e chame o dono** (item 8 do Fluxo Git, em `AGENTS.md`). Não

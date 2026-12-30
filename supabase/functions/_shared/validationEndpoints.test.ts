@@ -93,6 +93,26 @@ Deno.test("auto-promote-jobs: campo a mais e recusado, nao ignorado", () => {
   assertEquals(codigos(autoPromoteJobsSchema, { technique_id: "laser" })["technique_id"], "unrecognized_key");
 });
 
+Deno.test("auto-promote-jobs: aceita o carimbo que o cron poe no corpo", () => {
+  // AT.50: `app_private.enfileirar_cron` manda
+  // `{"_cron_funcao":"auto-promote-jobs"}` no corpo. Antes deste campo o
+  // `.strict()` devolvia `unrecognized_key` e a rotina de fallback tomava 400 a
+  // cada 5 min, parando o rebalanceamento da fila sem ninguem ver.
+  const r = autoPromoteJobsSchema.safeParse({ _cron_funcao: "auto-promote-jobs" });
+  assertEquals(r.success, true);
+  assertEquals(r.success && r.data.techniqueId, undefined);
+
+  // O carimbo convive com o filtro por tecnica.
+  const comTecnica = autoPromoteJobsSchema.safeParse({
+    _cron_funcao: "auto-promote-jobs",
+    techniqueId: "laser-co2",
+  });
+  assertEquals(comTecnica.success && comTecnica.data.techniqueId, "laser-co2");
+
+  // E o `.strict()` continua recusando chave de verdade desconhecida.
+  assertEquals(codigos(autoPromoteJobsSchema, { _cron_func: "x" })["_cron_func"], "unrecognized_key");
+});
+
 Deno.test("auto-promote-jobs: corpo que nao e objeto aponta a raiz", () => {
   assertEquals(codigos(autoPromoteJobsSchema, [1, 2]).body, "invalid_type");
   assertEquals(codigos(autoPromoteJobsSchema, "texto").body, "invalid_type");
