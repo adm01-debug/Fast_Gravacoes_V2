@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import { memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
@@ -7,36 +7,46 @@ import { AlertTriangle, Target, Clock, Percent, ShieldCheck, User, Activity } fr
 import { useDetailedAuditTrail } from '@/features/admin';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { KPIData } from '@/features/analytics/hooks/useKPIs';
+import { PersistedKPIAlerts } from './PersistedKPIAlerts';
 
 interface KPIAlertsTabProps {
-  goalAlerts: any[];
-  kpis: any;
+  goalAlerts: Array<{
+    goalId: string;
+    operatorName: string;
+    message: string;
+    riskLevel: 'critical' | 'warning' | 'on-track';
+    progressPercentage: number;
+  }>;
+  kpis: KPIData;
 }
 
 const KPIAlertsTabComponent = ({
   goalAlerts, kpis
 }: KPIAlertsTabProps) => {
-  const { jobAudits, machineAudits, isLoading: isLoadingAudit } = useDetailedAuditTrail();
+  const { jobAudits, machineAudits } = useDetailedAuditTrail();
 
   return (
     <div className="space-y-6">
+      <PersistedKPIAlerts />
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Goals Alerts */}
         <div className="space-y-6">
           {goalAlerts.length > 0 && (
-            <Card className="glass-card border-amber-500/20 bg-amber-500/5">
+            <Card className="glass-card border-warning/20 bg-warning/5">
               <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2 text-amber-500">
+                <CardTitle className="text-lg flex items-center gap-2 text-warning">
                   <Target className="h-5 w-5" />
                   Alertas de Metas
                 </CardTitle>
                 <CardDescription>Operadores com metas em risco ou atrasadas</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
-                {goalAlerts.map((alert: any) => (
+                {goalAlerts.map((alert) => (
                   <div key={alert.goalId} className={cn(
                     "p-4 rounded-xl border flex items-center justify-between",
-                    alert.riskLevel === 'critical' ? "bg-red-500/10 border-red-500/20" : "bg-amber-500/10 border-amber-500/20"
+                    alert.riskLevel === 'critical' ? "bg-red-500/10 border-red-500/20" : "bg-warning/10 border-warning/20"
                   )}>
                     <div>
                       <p className="font-bold text-sm">{alert.operatorName}</p>
@@ -45,7 +55,7 @@ const KPIAlertsTabComponent = ({
                     <div className="text-right">
                       <span className={cn(
                         "text-lg font-bold",
-                        alert.riskLevel === 'critical' ? "text-red-500" : "text-amber-500"
+                        alert.riskLevel === 'critical' ? "text-red-500" : "text-warning"
                       )}>
                         {alert.progressPercentage.toFixed(0)}%
                       </span>
@@ -67,18 +77,18 @@ const KPIAlertsTabComponent = ({
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {kpis.anomalies.map((anomaly: any) => (
+                {kpis.anomalies.map((anomaly) => (
                   <div key={anomaly.id} className={cn(
                     "flex items-start gap-4 p-4 rounded-xl border animate-in fade-in slide-in-from-left-4 duration-300",
-                    anomaly.severity === 'high' ? "border-primary/40 bg-primary/10" : "border-amber-500/20 bg-amber-500/5"
+                    anomaly.severity === 'high' ? "border-primary/40 bg-primary/10" : "border-warning/20 bg-warning/5"
                   )}>
                     <div className={cn(
                       "p-2 rounded-lg",
-                      anomaly.severity === 'high' ? "bg-primary/20" : "bg-amber-500/20"
+                      anomaly.severity === 'high' ? "bg-primary/20" : "bg-warning/20"
                     )}>
-                      {anomaly.type === 'loss' ? <Percent className={cn("h-5 w-5", anomaly.severity === 'high' ? "text-primary" : "text-amber-500")} /> :
-                       anomaly.type === 'delay' ? <Clock className={cn("h-5 w-5", anomaly.severity === 'high' ? "text-primary" : "text-amber-500")} /> :
-                       <AlertTriangle className={cn("h-5 w-5", anomaly.severity === 'high' ? "text-primary" : "text-amber-500")} />}
+                      {anomaly.type === 'loss' ? <Percent className={cn("h-5 w-5", anomaly.severity === 'high' ? "text-primary" : "text-warning")} /> :
+                       anomaly.type === 'delay' ? <Clock className={cn("h-5 w-5", anomaly.severity === 'high' ? "text-primary" : "text-warning")} /> :
+                       <AlertTriangle className={cn("h-5 w-5", anomaly.severity === 'high' ? "text-primary" : "text-warning")} />}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
@@ -125,10 +135,10 @@ const KPIAlertsTabComponent = ({
                         <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center">
                           <User className="h-3 w-3 text-muted-foreground" />
                         </div>
-                        <span className="text-xs font-medium">{log.profiles?.full_name || 'Operador'}</span>
+                        <span className="text-xs font-medium">Operador</span>
                       </div>
                       <span className="text-[10px] text-muted-foreground">
-                        {format(new Date(log.changed_at), "dd MMM, HH:mm", { locale: ptBR })}
+                        {log.created_at ? format(new Date(log.created_at), "dd MMM, HH:mm", { locale: ptBR }) : '-'}
                       </span>
                     </div>
                     <div>
@@ -143,14 +153,8 @@ const KPIAlertsTabComponent = ({
                       <div className="mt-2 text-[11px] text-muted-foreground bg-muted/30 p-2 rounded">
                         <div className="flex justify-between">
                           <span>Status:</span>
-                          <span className="font-medium text-foreground">{log.old_status} → {log.new_status}</span>
+                          <span className="font-medium text-foreground">{log.previous_status ?? 'criada'} → {log.new_status}</span>
                         </div>
-                        {log.new_produced_quantity !== log.old_produced_quantity && (
-                          <div className="flex justify-between">
-                            <span>Produzido:</span>
-                            <span className="font-medium text-foreground">{log.new_produced_quantity}</span>
-                          </div>
-                        )}
                       </div>
                     </div>
                   </div>
