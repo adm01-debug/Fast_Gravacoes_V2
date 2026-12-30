@@ -2,15 +2,17 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { Bell, Wrench, Brain, Calendar, AlertTriangle, CheckCircle, Clock, BellOff, Trash2, Check } from 'lucide-react';
+import { Bell, Wrench, Brain, Calendar, AlertTriangle, CheckCircle, Clock, BellOff, Trash2, Check, Server } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useNotifications } from '@/features/notifications/hooks/useNotifications';
+import { useNotificationPreferences } from '@/features/notifications/hooks/useNotificationPreferences';
+import { filterByPreferences } from '@/features/notifications/lib/notificationsListFilter';
 
 interface NotificationItem {
   id: string;
-  type: 'maintenance' | 'prediction' | 'summary' | 'personal';
+  type: 'maintenance' | 'prediction' | 'summary' | 'personal' | 'alert';
   title: string;
   message: string;
   severity: 'critical' | 'warning' | 'info' | 'success';
@@ -40,6 +42,7 @@ function getTypeIcon(type: string) {
     case 'prediction': return <Brain className="h-4 w-4" />;
     case 'summary': return <Calendar className="h-4 w-4" />;
     case 'personal': return <Bell className="h-4 w-4" />;
+    case 'alert': return <Server className="h-4 w-4" />;
     default: return <Bell className="h-4 w-4" />;
   }
 }
@@ -49,6 +52,7 @@ const TYPE_LABELS: Record<string, string> = {
   prediction: 'ML',
   summary: 'Resumo',
   personal: 'Aviso',
+    alert: 'Sistema',
 };
 
 interface NotificationsListProps {
@@ -58,19 +62,26 @@ interface NotificationsListProps {
 
 export function NotificationsList({ notifications, isLoading }: NotificationsListProps) {
   const { markAsRead, deleteNotification, dismissNotification } = useNotifications();
+  // Etapa 198 — a preferência por categoria finalmente filtra o que aparece.
+  const { preferences } = useNotificationPreferences();
+  const visiveis = filterByPreferences(notifications, preferences);
   return (
     <ScrollArea className="h-[500px]">
       {isLoading ? (
         <div className="space-y-3">{[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-20 w-full" />)}</div>
-      ) : notifications.length === 0 ? (
+      ) : visiveis.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
           <BellOff className="h-12 w-12 mb-4" />
           <p className="text-lg font-medium">Nenhuma notificação encontrada</p>
-          <p className="text-sm">Tente ajustar os filtros ou período</p>
+          <p className="text-sm">
+            {notifications.length > 0
+              ? 'As categorias exibidas neste navegador estão desligadas nas preferências.'
+              : 'Tente ajustar os filtros ou período'}
+          </p>
         </div>
       ) : (
         <div className="space-y-2">
-          {notifications.map(notification => (
+          {visiveis.map(notification => (
             <div key={notification.id} className={cn(
               "flex items-start gap-4 p-4 rounded-lg border transition-all relative group",
               notification.severity === 'critical' && "border-destructive/30 bg-destructive/5",

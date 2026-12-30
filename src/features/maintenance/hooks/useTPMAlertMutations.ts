@@ -107,11 +107,23 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
         });
 
       // 2. Predictive AI Check (Edge Function)
+      // `functions.invoke` DEVOLVE o erro em vez de lancar: sem olhar `mlError` a
+      // analise preditiva falhava em silencio e o usuario lia "nenhum novo risco
+      // detectado" como se a IA tivesse avaliado as maquinas.
+      let predictiveFailed = false;
       try {
 
         const { data: mlResult, error: mlError } = await supabase.functions.invoke('ml-predictions', {
           body: { action: 'batch_analyze' }
         });
+
+        if (mlError) {
+          predictiveFailed = true;
+          logger.warn('ml-predictions nao respondeu (TPM)', mlError, 'useTPMAlertMutations');
+        } else if (!mlResult?.predictions) {
+          predictiveFailed = true;
+          logger.warn('ml-predictions respondeu sem predicoes (TPM)', mlResult, 'useTPMAlertMutations');
+        }
 
         if (!mlError && mlResult?.predictions) {
           mlResult.predictions.forEach((p: { machine: { id: string }, prediction: { risk_score: number, recommendations?: string[] } }) => {
@@ -133,7 +145,9 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
           });
         }
       } catch (err) {
-        // Verificação preditiva por IA é best-effort; não bloqueia o fluxo principal.
+        // Verificação preditiva por IA é best-effort; não bloqueia o fluxo principal,
+        // mas o resultado precisa dizer que a parte preditiva não foi avaliada.
+        predictiveFailed = true;
         logger.warn('Falha na análise preditiva de IA (TPM)', err, 'useTPMMutations');
       }
 
@@ -188,13 +202,24 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
         if (error) throw error;
       }
 
-      return results.filter(r => r !== null).length;
+      return {
+        created: results.filter(r => r !== null).length,
+        predictiveFailed,
+      };
     },
-    onSuccess: (count) => {
+    onSuccess: ({ created, predictiveFailed }) => {
       queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
       queryClient.invalidateQueries({ queryKey: ['machine-predictions'] });
-      if (count > 0) {
-        toast.info(`${count} alertas de manutenção (Estáticos + IA) gerados`);
+      if (created > 0) {
+        toast.info(
+          predictiveFailed
+            ? `${created} alertas de manutenção gerados pela verificação por prazo. A análise por IA não respondeu e não foi considerada.`
+            : `${created} alertas de manutenção (Estáticos + IA) gerados`,
+        );
+      } else if (predictiveFailed) {
+        toast.warning(
+          'Verificação por prazo concluída sem novos alertas. A análise por IA não respondeu: o risco preditivo das máquinas não foi avaliado.',
+        );
       } else {
         toast.success('Diagnóstico concluído: Nenhum novo risco detectado.');
       }
