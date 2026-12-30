@@ -12,20 +12,10 @@ import { Button, LoadingButton } from "@/components/ui/button";
 import { safeParseInt } from "@/lib/utils";
 
 import {
-  Calendar,
-  Clock,
-  User,
   Package,
-  Palette,
-  Play,
-  Pause,
-  CheckCircle,
-  AlertTriangle,
-  RotateCcw,
   FileText,
   Hash,
   Building,
-  QrCode,
   Copy,
   History,
   DollarSign,
@@ -37,8 +27,7 @@ import {
   Camera
 } from "lucide-react";
 import { useSchedulingData } from "@/features/jobs";
-import { DbJob, useUpdateJob, useDeleteJob } from "@/features/jobs";
-import { JobPriority, JobStatus } from "@/features/jobs";
+import { DbJob, useUpdateJob, useDeleteJob, useUpdateJobStatus } from "@/features/jobs";
 import { JobQRCode } from "@/components/qrcode/JobQRCode";
 import { useDuplicateJob } from "@/features/jobs";
 import { useEntityAuditTrail } from "@/features/admin";
@@ -68,7 +57,7 @@ const jobEditSchema = z.object({
   quantity: z.number().min(1, 'Quantidade é obrigatória'),
   gravure_color: z.string().optional(),
   notes: z.string().optional(),
-  priority: z.string(),
+  priority: z.enum(['low', 'medium', 'high', 'urgent']),
 });
 
 type JobEditValues = z.infer<typeof jobEditSchema>;
@@ -101,7 +90,10 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
   const { confirm } = useConfirmation();
   const updateJobMutation = useUpdateJob();
   const deleteJobMutation = useDeleteJob();
+  const updateStatusMutation = useUpdateJobStatus();
   const [isEditing, setIsEditing] = useState(false);
+  const [isCancelOpen, setIsCancelOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
 
   const { control, handleSubmit, reset, formState: { isSubmitting, errors } } = useForm<JobEditValues>({
     resolver: zodResolver(jobEditSchema),
@@ -126,10 +118,11 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
 
   const technique = getTechniqueById(job.technique_id);
   const machine = getMachineById(job.machine_id);
+  const canDelete = !job.produced_quantity && !job.lost_pieces && ['queue', 'scheduled', 'cancelled'].includes(job.status);
 
   const handleSave = async (data: JobEditValues) => {
     try {
-      await updateJobMutation.mutateAsync({ jobId: job.id, data: data as any });
+      await updateJobMutation.mutateAsync({ jobId: job.id, data });
       toast.success(t('jobs.jobUpdated'));
       setIsEditing(false);
     } catch (error) {
@@ -158,7 +151,28 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
 
   // InfoRow was moved to JobInfoRow.tsx
 
+  const handleCancelJob = async () => {
+    const reason = cancelReason.trim();
+    if (!reason) {
+      toast.error('Informe o motivo do cancelamento.');
+      return;
+    }
+    try {
+      await updateStatusMutation.mutateAsync({ jobId: job.id, status: 'cancelled', cancelReason: reason });
+      toast.success('OS cancelada.');
+      setIsCancelOpen(false);
+      setCancelReason("");
+      onOpenChange(false);
+    } catch {
+      // Erro exibido pelo handler da mutação
+    }
+  };
+
   const handleAction = (action: string) => {
+    if (action === 'cancel') {
+      setIsCancelOpen(true);
+      return;
+    }
     if (onStatusChange) {
       switch (action) {
         case 'start':
@@ -179,7 +193,8 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
   };
 
   return (
-    <Dialog open={open} onOpenChange={(val) => { onOpenChange(val); if (!val) setIsEditing(false); }}>
+    <>
+      <Dialog open={open} onOpenChange={(val) => { onOpenChange(val); if (!val) setIsEditing(false); }}>
       <DialogContent className="max-w-2xl bg-card border-border/50 backdrop-blur-sm" aria-describedby="job-details-description">
         <DialogHeader>
           <div className="flex items-center justify-between">
@@ -218,7 +233,9 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                     variant="outline"
                     size="sm"
                     onClick={handleDelete}
-                    className="border-destructive/30 text-destructive hover:bg-destructive/10"
+                    disabled={!canDelete}
+                    title={!canDelete ? 'Não é possível excluir: job possui peças produzidas ou está em andamento' : undefined}
+                    className="border-destructive/30 text-destructive hover:bg-destructive/10 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Trash2 className="h-4 w-4 mr-1" />
                     {t('common.delete')}
@@ -463,6 +480,40 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
         </Tabs>
       </DialogContent>
     </Dialog>
+
+      <Dialog open={isCancelOpen} onOpenChange={setIsCancelOpen}>
+        <DialogContent className="max-w-md bg-card border-border/50">
+          <DialogHeader>
+            <DialogTitle>Cancelar OS {job.order_number}</DialogTitle>
+            <DialogDescription>
+              O motivo é obrigatório e fica registrado na OS.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="cancel-reason">Motivo do cancelamento</Label>
+            <Textarea
+              id="cancel-reason"
+              value={cancelReason}
+              onChange={(e) => setCancelReason(e.target.value)}
+              placeholder="Ex.: cliente desistiu do pedido"
+              rows={3}
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setIsCancelOpen(false)}>
+              Voltar
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleCancelJob}
+              disabled={!cancelReason.trim() || updateStatusMutation.isPending}
+            >
+              {updateStatusMutation.isPending ? 'Cancelando...' : 'Confirmar cancelamento'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
@@ -472,7 +523,7 @@ function JobHistoryTab({ jobId }: { jobId: string }) {
     fromDate: period.fromDate,
     toDate: period.toDate,
   });
-  const { exportAuditTrail } = useDataExport('jobs' as any);
+  const { exportAuditTrail } = useDataExport('jobs');
 
   const handleExport = useCallback((format: 'csv' | 'pdf') => {
     exportAuditTrail({
