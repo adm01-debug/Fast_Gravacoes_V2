@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { History, AlertTriangle, CheckCircle, Clock, Zap, Scale, Filter, CalendarIcon, X, TrendingUp, BarChart3 } from "lucide-react";
-import { useEfficiencyAlertHistory, EfficiencyAlertHistory } from "@/hooks/useEfficiencyAlertHistory";
+import { useEfficiencyAlertHistory, EfficiencyAlertHistory } from "@/features/analytics/hooks/useEfficiencyAlertHistory";
 import { format, formatDistanceToNow, isAfter, isBefore, startOfDay, endOfDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { EfficiencyAlertTrendChart } from "./EfficiencyAlertTrendChart";
 import { EfficiencyAlertStatsPanel } from "./EfficiencyAlertStatsPanel";
 
-const severityColors = { error: 'bg-primary/20 text-primary border-primary/30', warning: 'bg-amber-500/20 text-amber-400 border-amber-500/30', info: 'bg-blue-500/20 text-blue-400 border-blue-500/30' };
+const severityColors = { error: 'bg-primary/20 text-primary border-primary/30', warning: 'bg-warning/20 text-warning border-warning/30', info: 'bg-blue-500/20 text-blue-400 border-blue-500/30' };
 const typeIcons = { bottleneck: Zap, load_balancing: Scale };
 const typeLabels = { bottleneck: 'Gargalo', load_balancing: 'Balanceamento' };
 type AlertType = 'all' | 'bottleneck' | 'load_balancing';
