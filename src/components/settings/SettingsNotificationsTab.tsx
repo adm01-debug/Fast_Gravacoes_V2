@@ -5,7 +5,8 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Bell, Volume2 } from 'lucide-react';
-import { usePushSubscription } from '@/hooks/usePushSubscription';
+import { usePushSubscription } from '@/features/notifications';
+import { NotificationPreferencesPanel } from './NotificationPreferencesPanel';
 
 interface SettingsNotificationsTabProps {
   settings: { notifications: boolean; sounds: boolean };
@@ -36,6 +37,8 @@ export function SettingsNotificationsTab({ settings, onSettingChange }: Settings
           {isSubscribed && (<><Separator /><Button variant="outline" onClick={sendTestNotification}>Enviar Notificação de Teste</Button></>)}
         </CardContent>
       </Card>
+
+      <NotificationPreferencesPanel />
 
       <Card className="glass-card">
         <CardHeader>
