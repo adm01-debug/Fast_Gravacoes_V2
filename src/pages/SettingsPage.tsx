@@ -3,7 +3,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Settings } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { UserManagement } from '@/components/settings/UserManagement';
@@ -11,12 +11,14 @@ import { PasswordResetRequests } from '@/components/settings/PasswordResetReques
 import { TwoFactorSetup } from '@/components/settings/TwoFactorSetup';
 import { IPAllowlist } from '@/components/settings/IPAllowlist';
 import { LoginAuditLog } from '@/components/settings/LoginAuditLog';
+import { TechniqueManagement } from '@/components/settings/TechniqueManagement';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import IntegrationHub from '@/components/integrations/IntegrationHub';
 import { SettingsGeneralTab } from '@/components/settings/SettingsGeneralTab';
 import { SettingsNotificationsTab } from '@/components/settings/SettingsNotificationsTab';
 import { SettingsAlertsTab } from '@/components/settings/SettingsAlertsTab';
 import { SettingsBackupTab } from '@/components/settings/SettingsBackupTab';
+import { TransitionsSettings } from '@/components/settings/TransitionsSettings';
 
 function usePersistedSettings() {
   const { user } = useAuth();
@@ -82,12 +84,14 @@ export default function SettingsPage() {
       <div className="space-y-6">
         <Breadcrumbs />
         <div>
-          <h1 className="text-2xl font-display font-bold gradient-text">Configurações Avançadas</h1>
+          <h1 className="text-title gradient-text">Configurações Avançadas</h1>
           <p className="text-muted-foreground">Gerencie todas as configurações do sistema</p>
         </div>
         <Tabs defaultValue="general" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-7">
+          <TabsList className="grid w-full grid-cols-9">
             <TabsTrigger value="general">Geral</TabsTrigger>
+            <TabsTrigger value="appearance">Aparência</TabsTrigger>
+            <TabsTrigger value="techniques">Técnicas</TabsTrigger>
             <TabsTrigger value="security">Segurança</TabsTrigger>
             <TabsTrigger value="notifications">Notificações</TabsTrigger>
             <TabsTrigger value="alerts">Alertas</TabsTrigger>
@@ -96,6 +100,8 @@ export default function SettingsPage() {
             <TabsTrigger value="integrations">Integrações</TabsTrigger>
           </TabsList>
           <TabsContent value="general"><SettingsGeneralTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
+          <TabsContent value="appearance"><TransitionsSettings /></TabsContent>
+          <TabsContent value="techniques"><TechniqueManagement /></TabsContent>
           <TabsContent value="security" className="space-y-4"><TwoFactorSetup /><IPAllowlist /><LoginAuditLog /></TabsContent>
           <TabsContent value="notifications"><SettingsNotificationsTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
           <TabsContent value="alerts"><SettingsAlertsTab thresholds={thresholds} entityThresholds={entityThresholds} onThresholdChange={handleThresholdChange} onEntityThresholdChange={handleEntityThresholdChange} onSave={() => toast.success('Limites de alerta salvos!')} onReset={() => { setThresholds({ lowBuffer: 30, criticalBuffer: 10, delayedJobMinutes: 60, oeeWarning: 70, oeeCritical: 50, energyPeakKw: 100, bottleneckRiskMinutes: 480, estimatedLoadLimitPercentage: 90 }); setEntityThresholds({}); toast.success('Limites restaurados para padrão'); }} /></TabsContent>
