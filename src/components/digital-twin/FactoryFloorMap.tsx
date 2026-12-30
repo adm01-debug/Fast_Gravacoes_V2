@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
@@ -8,86 +8,36 @@ import { Activity, Zap, Thermometer, Box, Layers, MousePointer2 } from 'lucide-r
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { clickableProps } from '@/lib/a11y';
-import { logger } from '@/lib/logger';
-
-interface MachineLive {
-  load: number;
-  temp: number;
-  efficiency: number;
-  isWorking: boolean;
-}
-
-interface JobRow {
-  id: string;
-  machine_id: string | null;
-  [key: string]: unknown;
-}
-
-interface MachineRow {
-  id: string;
-  name: string;
-  code?: string;
-  [key: string]: unknown;
-}
 
 export function FactoryFloorMap() {
   const { machines } = useTPM();
-  const [liveData, setLiveData] = useState<Record<string, MachineLive>>({});
-  const [activeJobs, setActiveJobs] = useState<Record<string, JobRow>>({});
+  const [liveData, setLiveData] = useState<Record<string, any>>({});
+  const [activeJobs, setActiveJobs] = useState<Record<string, any>>({});
   const [heatmapType, setHeatmapType] = useState<'none' | 'load' | 'temp'>('none');
   const [selectedMachine, setSelectedMachine] = useState<string | null>(null);
 
-  // Refs let the interval callback always read the latest state without being
-  // included in effect deps (which would cause infinite re-fetch loops).
-  const machinesRef = useRef(machines);
-  const activeJobsRef = useRef(activeJobs);
-  useEffect(() => { machinesRef.current = machines; }, [machines]);
-  useEffect(() => { activeJobsRef.current = activeJobs; }, [activeJobs]);
-
-  // Fetch active jobs on mount and poll every 30 s so the map doesn't go stale
-  // when operators start/finish jobs without a full page reload.
   useEffect(() => {
-    let mounted = true;
     const fetchActiveJobs = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('jobs')
-          .select('*, machines(id, name)')
-          .eq('status', 'production');
-        if (error) throw error;
-        if (!mounted) return;
+      const { data } = await supabase
+        .from('jobs')
+        .select('*, machines(id, name)')
+        .eq('status', 'production');
 
-        const jobsByMachine: Record<string, JobRow> = {};
-        data?.forEach((job: JobRow) => {
-          if (job.machine_id) {
-            jobsByMachine[job.machine_id] = job;
-          }
-        });
-        setActiveJobs(jobsByMachine);
-      } catch (err) {
-        logger.error('Failed to fetch active jobs for factory floor map', err, 'FactoryFloorMap');
-      }
+      const jobsByMachine: Record<string, any> = {};
+      data?.forEach((job: any) => {
+        if (job.machine_id) {
+          jobsByMachine[job.machine_id] = job;
+        }
+      });
+      setActiveJobs(jobsByMachine);
     };
 
     fetchActiveJobs();
-    const pollInterval = setInterval(fetchActiveJobs, 30_000);
 
-    return () => {
-      mounted = false;
-      clearInterval(pollInterval);
-    };
-  }, [machines]);
-
-  // Simulated live telemetry tick (independent of fetch cycle). Reads
-  // machines/activeJobs through refs so this effect never needs to depend on
-  // either — depending on `machines` directly would re-create the interval
-  // on every reference change (e.g. while the TPM query is still loading).
-  useEffect(() => {
     const interval = setInterval(() => {
-      const newData: Record<string, MachineLive> = {};
-      machinesRef.current.forEach((m: MachineRow) => {
-        const hasJob = !!activeJobsRef.current[m.id];
+      const newData: Record<string, any> = {};
+      machines.forEach((m: any) => {
+        const hasJob = !!activeJobs[m.id];
         newData[m.id] = {
           load: hasJob ? Math.floor(Math.random() * 20) + 80 : 0,
           temp: hasJob ? Math.floor(Math.random() * 20) + 45 : 30,
@@ -98,7 +48,7 @@ export function FactoryFloorMap() {
       setLiveData(newData);
     }, 3000);
     return () => clearInterval(interval);
-  }, []);
+  }, [machines, activeJobs]);
 
   return (
     <div className="space-y-4">
@@ -157,7 +107,7 @@ export function FactoryFloorMap() {
 
         {/* Machines Placement */}
         <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6 h-full overflow-y-auto pr-2 custom-scrollbar">
-          {machines.map((machine: MachineRow) => {
+          {machines.map((machine: any) => {
             const status = liveData[machine.id] || { load: 0, temp: 0, efficiency: 0, isWorking: false };
             const isWorking = status.isWorking;
 
@@ -167,9 +117,9 @@ export function FactoryFloorMap() {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <div
-                        {...clickableProps(() => setSelectedMachine(selectedMachine === machine.id ? null : machine.id), { label: `Selecionar máquina ${machine.id}` })}
+                        onClick={() => setSelectedMachine(selectedMachine === machine.id ? null : machine.id)}
                         className={cn(
-                          "w-full aspect-square rounded-lg border-2 flex flex-col items-center justify-center p-4 transition-all duration-500 cursor-pointer relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                          "w-full aspect-square rounded-lg border-2 flex flex-col items-center justify-center p-4 transition-all duration-500 cursor-pointer relative overflow-hidden",
                           isWorking ? "bg-primary/5 border-primary/40 shadow-glow-primary" : "bg-muted/20 border-border/30 grayscale opacity-70",
                           heatmapType === 'load' && isWorking && status.load > 90 ? "bg-warning/20 border-warning/60 shadow-[0_0_20px_rgba(245,158,11,0.4)] scale-[1.02]" :
                           heatmapType === 'temp' && isWorking && status.temp > 60 ? "bg-rose-500/20 border-rose-500/60 shadow-[0_0_20px_rgba(244,63,94,0.4)] scale-[1.02]" :
@@ -208,7 +158,7 @@ export function FactoryFloorMap() {
                           <div className="space-y-2">
                              <div className="p-1.5 rounded bg-primary/10 border border-primary/20">
                                 <p className="text-[10px] font-black text-primary uppercase">OP em Andamento</p>
-                                <p className="text-[10px] font-bold truncate">{String(activeJobs[machine.id]?.order_number ?? 'S/N')}</p>
+                                <p className="text-[10px] font-bold truncate">{activeJobs[machine.id]?.order_number || 'S/N'}</p>
                              </div>
                              <div className="flex items-center gap-4 text-[10px] font-bold">
                               <div className="flex items-center gap-1">
