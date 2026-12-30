@@ -1361,53 +1361,6 @@ export type Database = {
         }
         Relationships: []
       }
-      first_piece_approvals: {
-        Row: {
-          decidido_em: string | null
-          decidido_por: string | null
-          fotos: string[]
-          id: string
-          job_id: string
-          motivo_reprovacao: string | null
-          observacao: string | null
-          registrado_em: string
-          registrado_por: string | null
-          status: string
-        }
-        Insert: {
-          decidido_em?: string | null
-          decidido_por?: string | null
-          fotos: string[]
-          id?: string
-          job_id: string
-          motivo_reprovacao?: string | null
-          observacao?: string | null
-          registrado_em?: string
-          registrado_por?: string | null
-          status?: string
-        }
-        Update: {
-          decidido_em?: string | null
-          decidido_por?: string | null
-          fotos?: string[]
-          id?: string
-          job_id?: string
-          motivo_reprovacao?: string | null
-          observacao?: string | null
-          registrado_em?: string
-          registrado_por?: string | null
-          status?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "first_piece_approvals_job_id_fkey"
-            columns: ["job_id"]
-            isOneToOne: false
-            referencedRelation: "jobs"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       gamification_rewards: {
         Row: {
           color_class: string | null
@@ -6521,10 +6474,21 @@ export type Database = {
         }
         Returns: string
       }
+      create_operator: {
+        Args: {
+          _email: string
+          _full_name: string
+          _password: string
+          _phone?: string
+          _role?: string
+        }
+        Returns: string
+      }
       cron_expected_interval_minutes: {
         Args: { _schedule: string }
         Returns: number
       }
+      exec_sql: { Args: { query: string }; Returns: Json }
       escalate_job_priorities: {
         Args: never
         Returns: {

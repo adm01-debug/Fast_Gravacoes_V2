@@ -7,7 +7,7 @@ const toastError = vi.fn();
 vi.mock('sonner', () => ({
   toast: {
     error: (...a: unknown[]) => toastError(...a),
-    success: () => undefined,
+    success: (...a: unknown[]) => undefined,
   },
 }));
 
