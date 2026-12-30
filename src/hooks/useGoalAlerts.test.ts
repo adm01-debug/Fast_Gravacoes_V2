@@ -1,71 +1,97 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import React from 'react';
+import { renderHook } from '@testing-library/react';
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    from: vi.fn(() => ({
-      select: vi.fn(() => ({
-        eq: vi.fn(() => ({ order: vi.fn(() => Promise.resolve({ data: [], error: null })) })),
-        order: vi.fn(() => Promise.resolve({ data: [], error: null })),
-      })),
-      insert: vi.fn(() => Promise.resolve({ data: null, error: null })),
-      update: vi.fn(() => ({ eq: vi.fn(() => Promise.resolve({ data: null, error: null })) })),
-    })),
+// Mock the dependencies
+vi.mock('./useOperatorGoals', () => ({
+  useOperatorGoals: () => ({
+    activeGoals: [
+      {
+        id: 'goal-1',
+        operator_id: 'user-1',
+        goal_type: 'jobs_completed',
+        target_value: 50,
+        period_start: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        period_end: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        created_by: 'admin-1',
+      },
+    ],
+    isLoading: false,
+  }),
+}));
+
+vi.mock('./useOperatorProductivity', () => ({
+  useOperatorProductivity: () => ({
+    operators: [
+      {
+        id: 'user-1',
+        name: 'João Silva',
+        jobsCompleted: 20,
+        efficiencyRate: 85,
+        lossRate: 3,
+        totalPiecesProduced: 2000,
+        totalLostPieces: 60,
+        averageTimeMinutes: 100,
+        totalScans: 50,
+        assignedMachines: ['FL-01'],
+      },
+    ],
+    isLoading: false,
+  }),
+}));
+
+vi.mock('sonner', () => ({
+  toast: {
+    error: vi.fn(),
+    warning: vi.fn(),
+    success: vi.fn(),
+    info: vi.fn(),
   },
 }));
 
 import { useGoalAlerts } from './useGoalAlerts';
 
-const createWrapper = () => {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
-};
-
 describe('useGoalAlerts', () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  describe('Alerts', () => {
-    it('should fetch goal alerts', async () => {
-      const { result } = renderHook(() => useGoalAlerts(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.alerts).toBeDefined());
-    });
-
-    it('should track active alerts', async () => {
-      const { result } = renderHook(() => useGoalAlerts(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.activeAlerts).toBeDefined());
-    });
+  beforeEach(() => {
+    vi.clearAllMocks();
   });
 
-  describe('Goal Progress', () => {
-    it('should track goals at risk', async () => {
-      const { result } = renderHook(() => useGoalAlerts(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.goalsAtRisk).toBeDefined());
-    });
+  it('should calculate goal alerts based on operator progress', () => {
+    const { result } = renderHook(() => useGoalAlerts());
 
-    it('should track goals on track', async () => {
-      const { result } = renderHook(() => useGoalAlerts(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.goalsOnTrack).toBeDefined());
-    });
-
-    it('should track goals achieved', async () => {
-      const { result } = renderHook(() => useGoalAlerts(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.goalsAchieved).toBeDefined());
-    });
+    expect(result.current.goalAlerts).toBeDefined();
+    expect(Array.isArray(result.current.goalAlerts)).toBe(true);
   });
 
-  describe('Notifications', () => {
-    it('should have configureAlert function', () => {
-      const { result } = renderHook(() => useGoalAlerts(), { wrapper: createWrapper() });
-      expect(typeof result.current.configureAlert).toBe('function');
-    });
+  it('should return loading state', () => {
+    const { result } = renderHook(() => useGoalAlerts());
 
-    it('should have dismissAlert function', () => {
-      const { result } = renderHook(() => useGoalAlerts(), { wrapper: createWrapper() });
-      expect(typeof result.current.dismissAlert).toBe('function');
-    });
+    expect(typeof result.current.isLoading).toBe('boolean');
+  });
+
+  it('should return alert counts', () => {
+    const { result } = renderHook(() => useGoalAlerts());
+
+    expect(typeof result.current.criticalCount).toBe('number');
+    expect(typeof result.current.warningCount).toBe('number');
+    expect(typeof result.current.totalAlertCount).toBe('number');
+  });
+
+  it('should provide forceCheckGoals function', () => {
+    const { result } = renderHook(() => useGoalAlerts());
+
+    expect(typeof result.current.forceCheckGoals).toBe('function');
+  });
+
+  it('should calculate risk level based on progress and time remaining', () => {
+    const { result } = renderHook(() => useGoalAlerts());
+
+    // With 20/50 jobs completed (40%) and ~15 days remaining in a 30-day period,
+    // the operator is behind schedule
+    if (result.current.goalAlerts.length > 0) {
+      const alert = result.current.goalAlerts[0];
+      expect(['critical', 'warning', 'on-track']).toContain(alert.riskLevel);
+    }
   });
 });

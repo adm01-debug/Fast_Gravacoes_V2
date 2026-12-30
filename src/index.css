@@ -737,32 +737,7 @@
   }
 
   .gradient-primary {
-    background: linear-gradient(135deg, hsl(25 95% 53%) 0%, hsl(38 92% 50%) 100%);
-  }
-
-  .gradient-primary-hover {
-    background: linear-gradient(135deg, hsl(25 95% 58%) 0%, hsl(38 92% 55%) 100%);
-  }
-
-  .gradient-primary-active {
-    background: linear-gradient(135deg, hsl(25 95% 48%) 0%, hsl(38 92% 45%) 100%);
-  }
-
-  .gradient-primary-disabled {
-    background: linear-gradient(135deg, hsl(25 30% 60%) 0%, hsl(38 30% 55%) 100%);
-    opacity: 0.6;
-  }
-
-  .gradient-primary-subtle {
-    background: linear-gradient(135deg, hsl(25 95% 53% / 0.15) 0%, hsl(38 92% 50% / 0.15) 100%);
-  }
-
-  .gradient-primary-intense {
-    background: linear-gradient(135deg, hsl(20 100% 50%) 0%, hsl(35 100% 45%) 100%);
-  }
-
-  .gradient-primary-vivid {
-    background: linear-gradient(135deg, hsl(15 100% 55%) 0%, hsl(30 100% 50%) 100%);
+    background: linear-gradient(135deg, hsl(var(--gradient-start)) 0%, hsl(var(--gradient-end)) 100%);
   }
 
   .gradient-secondary {
@@ -778,7 +753,7 @@
   }
 
   .gradient-text {
-    background: linear-gradient(135deg, hsl(25 95% 53%) 0%, hsl(38 92% 50%) 100%);
+    background: linear-gradient(135deg, hsl(var(--gradient-start)) 0%, hsl(var(--gradient-end)) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
