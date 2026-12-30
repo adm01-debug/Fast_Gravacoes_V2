@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { useEnergy } from '@/features/analytics/hooks/useEnergy';
+import { useEnergy, type EnergyTarget } from '@/features/analytics/hooks/useEnergy';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { BatteryCharging, Zap, TrendingUp, TrendingDown, DollarSign, Gauge, Plus, Command, Leaf, Factory, Pencil, Trash2, Target } from 'lucide-react';
@@ -23,7 +23,6 @@ import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { AIEnergyAdvisor } from '@/features/analytics/components/energy/AIEnergyAdvisor';
 import { EnergyChartTabs } from '@/features/analytics/components/energy/EnergyChartTabs';
 import { formatarMoeda } from "@/lib/format";
-import { formatarNumero } from '@/lib/format';
 
 
 export default function EnergyDashboard() {
@@ -39,9 +38,8 @@ export default function EnergyDashboard() {
   // A.9.10/A.9.57: leitura e meta agora são editáveis pela tela.
   const [leituraEmEdicao, setLeituraEmEdicao] = useState<{ id: string; consumption_kwh: string; power_factor: string; peak_demand_kw: string; notes: string } | null>(null);
   const [isMetaAberta, setIsMetaAberta] = useState(false);
-  // A.9.10: meta errada so podia ser convivida?; agora abre o mesmo dialogo em
-  // modo edicao (id preenchido) e pode ser excluida.
-  const [metaEmEdicao, setMetaEmEdicao] = useState<{ id: string; machine_id: string; target_type: string; target_value: string; period_start: string; period_end: string } | null>(null);
+  // A.9.10: guarda qual meta esta no formulario - null = cadastrando.
+  const [metaEmEdicao, setMetaEmEdicao] = useState<EnergyTarget | null>(null);
   const [novaMeta, setNovaMeta] = useState({ machine_id: 'all', target_type: 'consumption', target_value: '', period_start: format(startOfMonth(new Date()), 'yyyy-MM-dd'), period_end: format(endOfMonth(new Date()), 'yyyy-MM-dd') });
 
   const { data: machines } = useQuery({
@@ -97,25 +95,29 @@ export default function EnergyDashboard() {
     toast.success('Leitura excluída');
   };
 
+  const abrirNovaMeta = () => {
+    setMetaEmEdicao(null);
+    setNovaMeta((prev) => ({ ...prev, target_value: '' }));
+    setIsMetaAberta(true);
+  };
+
+  const abrirEdicaoMeta = (meta: EnergyTarget) => {
+    setMetaEmEdicao(meta);
+    setNovaMeta({
+      machine_id: meta.machine_id ?? 'all',
+      target_type: meta.target_type,
+      target_value: String(meta.target_value),
+      period_start: meta.period_start,
+      period_end: meta.period_end,
+    });
+    setIsMetaAberta(true);
+  };
+
   const salvarMeta = async () => {
     const valor = parseFloat(novaMeta.target_value);
     if (!Number.isFinite(valor) || valor <= 0) { toast.error('Informe o valor da meta'); return; }
-    if (novaMeta.period_end < novaMeta.period_start) { toast.error('O fim do periodo nao pode ser antes do inicio'); return; }
-    if (metaEmEdicao) {
-      await updateTarget.mutateAsync({
-        id: metaEmEdicao.id,
-        machine_id: novaMeta.machine_id === 'all' ? null : novaMeta.machine_id,
-        target_type: novaMeta.target_type,
-        target_value: valor,
-        period_start: novaMeta.period_start,
-        period_end: novaMeta.period_end,
-      });
-      toast.success('Meta de energia atualizada');
-      setMetaEmEdicao(null);
-      setIsMetaAberta(false);
-      return;
-    }
-    await createTarget.mutateAsync({
+    if (novaMeta.period_end < novaMeta.period_start) { toast.error('O fim do per?odo n?o pode ser antes do in?cio'); return; }
+    const dados = {
       machine_id: novaMeta.machine_id === 'all' ? null : novaMeta.machine_id,
       technique_id: null,
       target_type: novaMeta.target_type,
@@ -123,40 +125,43 @@ export default function EnergyDashboard() {
       period_start: novaMeta.period_start,
       period_end: novaMeta.period_end,
       is_active: true,
-    });
-    toast.success('Meta de energia cadastrada');
-    setIsMetaAberta(false);
-    setNovaMeta((prev) => ({ ...prev, target_value: '' }));
+    };
+    try {
+      if (metaEmEdicao) {
+        await updateTarget.mutateAsync({ id: metaEmEdicao.id, ...dados });
+        toast.success('Meta de energia alterada');
+      } else {
+        await createTarget.mutateAsync(dados);
+        toast.success('Meta de energia cadastrada');
+      }
+      setIsMetaAberta(false);
+      setMetaEmEdicao(null);
+      setNovaMeta((prev) => ({ ...prev, target_value: '' }));
+    } catch {
+      // O proprio hook mostra o erro (permissao/RLS). Aqui so mantemos o
+      // formulario aberto com o que foi digitado, para nao perder a digitacao.
+    }
   };
 
-  const abrirMeta = (machine_id: string, target_type: string, target_value: string, period_start: string, period_end: string) => {
-    setMetaEmEdicao(null);
-    setNovaMeta({ machine_id, target_type, target_value, period_start, period_end });
-    setIsMetaAberta(true);
-  };
-
-  const editarMeta = (t: typeof targets[number]) => {
-    setMetaEmEdicao({ id: t.id, machine_id: t.machine_id ?? 'all', target_type: t.target_type, target_value: String(t.target_value ?? ''), period_start: t.period_start, period_end: t.period_end });
-    setNovaMeta({
-      machine_id: t.machine_id ?? 'all',
-      target_type: t.target_type,
-      target_value: String(t.target_value ?? ''),
-      period_start: t.period_start,
-      period_end: t.period_end,
-    });
-    setIsMetaAberta(true);
-  };
-
-  const excluirMeta = async (id: string) => {
+  const excluirMeta = async (meta: EnergyTarget) => {
+    const descricao = `${meta.target_type === 'cost' ? 'Custo (R$)' : meta.target_type === 'power_factor' ? 'Fator de pot?ncia' : 'Consumo (kWh)'} de ${meta.target_value}`;
     const ok = await confirm({
       title: 'Excluir esta meta de energia?',
-      description: 'O periodo deixa de ter meta e deixa de gerar alerta de estouro.',
-      confirmLabel: 'Excluir',
+      description: `A meta de ${descricao} deixa de valer para ${format(new Date(meta.period_start), 'dd/MM/yy')} a ${format(new Date(meta.period_end), 'dd/MM/yy')}. O consumo j? registrado no per?odo n?o muda.`,
+      confirmLabel: 'Excluir meta',
       variant: 'destructive',
     });
     if (!ok) return;
-    await deleteTarget.mutateAsync(id);
-    toast.success('Meta de energia excluida');
+    try {
+      await deleteTarget.mutateAsync(meta.id);
+      toast.success('Meta de energia exclu?da');
+      if (metaEmEdicao?.id === meta.id) {
+        setMetaEmEdicao(null);
+        setIsMetaAberta(false);
+      }
+    } catch {
+      // erro ja exibido pelo hook
+    }
   };
 
   if (isLoading) {
@@ -200,13 +205,9 @@ export default function EnergyDashboard() {
             <Badge variant="outline" className="gap-1 text-xs hidden sm:flex"><Command className="h-3 w-3" />K para buscar</Badge>
             <Button variant="outline" onClick={() => setDateRange({ start: startOfMonth(subMonths(dateRange.start, 1)), end: endOfMonth(subMonths(dateRange.start, 1)) })}>Mês Anterior</Button>
             <Dialog open={isMetaAberta} onOpenChange={(open) => { setIsMetaAberta(open); if (!open) setMetaEmEdicao(null); }}>
-              <DialogTrigger asChild>
-                <Button variant="outline" onClick={() => abrirMeta('all', 'consumption', '', format(startOfMonth(new Date()), 'yyyy-MM-dd'), format(endOfMonth(new Date()), 'yyyy-MM-dd'))}>
-                  <Target className="h-4 w-4 mr-2" />Meta
-                </Button>
-              </DialogTrigger>
+              <DialogTrigger asChild><Button variant="outline" onClick={abrirNovaMeta}><Target className="h-4 w-4 mr-2" />Meta</Button></DialogTrigger>
               <DialogContent>
-                <DialogHeader><DialogTitle>{metaEmEdicao ? 'Editar Meta de Energia' : 'Cadastrar Meta de Energia'}</DialogTitle></DialogHeader>
+                <DialogHeader><DialogTitle>{metaEmEdicao ? 'Alterar Meta de Energia' : 'Cadastrar Meta de Energia'}</DialogTitle></DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
                     <Label htmlFor={`${campoUid}-1`}>Máquina</Label>
@@ -239,11 +240,7 @@ export default function EnergyDashboard() {
                     <div className="space-y-2"><Label htmlFor={`${campoUid}-4`}>Início</Label><Input id={`${campoUid}-4`} type="date" value={novaMeta.period_start} onChange={(e) => setNovaMeta(prev => ({ ...prev, period_start: e.target.value }))} /></div>
                     <div className="space-y-2"><Label htmlFor={`${campoUid}-5`}>Fim</Label><Input id={`${campoUid}-5`} type="date" value={novaMeta.period_end} onChange={(e) => setNovaMeta(prev => ({ ...prev, period_end: e.target.value }))} /></div>
                   </div>
-                  <Button onClick={salvarMeta} className="w-full gradient-primary" disabled={createTarget.isPending || updateTarget.isPending}>
-                    {metaEmEdicao
-                      ? (updateTarget.isPending ? 'Salvando...' : 'Salvar Alteracoes')
-                      : (createTarget.isPending ? 'Salvando...' : 'Cadastrar Meta')}
-                  </Button>
+                  <Button onClick={salvarMeta} className="w-full gradient-primary" disabled={createTarget.isPending || updateTarget.isPending}>{createTarget.isPending || updateTarget.isPending ? 'Salvando...' : metaEmEdicao ? 'Salvar Alteração' : 'Cadastrar Meta'}</Button>
                 </div>
               </DialogContent>
             </Dialog>
@@ -276,7 +273,7 @@ export default function EnergyDashboard() {
           <Card className="glass-card"><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">Consumo Total</p><p className="text-2xl font-bold">{stats.totalConsumption.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} kWh</p><p className="text-xs text-muted-foreground">Média: {stats.avgDailyConsumption.toFixed(1)} kWh/dia</p></div><div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center"><Zap className="h-6 w-6 text-primary" /></div></div></CardContent></Card>
           <Card className="glass-card"><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">Custo Total</p><p className="text-2xl font-bold">{formatarMoeda(stats.totalCost)}</p><div className="flex items-center gap-1 mt-1">{stats.costTrend >= 0 ? <TrendingUp className="h-3 w-3 text-destructive" /> : <TrendingDown className="h-3 w-3 text-success" />}<span className={`text-xs ${stats.costTrend >= 0 ? 'text-destructive' : 'text-success'}`}>{Math.abs(stats.costTrend).toFixed(1)}% vs mês anterior</span></div></div><div className="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center"><DollarSign className="h-6 w-6 text-green-500" /></div></div></CardContent></Card>
           <Card className="glass-card"><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">Demanda de Pico</p><p className="text-2xl font-bold">{stats.peakDemand.toFixed(1)} kW</p><p className="text-xs text-muted-foreground">Maior demanda registrada</p><p className={`text-xs mt-1 ${stats.peakExceeded ? 'text-destructive font-medium' : 'text-muted-foreground'}`}>{stats.peakExceeded ? `Acima do limite de ${stats.peakThresholdKw} kW` : `Limite configurado: ${stats.peakThresholdKw} kW`}{stats.peakDemandAt?.machineName ? ` · ${stats.peakDemandAt.machineName}` : ''}</p></div><div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center"><BatteryCharging className="h-6 w-6 text-orange-500" /></div></div></CardContent></Card>
-          <Card className="glass-card"><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">Fator de Potência</p><p className="text-2xl font-bold">{formatarNumero(stats.avgPowerFactor, 2)}</p><Badge variant={stats.avgPowerFactor >= 0.92 ? 'default' : 'destructive'} className="mt-1">{stats.avgPowerFactor >= 0.92 ? 'Adequado' : 'Baixo'}</Badge></div><div className="w-12 h-12 rounded-xl bg-cyan-500/10 flex items-center justify-center"><Gauge className="h-6 w-6 text-cyan-500" /></div></div></CardContent></Card>
+          <Card className="glass-card"><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">Fator de Potência</p><p className="text-2xl font-bold">{stats.avgPowerFactor.toFixed(2)}</p><Badge variant={stats.avgPowerFactor >= 0.92 ? 'default' : 'destructive'} className="mt-1">{stats.avgPowerFactor >= 0.92 ? 'Adequado' : 'Baixo'}</Badge></div><div className="w-12 h-12 rounded-xl bg-cyan-500/10 flex items-center justify-center"><Gauge className="h-6 w-6 text-cyan-500" /></div></div></CardContent></Card>
           <Card className="glass-card border-success/20 bg-success/5"><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-success font-bold uppercase tracking-widest text-[10px]">Pegada de Carbono</p><p className="text-2xl font-bold text-success">{stats.carbonFootprintKg.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} kg CO₂</p><div className="flex items-center gap-1 mt-1 text-[10px] text-success font-medium"><Leaf className="h-3 w-3" /> Fator {stats.carbonFactor?.toFixed(3) ?? '0,088'} kg CO₂/kWh · Equivalente a {Math.round(stats.carbonFootprintKg / 15)} árvores/mês</div></div><div className="w-12 h-12 rounded-xl bg-success/20 flex items-center justify-center"><Leaf className="h-6 w-6 text-success" /></div></div></CardContent></Card>
         </div>
 
@@ -335,23 +332,22 @@ export default function EnergyDashboard() {
           <CardContent>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <caption className="sr-only">Ultimas leituras de energia</caption>
                 <thead><tr className="border-b border-border"><th className="text-left py-3 px-2">Data/Hora</th><th className="text-left py-3 px-2">Máquina</th><th className="text-right py-3 px-2">Consumo (kWh)</th><th className="text-right py-3 px-2">FP</th><th className="text-right py-3 px-2">Demanda (kW)</th><th className="text-right py-3 px-2">Custo</th><th className="text-center py-3 px-2">Tipo</th><th className="text-right py-3 px-2">Ações</th></tr></thead>
                 <tbody>
                   {consumption.slice(0, 15).map((c) => (
                     <tr key={c.id} className="border-b border-border/50 hover:bg-muted/30">
                       <td className="py-2 px-2">{format(new Date(c.recorded_at), 'dd/MM/yyyy HH:mm')}</td>
                       <td className="py-2 px-2">{c.machine?.name || '-'}</td>
-                      <td className="py-2 px-2 text-right font-medium">{formatarNumero(Number(c.consumption_kwh), 2)}</td>
-                      <td className="py-2 px-2 text-right">{c.power_factor ? formatarNumero(Number(c.power_factor), 2) : '-'}</td>
+                      <td className="py-2 px-2 text-right font-medium">{Number(c.consumption_kwh).toFixed(2)}</td>
+                      <td className="py-2 px-2 text-right">{c.power_factor ? Number(c.power_factor).toFixed(2) : '-'}</td>
                       <td className="py-2 px-2 text-right">{c.peak_demand_kw ? Number(c.peak_demand_kw).toFixed(1) : '-'}</td>
                       <td className="py-2 px-2 text-right text-success">{formatarMoeda(Number(c.total_cost))}</td>
                       <td className="py-2 px-2 text-center"><Badge variant={c.reading_type === 'automatic' ? 'default' : 'secondary'}>{c.reading_type === 'automatic' ? 'Auto' : 'Manual'}</Badge></td>
                       <td className="py-2 px-2 text-right whitespace-nowrap">
-                        <Button variant="ghost" size="icon" aria-label={`Corrigir leitura de ${format(new Date(c.recorded_at), 'dd/MM HH:mm')}`} onClick={() => abrirEdicao(c)}>
+                        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Corrigir leitura de ${format(new Date(c.recorded_at), 'dd/MM HH:mm')}`} onClick={() => abrirEdicao(c)}>
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" aria-label={`Excluir leitura de ${format(new Date(c.recorded_at), 'dd/MM HH:mm')}`} onClick={() => excluirLeitura(c.id)} disabled={deleteConsumption.isPending}>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" aria-label={`Excluir leitura de ${format(new Date(c.recorded_at), 'dd/MM HH:mm')}`} onClick={() => excluirLeitura(c.id)} disabled={deleteConsumption.isPending}>
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       </td>
@@ -378,8 +374,7 @@ export default function EnergyDashboard() {
             <CardContent>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <caption className="sr-only">Metas de energia por escopo</caption>
-                  <thead><tr className="border-b border-border"><th className="text-left py-3 px-2">Escopo</th><th className="text-left py-3 px-2">Tipo</th><th className="text-right py-3 px-2">Meta</th><th className="text-left py-3 px-2">Período</th><th className="text-center py-3 px-2">Situação</th><th className="text-right py-3 px-2">A??es</th></tr></thead>
+                  <thead><tr className="border-b border-border"><th className="text-left py-3 px-2">Escopo</th><th className="text-left py-3 px-2">Tipo</th><th className="text-right py-3 px-2">Meta</th><th className="text-left py-3 px-2">Período</th><th className="text-center py-3 px-2">Situação</th><th className="text-right py-3 px-2">Ações</th></tr></thead>
                   <tbody>
                     {targets.map((t) => (
                       <tr key={t.id} className="border-b border-border/50">
@@ -388,15 +383,13 @@ export default function EnergyDashboard() {
                         <td className="py-2 px-2 text-right font-medium">{Number(t.target_value).toLocaleString('pt-BR')}</td>
                         <td className="py-2 px-2">{format(new Date(t.period_start), 'dd/MM/yy')} — {format(new Date(t.period_end), 'dd/MM/yy')}</td>
                         <td className="py-2 px-2 text-center"><Badge variant={t.is_active ? 'default' : 'secondary'}>{t.is_active ? 'Ativa' : 'Inativa'}</Badge></td>
-                        <td className="py-2 px-2">
-                          <div className="flex items-center justify-end gap-1">
-                            <Button variant="ghost" size="icon" title="Editar meta" aria-label="Editar meta" onClick={() => editarMeta(t)} disabled={updateTarget.isPending}>
-                              <Pencil className="h-3.5 w-3.5" />
-                            </Button>
-                            <Button variant="ghost" size="icon" title="Excluir meta" aria-label="Excluir meta" onClick={() => excluirMeta(t.id)} disabled={deleteTarget.isPending}>
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </Button>
-                          </div>
+                        <td className="py-2 px-2 text-right whitespace-nowrap">
+                          <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Alterar meta de ${t.target_type === 'cost' ? 'custo' : t.target_type === 'power_factor' ? 'fator de potência' : 'consumo'} de ${t.target_value}`} onClick={() => abrirEdicaoMeta(t)}>
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" aria-label={`Excluir meta de ${t.target_type === 'cost' ? 'custo' : t.target_type === 'power_factor' ? 'fator de potência' : 'consumo'} de ${t.target_value}`} onClick={() => { void excluirMeta(t); }} disabled={deleteTarget.isPending}>
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
                         </td>
                       </tr>
                     ))}

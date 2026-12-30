@@ -42,10 +42,7 @@ function montar(escritas: Escrita[], resultado: { linhas: unknown[] | null }) {
       eq: (coluna: string, valor: string) => { if (coluna === 'id') escritas[escritas.length - 1].id = valor; return escrita; },
       select: () => escrita,
       maybeSingle: async () => ({ data: (resultado.linhas ?? [])[0] ?? null, error: null }),
-      // A branch original resolvia com data null; o hook da main le `data` de
-      // .select('id') e so aceita a escrita quando vem linha - mesmo contrato
-      // do PostgREST real, que devolve as linhas afetadas.
-      then: (resolve: (v: unknown) => void) => resolve({ data: resultado.linhas, error: null }),
+      then: (resolve: (v: unknown) => void) => resolve({ data: null, error: null }),
     };
     const alvo = tbl === 'energy_targets' ? escrita : leitura;
     void registro;
