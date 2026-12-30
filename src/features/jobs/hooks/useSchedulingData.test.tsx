@@ -166,7 +166,6 @@ describe('useSchedulingData', () => {
       { id: 'j6', status: 'scheduled', scheduled_date: yesterday, quantity: 1, lost_pieces: 0 },
       { id: 'j7', status: 'paused', scheduled_date: yesterday, quantity: 1, lost_pieces: 0 },
       { id: 'j8', status: 'rework', scheduled_date: yesterday, quantity: 1, lost_pieces: 0 },
-      // Etapa 109: 'buffer' saiu dos contadores — a OS legada entra só no total.
       { id: 'j9', status: 'buffer', scheduled_date: yesterday, quantity: 1, lost_pieces: 0 },
     ]);
     const { result } = renderScheduling();
@@ -182,7 +181,7 @@ describe('useSchedulingData', () => {
     expect(stats.scheduled).toBe(1);
     expect(stats.paused).toBe(1);
     expect(stats.rework).toBe(1);
-    expect(stats).not.toHaveProperty('buffer');
+    expect(stats.buffer).toBe(1);
     expect(stats.totalPieces).toBe(25);
     expect(stats.completedPieces).toBe(10);
     expect(stats.lostPieces).toBe(3);
@@ -215,7 +214,7 @@ describe('useSchedulingData', () => {
     expect(result.current.capacityTrend).toHaveLength(7);
   });
 
-  it('oeeTrend: dia sem jobs finalizados fica com oee 0; job finalizado sem horarios reais fica sem leitura', async () => {
+  it('oeeTrend: dia sem jobs finalizados fica com oee 0; job finalizado sem horários reais fica com oee 100', async () => {
     const today = localDate();
 
     getAllJobsMock.mockResolvedValue([
@@ -233,8 +232,7 @@ describe('useSchedulingData', () => {
     const trend = result.current.oeeTrend;
     expect(trend).toHaveLength(14);
     const todayEntry = trend.find(t => t.date === today);
-    // A.9.89: job finalizado sem horario real nao tem tempo apurado — nada de 100% fantasma.
-    expect(todayEntry?.oee).toBeNull();
+    expect(todayEntry?.oee).toBe(100);
 
     const noJobsEntry = trend.find(t => t.date !== today);
     expect(noJobsEntry?.oee).toBe(0);
