@@ -1,7 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Download, Plug, Database, Mail } from 'lucide-react';
+import { Download, Handshake, Database, Mail } from 'lucide-react';
 import { useLastBackup, useSystemHealth } from './useSystemStatus';
 
 interface SettingsBackupTabProps {
@@ -42,6 +42,7 @@ export function SettingsBackupTab({ onExportData }: SettingsBackupTabProps) {
 
   const items = [
     { icon: Database, color: 'blue-500', name: 'Banco de dados', desc: bancoDesc, state: bancoState },
+    { icon: Handshake, color: 'orange-500', name: 'CRM / Negócios', desc: 'Funil comercial nativo do sistema', state: 'connected' as const },
     { icon: Mail, color: 'purple-500', name: 'Email (Resend)', desc: 'Notificações por email — configuração fica no secret do servidor', state: 'unknown' as const },
     { icon: Download, color: 'green-500', name: 'Backup', desc: backupDesc, state: lastBackup.data ? 'connected' as const : 'disconnected' as const },
   ];
@@ -61,7 +62,7 @@ export function SettingsBackupTab({ onExportData }: SettingsBackupTabProps) {
 
       <Card className="glass-card">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Plug className="h-5 w-5 text-primary" />Status das Integrações</CardTitle>
+          <CardTitle className="flex items-center gap-2"><Handshake className="h-5 w-5 text-primary" />Status das Integrações</CardTitle>
           <CardDescription>Veja o status das integrações configuradas</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
