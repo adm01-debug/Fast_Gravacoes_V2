@@ -1,11 +1,10 @@
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Settings } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
-import { useQuery } from '@tanstack/react-query';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { UserManagement } from '@/components/settings/UserManagement';
 import { PasswordResetRequests } from '@/components/settings/PasswordResetRequests';
 import { TwoFactorSetup } from '@/components/settings/TwoFactorSetup';
@@ -18,32 +17,51 @@ import { SettingsGeneralTab } from '@/components/settings/SettingsGeneralTab';
 import { SettingsNotificationsTab } from '@/components/settings/SettingsNotificationsTab';
 import { SettingsAlertsTab } from '@/components/settings/SettingsAlertsTab';
 import { SettingsBackupTab } from '@/components/settings/SettingsBackupTab';
+import { TransitionsSettings } from '@/components/settings/TransitionsSettings';
+import { APP_SETTINGS_CHANGED_EVENT } from '@/lib/visualNotifications';
 
 function usePersistedSettings() {
   const { user } = useAuth();
   const storageKey = `app-settings-${user?.id || 'guest'}`;
   const [settings, setSettings] = useState(() => {
     if (typeof window === 'undefined') return { notifications: true, sounds: true, autoRefresh: true };
-    const stored = localStorage.getItem(storageKey);
-    return stored ? JSON.parse(stored) : { notifications: true, sounds: true, autoRefresh: true };
+    try {
+      const stored = localStorage.getItem(storageKey);
+      return stored ? JSON.parse(stored) : { notifications: true, sounds: true, autoRefresh: true };
+    } catch {
+      return { notifications: true, sounds: true, autoRefresh: true };
+    }
   });
-  useEffect(() => { localStorage.setItem(storageKey, JSON.stringify(settings)); }, [settings, storageKey]);
+  // O evento avisa os leitores da preferência na MESMA aba (`storage` só
+  // dispara entre abas) — hoje o invólucro de avisos visuais (VisualToasters).
+  useEffect(() => {
+    try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch { /* quota exceeded */ }
+    window.dispatchEvent(new Event(APP_SETTINGS_CHANGED_EVENT));
+  }, [settings, storageKey]);
   return [settings, setSettings] as const;
 }
 
 function useAlertThresholds() {
   const [thresholds, setThresholds] = useState(() => {
-    const stored = localStorage.getItem('alert-thresholds');
-    return stored ? JSON.parse(stored) : { lowBuffer: 30, criticalBuffer: 10, delayedJobMinutes: 60, oeeWarning: 70, oeeCritical: 50, energyPeakKw: 100, bottleneckRiskMinutes: 480, estimatedLoadLimitPercentage: 90 };
+    try {
+      const stored = localStorage.getItem('alert-thresholds');
+      return stored ? JSON.parse(stored) : { lowBuffer: 30, criticalBuffer: 10, delayedJobMinutes: 60, oeeWarning: 70, oeeCritical: 50, energyPeakKw: 100, bottleneckRiskMinutes: 480, estimatedLoadLimitPercentage: 90 };
+    } catch {
+      return { lowBuffer: 30, criticalBuffer: 10, delayedJobMinutes: 60, oeeWarning: 70, oeeCritical: 50, energyPeakKw: 100, bottleneckRiskMinutes: 480, estimatedLoadLimitPercentage: 90 };
+    }
   });
 
   const [entityThresholds, setEntityThresholds] = useState<Record<string, number>>(() => {
-    const stored = localStorage.getItem('entity-thresholds');
-    return stored ? JSON.parse(stored) : {};
+    try {
+      const stored = localStorage.getItem('entity-thresholds');
+      return stored ? JSON.parse(stored) : {};
+    } catch {
+      return {};
+    }
   });
 
-  useEffect(() => { localStorage.setItem('alert-thresholds', JSON.stringify(thresholds)); }, [thresholds]);
-  useEffect(() => { localStorage.setItem('entity-thresholds', JSON.stringify(entityThresholds)); }, [entityThresholds]);
+  useEffect(() => { try { localStorage.setItem('alert-thresholds', JSON.stringify(thresholds)); } catch { /* quota exceeded */ } }, [thresholds]);
+  useEffect(() => { try { localStorage.setItem('entity-thresholds', JSON.stringify(entityThresholds)); } catch { /* quota exceeded */ } }, [entityThresholds]);
 
   return [thresholds, setThresholds, entityThresholds, setEntityThresholds] as const;
 }
@@ -67,8 +85,14 @@ export default function SettingsPage() {
   const handleExportData = async () => {
     toast.loading('Exportando dados...', { id: 'export' });
     try {
-      const { data: jobs } = await supabase.from('jobs').select('*');
-      const { data: operators } = await supabase.from('profiles').select('*');
+      // Export/backup precisa de TODAS as linhas: .select() puro trunca em
+      // 1000 (cap do PostgREST) e o backup sairia incompleto sem aviso.
+      const jobsQuery = supabase.from('jobs').select('*').order('id');
+      const profilesQuery = supabase.from('profiles').select('*').order('id');
+      const [jobs, operators] = await Promise.all([
+        fetchAllRows((o, l) => jobsQuery.range(o, o + l - 1)),
+        fetchAllRows((o, l) => profilesQuery.range(o, o + l - 1)),
+      ]);
       const { data: machines } = await supabase.from('machines').select('*');
       const exportData = { exportedAt: new Date().toISOString(), jobs, operators, machines };
       const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
@@ -83,12 +107,13 @@ export default function SettingsPage() {
       <div className="space-y-6">
         <Breadcrumbs />
         <div>
-          <h1 className="text-2xl font-display font-bold gradient-text">Configurações Avançadas</h1>
+          <h1 className="text-title gradient-text">Configurações Avançadas</h1>
           <p className="text-muted-foreground">Gerencie todas as configurações do sistema</p>
         </div>
         <Tabs defaultValue="general" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-8">
+          <TabsList className="grid w-full grid-cols-9">
             <TabsTrigger value="general">Geral</TabsTrigger>
+            <TabsTrigger value="appearance">Aparência</TabsTrigger>
             <TabsTrigger value="techniques">Técnicas</TabsTrigger>
             <TabsTrigger value="security">Segurança</TabsTrigger>
             <TabsTrigger value="notifications">Notificações</TabsTrigger>
@@ -98,6 +123,7 @@ export default function SettingsPage() {
             <TabsTrigger value="integrations">Integrações</TabsTrigger>
           </TabsList>
           <TabsContent value="general"><SettingsGeneralTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
+          <TabsContent value="appearance"><TransitionsSettings /></TabsContent>
           <TabsContent value="techniques"><TechniqueManagement /></TabsContent>
           <TabsContent value="security" className="space-y-4"><TwoFactorSetup /><IPAllowlist /><LoginAuditLog /></TabsContent>
           <TabsContent value="notifications"><SettingsNotificationsTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
