@@ -1,14 +1,14 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Plus, ArrowRight, ArrowLeft, AlertCircle } from 'lucide-react';
+import { CalendarIcon, Plus, ArrowRight, ArrowLeft, Check, AlertCircle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useSchedulingData } from '@/features/jobs';
@@ -18,7 +18,6 @@ import { calculateEstimatedTime } from '@/features/analytics/hooks/useKPIs';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Stepper, type StepperStep } from '@/components/ui/stepper';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { MachineSuggestionPanel } from '@/components/scheduling/MachineSuggestionPanel';
@@ -91,10 +90,6 @@ const STEPS: Array<{ id: string; title: string; fields: Array<keyof JobFormValue
     fields: [],
   },
 ];
-
-// A.18.55: o Stepper usa `id` numerico 0-based igual ao `step` da pagina.
-// O Stepper pinta a bolinha pelo numero de ordem, ignorando `id`.
-const PASSOS_DO_CADASTRO: StepperStep[] = STEPS.map((s, i) => ({ id: i + 1, title: s.title }));
 
 /** A.18.131: nome humano do campo invalido, usado no anuncio do erro. */
 const FIELD_LABELS: Partial<Record<keyof JobFormValues, string>> = {
@@ -475,14 +470,45 @@ export default function NewJobPage() {
           </p>
         )}
 
-        {/* A.18.55: o indicador de etapas era um nav montado a mao. Passou a
-            usar o Stepper, o mesmo da execucao de manutencao. */}
-        <Stepper
-          steps={PASSOS_DO_CADASTRO}
-          current={step + 1}
-          maxReached={furthestStep}
-          onStepClick={(ordem) => goToStep(ordem - 1)}
-        />
+        <nav aria-label="Etapas do cadastro" className="flex items-center gap-2">
+          {STEPS.map((s, i) => (
+            <div key={s.id} className="flex items-center gap-2 flex-1">
+              {/* A.18.132: voltar clicando na etapa ja validada, sem redigitar. */}
+              <button
+                type="button"
+                onClick={() => goToStep(i)}
+                disabled={i > furthestStep}
+                aria-label={`Ir para a etapa ${i + 1}: ${s.title}`}
+                className={cn(
+                  'flex items-center gap-2 rounded-md text-left',
+                  i <= furthestStep ? 'cursor-pointer' : 'cursor-default',
+                )}
+              >
+              <div
+                className={cn(
+                  'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold transition-colors',
+                  i < step && 'bg-primary text-primary-foreground border-primary',
+                  i === step && 'bg-primary/10 text-primary border-primary',
+                  i > step && 'text-muted-foreground border-border'
+                )}
+                aria-current={i === step ? 'step' : undefined}
+              >
+                {i < step ? <Check className="h-4 w-4" /> : i + 1}
+              </div>
+              <span
+                className={cn(
+                  'text-sm truncate',
+                  i === step ? 'font-semibold text-foreground' : 'text-muted-foreground',
+                  i > furthestStep && 'opacity-60',
+                )}
+              >
+                {s.title}
+              </span>
+              </button>
+              {i < STEPS.length - 1 && <div className="flex-1 h-px bg-border min-w-4" aria-hidden />}
+            </div>
+          ))}
+        </nav>
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Card className="glass-card">
@@ -735,15 +761,15 @@ export default function NewJobPage() {
                       <ArrowRight className="h-4 w-4 ml-2" />
                     </Button>
                   ) : (
-                    <LoadingButton
+                    <Button
                       type="submit"
                       className="gradient-primary"
-                      isLoading={isSubmitting}
+                      disabled={isSubmitting}
                       aria-busy={isSubmitting || undefined}
                     >
                       <Plus className="h-4 w-4 mr-2" />
                       {isSubmitting ? 'Criando...' : 'Criar Job'}
-                    </LoadingButton>
+                    </Button>
                   )}
                 </div>
               </div>
