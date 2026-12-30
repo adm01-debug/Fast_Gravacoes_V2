@@ -2,10 +2,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Settings,
-  Activity,
-  History,
+import { 
+  Settings, 
+  Activity, 
+  History, 
   ShieldAlert,
   Zap,
   Info,
@@ -13,34 +13,27 @@ import {
   Gauge
 } from "lucide-react";
 import { useState, useCallback } from "react";
-import { useEntityAuditTrail } from "@/features/admin";
-import { useDataExport } from "@/features/admin";
-import { AuditEntryCard } from "@/features/admin/components/audit/AuditEntryCard";
-import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/features/admin/components/audit/HistoryPeriodFilter";
+import { useEntityAuditTrail } from "@/hooks/useAuditTrail";
+import { useDataExport } from "@/hooks/useDataExport";
+import { AuditEntryCard } from "@/components/audit/AuditEntryCard";
+import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/components/audit/HistoryPeriodFilter";
 import { MachineReliabilityTab } from "./MachineReliabilityTab";
 import { Badge } from "@/components/ui/badge";
-import { calculateRealOEE } from "@/features/production";
-import { useSchedulingData } from "@/features/jobs";
-
-interface MachineSummary {
-  id: string;
-  code: string;
-  name: string;
-  is_active: boolean;
-  technique_id?: string | null;
-}
+import { Separator } from "@/components/ui/separator";
+import { calculateRealOEE } from "@/lib/oeeCalculations";
+import { useSchedulingData } from "@/hooks/useSchedulingData";
 
 interface MachineDetailsModalProps {
-  machine: MachineSummary | null;
+  machine: any | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function MachineDetailsModal({ machine, open, onOpenChange }: MachineDetailsModalProps) {
   const { getTechniqueById } = useSchedulingData();
-
+  
   if (!machine) return null;
-
+  
   const technique = machine.technique_id ? getTechniqueById(machine.technique_id) : null;
 
   return (
@@ -104,7 +97,7 @@ export function MachineDetailsModal({ machine, open, onOpenChange }: MachineDeta
                   </div>
                 </div>
               </div>
-
+              
               <div className="p-4 rounded-xl bg-muted/20 border border-border/30">
                 <p className="text-[10px] text-muted-foreground uppercase font-bold mb-2">Especificações</p>
                 <div className="space-y-3">
@@ -115,9 +108,9 @@ export function MachineDetailsModal({ machine, open, onOpenChange }: MachineDeta
                   <div className="flex justify-between items-center">
                     <span className="text-xs text-muted-foreground text-ellipsis overflow-hidden whitespace-nowrap mr-1">Técnica Principal</span>
                     <div className="flex items-center gap-2">
-                      <div
-                        className="w-2 h-2 rounded-full"
-                        style={{ backgroundColor: technique?.color || '#888' }}
+                      <div 
+                        className="w-2 h-2 rounded-full" 
+                        style={{ backgroundColor: technique?.color || '#888' }} 
                       />
                       <span className="text-sm font-medium">{technique?.name || 'Não vinculada'}</span>
                     </div>
@@ -144,13 +137,28 @@ export function MachineDetailsModal({ machine, open, onOpenChange }: MachineDeta
   );
 }
 
+          <TabsContent value="reliability">
+            <div className="mt-4">
+              <MachineReliabilityTab machineId={machine.id} />
+            </div>
+          </TabsContent>
+
+          <TabsContent value="history">
+            <MachineHistoryTab machineId={machine.id} />
+          </TabsContent>
+        </Tabs>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function MachineHistoryTab({ machineId }: { machineId: string }) {
   const [period, setPeriod] = useState<HistoryPeriodValue>({ preset: 'all' });
   const { data, isLoading, error } = useEntityAuditTrail('machines', machineId, {
     fromDate: period.fromDate,
     toDate: period.toDate,
   });
-  const { exportAuditTrail } = useDataExport('machines');
+  const { exportAuditTrail } = useDataExport('machines' as any);
 
   const handleExport = useCallback(() => {
     exportAuditTrail({
@@ -163,11 +171,11 @@ function MachineHistoryTab({ machineId }: { machineId: string }) {
 
   return (
     <div className="mt-4">
-      <HistoryPeriodFilter
-        value={period}
-        onChange={setPeriod}
+      <HistoryPeriodFilter 
+        value={period} 
+        onChange={setPeriod} 
         onExport={handleExport}
-        resultCount={data?.length}
+        resultCount={data?.length} 
       />
       {isLoading ? (
         <div className="space-y-3">
