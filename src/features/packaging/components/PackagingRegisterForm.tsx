@@ -1,29 +1,23 @@
-import { useId } from "react";
 import { useForm } from 'react-hook-form';
-import { Monitor } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useSoundFeedback } from '../hooks/useSoundFeedback';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { packagingRegisterFormSchema, type PackagingRegisterForm, type PackagingRegisterFormInput } from '../types/packaging.schema';
+import { packagingRegisterFormSchema, type PackagingRegisterForm } from '../types/packaging.schema';
 
 interface Props {
   received: number;
   defaultPackageTypes?: string[];
-  onScaleWeight?: () => Promise<number>;
   onSubmit: (values: PackagingRegisterForm) => Promise<void> | void;
   submitting?: boolean;
 }
 
 const DEFAULT_TYPES = ['caixa', 'saco', 'envelope', 'pallet'];
 
-export function PackagingRegisterForm({ received, defaultPackageTypes = DEFAULT_TYPES, onSubmit, submitting, onScaleWeight }: Props) {
-  const campoUid = useId();
-  const { playSound } = useSoundFeedback();
-  const form = useForm<PackagingRegisterFormInput, unknown, PackagingRegisterForm>({
+export function PackagingRegisterForm({ received, defaultPackageTypes = DEFAULT_TYPES, onSubmit, submitting }: Props) {
+  const form = useForm<PackagingRegisterForm>({
     resolver: zodResolver(packagingRegisterFormSchema),
     defaultValues: {
       package_type: defaultPackageTypes[0],
@@ -35,26 +29,15 @@ export function PackagingRegisterForm({ received, defaultPackageTypes = DEFAULT_
   });
 
   return (
-    <form 
-      onSubmit={form.handleSubmit(async (v) => {
-        try {
-          await onSubmit(v);
-          playSound('success');
-        } catch (e) {
-          playSound('error');
-          throw e;
-        }
-      })} 
-      className="space-y-4"
-    >
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <Label htmlFor={`${campoUid}-1`}>Tipo de embalagem</Label>
+          <Label>Tipo de embalagem</Label>
           <Select
-            value={form.watch('package_type')} /* eslint-disable-line react-hooks/incompatible-library -- RHF watch() nao memoizavel por design */
+            value={form.watch('package_type')}
             onValueChange={(v) => form.setValue('package_type', v)}
           >
-            <SelectTrigger id={`${campoUid}-1`}><SelectValue /></SelectTrigger>
+            <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               {defaultPackageTypes.map(t => (
                 <SelectItem key={t} value={t}>{t}</SelectItem>
@@ -71,23 +54,7 @@ export function PackagingRegisterForm({ received, defaultPackageTypes = DEFAULT_
         </div>
         <div>
           <Label htmlFor="total_weight_kg">Peso total (kg)</Label>
-          <div className="flex gap-2">
-            <Input id="total_weight_kg" type="number" step="0.01" min={0} {...form.register('total_weight_kg')} className="flex-1" />
-            {onScaleWeight && (
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                title="Ler balança"
-                onClick={async () => {
-                  const weight = await onScaleWeight();
-                  form.setValue('total_weight_kg', weight);
-                }}
-              >
-                <Monitor className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
+          <Input id="total_weight_kg" type="number" step="0.01" min={0} {...form.register('total_weight_kg')} />
         </div>
         <div>
           <Label htmlFor="approved_quantity">Peças aprovadas (recebidas: {received})</Label>
