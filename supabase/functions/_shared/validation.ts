@@ -1,12 +1,18 @@
 import { z, ZodTypeAny } from "npm:zod@4.6.7";
 
+export const bitrix24DataSchema = z.object({
+  id: z.union([z.string(), z.number()]),
+  title: z.string().optional(),
+  status: z.string().optional(),
+});
+
 export const stripeDataSchema = z.object({
   id: z.string(),
   object: z.string().optional(),
 });
 
 /**
- * A.13.66 — `stripeDataSchema` existia aqui sem
+ * A.13.66 — `bitrix24DataSchema` e `stripeDataSchema` existiam aqui sem
  * consumidor: `webhook-handler` aceitava qualquer `data` e só registrava. Agora
  * o handler valida o conteúdo conforme a `source` antes de processar.
  */
@@ -25,6 +31,10 @@ function falhaNoDados(erro: ZodIssueLike): WebhookDataValidation {
 }
 
 export function validateWebhookData(source: string, data: unknown): WebhookDataValidation {
+  if (source === "bitrix24") {
+    const parsed = bitrix24DataSchema.safeParse(data);
+    return parsed.success ? { success: true } : falhaNoDados(parsed.error);
+  }
   if (source === "stripe") {
     const parsed = stripeDataSchema.safeParse(data);
     return parsed.success ? { success: true } : falhaNoDados(parsed.error);
@@ -106,8 +116,6 @@ export const tpmExecutionAlertWebhookSchema = z.object({
   schema: z.string().optional(),
   table: z.string().optional(),
   record: z.object({
-    // `id` da linha em tpm_execution_alerts: chave de idempotencia do aviso.
-    id: z.string().optional().nullable(),
     execution_id: z.string().optional().nullable(),
     parameter_name: z.string().optional().nullable(),
     actual_value: z.string().optional().nullable(),

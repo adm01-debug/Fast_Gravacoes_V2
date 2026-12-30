@@ -1,16 +1,16 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Plus, ArrowRight, ArrowLeft, AlertCircle } from 'lucide-react';
+import { CalendarIcon, Plus, ArrowRight, ArrowLeft, Check, AlertCircle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useSchedulingData } from '@/features/jobs';
 import { jobFormFieldsSchema } from '@/schemas';
 import { supabase } from '@/integrations/supabase/client';
@@ -18,16 +18,13 @@ import { calculateEstimatedTime } from '@/features/analytics/hooks/useKPIs';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Stepper, type StepperStep } from '@/components/ui/stepper';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { FlowOnboarding } from '@/components/onboarding/FlowOnboarding';
 import { MachineSuggestionPanel } from '@/components/scheduling/MachineSuggestionPanel';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useSmartBack } from '@/hooks/use-smart-back';
-import { ROUTE_PATHS } from '@/routes/routePaths';
 import { useDirtyForm, useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useAuth } from '@/features/auth';
 import { priorityLabels } from '@/features/jobs/lib/pending-queue';
@@ -35,7 +32,6 @@ import { flowStepLabel } from '@/features/jobs/lib/flow-step-label';
 import { useBreadcrumbLabel } from '@/contexts/BreadcrumbContext';
 import { trackFlowStep } from '@/lib/navTelemetry';
 import { mensagemErroAoCriarJob } from '@/features/jobs/lib/job-criacao-erros';
-import { useAnuncioAcessivel } from '@/hooks/useLiveAnnounce';
 // Etapa 055: a lista de campos e as regras vem do schema canonico da OS
 // (jobFormFieldsSchema); antes esta tela mantinha um recorte proprio, sem os
 // limites de tamanho que a leitura ja cobrava.
@@ -92,10 +88,6 @@ const STEPS: Array<{ id: string; title: string; fields: Array<keyof JobFormValue
     fields: [],
   },
 ];
-
-// A.18.55: o Stepper usa `id` numerico 0-based igual ao `step` da pagina.
-// O Stepper pinta a bolinha pelo numero de ordem, ignorando `id`.
-const PASSOS_DO_CADASTRO: StepperStep[] = STEPS.map((s, i) => ({ id: i + 1, title: s.title }));
 
 /** A.18.131: nome humano do campo invalido, usado no anuncio do erro. */
 const FIELD_LABELS: Partial<Record<keyof JobFormValues, string>> = {
@@ -185,12 +177,8 @@ export function ReviewStep({
 
 export default function NewJobPage() {
   const navigate = useNavigate();
-  const location = useLocation();
   const { techniques, getMachinesByTechnique, refetchJobs } = useSchedulingData();
   const { user } = useAuth();
-  // A.18.87: resultado da criacao tambem vai para a regiao aria-live; o toast
-  // sozinho nao garante leitura por leitor de tela.
-  const anunciar = useAnuncioAcessivel();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const enviandoRef = useRef(false);
   const [date, setDate] = useState<Date>();
@@ -226,16 +214,8 @@ export default function NewJobPage() {
   const [restoredDate, setRestoredDate] = useState(draftDate);
   const currentDate = date ? format(date, 'yyyy-MM-dd') : '';
   // A.2.17: "Criar outro igual" reabre o formulário com o mesmo conteúdo e
-  // sugere um nº de OS livre — sem isso o operador redigita tudo. O pedido de
-  // repetição chega pela navegação (`state.repetir`): o toast do envio normal
-  // aparece depois que a página já foi para o Kanban, então guardar o conteúdo
-  // em estado local não sobrevivia à navegação.
-  const repetirState = (location.state as { repetir?: JobFormInput } | null)?.repetir;
-  const [repeatValues, setRepeatValues] = useState<JobFormInput | null>(repetirState ?? null);
-  useEffect(() => {
-    // Consome a instrução uma única vez: sem isso um F5 reaplicaria -COPIA.
-    if (repetirState) window.history.replaceState(null, '');
-  }, [repetirState]);
+  // sugere um nº de OS livre — sem isso o operador redigita tudo.
+  const [repeatValues, setRepeatValues] = useState<JobFormInput | null>(null);
   useEffect(() => {
     if (!repeatValues) return;
     const previous = String(repeatValues.order_number ?? '');
@@ -398,17 +378,12 @@ export default function NewJobPage() {
       // A.2.17: "Criar outro igual" reabre o formulário pré-preenchido em vez de
       // jogar o operador na home — lote repetido sem redigitar tudo.
       const repeatValuesInput = getValues();
-      anunciar.sucesso('Job criado com sucesso!');
       toast.success('Job criado com sucesso!', {
         action: {
           label: 'Criar outro igual',
           onClick: () => {
-            // A.2.17 (continuação): com redirecionamento este toast sobrevive
-            // ao unmount da tela, então o conteúdo precisa ir pela navegação —
-            // setRepeatValues aqui não teria para onde aplicar.
             setRestoredDate(currentDate);
             setRepeatValues(repeatValuesInput);
-            navigate(ROUTE_PATHS.newJob, { state: { repetir: repeatValuesInput } });
           },
         },
       });
@@ -422,7 +397,6 @@ export default function NewJobPage() {
           ? { description: 'Já existe uma OS com este número — ajuste o campo Número da OS.' }
           : undefined,
       );
-      anunciar.erro('Nao foi possivel criar o job', mensagemErroAoCriarJob(error));
       if (numeroEmUso) setError('order_number', { type: 'manual', message: 'Nº de OS já em uso' });
       return false;
     } finally {
@@ -442,7 +416,6 @@ export default function NewJobPage() {
     let salvo = false;
     const valid = await trigger();
     if (!valid) {
-      anunciar.erro('Formulario nao enviado: revise os campos obrigatorios');
       toast.error('Revise os campos obrigatórios', {
         description: 'Há campos com erro — corrija para salvar e sair.',
       });
@@ -463,8 +436,6 @@ export default function NewJobPage() {
           showBreadcrumbs={false}
         />
 
-        <FlowOnboarding flow="new-job" />
-
         {/* Stepper de progresso */}
         {/* A.18.121: leitor de tela não tinha noção de progresso — o stepper
             mostra bolinhas numeradas, mas nada anunciava "está na 1 de 2". */}
@@ -478,14 +449,45 @@ export default function NewJobPage() {
           </p>
         )}
 
-        {/* A.18.55: o indicador de etapas era um nav montado a mao. Passou a
-            usar o Stepper, o mesmo da execucao de manutencao. */}
-        <Stepper
-          steps={PASSOS_DO_CADASTRO}
-          current={step + 1}
-          maxReached={furthestStep}
-          onStepClick={(ordem) => goToStep(ordem - 1)}
-        />
+        <nav aria-label="Etapas do cadastro" className="flex items-center gap-2">
+          {STEPS.map((s, i) => (
+            <div key={s.id} className="flex items-center gap-2 flex-1">
+              {/* A.18.132: voltar clicando na etapa ja validada, sem redigitar. */}
+              <button
+                type="button"
+                onClick={() => goToStep(i)}
+                disabled={i > furthestStep}
+                aria-label={`Ir para a etapa ${i + 1}: ${s.title}`}
+                className={cn(
+                  'flex items-center gap-2 rounded-md text-left',
+                  i <= furthestStep ? 'cursor-pointer' : 'cursor-default',
+                )}
+              >
+              <div
+                className={cn(
+                  'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold transition-colors',
+                  i < step && 'bg-primary text-primary-foreground border-primary',
+                  i === step && 'bg-primary/10 text-primary border-primary',
+                  i > step && 'text-muted-foreground border-border'
+                )}
+                aria-current={i === step ? 'step' : undefined}
+              >
+                {i < step ? <Check className="h-4 w-4" /> : i + 1}
+              </div>
+              <span
+                className={cn(
+                  'text-sm truncate',
+                  i === step ? 'font-semibold text-foreground' : 'text-muted-foreground',
+                  i > furthestStep && 'opacity-60',
+                )}
+              >
+                {s.title}
+              </span>
+              </button>
+              {i < STEPS.length - 1 && <div className="flex-1 h-px bg-border min-w-4" aria-hidden />}
+            </div>
+          ))}
+        </nav>
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Card className="glass-card">
@@ -508,12 +510,10 @@ export default function NewJobPage() {
                         name="order_number"
                         control={control}
                         render={({ field }) => (
-                          <Input {...field} id="order_number" placeholder="Ex: OS-2024-001" className={errors.order_number ? 'border-destructive' : ''} 
-                            aria-invalid={!!errors.order_number || undefined}
-                            aria-describedby={errors.order_number ? 'order-number-error' : undefined}/>
+                          <Input {...field} id="order_number" placeholder="Ex: OS-2024-001" className={errors.order_number ? 'border-destructive' : ''} />
                         )}
                       />
-                      {errors.order_number && <p id="order-number-error" className="text-xs text-destructive">{errors.order_number.message}</p>}
+                      {errors.order_number && <p className="text-xs text-destructive">{errors.order_number.message}</p>}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="client">Cliente *</Label>
@@ -521,12 +521,10 @@ export default function NewJobPage() {
                         name="client"
                         control={control}
                         render={({ field }) => (
-                          <Input {...field} id="client" placeholder="Nome do cliente" className={errors.client ? 'border-destructive' : ''} 
-                            aria-invalid={!!errors.client || undefined}
-                            aria-describedby={errors.client ? 'client-error' : undefined}/>
+                          <Input {...field} id="client" placeholder="Nome do cliente" className={errors.client ? 'border-destructive' : ''} />
                         )}
                       />
-                      {errors.client && <p id="client-error" className="text-xs text-destructive">{errors.client.message}</p>}
+                      {errors.client && <p className="text-xs text-destructive">{errors.client.message}</p>}
                     </div>
                   </div>
 
@@ -537,12 +535,10 @@ export default function NewJobPage() {
                         name="product"
                         control={control}
                         render={({ field }) => (
-                          <Input {...field} id="product" placeholder="Descrição do produto" className={errors.product ? 'border-destructive' : ''} 
-                            aria-invalid={!!errors.product || undefined}
-                            aria-describedby={errors.product ? 'product-error' : undefined}/>
+                          <Input {...field} id="product" placeholder="Descrição do produto" className={errors.product ? 'border-destructive' : ''} />
                         )}
                       />
-                      {errors.product && <p id="product-error" className="text-xs text-destructive">{errors.product.message}</p>}
+                      {errors.product && <p className="text-xs text-destructive">{errors.product.message}</p>}
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="quantity">Quantidade *</Label>
@@ -550,12 +546,10 @@ export default function NewJobPage() {
                         name="quantity"
                         control={control}
                         render={({ field }) => (
-                          <Input {...field} id="quantity" type="number" placeholder="0" min="1" max="1000000" className={errors.quantity ? 'border-destructive' : ''} 
-                            aria-invalid={!!errors.quantity || undefined}
-                            aria-describedby={errors.quantity ? 'quantity-error' : undefined}/>
+                          <Input {...field} id="quantity" type="number" placeholder="0" min="1" max="1000000" className={errors.quantity ? 'border-destructive' : ''} />
                         )}
                       />
-                      {errors.quantity && <p id="quantity-error" className="text-xs text-destructive">{errors.quantity.message}</p>}
+                      {errors.quantity && <p className="text-xs text-destructive">{errors.quantity.message}</p>}
                     </div>
                   </div>
 
@@ -568,9 +562,7 @@ export default function NewJobPage() {
                           control={control}
                           render={({ field }) => (
                             <Select onValueChange={(v) => { field.onChange(v); setValue('machine_id', ''); }} value={field.value}>
-                              <SelectTrigger id="technique_id" className={errors.technique_id ? 'border-destructive' : ''}
-                              aria-invalid={!!errors.technique_id || undefined}
-                              aria-describedby={errors.technique_id ? 'technique-id-error' : undefined}>
+                              <SelectTrigger id="technique_id" className={errors.technique_id ? 'border-destructive' : ''}>
                                 <SelectValue placeholder="Selecione a técnica" />
                               </SelectTrigger>
                               <SelectContent>
@@ -581,7 +573,7 @@ export default function NewJobPage() {
                             </Select>
                           )}
                         />
-                        {errors.technique_id && <p id="technique-id-error" className="text-xs text-destructive">{errors.technique_id.message}</p>}
+                        {errors.technique_id && <p className="text-xs text-destructive">{errors.technique_id.message}</p>}
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="machine_id">Máquina</Label>
@@ -738,15 +730,10 @@ export default function NewJobPage() {
                       <ArrowRight className="h-4 w-4 ml-2" />
                     </Button>
                   ) : (
-                    <LoadingButton
-                      type="submit"
-                      className="gradient-primary"
-                      isLoading={isSubmitting}
-                      aria-busy={isSubmitting || undefined}
-                    >
+                    <Button type="submit" className="gradient-primary" disabled={isSubmitting}>
                       <Plus className="h-4 w-4 mr-2" />
                       {isSubmitting ? 'Criando...' : 'Criar Job'}
-                    </LoadingButton>
+                    </Button>
                   )}
                 </div>
               </div>
