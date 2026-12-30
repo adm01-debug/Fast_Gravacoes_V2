@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -103,24 +102,6 @@ export const useTechnicalSheets = () => {
     ...defaultQueryOptions,
   });
 
-  // Realtime subscription for technical sheets
-  useEffect(() => {
-    const channel = supabase
-      .channel('technical-sheets-changes')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'technical_sheets' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
-
   // Fetch product categories
   const categoriesQuery = useQuery({
     queryKey: ['product-categories'],
@@ -138,9 +119,7 @@ export const useTechnicalSheets = () => {
         if (import.meta.env.DEV) console.error('[useTechnicalSheets:categories]', appError);
         throw error;
       }
-    },
-    staleTime: STALE_TIMES.STATIC,
-    ...defaultQueryOptions,
+    }
   });
 
   // Fetch materials
@@ -160,9 +139,7 @@ export const useTechnicalSheets = () => {
         if (import.meta.env.DEV) console.error('[useTechnicalSheets:materials]', appError);
         throw error;
       }
-    },
-    staleTime: STALE_TIMES.STATIC,
-    ...defaultQueryOptions,
+    }
   });
 
   return {
@@ -181,31 +158,23 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
     queryFn: async () => {
       if (!sheetId) return null;
       
-      try {
-        const { data, error } = await supabase
-          .from('technical_sheets')
-          .select(`
-            *,
-            techniques (id, name, color, short_name),
-            product_categories (id, name),
-            materials (id, name),
-            machines (id, name, code)
-          `)
-          .eq('id', sheetId)
-          .maybeSingle();
+      const { data, error } = await supabase
+        .from('technical_sheets')
+        .select(`
+          *,
+          techniques (id, name, color, short_name),
+          product_categories (id, name),
+          materials (id, name),
+          machines (id, name, code)
+        `)
+        .eq('id', sheetId)
+        .maybeSingle();
 
-        if (error) throw error;
-        if (!data) return null;
-        return data as TechnicalSheet;
-      } catch (error) {
-        const appError = createAppError(error, SHEETS_ERROR_CONTEXT.sheetDetails);
-        if (import.meta.env.DEV) console.error('[useTechnicalSheetDetails]', appError);
-        throw error;
-      }
+      if (error) throw error;
+      if (!data) throw new Error('Ficha técnica não encontrada');
+      return data as TechnicalSheet;
     },
-    enabled: !!sheetId,
-    staleTime: STALE_TIMES.DYNAMIC,
-    ...defaultQueryOptions,
+    enabled: !!sheetId
   });
 
   // Fetch steps
@@ -214,24 +183,16 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
     queryFn: async () => {
       if (!sheetId) return [];
       
-      try {
-        const { data, error } = await supabase
-          .from('technical_sheet_steps')
-          .select('*')
-          .eq('technical_sheet_id', sheetId)
-          .order('step_number');
+      const { data, error } = await supabase
+        .from('technical_sheet_steps')
+        .select('*')
+        .eq('technical_sheet_id', sheetId)
+        .order('step_number');
 
-        if (error) throw error;
-        return data as TechnicalSheetStep[];
-      } catch (error) {
-        const appError = createAppError(error, SHEETS_ERROR_CONTEXT.steps);
-        if (import.meta.env.DEV) console.error('[useTechnicalSheetDetails:steps]', appError);
-        throw error;
-      }
+      if (error) throw error;
+      return data as TechnicalSheetStep[];
     },
-    enabled: !!sheetId,
-    staleTime: STALE_TIMES.DYNAMIC,
-    ...defaultQueryOptions,
+    enabled: !!sheetId
   });
 
   // Fetch materials/supplies
@@ -240,23 +201,15 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
     queryFn: async () => {
       if (!sheetId) return [];
       
-      try {
-        const { data, error } = await supabase
-          .from('technical_sheet_materials')
-          .select('*')
-          .eq('technical_sheet_id', sheetId);
+      const { data, error } = await supabase
+        .from('technical_sheet_materials')
+        .select('*')
+        .eq('technical_sheet_id', sheetId);
 
-        if (error) throw error;
-        return data as TechnicalSheetMaterial[];
-      } catch (error) {
-        const appError = createAppError(error, { entity: 'technical_sheet_materials', operation: 'fetch' });
-        if (import.meta.env.DEV) console.error('[useTechnicalSheetDetails:materials]', appError);
-        throw error;
-      }
+      if (error) throw error;
+      return data as TechnicalSheetMaterial[];
     },
-    enabled: !!sheetId,
-    staleTime: STALE_TIMES.DYNAMIC,
-    ...defaultQueryOptions,
+    enabled: !!sheetId
   });
 
   // Fetch tips
@@ -265,23 +218,15 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
     queryFn: async () => {
       if (!sheetId) return [];
       
-      try {
-        const { data, error } = await supabase
-          .from('technical_sheet_tips')
-          .select('*')
-          .eq('technical_sheet_id', sheetId);
+      const { data, error } = await supabase
+        .from('technical_sheet_tips')
+        .select('*')
+        .eq('technical_sheet_id', sheetId);
 
-        if (error) throw error;
-        return data as TechnicalSheetTip[];
-      } catch (error) {
-        const appError = createAppError(error, SHEETS_ERROR_CONTEXT.tips);
-        if (import.meta.env.DEV) console.error('[useTechnicalSheetDetails:tips]', appError);
-        throw error;
-      }
+      if (error) throw error;
+      return data as TechnicalSheetTip[];
     },
-    enabled: !!sheetId,
-    staleTime: STALE_TIMES.DYNAMIC,
-    ...defaultQueryOptions,
+    enabled: !!sheetId
   });
 
   return {
@@ -325,9 +270,7 @@ export const useTechnicalSheetMutations = () => {
       queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
       toast({ title: 'Ficha técnica criada com sucesso!' });
     },
-    onError: (error: Error) => {
-      const appError = createAppError(error, { entity: 'technical_sheets', operation: 'create' });
-      if (import.meta.env.DEV) console.error('[createSheet]', appError);
+    onError: (error: any) => {
       toast({ title: 'Erro ao criar ficha', description: error.message, variant: 'destructive' });
     }
   });
@@ -349,9 +292,7 @@ export const useTechnicalSheetMutations = () => {
       queryClient.invalidateQueries({ queryKey: ['technical-sheet'] });
       toast({ title: 'Ficha técnica atualizada!' });
     },
-    onError: (error: Error) => {
-      const appError = createAppError(error, { entity: 'technical_sheets', operation: 'update' });
-      if (import.meta.env.DEV) console.error('[updateSheet]', appError);
+    onError: (error: any) => {
       toast({ title: 'Erro ao atualizar', description: error.message, variant: 'destructive' });
     }
   });
@@ -370,9 +311,7 @@ export const useTechnicalSheetMutations = () => {
       queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
       toast({ title: 'Ficha técnica removida!' });
     },
-    onError: (error: Error) => {
-      const appError = createAppError(error, { entity: 'technical_sheets', operation: 'delete' });
-      if (import.meta.env.DEV) console.error('[deleteSheet]', appError);
+    onError: (error: any) => {
       toast({ title: 'Erro ao remover', description: error.message, variant: 'destructive' });
     }
   });

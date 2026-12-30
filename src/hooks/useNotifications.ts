@@ -2,7 +2,6 @@ import { useEffect, useCallback } from 'react';
 import { useJobs, useTechniques } from './useJobs';
 import { toast } from 'sonner';
 import { createAppError } from '@/lib/errorHandling';
-import { navigateTo } from '@/lib/navigation';
 
 const NOTIFICATIONS_ERROR_CONTEXT = {
   delayedCheck: { entity: 'notifications', operation: 'check_delayed' },
@@ -39,7 +38,7 @@ export function useNotifications(config: Partial<NotificationConfig> = {}) {
           description: delayedJobs.slice(0, 3).map(j => j.client).join(', '),
           action: {
             label: 'Ver Alertas',
-            onClick: () => navigateTo('/alerts'),
+            onClick: () => window.location.href = '/alerts',
           },
         });
       }
@@ -84,15 +83,14 @@ export function useNotifications(config: Partial<NotificationConfig> = {}) {
     }
   }, [jobs, techniques, settings.enableReadyAlerts]);
 
-  // Initial check on mount for both delayed and ready jobs
+  // Initial check on mount
   useEffect(() => {
     const timeout = setTimeout(() => {
       checkDelayedJobs();
-      checkReadyJobs();
     }, 2000); // Delay initial check
 
     return () => clearTimeout(timeout);
-  }, [checkDelayedJobs, checkReadyJobs]);
+  }, [checkDelayedJobs]);
 
   // Periodic checks
   useEffect(() => {
