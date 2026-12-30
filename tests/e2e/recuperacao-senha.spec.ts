@@ -24,7 +24,11 @@ test.describe('Recuperação de senha', () => {
 
     // Sem hash `type=recovery` e sem sessão: a página mostra o card de link
     // inválido e redireciona para /auth em ~2 s.
-    await expect(page.getByText(/Link (inválido ou expirado|inv[áa]lido)|Invalid or expired reset link/i).first())
+    // O texto real vem de `auth.invalidResetLink` ("Link de redefinição inválido
+    // ou expirado" em pt-BR, "Invalid or expired reset link" em en-US,
+    // "Enlace de restablecimiento inválido o expirado" em es-ES): a regex antiga
+    // só aceitava "Link inválido", que a UI nunca renderiza.
+    await expect(page.getByText(/Link .{0,30}inv[áa]lido|Invalid or expired reset link|Enlace .{0,30}inv[áa]lido/i).first())
       .toBeVisible({ timeout: 8000 });
     await expect(page).toHaveURL(/\/auth/, { timeout: 12000 });
   });
