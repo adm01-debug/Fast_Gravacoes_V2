@@ -28,13 +28,7 @@ export function UpdateAvailableBanner() {
         <Button size="sm" onClick={reload}>
           Recarregar agora
         </Button>
-        <Button
-          size="icon"
-          variant="ghost"
-          className="h-7 w-7"
-          aria-label="Ocultar aviso de nova versao"
-          onClick={() => setDismissed(true)}
-        >
+        <Button size="icon" variant="ghost" aria-label="Ocultar aviso de nova versao" onClick={() => setDismissed(true)}>
           <X className="h-4 w-4" />
         </Button>
       </span>
