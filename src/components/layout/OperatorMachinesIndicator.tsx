@@ -2,9 +2,10 @@ import { memo } from 'react';
 import { Printer, Wifi, WifiOff } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { useAuth } from '@/contexts/AuthContext';
-import { useOperatorMachines } from '@/hooks/useOperatorMachines';
-import { useOperatorPresence } from '@/hooks/useOperatorPresence';
+import { useAuth } from '@/features/auth';
+import { useOperatorMachines } from '@/features/production';
+import { useOperatorPresence } from '@/features/production';
+import { useMachineStatusHub, type MachineStatus } from '@/features/production';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -13,6 +14,9 @@ export const OperatorMachinesIndicator = memo(function OperatorMachinesIndicator
   const { isTracking } = useOperatorPresence();
 
   const { assignments, isLoading: assignmentsLoading } = useOperatorMachines(user?.id);
+  // O status vem do hub compartilhado (canal unico de jobs+machines), entao o
+  // selo no topo reflete a maquina em producao sem cada tela abrir o seu canal.
+  const { statuses } = useMachineStatusHub();
 
   const { data: machines } = useQuery({
     queryKey: ['machines-for-indicator'],
@@ -55,9 +59,11 @@ export const OperatorMachinesIndicator = memo(function OperatorMachinesIndicator
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/20 cursor-default hover:bg-primary/15 transition-colors">
-          <Printer className="h-4 w-4 text-primary" />
-          <span className="text-sm font-medium text-foreground">
+        <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-primary/10 border border-primary/20 cursor-default hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all duration-300 shadow-lg shadow-primary/5 group">
+          <div className="p-1.5 rounded-lg bg-primary/20 text-primary group-hover:rotate-12 transition-transform duration-500">
+            <Printer className="h-4 w-4" />
+          </div>
+          <span className="text-xs font-black text-foreground uppercase tracking-tight">
             {assignedMachines.length} {assignedMachines.length === 1 ? 'máquina' : 'máquinas'}
           </span>
           <StatusBadge isOnline={isTracking} />
@@ -68,14 +74,40 @@ export const OperatorMachinesIndicator = memo(function OperatorMachinesIndicator
           <p className="text-xs font-semibold text-muted-foreground mb-2">Suas máquinas atribuídas:</p>
           <div className="flex flex-wrap gap-1">
             {assignedMachines.map(machine => (
-              <Badge key={machine.id} variant="outline" className="text-xs">
+              <Badge key={machine.id} variant="outline" className="text-xs gap-1">
                 {machine.code} - {machine.name}
+                <MachineStatusDot status={statuses[machine.id]?.status} />
               </Badge>
             ))}
           </div>
         </div>
       </TooltipContent>
     </Tooltip>
+  );
+});
+
+const STATUS_LABEL: Record<MachineStatus['status'], string> = {
+  production: 'Em produção',
+  idle: 'Parada',
+  maintenance: 'Em manutenção',
+  offline: 'Desligada',
+};
+
+const STATUS_COLOR: Record<MachineStatus['status'], string> = {
+  production: 'bg-green-500',
+  idle: 'bg-muted-foreground/50',
+  maintenance: 'bg-amber-500',
+  offline: 'bg-destructive',
+};
+
+/** Bolinha de estado da maquina no tooltip; sem leitura ainda, nao inventa cor. */
+const MachineStatusDot = memo(function MachineStatusDot({ status }: { status?: MachineStatus['status'] }) {
+  if (!status) return null;
+  return (
+    <span className="inline-flex items-center gap-1">
+      <span className={`h-1.5 w-1.5 rounded-full ${STATUS_COLOR[status]}`} />
+      <span className="text-[10px] text-muted-foreground uppercase">{STATUS_LABEL[status]}</span>
+    </span>
   );
 });
 
