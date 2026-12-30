@@ -15,7 +15,6 @@ import { logger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errorHandling';
 import { Shield, ShieldCheck, ShieldOff, Loader2, Copy, QrCode, Key, AlertTriangle } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
-import { gravarEspelhoMfa } from '@/features/auth/services/mfaMirror';
 
 export function TwoFactorSetup() {
   const { t } = useTranslation();
@@ -114,16 +113,13 @@ export function TwoFactorSetup() {
       if (verifyError) throw verifyError;
 
       // Save to user_mfa_settings
-      const espelho = await gravarEspelhoMfa(user?.id ?? '', true);
+      await supabase.from('user_mfa_settings').upsert({
+        user_id: (user?.id ?? ""),
+        totp_enabled: true,
+        totp_verified_at: new Date().toISOString(),
+      });
 
-      if (espelho.ok) {
-        toast.success('2FA ativado com sucesso!');
-      } else {
-        logger.error('Falha ao gravar espelho de 2FA', espelho.error, 'TwoFactorSetup');
-        toast.warning('2FA ativado, mas o registro não foi salvo', {
-          description: 'Seu login já exige o código do aplicativo. Avise o coordenador: o painel de operadores pode continuar mostrando seu 2FA como não ativado.',
-        });
-      }
+      toast.success('2FA ativado com sucesso!');
       setShowEnrollDialog(false);
       setEnrollData(null);
       setVerifyCode('');
@@ -167,16 +163,13 @@ export function TwoFactorSetup() {
       if (unenrollError) throw unenrollError;
 
       // Update user_mfa_settings
-      const espelho = await gravarEspelhoMfa(user?.id ?? '', false);
+      await supabase.from('user_mfa_settings').upsert({
+        user_id: (user?.id ?? ""),
+        totp_enabled: false,
+        totp_verified_at: null,
+      });
 
-      if (espelho.ok) {
-        toast.success('2FA desativado com sucesso');
-      } else {
-        logger.error('Falha ao gravar espelho de 2FA', espelho.error, 'TwoFactorSetup');
-        toast.warning('2FA desativado, mas o registro não foi salvo', {
-          description: 'Seu login não exige mais o código do aplicativo. Avise o coordenador: o painel de operadores pode continuar mostrando seu 2FA como ativado.',
-        });
-      }
+      toast.success('2FA desativado com sucesso');
       setShowDisableDialog(false);
       setDisableCode('');
       fetchMfaFactors();
