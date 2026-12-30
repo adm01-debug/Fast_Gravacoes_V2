@@ -137,7 +137,6 @@ export default function ExecutiveDashboard() {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6 lg:p-8 space-y-8">
-          <h1 className="sr-only">Painel Executivo</h1>
           <div className="flex justify-between items-center mb-6">
             <div className="space-y-2">
               <Skeleton className="h-10 w-64" />

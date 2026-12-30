@@ -14,7 +14,6 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { useGamification } from '@/hooks/useGamification';
-import { useTabParam } from '@/hooks/use-tab-param';
 import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Loader2, History, RefreshCw, ClipboardCheck } from 'lucide-react';
@@ -36,8 +35,7 @@ export default function GamificationPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('weekly');
-  // A.18.46 (onda 2): a aba aberta mora em ?tab=.
-  const [activeTab, setActiveTab] = useTabParam<'ranking' | 'rewards' | 'history'>('ranking', ['ranking', 'rewards', 'history'] as const);
+  const [activeTab, setActiveTab] = useState<'ranking' | 'rewards' | 'history'>('ranking');
 
   const dateLocale = i18n.language === 'en-US' ? enUS : i18n.language === 'es-ES' ? es : ptBR;
 
@@ -82,6 +80,7 @@ export default function GamificationPage() {
         <div className="p-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar o ranking"
             description="A leitura do ranking, das conquistas ou das recompensas falhou. Os números desta tela não são os seus de verdade — nada foi alterado, e seus pontos continuam no sistema. Tente novamente."
             action={{ label: 'Tentar novamente', onClick: () => refetchAll() }}

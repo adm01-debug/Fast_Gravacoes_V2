@@ -165,10 +165,10 @@ function PresetsSalvos({ presets, onApply, onDelete, onRename }: PresetsSalvosPr
             ) : (
               <span role="button" tabIndex={0} aria-label={`Aplicar preset ${preset.name}`} className="text-xs font-medium truncate flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => onApply(preset)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onApply(preset); } }}>{preset.name}</span>
             )}
-            <Button variant="ghost" size="icon" aria-label={`Renomear preset ${preset.name}`} onClick={() => { setEditandoId(preset.id); setNomeEditado(preset.name); }}>
+            <Button variant="ghost" size="icon" aria-label={`Renomear preset ${preset.name}`} className="h-6 w-6" onClick={() => { setEditandoId(preset.id); setNomeEditado(preset.name); }}>
               <Pencil className="h-3 w-3" />
             </Button>
-            <Button variant="ghost" size="icon" aria-label={`Excluir preset ${preset.name}`} className="text-destructive" onClick={() => onDelete(preset.id)}>
+            <Button variant="ghost" size="icon" aria-label={`Excluir preset ${preset.name}`} className="h-6 w-6 text-destructive" onClick={() => onDelete(preset.id)}>
               <Trash2 className="h-3 w-3" />
             </Button>
           </div>
@@ -325,6 +325,7 @@ const OEEDashboard = memo(function OEEDashboard() {
         <div className="p-4 sm:p-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar o OEE"
             description="A leitura das ordens de serviço ou das máquinas falhou, então a eficiência exibida não representaria a produção real. Nada foi alterado: recarregue a página para tentar de novo."
             action={{ label: "Recarregar", onClick: () => window.location.reload(), icon: <RefreshCw className="h-4 w-4" /> }}
@@ -399,7 +400,7 @@ const OEEDashboard = memo(function OEEDashboard() {
               </PopoverTrigger>
               <PopoverContent className="w-80 p-4">
                 <div className="space-y-4">
-                  <h2 className="font-bold text-sm">Presets do Dashboard</h2>
+                  <h4 className="font-bold text-sm">Presets do Dashboard</h4>
                   <div className="flex gap-2">
                     <Input 
                       placeholder="Nome do preset..." 

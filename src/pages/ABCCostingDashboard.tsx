@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { Calculator, DollarSign, TrendingUp, Package, RotateCcw, Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -25,9 +24,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 
 
 export default function ABCCostingDashboard() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('overview', ['overview', 'jobs', 'config']);
-  usePageTitle("Custeio ABC");
+  usePageTitle("FAST GRAVAÇÕES | Financial Intelligence");
   const {
     activities,
     costPools,
@@ -86,6 +83,7 @@ export default function ABCCostingDashboard() {
         <div className="space-y-6 p-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar os custos"
             description="A leitura das atividades, dos centros de custo ou das ordens de serviço falhou, então os valores desta tela não representam o custo real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
@@ -105,11 +103,11 @@ export default function ABCCostingDashboard() {
           <div>
             <div className="flex items-center gap-3">
                 <h1 className="text-3xl text-title font-black tracking-tighter uppercase">
-                  <span className="gradient-text animate-pulse-glow">Custeio ABC</span>
+                  <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
                 </h1>
             </div>
             <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
-              Custo por atividade de cada OS
+              QUALIDADE + VELOCIDADE
             </p>
           </div>
         </div>
@@ -186,7 +184,7 @@ export default function ABCCostingDashboard() {
         </div>
 
         {/* Main Content */}
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="overview" className="space-y-6">
           <TabsList className="bg-muted/50">
             <TabsTrigger value="overview">Visão Geral</TabsTrigger>
             <TabsTrigger value="jobs">Custos por Job</TabsTrigger>
