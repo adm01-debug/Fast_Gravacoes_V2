@@ -9,64 +9,65 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button, LoadingButton } from "@/components/ui/button";
-import { safeParseInt } from "@/lib/utils";
 
-import {
-  Package,
+import { 
+  Calendar, 
+  Clock, 
+  User, 
+  Package, 
+  Palette,
+  Play,
+  Pause,
+  CheckCircle,
+  AlertTriangle,
+  RotateCcw,
   FileText,
   Hash,
   Building,
+  QrCode,
   Copy,
   History,
   DollarSign,
   Activity,
-  TrendingDown,
   Pencil,
   Trash2,
   Save,
   X,
-  Camera,
-  Archive
+  Camera
 } from "lucide-react";
-import { useSchedulingData } from "@/features/jobs";
-import { DbJob, useUpdateJob, useDeleteJob, useUpdateJobStatus, useArchiveJob } from "@/features/jobs";
+import { useSchedulingData } from "@/hooks/useSchedulingData";
+import { DbJob, useUpdateJob, useDeleteJob } from "@/hooks/useJobs";
 import { JobQRCode } from "@/components/qrcode/JobQRCode";
-import { useDuplicateJob } from "@/features/jobs";
-import { useEntityAuditTrail } from "@/features/admin";
-import { AuditEntryCard } from "@/features/admin/components/audit/AuditEntryCard";
-import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/features/admin/components/audit/HistoryPeriodFilter";
+import { useDuplicateJob } from "@/hooks/useDuplicateJob";
+import { useEntityAuditTrail } from "@/hooks/useAuditTrail";
+import { AuditEntryCard } from "@/components/audit/AuditEntryCard";
+import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/components/audit/HistoryPeriodFilter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { JobCostsTab } from "./JobCostsTab";
 import { JobTraceabilityTab } from "./JobTraceabilityTab";
 import { JobQualityTab } from "./JobQualityTab";
-import { JobLossesTab } from "./JobLossesTab";
 import { JobInstructionsTab } from "./JobInstructionsTab";
-import { JobInfoGrid } from "./JobInfoGrid";
-import { JobQuickActions } from "./JobQuickActions";
 import { useState, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useDataExport } from "@/features/admin";
+import { useDataExport } from "@/hooks/useDataExport";
 import { useConfirmation } from "@/contexts/ConfirmationContext";
-import { useAuth } from "@/features/auth";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { jobEditFieldsSchema } from "@/features/jobs/types/job.schema";
 import { toast } from "sonner";
 import { ProductionPhotos } from "@/components/production/ProductionPhotos";
 
-// Etapa 055: campos e regras vem do schema canonico da OS, para que a edicao
-// no detalhe cobre os mesmos limites que a criacao e a leitura.
-// A quantidade ja chega numero (vem da OS); o resto segue a regra da criacao.
-const jobEditSchema = jobEditFieldsSchema.pick({
-  order_number: true,
-  client: true,
-  product: true,
-  gravure_color: true,
-  notes: true,
-  priority: true,
-  quantity: true,
+const jobEditSchema = z.object({
+  order_number: z.string().min(1, 'Número da OS é obrigatório'),
+  client: z.string().min(1, 'Cliente é obrigatório'),
+  product: z.string().min(1, 'Produto é obrigatório'),
+  quantity: z.number().min(1, 'Quantidade é obrigatória'),
+  gravure_color: z.string().optional(),
+  notes: z.string().optional(),
+  priority: z.string(),
 });
+
+type JobEditValues = z.infer<typeof jobEditSchema>;
 
 interface JobDetailsModalProps {
   job: DbJob | null;
@@ -75,14 +76,14 @@ interface JobDetailsModalProps {
   onStatusChange?: (jobId: string, newStatus: DbJob['status']) => void;
 }
 
-const priorityColors: Record<string, string> = {
+const priorityColors = {
   urgent: 'bg-priority-urgent/20 text-priority-urgent border-priority-urgent/30',
   high: 'bg-priority-high/20 text-priority-high border-priority-high/30',
   medium: 'bg-priority-medium/20 text-priority-medium border-priority-medium/30',
   low: 'bg-priority-low/20 text-priority-low border-priority-low/30'
 };
 
-const priorityLabels: Record<string, string> = {
+const priorityLabels = {
   urgent: 'Urgente',
   high: 'Alta',
   medium: 'Média',
@@ -94,21 +95,11 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
   const { getTechniqueById, getMachineById } = useSchedulingData();
   const { duplicateJob } = useDuplicateJob();
   const { confirm } = useConfirmation();
-  const { isManager, isAdmin } = useAuth();
   const updateJobMutation = useUpdateJob();
   const deleteJobMutation = useDeleteJob();
-  const archiveJobMutation = useArchiveJob();
-  const updateStatusMutation = useUpdateJobStatus();
   const [isEditing, setIsEditing] = useState(false);
-  const [isCancelOpen, setIsCancelOpen] = useState(false);
-  const [cancelReason, setCancelReason] = useState("");
 
-  // O schema canonico traz `.optional().nullable()` em tres campos; o form
-  // trabalha com string vazia e normaliza no envio.
-  type JobEditFormValues = z.input<typeof jobEditSchema>;
-  type JobEditOutput = z.output<typeof jobEditSchema>;
-
-  const { control, handleSubmit, reset, formState: { isSubmitting, errors } } = useForm<JobEditFormValues, unknown, JobEditOutput>({
+  const { control, handleSubmit, reset, formState: { isSubmitting, errors } } = useForm<JobEditValues>({
     resolver: zodResolver(jobEditSchema),
     mode: "onBlur"
   });
@@ -131,23 +122,10 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
 
   const technique = getTechniqueById(job.technique_id);
   const machine = getMachineById(job.machine_id);
-  const canDelete = !job.produced_quantity && !job.lost_pieces && ['queue', 'scheduled', 'cancelled'].includes(job.status);
-  const canArchive = job.status === 'finished' && (isManager || isAdmin);
 
-  const handleSave = async (data: JobEditOutput) => {
+  const handleSave = async (data: JobEditValues) => {
     try {
-      await updateJobMutation.mutateAsync({
-        jobId: job.id,
-        data: {
-          order_number: data.order_number,
-          client: data.client,
-          product: data.product,
-          quantity: data.quantity,
-          priority: data.priority,
-          gravure_color: data.gravure_color ?? null,
-          notes: data.notes ?? null,
-        },
-      });
+      await updateJobMutation.mutateAsync({ jobId: job.id, data: data as any });
       toast.success(t('jobs.jobUpdated'));
       setIsEditing(false);
     } catch (error) {
@@ -174,55 +152,19 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
     }
   };
 
-  const handleArchive = async () => {
-    const confirmed = await confirm({
-      title: 'Arquivar OS',
-      description: `A OS ${job.order_number} sairá da listagem de operação e ficará no histórico de arquivadas, com toda a produção registrada. Deseja arquivar?`,
-      confirmLabel: 'Arquivar',
-    });
-
-    if (confirmed) {
-      try {
-        await archiveJobMutation.mutateAsync(job.id);
-        toast.success('OS arquivada.');
-        onOpenChange(false);
-      } catch (error) {
-        // Error handled by mutation
-      }
-    }
-  };
-
-  // InfoRow was moved to JobInfoRow.tsx
-
-  const trimmedCancelReason = cancelReason.trim();
-  const isCancelReasonTooLong = trimmedCancelReason.length > 2000;
-
-  const handleCancelJob = async () => {
-    const reason = cancelReason.trim();
-    if (!reason) {
-      toast.error('Informe o motivo do cancelamento.');
-      return;
-    }
-    if (reason.length > 2000) {
-      toast.error('O motivo do cancelamento deve ter no máximo 2000 caracteres.');
-      return;
-    }
-    try {
-      await updateStatusMutation.mutateAsync({ jobId: job.id, status: 'cancelled', cancelReason: reason });
-      toast.success('OS cancelada.');
-      setIsCancelOpen(false);
-      setCancelReason("");
-      onOpenChange(false);
-    } catch {
-      // Erro exibido pelo handler da mutação
-    }
-  };
+  const InfoRow = ({ icon: Icon, label, value, color }: { icon: React.ElementType; label: string; value: string; color?: string }) => (
+    <div className="flex items-center gap-3 py-2">
+      <div className={`p-2 rounded-lg ${color || 'bg-muted/50'}`}>
+        <Icon className="h-4 w-4 text-foreground" />
+      </div>
+      <div className="flex-1">
+        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="text-sm font-medium text-foreground">{value}</p>
+      </div>
+    </div>
+  );
 
   const handleAction = (action: string) => {
-    if (action === 'cancel') {
-      setIsCancelOpen(true);
-      return;
-    }
     if (onStatusChange) {
       switch (action) {
         case 'start':
@@ -243,20 +185,14 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
   };
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={(val) => { onOpenChange(val); if (!val) { setIsEditing(false); setIsCancelOpen(false); setCancelReason(""); } }}>
+    <Dialog open={open} onOpenChange={(val) => { onOpenChange(val); if (!val) setIsEditing(false); }}>
       <DialogContent className="max-w-2xl bg-card border-border/50 backdrop-blur-sm" aria-describedby="job-details-description">
         <DialogHeader>
           <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <DialogTitle className="text-xl font-bold text-foreground flex items-center gap-2">
-                <Hash className="h-5 w-5 text-primary" />
-                {job.order_number}
-              </DialogTitle>
-              <DialogDescription id="job-details-description" className="text-xs text-muted-foreground">
-                {t('jobs.viewDetailsAndManage')} - {job.product}
-              </DialogDescription>
-            </div>
+            <DialogTitle className="text-xl font-bold text-foreground flex items-center gap-2">
+              <Hash className="h-5 w-5 text-primary" />
+              {job.order_number}
+            </DialogTitle>
             <div className="flex items-center gap-2">
               {!isEditing && (
                 <>
@@ -279,26 +215,11 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                     <Pencil className="h-4 w-4 mr-1" />
                     {t('common.edit')}
                   </Button>
-                  {canArchive && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleArchive}
-                      disabled={archiveJobMutation.isPending}
-                      title="Arquivar OS finalizada: sai da operação e fica no histórico, com a produção registrada"
-                      className="border-border/50 text-muted-foreground hover:text-foreground"
-                    >
-                      <Archive className="h-4 w-4 mr-1" />
-                      Arquivar
-                    </Button>
-                  )}
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={handleDelete}
-                    disabled={!canDelete}
-                    title={!canDelete ? 'Não é possível excluir: job possui peças produzidas ou está em andamento' : undefined}
-                    className="border-destructive/30 text-destructive hover:bg-destructive/10 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="border-destructive/30 text-destructive hover:bg-destructive/10"
                   >
                     <Trash2 className="h-4 w-4 mr-1" />
                     {t('common.delete')}
@@ -322,20 +243,14 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
               <StatusBadge status={job.status} />
             </div>
           </div>
-          <DialogDescription className="sr-only">
+          <DialogDescription id="job-details-description" className="sr-only">
             {t('jobs.detailsFor', { order: job.order_number })}
           </DialogDescription>
+
         </DialogHeader>
 
-                {job.status === 'cancelled' && job.cancel_reason && (
-                  <div className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
-                    <p className="text-xs font-semibold uppercase text-destructive">Motivo do cancelamento</p>
-                    <p className="mt-1 text-sm text-foreground">{job.cancel_reason}</p>
-                  </div>
-                )}
-
         <Tabs defaultValue="details" className="mt-4">
-          <TabsList className="grid w-full grid-cols-4 sm:grid-cols-8 h-auto">
+          <TabsList className="grid w-full grid-cols-4 sm:grid-cols-7 h-auto">
             <TabsTrigger value="details" className="text-[10px] sm:text-xs">{t('common.details')}</TabsTrigger>
             <TabsTrigger value="instructions" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <FileText className="h-3 w-3" />
@@ -344,10 +259,6 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
             <TabsTrigger value="quality" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <Activity className="h-3 w-3" />
               {t('common.quality')}
-            </TabsTrigger>
-            <TabsTrigger value="losses" className="flex items-center gap-1 text-[10px] sm:text-xs">
-              <TrendingDown className="h-3 w-3" />
-              Perdas
             </TabsTrigger>
             <TabsTrigger value="photos" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <Camera className="h-3 w-3" />
@@ -403,12 +314,12 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                       name="quantity"
                       control={control}
                       render={({ field: { onChange, value, ...field } }) => (
-                        <Input
-                          {...field}
-                          type="number"
+                        <Input 
+                          {...field} 
+                          type="number" 
                           value={value}
-                          onChange={(e) => onChange(safeParseInt(e.target.value, 0)) as never}
-                          className={errors.quantity ? 'border-destructive' : ''}
+                          onChange={(e) => onChange(parseInt(e.target.value) || 0)}
+                          className={errors.quantity ? 'border-destructive' : ''} 
                         />
                       )}
                     />
@@ -467,19 +378,61 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                 </div>
 
                 {/* Details Grid */}
-                <JobInfoGrid job={job} machine={machine} />
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1 p-4 rounded-xl bg-muted/20 border border-border/30">
+                    <InfoRow 
+                      icon={Package} 
+                      label={t('jobs.quantity')} 
+                      value={`${job.quantity.toLocaleString()} ${t('common.pieces')}`}
+                      color="bg-indicator-success/20"
+                    />
+                    <InfoRow 
+                      icon={Palette} 
+                      label={t('jobs.gravureColor')} 
+                      value={job.gravure_color || t('common.notDefined')}
+                      color="bg-accent-purple/20"
+                    />
+                    <InfoRow 
+                      icon={Clock} 
+                      label={t('jobs.estimatedDuration')} 
+                      value={`${job.estimated_duration} ${t('common.minutes')}`}
+                      color="bg-priority-high/20"
+                    />
+                  </div>
+
+                  <div className="space-y-1 p-4 rounded-xl bg-muted/20 border border-border/30">
+                    <InfoRow 
+                      icon={Calendar} 
+                      label={t('jobs.scheduledDate')} 
+                      value={job.scheduled_date ? new Date(job.scheduled_date).toLocaleDateString('pt-BR') : t('common.notScheduled')}
+                      color="bg-indicator-info/20"
+                    />
+                    <InfoRow 
+                      icon={Clock} 
+                      label={t('common.time')} 
+                      value={job.start_time && job.end_time ? `${job.start_time} - ${job.end_time}` : t('common.notDefined')}
+                      color="bg-indicator-warning/20"
+                    />
+                    <InfoRow 
+                      icon={User} 
+                      label={t('jobs.machine')} 
+                      value={machine ? `${machine.code} - ${machine.name}` : t('common.notAssigned')}
+                      color="bg-accent-pink/20"
+                    />
+                  </div>
+                </div>
 
                 {/* Technique & Machine */}
                 <div className="flex gap-4">
                   <div className="flex-1 p-4 rounded-xl border border-border/30" style={{ backgroundColor: `${technique?.color}10` }}>
                     <p className="text-xs text-muted-foreground mb-1">{t('jobs.technique')}</p>
-                    <Badge
+                    <Badge 
                       variant="outline"
                       className="text-sm"
-                      style={{
+                      style={{ 
                         backgroundColor: `${technique?.color}20`,
                         borderColor: `${technique?.color}50`,
-                        color: technique?.color
+                        color: technique?.color 
                       }}
                     >
                       {technique?.name || t('common.notDefined')}
@@ -495,7 +448,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
 
                 {/* QR Code Section */}
                 <div className="flex justify-center">
-                  <JobQRCode
+                  <JobQRCode 
                     jobId={job.id}
                     orderNumber={job.order_number}
                     product={job.product}
@@ -518,7 +471,64 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                 <Separator className="bg-border/50" />
 
                 {/* Quick Actions */}
-                <JobQuickActions job={job} handleAction={handleAction} />
+                <div className="flex flex-wrap gap-2">
+                  {(job.status === 'queue' || job.status === 'ready' || job.status === 'scheduled') && (
+                    <Button 
+                      onClick={() => handleAction('start')}
+                      className="bg-indicator-success/20 text-indicator-success hover:bg-indicator-success/30 border border-indicator-success/30"
+                    >
+                      <Play className="h-4 w-4 mr-2" />
+                      Iniciar Produção
+                    </Button>
+                  )}
+                  
+                   {job.status === 'production' && (
+                    <>
+                      <Button 
+                        onClick={() => handleAction('pause')}
+                        className="bg-indicator-warning/20 text-indicator-warning hover:bg-indicator-warning/30 border border-indicator-warning/30"
+                      >
+                        <Pause className="h-4 w-4 mr-2" />
+                        Pausar
+                      </Button>
+                      <Button 
+                        onClick={() => handleAction('finish')}
+                        className="bg-indicator-success/20 text-indicator-success hover:bg-indicator-success/30 border border-indicator-success/30"
+                      >
+                        <CheckCircle className="h-4 w-4 mr-2" />
+                        Finalizar
+                      </Button>
+                    </>
+                  )}
+
+                   {job.status === 'paused' && (
+                    <Button 
+                      onClick={() => handleAction('start')}
+                      className="bg-indicator-success/20 text-indicator-success hover:bg-indicator-success/30 border border-indicator-success/30"
+                    >
+                      <Play className="h-4 w-4 mr-2" />
+                      Retomar
+                    </Button>
+                  )}
+
+                   {job.status !== 'rework' && job.status !== 'finished' && job.status !== 'cancelled' && (
+                    <Button 
+                      onClick={() => handleAction('rework')}
+                      variant="outline"
+                      className="border-accent-purple/30 text-accent-purple hover:bg-accent-purple/20"
+                    >
+                      <RotateCcw className="h-4 w-4 mr-2" />
+                      Marcar Retrabalho
+                    </Button>
+                  )}
+
+                   {job.status === 'delayed' && (
+                    <Badge className="bg-indicator-danger/20 text-indicator-danger border border-indicator-danger/30 px-3 py-2">
+                      <AlertTriangle className="h-4 w-4 mr-2" />
+                      Job Atrasado
+                    </Badge>
+                  )}
+                </div>
               </>
             )}
           </TabsContent>
@@ -530,16 +540,12 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
           <TabsContent value="quality">
             <JobQualityTab jobId={job.id} techniqueId={job.technique_id} machineId={job.machine_id} />
           </TabsContent>
-
-          <TabsContent value="losses">
-            <JobLossesTab jobId={job.id} />
-          </TabsContent>
-
+          
           <TabsContent value="photos" className="mt-4">
             <ScrollArea className="h-[450px] pr-4">
-              <ProductionPhotos
-                photos={job.production_photos}
-                jobId={job.id}
+              <ProductionPhotos 
+                photos={job.production_photos} 
+                jobId={job.id} 
               />
             </ScrollArea>
           </TabsContent>
@@ -558,51 +564,6 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
         </Tabs>
       </DialogContent>
     </Dialog>
-
-      <Dialog open={isCancelOpen} onOpenChange={(open) => {
-        setIsCancelOpen(open);
-        if (!open) setCancelReason("");
-      }}>
-        <DialogContent className="max-w-md bg-card border-border/50">
-          <DialogHeader>
-            <DialogTitle>Cancelar OS {job.order_number}</DialogTitle>
-            <DialogDescription>
-              O motivo é obrigatório e fica registrado na OS.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-2">
-            <Label htmlFor="cancel-reason">Motivo do cancelamento</Label>
-            <Textarea
-              id="cancel-reason"
-              value={cancelReason}
-              onChange={(e) => setCancelReason(e.target.value)}
-              placeholder="Ex.: cliente desistiu do pedido"
-              rows={3}
-              aria-describedby="cancel-reason-counter"
-              aria-invalid={isCancelReasonTooLong}
-            />
-            <p
-              id="cancel-reason-counter"
-              className={isCancelReasonTooLong ? "text-xs text-destructive" : "text-xs text-muted-foreground"}
-            >
-              {trimmedCancelReason.length}/2000 caracteres
-            </p>
-          </div>
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => { setIsCancelOpen(false); setCancelReason(""); }}>
-              Voltar
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleCancelJob}
-              disabled={!trimmedCancelReason || isCancelReasonTooLong || updateStatusMutation.isPending}
-            >
-              {updateStatusMutation.isPending ? 'Cancelando...' : 'Confirmar cancelamento'}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </>
   );
 }
 
@@ -612,7 +573,7 @@ function JobHistoryTab({ jobId }: { jobId: string }) {
     fromDate: period.fromDate,
     toDate: period.toDate,
   });
-  const { exportAuditTrail } = useDataExport('jobs');
+  const { exportAuditTrail } = useDataExport('jobs' as any);
 
   const handleExport = useCallback((format: 'csv' | 'pdf') => {
     exportAuditTrail({
@@ -625,11 +586,11 @@ function JobHistoryTab({ jobId }: { jobId: string }) {
 
   return (
     <div className="mt-4">
-      <HistoryPeriodFilter
-        value={period}
-        onChange={setPeriod}
+      <HistoryPeriodFilter 
+        value={period} 
+        onChange={setPeriod} 
         onExport={handleExport}
-        resultCount={data?.length}
+        resultCount={data?.length} 
       />
       {isLoading ? (
         <div className="space-y-3">
