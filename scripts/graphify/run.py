@@ -46,11 +46,6 @@ def main():
     if args.command == 'build':
         build(ROOT, config, args.profile, args.rebuild)
         return
-    if args.command == 'ratchet' and args.profile != 'all':
-        # A.25.25: a baseline versionada mede o snapshot `all`; comparar um perfil com ela
-        # sempre "passa". Validado antes de inventory/check_snapshot para o erro de perfil
-        # aparecer na hora, sem depender de um snapshot válido.
-        raise ValueError('ratchet só existe para o perfil all (a baseline é do snapshot completo).')
     detection, files, _, signature = inventory(ROOT, config, args.profile)
     if args.command == 'detect':
         print(json.dumps({'profile': args.profile, 'eligible': len(files), 'detected': detection['total_files'],
@@ -71,6 +66,9 @@ def main():
             raise ValueError(f'Auditoria reprovou {result["total"] - result["passed"]} de {result["total"]} controles: {failed}.')
         return
     if args.command == 'ratchet':
+        if args.profile != 'all':
+            # A baseline versionada mede o snapshot `all`; comparar um perfil com ela sempre "passa".
+            raise ValueError('ratchet só existe para o perfil all (a baseline é do snapshot completo).')
         result = ratchet(ROOT, out, args.mode)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         if args.mode == 'enforce' and result['would_fail']:
