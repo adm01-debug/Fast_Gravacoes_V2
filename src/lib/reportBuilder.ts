@@ -31,7 +31,7 @@ export const TABLE_FILTER_FIELDS: Record<string, string> = {
 // 'rework', 'paused' e 'cancelled' o operador nao filtrava essas ordens, e
 // 'cancelled' tambem nao aparecia na manutencao.
 export const STATUS_OPTIONS: Record<string, string[]> = {
-  jobs: ['queue', 'ready', 'scheduled', 'production', 'paused', 'finished', 'delayed', 'rework', 'buffer', 'packaging', 'cancelled', 'waiting_art', 'waiting_material'],
+  jobs: ['queue', 'ready', 'scheduled', 'production', 'paused', 'finished', 'delayed', 'rework', 'buffer', 'packaging', 'cancelled'],
   maintenance_records: ['pending', 'in_progress', 'completed', 'approved', 'cancelled'],
 };
 
