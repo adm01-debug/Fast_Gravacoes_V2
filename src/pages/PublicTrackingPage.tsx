@@ -6,12 +6,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { 
-  Search, 
-  Package, 
-  Truck, 
-  CheckCircle2, 
-  Clock, 
+import {
+  Search,
+  Package,
+  Truck,
+  CheckCircle2,
+  Clock,
   AlertTriangle,
   ArrowRight,
   ShieldCheck,
@@ -21,14 +21,32 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
+import { parseDateOnly } from '@/lib/dateUtils';
 import { ProductionPhotos } from '@/components/production/ProductionPhotos';
 import { Skeleton } from '@/components/ui/skeleton';
+
+interface TrackingJob {
+  id: string;
+  order_number: string;
+  status: string;
+  client: string | null;
+  product: string | null;
+  scheduled_date: string | null;
+  production_photos?: string[] | null;
+  shipment?: {
+    tracking_code?: string | null;
+    status?: string | null;
+    estimated_delivery?: string | null;
+    actual_delivery?: string | null;
+    provider?: { name?: string | null } | null;
+  } | null;
+}
 
 export default function PublicTrackingPage() {
   const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') || '');
-  const [job, setJob] = useState<any>(null);
+  const [job, setJob] = useState<TrackingJob | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,14 +56,19 @@ export default function PublicTrackingPage() {
     e?.preventDefault();
     if (!query) return;
 
+    // Trim only — the query is passed via .eq() parameterized call, not injected into a filter string
+    const safeQuery = query.trim();
+    if (!safeQuery) return;
+
     setLoading(true);
     setError(null);
     setJob(null);
 
     try {
-      const { data, error: supabaseError } = await supabase
-        .from('jobs')
-        .select(`
+      // Use separate parameterized queries instead of embedding user input in filter string
+      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safeQuery);
+
+      const selectClause = `
           *,
           shipment:shipments(
             tracking_code,
@@ -54,20 +77,56 @@ export default function PublicTrackingPage() {
             actual_delivery,
             provider:shipping_providers(name)
           )
-        `)
-        .or(`order_number.eq.${query},id.eq.${query}`)
-        .maybeSingle();
+        `;
+
+      let data = null;
+      let supabaseError = null;
+
+      // Etiquetas novas levam `j=<jobId>` junto do `q=<orderNumber>`: quando
+      // vários jobs dividem o mesmo pedido, o id resolve o job exato.
+      // Só na busca automática (abertura via QR) — numa nova busca manual o
+      // `j` original não pode seqüestrar a consulta digitada.
+      const jobIdParam = e ? null : searchParams.get('j');
+      if (jobIdParam) {
+        ({ data, error: supabaseError } = await supabase
+          .from('jobs')
+          .select(selectClause)
+          .eq('id', jobIdParam)
+          .maybeSingle());
+      }
+
+      if (!supabaseError && !data && isUUID) {
+        ({ data, error: supabaseError } = await supabase
+          .from('jobs')
+          .select(selectClause)
+          .eq('id', safeQuery)
+          .maybeSingle());
+        // A UUID-shaped string is a valid order_number value; fall back if id lookup missed.
+        if (!supabaseError && !data) {
+          ({ data, error: supabaseError } = await supabase
+            .from('jobs')
+            .select(selectClause)
+            .eq('order_number', safeQuery)
+            .maybeSingle());
+        }
+      } else if (!supabaseError && !data) {
+        ({ data, error: supabaseError } = await supabase
+          .from('jobs')
+          .select(selectClause)
+          .eq('order_number', safeQuery)
+          .maybeSingle());
+      }
 
       if (supabaseError) throw supabaseError;
-      
+
       if (!data) {
         setError(t('tracking.orderNotFound'));
       } else {
         setJob(data);
       }
-    } catch (err: any) {
+    } catch {
       setError(t('tracking.errorFetching'));
-      console.error(err);
+
     } finally {
       setLoading(false);
     }
@@ -81,7 +140,7 @@ export default function PublicTrackingPage() {
   });
 
   const getStatusInfo = (status: string) => {
-    const maps: Record<string, { label: string, color: string, icon: any }> = {
+    const maps: Record<string, { label: string, color: string, icon: React.ComponentType<{ className?: string }> }> = {
       queue: { label: t('jobs.statuses.queue'), color: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20', icon: Clock },
       ready: { label: t('jobs.statuses.ready'), color: 'bg-blue-500/10 text-blue-500 border-blue-500/20', icon: Package },
       scheduled: { label: t('jobs.statuses.scheduled'), color: 'bg-blue-500/10 text-blue-500 border-blue-500/20', icon: Calendar },
@@ -110,7 +169,7 @@ export default function PublicTrackingPage() {
             <ShieldCheck className="h-3 w-3" />
             {t('tracking.portalName')}
           </div>
-          <h1 className="text-4xl sm:text-5xl font-display font-black tracking-tighter mb-4">
+          <h1 className="text-4xl sm:text-5xl text-title font-black tracking-tighter mb-4">
             {t('tracking.title')}
           </h1>
           <p className="text-muted-foreground max-w-md mx-auto">
@@ -125,8 +184,8 @@ export default function PublicTrackingPage() {
             <div className="relative flex p-1.5 bg-card border-2 border-border/50 rounded-2xl shadow-xl backdrop-blur-xl">
               <div className="flex-1 relative">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Input 
-                  placeholder={t('tracking.placeholder')} 
+                <Input
+                  placeholder={t('tracking.placeholder')}
                   className="w-full bg-transparent border-none shadow-none focus-visible:ring-0 pl-12 h-12 text-lg font-medium"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -182,18 +241,18 @@ export default function PublicTrackingPage() {
                 {/* Visual Stepper */}
                 <div className="relative flex justify-between items-center px-4 max-w-md mx-auto">
                   <div className="absolute top-1/2 left-0 right-0 h-1 bg-muted -translate-y-1/2 z-0" />
-                  <div className={cn("absolute top-1/2 left-0 h-1 bg-primary -translate-y-1/2 z-0 transition-all duration-1000", 
-                    job.status === 'finished' ? 'w-full' : 
-                    job.status === 'production' ? 'w-2/3' : 
+                  <div className={cn("absolute top-1/2 left-0 h-1 bg-primary -translate-y-1/2 z-0 transition-all duration-1000",
+                    job.status === 'finished' ? 'w-full' :
+                    job.status === 'production' ? 'w-2/3' :
                     job.status === 'ready' ? 'w-1/3' : 'w-0'
                   )} />
-                  
+
                   {[
                     { key: 'received', icon: Clock, label: t('tracking.steps.received') },
                     { key: 'production', icon: Truck, label: t('tracking.steps.production') },
                     { key: 'finished', icon: CheckCircle2, label: t('tracking.steps.finished') }
                   ].map((step, index) => {
-                    const isCompleted = (step.key === 'received') || 
+                    const isCompleted = (step.key === 'received') ||
                                        (step.key === 'production' && ['production', 'finished'].includes(job.status)) ||
                                        (step.key === 'finished' && job.status === 'finished');
                     const Icon = step.icon;
@@ -230,13 +289,13 @@ export default function PublicTrackingPage() {
                       </div>
                     </div>
                   </div>
-                  
+
                   <div className="space-y-4">
                     <div className="space-y-1">
                       <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t('tracking.deliveryForecast')}</p>
                       <div className="flex items-center gap-2 text-lg font-bold">
                         <Calendar className="h-5 w-5 text-primary/70" />
-                        {job.scheduled_date ? format(new Date(job.scheduled_date), "dd 'de' MMMM", { locale: dateLocale }) : t('common.none')}
+                        {job.scheduled_date ? format(parseDateOnly(job.scheduled_date) ?? new Date(), "dd 'de' MMMM", { locale: dateLocale }) : t('common.none')}
                       </div>
                     </div>
                     {job.shipment && (
@@ -244,7 +303,7 @@ export default function PublicTrackingPage() {
                         <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t('tracking.shippingStatus')} ({job.shipment.provider?.name})</p>
                         <div className="flex items-center gap-2 text-lg font-bold">
                           <Truck className="h-5 w-5 text-primary/70" />
-                          {shippingStatusMap[job.shipment.status] || t('logistics.status.pending')}
+                          {(job.shipment.status && shippingStatusMap[job.shipment.status]) || t('logistics.status.pending')}
                         </div>
                       </div>
                     )}
@@ -254,8 +313,8 @@ export default function PublicTrackingPage() {
                 {/* Production Photos Evidence */}
                 {job.production_photos && job.production_photos.length > 0 && (
                   <div className="pt-8 border-t border-border/50">
-                    <ProductionPhotos 
-                      photos={job.production_photos} 
+                    <ProductionPhotos
+                      photos={job.production_photos}
                       className="border-none bg-transparent p-0"
                       emptyMessage={t('tracking.productionEvidence') + ' ' + t('common.none')}
                     />
@@ -277,6 +336,6 @@ export default function PublicTrackingPage() {
   );
 }
 
-function cn(...inputs: any[]) {
+function cn(...inputs: Array<string | false | null | undefined>) {
   return inputs.filter(Boolean).join(' ');
 }
