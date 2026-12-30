@@ -4,6 +4,13 @@ import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/lo
 import { authenticate, requireElevatedAal2 } from "../_shared/auth.ts";
 import { isWriteAllowedForRoles, validateBridgeRequest } from "./policy.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
+import {
+  campo as campoInvalido,
+  resolverVersaoDeContrato,
+  respostaDeContratoInvalido,
+  respostaDeJsonInvalido,
+  respostaDeVersaoNaoSuportada,
+} from "../_shared/contractError.ts";
 // Logica pura num modulo proprio para ser testavel: index.ts chama Deno.serve
 // no topo e nao e importavel fora do Deno (etapa 209).
 import {
@@ -107,13 +114,31 @@ if (import.meta.main) {
         return rateLimited;
       }
 
-      const body = await req.json();
+      // Formato unico de falha de validacao: v1 por padrao (400 + `{error}`, o
+      // que os clientes ja recebiam) e v2 por `x-contract-version: 2` (422 +
+      // `{ok:false, error:{code,message,fields}}`). Antes, corpo ilegivel nem
+      // chegava aqui: `req.json()` lancava e virava 500.
+      const versaoDoContrato = resolverVersaoDeContrato(req);
+      if (versaoDoContrato.versao === null) {
+        return respostaDeVersaoNaoSuportada(versaoDoContrato.valorRecebido, { requestId, corsHeaders: cors });
+      }
+      const ctxContrato = { requestId, corsHeaders: cors, contractVersion: versaoDoContrato.versao };
+
+      let body: unknown;
+      try {
+        body = await req.json();
+      } catch {
+        return respostaDeJsonInvalido(ctxContrato, "Request body must be a JSON object");
+      }
+
       const validation = validateBridgeRequest(body);
 
       if (!validation.valid) {
-        return new Response(JSON.stringify({ error: validation.error }), {
-          status: 400,
-          headers: { ...cors, "Content-Type": "application/json" },
+        const mensagem = validation.error ?? "Request body must be a JSON object";
+        return respostaDeContratoInvalido({
+          campos: [campoInvalido(validation.campo ?? "body", "invalid", mensagem)],
+          ctx: ctxContrato,
+          mensagemLegada: mensagem,
         });
       }
 

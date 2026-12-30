@@ -304,7 +304,7 @@ export function AnimatedRoutes() {
         <Route path="/notifications" element={<ProtectedPage direction={direction} fallback={<NotificationsPageSkeleton />}><NotificationsPage /></ProtectedPage>} />
 
         {/* CRM */}
-        <Route path="/crm" element={<ProtectedPage direction={direction} fallback={<TablePageSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="crm:read"><CrmPipelinePage /></ProtectedPage>} />
+        <Route path="/crm" element={<ProtectedPage direction={direction} fallback={<TablePageSkeleton />} allowedRoles={['coordinator', 'manager']}><CrmPipelinePage /></ProtectedPage>} />
 
         {/* Admin */}
         <Route path="/mfa-enrollment" element={<ProtectedPage direction={direction} fallback={<FormPageSkeleton />}><MfaEnrollmentPage /></ProtectedPage>} />
