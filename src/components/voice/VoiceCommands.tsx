@@ -1,26 +1,9 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
-import { useState, useEffect, useCallback, useRef, forwardRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, MicOff, Volume2, Loader2, X, MessageCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@/features/auth';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
-import {
-  acaoDeBusca,
-  acaoDeCriarOrdem,
-  podeAcessarRota,
-  respostaDeEficienciaDeMaquina,
-  respostaDeJobsEmProducao,
-  resolverDestinoDeVoz,
-} from '@/lib/comandosDeVoz';
+import { useToast } from '@/hooks/use-toast';
 
 interface VoiceCommand {
   pattern: RegExp;
@@ -44,38 +27,11 @@ export function useVoiceCommands({
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [isSupported, setIsSupported] = useState(false);
-  interface SpeechRecognitionResult {
-    isFinal: boolean;
-    [index: number]: { transcript: string };
-  }
-  interface SpeechRecognitionEventLike {
-    resultIndex: number;
-    results: SpeechRecognitionResult[];
-  }
-  interface SpeechRecognitionErrorEventLike {
-    error?: string;
-    message?: string;
-  }
-  interface SpeechRecognitionInstance {
-    continuous: boolean;
-    interimResults: boolean;
-    lang: string;
-    onresult: ((event: SpeechRecognitionEventLike) => void) | null;
-    onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
-    onend: (() => void) | null;
-    start: () => void;
-    stop: () => void;
-  }
-  type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
-
-  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const recognitionRef = useRef<any>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
-    const w = window as unknown as {
-      SpeechRecognition?: SpeechRecognitionCtor;
-      webkitSpeechRecognition?: SpeechRecognitionCtor;
-    };
-    const SpeechRecognitionAPI = w.SpeechRecognition || w.webkitSpeechRecognition;
+    const SpeechRecognitionAPI = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     setIsSupported(!!SpeechRecognitionAPI);
 
     if (SpeechRecognitionAPI) {
@@ -84,11 +40,11 @@ export function useVoiceCommands({
       recognitionRef.current.interimResults = true;
       recognitionRef.current.lang = language;
 
-      recognitionRef.current.onresult = (event: SpeechRecognitionEventLike) => {
+      recognitionRef.current.onresult = (event) => {
         const current = event.resultIndex;
         const result = event.results[current];
         const transcriptText = result[0].transcript.toLowerCase();
-
+        
         setTranscript(transcriptText);
         onTranscript?.(transcriptText);
 
@@ -104,9 +60,14 @@ export function useVoiceCommands({
         }
       };
 
-      recognitionRef.current.onerror = () => {
+      recognitionRef.current.onerror = (event) => {
+        if (import.meta.env.DEV) console.error('Speech recognition error:', event.error);
         setIsListening(false);
-        toast.error('Erro no reconhecimento de voz', { description: 'Não foi possível processar sua voz.' });
+        toast({
+          title: 'Erro no reconhecimento de voz',
+          description: 'Não foi possível processar sua voz.',
+          variant: 'destructive',
+        });
       };
 
       recognitionRef.current.onend = () => {
@@ -119,7 +80,7 @@ export function useVoiceCommands({
     return () => {
       recognitionRef.current?.stop();
     };
-  }, [commands, continuous, language, onTranscript]);
+  }, [commands, continuous, language, onTranscript, toast]);
 
   const startListening = useCallback(() => {
     if (!recognitionRef.current) return;
@@ -153,51 +114,23 @@ export function useVoiceCommands({
 }
 
 // Voice Button Component
-export const VoiceButton = forwardRef<HTMLDivElement, {
-  onCommand?: (transcript: string) => void;
-  className?: string;
-}>(function VoiceButton({
+export function VoiceButton({
   onCommand,
   className,
-}, _ref) {
+}: {
+  onCommand?: (transcript: string) => void;
+  className?: string;
+}) {
   const [showFeedback, setShowFeedback] = useState(false);
   const [lastCommand, setLastCommand] = useState('');
-  const { speak } = useVoiceFeedback();
-  const navigate = useNavigate();
-  const { role } = useAuth();
-  // A.18b.138: a resposta de "quantos jobs em produção" era o número fixo 8.
-  // A contagem sai do banco na hora do comando (o botão de voz aparece em 12
-  // telas; carregar o painel inteiro do operador em todas elas seria caro).
-  const contagemEmProducao = useQuery({
-    queryKey: ['voice', 'jobs-em-producao'],
-    enabled: false,
-    staleTime: 15_000,
-    queryFn: async () => {
-      const { count, error } = await supabase
-        .from('jobs')
-        .select('id', { count: 'exact', head: true })
-        .eq('status', 'production');
-      if (error) throw error;
-      return count ?? 0;
-    },
-  });
 
   const commands: VoiceCommand[] = [
     {
       pattern: /(?:ir para|abrir|navegar para) (.+)/i,
       action: (matches) => {
-        const destino = resolverDestinoDeVoz(matches[1]);
-        if (!destino) {
-          setLastCommand(`Não encontrei a tela "${matches[1]}". Diga "ajuda" para ver os comandos.`);
-          return;
-        }
-        if (!podeAcessarRota(destino, role)) {
-          setLastCommand(`A tela ${destino.label} é restrita ao seu perfil.`);
-          return;
-        }
-        navigate(destino.path);
-        setLastCommand(`Abrindo ${destino.label}.`);
-        onCommand?.(`navigate:${destino.path}`);
+        const destination = matches[1];
+        setLastCommand(`Navegando para ${destination}`);
+        onCommand?.(`navigate:${destination}`);
       },
       description: 'Navegar para uma página',
     },
@@ -205,15 +138,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       pattern: /(?:buscar|pesquisar|procurar) (.+)/i,
       action: (matches) => {
         const query = matches[1];
-        const acao = acaoDeBusca(query, role);
-        if (acao.aviso) {
-          setLastCommand(acao.aviso);
-        } else if (acao.path) {
-          navigate(acao.path);
-          setLastCommand(`Mostrando as ordens com "${query.trim()}".`);
-        } else {
-          setLastCommand(`Buscando: ${query}`);
-        }
+        setLastCommand(`Buscando: ${query}`);
         onCommand?.(`search:${query}`);
       },
       description: 'Buscar algo',
@@ -222,69 +147,10 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       pattern: /(?:criar|novo|adicionar) (.+)/i,
       action: (matches) => {
         const item = matches[1];
-        const acao = acaoDeCriarOrdem(role);
-        if (acao.aviso) {
-          setLastCommand(acao.aviso);
-        } else if (acao.path) {
-          navigate(acao.path);
-          setLastCommand('Abrindo o formulário de nova ordem.');
-        } else {
-          setLastCommand(`Criando: ${item}`);
-        }
+        setLastCommand(`Criando: ${item}`);
         onCommand?.(`create:${item}`);
       },
       description: 'Criar novo item',
-    },
-    {
-      pattern: /(?:qual a eficiência da máquina|status da máquina) (.+)/i,
-      action: (matches) => {
-        const machine = matches[1];
-        // A.18b.138: a resposta era "92% de eficiência e nenhum alerta" fixos.
-        setLastCommand(respostaDeEficienciaDeMaquina(machine));
-        onCommand?.(`query:efficiency:${machine}`);
-      },
-      description: 'Consultar status de máquina',
-    },
-    {
-      pattern: /(?:quantos jobs|o que tem) em produção/i,
-      action: () => {
-        void contagemEmProducao
-          .refetch()
-          .then(({ data, error }) => {
-            if (error || data === undefined) {
-              setLastCommand('Não consegui consultar as OS em produção agora.');
-              return;
-            }
-            setLastCommand(respostaDeJobsEmProducao(data));
-          });
-        onCommand?.('query:jobs_in_production');
-      },
-      description: 'Consultar jobs ativos',
-    },
-    {
-      pattern: /(?:ativar mapa de carga|ver carga)/i,
-      action: () => {
-        // O mapa de carga vive no Gêmeo Digital, restrito a coordenação.
-        const destino = resolverDestinoDeVoz('mapa de carga');
-        if (destino && podeAcessarRota(destino, role)) {
-          navigate(destino.path);
-          setLastCommand('Abrindo o mapa de carga no gêmeo digital.');
-        } else {
-          setLastCommand('O mapa de carga fica no Gêmeo Digital, restrito à coordenação e gerência.');
-        }
-        onCommand?.('heatmap:load');
-      },
-      description: 'Ativar mapa de carga',
-    },
-    {
-      pattern: /(?:ativar mapa térmico|ver temperatura)/i,
-      action: () => {
-        // Não existe leitura de temperatura por máquina no sistema; diz a
-        // verdade em vez de afirmar que ligou uma visão inexistente.
-        setLastCommand('O sistema ainda não registra temperatura por máquina.');
-        onCommand?.('heatmap:temp');
-      },
-      description: 'Ativar mapa térmico',
     },
     {
       pattern: /(?:ajuda|help|comandos)/i,
@@ -311,13 +177,6 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
     }
   }, [isListening, showFeedback]);
 
-  useEffect(() => {
-    if (lastCommand && !isListening) {
-      const timer = setTimeout(() => speak(lastCommand), 500);
-      return () => clearTimeout(timer);
-    }
-  }, [lastCommand, isListening, speak]);
-
   if (!isSupported) return null;
 
   return (
@@ -325,12 +184,10 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       <Button
         size="icon"
         variant={isListening ? 'default' : 'outline'}
-        aria-label={isListening ? 'Parar comando de voz' : 'Ativar comando de voz'}
-        aria-pressed={isListening}
         onClick={toggleListening}
         className={cn(
           'relative transition-all',
-          isListening && 'motion-safe:animate-pulse'
+          isListening && 'animate-pulse'
         )}
       >
         {isListening ? (
@@ -338,7 +195,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
         ) : (
           <MicOff className="h-4 w-4" />
         )}
-
+        
         {isListening && (
           <motion.div
             className="absolute inset-0 rounded-md border-2 border-primary"
@@ -370,17 +227,17 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
                   </>
                 )}
               </span>
-              <button onClick={() => setShowFeedback(false)} aria-label="Fechar feedback de voz">
+              <button onClick={() => setShowFeedback(false)}>
                 <X className="h-4 w-4 text-muted-foreground" />
               </button>
             </div>
-
+            
             {transcript && (
               <p className="text-sm text-muted-foreground italic mb-2">
                 "{transcript}"
               </p>
             )}
-
+            
             {lastCommand && (
               <p className="text-sm text-chart-2">
                 {lastCommand}
@@ -402,7 +259,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       </AnimatePresence>
     </div>
   );
-});
+}
 
 // Voice Feedback (Text-to-Speech)
 export function useVoiceFeedback() {
@@ -437,7 +294,7 @@ export function VoiceFeedbackButton({ text }: { text: string }) {
     } else {
       speak(text);
       setIsSpeaking(true);
-
+      
       // Reset after speaking
       const duration = (text.length / 10) * 1000;
       setTimeout(() => setIsSpeaking(false), duration);
@@ -445,8 +302,14 @@ export function VoiceFeedbackButton({ text }: { text: string }) {
   };
 
   return (
-    <Button size="icon" variant="ghost" onClick={handleClick} title={isSpeaking ? 'Parar' : 'Ouvir'}>
-      <Volume2 className={cn('h-4 w-4', isSpeaking && 'text-primary motion-safe:animate-pulse')} />
+    <Button
+      size="icon"
+      variant="ghost"
+      onClick={handleClick}
+      className="h-8 w-8"
+      title={isSpeaking ? 'Parar' : 'Ouvir'}
+    >
+      <Volume2 className={cn('h-4 w-4', isSpeaking && 'text-primary animate-pulse')} />
     </Button>
   );
 }
