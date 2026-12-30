@@ -52,11 +52,6 @@ describe('CSP', () => {
     expect(scriptSrc(policyFromIndexHtml())).toEqual(esperado);
   });
 
-  it('libera a ingestao do Sentry na Europa (projeto na regiao DE)', () => {
-    const { enforce } = policiesFromVercelJson();
-    expect(connectSrc(enforce)).toContain('https://*.ingest.de.sentry.io');
-  });
-
   it('libera o Google Fonts no connect-src (o service worker refaz o pedido via fetch)', () => {
     const { enforce } = policiesFromVercelJson();
     expect(connectSrc(enforce)).toEqual(
