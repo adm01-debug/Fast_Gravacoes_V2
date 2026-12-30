@@ -50,7 +50,8 @@ export async function exportShiftReportPDF(data: ShiftReportData): Promise<void>
   const finished = jobs.filter(j => j.status === 'finished');
   const inProgress = jobs.filter(j => j.status === 'production');
   const delayed = jobs.filter(j => j.status === 'delayed');
-  const totalPieces = finished.reduce((s, j) => s + (j.produced_quantity || j.quantity), 0);
+  // etapa 283: peca nao registrada conta zero; a planejada nunca entra como produzida.
+  const totalPieces = finished.reduce((s, j) => s + (j.produced_quantity ?? 0), 0);
   const totalLost = finished.reduce((s, j) => s + (j.lost_pieces || 0), 0);
   const lossRate = totalPieces > 0 ? ((totalLost / totalPieces) * 100).toFixed(1) : '0';
 
