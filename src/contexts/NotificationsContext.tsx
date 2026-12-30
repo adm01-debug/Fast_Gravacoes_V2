@@ -68,11 +68,3 @@ export function useNotificationsContext() {
   if (!ctx) throw new Error('useNotificationsContext must be used within NotificationsProvider');
   return ctx;
 }
-
-/**
- * Versao tolerante para widgets que podem ser renderizados isolados
- * (layout em teste, story, preview). Devolve `null` em vez de estourar.
- */
-export function useOptionalNotificationsContext(): NotificationsContextType | null {
-  return useContext(NotificationsContext) ?? null;
-}

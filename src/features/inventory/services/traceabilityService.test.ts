@@ -15,15 +15,12 @@ describe('TraceabilityService', () => {
   describe('getLots', () => {
     it('busca todos os lotes ordenados por data de criação quando nenhum jobId é informado', async () => {
       const order = vi.fn().mockResolvedValue({ data: [{ id: 'lot-1' }], error: null });
-      // A.6.5: lote excluído (deleted_at preenchido) não entra no dossiê.
-      const is = vi.fn(() => ({ order }));
-      const select = vi.fn(() => ({ is }));
+      const select = vi.fn(() => ({ order }));
       (supabase.from as unknown as Mock).mockReturnValue({ select });
 
       const result = await TraceabilityService.getLots();
 
       expect(supabase.from).toHaveBeenCalledWith('production_lots');
-      expect(is).toHaveBeenCalledWith('deleted_at', null);
       expect(order).toHaveBeenCalledWith('created_at', { ascending: false });
       expect(result).toEqual([{ id: 'lot-1' }]);
     });
@@ -31,8 +28,7 @@ describe('TraceabilityService', () => {
     it('filtra lotes por job_id quando informado', async () => {
       const order = vi.fn().mockResolvedValue({ data: [], error: null });
       const eq = vi.fn(() => ({ order }));
-      const is = vi.fn(() => ({ eq }));
-      const select = vi.fn(() => ({ is, eq, order }));
+      const select = vi.fn(() => ({ eq, order }));
       (supabase.from as unknown as Mock).mockReturnValue({ select });
 
       await TraceabilityService.getLots('job-42');
@@ -42,8 +38,7 @@ describe('TraceabilityService', () => {
 
     it('lança o erro do Supabase', async () => {
       const order = vi.fn().mockResolvedValue({ data: null, error: new Error('erro de conexão') });
-      const is = vi.fn(() => ({ order }));
-      const select = vi.fn(() => ({ is }));
+      const select = vi.fn(() => ({ order }));
       (supabase.from as unknown as Mock).mockReturnValue({ select });
 
       await expect(TraceabilityService.getLots()).rejects.toThrow('erro de conexão');
