@@ -1,15 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { showErrorToast, createAppError, createMutationErrorHandler } from '@/lib/errorHandling';
-import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
-
-const CONVERSATIONS_ERROR_CONTEXT = {
-  conversations: { entity: 'technical_conversations', operation: 'fetch' },
-  messages: { entity: 'technical_messages', operation: 'fetch' },
-  createConversation: { entity: 'technical_conversations', operation: 'create' },
-  addMessage: { entity: 'technical_messages', operation: 'create' },
-};
 
 export interface TechnicalConversation {
   id: string;
@@ -36,52 +27,37 @@ export const useTechnicalConversations = () => {
     queryFn: async () => {
       if (!user?.id) return [];
       
-      try {
-        const { data, error } = await supabase
-          .from('technical_conversations')
-          .select('*')
-          .eq('user_id', user.id)
-          .order('updated_at', { ascending: false });
+      const { data, error } = await supabase
+        .from('technical_conversations')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('updated_at', { ascending: false });
 
-        if (error) throw error;
-        return data as TechnicalConversation[];
-      } catch (error) {
-        const appError = createAppError(error, CONVERSATIONS_ERROR_CONTEXT.conversations);
-        if (import.meta.env.DEV) console.error('[useTechnicalConversations]', appError);
-        throw error;
-      }
+      if (error) throw error;
+      return data as TechnicalConversation[];
     },
-    enabled: !!user?.id,
-    staleTime: STALE_TIMES.USER,
-    ...defaultQueryOptions,
+    enabled: !!user?.id
   });
 
   const createConversation = useMutation({
     mutationFn: async (title?: string) => {
       if (!user?.id) throw new Error('User not authenticated');
       
-      try {
-        const { data, error } = await supabase
-          .from('technical_conversations')
-          .insert([{ 
-            user_id: user.id, 
-            title: title || 'Nova conversa' 
-          }])
-          .select()
-          .single();
+      const { data, error } = await supabase
+        .from('technical_conversations')
+        .insert([{ 
+          user_id: user.id, 
+          title: title || 'Nova conversa' 
+        }])
+        .select()
+        .single();
 
-        if (error) throw error;
-        return data as TechnicalConversation;
-      } catch (error) {
-        const appError = createAppError(error, CONVERSATIONS_ERROR_CONTEXT.createConversation);
-        if (import.meta.env.DEV) console.error('[createConversation]', appError);
-        throw error;
-      }
+      if (error) throw error;
+      return data as TechnicalConversation;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-conversations'] });
-    },
-    onError: createMutationErrorHandler('Erro ao criar conversa'),
+    }
   });
 
   const updateConversationTitle = useMutation({
