@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { intervaloAuto } from '@/lib/queryConfig';
 
 /**
  * Relatórios de violação de CSP (`public.csp_violation_reports`), gravados pelo
@@ -152,7 +153,7 @@ export function summarizeCspReports(rows: CspReport[]): CspSummary {
 export function useCspViolationReports(limit = 100) {
   return useQuery<CspSummary>({
     queryKey: ["csp-violation-reports", limit],
-    refetchInterval: 300_000,
+    refetchInterval: () => intervaloAuto(300_000),
     staleTime: 60_000,
     retry: false,
     queryFn: async () => {
