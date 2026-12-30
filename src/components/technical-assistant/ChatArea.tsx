@@ -1,24 +1,17 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useRef, useMemo, useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Mic, Copy, Download, Paperclip, Activity, ShieldCheck } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Bot, Send, User, Loader2, Sparkles, Plus, Search, ChevronUp, ChevronDown, X, Keyboard, Mic, Copy, Download, Paperclip, Activity, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FileAnalyzer } from "./FileAnalyzer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
 import { motion, AnimatePresence } from "framer-motion";
-import { useVoiceCommands } from "@/components/voice/VoiceCommands";
-import { escapeHtml } from "@/lib/sanitize";
-import { toast } from "sonner";
 
 interface TechniqueSuggestion {
   label: string;
@@ -45,51 +38,10 @@ export function ChatArea({
 }: ChatAreaProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const messageRefs = useRef<Map<string, HTMLDivElement>>(new Map());
-  const [, setMessageSearchActive] = useState(false);
+  const [messageSearchActive, setMessageSearchActive] = useState(false);
   const [messageSearchQuery, setMessageSearchQuery] = useState("");
   const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
   const [diagnosticMode, setDiagnosticMode] = useState(false);
-
-  // Ditado: o texto reconhecido entra no mesmo campo que o botao de enviar le.
-  const { toggleListening, isListening: ouvindo, isSupported: vozSuportada } = useVoiceCommands({
-    commands: [],
-    onTranscript: (texto) => onInputChange(`${input ? `${input} ` : ""}${texto}`.trimStart()),
-  });
-  const transcricao = () =>
-    messages
-      .map((m) => `${m.role === "user" ? "OPERADOR" : "ASSISTENTE"} (${new Date(m.created_at).toLocaleString("pt-BR")}):\n${m.content}`)
-      .join("\n\n");
-
-  const copiarConversa = async () => {
-    if (messages.length === 0) return;
-    await navigator.clipboard.writeText(transcricao());
-    toast.success("Conversa copiada", { description: `${messages.length} mensagem(ns)` });
-  };
-
-  // Relatorio tecnico em janela de impressao: o PDF sai pelo "Salvar como PDF"
-  // do navegador, com o conteudo real da conversa e sem biblioteca de PDF.
-  const gerarPdfTecnico = () => {
-    if (messages.length === 0) return;
-    const corpo = messages
-      .map((m) => `<section><h2>${m.role === "user" ? "Operador" : "Assistente"} \u2014 ${new Date(m.created_at).toLocaleString("pt-BR")}</h2><pre>${escapeHtml(m.content)}</pre></section>`)
-      .join("");
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Conversa t\u00e9cnica</title>
-      <style>body{font-family:system-ui,sans-serif;margin:32px;color:#111}h1{font-size:18px}h2{font-size:12px;margin:16px 0 4px;color:#555;text-transform:uppercase}pre{white-space:pre-wrap;font-family:inherit;font-size:12px;border-left:2px solid #ddd;padding-left:10px;margin:0}</style>
-      </head><body><h1>Relat\u00f3rio t\u00e9cnico \u2014 ${new Date().toLocaleString("pt-BR")}</h1>${corpo}</body></html>`;
-    const janela = window.open("", "_blank");
-    if (!janela) {
-      toast.error("O navegador bloqueou a janela do relat\u00f3rio", { description: "Libere pop-ups para este site." });
-      return;
-    }
-    janela.document.write(html);
-    janela.document.close();
-    janela.focus();
-    janela.print();
-  };
-
-  const alternarVoz = () => {
-    if (vozSuportada) toggleListening();
-  };
 
   const matchingMessageIndices = useMemo(() => {
     if (!messageSearchQuery.trim()) return [];
@@ -204,7 +156,7 @@ export function ChatArea({
               </div>
             </div>
           ) : messages.length === 0 && !isLoadingMessages ? (
-            <motion.div
+            <motion.div 
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               className="space-y-8 max-w-3xl mx-auto py-12"
@@ -218,7 +170,7 @@ export function ChatArea({
                   Seu especialista técnico em gravação industrial, pronto para otimizar seus parâmetros e processos.
                 </p>
               </div>
-
+              
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {suggestions.map((suggestion, index) => (
                   <motion.div
@@ -226,9 +178,9 @@ export function ChatArea({
                     whileHover={{ y: -4 }}
                     whileTap={{ scale: 0.98 }}
                   >
-                    <Button
-                      variant="outline"
-                      className="w-full h-auto py-4 px-5 flex flex-col items-start gap-2 text-left hover:bg-primary/5 hover:border-primary/30 group transition-all rounded-2xl border-border/40"
+                    <Button 
+                      variant="outline" 
+                      className="w-full h-auto py-4 px-5 flex flex-col items-start gap-2 text-left hover:bg-primary/5 hover:border-primary/30 group transition-all rounded-2xl border-border/40" 
                       onClick={() => onSend(suggestion.question)}
                     >
                       <div className="p-2 rounded-xl bg-muted group-hover:bg-primary/10 transition-colors">
@@ -249,7 +201,7 @@ export function ChatArea({
                 {messages.map((message, index) => {
                   const isMatch = matchingMessageIndices.includes(index);
                   if (messageSearchQuery.trim() && !isMatch) return null;
-
+                  
                   return (
                     <ChatMessage
                       key={message.id || index}
@@ -261,9 +213,9 @@ export function ChatArea({
                   );
                 })}
               </AnimatePresence>
-
+              
               {isStreaming && messages[messages.length - 1]?.role === "user" && (
-                <motion.div
+                <motion.div 
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="flex gap-4"
@@ -295,20 +247,20 @@ export function ChatArea({
                     <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
                     <span className="text-[8px] font-black uppercase text-success/70 tracking-tighter">Secure Link</span>
                   </div>
-                  <Textarea
-                    value={input}
-                    onChange={(e) => onInputChange(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    placeholder="Solicite diagnósticos, parâmetros ou análise de manuais..."
-                    className="min-h-[52px] max-h-40 resize-none pl-24 pr-24 py-3.5 rounded-2xl border-primary/20 focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all bg-black/20 backdrop-blur-md text-sm font-medium"
-                    disabled={isStreaming}
+                  <Textarea 
+                    value={input} 
+                    onChange={(e) => onInputChange(e.target.value)} 
+                    onKeyDown={handleKeyDown} 
+                    placeholder="Solicite diagnósticos, parâmetros ou análise de manuais..." 
+                    className="min-h-[52px] max-h-40 resize-none pl-24 pr-24 py-3.5 rounded-2xl border-primary/20 focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all bg-black/20 backdrop-blur-md text-sm font-medium" 
+                    disabled={isStreaming} 
                   />
                   <div className="absolute right-3 bottom-3 flex items-center gap-1.5">
                     <Popover>
                       <PopoverTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
                           className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
                           title="Anexar documentação técnica"
                         >
@@ -321,28 +273,19 @@ export function ChatArea({
                         }} />
                       </PopoverContent>
                     </Popover>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className={cn("h-8 w-8 rounded-xl transition-all",
-                        ouvindo
-                          ? "text-destructive bg-destructive/10 animate-pulse"
-                          : "text-muted-foreground hover:text-primary hover:bg-primary/10")}
-                      onClick={alternarVoz}
-                      disabled={!vozSuportada}
-                      aria-pressed={ouvindo}
-                      aria-label={ouvindo ? "Parar ditado por voz" : "Ditar mensagem por voz"}
-                      title={vozSuportada
-                        ? (ouvindo ? "Parar ditado" : "Entrada por Voz (Industrial Mode)")
-                        : "Este navegador não tem reconhecimento de voz"}
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
+                      title="Entrada por Voz (Industrial Mode)"
                     >
                       <Mic className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
-                <Button
-                  onClick={() => onSend()}
-                  disabled={isStreaming || !input.trim()}
+                <Button 
+                  onClick={() => onSend()} 
+                  disabled={isStreaming || !input.trim()} 
                   className="h-[52px] px-6 rounded-2xl shrink-0 shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 transition-all active:scale-95 group overflow-hidden relative"
                 >
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]" />
@@ -361,14 +304,14 @@ export function ChatArea({
                   <div className="flex items-center gap-1.5">
                     <Keyboard className="h-3 w-3 text-muted-foreground/50" />
                     <span className="text-[9px] font-bold uppercase text-muted-foreground">
-                      <kbd className="bg-muted text-foreground px-1 rounded text-[8px]">ENT</kbd> Enviar
+                      <kbd className="bg-muted px-1 rounded text-[8px]">ENT</kbd> Enviar
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Sparkles className="h-3 w-3 text-primary/50" />
                     <span className="text-[9px] font-bold uppercase text-primary/70">AI Optimizer On</span>
                   </div>
-                  <div role="button" tabIndex={0} aria-label="Alternar modo diagnóstico" className="flex items-center gap-1.5 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => setDiagnosticMode(!diagnosticMode)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDiagnosticMode(!diagnosticMode); } }}>
+                  <div className="flex items-center gap-1.5 cursor-pointer group" onClick={() => setDiagnosticMode(!diagnosticMode)}>
                     <Activity className={cn("h-3 w-3 transition-colors", diagnosticMode ? "text-primary animate-pulse" : "text-muted-foreground/50")} />
                     <span className={cn("text-[9px] font-black uppercase tracking-widest", diagnosticMode ? "text-primary" : "text-muted-foreground group-hover:text-primary transition-colors")}>
                       {diagnosticMode ? "Diagnostic Active" : "Diagnostic Mode"}
@@ -376,10 +319,10 @@ export function ChatArea({
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Button variant="ghost" size="sm" onClick={() => void copiarConversa()} title="Copiar toda a conversa" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
+                  <Button variant="ghost" size="sm" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
                     <Copy className="h-3 w-3" /> Copiar Tudo
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => void gerarPdfTecnico()} title="Abrir o relatório da conversa para salvar em PDF" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
+                  <Button variant="ghost" size="sm" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
                     <Download className="h-3 w-3" /> Gerar PDF Técnico
                   </Button>
                 </div>
