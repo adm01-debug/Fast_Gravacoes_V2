@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { dataBrasilHoje } from "../_shared/dateBrt.ts";
 import {
   ERPJobRequestSchema,
@@ -638,7 +638,7 @@ async function handleProductionSummary(req: Request, supabase: any, url: URL): P
   return jsonResponse(req, summary);
 }
 
-async function handleKPIs(req: Request, supabase: any, _url: URL): Promise<Response> {
+async function handleKPIs(req: Request, supabase: any, url: URL): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
   const today = dataBrasilHoje();
   const [jobsResult, machinesResult, alertsResult] = await Promise.all([
