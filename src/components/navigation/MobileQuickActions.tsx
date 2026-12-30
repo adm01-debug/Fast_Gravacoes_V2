@@ -4,9 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, X, QrCode, Calendar, AlertTriangle, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useDevice } from '@/hooks/use-device';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
-import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 
 interface QuickAction {
   id: string;
@@ -35,7 +34,7 @@ const managerActions: QuickAction[] = [
 
 /**
  * MobileQuickActions - Floating Action Button with quick actions
- *
+ * 
  * Provides quick access to common actions based on user role.
  * Expands to show action menu when tapped.
  */
@@ -45,12 +44,11 @@ export function MobileQuickActions() {
   const { isMobile } = useDevice();
   const { role } = useAuth();
   const { trigger } = useHapticFeedback();
-  const { confirmIfDirty } = useDirtyGuard();
 
-  const actions = role === 'operator'
-    ? operatorActions
-    : role === 'manager'
-      ? managerActions
+  const actions = role === 'operator' 
+    ? operatorActions 
+    : role === 'manager' 
+      ? managerActions 
       : coordinatorActions;
 
   const toggleOpen = useCallback(() => {
@@ -60,13 +58,9 @@ export function MobileQuickActions() {
 
   const handleAction = useCallback((action: QuickAction) => {
     trigger('light');
-    // Sair da página respeita o dirty-guard — mantém o menu aberto se o
-    // usuário cancelar a saída no AlertDialog.
-    confirmIfDirty(() => {
-      setIsOpen(false);
-      navigate(action.href);
-    });
-  }, [navigate, trigger, confirmIfDirty]);
+    setIsOpen(false);
+    navigate(action.href);
+  }, [navigate, trigger]);
 
   if (!isMobile) return null;
 
@@ -97,15 +91,15 @@ export function MobileQuickActions() {
                   <motion.button
                     key={action.id}
                     initial={{ opacity: 0, scale: 0.5, y: 20 }}
-                    animate={{
-                      opacity: 1,
-                      scale: 1,
+                    animate={{ 
+                      opacity: 1, 
+                      scale: 1, 
                       y: 0,
                       transition: { delay: index * 0.05 }
                     }}
-                    exit={{
-                      opacity: 0,
-                      scale: 0.5,
+                    exit={{ 
+                      opacity: 0, 
+                      scale: 0.5, 
                       y: 20,
                       transition: { delay: (actions.length - index - 1) * 0.03 }
                     }}
