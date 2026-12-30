@@ -1,6 +1,7 @@
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { MoveHorizontal, PenTool, Zap, Thermometer, LucideIcon } from 'lucide-react';
+import { AdjustmentParameters as IAdjustmentParameters } from '../../hooks/types';
 import { TechnicalSheet } from '@/hooks/useTechnicalSheets';
 
 export interface AdjustmentParams {
@@ -49,11 +50,10 @@ export function AdjustmentParameters({
 
         return (
           <div key={param} className="space-y-2">
-            <Label htmlFor={`ajuste-${param}`} className="flex items-center gap-1 text-xs">
+            <Label className="flex items-center gap-1 text-xs">
               {Icon && <Icon className="h-3 w-3" />} {labels[param]}
             </Label>
             <Input
-              id={`ajuste-${param}`}
               placeholder={recommended || "Valor"}
               value={adjustmentParams[param]}
               onChange={(e) => setAdjustmentParams((prev) => ({ ...prev, [param]: e.target.value }))}
