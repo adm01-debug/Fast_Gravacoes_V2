@@ -10,7 +10,7 @@ import {
   validateContract,
 } from "../_shared/contracts.ts";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 
 function jsonResponse(req: Request, data: unknown, status = 200): Response {
@@ -135,9 +135,8 @@ const API_DOCS = {
 };
 
 serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   const requestId = getOrCreateRequestId(req);
   const url = new URL(req.url);
