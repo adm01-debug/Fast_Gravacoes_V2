@@ -6,7 +6,6 @@
     "scripts/automation.unit.mjs",
     "scripts/maintenance/maintenance.unit.mjs",
     "scripts/graphify-local.unit.mjs",
-    "scripts/audit/audit.unit.mjs",
     "scripts/autofix.test.mjs"
   ],
   "motor": [
@@ -59,7 +58,6 @@
         "scripts/automation.unit.mjs",
         "scripts/maintenance/maintenance.unit.mjs",
         "scripts/graphify-local.unit.mjs",
-        "scripts/audit/audit.unit.mjs",
         "scripts/autofix.test.mjs"
       ],
       "manual": [
@@ -583,52 +581,6 @@
       "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/contexto.yml. O dispatcher não executa esta operação."
     },
     {
-      "id": "legacy-7b43a7da20c3011f",
-      "kind": "legacy",
-      "files": [
-        "scripts/regras_negocio/test_indice.py"
-      ],
-      "manual": [
-        "python3",
-        "scripts/regras_negocio/test_indice.py"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/contexto.yml. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-f9f2006e0e7b217f",
-      "kind": "legacy",
-      "files": [
-        "scripts/regras_negocio/test_publish.py"
-      ],
-      "manual": [
-        "python3",
-        "scripts/regras_negocio/test_publish.py"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/contexto.yml. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-rls-regression-test",
-      "kind": "legacy",
-      "files": [
-        "scripts/rls-regression.test.mjs"
-      ],
-      "manual": [
-        "node",
-        "--test",
-        "scripts/rls-regression.test.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/ci.yml. O dispatcher não executa esta operação."
-    },
-    {
       "id": "legacy-6e8f3d028fa888b2",
       "kind": "legacy",
       "files": [
@@ -748,306 +700,18 @@
         "manual"
       ],
       "reason": "Legado mantido no fluxo existente; referências literais: scripts/autofix.test.mjs, scripts/sync/instalar.sh. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-ci-actions-kpi",
-      "kind": "legacy",
-      "files": [
-        "scripts/ci/actions-kpi.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/ci/actions-kpi.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-ci-actions-kpi-unit",
-      "kind": "legacy",
-      "files": [
-        "scripts/ci/actions-kpi.unit.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/ci/actions-kpi.unit.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-ci-branch-podaveis",
-      "kind": "legacy",
-      "files": [
-        "scripts/ci/branch-podaveis.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/ci/branch-podaveis.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-ci-branch-podaveis-unit",
-      "kind": "legacy",
-      "files": [
-        "scripts/ci/branch-podaveis.unit.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/ci/branch-podaveis.unit.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-ci-settings-guard",
-      "kind": "legacy",
-      "files": [
-        "scripts/ci/github-settings-guard.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/ci/github-settings-guard.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-ci-settings-guard-unit",
-      "kind": "legacy",
-      "files": [
-        "scripts/ci/github-settings-guard.unit.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/ci/github-settings-guard.unit.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-ci-render-docs",
-      "kind": "legacy",
-      "files": [
-        "scripts/ci/render-workflow-docs.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/ci/render-workflow-docs.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-ci-render-docs-unit",
-      "kind": "legacy",
-      "files": [
-        "scripts/ci/render-workflow-docs.unit.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/ci/render-workflow-docs.unit.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-ci-workflow-test-support",
-      "kind": "legacy",
-      "files": [
-        "scripts/ci/workflow-test-support.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/ci/workflow-test-support.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-inventario-banco",
-      "kind": "legacy",
-      "files": [
-        "scripts/inventario/gerar-banco.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/inventario/gerar-banco.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-inventario-banco-unit",
-      "kind": "legacy",
-      "files": [
-        "scripts/inventario/gerar-banco.unit.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/inventario/gerar-banco.unit.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-inventario-repo",
-      "kind": "legacy",
-      "files": [
-        "scripts/inventario/gerar-repo.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/inventario/gerar-repo.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-inventario-repo-unit",
-      "kind": "legacy",
-      "files": [
-        "scripts/inventario/gerar-repo.unit.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/inventario/gerar-repo.unit.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-inventario-rotas",
-      "kind": "legacy",
-      "files": [
-        "scripts/inventario/gerar-rotas.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/inventario/gerar-rotas.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-inventario-rotas-unit",
-      "kind": "legacy",
-      "files": [
-        "scripts/inventario/gerar-rotas.unit.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/inventario/gerar-rotas.unit.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-inventario-mudou",
-      "kind": "legacy",
-      "files": [
-        "scripts/inventario/mudou-conteudo.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/inventario/mudou-conteudo.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-inventario-mudou-unit",
-      "kind": "legacy",
-      "files": [
-        "scripts/inventario/mudou-conteudo.unit.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/inventario/mudou-conteudo.unit.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-ci-inject-sw-version",
-      "kind": "legacy",
-      "files": [
-        "scripts/ci/inject-sw-version.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/ci/inject-sw-version.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Rodado por npm run build (etapa 143); mantido no fluxo existente, nao executado pelo dispatcher."
-    },
-    {
-      "id": "legacy-ci-inject-sw-version-unit",
-      "kind": "legacy",
-      "files": [
-        "scripts/ci/inject-sw-version.unit.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/ci/inject-sw-version.unit.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Suite node --test do injetor do service worker (etapa 143); mantida no fluxo do npm test."
     }
   ],
   "ci": [
     {
       "file": ".github/workflows/automation-local.yml",
       "events": [
-        "PR"
+        "PR",
+        "pushmain"
       ],
       "command": "node scripts/automation.mjs test"
     }
   ],
-  "ciMainPolicy": {
-    "mode": "pr-mirror",
-    "reason": "O main so recebe squash merge de PR com check verde em modo estrito: a arvore publicada e exatamente a que o run da PR validou, entao repetir a suite no push pos-merge custa ~3 min de Actions por merge sem cobrir conteudo novo. Declarado aqui, e nao removido em silencio do gatilho, para que o doctor continue reprovando quem tirar o pushmain sem assumir a politica. Decisao da PR #298."
-  },
   "nightly": {
     "command": [
       "node",
