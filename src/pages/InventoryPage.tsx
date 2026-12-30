@@ -4,6 +4,7 @@
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { useRBAC } from '@/features/auth';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -42,11 +43,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner';
 import { useModalParam } from '@/hooks/use-modal-param';
 import { useSchedulingData } from '@/features/jobs';
-import { PageHeader } from '@/components/layout/PageHeader';
-import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function InventoryPage() {
-  usePageTitle("Gestão de Materiais | Inventory Intelligence", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
   const {
     items, isLoading, error: inventoryError, refetch: refetchInventory, recordMovement, stats, canManageItems,
     createItem, isCreatingItem, updateItem, isUpdatingItem,
@@ -215,13 +213,19 @@ export default function InventoryPage() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in">
-        {/* A.18.71: titulo e acao primaria sempre no mesmo lugar (PageHeader). */}
-        <PageHeader
-          showBreadcrumbs={false}
-          title="Gestão de Materiais"
-          description="Inventory Intelligence & Controle de Insumos"
-          actions={
-            <>
+        <Helmet>
+          <title>Gestão de Materiais | Inventory Intelligence</title>
+          <meta name="description" content="Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." />
+        </Helmet>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-3">
+              <Package className="h-8 w-8 text-primary" />
+              Gestão de Materiais
+            </h1>
+            <p className="text-muted-foreground mt-1">Inventory Intelligence & Controle de Insumos</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
              <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5" onClick={() => setIsAIPredictionModalOpen(true)}>
                <BrainCircuit className="h-4 w-4 text-primary" />
                Acurácia IA
@@ -239,14 +243,15 @@ export default function InventoryPage() {
                  Novo Item
                </Button>
              )}
-            </>
-          }
-        />
+          </div>
+        </div>
 
 
         {/* Inventory Stats */}
         <SectionErrorBoundary section="Estatísticas de Inventário">
-          <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
+          <SectionErrorBoundary section="Stats Inner">
+            <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
+          </SectionErrorBoundary>
         </SectionErrorBoundary>
 
         {/* A.18.4: leitura falha virava "estoque vazio" e o chao de fabrica
@@ -294,7 +299,7 @@ export default function InventoryPage() {
                 />
               </div>
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger aria-label="Filtrar materiais por categoria" className="w-full sm:w-[200px]">
+                <SelectTrigger className="w-full sm:w-[200px]">
                   <Filter className="h-4 w-4 mr-2" />
                   <SelectValue placeholder="Categoria" />
                 </SelectTrigger>
@@ -319,10 +324,6 @@ export default function InventoryPage() {
                   <Package className="h-12 w-12 mb-4 opacity-20" />
                   <p className="text-lg font-medium">Nenhum material encontrado</p>
                   <p className="text-sm">Tente ajustar sua busca ou categoria</p>
-                  {/* A.18.81: dizer qual e o proximo passo (limpar filtros) */}
-                  <Button variant="outline" size="sm" className="mt-4" onClick={() => { setSearchTerm(''); setSelectedCategory('all'); }}>
-                    Limpar busca e filtros
-                  </Button>
                 </div>
               ) : (
                 itensDaPagina.map((item) => (

@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,11 +22,9 @@ import { toast } from 'sonner';
 import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { AIEnergyAdvisor } from '@/features/analytics/components/energy/AIEnergyAdvisor';
 import { EnergyChartTabs } from '@/features/analytics/components/energy/EnergyChartTabs';
-import { formatarMoeda } from "@/lib/format";
 
 
 export default function EnergyDashboard() {
-  const campoUid = useId();
   const navigate = useNavigate();
   // A.18.41: saiu do `window.confirm` — mesmo diálogo do restante do sistema.
   const { confirm } = useConfirmation();
@@ -156,9 +154,9 @@ export default function EnergyDashboard() {
                 <DialogHeader><DialogTitle>Cadastrar Meta de Energia</DialogTitle></DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label htmlFor={`${campoUid}-1`}>Máquina</Label>
+                    <Label>Máquina</Label>
                     <Select value={novaMeta.machine_id} onValueChange={(v) => setNovaMeta(prev => ({ ...prev, machine_id: v }))}>
-                      <SelectTrigger id={`${campoUid}-1`}><SelectValue /></SelectTrigger>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">Fábrica inteira</SelectItem>
                         {machines?.map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}
@@ -167,9 +165,9 @@ export default function EnergyDashboard() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor={`${campoUid}-2`}>Tipo de meta</Label>
+                      <Label>Tipo de meta</Label>
                       <Select value={novaMeta.target_type} onValueChange={(v) => setNovaMeta(prev => ({ ...prev, target_type: v }))}>
-                        <SelectTrigger id={`${campoUid}-2`}><SelectValue /></SelectTrigger>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="consumption">Consumo (kWh)</SelectItem>
                           <SelectItem value="cost">Custo (R$)</SelectItem>
@@ -178,13 +176,13 @@ export default function EnergyDashboard() {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor={`${campoUid}-3`}>Valor da meta *</Label>
-                      <Input id={`${campoUid}-3`} type="number" step="0.01" value={novaMeta.target_value} onChange={(e) => setNovaMeta(prev => ({ ...prev, target_value: e.target.value }))} placeholder="Ex: 8500" />
+                      <Label>Valor da meta *</Label>
+                      <Input type="number" step="0.01" value={novaMeta.target_value} onChange={(e) => setNovaMeta(prev => ({ ...prev, target_value: e.target.value }))} placeholder="Ex: 8500" />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2"><Label htmlFor={`${campoUid}-4`}>Início</Label><Input id={`${campoUid}-4`} type="date" value={novaMeta.period_start} onChange={(e) => setNovaMeta(prev => ({ ...prev, period_start: e.target.value }))} /></div>
-                    <div className="space-y-2"><Label htmlFor={`${campoUid}-5`}>Fim</Label><Input id={`${campoUid}-5`} type="date" value={novaMeta.period_end} onChange={(e) => setNovaMeta(prev => ({ ...prev, period_end: e.target.value }))} /></div>
+                    <div className="space-y-2"><Label>Início</Label><Input type="date" value={novaMeta.period_start} onChange={(e) => setNovaMeta(prev => ({ ...prev, period_start: e.target.value }))} /></div>
+                    <div className="space-y-2"><Label>Fim</Label><Input type="date" value={novaMeta.period_end} onChange={(e) => setNovaMeta(prev => ({ ...prev, period_end: e.target.value }))} /></div>
                   </div>
                   <Button onClick={salvarMeta} className="w-full gradient-primary" disabled={createTarget.isPending}>{createTarget.isPending ? 'Salvando...' : 'Cadastrar Meta'}</Button>
                 </div>
@@ -196,16 +194,16 @@ export default function EnergyDashboard() {
                 <DialogHeader><DialogTitle>Registrar Leitura de Energia</DialogTitle></DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label htmlFor={`${campoUid}-6`}>Máquina *</Label>
+                    <Label>Máquina *</Label>
                     <Select value={newConsumption.machine_id} onValueChange={(v) => setNewConsumption(prev => ({ ...prev, machine_id: v }))}>
-                      <SelectTrigger id={`${campoUid}-6`}><SelectValue placeholder="Selecione a máquina" /></SelectTrigger>
+                      <SelectTrigger><SelectValue placeholder="Selecione a máquina" /></SelectTrigger>
                       <SelectContent>{machines?.map(m => <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>)}</SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-2"><Label htmlFor={`${campoUid}-7`}>Consumo (kWh) *</Label><Input id={`${campoUid}-7`} type="number" step="0.01" value={newConsumption.consumption_kwh} onChange={(e) => setNewConsumption(prev => ({ ...prev, consumption_kwh: e.target.value }))} placeholder="Ex: 125.50" /></div>
+                  <div className="space-y-2"><Label>Consumo (kWh) *</Label><Input type="number" step="0.01" value={newConsumption.consumption_kwh} onChange={(e) => setNewConsumption(prev => ({ ...prev, consumption_kwh: e.target.value }))} placeholder="Ex: 125.50" /></div>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2"><Label htmlFor={`${campoUid}-8`}>Fator de Potência</Label><Input id={`${campoUid}-8`} type="number" step="0.01" max="1" value={newConsumption.power_factor} onChange={(e) => setNewConsumption(prev => ({ ...prev, power_factor: e.target.value }))} placeholder="Ex: 0.92" /></div>
-                    <div className="space-y-2"><Label htmlFor={`${campoUid}-9`}>Demanda de Pico (kW)</Label><Input id={`${campoUid}-9`} type="number" step="0.1" value={newConsumption.peak_demand_kw} onChange={(e) => setNewConsumption(prev => ({ ...prev, peak_demand_kw: e.target.value }))} placeholder="Ex: 45.5" /></div>
+                    <div className="space-y-2"><Label>Fator de Potência</Label><Input type="number" step="0.01" max="1" value={newConsumption.power_factor} onChange={(e) => setNewConsumption(prev => ({ ...prev, power_factor: e.target.value }))} placeholder="Ex: 0.92" /></div>
+                    <div className="space-y-2"><Label>Demanda de Pico (kW)</Label><Input type="number" step="0.1" value={newConsumption.peak_demand_kw} onChange={(e) => setNewConsumption(prev => ({ ...prev, peak_demand_kw: e.target.value }))} placeholder="Ex: 45.5" /></div>
                   </div>
                   <Button onClick={handleAddConsumption} className="w-full gradient-primary" disabled={addConsumption.isPending}>{addConsumption.isPending ? 'Salvando...' : 'Registrar Leitura'}</Button>
                 </div>
@@ -217,7 +215,7 @@ export default function EnergyDashboard() {
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
           <Card className="glass-card"><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">Consumo Total</p><p className="text-2xl font-bold">{stats.totalConsumption.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} kWh</p><p className="text-xs text-muted-foreground">Média: {stats.avgDailyConsumption.toFixed(1)} kWh/dia</p></div><div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center"><Zap className="h-6 w-6 text-primary" /></div></div></CardContent></Card>
-          <Card className="glass-card"><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">Custo Total</p><p className="text-2xl font-bold">{formatarMoeda(stats.totalCost)}</p><div className="flex items-center gap-1 mt-1">{stats.costTrend >= 0 ? <TrendingUp className="h-3 w-3 text-destructive" /> : <TrendingDown className="h-3 w-3 text-success" />}<span className={`text-xs ${stats.costTrend >= 0 ? 'text-destructive' : 'text-success'}`}>{Math.abs(stats.costTrend).toFixed(1)}% vs mês anterior</span></div></div><div className="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center"><DollarSign className="h-6 w-6 text-green-500" /></div></div></CardContent></Card>
+          <Card className="glass-card"><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">Custo Total</p><p className="text-2xl font-bold">R$ {stats.totalCost.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p><div className="flex items-center gap-1 mt-1">{stats.costTrend >= 0 ? <TrendingUp className="h-3 w-3 text-destructive" /> : <TrendingDown className="h-3 w-3 text-success" />}<span className={`text-xs ${stats.costTrend >= 0 ? 'text-destructive' : 'text-success'}`}>{Math.abs(stats.costTrend).toFixed(1)}% vs mês anterior</span></div></div><div className="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center"><DollarSign className="h-6 w-6 text-green-500" /></div></div></CardContent></Card>
           <Card className="glass-card"><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">Demanda de Pico</p><p className="text-2xl font-bold">{stats.peakDemand.toFixed(1)} kW</p><p className="text-xs text-muted-foreground">Maior demanda registrada</p><p className={`text-xs mt-1 ${stats.peakExceeded ? 'text-destructive font-medium' : 'text-muted-foreground'}`}>{stats.peakExceeded ? `Acima do limite de ${stats.peakThresholdKw} kW` : `Limite configurado: ${stats.peakThresholdKw} kW`}{stats.peakDemandAt?.machineName ? ` · ${stats.peakDemandAt.machineName}` : ''}</p></div><div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center"><BatteryCharging className="h-6 w-6 text-orange-500" /></div></div></CardContent></Card>
           <Card className="glass-card"><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">Fator de Potência</p><p className="text-2xl font-bold">{stats.avgPowerFactor.toFixed(2)}</p><Badge variant={stats.avgPowerFactor >= 0.92 ? 'default' : 'destructive'} className="mt-1">{stats.avgPowerFactor >= 0.92 ? 'Adequado' : 'Baixo'}</Badge></div><div className="w-12 h-12 rounded-xl bg-cyan-500/10 flex items-center justify-center"><Gauge className="h-6 w-6 text-cyan-500" /></div></div></CardContent></Card>
           <Card className="glass-card border-success/20 bg-success/5"><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-success font-bold uppercase tracking-widest text-[10px]">Pegada de Carbono</p><p className="text-2xl font-bold text-success">{stats.carbonFootprintKg.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} kg CO₂</p><div className="flex items-center gap-1 mt-1 text-[10px] text-success font-medium"><Leaf className="h-3 w-3" /> Fator {stats.carbonFactor?.toFixed(3) ?? '0,088'} kg CO₂/kWh · Equivalente a {Math.round(stats.carbonFootprintKg / 15)} árvores/mês</div></div><div className="w-12 h-12 rounded-xl bg-success/20 flex items-center justify-center"><Leaf className="h-6 w-6 text-success" /></div></div></CardContent></Card>
@@ -287,7 +285,7 @@ export default function EnergyDashboard() {
                       <td className="py-2 px-2 text-right font-medium">{Number(c.consumption_kwh).toFixed(2)}</td>
                       <td className="py-2 px-2 text-right">{c.power_factor ? Number(c.power_factor).toFixed(2) : '-'}</td>
                       <td className="py-2 px-2 text-right">{c.peak_demand_kw ? Number(c.peak_demand_kw).toFixed(1) : '-'}</td>
-                      <td className="py-2 px-2 text-right text-success">{formatarMoeda(Number(c.total_cost))}</td>
+                      <td className="py-2 px-2 text-right text-success">R$ {Number(c.total_cost).toFixed(2)}</td>
                       <td className="py-2 px-2 text-center"><Badge variant={c.reading_type === 'automatic' ? 'default' : 'secondary'}>{c.reading_type === 'automatic' ? 'Auto' : 'Manual'}</Badge></td>
                       <td className="py-2 px-2 text-right whitespace-nowrap">
                         <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Corrigir leitura de ${format(new Date(c.recorded_at), 'dd/MM HH:mm')}`} onClick={() => abrirEdicao(c)}>
@@ -342,12 +340,12 @@ export default function EnergyDashboard() {
           <DialogContent>
             <DialogHeader><DialogTitle>Corrigir Leitura de Energia</DialogTitle></DialogHeader>
             <div className="space-y-4 py-4">
-              <div className="space-y-2"><Label htmlFor={`${campoUid}-10`}>Consumo (kWh) *</Label><Input id={`${campoUid}-10`} type="number" step="0.01" value={leituraEmEdicao?.consumption_kwh ?? ''} onChange={(e) => setLeituraEmEdicao(prev => prev ? { ...prev, consumption_kwh: e.target.value } : prev)} /></div>
+              <div className="space-y-2"><Label>Consumo (kWh) *</Label><Input type="number" step="0.01" value={leituraEmEdicao?.consumption_kwh ?? ''} onChange={(e) => setLeituraEmEdicao(prev => prev ? { ...prev, consumption_kwh: e.target.value } : prev)} /></div>
               <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2"><Label htmlFor={`${campoUid}-11`}>Fator de Potência</Label><Input id={`${campoUid}-11`} type="number" step="0.01" max="1" value={leituraEmEdicao?.power_factor ?? ''} onChange={(e) => setLeituraEmEdicao(prev => prev ? { ...prev, power_factor: e.target.value } : prev)} /></div>
-                <div className="space-y-2"><Label htmlFor={`${campoUid}-12`}>Demanda de Pico (kW)</Label><Input id={`${campoUid}-12`} type="number" step="0.1" value={leituraEmEdicao?.peak_demand_kw ?? ''} onChange={(e) => setLeituraEmEdicao(prev => prev ? { ...prev, peak_demand_kw: e.target.value } : prev)} /></div>
+                <div className="space-y-2"><Label>Fator de Potência</Label><Input type="number" step="0.01" max="1" value={leituraEmEdicao?.power_factor ?? ''} onChange={(e) => setLeituraEmEdicao(prev => prev ? { ...prev, power_factor: e.target.value } : prev)} /></div>
+                <div className="space-y-2"><Label>Demanda de Pico (kW)</Label><Input type="number" step="0.1" value={leituraEmEdicao?.peak_demand_kw ?? ''} onChange={(e) => setLeituraEmEdicao(prev => prev ? { ...prev, peak_demand_kw: e.target.value } : prev)} /></div>
               </div>
-              <div className="space-y-2"><Label htmlFor={`${campoUid}-13`}>Motivo / observação</Label><Input id={`${campoUid}-13`} value={leituraEmEdicao?.notes ?? ''} onChange={(e) => setLeituraEmEdicao(prev => prev ? { ...prev, notes: e.target.value } : prev)} placeholder="Ex: corrigido por leitura do medidor" /></div>
+              <div className="space-y-2"><Label>Motivo / observação</Label><Input value={leituraEmEdicao?.notes ?? ''} onChange={(e) => setLeituraEmEdicao(prev => prev ? { ...prev, notes: e.target.value } : prev)} placeholder="Ex: corrigido por leitura do medidor" /></div>
               <p className="text-xs text-muted-foreground">Corrigir o consumo zera o custo calculado da linha; o custo é recalculado com o preço do kWh do período.</p>
               <Button onClick={salvarEdicao} className="w-full gradient-primary" disabled={updateConsumption.isPending}>{updateConsumption.isPending ? 'Salvando...' : 'Salvar Correção'}</Button>
             </div>
