@@ -1,27 +1,62 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { requireUserOrCronSecret } from "../_shared/cronAuth.ts";
+import { authenticate, requireRole } from "../_shared/auth.ts";
+import { getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { computeStockCoverage } from "../_shared/inventoryIntelligence.ts";
 
 serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+  const unauthorized = await requireUserOrCronSecret(req, {
+    supabaseUrl,
+    supabaseAnonKey: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+    corsHeaders: getCorsHeaders(req),
+  });
+  if (unauthorized) return unauthorized;
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // requireUserOrCronSecret above accepts either an authenticated user or the
+    // cron secret. When a user session is presented, also enforce that the user
+    // holds the admin role ? this endpoint recalculates data for the entire
+    // inventory and must not be callable by any signed-in user.
+    // A0164: a identidade vem do authenticate() comum (mesma leitura de
+    // user_roles, com envelope padronizado), sem getUser() local.
+    if (req.headers.get('authorization')) {
+      const requestId = getOrCreateRequestId(req);
+      const cors = withRequestId(getCorsHeaders(req), requestId);
+      const auth = await authenticate(req, {
+        supabaseUrl,
+        supabaseAnonKey: Deno.env.get('SUPABASE_ANON_KEY')!,
+        requestId,
+        corsHeaders: cors,
+      });
+      // Bearer que nao resolve sessao (service_role dos crons) ja passou pelo
+      // cron secret em requireUserOrCronSecret: aqui so se aplica o papel.
+      if (auth.ok) {
+        const forbidden = requireRole(auth.ctx, ['admin'], { requestId, corsHeaders: cors });
+        if (forbidden) return forbidden;
+      } else if (auth.response.status !== 401) {
+        return auth.response;
+      }
+    }
 
     console.log('Starting inventory intelligence calculation...');
 
     // 1. Fetch all items
     const { data: items, error: itemsError } = await supabase
       .from('inventory_items')
-      .select('id, name');
+      // `current_stock` entra para calcular `days_of_supply`: sem gravar essa
+      // coluna, quem lia o estoque (painel de cadeia de suprimentos) tinha de
+      // inventar prazo de recompra e percentual de resiliencia.
+      .select('id, name, current_stock');
 
     if (itemsError) throw itemsError;
 
@@ -42,36 +77,50 @@ serve(async (req) => {
       const itemMoves = movements.filter(m => m.item_id === item.id);
       const totalConsumed = itemMoves.reduce((sum, m) => sum + Number(m.quantity), 0);
       
-      // Daily average consumption
-      const dailyUsage = totalConsumed / 30;
-      
+      const { dailyUsageAvg, daysOfSupply } = computeStockCoverage({
+        currentStock: item.current_stock,
+        consumedInWindow: totalConsumed,
+        windowDays: 30,
+      });
+
       return {
         id: item.id,
-        daily_usage_avg: dailyUsage,
+        daily_usage_avg: dailyUsageAvg,
+        // A coluna e integer: decimal derruba a gravacao (22P02). FLOOR e a
+        // mesma conta do gatilho tr_calculate_days_of_supply.
+        days_of_supply: daysOfSupply === null ? null : Math.floor(daysOfSupply),
         updated_at: new Date().toISOString()
       };
     });
 
     // 4. Update database
-    const { error: updateError } = await supabase
-      .from('inventory_items')
-      .upsert(updates);
+    // update, e nao upsert: o upsert monta um INSERT antes do ON CONFLICT e
+    // estoura o NOT NULL de name/category/unit (23502).
+    for (const { id, ...calculado } of updates) {
+      const { error: updateError } = await supabase
+        .from('inventory_items')
+        .update(calculado)
+        .eq('id', id);
 
-    if (updateError) throw updateError;
+      if (updateError) throw updateError;
+    }
 
-    return new Response(JSON.stringify({ 
-      success: true, 
+    // A resposta carrega so o que foi medido. Antes vinha `accuracy: 98.5`
+    // fixo, um numero que nenhuma conta do endpoint produzia.
+    return new Response(JSON.stringify({
+      success: true,
       processedItems: items.length,
-      accuracy: 98.5 // Simulated confidence level
+      movementsAnalyzed: movements.length,
+      windowDays: 30,
     }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });
 
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('Error in inventory intelligence:', error);
-    return new Response(JSON.stringify({ error: error.message }), {
+    return new Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });
   }
 });

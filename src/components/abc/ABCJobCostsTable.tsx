@@ -24,7 +24,7 @@ export function ABCJobCostsTable({
     <Card className="card-glass">
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2 text-lg font-display">
+          <CardTitle className="flex items-center gap-2 text-title">
             <Calculator className="h-5 w-5 text-primary" />
             Custos por Job
           </CardTitle>
@@ -42,7 +42,7 @@ export function ABCJobCostsTable({
       <CardContent>
         {sortedSummaries.length > 0 ? (
           <div className="rounded-md border border-border/50 overflow-hidden">
-            <Table>
+            <Table caption="Custos por pedido (curva ABC)">
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <TableHead>Pedido</TableHead>
@@ -83,12 +83,7 @@ export function ABCJobCostsTable({
                       })}
                     </TableCell>
                     <TableCell className="text-center">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => onRecalculate(summary.job_id)}
-                      >
+                      <Button variant="ghost" size="icon-sm" onClick={() => onRecalculate(summary.job_id)} aria-label="Atualizar">
                         <RefreshCw className="h-4 w-4" />
                       </Button>
                     </TableCell>
