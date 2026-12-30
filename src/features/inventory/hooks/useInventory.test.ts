@@ -41,6 +41,7 @@ interface FromOptions {
   stockCheckError?: unknown;
   insertResult?: { data?: unknown; error?: unknown };
   itemInsertResult?: { data?: unknown; error?: unknown };
+  itemUpdateResult?: { data?: unknown; error?: unknown };
   insertBulkError?: unknown;
   deleteError?: unknown;
   updateInError?: unknown;
@@ -71,7 +72,14 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
     return { order: listOrder };
   });
   const itemsUpdateIn = vi.fn().mockResolvedValue({ error: opts.updateInError ?? null });
-  const itemsUpdate = vi.fn(() => ({ in: itemsUpdateIn }));
+  // Etapa 281: update do catalogo usa .eq(id).select('id').maybeSingle(); a
+  // transferencia (etapa anterior) usa .in(ids). O mesmo mock atende os dois.
+  const itemUpdateMaybeSingle = vi.fn().mockResolvedValue(
+    opts.itemUpdateResult ?? { data: { id: 'item-1' }, error: null },
+  );
+  const itemUpdateSelect = vi.fn(() => ({ maybeSingle: itemUpdateMaybeSingle }));
+  const itemsUpdateEq = vi.fn(() => ({ select: itemUpdateSelect }));
+  const itemsUpdate = vi.fn((_values: Record<string, unknown>) => ({ in: itemsUpdateIn, eq: itemsUpdateEq }));
   // Etapa 280: insert do catalogo exige o id de volta (.select().maybeSingle()).
   const itemInsertMaybeSingle = vi.fn().mockResolvedValue(
     opts.itemInsertResult ?? { data: { id: 'item-novo' }, error: null },
@@ -114,6 +122,7 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
     itemsSelect, listOrder, stockEq, stockSingle, itemsUpdate, itemsUpdateIn,
     movementsSelect, movementsOrder, movementsEq, movementsInsert, insertSelect, insertSingle,
     movementsDelete, deleteEq, itemsInsert, itemInsertSelect, itemInsertMaybeSingle,
+    itemsUpdateEq, itemUpdateSelect, itemUpdateMaybeSingle,
   };
 }
 
@@ -408,6 +417,59 @@ describe('useInventory', () => {
           specification: '',
         }),
       ).rejects.toThrow(/Nenhum item foi criado/);
+    });
+
+    it('updateItem grava os campos de catalogo no item apontado', async () => {
+      const mocks = mockSupabaseFrom();
+      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        await result.current.updateItem({
+          id: 'item-1',
+          form: {
+            name: '  Tinta Azul  ',
+            category: 'ink',
+            unit: ' L ',
+            min_stock_level: 8,
+            price_per_unit: 50,
+            location: 'A1',
+            specification: '',
+          },
+        });
+      });
+
+      expect(mocks.itemsUpdate).toHaveBeenCalledTimes(1);
+      const linha = mocks.itemsUpdate.mock.calls[0][0];
+      expect(linha.name).toBe('Tinta Azul');
+      expect(linha.unit).toBe('L');
+      expect(linha.min_stock_level).toBe(8);
+      expect(linha.specification).toBeNull();
+      // O saldo nao e editavel: vem das movimentacoes.
+      expect(linha).not.toHaveProperty('current_stock');
+      expect(mocks.itemsUpdateEq).toHaveBeenCalledWith('id', 'item-1');
+      expect(mocks.itemUpdateSelect).toHaveBeenCalledWith('id');
+    });
+
+    it('updateItem falha quando o PostgREST volta sem erro e sem linha (policy escondeu)', async () => {
+      mockSupabaseFrom({ itemUpdateResult: { data: null, error: null } });
+      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await expect(
+        result.current.updateItem({
+          id: 'item-1',
+          form: {
+            name: 'Tela 120',
+            category: 'screen',
+            unit: 'un',
+            min_stock_level: 0,
+            price_per_unit: 0,
+            location: '',
+            specification: '',
+          },
+        }),
+      ).rejects.toThrow(/Nenhum item foi alterado/);
     });
 
     it('papel sem escrita no estoque marca canManageItems = false', async () => {
