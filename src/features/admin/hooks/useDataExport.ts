@@ -1,12 +1,18 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRowsByCursor } from '@/lib/fetchAllRows';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 import type { Database } from '@/integrations/supabase/types';
+import { sanitizeCsvCell } from '@/lib/csvSafety';
 
 type TableName = keyof Database['public']['Tables'];
 export type ExportFormat = 'csv' | 'json';
+
+// Hard cap on exported rows — keeps a single export from ballooning browser
+// memory. When exactly this many rows come back, the result was truncated.
+const MAX_EXPORT_ROWS = 10000;
 
 export interface ExportOptions {
   columns?: string[];
@@ -43,7 +49,7 @@ function convertToCSV(data: Record<string, unknown>[], columns?: string[]): stri
     keys.map(key => {
       const value = row[key];
       if (value === null || value === undefined) return '';
-      const str = String(value);
+      const str = sanitizeCsvCell(String(value));
       if (str.includes(',') || str.includes('"') || str.includes('\n')) {
         return `"${str.replace(/"/g, '""')}"`;
       }
@@ -107,13 +113,23 @@ export function useDataExport(tableName: TableName) {
         });
       }
 
-      query = query.order(sortBy, { ascending: sortOrder === 'asc' });
+      // Fetch one row beyond the cap: its presence proves truncation, so a
+      // table with exactly MAX_EXPORT_ROWS rows doesn't trigger a false
+      // truncation warning. The sentinel row is never exported.
+      query = query.order(sortBy, { ascending: sortOrder === 'asc' }).limit(MAX_EXPORT_ROWS + 1);
 
-      const { data, error } = await query;
+      const { data: fetched, error } = await query;
       if (error) throw error;
-      if (!data || data.length === 0) {
+      if (!fetched || fetched.length === 0) {
         toast.info('Nenhum dado para exportar');
         return;
+      }
+      const truncated = fetched.length > MAX_EXPORT_ROWS;
+      const data = truncated ? fetched.slice(0, MAX_EXPORT_ROWS) : fetched;
+      if (truncated) {
+        toast.warning(`Exportação limitada a ${MAX_EXPORT_ROWS.toLocaleString('pt-BR')} registros`, {
+          description: 'Use filtros para reduzir o volume e exportar o restante.',
+        });
       }
 
       const defaultFileName = `${tableName}_export_${new Date().toISOString().split('T')[0]}`;
@@ -127,10 +143,12 @@ export function useDataExport(tableName: TableName) {
         downloadFile(json, `${exportFileName}.json`, 'application/json');
       }
 
+      if (data.length === 10_000) {
+        toast.warning('Exportação limitada a 10.000 registros. Pode haver dados adicionais não exportados.');
+      }
       toast.success(`${data.length} registros exportados`);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Erro desconhecido';
-      toast.error(`Erro na exportação: ${message}`);
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro na exportação');
     } finally {
       setIsExporting(false);
     }
@@ -139,15 +157,32 @@ export function useDataExport(tableName: TableName) {
   const exportAuditTrail = useCallback(async (filters: AuditExportFilters, fileName?: string, formatType: 'csv' | 'pdf' = 'csv') => {
     setIsExporting(true);
     try {
-      let query = supabase.from('audit_log').select('*').order('created_at', { ascending: false });
+      // limit(10000) era inútil: o servidor trunca em max-rows (~1000) antes.
+      // Paginação por cursor na tupla (created_at, id): audit_log recebe
+      // INSERTs durante a exportação e offset puro duplicaria/omitir linhas.
+      let query = supabase.from('audit_log').select('*')
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false });
 
       if (filters.entityType) query = query.eq('entity_type', filters.entityType);
       if (filters.entityId) query = query.eq('entity_id', filters.entityId);
       if (filters.fromDate) query = query.gte('created_at', filters.fromDate);
       if (filters.toDate) query = query.lte('created_at', filters.toDate);
 
-      const { data, error } = await query;
-      if (error) throw error;
+      type AuditLogRow = Database['public']['Tables']['audit_log']['Row'];
+      const data = await fetchAllRowsByCursor<AuditLogRow, Pick<AuditLogRow, 'created_at' | 'id'>>(
+        (cursor, limit) => {
+          let page = query;
+          if (cursor) {
+            page = page.or(
+              `created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.id})`,
+            );
+          }
+          return page.limit(limit);
+        },
+        (row) => ({ created_at: row.created_at, id: row.id }),
+        { pageSize: 1000, maxRows: 10000 },
+      );
       if (!data || data.length === 0) {
         toast.info('Nenhum dado para exportar');
         return;
