@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, ComposedChart } from '@/lib/recharts';
 import { SPCParameter } from '@/features/analytics/hooks/useSPC';
 import { cn } from '@/lib/utils';
+import { formatarNumero } from '@/lib/format';
 
 interface SPCControlChartProps {
   selectedParameter: SPCParameter | null;
@@ -123,6 +124,7 @@ export function SPCControlChart({ selectedParameter, chartData, capability, onCa
           </summary>
           <div className="overflow-x-auto px-3 pb-3">
             <table className="w-full text-[10px]">
+              <caption className="sr-only">Cartas de controle por amostra</caption>
               <thead>
                 <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Amostra</th><th scope="col" className="py-1 text-right">Média</th><th scope="col" className="py-1 text-right">Amplitude</th><th scope="col" className="py-1 text-right">LSC</th><th scope="col" className="py-1 text-right">LIC</th></tr>
               </thead>
@@ -151,7 +153,7 @@ export function SPCControlChart({ selectedParameter, chartData, capability, onCa
                   <p className={cn(
                     "text-2xl font-black",
                     capability.cp >= 1.33 ? "text-success" : capability.cp >= 1 ? "text-warning" : "text-red-500"
-                  )}>{capability.cp.toFixed(2)}</p>
+                  )}>{formatarNumero(capability.cp, 2)}</p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-primary/5 border border-primary/20 relative overflow-hidden group">
@@ -162,7 +164,7 @@ export function SPCControlChart({ selectedParameter, chartData, capability, onCa
                   <p className={cn(
                     "text-2xl font-black",
                     capability.cpk >= 1.33 ? "text-success" : capability.cpk >= 1 ? "text-warning" : "text-red-500"
-                  )}>{capability.cpk.toFixed(2)}</p>
+                  )}>{formatarNumero(capability.cpk, 2)}</p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-muted/30 border border-border/50">
