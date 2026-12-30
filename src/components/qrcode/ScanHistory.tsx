@@ -15,6 +15,7 @@ import { History, Filter, Volume2, VolumeX, BarChart3, List, LayoutGrid } from "
 import { startOfDay, endOfDay, isWithinInterval, subDays, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { DateRange } from "react-day-picker";
+import { useToast } from "@/hooks/use-toast";
 import { playNotificationSound } from "./scanHistorySounds";
 import { ScanHistoryFilters } from "./ScanHistoryFilters";
 import { ScanHistoryCharts } from "./ScanHistoryCharts";
@@ -67,12 +68,8 @@ export const ScanHistory = ({ jobId, limit = 200 }: ScanHistoryProps) => {
   const soundEnabledRef = useRef(soundEnabled);
   const setNewScanIdsRef = useRef(setNewScanIds);
   const highlightTimeoutRef = useRef<number | null>(null);
-  // Keep the refs mirroring the latest props without mutating them during
-  // render (React refs must only be read/written in effects or handlers).
-  useEffect(() => {
-    soundEnabledRef.current = soundEnabled;
-    setNewScanIdsRef.current = setNewScanIds;
-  }, [soundEnabled, setNewScanIds]);
+  soundEnabledRef.current = soundEnabled;
+  setNewScanIdsRef.current = setNewScanIds;
 
   // Ref-based callback for the realtime listener — avoids stale closures and
   // ensures the channel uses the shared singleton from realtimeChannel.ts.
