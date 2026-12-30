@@ -28,7 +28,8 @@ function resolveScroller(element: HTMLElement | null): HTMLElement | null {
   let node: HTMLElement | null = element;
   while (node) {
     const { overflowY } = window.getComputedStyle(node);
-    const rolavel = overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay';
+    const rolavel =
+      overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay';
     if (rolavel && node.scrollHeight > node.clientHeight) return node;
     node = node.parentElement;
   }
@@ -60,35 +61,45 @@ export function usePullToRefresh<T extends HTMLElement = HTMLDivElement>({
     return !scroller || scroller.scrollTop <= 0;
   }, []);
 
-  const handleTouchStart = useCallback((e: TouchEvent) => {
-    if (disabled || refreshing) return;
-    if (!noTopo()) return;
+  const handleTouchStart = useCallback(
+    (e: TouchEvent) => {
+      if (disabled || refreshing) return;
+      if (!noTopo()) return;
 
-    startYRef.current = e.touches[0].clientY;
-    currentYRef.current = startYRef.current;
-  }, [disabled, refreshing, noTopo]);
+      startYRef.current = e.touches[0].clientY;
+      currentYRef.current = startYRef.current;
+    },
+    [disabled, refreshing, noTopo]
+  );
 
-  const handleTouchMove = useCallback((e: TouchEvent) => {
-    if (disabled || refreshing) return;
-    if (!noTopo()) return;
+  const handleTouchMove = useCallback(
+    (e: TouchEvent) => {
+      if (disabled || refreshing) return;
+      if (!noTopo()) return;
 
-    currentYRef.current = e.touches[0].clientY;
-    const distance = Math.max(0, currentYRef.current - startYRef.current);
+      currentYRef.current = e.touches[0].clientY;
+      const distance = Math.max(0, currentYRef.current - startYRef.current);
 
-    if (distance > 0) {
-      setPulling(true);
-      // Apply resistance
-      const resistedDistance = distance * 0.5;
-      setPullDistance(resistedDistance);
+      if (distance > 0) {
+        setPulling(true);
+        // Apply resistance
+        const resistedDistance = distance * 0.5;
+        setPullDistance(resistedDistance);
 
-      // Haptic feedback when reaching threshold
-      if (hapticFeedback && resistedDistance >= threshold && pullDistance < threshold) {
-        if ('vibrate' in navigator) {
-          navigator.vibrate(10);
+        // Haptic feedback when reaching threshold
+        if (
+          hapticFeedback &&
+          resistedDistance >= threshold &&
+          pullDistance < threshold
+        ) {
+          if ('vibrate' in navigator) {
+            navigator.vibrate(10);
+          }
         }
       }
-    }
-  }, [disabled, refreshing, threshold, pullDistance, hapticFeedback, noTopo]);
+    },
+    [disabled, refreshing, threshold, pullDistance, hapticFeedback, noTopo]
+  );
 
   const handleTouchEnd = useCallback(async () => {
     if (disabled || refreshing) return;
