@@ -9,8 +9,6 @@ import { UpdateAvailableBanner } from '../pwa/UpdateAvailableBanner';
 import { SkipLinks, MainContent } from '../accessibility';
 import { NetworkStatusIndicator, NetworkStatusIcon, useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { SessionProvider, useAuth } from '@/features/auth';
-import { FadeTransition } from '@/components/loading';
-import { AnimatePresence, motion } from 'framer-motion';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useNotifications } from '@/features/notifications';
@@ -42,7 +40,6 @@ import { useDevice } from '@/hooks/use-device';
 import { cn } from '@/lib/utils';
 import { useNavigationHotkeys } from '@/hooks/use-navigation-hotkeys';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
-import { useGestoVoltarPreferencia } from '@/hooks/useGestoVoltarPreferencia';
 import { useBackNavigation } from '@/hooks/use-back-navigation';
 import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
 import { CommandPaletteTriggerAdvanced } from '@/components/navigation/CommandPaletteAdvanced';
@@ -132,9 +129,6 @@ export function MainLayout({ children }: MainLayoutProps) {
     return () => window.clearTimeout(timer);
   }, [location.pathname]);
 
-  // A.18b.7: o gesto e preferencia do dispositivo (ligado por padrao).
-  const gestoVoltarAtivo = useGestoVoltarPreferencia();
-
   // Swipe to back on mobile
   const { ref: swipeRef, direction: swipeDirection, distance: swipeDistance, swiping: swipingBack } = useSwipeGesture({
     onSwipeRight: () => {
@@ -148,7 +142,6 @@ export function MainLayout({ children }: MainLayoutProps) {
     preventScroll: false,
     // A.18.153: so a borda esquerda inicia o "Voltar" por gesto.
     edgeWidth: 32,
-    disabled: !gestoVoltarAtivo,
   });
 
 
@@ -175,21 +168,7 @@ export function MainLayout({ children }: MainLayoutProps) {
           id="main-content-scroll"
         >
 
-          <AnimatePresence initial={false}>
-            <motion.div
-              key="offline-status"
-              initial={false}
-              animate={{ height: 'auto' }}
-              exit={{ height: 0 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="overflow-hidden"
-            >
-              {/* A.18b.75: o aviso de offline entra/sai com fade em vez de pular o conteudo. */}
-              <FadeTransition show>
-                <OfflineStatusBanner />
-              </FadeTransition>
-            </motion.div>
-          </AnimatePresence>
+          <OfflineStatusBanner />
           <UpdateAvailableBanner />
           <Suspense fallback={null}>
             <SwipeIndicator
@@ -200,7 +179,7 @@ export function MainLayout({ children }: MainLayoutProps) {
           </Suspense>
 
           {/* Desktop top bar */}
-          <div className="print-hidden fixed top-4 right-4 z-40 hidden md:flex items-center gap-2" role="toolbar" aria-label="Ações rápidas">
+          <div className="fixed top-4 right-4 z-40 hidden md:flex items-center gap-2" role="toolbar" aria-label="Ações rápidas">
             <SectionErrorBoundary section="Favoritos" compact>
               <Suspense fallback={EmptyFallback}>
                 <QuickFavoritesBar />
@@ -241,7 +220,7 @@ export function MainLayout({ children }: MainLayoutProps) {
           </div>
 
           {/* Mobile/Tablet top bar */}
-          <div className="print-hidden fixed top-2 right-3 z-40 flex md:hidden items-center gap-1.5 safe-area-top" role="toolbar" aria-label="Ações rápidas mobile">
+          <div className="fixed top-2 right-3 z-40 flex md:hidden items-center gap-1.5 safe-area-top" role="toolbar" aria-label="Ações rápidas mobile">
             <Suspense fallback={EmptyFallback}>
               <NetworkStatusIndicator />
             </Suspense>
