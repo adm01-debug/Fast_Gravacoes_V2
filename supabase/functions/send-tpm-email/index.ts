@@ -1,13 +1,12 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
 import { parseOrError } from "../_shared/validation.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { tpmAlertWebhookSchema } from "../_shared/validation.ts";
 
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
-import { destinatariosDoEmail, usuariosComEmail } from "../_shared/destinatariosDeEmail.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
 // mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
@@ -18,8 +17,9 @@ function formatSaoPaulo(value: string | null | undefined): string {
 }
 
 serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: getCorsHeaders(req) });
+  }
 
   // Triggered only by the Supabase DB webhook on maintenance_alerts INSERT —
   // requires the shared secret configured on that webhook's headers.
@@ -65,62 +65,53 @@ serve(async (req) => {
       .eq('id', alert.machine_id ?? '')
       .single();
 
-    // 2. Destinatarios: opt-out (sem linha em user_notification_settings = recebe).
-    // Antes so recebia quem tinha linha com email_enabled=true; a tabela e'
-    // criada sob demanda (ao abrir as preferencias), ficou vazia em producao e
-    // nenhum alerta de TPM saia por e-mail (A.10.29).
-    const { data: preferencias, error: preferenciasError } = await supabase
+    // 2. Find users who should receive this notification
+    const { data: subscribers } = await supabase
       .from('user_notification_settings')
-      .select('user_id, email_enabled, notification_types, machine_filters');
-    if (preferenciasError) throw preferenciasError;
+      .select('user_id, email_enabled, notification_types, machine_filters')
+      .eq('email_enabled', true);
 
-    const usuarios = await usuariosComEmail(supabase);
-    const destinatarios = new Set(destinatariosDoEmail(
-      usuarios.map((u) => u.id),
-      preferencias,
-      { tipo: alert.alert_type ?? null, machineId: alert.machine_id ?? null, tipoDesligado: 'tpm_off' },
-    ));
-
-    if (destinatarios.size === 0) {
+    if (!subscribers || subscribers.length === 0) {
       return new Response(JSON.stringify({ message: 'No email subscribers found' }), { status: 200 });
     }
 
-    // 3. Emails dos destinatarios (a paginacao do Auth ja foi feita acima).
-    const subscriberEmails = usuarios
-      .filter((u) => destinatarios.has(u.id))
-      .map((u) => u.email);
+    const filteredSubscribers = subscribers.filter(s => {
+      // notification_types / machine_filters can be NULL in the DB — guard against it.
+      const types = s.notification_types ?? [];
+      const machineFilters = s.machine_filters ?? [];
+      const typeMatch = alert.alert_type ? types.includes(alert.alert_type) : false;
+      // machine_filters vazio = inscrição em todas as máquinas (ver default em
+      // 20260508115841). Sem parênteses, `?:` tem precedência menor que `||`
+      // e um array vazio exigiria conter o machine_id — filtro errado.
+      const machineMatch = machineFilters.length === 0 ||
+        (alert.machine_id != null && machineFilters.includes(alert.machine_id));
+      return typeMatch && machineMatch;
+    });
+
+    if (filteredSubscribers.length === 0) {
+      return new Response(JSON.stringify({ message: 'No matching subscribers for this alert' }), { status: 200 });
+    }
+
+    // 3. Get subscriber emails — must paginate: default listUsers() returns only 50 rows
+    const subscriberIds = new Set(filteredSubscribers.map(s => s.user_id));
+    const emailById = new Map<string, string>();
+    const perPage = 1000;
+    for (let page = 1; ; page++) {
+      const { data: usersData, error: usersError } = await supabase.auth.admin.listUsers({ page, perPage });
+      if (usersError) throw usersError;
+      const users = usersData?.users ?? [];
+      for (const u of users) {
+        if (u.email && subscriberIds.has(u.id)) emailById.set(u.id, u.email);
+      }
+      if (users.length < perPage || emailById.size >= subscriberIds.size) break;
+    }
+    const subscriberEmails = filteredSubscribers
+      .map(s => emailById.get(s.user_id))
+      .filter((email): email is string => !!email);
 
     if (subscriberEmails.length === 0) {
       return new Response(JSON.stringify({ message: 'No subscriber emails found' }), { status: 200 });
     }
-
-    // 3.5. Template publicado na aba "Notificações TPM" (severidade × canal).
-    // A tela grava em `tpm_notification_templates_published` e nada lia essa
-    // tabela: o e-mail saía sempre com o texto fixo abaixo, então editar e
-    // publicar um template não mudava nada no envio real.
-    const { data: publishedTemplate } = await supabase
-      .from('tpm_notification_templates_published')
-      .select('subject, template_body')
-      .eq('channel', 'email')
-      .eq('severity', alert.alert_type ?? '')
-      .order('published_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    const templateVars: Record<string, string> = {
-      machine_name: machine?.name ?? '',
-      machine_code: machine?.code ?? '',
-      due_date: formatSaoPaulo(alert.created_at),
-      days: String(alert.days ?? ''),
-      message: alert.message ?? '',
-    };
-
-    const renderTemplate = (texto: string): string =>
-      texto.replace(/\{\{\s*([a-z_]+)\s*\}\}/gi, (_m, chave: string) =>
-        escapeHtml(templateVars[chave.toLowerCase()] ?? ''));
-
-    const customBody = publishedTemplate?.template_body?.trim();
-    const customSubject = publishedTemplate?.subject?.trim();
 
     // 4. Send email via Resend
     if (resendApiKey) {
@@ -153,12 +144,8 @@ serve(async (req) => {
         body: JSON.stringify({
           from: '52 STÚDIOS DE GRAVAÇÃO TPM <notifications@resend.dev>',
           to: subscriberEmails,
-          subject: customSubject
-            ? renderTemplate(customSubject)
-            : `${iconMap[alert.alert_type ?? ''] ?? '⚠️'} Alerta TPM: ${machine?.code}`,
-          html: customBody
-            ? `<div style="font-family: sans-serif; padding: 20px;">${renderTemplate(customBody).replace(/\r?\n/g, '<br />')}</div>`
-            : htmlContent,
+          subject: `${iconMap[alert.alert_type ?? ''] ?? '⚠️'} Alerta TPM: ${machine?.code}`,
+          html: htmlContent,
         }),
       });
 

@@ -16,8 +16,8 @@ import { saveAs } from 'file-saver';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { ExecutionRecordView } from '@/features/maintenance/components/ExecutionRecordView';
-import { ExecutionAuditTrail } from './ExecutionAuditTrail';
 import { TPMFrozenExecutionNote } from '@/features/maintenance/components/TPMFrozenExecutionNote';
+import { ExecutionAuditTrail } from './ExecutionAuditTrail';
 
 interface ExecutionDetailsModalProps {
   isOpen: boolean;
@@ -48,7 +48,6 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
       const data = await fetchRecordDetails(recordId);
       setRecord(data);
     } catch (error) {
-      logger.warn('Falha em detalhe de execucao TPM', error, 'ExecutionDetailsModal');
       toast.error('Erro ao carregar detalhes da execução');
       onClose();
     } finally {
@@ -108,7 +107,6 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
       });
       loadDetails();
     } catch (error) {
-      logger.warn('Falha em detalhe de execucao TPM', error, 'ExecutionDetailsModal');
       // Error handled by mutation
     }
   };
@@ -154,7 +152,6 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
       const content = await zip.generateAsync({ type: "blob" });
       saveAs(content, `tpm_execucao_${record.id.substring(0, 8)}.zip`);
     } catch (e) {
-      logger.warn('Falha em detalhe de execucao TPM', e, 'ExecutionDetailsModal');
       toast.error("Erro ao gerar ZIP");
     }
   };
@@ -198,7 +195,6 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
       doc.save(`OS_Tecnica_${record.id.substring(0, 8)}.pdf`);
       toast.success("PDF gerado com sucesso");
     } catch (e) {
-      logger.warn('Falha em detalhe de execucao TPM', e, 'ExecutionDetailsModal');
 
       toast.error("Erro ao gerar PDF profissional. Usando impressão padrão...");
       window.print();
