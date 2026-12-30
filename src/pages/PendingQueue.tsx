@@ -1,5 +1,4 @@
 import { useState, useMemo, useRef } from "react";
-import { useFuseSearch } from "@/hooks/useFuseSearch";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -26,7 +25,6 @@ import {
 import { useSchedulingData } from "@/hooks/useSchedulingData";
 import { DbJob, DbTechnique, DbMachine } from "@/hooks/useJobs";
 import { JobStatus } from "@/types/scheduling";
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 
 type SortField = 'orderNumber' | 'client' | 'scheduledDate' | 'priority' | 'quantity';
 type SortDirection = 'asc' | 'desc';
@@ -69,25 +67,20 @@ export default function PendingQueue() {
   // Filter pending jobs (queue, ready, scheduled, delayed, rework)
   const pendingStatuses: JobStatus[] = ['queue', 'ready', 'scheduled', 'delayed', 'rework'];
 
-  // Pre-filter by status first
-  const pendingJobs = useMemo(() => {
-    return jobs.filter(job => pendingStatuses.includes(job.status as JobStatus));
-  }, [jobs]);
-
-  // Apply Fuse.js fuzzy search
-  const fuseSearchedJobs = useFuseSearch(pendingJobs, searchTerm, {
-    keys: ['order_number', 'client', 'product'],
-    threshold: 0.3,
-  });
-
   const filteredJobs = useMemo(() => {
-    return fuseSearchedJobs
+    return jobs
+      .filter(job => pendingStatuses.includes(job.status as JobStatus))
       .filter(job => {
+        const matchesSearch = 
+          job.order_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          job.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          job.product.toLowerCase().includes(searchTerm.toLowerCase());
+        
         const matchesTechnique = selectedTechnique === "all" || job.technique_id === selectedTechnique;
         const matchesStatus = selectedStatus === "all" || job.status === selectedStatus;
         const matchesPriority = selectedPriority === "all" || job.priority === selectedPriority;
 
-        return matchesTechnique && matchesStatus && matchesPriority;
+        return matchesSearch && matchesTechnique && matchesStatus && matchesPriority;
       })
       .sort((a, b) => {
         let comparison = 0;
@@ -182,8 +175,6 @@ export default function PendingQueue() {
   return (
     <MainLayout>
       <div className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6">
-        <Breadcrumbs />
-        
         <JobDetailsModal 
           job={selectedJob} 
           open={isModalOpen} 
