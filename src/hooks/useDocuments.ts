@@ -1,23 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
-import { validateFileMagicBytes } from '@/lib/file-validation';
-import { DOCUMENT_MIME_TIPOS } from '@/lib/documentFileLimits';
-
-/**
- * A.1.44: extensao e content-type vinham do navegador, entao um .exe renomeado
- * para .pdf passava pela regra de nome e chegava ao balde. Confere os magic
- * bytes antes de subir; heic/heif ficam fora porque o `file-type` nao identifica
- * o container sem a caixa `ftyp`, e recusar foto de iPhone seria regressao.
- */
-const MAGIC_BYTES_OBRIGATORIO = DOCUMENT_MIME_TIPOS.filter((tipo) => !tipo.includes('hei'));
-
-async function recusaPorConteudo(file: File): Promise<string | null> {
-  const validacao = await validateFileMagicBytes(file, MAGIC_BYTES_OBRIGATORIO);
-  if (validacao.isValid) return null;
-  return `O conteudo do arquivo nao corresponde ao formato: ${validacao.error}`;
-}
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/use-toast';
 import { createAppError } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
@@ -55,6 +39,7 @@ export interface DocumentVersion {
 }
 
 export const useDocuments = (technicalSheetId?: string) => {
+  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   // Fetch documents
@@ -95,15 +80,11 @@ export const useDocuments = (technicalSheetId?: string) => {
       description?: string;
       technicalSheetId?: string;
     }) => {
-      const recusa = await recusaPorConteudo(file);
-      if (recusa) throw new Error(recusa);
-
       const { data: userData } = await supabase.auth.getUser();
 
-      // Upload file to storage. O nome do objeto e so uuid + extensao derivada
-      // do tipo ja validado (A.1.44): o nome do cliente nao vai para a chave.
-      const fileExt = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
-      const fileName = `${crypto.randomUUID()}.${fileExt}`;
+      // Upload file to storage
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
       const filePath = `documents/${fileName}`;
 
       // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
@@ -133,10 +114,14 @@ export const useDocuments = (technicalSheetId?: string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
-      toast('Documento enviado com sucesso!');
+      toast({ title: 'Documento enviado com sucesso!' });
     },
     onError: (error: Error) => {
-      toast.error('Erro ao enviar documento', { description: createAppError(error).message });
+      toast({
+        title: 'Erro ao enviar documento',
+        description: createAppError(error).message,
+        variant: 'destructive'
+      });
     },
   });
 
@@ -163,10 +148,10 @@ export const useDocuments = (technicalSheetId?: string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
-      toast('Documento aprovado!');
+      toast({ title: 'Documento aprovado!' });
     },
     onError: (error: Error) => {
-      toast.error('Erro ao aprovar documento', { description: createAppError(error).message });
+      toast({ title: 'Erro ao aprovar documento', description: createAppError(error).message, variant: 'destructive' });
     },
   });
 
@@ -191,10 +176,10 @@ export const useDocuments = (technicalSheetId?: string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
-      toast('Documento rejeitado');
+      toast({ title: 'Documento rejeitado' });
     },
     onError: (error: Error) => {
-      toast.error('Erro ao rejeitar documento', { description: createAppError(error).message });
+      toast({ title: 'Erro ao rejeitar documento', description: createAppError(error).message, variant: 'destructive' });
     },
   });
 
@@ -229,10 +214,10 @@ export const useDocuments = (technicalSheetId?: string) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
-      toast('Documento removido!');
+      toast({ title: 'Documento removido!' });
     },
     onError: (error: Error) => {
-      toast.error('Erro ao remover documento', { description: createAppError(error).message });
+      toast({ title: 'Erro ao remover documento', description: createAppError(error).message, variant: 'destructive' });
     },
   });
 
@@ -257,6 +242,7 @@ export const useDocuments = (technicalSheetId?: string) => {
  * novo, voltando para "pendente" de aprovacao.
  */
 export const useCreateDocumentVersion = () => {
+  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -269,9 +255,6 @@ export const useCreateDocumentVersion = () => {
       file: File;
       changeNotes?: string;
     }) => {
-      const recusa = await recusaPorConteudo(file);
-      if (recusa) throw new Error(recusa);
-
       const { data: userData } = await supabase.auth.getUser();
 
       // Get current document
@@ -298,9 +281,9 @@ export const useCreateDocumentVersion = () => {
 
       if (historyError) throw historyError;
 
-      // Upload new file (nome de objeto: uuid + extensao, A.1.44)
-      const fileExt = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
-      const fileName = `${crypto.randomUUID()}.${fileExt}`;
+      // Upload new file
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
       const filePath = `documents/${fileName}`;
 
       // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
@@ -330,10 +313,14 @@ export const useCreateDocumentVersion = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
       queryClient.invalidateQueries({ queryKey: ['document-versions'] });
-      toast('Nova versão criada!');
+      toast({ title: 'Nova versão criada!' });
     },
     onError: (error: Error) => {
-      toast.error('Erro ao criar versão', { description: createAppError(error).message });
+      toast({
+        title: 'Erro ao criar versão',
+        description: createAppError(error).message,
+        variant: 'destructive'
+      });
     },
   });
 };
