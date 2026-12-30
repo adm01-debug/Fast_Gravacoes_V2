@@ -16,6 +16,8 @@ export function useABCCosts() {
     jobs,
     techniques,
     isLoading,
+    error,
+    refetchAll,
   } = useABCData();
 
   // Mutations for cost calculations and updates
@@ -43,17 +45,20 @@ export function useABCCosts() {
     jobCosts,
     jobs,
     techniques,
-    
+
     // Loading states
     isLoading,
-    
+    // Etapa 166: erro de leitura visivel na tela, em vez de custo zerado silencioso
+    error,
+    refetchAll,
+
     // Calculations
     getJobCostSummary,
     getTechniqueCostSummary,
     totalBudget,
     totalAllocatedCost,
     averageUnitCost,
-    
+
     // Mutations
     calculateJobCost,
     calculateAllJobsCosts,
