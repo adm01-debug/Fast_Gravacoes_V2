@@ -1,9 +1,9 @@
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { z } from "npm:zod@4.6.7";
 
 export const webhookPayloadSchema = z.object({
   source: z.string().min(1, "Source is required"),
   event: z.string().min(1, "Event is required"),
-  data: z.record(z.any()).optional().default({}),
+  data: z.record(z.string(), z.any()).optional().default({}),
 });
 
 export type WebhookPayload = z.infer<typeof webhookPayloadSchema>;
@@ -22,6 +22,7 @@ export const stripeDataSchema = z.object({
 export const mlPredictionPayloadSchema = z.object({
   action: z.enum(["batch_analyze", "single_machine"]).default("batch_analyze"),
   machine_id: z.string().uuid().optional(),
+  machine_ids: z.array(z.string().uuid()).max(10).optional(),
 });
 
 export type MLPredictionPayload = z.infer<typeof mlPredictionPayloadSchema>;
@@ -35,4 +36,88 @@ export const approvePasswordResetSchema = z.object({
 
 export type ApprovePasswordResetPayload = z.infer<typeof approvePasswordResetSchema>;
 
+export const lockoutRequestSchema = z.object({
+  email: z.string().email("E-mail inválido"),
+  // `record_failure` saiu na etapa 058: era o navegador contando a falha de
+  // senha sem provar que tentou, e qualquer um podia travar a conta alheia.
+  // Quem conta agora e o gancho de autenticacao do Supabase
+  // (`record_server_failure`), que so roda no servidor.
+  action: z.enum(["check", "record_success", "record_server_failure"]),
+  // A senha so e exigida em `record_server_failure`, onde a funcao confere no
+  // Supabase Auth que ela realmente esta errada antes de contar a tentativa.
+  password: z.string().max(1024).optional(),
+});
 
+export type LockoutRequestPayload = z.infer<typeof lockoutRequestSchema>;
+
+export const validateIPRequestSchema = z.object({
+  user_id: z.string().uuid().optional(),
+  user_email: z.string().email("E-mail inválido"),
+  user_agent: z.string().optional(),
+  action: z.enum([
+    "login_attempt",
+    "login_success",
+    "login_failed",
+    "mfa_required",
+    "mfa_failed",
+    "mfa_success",
+  ]),
+  failure_reason: z.string().optional(),
+});
+
+export type ValidateIPRequestPayload = z.infer<typeof validateIPRequestSchema>;
+
+// Payload de Database Webhook do Supabase (INSERT em tabela-monitorada).
+// `record` é o objeto da linha; campos conhecidos são tipados, o restante
+// passa pelo passthrough.
+export const tpmAlertWebhookSchema = z.object({
+  event_type: z.string().optional(),
+  schema: z.string().optional(),
+  table: z.string().optional(),
+  // Colunas nullable do Postgres serializam como null no record — nullable()
+  // é necessário além de optional() ou o payload falha com 400.
+  record: z.object({
+    machine_id: z.string().optional().nullable(),
+    alert_type: z.string().optional().nullable(),
+    message: z.string().optional().nullable(),
+    severity: z.string().optional().nullable(),
+    created_at: z.string().optional().nullable(),
+  }).passthrough().optional().nullable(),
+  old_record: z.record(z.string(), z.unknown()).optional().nullable(),
+});
+
+export type TpmAlertWebhookPayload = z.infer<typeof tpmAlertWebhookSchema>;
+
+export const tpmExecutionAlertWebhookSchema = z.object({
+  event_type: z.string().optional(),
+  schema: z.string().optional(),
+  table: z.string().optional(),
+  record: z.object({
+    execution_id: z.string().optional().nullable(),
+    parameter_name: z.string().optional().nullable(),
+    actual_value: z.string().optional().nullable(),
+    expected_range: z.string().optional().nullable(),
+    description: z.string().optional().nullable(),
+    severity: z.string().optional().nullable(),
+    created_at: z.string().optional().nullable(),
+    evidence_urls: z.array(z.string()).optional().nullable(),
+  }).passthrough().optional().nullable(),
+  old_record: z.record(z.string(), z.unknown()).optional().nullable(),
+});
+
+export type TpmExecutionAlertWebhookPayload = z.infer<typeof tpmExecutionAlertWebhookSchema>;
+
+/**
+ * Etapa 065 — corpo aceito por `update-operator`. A funcao lia o corpo cru, com
+ * a unica checagem `if (!operator_id)`: um id que nao fosse uuid chegava ao
+ * `.eq('id', ...)` e um nome sem limite entrava no perfil. Os tetos de tamanho
+ * acompanham o que a tela de edicao oferece (`EditOperatorModal`), nao o tipo
+ * `text` da coluna.
+ */
+export const updateOperatorSchema = z.object({
+  operator_id: z.string().uuid('ID do operador inválido'),
+  full_name: z.string().trim().min(1, 'Nome é obrigatório').max(120, 'Nome muito longo'),
+  phone: z.string().trim().max(30, 'Telefone muito longo').optional().nullable(),
+});
+
+export type UpdateOperatorPayload = z.infer<typeof updateOperatorSchema>;
