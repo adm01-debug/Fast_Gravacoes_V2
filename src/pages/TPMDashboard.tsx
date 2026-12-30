@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, BrainCircuit, Activity } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -27,7 +28,7 @@ import { TPMReports } from '@/features/maintenance/components/TPMReports';
 import { TPMExecutionHistory } from '@/features/maintenance/components/TPMExecutionHistory';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
@@ -40,8 +41,6 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useModalParam } from '@/hooks/use-modal-param';
 
 export default function TPMDashboard() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('calendar', ['calendar', 'autonomous', 'predictive', 'reliability', 'list', 'history']);
   usePageTitle("FAST GRAVAÇÕES | TPM - Manutenção");
   const navigate = useNavigate();
   const { user, profile } = useAuth();
@@ -110,6 +109,11 @@ export default function TPMDashboard() {
   // A.4.93/A.4.94: execucao reaberta de uma correcao — reenviada por cima do
   // mesmo registro em vez de abrir uma execucao nova.
   const [reopenedRecord, setReopenedRecord] = useState<{ id: string; checklist_snapshot?: ChecklistSnapshot | null; technical_sheet_id?: string | null } | null>(null);
+  // A.4.83: maquina escolhida na aba preditiva; cai na primeira da planta
+  // enquanto o operador nao trocar (mantendo o comportamento anterior).
+  const [maquinaPreditivaEscolhida, setMaquinaPreditivaEscolhida] = useState<string | null>(null);
+  const maquinaPreditivaId = maquinaPreditivaEscolhida ?? machines[0]?.id ?? null;
+  const setMaquinaPreditivaId = setMaquinaPreditivaEscolhida;
 
   // Deep-link `?modal=execucao&execucao=<registro>`: sem este efeito o modal
   // abria vazio, porque schedule/record vivem no estado do painel.
@@ -232,21 +236,33 @@ export default function TPMDashboard() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
-        <PageHeader
-          showBreadcrumbs={false}
-          title="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO"
-          description="QUALIDADE + VELOCIDADE"
-          actions={
-            <>
-              <FavoriteButton path="/tpm" name="TPM" />
-              <VoiceButton />
-              <FavoritesDropdown onNavigate={(url) => navigate(url)} />
-              <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
-                <Command className="h-3 w-3" />K para buscar
-              </Badge>
+        <Breadcrumbs />
+
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in">
+          <div>
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl text-title font-black tracking-tighter uppercase">
+                <span className="gradient-text motion-safe:animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
+              </h1>
+              <FavoriteButton
+                path="/tpm"
+                name="TPM"
+              />
+            </div>
+            <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
+              QUALIDADE + VELOCIDADE
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <VoiceButton />
+            <FavoritesDropdown onNavigate={(url) => navigate(url)} />
+            <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
+              <Command className="h-3 w-3" />K para buscar
+            </Badge>
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300" aria-label="Configurações">
+                <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300">
                   <Settings className="h-4 w-4" />
                 </Button>
               </SheetTrigger>
@@ -269,9 +285,8 @@ export default function TPMDashboard() {
               onSubmit={(data) => createSchedule.mutate(data)}
               isSubmitting={createSchedule.isPending}
             />
-            </>
-          }
-        />
+          </div>
+        </div>
 
         {/* KPI Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -349,7 +364,7 @@ export default function TPMDashboard() {
         {/* MTBF/MTTR Widget */}
 
         {/* Main Content */}
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="calendar" className="space-y-6">
           <TabsList className="glass-card p-1 flex-wrap h-auto">
             <TabsTrigger value="calendar" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               Calendário
@@ -419,6 +434,7 @@ export default function TPMDashboard() {
           </TabsContent>
 
           <TabsContent value="predictive" className="space-y-6 animate-fade-in">
+<<<<<<< HEAD
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-lg font-semibold">Saúde preditiva</h2>
@@ -434,10 +450,31 @@ export default function TPMDashboard() {
                   {machines.map((machine) => (
                     <SelectItem key={machine.id} value={machine.id}>
                       {machine.code ? `${machine.code} — ` : ''}{machine.name}
+=======
+            {/* A.4.83: a aba mostrava sempre `machines[0]`; sem seletor, a
+                saude, o monitoramento e o sensor das outras maquinas eram
+                inacessiveis. A escolha vale para os tres cartoes. */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+              <Label htmlFor="tpm-maquina-preditiva" className="text-sm font-medium">
+                Máquina
+              </Label>
+              <Select
+                value={maquinaPreditivaId ?? ''}
+                onValueChange={setMaquinaPreditivaId}
+              >
+                <SelectTrigger id="tpm-maquina-preditiva" className="w-full sm:w-72">
+                  <SelectValue placeholder="Selecione a máquina" />
+                </SelectTrigger>
+                <SelectContent>
+                  {machines.map((maquina) => (
+                    <SelectItem key={maquina.id} value={maquina.id}>
+                      {maquina.name}
+>>>>>>> 0e5b6c8bab (fix(tpm): aba preditiva ganha seletor de maquina e deixa de fixar machines[0] (A.4.83))
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+<<<<<<< HEAD
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
               <div className="lg:col-span-1 space-y-6">
@@ -455,7 +492,25 @@ export default function TPMDashboard() {
               <div className="lg:col-span-3">
                 {maquinaSelecionada && <VirtualSensorPanel machineId={maquinaSelecionada} />}
               </div>
+=======
+>>>>>>> 0e5b6c8bab (fix(tpm): aba preditiva ganha seletor de maquina e deixa de fixar machines[0] (A.4.83))
             </div>
+            {!maquinaPreditivaId ? (
+              <EmptyState
+                title="Nenhuma máquina para analisar"
+                description="O monitoramento preditivo usa a leitura de sensores e o histórico de cada máquina. Cadastre uma máquina ativa para ver a saúde prevista, as leituras e as anomalias."
+              />
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <div className="lg:col-span-1 space-y-6">
+                  <PredictiveHealthCard machineId={maquinaPreditivaId} />
+                  <MonitoramentoAtivoCard machineId={maquinaPreditivaId} />
+                </div>
+                <div className="lg:col-span-3">
+                  <VirtualSensorPanel machineId={maquinaPreditivaId} />
+                </div>
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="list" className="animate-fade-in">
