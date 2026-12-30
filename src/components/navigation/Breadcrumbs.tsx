@@ -95,7 +95,7 @@ const routeLabels: Record<string, string> = {
   'operator-productivity': 'Produtividade do Operador',
   'packaging': 'Embalagem',
   'report-builder': 'Construtor de Relatórios',
-  'simulation': 'Simulador de Stress e Webhooks',
+  'simulation': 'Simulação',
   'status': 'Status do Sistema'
 };
 
