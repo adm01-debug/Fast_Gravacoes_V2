@@ -21,19 +21,22 @@ export function QuickActions() {
         {actions.map((action, index) => {
           const Icon = action.icon;
           return (
-            <Link key={action.href} to={action.href}>
-              <Button
-                variant="outline"
-                className={cn(
-                  "w-full h-auto py-4 flex-col gap-2 border-border/30 transition-all group press-scale",
-                  "hover:border-primary/50 hover:-translate-y-1 hover:shadow-lg",
-                  action.primary && "gradient-primary border-0 text-primary-foreground hover:opacity-90 animate-glow-pulse"
-                )}
-              >
+            // Etapa 274 (UI-24): asChild evita <a><button> aninhado.
+            <Button
+              key={action.href}
+              asChild
+              variant="outline"
+              className={cn(
+                "w-full h-auto py-4 flex-col gap-2 border-border/30 transition-all group press-scale",
+                "hover:border-primary/50 hover:-translate-y-1 hover:shadow-lg",
+                action.primary && "gradient-primary border-0 text-primary-foreground hover:opacity-90 animate-glow-pulse"
+              )}
+            >
+              <Link to={action.href}>
                 <Icon className="w-5 h-5 transition-transform group-hover:scale-110" />
                 <span className="text-xs font-medium">{action.label}</span>
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           );
         })}
       </CardContent>
