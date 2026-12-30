@@ -272,7 +272,7 @@ export async function registerBackgroundSync(): Promise<boolean> {
         await (registration as ServiceWorkerRegistration & { sync: { register: (tag: string) => Promise<void> } }).sync.register('sync-pending-actions');
         return true;
       }
-    } catch {
+    } catch (error) {
       return false;
     }
   }
