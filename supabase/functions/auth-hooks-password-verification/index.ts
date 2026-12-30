@@ -17,10 +17,12 @@ import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 
 import { getOrCreateRequestId } from '../_shared/logger.ts';
 import { lerHeadersAssinatura, verificarAssinaturaAuthHook } from '../_shared/authHookSignature.ts';
-import {
-  type AuthHookPasswordVerificationPayload,
-  authHookPasswordVerificationSchema,
-} from '../_shared/validation.ts';
+
+interface PasswordVerificationPayload {
+  user_id?: string;
+  email?: string;
+  phone?: string;
+}
 
 function ipDoHook(req: Request, payloadIp?: string | null): string | null {
   // O Supabase envia o IP real do usuário dentro do payload do hook; o
@@ -59,21 +61,10 @@ serve(async (req) => {
     return new Response('Unauthorized', { status: 401 });
   }
 
-  // O contrato de resposta deste endpoint e do Supabase (200 `{}` libera, 4xx
-  // texto puro recusa), por isso ele nao usa `parseOrError` — so o schema. Antes
-  // nao havia schema nenhum: `bruto.user ?? bruto` aceitava ate escalar
-  // (`"x"`, `42`), `payload.email` saia undefined e o login era LIBERADO com
-  // 200 sem nenhum gate consultado. Agora corpo fora do formato e recusado.
-  let payload: AuthHookPasswordVerificationPayload;
+  let payload: PasswordVerificationPayload;
   try {
     const bruto = JSON.parse(corpo);
-    const alvo = (bruto as { user?: unknown })?.user ?? bruto;
-    const validado = authHookPasswordVerificationSchema.safeParse(alvo);
-    if (!validado.success) {
-      console.error(`[${requestId}] auth-hook: payload fora do contrato`);
-      return new Response('Bad Request', { status: 400 });
-    }
-    payload = validado.data;
+    payload = bruto.user ?? bruto;
   } catch {
     console.error(`[${requestId}] auth-hook: corpo inválido`);
     return new Response('Bad Request', { status: 400 });
