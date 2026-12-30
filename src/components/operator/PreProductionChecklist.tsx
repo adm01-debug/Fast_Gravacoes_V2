@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
@@ -14,16 +14,6 @@ interface PreProductionChecklistProps {
   jobId: string;
   onComplete?: () => void;
   onSkip?: () => void;
-}
-
-interface ChecklistRow {
-  id: string;
-  completed_at: string | null;
-  material_verified: boolean;
-  color_verified: boolean;
-  machine_clean: boolean;
-  tools_ready: boolean;
-  notes: string | null;
 }
 
 interface ChecklistState {
@@ -51,87 +41,66 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
     notes: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  // Rascunho ja gravado desta OS (F057): concluir tem de atualizar a mesma
-  // linha, nunca criar uma segunda.
-  const [savedRow, setSavedRow] = useState<ChecklistRow | null>(null);
+  const [existingChecklist, setExistingChecklist] = useState<boolean>(false);
+  // Rascunho gravado (completed_at nulo) nao libera producao: so conta como
+  // concluido o checklist com os quatro itens marcados.
+  const [checklistComplete, setChecklistComplete] = useState<boolean>(false);
 
+  // Check if checklist already exists
   useEffect(() => {
-    let cancelado = false;
     async function check() {
-      setIsLoading(true);
       const { data } = await supabase
         .from('pre_production_checklists')
         .select('id, completed_at, material_verified, color_verified, machine_clean, tools_ready, notes')
         .eq('job_id', jobId)
-        .order('created_at', { ascending: false })
-        .limit(1)
         .maybeSingle();
-      if (cancelado) return;
       if (data) {
-        setSavedRow(data as ChecklistRow);
-        // Rascunho interrompido volta com o que ja estava marcado.
+        setExistingChecklist(true);
+        setChecklistComplete(Boolean(data.completed_at));
+        // A.2.15: o rascunho gravado voltava sem os itens marcados -- o operador
+        // reabria a OS e perdia de vista o que ja tinha verificado.
         setState({
-          material_verified: data.material_verified,
-          color_verified: data.color_verified,
-          machine_clean: data.machine_clean,
-          tools_ready: data.tools_ready,
+          material_verified: Boolean(data.material_verified),
+          color_verified: Boolean(data.color_verified),
+          machine_clean: Boolean(data.machine_clean),
+          tools_ready: Boolean(data.tools_ready),
           notes: data.notes ?? '',
         });
       }
-      setIsLoading(false);
     }
     check();
-    return () => {
-      cancelado = true;
-    };
   }, [jobId]);
 
   const allChecked = checklistItems.every(item => state[item.key]);
-  const isConcluido = !!savedRow?.completed_at;
 
-  async function persist(concluir: boolean) {
-    if (!user) return null;
-    const payload = {
-      job_id: jobId,
-      checked_by: user.id,
-      checked_by_name: profile?.full_name || 'Operador',
-      ...state,
-      completed_at: concluir ? new Date().toISOString() : null,
-    };
-    const query = savedRow
-      ? supabase.from('pre_production_checklists').update(payload).eq('id', savedRow.id)
-      : supabase.from('pre_production_checklists').insert(payload);
-    const { data, error } = await query
-      .select('id, completed_at, material_verified, color_verified, machine_clean, tools_ready, notes')
-      .single();
-    if (error) throw error;
-    setSavedRow(data as ChecklistRow);
-    return data as ChecklistRow;
-  }
-
-  // F057 -- "Salvar Parcial" gravava a linha e chamava onComplete do mesmo
-  // jeito que "Confirmar Checklist", entao o modal liberava a OS para producao
-  // com os quatro itens desmarcados. Agora so a conclusao com tudo marcado
-  // chama onComplete; o rascunho apenas guarda o progresso.
   const handleSubmit = async () => {
     if (!user) return;
-    if (!allChecked) {
-      setIsSubmitting(true);
-      try {
-        await persist(false);
-        toast.success('Progresso salvo. A OS segue aguardando o checklist completo.');
-      } catch {
-        toast.error('Erro ao salvar o progresso do checklist');
-      } finally {
-        setIsSubmitting(false);
-      }
-      return;
-    }
     setIsSubmitting(true);
     try {
-      await persist(true);
-      toast.success('Checklist concluído!');
+      // upsert por job_id: um rascunho ja gravado precisa ser concluido na
+      // mesma linha (a tabela tem job_id como chave/unique), senao o segundo
+      // "Confirmar Checklist" falharia por duplicidade.
+      const { error } = await supabase
+        .from('pre_production_checklists')
+        .upsert(
+          {
+            job_id: jobId,
+            checked_by: user.id,
+            checked_by_name: profile?.full_name || 'Operador',
+            ...state,
+            completed_at: allChecked ? new Date().toISOString() : null,
+          },
+          { onConflict: 'job_id' }
+        );
+      if (error) throw error;
+      // Etapa 057: "Salvar Parcial" gravava rascunho e chamava onComplete de
+      // qualquer jeito -- o modal entao liberava a OS para producao sem os
+      // quatro itens verificados, anulando o checklist obrigatorio.
+      if (!allChecked) {
+        toast.success('Rascunho salvo. Marque os itens para liberar a producao.');
+        return;
+      }
+      toast.success('Checklist concluido. Producao liberada.');
       onComplete?.();
     } catch {
       toast.error('Erro ao salvar checklist');
@@ -140,18 +109,15 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
     }
   };
 
-  if (isLoading) {
-    return <div className="h-10 animate-pulse rounded-lg bg-muted" aria-hidden="true" />;
-  }
-
-  if (isConcluido) {
+  if (existingChecklist && checklistComplete) {
     return (
       <div className="flex items-center gap-2 p-3 rounded-lg bg-success/10 border border-success/30">
         <CheckCircle2 className="h-4 w-4 text-success" />
-        <span className="text-sm text-success">Checklist pré-produção concluído</span>
+        <span className="text-sm text-success">Checklist pre-producao concluido</span>
       </div>
     );
   }
+
 
   return (
     <Card className="border-primary/30 bg-primary/5">
@@ -159,12 +125,7 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
         <CardTitle className="text-base flex items-center gap-2">
           <ClipboardCheck className="h-5 w-5 text-primary" />
           Checklist Pré-Produção
-          {!allChecked && savedRow && (
-            <Badge variant="outline" className="text-xs border-primary/40 text-primary ml-auto">
-              Rascunho salvo
-            </Badge>
-          )}
-          {!allChecked && !savedRow && (
+          {!allChecked && (
             <Badge variant="outline" className="text-xs border-warning/50 text-warning ml-auto">
               <AlertTriangle className="h-3 w-3 mr-1" />
               Pendente
@@ -214,14 +175,17 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
         />
 
         <div className="flex gap-2">
-          <Button
+          <LoadingButton
             onClick={handleSubmit}
-            disabled={isSubmitting}
+            isLoading={isSubmitting}
+            aria-busy={isSubmitting || undefined}
             className="flex-1 gradient-primary"
           >
             <ClipboardCheck className="h-4 w-4 mr-2" />
-            {allChecked ? 'Confirmar Checklist e iniciar produção' : 'Salvar Parcial'}
-          </Button>
+            {/* A.2.15: o rotulo dizia 'Salvar Parcial' mas o rascunho nao libera
+                a OS - o botao agora deixa claro que e so guardar o progresso. */}
+            {allChecked ? 'Confirmar Checklist' : 'Salvar Rascunho'}
+          </LoadingButton>
           {onSkip && (
             <Button variant="ghost" onClick={onSkip} className="text-muted-foreground">
               Pular
