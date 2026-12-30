@@ -5,7 +5,6 @@ import { useEffect, useRef, useCallback } from 'react';
 import { startOfDay, endOfDay } from 'date-fns';
 import { logger } from '@/lib/logger';
 import { usePushNotifications, useNotificationSounds } from '@/features/notifications';
-import { isRealtimeAlertEnabled } from '@/features/notifications/lib/notificationPreferencesStore';
 import { toast } from 'sonner';
 import { createAppError } from '@/lib/errorHandling';
 
@@ -20,9 +19,9 @@ export function useOEEAlerts() {
   const { playBottleneckAlert } = useNotificationSounds();
 
   const checkMetric = useCallback(async (machine: MachineOEE, name: string, value: number, warningThreshold: number, criticalThreshold?: number) => {
-    // Etapa 198 — a preferência vem da fonte única; antes o hook lia uma chave
-    // de localStorage em formato paralelo, que a tela nunca gravava.
-    if (!isRealtimeAlertEnabled('oeeAlerts')) return;
+    const prefs = localStorage.getItem('notification-preferences');
+    const oeeAlertsEnabled = prefs ? JSON.parse(prefs).oeeAlerts !== false : true;
+    if (!oeeAlertsEnabled) return;
     // Logic to prevent alert spam: only alert once every 4 hours per metric/machine
     const now = Date.now();
     const throttleMs = 4 * 60 * 60 * 1000;
@@ -68,7 +67,7 @@ export function useOEEAlerts() {
         });
 
         // Persist in DB
-        const { error: notifyError } = await supabase.rpc('check_and_notify_kpi_alert', {
+        await supabase.rpc('check_and_notify_kpi_alert', {
           p_machine_id: machine.machineId,
           p_metric_name: name,
           p_metric_value: value,
@@ -76,13 +75,7 @@ export function useOEEAlerts() {
           p_severity: severity
         });
 
-        // A.2.42: o cooldown era gravado mesmo com a RPC falhando — o alerta sumia
-        // do banco e do sino pelos 15 min seguintes. So descansa se persistiu.
-        if (notifyError) {
-          logger.error(`KPI alert nao persistido para ${machine.machineName}`, createAppError(notifyError, { context: CONTEXT }), CONTEXT);
-        } else {
-          lastAlertsRef.current[alertKey] = now;
-        }
+        lastAlertsRef.current[alertKey] = now;
         logger.info(`Alert triggered for ${machine.machineName}: ${name} is ${value}%`, { machine: machine.machineName, metric: name, value }, CONTEXT);
       } catch (err) {
         const appError = createAppError(err, { context: CONTEXT, machine: machine.machineName, metric: name });

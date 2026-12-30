@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { createInboundThrottle, guardPublicRequest } from "../_shared/publicRateGuard.ts";
@@ -11,13 +11,13 @@ import {
   resumeStartFromDetails
 } from "./pagination.ts";
 
+// OAuth credentials from environment (initial values)
+
 // Teto por IP da function (ver guardPublicRequest no handler). O contador em
 // memória vive no isolate e é a barreira que impede que um flood anônimo
 // vire volume de escrita em rate_limit_logs.
 const RATE_PER_IP_MAX = 120;
 const inboundThrottle = createInboundThrottle();
-
-// OAuth credentials from environment (initial values)
 
 const BITRIX24_WEBHOOK_URL = Deno.env.get('BITRIX24_WEBHOOK_URL');
 const BITRIX24_CLIENT_ID = Deno.env.get('BITRIX24_CLIENT_ID');
@@ -1396,19 +1396,9 @@ serve(async (req) => {
         break;
       }
 
-      case 'clear-tokens': {
+      case 'clear-tokens':
         // Clear all stored tokens (for troubleshooting)
-        const { error: clearError } = await supabase
-          .from('bitrix24_oauth_tokens')
-          .delete()
-          .neq('id', '00000000-0000-0000-0000-000000000000');
-        if (clearError) {
-          // Sem isto a resposta dizia "removidos" mesmo com o delete falhando
-          // e os tokens continuavam validos (N46).
-          console.error('Error clearing OAuth tokens:', clearError);
-          result = { error: 'Falha ao remover tokens OAuth' };
-          break;
-        }
+        await supabase.from('bitrix24_oauth_tokens').delete().neq('id', '00000000-0000-0000-0000-000000000000');
         needsReauthorization = true;
         reauthorizationReason = 'Tokens limpos manualmente';
         result = {
@@ -1416,7 +1406,6 @@ serve(async (req) => {
           message: 'Tokens OAuth removidos. Reautorização necessária.'
         };
         break;
-      }
 
       default:
         result = { 
