@@ -1,9 +1,10 @@
 import { useState, useCallback } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
 import { jobSchema } from '../types/job.schema';
 import { PAGINATION } from '@/constants';
+import { AUTO_REFRESH_INTERVAL_MS, calculateRange, intervaloAuto } from '@/lib/queryConfig';
 import type { JobListRow } from '../services/jobsService';
 
 // O corte vai para `filteredJobs`, que e' o que as telas renderizam: precisa
@@ -44,6 +45,80 @@ const DEFAULT_OPTIONS: PaginationOptions = {
   filters: {},
 };
 
+interface Filtravel<Q> {
+  or(filtro: string): Q;
+  in(coluna: JobKey, valores: string[]): Q;
+  eq(coluna: JobKey, valor: string): Q;
+}
+
+/** Busca e filtros da fila: a tabela e os cartões contam o mesmo recorte. */
+function aplicarBuscaEFiltros<Q extends Filtravel<Q>>(
+  inicial: Q,
+  search: string,
+  filters: PaginationOptions['filters'],
+): Q {
+  let query = inicial;
+  // Apply search — quote values containing PostgREST structural chars (, ( ) ")
+  // so that e.g. "ACME, Inc" is treated as a literal value, not a filter separator.
+  const term = search.trim();
+  if (term) {
+    const ilikePat = `%${term}%`;
+    const needsQuote = /[,"().:]/.test(term);
+    const v = needsQuote ? `"${ilikePat.replace(/"/g, '""')}"` : ilikePat;
+    query = query.or(`client.ilike.${v},product.ilike.${v},order_number.ilike.${v}`);
+  }
+
+  // Apply filters
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value && value.length > 0) {
+      if (Array.isArray(value)) {
+        query = query.in(key as JobKey, value);
+      } else {
+        query = query.eq(key as JobKey, value);
+      }
+    }
+  });
+  return query;
+}
+
+/**
+ * Cartões de resumo da fila contados no banco (só o número, sem linhas). A lista
+ * carregada tem teto e usa outra busca, então divergia da tabela.
+ */
+export function useQueueCounts(search: string, filters: PaginationOptions['filters']) {
+  return useQuery({
+    // Prefixo 'paginated-jobs': o que invalida a tabela invalida os cartões.
+    queryKey: ['paginated-jobs', 'contagens', search, filters],
+    queryFn: async () => {
+      const base = () =>
+        aplicarBuscaEFiltros(
+          supabase.from('jobs').select('id', { count: 'exact', head: true }),
+          search,
+          filters,
+        );
+      // Mesmo corte de `isJobStuck`: pronto e sem atualização há mais de 4h.
+      const limiteParado = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString();
+      const [total, urgent, delayed, stuck] = await Promise.all([
+        base(),
+        base().eq('priority', 'urgent'),
+        base().eq('status', 'delayed'),
+        base().eq('status', 'ready').lt('updated_at', limiteParado),
+      ]);
+      const erro = total.error ?? urgent.error ?? delayed.error ?? stuck.error;
+      if (erro) throw erro;
+      return {
+        total: total.count ?? 0,
+        urgent: urgent.count ?? 0,
+        delayed: delayed.count ?? 0,
+        stuck: stuck.count ?? 0,
+      };
+    },
+    // Ao trocar filtro, segura a contagem anterior em vez de piscar o número local.
+    placeholderData: keepPreviousData,
+    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
+  });
+}
+
 export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
   const [options, setOptions] = useState<PaginationOptions>({
     ...DEFAULT_OPTIONS,
@@ -54,45 +129,36 @@ export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
     queryKey: ['paginated-jobs', options],
     queryFn: async () => {
       const { page, pageSize, sortBy, sortOrder, search, filters } = options;
-      const from = (page - 1) * pageSize;
-      const to = from + pageSize - 1;
+      // A.2.60: a conta do range saiu daqui e vive em calculateRange, que limita
+      // pagina invalida e tamanho acima do teto antes de virar offset no PostgREST.
+      const { from, to } = calculateRange(page, pageSize);
 
       let query = supabase
         .from('jobs')
         .select('*, machines(name, code)', { count: 'exact' });
 
-      // Apply search — quote values containing PostgREST structural chars (, ( ) ")
-      // so that e.g. "ACME, Inc" is treated as a literal value, not a filter separator.
-      const term = search.trim();
-      if (term) {
-        const ilikePat = `%${term}%`;
-        const needsQuote = /[,"().:]/.test(term);
-        const v = needsQuote ? `"${ilikePat.replace(/"/g, '""')}"` : ilikePat;
-        query = query.or(`client.ilike.${v},product.ilike.${v},order_number.ilike.${v}`);
+      query = aplicarBuscaEFiltros(query, search, filters);
+
+      // Apply sorting and pagination. Prioridade e' texto (urgent/high/medium/
+      // low): a ordem alfabetica nao e' a do negocio, entao ordena pela coluna
+      // calculada `priority_rank` (0 = urgente) e desempata pela mais antiga.
+      if (sortBy === 'priority') {
+        query = query
+          .order('priority_rank' as JobKey, { ascending: sortOrder === 'asc' })
+          .order('created_at', { ascending: true });
+      } else {
+        query = query.order(sortBy as JobKey, { ascending: sortOrder === 'asc' });
       }
-
-      // Apply filters
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value && value.length > 0) {
-          if (Array.isArray(value)) {
-            query = query.in(key as JobKey, value);
-          } else {
-            query = query.eq(key as JobKey, value);
-          }
-        }
-      });
-
-      // Apply sorting and pagination
-      query = query
-        .order(sortBy as JobKey, { ascending: sortOrder === 'asc' })
-        .range(from, to);
+      query = query.range(from, to);
 
       const { data: jobs, error, count } = await query;
 
       if (error) throw error;
 
-      // Runtime validation
-      const validatedJobs = (jobs || []).map(job => {
+      // Runtime validation. `priority_rank` e' coluna gerada so para ordenar:
+      // sai da linha para nao voltar num insert/update (o banco recusa valor
+      // explicito em coluna GENERATED), por exemplo ao duplicar a OS.
+      const validatedJobs = (jobs || []).map(({ priority_rank: _rank, ...job }: Record<string, unknown>) => {
         const result = jobSchema.safeParse(job);
         if (!result.success) {
           import('@/lib/logger').then(({ logger }) => {
@@ -116,6 +182,9 @@ export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
         hasPreviousPage: page > 1,
       };
     },
+    // A fila de OS e' tela de operacao: declara a propria cadencia agora que o
+    // QueryClient nao poe mais todas as consultas do app em poll.
+    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 
   const goToPage = useCallback((page: number) => {

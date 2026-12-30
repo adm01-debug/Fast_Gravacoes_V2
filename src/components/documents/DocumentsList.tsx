@@ -24,6 +24,7 @@ import {
   Download,
   Trash2,
   RefreshCw,
+  FileUp,
   ThumbsUp,
   ThumbsDown
 } from 'lucide-react';
@@ -32,6 +33,7 @@ import { ptBR } from 'date-fns/locale';
 import { TechnicalDocument, useDocuments } from '@/hooks/useDocuments';
 import { DocumentUploadModal } from './DocumentUploadModal';
 import { DocumentViewer } from './DocumentViewer';
+import { DocumentVersionModal } from './DocumentVersionModal';
 
 interface DocumentsListProps {
   technicalSheetId?: string;
@@ -43,6 +45,8 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
   const [statusFilter, setStatusFilter] = useUrlState('status', 'all');
   const [showUpload, setShowUpload] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState<TechnicalDocument | null>(null);
+  // A.12.5 — troca de versao do documento: antes so existia a mutation, sem botao.
+  const [versionando, setVersionando] = useState<TechnicalDocument | null>(null);
 
   const { documents, isLoading, error, refetch, deleteDocument, approveDocument, rejectDocument } = useDocuments(technicalSheetId);
   // A.12.2 / A.12.8 — o hook expunha approveDocument e rejectDocument sem
@@ -96,7 +100,7 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
     return (
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h4 className="font-medium text-sm">Documentos Anexos</h4>
+          <h3 className="font-medium text-sm">Documentos Anexos</h3>
           <RoleGate roles={['coordinator']}>
             <Button size="sm" variant="outline" onClick={() => setShowUpload(true)}>
               <Upload className="h-4 w-4 mr-1" />
@@ -152,6 +156,11 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
           open={!!selectedDocument}
           onOpenChange={(open) => !open && setSelectedDocument(null)}
         />
+        <DocumentVersionModal
+          document={versionando}
+          open={!!versionando}
+          onOpenChange={(open) => !open && setVersionando(null)}
+        />
       </div>
     );
   }
@@ -185,7 +194,7 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[150px]">
+            <SelectTrigger aria-label="Filtrar documentos por status" className="w-[150px]">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
@@ -268,15 +277,28 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label={`Visualizar ${doc.file_name}`}
+                      title="Visualizar"
                       onClick={() => setSelectedDocument(doc)}
                     >
                       <Eye className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" asChild>
+                    <Button variant="ghost" size="icon" aria-label={`Baixar ${doc.file_name}`} title="Baixar" asChild>
                       <StoredEvidenceLink stored={doc.file_url} bucket="technical-documents" download={doc.file_name}>
                         <Download className="h-4 w-4" />
                       </StoredEvidenceLink>
                     </Button>
+                    <RoleGate roles={['coordinator']}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Enviar nova versão do documento ${doc.title}`}
+                        title="Nova versão"
+                        onClick={() => setVersionando(doc)}
+                      >
+                        <FileUp className="h-4 w-4" />
+                      </Button>
+                    </RoleGate>
                     {doc.status !== 'approved' && (
                       <RoleGate roles={['coordinator']}>
                         <Button
@@ -331,6 +353,11 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
         document={selectedDocument}
         open={!!selectedDocument}
         onOpenChange={(open) => !open && setSelectedDocument(null)}
+      />
+      <DocumentVersionModal
+        document={versionando}
+        open={!!versionando}
+        onOpenChange={(open) => !open && setVersionando(null)}
       />
 
       <Dialog open={!!rejecting} onOpenChange={(open) => { if (!open) { setRejecting(null); setRejectReason(''); } }}>
