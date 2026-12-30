@@ -21,16 +21,6 @@ import { TPMNotificationQueue } from './TPMNotificationQueue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
-interface ValidationRecipient {
-  user_id: string;
-  whatsapp_number?: string | null;
-}
-interface ValidationData {
-  machine: { code: string; name: string };
-  recipients: ValidationRecipient[];
-}
-type TestChannel = 'email' | 'whatsapp' | 'push';
-
 export function TPMNotificationSettings() {
   const { permission, isSupported, requestPermission, sendTestNotification } = useTPMNotifications();
   const { settings, isLoading, updateSettings } = useNotificationSettings();
@@ -39,7 +29,7 @@ export function TPMNotificationSettings() {
   const [testMachineId, setTestMachineId] = useState<string>('');
   const [testChannel, setTestChannel] = useState<'email' | 'whatsapp' | 'push'>('push');
   const [isSendingTest, setIsSendingTest] = useState(false);
-  const [validationData, setValidationData] = useState<ValidationData | null>(null);
+  const [validationData, setValidationData] = useState<any>(null);
   const [showValidation, setShowValidation] = useState(false);
 
   useEffect(() => {
@@ -76,8 +66,8 @@ export function TPMNotificationSettings() {
     setIsSendingTest(true);
     const result = await sendTestNotification(testMachineId, testChannel, force);
 
-    if (result && result.needsValidation && result.machine) {
-      setValidationData({ machine: result.machine, recipients: result.recipients as ValidationRecipient[] });
+    if (result && result.needsValidation) {
+      setValidationData(result);
       setShowValidation(true);
     } else if (result && result.success) {
       setShowValidation(false);
@@ -197,7 +187,7 @@ export function TPMNotificationSettings() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <Select value={testChannel} onValueChange={(v) => setTestChannel(v as TestChannel)}>
+                  <Select value={testChannel} onValueChange={(v: any) => setTestChannel(v)}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -409,7 +399,7 @@ export function TPMNotificationSettings() {
                 Destinatários ({validationData.recipients.length})
               </h4>
               <div className="max-h-[200px] overflow-y-auto space-y-2 pr-2">
-                {validationData.recipients.map((r, idx) => (
+                {validationData.recipients.map((r: any, idx: number) => (
                   <div key={idx} className="text-xs p-2 border rounded bg-card flex justify-between items-center">
                     <span className="truncate max-w-[150px]">{r.user_id}</span>
                     {testChannel === 'whatsapp' && r.whatsapp_number && (
