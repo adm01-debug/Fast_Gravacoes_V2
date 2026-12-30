@@ -9,6 +9,8 @@ import { ConflictAlertsWidget } from '@/components/dashboard/ConflictAlertsWidge
 import { SmartSequencingWidget } from '@/components/dashboard/SmartSequencingWidget';
 import { LoadBalancingWidget } from '@/components/dashboard/LoadBalancingWidget';
 import { BottleneckWidget } from '@/components/dashboard/BottleneckWidget';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { Skeleton } from '@/components/ui/skeleton';
 import { 
   Calendar, 
   CheckCircle2, 
@@ -17,9 +19,11 @@ import {
 } from 'lucide-react';
 
 const Index = () => {
+  const { stats, machines, isLoading } = useSchedulingData();
+
   return (
     <MainLayout>
-      <div className="p-8 space-y-8">
+      <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
         {/* Page Header */}
         <div className="flex flex-col gap-2 animate-fade-in">
           <h1 className="text-3xl font-display font-bold">
@@ -32,40 +36,48 @@ const Index = () => {
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-          <StatsCard
-            title="Agendados Hoje"
-            value="24"
-            subtitle="+3 desde ontem"
-            icon={Calendar}
-            variant="blue"
-            trend={{ value: 14, isPositive: true }}
-            className="stagger-1"
-          />
-          <StatsCard
-            title="Em Produção"
-            value="8"
-            subtitle="de 52 máquinas"
-            icon={Printer}
-            variant="cyan"
-            className="stagger-2"
-          />
-          <StatsCard
-            title="Finalizados Hoje"
-            value="16"
-            subtitle="2.450 peças"
-            icon={CheckCircle2}
-            variant="green"
-            className="stagger-3"
-          />
-          <StatsCard
-            title="Atrasados"
-            value="3"
-            subtitle="Atenção necessária"
-            icon={AlertTriangle}
-            variant="purple"
-            trend={{ value: 25, isPositive: true }}
-            className="stagger-4"
-          />
+          {isLoading ? (
+            <>
+              {[1, 2, 3, 4].map(i => (
+                <Skeleton key={i} className="h-32" />
+              ))}
+            </>
+          ) : (
+            <>
+              <StatsCard
+                title="Agendados Hoje"
+                value={stats.todayScheduled.toString()}
+                subtitle={`${stats.scheduled} total agendados`}
+                icon={Calendar}
+                variant="blue"
+                className="stagger-1"
+              />
+              <StatsCard
+                title="Em Produção"
+                value={stats.inProgress.toString()}
+                subtitle={`de ${machines.length} máquinas`}
+                icon={Printer}
+                variant="cyan"
+                className="stagger-2"
+              />
+              <StatsCard
+                title="Finalizados Hoje"
+                value={stats.todayCompleted.toString()}
+                subtitle={`${stats.completedPieces.toLocaleString('pt-BR')} peças total`}
+                icon={CheckCircle2}
+                variant="green"
+                className="stagger-3"
+              />
+              <StatsCard
+                title="Atrasados"
+                value={stats.delayed.toString()}
+                subtitle={stats.delayed > 0 ? "Atenção necessária" : "Tudo em dia"}
+                icon={AlertTriangle}
+                variant="purple"
+                className="stagger-4"
+              />
+            </>
+          )}
         </div>
 
         {/* Main Content Grid */}
