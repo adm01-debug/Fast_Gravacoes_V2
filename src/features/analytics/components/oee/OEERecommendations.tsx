@@ -1,3 +1,4 @@
+import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
@@ -20,6 +21,8 @@ interface OEERecommendationsProps {
 
 export const OEERecommendations = memo(function OEERecommendations({ data }: OEERecommendationsProps) {
   const navigate = useNavigate();
+  // A.18.73: o toque que troca de tela responde antes da rota montar.
+  const { avancar: avancarImediato } = useNavFeedback();
   const getRecommendations = () => {
     const recommendations = [];
 
@@ -36,7 +39,7 @@ export const OEERecommendations = memo(function OEERecommendations({ data }: OEE
     if (data.overallPerformance < 95) {
       recommendations.push({
         title: 'Ajuste de Velocidade Nominal',
-        description: 'Pequenas paradas e velocidade reduzida estão impactando a performance. Verifique o alinhamento das esteiras e lubrificação.',
+        description: 'Pequenas paradas e velocidade reduzida estão impactando a performance. Revise a velocidade programada de cada técnica contra a velocidade padrão da ficha técnica e procure micro-paradas no apontamento.',
         impact: 'Médio',
         type: 'performance',
         icon: <Target className="h-4 w-4" />
@@ -46,7 +49,7 @@ export const OEERecommendations = memo(function OEERecommendations({ data }: OEE
     if (data.overallQuality < 99) {
       recommendations.push({
         title: 'Calibração de Precisão',
-        description: 'O índice de refugo subiu. Recomendada calibração preventiva nos sensores de visão e bicos injetores.',
+        description: 'O índice de refugo subiu. Recomendada conferência dos parâmetros de gravação (potência, foco, pressão e tempo de cura) das técnicas com mais refugo.',
         impact: 'Crítico',
         type: 'quality',
         icon: <AlertCircle className="h-4 w-4" />
@@ -89,7 +92,7 @@ export const OEERecommendations = memo(function OEERecommendations({ data }: OEE
                 )}>
                   {rec.icon}
                 </div>
-                <Badge variant="outline" className="text-[9px] font-black uppercase tracking-tighter">
+                <Badge variant="outline" className="text-[11px] font-black uppercase tracking-tighter">
                   Impacto: {rec.impact}
                 </Badge>
               </div>
@@ -103,7 +106,7 @@ export const OEERecommendations = memo(function OEERecommendations({ data }: OEE
                 variant="ghost"
                 size="sm"
                 className="w-full justify-between text-[10px] font-black uppercase hover:bg-primary/10 hover:text-primary"
-                onClick={() => navigate('/tpm')}
+                onPointerDown={avancarImediato} onClick={() => navigate('/tpm')}
               >
                 Agendar Intervenção
                 <ArrowRight className="h-3 w-3" />
