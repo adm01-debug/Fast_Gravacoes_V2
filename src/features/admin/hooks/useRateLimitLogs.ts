@@ -70,6 +70,15 @@ export function useRateLimitLogs(limit = 100) {
   });
 }
 
+// Um bloqueio com prazo deixa de valer quando `expires_at` passa, mesmo que
+// `unblocked_at` continue nulo (nada no banco marca o vencimento).
+export function bloqueioEstaAtivo(ip: BlockedIP, agora: number = Date.now()): boolean {
+  if (ip.unblocked_at) return false;
+  if (ip.is_permanent) return true;
+  if (!ip.expires_at) return true;
+  return new Date(ip.expires_at).getTime() > agora;
+}
+
 export function useBlockedIPs() {
   return useQuery({
     queryKey: ['blocked-ips'],
@@ -81,7 +90,8 @@ export function useBlockedIPs() {
         .order('blocked_at', { ascending: false });
 
       if (error) throw error;
-      return data as BlockedIP[];
+      const agora = Date.now();
+      return (data as BlockedIP[]).filter((ip) => bloqueioEstaAtivo(ip, agora));
     },
   });
 }
