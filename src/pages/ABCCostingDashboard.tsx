@@ -3,6 +3,7 @@ import { Calculator, DollarSign, TrendingUp, Package } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
 import { useABCCosts } from '@/hooks/useABCCosts';
 import { ABCCostPoolsCard } from '@/components/abc/ABCCostPoolsCard';
 import { ABCTechniqueChart } from '@/components/abc/ABCTechniqueChart';
@@ -10,6 +11,9 @@ import { ABCCostBreakdownChart } from '@/components/abc/ABCCostBreakdownChart';
 import { ABCJobCostsTable } from '@/components/abc/ABCJobCostsTable';
 import { ABCActivityRatesCard } from '@/components/abc/ABCActivityRatesCard';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { AIFinancialAdvisor } from '@/components/abc/AIFinancialAdvisor';
+import { MainLayout } from '@/components/layout/MainLayout';
+
 
 export default function ABCCostingDashboard() {
   const {
@@ -38,36 +42,37 @@ export default function ABCCostingDashboard() {
 
   if (isLoading) {
     return (
-      <div className="space-y-6 p-6">
-        <Skeleton className="h-10 w-64" />
-        <div className="grid grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => (
-            <Skeleton key={i} className="h-28" />
-          ))}
+      <MainLayout>
+        <div className="space-y-6 p-6">
+          <div className="flex flex-col gap-2 mb-8">
+            <Skeleton className="h-10 w-64" />
+            <Skeleton className="h-4 w-96" />
+          </div>
+          <DashboardSkeleton rows={6} columns={4} />
         </div>
-        <div className="grid grid-cols-2 gap-6">
-          <Skeleton className="h-[400px]" />
-          <Skeleton className="h-[400px]" />
-        </div>
-      </div>
+      </MainLayout>
     );
   }
 
   return (
-    <>
+    <MainLayout>
       <Helmet>
-        <title>Custeio ABC | Sistema de Gravação</title>
+        <title>Financial Intelligence | FAST GRAVAÇÕES</title>
       </Helmet>
 
       <div className="space-y-6">
         <Breadcrumbs />
-        
+
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-display font-black tracking-tighter">Custeio ABC</h1>
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl font-display font-black tracking-tighter">
+                <span className="gradient-text animate-pulse-glow">Financial Intelligence 10/10</span>
+              </h1>
+            </div>
             <p className="text-muted-foreground">
-              Activity-Based Costing - Custos por atividade e produto
+              Activity-Based Costing (ABC) e Gestão Estratégica de Lucratividade
             </p>
           </div>
         </div>
@@ -115,10 +120,10 @@ export default function ABCCostingDashboard() {
                 <div>
                   <p className="text-sm text-muted-foreground">Custo Unitário Médio</p>
                   <p className="text-2xl font-bold font-display text-amber-500">
-                    {averageUnitCost.toLocaleString('pt-BR', { 
-                      style: 'currency', 
+                    {averageUnitCost.toLocaleString('pt-BR', {
+                      style: 'currency',
                       currency: 'BRL',
-                      minimumFractionDigits: 4 
+                      minimumFractionDigits: 4
                     })}
                   </p>
                 </div>
@@ -152,13 +157,20 @@ export default function ABCCostingDashboard() {
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <ABCTechniqueChart data={techniqueSummaries} />
-              <ABCCostBreakdownChart costPools={costPools} jobCosts={jobCosts} />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 space-y-6">
+                <div className="grid grid-cols-1 gap-6">
+                  <ABCTechniqueChart data={techniqueSummaries} />
+                  <ABCCostBreakdownChart costPools={costPools} jobCosts={jobCosts} />
+                </div>
+              </div>
+              <div className="lg:col-span-1">
+                <AIFinancialAdvisor />
+              </div>
             </div>
 
-            <ABCCostPoolsCard 
-              costPools={costPools} 
+            <ABCCostPoolsCard
+              costPools={costPools}
               totalAllocated={totalAllocatedCost}
               onUpdateBudget={(id, budget) => updateCostPoolBudget.mutate({ id, monthly_budget: budget })}
             />
@@ -181,8 +193,8 @@ export default function ABCCostingDashboard() {
                 activityRates={activityRates}
                 onUpdateRate={(data) => updateActivityRate.mutate(data)}
               />
-              <ABCCostPoolsCard 
-                costPools={costPools} 
+              <ABCCostPoolsCard
+                costPools={costPools}
                 totalAllocated={totalAllocatedCost}
                 onUpdateBudget={(id, budget) => updateCostPoolBudget.mutate({ id, monthly_budget: budget })}
               />
@@ -190,6 +202,6 @@ export default function ABCCostingDashboard() {
           </TabsContent>
         </Tabs>
       </div>
-    </>
+    </MainLayout>
   );
 }
