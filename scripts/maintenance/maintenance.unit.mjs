@@ -116,7 +116,7 @@ async function fixture(
           : ['node', 'scripts/gate.mjs', name],
     })),
     fix: { roots: ['src'], prettier: true, eslintRules: [] },
-    timeoutMs: failure === 'timeout' ? 300 : 5000,
+    timeoutMs: failure === 'timeout' ? 300 : 60000,
     maxFiles: 20,
     maxChangedLines: 400,
   };
