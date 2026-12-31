@@ -158,6 +158,11 @@ BEGIN
     RETURN;
   END IF;
 
+  IF to_regclass('public.push_notifications') IS NULL THEN
+    RAISE NOTICE 'E097: sem push_notifications neste banco -- fila de avisos intacta';
+    RETURN;
+  END IF;
+
   WITH alvo AS (
     SELECT p.id FROM public.push_notifications p
      WHERE p.status IN ('pending', 'sending')
@@ -308,8 +313,6 @@ BEGIN
 END
 $prova$;
 
-COMMIT;
-
 -- Escrita no cofre: so pelo servidor. Esta funcao e a unica porta de gravacao e
 -- quem a chama e a edge function `guardar-segredo-do-servidor`, que ja exigiu
 -- CRON_SECRET + admin ativo. Ninguem digita chave na producao, nem por SELECT.
@@ -326,6 +329,12 @@ BEGIN
     RAISE EXCEPTION 'E097: nome e valor do segredo sao obrigatorios' USING ERRCODE = 'P0001';
   END IF;
 
+  -- So a chave do servidor entra por esta porta. Chave de cliente nao: quem
+  -- precisa dela nao pode alcancar o cofre por aqui.
+  IF p_nome <> 'SERVICE_ROLE_KEY' THEN
+    RAISE EXCEPTION 'E097: esta porta so grava SERVICE_ROLE_KEY, nao %', p_nome USING ERRCODE = 'P0001';
+  END IF;
+
   SELECT d.id INTO v_id FROM vault.decrypted_secrets d WHERE d.name = p_nome LIMIT 1;
 
   -- Insert/update direto em vault.secrets (encryption_key_id e nonce padrao).
@@ -335,7 +344,7 @@ BEGIN
     INSERT INTO vault.secrets (name, secret, description)
     VALUES (p_nome, p_valor, 'E097: segredo do servidor (nao digitar a mao)');
   ELSE
-    UPDATE vault.secrets SET secret = p_valor, updated_at = now() WHERE id = v_id;
+    UPDATE vault.secrets SET secret = p_valor WHERE id = v_id;
   END IF;
 
   RETURN true;
@@ -362,3 +371,5 @@ REVOKE ALL ON FUNCTION public.cofre_do_servidor_gravar(text, text) FROM PUBLIC, 
 GRANT EXECUTE ON FUNCTION public.cofre_do_servidor_gravar(text, text) TO service_role;
 COMMENT ON FUNCTION public.cofre_do_servidor_gravar(text, text) IS
   'E097: porta publica do cofre para a edge function guardar-segredo-do-servidor (service_role).';
+
+COMMIT;
