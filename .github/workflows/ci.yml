@@ -145,11 +145,15 @@ jobs:
       - name: Garantir a pasta inteira do executor
         run: git sparse-checkout disable && git config --local core.sparseCheckout false
       - name: Completar o histórico da pasta reusada
-        # O checkout parcial antigo também deixou o clone sem parte dos arquivos históricos; o TruffleHog clona a pasta e falhava.
+        # O checkout parcial antigo deixou o clone sem parte dos arquivos históricos, e o TruffleHog copia todas as
+        # referências da pasta, inclusive as de PRs antigas. Faltando algo, zera as referências e baixa tudo de novo.
         run: |
-          if git config --local --get remote.origin.partialclonefilter; then
-            git config --local --unset-all remote.origin.partialclonefilter
-            git config --local --unset-all remote.origin.promisor
+          faltam="$(git rev-list --objects --all HEAD --missing=print | grep -c '^?' || true)"
+          echo "Objetos faltando: $faltam"
+          if [ "$faltam" != "0" ]; then
+            git config --local --unset-all remote.origin.partialclonefilter || true
+            git config --local --unset-all remote.origin.promisor || true
+            git for-each-ref --format='delete %(refname)' | git update-ref --stdin
             git fetch --refetch --no-tags origin "$GITHUB_SHA" '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'
           fi
 
