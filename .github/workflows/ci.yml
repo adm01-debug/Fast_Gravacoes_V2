@@ -144,6 +144,14 @@ jobs:
           fetch-depth: 0
       - name: Garantir a pasta inteira do executor
         run: git sparse-checkout disable && git config --local core.sparseCheckout false
+      - name: Completar o histórico da pasta reusada
+        # O checkout parcial antigo também deixou o clone sem parte dos arquivos históricos; o TruffleHog clona a pasta e falhava.
+        run: |
+          if git config --local --get remote.origin.partialclonefilter; then
+            git config --local --unset-all remote.origin.partialclonefilter
+            git config --local --unset-all remote.origin.promisor
+            git fetch --refetch --no-tags origin "$GITHUB_SHA" '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'
+          fi
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
