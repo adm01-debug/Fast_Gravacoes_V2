@@ -197,7 +197,7 @@ async function sendWebPush(
 // antigo nao vira rajada de push. Marcador de dedupe `cron_email_sent` nao e
 // aviso ao usuario e fica de fora.
 const LOTE_DESPACHO = 50;
-const JANELA_DESPACHO_MS = 2 * 24 * 60 * 60 * 1000;
+const JANELA_DESPACHO_MS = 6 * 60 * 60 * 1000;
 // Linha reivindicada ('sending') carrega `sent_at` = hora da reivindicacao. Se a
 // funcao cair ou estourar o tempo no meio do lote, a linha volta para a fila
 // depois deste prazo (lote de 50 x 10 s por aparelho cabe com folga).
@@ -254,7 +254,7 @@ async function despacharPendentes(
     .update({ status: "sending", sent_at: new Date().toISOString() })
     .in("id", candidatas.map((c: { id: string }) => c.id))
     .eq("status", "pending")
-    .select("id, user_id, title, body, icon, data");
+    .select("id, user_id, title, body, icon, data, mexido_pelo_app");
   if (claimError) throw claimError;
 
   const userIds = [...new Set((linhas ?? []).map((l: { user_id: string }) => l.user_id))];
@@ -325,8 +325,13 @@ async function despacharPendentes(
     // (<digitos>@g.us). Uma mensagem por grupo e por execução, para o mesmo
     // assunto repetido em várias linhas não virar rajada no grupo.
     const dados = (n.data ?? {}) as Record<string, unknown>;
+    // Aviso que o usuario escreveu ou alterou no app nao vai para grupo do
+    // WhatsApp. Linha antiga, sem a marca, tambem nao: o padrao e nao sair.
+    const avisoDoSistema = (n as { mexido_pelo_app?: boolean | null }).mexido_pelo_app === false;
     const grupoDoAviso = destinoPorGrupo(dados.zapp_group);
-    const gruposDoAviso = grupoDoAviso ? [grupoDoAviso] : zappGruposPadrao;
+    const gruposDoAviso = avisoDoSistema
+      ? (grupoDoAviso ? [grupoDoAviso] : zappGruposPadrao)
+      : [];
     for (const grupo of gruposDoAviso) {
       if (zappGrupos.has(grupo.chave)) continue;
       zappGrupos.add(grupo.chave);
@@ -417,7 +422,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
       });
     }
     let callerUserId: string | null = null;
-    const isServiceRole = providedKey === supabaseServiceKey;
+    // A rotina do banco nao guarda a chave de servico: manda o segredo das
+    // rotinas no cabecalho x-cron-secret. Ele so libera o despacho da fila,
+    // nunca o envio de um aviso avulso.
+    const cronSecret = Deno.env.get("CRON_SECRET") || "";
+    const segredoDasRotinas =
+      !!cronSecret &&
+      (req.headers.get("x-cron-secret") || "") === cronSecret;
+    const ehDespacho = new URL(req.url).searchParams.get("mode") === "dispatch_pending";
+    const isServiceRole = providedKey === supabaseServiceKey || (segredoDasRotinas && ehDespacho);
     if (!isServiceRole) {
       const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
       const userClient = createClient(supabaseUrl, anonKey);
@@ -456,7 +469,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     // G18: despacho das linhas 'pending' (so a service role: e o pg_cron).
-    if (isServiceRole && new URL(req.url).searchParams.get("mode") === "dispatch_pending") {
+    if (isServiceRole && ehDespacho) {
       if (!vapidPublicKey || !vapidPrivateKey) {
         return new Response(
           JSON.stringify({ error: "Envio de push nao configurado: VAPID_PUBLIC_KEY e/ou VAPID_PRIVATE_KEY ausentes", claimed: 0 }),
