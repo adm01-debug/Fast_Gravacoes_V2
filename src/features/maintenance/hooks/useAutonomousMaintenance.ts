@@ -108,7 +108,7 @@ export function useModelosChecklistAutonomo(machineId?: string | null) {
         logger.error('Falha ao carregar checklists de manutenção autônoma', error, 'useAutonomousMaintenance');
         throw error;
       }
-      return (data ?? []).map((t) => ({ ...t, items: (t.items as unknown as ItemChecklistAutonomo[]) ?? [] }));
+      return (data ?? []).map((t) => ({ ...t, items: (t.items as ItemChecklistAutonomo[]) ?? [] }));
     },
   });
 }
@@ -147,7 +147,7 @@ export function useRegistrarManutencaoAutonoma(operatorId: string | undefined) {
           machine_id: novo.machine_id,
           template_id: novo.template_id,
           shift: novo.shift,
-          responses: novo.responses as unknown as Json,
+          responses: novo.responses,
           status: avaliacao.status,
           abnormality_found: avaliacao.abnormality_found,
           notes: novo.notes,

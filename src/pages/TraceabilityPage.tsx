@@ -237,12 +237,10 @@ export default function TraceabilityPage() {
       const lotIds = validLots.map(l => l.id);
       if (lotIds.length === 0) return { applied: false, appliedIds: [], abortedIds: [], message: 'Nenhum lote selecionado.' };
 
-      // AT.28: a assinatura eletronica e validada e aplicada no servidor
-      // (edge apply-signed-lot-status -> RPC apply_signed_lot_status_bulk).
-      // Antes o navegador validava a senha e alterava os lotes pelo client, entao
-      // a operacao critica podia ser aplicada sem assinatura nenhuma chamando o
-      // banco direto. Agora a RPC so o service_role executa e ela mesma revalida
-      // as transicoes e grava a trilha de auditoria na mesma transacao.
+      // AT.28: a assinatura e validada e aplicada no servidor (edge apply-signed-lot-status ->
+      // RPC apply_signed_lot_status_bulk, so service_role). Pelo client, a operacao critica podia
+      // ser aplicada sem assinatura chamando o banco direto. A RPC revalida as transicoes e grava
+      // a trilha de auditoria na mesma transacao.
       const resposta = await supabase.functions.invoke('apply-signed-lot-status', {
         body: {
           password: params.password,

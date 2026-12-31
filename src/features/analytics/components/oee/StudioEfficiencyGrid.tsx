@@ -38,9 +38,9 @@ export function StudioEfficiencyGrid({ studios }: StudioEfficiencyGridProps) {
                   <p className="text-2xl font-black" style={{ color: getOEEColor(studio.oee) }}>
                     {studio.oee.toFixed(1)}%
                   </p>
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase">OEE Global</p>
+                  <p className="text-xs font-bold text-muted-foreground uppercase">OEE Global</p>
                 </div>
-                <Badge variant="outline" className="text-[10px] font-black uppercase bg-primary/5 border-primary/20">
+                <Badge variant="outline" className="text-xs font-black uppercase bg-primary/5 border-primary/20">
                   {studio.oee >= 85 ? 'World Class' : studio.oee >= 70 ? 'Excellent' : 'In Progress'}
                 </Badge>
               </div>
