@@ -11,14 +11,17 @@ import {
   type ErrorLog,
   type PerformanceTrace,
 } from "@/lib/telemetrySummary";
+import type { WebVitalsPeriod } from "@/hooks/useWebVitals";
 import { cn } from "@/lib/utils";
+import { WebVitalsCard } from "./WebVitalsCard";
 
 interface PerformanceTabProps {
   performanceRows: PerformanceTrace[];
   errorRows: ErrorLog[];
+  period: WebVitalsPeriod;
 }
 
-export function PerformanceTab({ performanceRows, errorRows }: PerformanceTabProps) {
+export function PerformanceTab({ performanceRows, errorRows, period }: PerformanceTabProps) {
   const perfSummary = summarizePerformanceTraces(performanceRows);
   const performanceVirtual = useVirtualRows(performanceRows, 96);
   const { scrollRef: perfScrollRef, bodyStyle: perfBodyStyle, rowStyle: perfRowStyle } = performanceVirtual;
@@ -128,7 +131,7 @@ export function PerformanceTab({ performanceRows, errorRows }: PerformanceTabPro
                     <span className="font-bold font-mono">{perfSummary.slowestMs.toFixed(1)}ms</span>
                   </div>
                   <p className="text-xs text-muted-foreground leading-tight pt-2">
-                    Calculado sobre os traços de telemetry_traces no período selecionado. Web Vitals (LCP, CLS, INP) não são gravados no banco; seguem para o Sentry quando habilitado.
+                    Calculado sobre os traços de telemetry_traces no período selecionado.
                   </p>
                 </>
               ) : (
@@ -138,6 +141,8 @@ export function PerformanceTab({ performanceRows, errorRows }: PerformanceTabPro
               )}
             </CardContent>
           </Card>
+
+          <WebVitalsCard {...period} />
         </div>
       </div>
     </TabsContent>

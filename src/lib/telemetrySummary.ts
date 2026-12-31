@@ -60,7 +60,7 @@ const traceKind = (row: SummarizableTrace): string => {
   return sep > 0 ? name.slice(0, sep) : '';
 };
 
-/** Resume os tracos reais de telemetry_traces; nao ha fonte de Web Vitals no banco. */
+/** Resume os tracos reais de telemetry_traces. */
 export const summarizePerformanceTraces = (rows: SummarizableTrace[]): PerformanceSummary => {
   const durationOf = (row: SummarizableTrace) => Number(row.duration_ms) || 0;
   const average = (values: number[]) =>
@@ -78,4 +78,30 @@ export const summarizePerformanceTraces = (rows: SummarizableTrace[]): Performan
     fetchAvgMs: average(fetches),
     slowestMs: all.length > 0 ? Math.max(...all) : 0,
   };
+};
+
+export const WEB_VITALS = ['LCP', 'INP', 'CLS'] as const;
+export type WebVitalName = (typeof WEB_VITALS)[number];
+
+export interface WebVitalsSummary {
+  averages: Record<WebVitalName, number | null>;
+  samples: number;
+}
+
+/** Media de cada Web Vital gravado como `web-vital:<METRICA>`; null = sem amostra. */
+export const summarizeWebVitals = (
+  rows: Pick<PerformanceTrace, 'name' | 'duration_ms'>[],
+): WebVitalsSummary => {
+  const valores = (v: WebVitalName) =>
+    rows
+      .filter((r) => r.name === `web-vital:${v}` && r.duration_ms !== null)
+      .map((r) => Number(r.duration_ms));
+  const averages = {} as WebVitalsSummary['averages'];
+  let samples = 0;
+  for (const v of WEB_VITALS) {
+    const lista = valores(v);
+    samples += lista.length;
+    averages[v] = lista.length > 0 ? lista.reduce((acc, n) => acc + n, 0) / lista.length : null;
+  }
+  return { averages, samples };
 };

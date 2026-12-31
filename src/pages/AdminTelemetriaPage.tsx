@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Activity, Database, RefreshCw, Zap, Trash2, CalendarIcon, Monitor, Bug
@@ -25,6 +25,7 @@ type TimeFilter = "1h" | "6h" | "24h" | "7d" | "custom";
 // Tabelas query_telemetry e telemetry_traces são acessadas diretamente via supabase tipado
 
 export default function AdminTelemetriaPage() {
+  const queryClient = useQueryClient();
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>("all");
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("24h");
   const [customDateFrom, setCustomDateFrom] = useState<Date | undefined>();
@@ -200,6 +201,7 @@ export default function AdminTelemetriaPage() {
             <Button variant="outline" size="icon" onClick={() => {
               refetchQueries();
               refetchPerf();
+              void queryClient.invalidateQueries({ queryKey: ["web-vitals-average"] });
               refetchErrors();
             }} aria-label="Atualizar">
               <RefreshCw className="h-4 w-4" />
@@ -234,7 +236,14 @@ export default function AdminTelemetriaPage() {
             onSeverityFilterChange={setSeverityFilter}
             timeFilter={timeFilter}
           />
-          <PerformanceTab performanceRows={performanceRows} errorRows={errorRows} />
+          <PerformanceTab
+            performanceRows={performanceRows}
+            errorRows={errorRows}
+            period={{
+              ...getTimeThreshold(),
+              periodKey: [timeFilter, customDateFrom?.toISOString(), customDateTo?.toISOString()].join("|"),
+            }}
+          />
           <ErrorsTab errorRows={errorRows} />
         </Tabs>
       </div>
