@@ -117,10 +117,14 @@ function depois(
   });
 }
 
-/** XFF com o primeiro IP forjado pelo cliente; o do ingress é sempre o último. */
+/**
+ * XFF no formato MEDIDO em producao: "IP real, ..., proxy interno". O PRIMEIRO
+ * item e o do visitante e nao muda; os seguintes sao proxies. Aqui o "forjado"
+ * e o intermediario que varia a cada chamada ? e ele que NAO pode virar chave.
+ */
 const forjado = (i: number) =>
   new Request("http://local/functions/v1/csp-report?action=oauth-callback", {
-    headers: { "x-forwarded-for": `10.9.${(i >> 8) & 255}.${i & 255}, 198.51.100.9` },
+    headers: { "x-forwarded-for": `198.51.100.9, 10.9.${(i >> 8) & 255}.${i & 255}` },
   });
 
 const honesto = () =>
@@ -130,13 +134,16 @@ const honesto = () =>
 
 // ── Furo 1: teto desligado trocando o X-Forwarded-For ─────────────────────
 
-Deno.test("furo 1 ANTES: 300 requisições forjadas passam todas e gravam 300 linhas", async () => {
+Deno.test("furo 1 ANTES: X-Forwarded-For cru como chave cria 300 buckets e grava 300 linhas", async () => {
   const db = makeDb();
   let recusadas = 0;
   for (let i = 0; i < 300; i++) if (await antes(db, forjado(i))) recusadas++;
+  // Todo header diferente virou um balde novo: 3.127 logins reais passaram
+  // sem acumular. E o teto nunca acompanha o visitante, porque a chave e o
+  // texto do header, nao o endereco. Toda requisicao vai ao banco.
   assertEquals({ recusadas, linhas: db.rows.length, rpcs: db.calls.length }, {
-    recusadas: 0,
-    linhas: 300,
+    recusadas: 300 - PER_IP_MAX,
+    linhas: PER_IP_MAX,
     rpcs: 300,
   });
 });
@@ -164,8 +171,14 @@ Deno.test("furo 1 DEPOIS: o IP do ingress colapsa os 300 buckets em um e o teto 
   );
 });
 
-Deno.test("getClientIp ignora o primeiro IP do XFF e cai em x-real-ip", () => {
+Deno.test("getClientIp usa cf-connecting-ip e, na falta, o PRIMEIRO do XFF", () => {
   assertEquals(getClientIp(forjado(7)), "198.51.100.9");
+  assertEquals(
+    getClientIp(new Request("http://local/", {
+      headers: { "cf-connecting-ip": "200.100.50.25", "x-forwarded-for": "1.2.3.4" },
+    })),
+    "200.100.50.25",
+  );
   assertEquals(
     getClientIp(new Request("http://local/", { headers: { "x-real-ip": " 203.0.113.4 " } })),
     "203.0.113.4",
