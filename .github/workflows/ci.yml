@@ -220,7 +220,12 @@ jobs:
     name: Tests
     runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
     timeout-minutes: 40
-    needs: [lint]
+    # E129: sem `needs: [lint]`. Enquanto Testes dependia do lint, qualquer
+    # falha no lint — inclusive a do workspace contaminado em 30-31/12/2026 —
+    # deixava os testes SKIPPED, e a main ficava vermelha sem nunca ter rodado
+    # um teste. As duas verificacoes sao independentes (uma le ESLint/tsc, a
+    # outra roda vitest/deno); o Quality Gate ja as exige separadamente, entao
+    # rodar em paralelo nao afrouxa nada e sempre produz o resultado de Testes.
     # Unit + Deno + Simulation foram FUNDIDOS: os tres rodavam `npm ci` cada um
     # e a conta tem apenas 3 jobs simultaneos, entao a fila por PR chegava a 58
     # min de espera para ~18 min de trabalho real. Um job = um install.
