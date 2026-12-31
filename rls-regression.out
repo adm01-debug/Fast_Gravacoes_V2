@@ -1,0 +1,4 @@
+# Auditoria de OS: sonda nao executada (sem RLS_AUDITOR_EMAIL/RLS_AUDITOR_PASSWORD nos secrets). A RLS de technical_conversations segue verificada abaixo.
+✅ exec_sql: usuario logado barrado antes de executar SQL (42501: permission denied for function exec_sql).
+✅ RLS regression: technical_conversations INSERT corretamente rejeitado para user_id de outro usuário (42501).
+# rls_test_results: gravacao pulada (sem SUPABASE_SERVICE_ROLE_KEY) - o painel de testes de RLS nao recebe esta execucao.
