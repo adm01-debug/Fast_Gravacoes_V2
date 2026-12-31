@@ -64,8 +64,7 @@ BEGIN
 
   RETURN v_afetados;
 END;
-$function$
-;
+$function$;
 
 REVOKE ALL ON FUNCTION public.deactivate_user(uuid) FROM public, anon;
 GRANT EXECUTE ON FUNCTION public.deactivate_user(uuid) TO authenticated;

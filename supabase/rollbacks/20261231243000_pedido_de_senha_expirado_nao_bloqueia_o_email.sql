@@ -43,8 +43,7 @@ BEGIN
 
   RETURN jsonb_build_object('ok', true, 'id', v_id);
 END;
-$function$
-;
+$function$;
 
 REVOKE ALL ON FUNCTION public.request_password_reset(text, text, integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.request_password_reset(text, text, integer) TO authenticated;

@@ -1,27 +1,14 @@
 -- VOLTA de 20261231242000_auditar_exclusao_de_papel.sql
 --
 -- Devolve a trilha de papeis ao estado de producao hoje: a funcao grava NEW
--- (INSERT/UPDATE) e o gatilho so cobre INSERT OR UPDATE, entao exclusao de vinculo
+-- (INSERT/UPDATE) e o gatilho cobre so INSERT OR UPDATE, entao exclusao de vinculo
 -- em user_roles volta a nao entrar em audit_log.
 --
--- Devolve tambem a restritiva e a permissiva de escrita de audit_log, que a
--- 20261231244000 tirou: sem elas a volta deixaria a permissiva "Staff grava
--- audit_log" sozinha e qualquer staff escreveria trilha falsa.
+-- As policies de audit_log nao entram aqui: quem tirou a restritiva foi a
+-- 20261231244000, e ela tem a propria volta.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';
-
-CREATE POLICY "Staff grava audit_log" ON public.audit_log
-  FOR ALL TO authenticated
-  USING ((SELECT public.is_staff())) WITH CHECK ((SELECT public.is_staff()));
-
-DROP POLICY IF EXISTS "Deny all changes to audit logs" ON public.audit_log;
-CREATE POLICY "Deny all changes to audit logs"
-  ON public.audit_log
-  AS RESTRICTIVE
-  FOR ALL
-  TO public
-  USING (false);
 
 CREATE OR REPLACE FUNCTION public.log_role_changes()
  RETURNS trigger
@@ -57,8 +44,7 @@ BEGIN
     );
     RETURN NEW;
 END;
-$function$
-;
+$function$;
 
 REVOKE ALL ON FUNCTION public.log_role_changes() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.log_role_changes() TO authenticated, service_role;
