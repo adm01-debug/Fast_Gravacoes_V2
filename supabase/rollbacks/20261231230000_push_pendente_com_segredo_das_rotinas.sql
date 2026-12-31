@@ -55,9 +55,7 @@ BEGIN
     body := '{}'::jsonb
   );
 END;
-$function$
-
-
+$function$;
 UPDATE public.push_notifications
    SET status = data->>'status_antes',
        error_message = NULL

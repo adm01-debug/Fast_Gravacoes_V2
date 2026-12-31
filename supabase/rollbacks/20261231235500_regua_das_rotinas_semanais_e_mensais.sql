@@ -49,9 +49,7 @@ BEGIN
   -- caso geral: diário
   RETURN 1440;
 END;
-$function$
-
-
+$function$;
 CREATE OR REPLACE FUNCTION public.snapshot_cron_health()
  RETURNS integer
  LANGUAGE plpgsql
@@ -240,13 +238,10 @@ BEGIN
 
   RETURN inserted;
 END;
-$function$
-
-
+$function$;
 -- Devolve o status dos avisos que a correcao abrandou; nao apaga linha nenhuma.
 UPDATE public.push_notifications
-   SET status = data->>'status_antes',
-       read_at = NULL
+   SET status = data->>'status_antes'
  WHERE data->>'alarme_falso' = 'regua de rotina rara'
    AND data->>'status_antes' IS NOT NULL;
 

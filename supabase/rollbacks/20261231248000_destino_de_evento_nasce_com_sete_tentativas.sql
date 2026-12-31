@@ -46,5 +46,4 @@ begin
     max_tentativas = excluded.max_tentativas;
   return v_nome;
 end;
-$function$
-
+$function$;
