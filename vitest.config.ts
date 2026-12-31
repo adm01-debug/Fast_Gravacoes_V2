@@ -45,6 +45,15 @@ export default defineConfig({
     // Use the forks pool to isolate large simulation suites (500+ cases).
     // (Vitest 4 removed `poolOptions`; `singleFork` defaults to false.)
     pool: 'forks',
+    // Sem limite de workers o Vitest 4 abre um fork por CPU; com 683
+    // arquivos de teste e coverage v8 ligada, o runner local (43GB, swap
+    // em uso) mata o processo com SIGTERM (exit 143) antes de terminar a
+    // suite (run 52978635136, medido 31/12: 2min43s e morto; o passo
+    // anterior ja vinha de 5min14s). 4 forks contem o pico de memoria sem
+    // serializar a suite: a medicao desta maquina fica para a CI/nova
+    // execucao; se ainda faltar folego, reduzir para 2.
+    maxWorkers: 4,
+    minWorkers: 1,
     // O deploy.yml roda `npm run test` (sem coverage) e o worker era encerrado
     // enquanto o ultimo `onUserConsoleLog` ainda estava a caminho do processo
     // pai: Vitest registrava "EnvironmentTeardownError: Closing rpc while
