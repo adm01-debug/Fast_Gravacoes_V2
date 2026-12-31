@@ -12,11 +12,9 @@
 //   3. so entao grava no vault, por `cofre_do_servidor_gravar` (SECURITY DEFINER em
 //      public que chama a de app_private -- o PostgREST so expoe `public`).
 //
-// Entrada: {} (nada obrigatorio). Exige, ao mesmo tempo:
-//   - o segredo de cron (`x-cron-secret` ou `Authorization: Bearer <CRON_SECRET>`),
-//     fail-closed: sem CRON_SECRET configurado a funcao recusa;
-//   - um JWT de usuario que exista em auth.users;
-//   - o papel `admin` ativo em public.user_roles, conferido no banco.
+// Entrada: {} (nada obrigatorio). Exige o segredo de cron (`x-cron-secret` ou
+// `Authorization: Bearer <CRON_SECRET>`), fail-closed: sem CRON_SECRET configurado
+// a funcao recusa. Nao exige login: a rotina chama sozinha, 1x por dia.
 //
 // Nao devolve a chave em nenhuma hipotese: a resposta so diz o nome, o tamanho e
 // quantos caracteres o gateway aceitou. O valor nunca vai para log.
@@ -72,27 +70,15 @@ serve(async (req) => {
   const semCron = requireCronSecret(req, { failClosed: true });
   if (semCron) return semCron;
 
-  const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   if (!supabaseUrl || !serviceKey) return json({ error: "funcao sem configuracao" }, 500);
 
   const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
 
-  if (!jwt) return json({ error: "sem credencial de usuario" }, 401);
-  const { data: usuario, error: erroUsuario } = await admin.auth.getUser(jwt);
-  if (erroUsuario || !usuario?.user) return json({ error: "credencial de usuario invalida" }, 401);
-
-  const { data: papeis, error: erroPapeis } = await admin
-    .from("user_roles")
-    .select("role, is_active")
-    .eq("user_id", usuario.user.id);
-
-  if (erroPapeis) return json({ error: "nao foi possivel conferir o papel" }, 500);
-  const ehAdmin = (papeis ?? []).some(
-    (p: { role: string; is_active: boolean | null }) => p.role === "admin" && p.is_active !== false,
-  );
-  if (!ehAdmin) return json({ error: "somente admin grava segredo do servidor" }, 403);
+  // Sem login de proposito: a funcao nao recebe nada, so grava a chave que ja esta
+  // no proprio ambiente. Exigir JWT obrigaria uma pessoa a chama-la a mao, e a
+  // rotina diaria nao tem sessao. Quem chama ja precisa do segredo de cron acima.
 
   // A chave vem do ambiente, nunca do corpo.
   const achada = chaveDoAmbiente();
@@ -122,6 +108,6 @@ serve(async (req) => {
     tamanho: achada.chave.length,
     de: achada.de,
     gateway: teste.detalhe,
-    por: usuario.user.id,
+    por: "rotina (segredo de cron)",
   });
 });
