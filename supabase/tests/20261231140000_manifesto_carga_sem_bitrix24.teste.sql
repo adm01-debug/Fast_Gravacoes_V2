@@ -10,10 +10,15 @@ DECLARE
   v_task_cancelada uuid;
   v_task_dois uuid;
   v_endereco text;
+  v_tecnica text;
 BEGIN
+  -- technique_id e obrigatoria em jobs e a tabela nasce sem tecnica: cria uma so para o teste.
+  v_tecnica := gen_random_uuid()::text;
+  INSERT INTO public.techniques (id, name, short_name) VALUES (v_tecnica, 'Teste manifesto', 'MANIF');
+
   -- OS sem nenhuma expedicao: endereco tem de vir vazio, nunca 'Consultar Bitrix24'.
-  INSERT INTO public.jobs (order_number, client, product, quantity, status)
-  VALUES ('TESTE-MANIF-1', 'Cliente Teste', 'Produto Teste', 1, 'pending')
+  INSERT INTO public.jobs (order_number, client, product, quantity, technique_id)
+  VALUES ('TESTE-MANIF-1', 'Cliente Teste', 'Produto Teste', 1, v_tecnica)
   RETURNING id INTO v_job_sem_envio;
 
   INSERT INTO public.packaging_tasks (job_id) VALUES (v_job_sem_envio) RETURNING id INTO v_task;
@@ -24,8 +29,8 @@ BEGIN
   END IF;
 
   -- Expedicao cancelada nao conta: continua vazio.
-  INSERT INTO public.jobs (order_number, client, product, quantity, status)
-  VALUES ('TESTE-MANIF-2', 'Cliente Teste', 'Produto Teste', 1, 'pending')
+  INSERT INTO public.jobs (order_number, client, product, quantity, technique_id)
+  VALUES ('TESTE-MANIF-2', 'Cliente Teste', 'Produto Teste', 1, v_tecnica)
   RETURNING id INTO v_job_cancelado;
   INSERT INTO public.packaging_tasks (job_id) VALUES (v_job_cancelado) RETURNING id INTO v_task_cancelada;
   INSERT INTO public.shipments (job_id, status, destination)
@@ -36,13 +41,13 @@ BEGIN
     RAISE EXCEPTION 'expedicao cancelada nao deveria preencher o endereco, devolveu %', v_endereco;
   END IF;
 
-  -- Duas expedicoes ativas: vale a mais recente, com espacos aparados.
-  INSERT INTO public.jobs (order_number, client, product, quantity, status)
-  VALUES ('TESTE-MANIF-3', 'Cliente Teste', 'Produto Teste', 1, 'pending')
+  -- So uma expedicao ativa por OS (indice unico): a antiga cancelada nao pode ganhar da ativa.
+  INSERT INTO public.jobs (order_number, client, product, quantity, technique_id)
+  VALUES ('TESTE-MANIF-3', 'Cliente Teste', 'Produto Teste', 1, v_tecnica)
   RETURNING id INTO v_job_dois;
   INSERT INTO public.packaging_tasks (job_id) VALUES (v_job_dois) RETURNING id INTO v_task_dois;
   INSERT INTO public.shipments (job_id, status, destination, created_at)
-  VALUES (v_job_dois, 'pending', 'Rua Antiga, 1', now() - interval '2 days');
+  VALUES (v_job_dois, 'cancelled', 'Rua Antiga, 1', now() - interval '2 days');
   INSERT INTO public.shipments (job_id, status, destination, created_at)
   VALUES (v_job_dois, 'in_transit', '  Rua Nova, 2  ', now() - interval '1 hour');
 
@@ -56,4 +61,5 @@ BEGIN
   DELETE FROM public.shipments WHERE job_id IN (v_job_sem_envio, v_job_cancelado, v_job_dois);
   DELETE FROM public.packaging_tasks WHERE job_id IN (v_job_sem_envio, v_job_cancelado, v_job_dois);
   DELETE FROM public.jobs WHERE id IN (v_job_sem_envio, v_job_cancelado, v_job_dois);
+  DELETE FROM public.techniques WHERE id = v_tecnica;
 END $$;
