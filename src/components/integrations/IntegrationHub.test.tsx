@@ -68,4 +68,10 @@ describe('IntegrationHub — a tela nao promete o que nao entrega', () => {
     renderHub();
     expect(screen.getByText('Nenhuma chave ativa emitida')).toBeInTheDocument();
   });
+
+  it('Abrir CRM leva ao funil de negocios (/crm), nao a fila de producao (/kanban)', () => {
+    renderHub();
+    // /kanban e a fila de OS; o funil que substituiu o Bitrix24 e /crm.
+    expect(screen.getByRole('link', { name: 'Abrir CRM' })).toHaveAttribute('href', '/crm');
+  });
 });
