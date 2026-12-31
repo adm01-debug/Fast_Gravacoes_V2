@@ -473,9 +473,11 @@ test('install trata ambiente divergente do pin como reparavel em vez de aprovado
   await rm(path.join(f.env, 'bin/python'));
   assert.equal(await installedRuntime(ctx), null);
 });
-async function uvStub(f) {
-  const calls = path.join(f.dir, 'uv-calls.jsonl'),
-    backup = path.join(f.dir, 'uv-backup'),
+async function uvStub(f, t) {
+  const dir = await mkdtemp(path.join(tmpdir(), 'graphify-uv-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const calls = path.join(dir, 'uv-calls.jsonl'),
+    backup = path.join(dir, 'uv-backup'),
     bin = path.join(f.env, 'bin');
   await mkdir(backup, { recursive: true });
   for (const name of ['python', 'graphify'])
@@ -495,8 +497,8 @@ for(const name of args[0]==='venv'?['python']:['graphify']){
  fs.chmodSync(dest,0o700);
 }
 `;
-  await writeFile(path.join(f.dir, 'uv'), stub, { mode: 0o700 });
-  f.options.fixtureUv = [path.join(f.dir, 'uv')];
+  await writeFile(path.join(dir, 'uv.cjs'), stub, { mode: 0o700 });
+  f.options.fixtureUv = [path.join(dir, 'uv.cjs')];
   return async () =>
     (await readFile(calls, 'utf8'))
       .trim()
@@ -524,7 +526,7 @@ test('executável que não inicia é classificado como runtime reparável', asyn
 
 test('install repara binário que não inicia e revalida até o fim', async (t) => {
   const f = await fixture(t),
-    calls = await uvStub(f);
+    calls = await uvStub(f, t);
   await writeFile(path.join(f.env, 'bin/graphify'), '#!/nao/existe/python\n', {
     mode: 0o700,
   });
@@ -541,7 +543,7 @@ test('install repara binário que não inicia e revalida até o fim', async (t) 
 
 test('install de ambiente inexistente não força reinstalação', async (t) => {
   const f = await fixture(t),
-    calls = await uvStub(f);
+    calls = await uvStub(f, t);
   await rm(path.join(f.env, 'bin/python'));
   await rm(path.join(f.env, 'bin/graphify'));
   const result = await f.call('install');
