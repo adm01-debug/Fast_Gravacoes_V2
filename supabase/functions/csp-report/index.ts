@@ -21,7 +21,7 @@ import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { jsonError } from "../_shared/auth.ts";
 import { camposDeZod } from "../_shared/contractError.ts";
 import { cspReportSchema } from "../_shared/validation.ts";
-import { getClientIp } from "../_shared/publicRateGuard.ts";
+import { getClientIp } from "../_shared/rateLimit.ts";
 
 // Relatórios CSP reais têm < 4 KB. O schema não usa passthrough, então o zod
 // descarta campos extras — o `raw` persistido fica limitado aos campos

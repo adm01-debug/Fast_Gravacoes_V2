@@ -8,7 +8,7 @@ import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { parseOrError, validateIPRequestSchema } from "../_shared/validation.ts";
 // Casa IP com entrada de allowlist/blocklist (IP solto ou CIDR), IPv4 e IPv6.
 import { ipMatchesCidr } from "../_shared/ipCidr.ts";
-import { getClientIp } from "../_shared/publicRateGuard.ts";
+import { getClientIp } from "../_shared/rateLimit.ts";
 
 // IPv4-only general-prefix CIDR match (any /0-/32, not just /8, /16, /24).
 // The client cannot be trusted to report its own IP — that defeats the whole

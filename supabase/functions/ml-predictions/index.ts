@@ -4,7 +4,7 @@ import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { parseOrError } from "../_shared/validation.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { checkRateLimit, getClientIp } from "../_shared/rateLimit.ts";
 import { zonedParts } from "../_shared/operationalDay.ts";
 
 Deno.serve(async (req) => {
@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
       identity: {
         userId: auth.ctx.userId,
         email: auth.ctx.email,
-        ip: req.headers.get("x-forwarded-for"),
+        ip: getClientIp(req),
       },
       max: 60,
       windowSeconds: 60,

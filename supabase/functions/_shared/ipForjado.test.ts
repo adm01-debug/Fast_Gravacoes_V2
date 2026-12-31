@@ -12,7 +12,7 @@
 // falha; contra a correcao, passa.
 
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { getClientIp } from "./publicRateGuard.ts";
+import { getClientIp } from "./rateLimit.ts";
 
 const req = (headers: Record<string, string>) => new Request("https://x.test/", { headers });
 

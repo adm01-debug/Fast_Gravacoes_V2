@@ -17,7 +17,7 @@ import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { parseOrError } from "../_shared/validation.ts";
-import { getClientIp } from "../_shared/publicRateGuard.ts";
+import { getClientIp } from "../_shared/rateLimit.ts";
 
 export const statusDestinoSchema = z.enum(["consumed", "quarantine", "blocked", "active", "expired"]);
 

@@ -13,7 +13,8 @@
 
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { checkRateLimit } from "./rateLimit.ts";
-import { createInboundThrottle, getClientIp, guardPublicRequest } from "./publicRateGuard.ts";
+import { createInboundThrottle, guardPublicRequest } from "./publicRateGuard.ts";
+import { getClientIp } from "./rateLimit.ts";
 
 const CORS = { "Access-Control-Allow-Origin": "*" };
 const PER_IP_MAX = 120;

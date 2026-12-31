@@ -3,7 +3,7 @@ import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, requireElevatedAal2 } from "../_shared/auth.ts";
 import { isWriteAllowedForRoles, validateBridgeRequest } from "./policy.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { checkRateLimit, getClientIp } from "../_shared/rateLimit.ts";
 import {
   campo as campoInvalido,
   resolverVersaoDeContrato,
@@ -102,7 +102,7 @@ if (import.meta.main) {
         identity: {
           userId: auth.ctx.userId,
           email: auth.ctx.email,
-          ip: req.headers.get("x-forwarded-for"),
+          ip: getClientIp(req),
         },
         max: 120,
         windowSeconds: 60,

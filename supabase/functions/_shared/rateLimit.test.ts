@@ -1,5 +1,5 @@
 import { assertEquals, assert } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { checkRateLimit } from "./rateLimit.ts";
+import { checkRateLimit, getClientIp, sanitizeIp } from "./rateLimit.ts";
 
 function makeSupabaseMock(
   existingCount: number,
@@ -155,4 +155,44 @@ Deno.test("checkRateLimit collapses malformed forwarded IP into shared bucket", 
   assertEquals(r, null);
   const row = inserts[0] as Record<string, unknown>;
   assertEquals(row.ip_address, "0.0.0.0");
+});
+
+Deno.test("getClientIp: cf-connecting-ip vence o XFF que o cliente forjou", () => {
+  const req = new Request("https://x/y", {
+    headers: {
+      "cf-connecting-ip": "203.0.113.9",
+      "x-forwarded-for": "1.2.3.4, 10.0.0.1",
+    },
+  });
+  assertEquals(getClientIp(req), "203.0.113.9");
+});
+
+Deno.test("getClientIp: sem cf-connecting-ip pega o PRIMEIRO do XFF, nunca o ultimo", () => {
+  const req = new Request("https://x/y", {
+    headers: { "x-forwarded-for": " 198.51.100.7 , 10.0.0.1, 10.0.0.2" },
+  });
+  assertEquals(getClientIp(req), "198.51.100.7");
+});
+
+Deno.test("getClientIp: o intermediario que muda a cada chamada nao troca o balde", () => {
+  const doMesmoCliente = (proxy: string) =>
+    getClientIp(new Request("https://x/y", {
+      headers: { "x-forwarded-for": `198.51.100.7, ${proxy}` },
+    }));
+  assertEquals(doMesmoCliente("10.0.0.1"), doMesmoCliente("10.0.0.99"));
+});
+
+Deno.test("getClientIp: cai no x-real-ip e depois em null", () => {
+  assertEquals(
+    getClientIp(new Request("https://x/y", { headers: { "x-real-ip": "192.0.2.5" } })),
+    "192.0.2.5",
+  );
+  assertEquals(getClientIp(new Request("https://x/y")), null);
+});
+
+Deno.test("identidade montada pelo getClientIp e a mesma do sanitizeIp (balde real)", () => {
+  const req = new Request("https://x/y", {
+    headers: { "x-forwarded-for": "198.51.100.7, 10.0.0.1" },
+  });
+  assertEquals(sanitizeIp(getClientIp(req)), "198.51.100.7");
 });

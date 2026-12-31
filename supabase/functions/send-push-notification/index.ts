@@ -2,7 +2,7 @@ import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.1
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { encryptPushPayload } from "../_shared/webpushEncrypt.ts";
 import { parseOrError } from "../_shared/validation.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { checkRateLimit, getClientIp } from "../_shared/rateLimit.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { pushNotificationPayloadSchema } from "../_shared/validation.ts";
 import {
@@ -445,7 +445,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         endpoint: "send-push-notification",
         identity: {
           userId: callerUserId,
-          ip: req.headers.get("x-forwarded-for"),
+          ip: getClientIp(req),
         },
         max: 60,
         windowSeconds: 3600,

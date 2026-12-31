@@ -21,14 +21,14 @@ import {
   type AuthHookPasswordVerificationPayload,
   authHookPasswordVerificationSchema,
 } from '../_shared/validation.ts';
+import { getClientIp } from '../_shared/rateLimit.ts';
 
 function ipDoHook(req: Request, payloadIp?: string | null): string | null {
   // O Supabase envia o IP real do usuário dentro do payload do hook; o
   // x-forwarded-for da requisição é o IP da infraestrutura do Auth, não do
   // cliente. Preferimos sempre o payload.
   if (payloadIp) return payloadIp;
-  const forwardedFor = req.headers.get('x-forwarded-for');
-  return forwardedFor ? forwardedFor.split(',')[0].trim() : null;
+  return getClientIp(req);
 }
 
 function negar(motivo: string, requestId: string) {

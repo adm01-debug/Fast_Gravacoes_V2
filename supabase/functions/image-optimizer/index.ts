@@ -23,7 +23,7 @@ import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/lo
 import { authenticate, jsonError } from "../_shared/auth.ts";
 import { camposDeZod, respostaDeContratoInvalido } from "../_shared/contractError.ts";
 import { imageOptimizerQuerySchema } from "../_shared/validation.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { checkRateLimit, getClientIp } from "../_shared/rateLimit.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const MAX_BYTES = 12 * 1024 * 1024;
@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
     identity: {
       userId: auth.ctx.userId,
       email: auth.ctx.email,
-      ip: req.headers.get("x-forwarded-for"),
+      ip: getClientIp(req),
     },
     max: RATE_LIMIT_MAX,
     windowSeconds: RATE_LIMIT_WINDOW_SECONDS,

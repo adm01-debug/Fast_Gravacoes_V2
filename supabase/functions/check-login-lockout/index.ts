@@ -9,7 +9,7 @@ import { authenticate } from "../_shared/auth.ts";
 import { lockoutRequestSchema } from "../_shared/validation.ts";
 // Casa IP com entrada de allowlist/blocklist (IP solto ou CIDR), IPv4 e IPv6.
 import { ipMatchesCidr } from "../_shared/ipCidr.ts";
-import { getClientIp } from "../_shared/publicRateGuard.ts";
+import { getClientIp } from "../_shared/rateLimit.ts";
 
 const MAX_FAILED_ATTEMPTS = 5;
 

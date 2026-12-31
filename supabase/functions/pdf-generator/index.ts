@@ -2,7 +2,7 @@ import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { checkRateLimit, getClientIp } from "../_shared/rateLimit.ts";
 import { parseOrError, pdfGeneratorSchema } from "../_shared/validation.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
@@ -69,7 +69,7 @@ Deno.serve(async (req) => {
       identity: {
         userId: auth.ctx.userId,
         email: auth.ctx.email,
-        ip: req.headers.get("x-forwarded-for"),
+        ip: getClientIp(req),
       },
       max: 30,
       windowSeconds: 3600,
