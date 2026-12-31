@@ -495,8 +495,8 @@ for(const name of args[0]==='venv'?['python']:['graphify']){
  fs.chmodSync(dest,0o700);
 }
 `;
-  await writeFile(path.join(f.dir, 'uv.cjs'), stub, { mode: 0o700 });
-  f.options.fixtureUv = [path.join(f.dir, 'uv.cjs')];
+  await writeFile(path.join(f.dir, 'uv'), stub, { mode: 0o700 });
+  f.options.fixtureUv = [path.join(f.dir, 'uv')];
   return async () =>
     (await readFile(calls, 'utf8'))
       .trim()

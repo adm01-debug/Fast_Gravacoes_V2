@@ -60,7 +60,8 @@
         "scripts/maintenance/maintenance.unit.mjs",
         "scripts/graphify-local.unit.mjs",
         "scripts/audit/audit.unit.mjs",
-        "scripts/autofix.test.mjs"
+        "scripts/autofix.test.mjs",
+        "scripts/automacao/trava-bitrix.mjs"
       ],
       "manual": [
         "node",

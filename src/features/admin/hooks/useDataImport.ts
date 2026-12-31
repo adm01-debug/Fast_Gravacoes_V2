@@ -15,16 +15,22 @@ export interface ImportColumn {
 }
 
 /** Tipo da coluna de destino no Postgres — decide a conversão da célula. */
-export type ImportColumnType = 'text' | 'numeric' | 'integer' | 'uuid' | 'date' | 'timestamp';
+export type ImportColumnType = 'text' | 'numeric' | 'integer' | 'uuid' | 'date' | 'timestamp' | 'boolean';
 
 export interface ImportColumnSpec {
   name: string;
   type: ImportColumnType;
   /** NOT NULL sem default aproveitável: célula vazia recusa a linha. */
   notNull?: boolean;
+  /**
+   * Regra de conversão que vale só para esta tabela (ex.: a planilha traz o
+   * nome da técnica e a coluna guarda o id). Roda no lugar do tipo quando o
+   * valor não está vazio.
+   */
+  converter?: (raw: string) => { value: ImportCellValue } | { error: string };
 }
 
-export type ImportCellValue = string | number;
+export type ImportCellValue = string | number | boolean;
 
 export interface ImportPreview {
   headers: string[];
@@ -64,11 +70,17 @@ export const COLUNA_ERRO_REENVIO = 'erro_importacao';
 export function buildFailedRowsCsv(result: ImportResult): string | null {
   if (result.errors.length === 0) return null;
   const d = result.delimiter;
-  // O parser de leitura divide no delimitador sem tratar aspas, então troca o
-  // delimitador que apareça dentro da célula por espaço em vez de citar.
-  const celula = (valor: string) => valor.split(d).join(' ');
-  // Linha mais curta que o cabeçalho ganha células vazias, para o motivo cair
-  // sempre na última coluna.
+  // O parser agora respeita aspas, entao a celula com o delimitador, quebra de
+  // linha ou aspas volta entre aspas (com a aspa interna duplicada) em vez de
+  // ter o delimitador trocado por espaco: o CSV de reenvio fica igual ao original.
+  const celula = (valor: string) => {
+    // Aspas no meio do texto ja' sao literais na leitura, entao nao obrigam a
+    // citar; so' o delimitador e a quebra de linha deslocariam as colunas.
+    const precisaAspas = valor.includes(d) || /[\r\n]/.test(valor);
+    return precisaAspas ? `"${valor.split('"').join('""')}"` : valor;
+  };
+  // Linha mais curta que o cabecalho ganha celulas vazias, para o motivo cair
+  // sempre na ultima coluna.
   const completa = (cells: string[]) =>
     cells.length >= result.headers.length
       ? cells
@@ -80,17 +92,67 @@ export function buildFailedRowsCsv(result: ImportResult): string | null {
   return `${linhas.join('\n')}\n`;
 }
 
+/**
+ * CSV de verdade: aspas protegem o delimitador, a quebra de linha e as aspas
+ * escapadas (""). A vers?o anterior dividia a linha no delimitador, ent?o
+ * "Tinta, azul" virava duas colunas e deslocava todo o resto da linha.
+ */
 function parseCSV(text: string): { headers: string[]; rows: string[][]; delimiter: string } {
-  const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
-  if (lines.length === 0) return { headers: [], rows: [], delimiter: ';' };
+  const primeiraLinha = text.split(/\r?\n/)[0] ?? '';
+  const delimiter = primeiraLinha.includes(';') ? ';' : ',';
 
-  const delimiter = lines[0].includes(';') ? ';' : ',';
-  const headers = lines[0].split(delimiter).map(h => h.trim().replace(/^"|"$/g, ''));
-  const rows = lines.slice(1).map(line =>
-    line.split(delimiter).map(cell => cell.trim().replace(/^"|"$/g, ''))
-  );
+  const registros: string[][] = [];
+  let celulas: string[] = [];
+  let celula = '';
+  let entreAspas = false;
 
-  return { headers, rows, delimiter };
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (entreAspas) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          celula += '"';
+          i++;
+        } else {
+          entreAspas = false;
+        }
+      } else {
+        celula += ch;
+      }
+      continue;
+    }
+    if (ch === '"') {
+      // Aspa so ABRE campo citado quando a celula ainda esta vazia. Aspa solta
+      // no meio do texto (polegada: `Tubo 1/2"`) e' literal e nao engole a
+      // quebra de linha das linhas seguintes.
+      if (celula === '') entreAspas = true;
+      else celula += ch;
+    } else if (ch === delimiter) {
+      celulas.push(celula);
+      celula = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      celulas.push(celula);
+      registros.push(celulas);
+      celulas = [];
+      celula = '';
+    } else {
+      celula += ch;
+    }
+  }
+  if (celula !== '' || celulas.length > 0) {
+    celulas.push(celula);
+    registros.push(celulas);
+  }
+
+  const linhas = registros.filter(r => r.some(c => c.trim() !== ''));
+  if (linhas.length === 0) return { headers: [], rows: [], delimiter };
+  const [cabecalho, ...corpo] = linhas;
+  return {
+    headers: cabecalho.map(h => h.trim()),
+    rows: corpo.map(r => r.map(c => c.trim())),
+    delimiter,
+  };
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -114,9 +176,21 @@ function naoEhNumero(raw: string) {
  * Explica a célula que tem DUAS leituras possíveis e diz como escrever. Os dois
  * exemplos sugeridos são formas que este parser aceita.
  */
-function erroAmbiguo(raw: string, sep: '.' | ',', corpo: string, sinal: string): { error: string } {
+function erroAmbiguo(
+  raw: string,
+  sep: '.' | ',',
+  corpo: string,
+  sinal: string,
+  tipo?: ImportColumnType,
+): { error: string } {
   const comoMilhar = `${sinal}${corpo.split(sep).join('')}`;
-  const comoDecimal = `${sinal}${Number(corpo.replace(sep, '.'))}`;
+  // Coluna inteira n?o tem casas decimais: a leitura decimal de "1.000" ? 1.
+  // Nas demais o decimal mant?m as casas escritas e completa o formato da
+  // coluna, para os dois exemplos sugeridos serem aceitos como est?o.
+  const [inteiro, casas] = corpo.split(sep === '.' ? /[.]/ : /,/);
+  const casasDaColuna = casas.length < 4 ? 4 : casas.length;
+  const comoDecimal =
+    tipo === 'integer' ? `${sinal}${inteiro}` : `${sinal}${inteiro}.${casas.padEnd(casasDaColuna, '0')}`;
   return {
     error:
       `"${raw}" é ambíguo: "${sep}" pode ser separador de milhar (${comoMilhar}) ou decimal ` +
@@ -130,7 +204,7 @@ function erroAmbiguo(raw: string, sep: '.' | ',', corpo: string, sinal: string):
  * adivinhado — gravar 1 no lugar de 1000, calado, é o pior desfecho.
  * Aceita "1234.56", "1234,56", "1.234,56", "1,234.56" e "1.000.000".
  */
-function parseDecimal(raw: string): { value: number } | { error: string } {
+function parseDecimal(raw: string, tipo?: ImportColumnType): { value: number } | { error: string } {
   const sinal = /^[+-]/.test(raw) ? raw[0] : '';
   const corpo = sinal ? raw.slice(1) : raw;
   if (!/^\d[\d.,]*$/.test(corpo)) return naoEhNumero(raw);
@@ -154,7 +228,10 @@ function parseDecimal(raw: string): { value: number } | { error: string } {
       const [inteiro, decimal] = corpo.split(sep);
       // "1.000"/"1,000": grupo de 3 depois de 1 a 3 dígitos lê como milhar OU
       // como decimal. Recusa.
-      if (decimal.length === 3 && inteiro.length <= 3) return erroAmbiguo(raw, sep, corpo, sinal);
+      // Partir de zero resolve a duvida: "0,125" nao e' milhar (nao se escreve
+      // 0125 assim), entao so' pode ser decimal.
+      const inteiroSoZeros = /^0+$/.test(inteiro);
+      if (decimal.length === 3 && inteiro.length <= 3 && !inteiroSoZeros) return erroAmbiguo(raw, sep, corpo, sinal, tipo);
       normalizado = `${inteiro}.${decimal}`;
     } else if (agrupamentoDeMilhar(corpo, sep)) {
       // Dois ou mais separadores iguais só pode ser milhar: decimal é um só.
@@ -218,12 +295,15 @@ function parseDateCell(raw: string): Date | null {
   return null;
 }
 
+const semAcentoImport = (texto: string) =>
+  texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 function convertCell(raw: string, type: ImportColumnType): { value: ImportCellValue } | { error: string } {
   switch (type) {
     case 'numeric':
-      return parseDecimal(raw);
+      return parseDecimal(raw, type);
     case 'integer': {
-      const n = parseDecimal(raw);
+      const n = parseDecimal(raw, type);
       if ('error' in n) return n;
       if (!Number.isInteger(n.value)) return { error: `"${raw}" não é um número inteiro` };
       return { value: n.value };
@@ -239,6 +319,13 @@ function convertCell(raw: string, type: ImportColumnType): { value: ImportCellVa
       return dt === null
         ? { error: `"${raw}" não é uma data/hora — ${FORMATOS_DE_DATA}` }
         : { value: dt.toISOString() };
+    }
+    case 'boolean': {
+      // Planilha preenchida por gente: o valor chega como sim/nao, s/n, true/false.
+      const v = semAcentoImport(raw).trim();
+      if (['sim', 's', 'true', '1', 'verdadeiro', 'ativo', 'yes', 'y'].includes(v)) return { value: true };
+      if (['nao', 'n', 'false', '0', 'falso', 'inativo', 'no'].includes(v)) return { value: false };
+      return { error: `"${raw}" nao e um valor sim/nao` };
     }
     case 'text':
       return { value: raw };
@@ -270,13 +357,28 @@ export function buildImportRecord(
       continue;
     }
 
-    const convertido = convertCell(raw, spec?.type ?? 'text');
+    const convertido = spec?.converter ? spec.converter(raw) : convertCell(raw, spec?.type ?? 'text');
     if ('error' in convertido) return { error: `coluna "${destino}": ${convertido.error}` };
     record[destino] = convertido.value;
   }
 
   if (Object.keys(record).length === 0) return { error: 'linha sem nenhum valor nas colunas mapeadas' };
   return { record };
+}
+
+/**
+ * Le o CSV respeitando a codificacao. `File.text()` assume UTF-8 sempre, entao
+ * planilha exportada pelo Excel em pt-BR (Latin-1) chegava com "?" no lugar dos
+ * acentos. Detecta pelo primeiro byte invalido de UTF-8 e, nesse caso, decodifica
+ * como windows-1252, avisando o usuario uma vez.
+ */
+async function lerCsv(arquivo: File): Promise<{ texto: string; latin1: boolean }> {
+  const bytes = new Uint8Array(await arquivo.arrayBuffer());
+  try {
+    return { texto: new TextDecoder('utf-8', { fatal: true }).decode(bytes), latin1: false };
+  } catch {
+    return { texto: new TextDecoder('windows-1252').decode(bytes), latin1: true };
+  }
 }
 
 export function useDataImport(tableName: TableName, columnSpecs: ImportColumnSpec[] = []) {
@@ -286,7 +388,8 @@ export function useDataImport(tableName: TableName, columnSpecs: ImportColumnSpe
 
   const parseFile = useCallback(async (inputFile: File): Promise<ImportPreview> => {
     setFile(inputFile);
-    const text = await inputFile.text();
+    const { texto: text, latin1 } = await lerCsv(inputFile);
+    if (latin1) toast.warning('Arquivo em Latin-1 detectado. Os acentos foram convertidos automaticamente.');
     const { headers, rows } = parseCSV(text);
 
     const columns: ImportColumn[] = headers.map((header, index) => ({
@@ -319,8 +422,12 @@ export function useDataImport(tableName: TableName, columnSpecs: ImportColumnSpe
     mutationFn: async (columnMappings: ImportColumn[]): Promise<ImportResult> => {
       if (!file) throw new Error('Nenhum arquivo selecionado');
 
-      const text = await file.text();
+      const { texto: text } = await lerCsv(file);
       const { headers, rows, delimiter } = parseCSV(text);
+
+      // Arquivo so com cabecalho (ou vazio) nao pode terminar em "0 importados
+      // com sucesso": e' engano, nao resultado.
+      if (rows.length === 0) throw new Error('O arquivo nao tem linhas de dados alem do cabecalho');
 
       const mappedColumns = columnMappings.filter(c => c.mappedTo !== null);
       if (mappedColumns.length === 0) throw new Error('Nenhuma coluna mapeada');
@@ -347,7 +454,9 @@ export function useDataImport(tableName: TableName, columnSpecs: ImportColumnSpe
         const batch = validos.slice(i, i + batchSize);
         const { error } = await supabase
           .from(tableName)
-          .insert(batch.map(v => v.record) as never);
+          // Sem defaultToNull o PostgREST grava NULL nas celulas vazias, apagando
+          // o padrao da coluna; com false ele omite a chave e o banco aplica o padrao.
+          .insert(batch.map(v => v.record) as never, { defaultToNull: false });
         if (error) {
           failed += batch.length;
           // Uma entrada por linha, não uma por lote: é o que permite devolver
@@ -396,7 +505,10 @@ export function useDataImport(tableName: TableName, columnSpecs: ImportColumnSpe
   const reset = useCallback(() => {
     setPreview(null);
     setFile(null);
-  }, []);
+    // O resultado da importacao anterior ficava na tela ao trocar de tabela,
+    // como se dissesse respeito ao arquivo novo.
+    importMutation.reset();
+  }, [importMutation]);
 
   return {
     preview,
