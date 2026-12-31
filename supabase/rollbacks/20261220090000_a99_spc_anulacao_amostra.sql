@@ -5,6 +5,17 @@
 -- Se houver linha, exporte voided_at/voided_by/void_reason antes.
 BEGIN;
 
+DO $guarda$
+DECLARE
+  v_n integer;
+BEGIN
+  SELECT count(*) INTO v_n FROM public.spc_measurements WHERE voided_at IS NOT NULL;
+  IF v_n > 0 THEN
+    RAISE EXCEPTION 'desfazer recusado: % amostra(s) anulada(s) com motivo gravado so nestas colunas. Nada foi alterado.', v_n;
+  END IF;
+END
+$guarda$;
+
 DROP INDEX IF EXISTS public.idx_spc_measurements_ativas;
 DROP POLICY IF EXISTS "Autores anulam amostras SPC" ON public.spc_measurements;
 
