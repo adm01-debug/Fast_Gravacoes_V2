@@ -70,8 +70,25 @@ BEGIN
 END
 $mt$;
 
+-- Onde vivem as funcoes do pgcrypto: no Supabase o pacote mora em `extensions`;
+-- num Postgres puro, em `public`. Sem isso o cofre falharia em um dos dois.
+CREATE OR REPLACE FUNCTION app_private.pgcrypto_schema()
+RETURNS text
+LANGUAGE sql
+STABLE
+SET search_path TO ''
+AS $fn$
+  SELECT coalesce(
+    (SELECT n.nspname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+      WHERE p.proname = 'pgp_sym_encrypt' LIMIT 1),
+    'extensions');
+$fn$;
+
+REVOKE ALL ON FUNCTION app_private.pgcrypto_schema() FROM PUBLIC, anon, authenticated;
+
 -- Chave-mestra em memoria. So postgres/service_role executam; o corpo chama a
 -- funcao do vault por SECURITY DEFINER da propria extensao.
+
 CREATE OR REPLACE FUNCTION app_private.cofre_chave_mestra()
 RETURNS text
 LANGUAGE plpgsql
@@ -117,7 +134,8 @@ BEGIN
   IF v_enc IS NULL THEN
     RETURN NULL;
   END IF;
-  v_txt := pgp_sym_decrypt(v_enc, app_private.cofre_chave_mestra());
+  EXECUTE format('SELECT %I.pgp_sym_decrypt($1, $2)', app_private.pgcrypto_schema())
+     INTO v_txt USING v_enc, app_private.cofre_chave_mestra();
   RETURN v_txt;
 EXCEPTION WHEN OTHERS THEN
   RAISE WARNING 'E097: nao foi possivel abrir o segredo % (%)', p_nome, SQLERRM;
@@ -142,10 +160,8 @@ BEGIN
   IF p_prova IS DISTINCT FROM app_private.cofre_chave_mestra() THEN
     RAISE EXCEPTION 'E097: prova invalida -- escrita no cofre so pelo servidor' USING ERRCODE = '42501';
   END IF;
-  INSERT INTO public.cofre_do_servidor (nome, valor, atualizado)
-  VALUES (p_nome, pgp_sym_encrypt(p_valor, app_private.cofre_chave_mestra()), now())
-  ON CONFLICT (nome) DO UPDATE
-    SET valor = EXCLUDED.valor, atualizado = now();
+  EXECUTE format('INSERT INTO public.cofre_do_servidor (nome, valor, atualizado) VALUES ($1, %I.pgp_sym_encrypt($2, $3), now()) ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor, atualizado = now()', app_private.pgcrypto_schema())
+     USING p_nome, p_valor, app_private.cofre_chave_mestra();
   RETURN true;
 END;
 $fn$;
@@ -200,7 +216,7 @@ BEGIN
     RAISE NOTICE 'E097: runtime_config sem service_role_key -- cofre fica vazio ate o servidor entregar a chave';
   END IF;
 EXCEPTION WHEN OTHERS THEN
-  RAISE NOTICE 'E097: cofre nao preenchido (%)', SQLERRM;
+  RAISE WARNING 'E097: cofre nao preenchido (%) -- rotinas vao mandar Bearer vazio ate isso ser corrigido', SQLERRM;
 END
 $carga$;
 
@@ -316,8 +332,10 @@ BEGIN
       'app_private\.runtime_config_get\(''service_role_key''\)',
       'app_private.chave_do_servidor()', 'g');
 
-    IF position('runtime_config' in v_novo) > 0 AND v_novo <> v_velho THEN
-      v_falhas := v_falhas || (r.jobname || ': sobrou leitura de runtime_config');
+    -- Sobra = ainda ler a chave de runtime_config (o cron_secret continua la, de proposito).
+    IF v_novo LIKE '%service_role_key'' from app_private.runtime_config%'
+       OR v_novo LIKE '%runtime_config_get(''service_role_key''%' THEN
+      v_falhas := v_falhas || (r.jobname || ': sobrou leitura da chave em runtime_config');
     END IF;
 
     BEGIN
