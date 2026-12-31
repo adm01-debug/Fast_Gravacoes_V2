@@ -78,4 +78,18 @@ describe('usePullToRefresh — o gate do gesto olha o elemento que de fato rola'
     await new Promise((r) => setTimeout(r, 20));
     expect(onRefresh).toHaveBeenCalledTimes(1);
   });
+
+  it('nao dispara quando a lista tocada dentro da pagina esta rolada', async () => {
+    const { puller } = montar(0);
+    const lista = document.createElement('div');
+    lista.style.overflowY = 'auto';
+    puller.appendChild(lista);
+    medir(lista, 2000, 300);
+    lista.scrollTop = 400;
+
+    pull(lista, 10, 400);
+
+    await new Promise((r) => setTimeout(r, 20));
+    expect(onRefresh).not.toHaveBeenCalled();
+  });
 });

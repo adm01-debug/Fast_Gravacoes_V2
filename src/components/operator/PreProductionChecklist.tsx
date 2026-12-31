@@ -48,12 +48,14 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
   // concluido o checklist com os quatro itens marcados.
   const [checklistComplete, setChecklistComplete] = useState<boolean>(false);
 
+  const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [tentativa, setTentativa] = useState(0);
 
   // Check if checklist already exists
   useEffect(() => {
     async function check() {
+      setIsLoading(true);
       try {
         const data = unwrap(
           await supabase
@@ -79,6 +81,8 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
       } catch (error) {
         logger.error('Falha ao ler o checklist pré-produção', error, 'PreProductionChecklist');
         setLoadError(true);
+      } finally {
+        setIsLoading(false);
       }
     }
     check();
@@ -121,6 +125,11 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
       setIsSubmitting(false);
     }
   };
+
+  // Salvar antes da leitura terminar gravaria itens em branco sobre o que já existe.
+  if (isLoading) {
+    return <div role="status" aria-label="Carregando checklist" className="h-24 animate-pulse rounded-lg bg-muted" />;
+  }
 
   if (existingChecklist && checklistComplete) {
     return (

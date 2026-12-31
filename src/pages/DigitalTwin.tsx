@@ -89,7 +89,12 @@ export default function DigitalTwin() {
               </Button>
               <Button
                 onClick={() => {
-                  setWhatIfBaseline({ oee: oee as number, jobsCount: jobsCount ?? null });
+                  // Sem leitura nao ha base: guardar null derrubava a tela no toFixed.
+                  if (oee === null) {
+                    toast.info('Sem leitura de OEE no período: não há base para simular.');
+                    return;
+                  }
+                  setWhatIfBaseline({ oee, jobsCount: jobsCount ?? null });
                   window.dispatchEvent(new Event('fast:twin-whatif'));
                   simulationRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
                   toast.success('Cenário "What-If" aplicado: perdas -35%, receita +10%');

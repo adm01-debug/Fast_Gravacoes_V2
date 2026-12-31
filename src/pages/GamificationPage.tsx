@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Reward } from '@/hooks/useGamification';
 import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -18,7 +17,8 @@ import { ptBR, enUS, es } from 'date-fns/locale';
 
 export default function GamificationPage() {
   const { t, i18n } = useTranslation();
-  const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('weekly');
+  // O periodo tambem mora na URL, para o link abrir o mesmo ranking.
+  const [period, setPeriod] = useTabParam<'daily' | 'weekly' | 'monthly'>('weekly', ['daily', 'weekly', 'monthly'] as const, 'periodo');
   // A.18.46 (onda 2): a aba aberta mora em ?tab=.
   const [activeTab, setActiveTab] = useTabParam<'ranking' | 'rewards' | 'history'>('ranking', ['ranking', 'rewards', 'history'] as const);
 

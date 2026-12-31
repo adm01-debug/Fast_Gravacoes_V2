@@ -144,7 +144,7 @@ export function ABCCostPoolsCard({
                         <LoadingButton
                           size="icon"
                           variant="ghost"
-                          className="h-7 w-7 text-destructive"
+                          className="text-destructive"
                           aria-label={`Desativar pool ${pool.name}`}
                           isLoading={isSaving}
                           onClick={() => void pedirDesativacao(pool)}

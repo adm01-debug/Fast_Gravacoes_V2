@@ -55,7 +55,7 @@ describe('PreProductionChecklist', () => {
     const onComplete = vi.fn();
     render(<PreProductionChecklist jobId="job-1" onComplete={onComplete} />);
 
-    await userEvent.click(screen.getByLabelText('Material correto verificado'));
+    await userEvent.click(await screen.findByLabelText('Material correto verificado'));
     await userEvent.click(screen.getByText('Salvar Rascunho'));
 
     await waitFor(() => expect(banco.upserts).toHaveLength(1));
@@ -77,7 +77,7 @@ describe('PreProductionChecklist', () => {
       'Máquina limpa e preparada',
       'Ferramentas e insumos prontos',
     ]) {
-      await userEvent.click(screen.getByLabelText(rotulo));
+      await userEvent.click(await screen.findByLabelText(rotulo));
     }
     await userEvent.click(screen.getByText('Confirmar Checklist'));
 
@@ -91,9 +91,7 @@ describe('PreProductionChecklist', () => {
     banco.leitura = { data: { ...linhaExistente, material_verified: true, color_verified: true }, error: null };
     render(<PreProductionChecklist jobId="job-1" />);
 
-    await waitFor(() =>
-      expect(screen.getByLabelText('Material correto verificado')).toBeChecked()
-    );
+    expect(await screen.findByLabelText('Material correto verificado')).toBeChecked();
     expect(screen.getByLabelText('Cor/gravura verificada')).toBeChecked();
     expect(screen.getByLabelText('Máquina limpa e preparada')).not.toBeChecked();
   });
@@ -103,9 +101,7 @@ describe('PreProductionChecklist', () => {
     const onComplete = vi.fn();
     render(<PreProductionChecklist jobId="job-1" onComplete={onComplete} />);
 
-    await waitFor(() =>
-      expect(screen.getByLabelText('Material correto verificado')).toBeChecked()
-    );
+    expect(await screen.findByLabelText('Material correto verificado')).toBeChecked();
     for (const rotulo of [
       'Cor/gravura verificada',
       'Máquina limpa e preparada',
@@ -134,7 +130,7 @@ describe('PreProductionChecklist', () => {
     const onComplete = vi.fn();
     render(<PreProductionChecklist jobId="job-1" onComplete={onComplete} />);
 
-    await userEvent.click(screen.getByLabelText('Material correto verificado'));
+    await userEvent.click(await screen.findByLabelText('Material correto verificado'));
     await userEvent.click(screen.getByText('Salvar Rascunho'));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Erro ao salvar checklist'));
@@ -153,5 +149,17 @@ describe('PreProductionChecklist', () => {
 
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
     expect(screen.getByRole('button', { name: /Salvar Rascunho/ })).toBeEnabled();
+  });
+
+  it('nao deixa salvar antes de a leitura do checklist gravado terminar', async () => {
+    let responder: (v: unknown) => void = () => {};
+    banco.leitura = new Promise((r) => { responder = r; }) as unknown as typeof banco.leitura;
+    render(<PreProductionChecklist jobId="job-1" />);
+
+    expect(screen.getByRole('status', { name: /carregando checklist/i })).toBeInTheDocument();
+    expect(screen.queryByText('Salvar Rascunho')).toBeNull();
+
+    responder({ data: { ...linhaExistente, material_verified: true }, error: null });
+    expect(await screen.findByLabelText('Material correto verificado')).toBeChecked();
   });
 });

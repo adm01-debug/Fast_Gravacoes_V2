@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, it, expect } from "vitest";
 import { reportBodySchema } from "../../supabase/functions/pdf-generator/schemas.ts";
 
@@ -74,5 +76,12 @@ describe("pdf-generator — validação do corpo por tipo (A.14.19)", () => {
   it("recusa tipo desconhecido", () => {
     const r = reportBodySchema.safeParse({ type: "excel-report", data: {} });
     expect(r.success).toBe(false);
+  });
+
+  // #1035 ligou este schema e a #1252 trocou por um que aceita qualquer `data`:
+  // os testes acima seguiram verdes sobre codigo que nao rodava mais.
+  it("a function valida o corpo com este schema", () => {
+    const fonte = readFileSync(resolve(__dirname, "../../supabase/functions/pdf-generator/index.ts"), "utf8");
+    expect(fonte).toContain("parseOrError(reportBodySchema, req");
   });
 });

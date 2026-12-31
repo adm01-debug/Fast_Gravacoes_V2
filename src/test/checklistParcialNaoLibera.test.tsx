@@ -63,7 +63,7 @@ const ITENS = [
 
 async function marcarTodos(user: ReturnType<typeof userEvent.setup>) {
   for (const label of ITENS) {
-    await user.click(screen.getByLabelText(label));
+    await user.click(await screen.findByLabelText(label));
   }
 }
 

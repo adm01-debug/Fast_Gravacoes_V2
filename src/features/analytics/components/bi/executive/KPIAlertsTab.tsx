@@ -135,7 +135,7 @@ const KPIAlertsTabComponent = ({
                         <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center">
                           <User className="h-3 w-3 text-muted-foreground" />
                         </div>
-                        <span className="text-xs font-medium">Operador</span>
+                        <span className="text-xs font-medium">{log.profiles?.full_name || 'Operador'}</span>
                       </div>
                       <span className="text-xs text-muted-foreground">
 

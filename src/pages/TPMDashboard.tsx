@@ -33,7 +33,10 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function TPMDashboard() {
   // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('calendar', ['calendar', 'autonomous', 'predictive', 'reliability', 'list', 'history']);
+  const { propriedadesAbas } = useTabDefault('calendar', [
+    'calendar', 'autonomous', 'predictive', 'reliability', 'list', 'history',
+    'alerts', 'autonoma', 'reports', 'config',
+  ]);
   usePageTitle("FAST GRAVAÇÕES | TPM - Manutenção");
   const { user } = useAuth();
   const {
