@@ -32,7 +32,8 @@ BEGIN
     );
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+   SET search_path TO 'public', 'pg_temp';
 
 -- 2) notify_loss_risk(): mesmo corpo de 20261002120000, mesma troca.
 CREATE OR REPLACE FUNCTION public.notify_loss_risk()
@@ -65,7 +66,8 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+   SET search_path TO 'public', 'pg_temp';
 
 -- 3) trigger_auto_promotion(): além da troca para runtime_config, corrige
 -- dois bugs do original (20260512110942): a URL vinha de
@@ -98,7 +100,8 @@ BEGIN
   END;
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER
+   SET search_path TO 'public', 'pg_temp';
 
 CREATE OR REPLACE FUNCTION public.agendar_sync(p_integracao text, p_horario text)
 RETURNS public.sync_agendamentos
