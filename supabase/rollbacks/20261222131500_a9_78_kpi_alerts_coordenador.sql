@@ -11,8 +11,9 @@ CREATE POLICY "Admins can view all alerts"
   ON public.kpi_alerts
   FOR SELECT
   TO authenticated
-  -- Original da 20260516174623: admin OU manager, so SELECT.
-  USING (public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager'));
+  -- Como esta na main depois da 20260620000001_optimize_rls_select_auth_uid.sql:829
+  -- (admin OU manager, so SELECT, com (select auth.uid())).
+  USING (public.has_role((select auth.uid()), 'admin') OR public.has_role((select auth.uid()), 'manager'));
 
 -- resolve_kpi_alert ja existia (20261129231500): volta o corpo original, nao some.
 CREATE OR REPLACE FUNCTION public.resolve_kpi_alert(p_alert_id uuid)
