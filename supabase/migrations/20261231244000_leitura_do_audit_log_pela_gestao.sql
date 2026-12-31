@@ -34,12 +34,22 @@ CREATE POLICY "Deny deletes to audit logs"
 
 DROP POLICY IF EXISTS "Deny all changes to audit logs" ON public.audit_log;
 
--- TRUNCATE nao e INSERT/UPDATE/DELETE: as tres restritivas acima nao o cobrem.
--- A "Deny all" sai, mas o bloqueio de TRUNCATE entra no lugar dela.
+-- TRUNCATE nao passa por INSERT/UPDATE/DELETE e nao existe politica para ele.
+-- A "Deny all" cobria esse buraco; ao sair, um gatilho BEFORE TRUNCATE entra no lugar.
 DROP POLICY IF EXISTS "Deny truncate to audit logs" ON public.audit_log;
-CREATE POLICY "Deny truncate to audit logs"
-  ON public.audit_log
-  AS RESTRICTIVE
-  FOR TRUNCATE
-  TO public
-  USING (false);
+
+CREATE OR REPLACE FUNCTION public.audit_log_sem_truncate()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $function$
+BEGIN
+  RAISE EXCEPTION 'A trilha de auditoria nao pode ser apagada em bloco.' USING ERRCODE = '42501';
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS tr_audit_log_sem_truncate ON public.audit_log;
+CREATE TRIGGER tr_audit_log_sem_truncate
+  BEFORE TRUNCATE ON public.audit_log
+  FOR EACH STATEMENT EXECUTE FUNCTION public.audit_log_sem_truncate();

@@ -6,7 +6,8 @@ BEGIN;
 DROP POLICY IF EXISTS "Deny inserts to audit logs" ON public.audit_log;
 DROP POLICY IF EXISTS "Deny updates to audit logs" ON public.audit_log;
 DROP POLICY IF EXISTS "Deny deletes to audit logs" ON public.audit_log;
-DROP POLICY IF EXISTS "Deny truncate to audit logs" ON public.audit_log;
+DROP TRIGGER IF EXISTS tr_audit_log_sem_truncate ON public.audit_log;
+DROP FUNCTION IF EXISTS public.audit_log_sem_truncate();
 
 DROP POLICY IF EXISTS "Deny all changes to audit logs" ON public.audit_log;
 CREATE POLICY "Deny all changes to audit logs"
