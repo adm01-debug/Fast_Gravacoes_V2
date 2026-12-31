@@ -62,6 +62,8 @@ $confere$;
 
 -- Le um segredo do cofre em texto claro. NULL quando nao existe (a rotina entao
 -- manda Bearer vazio e o gateway recusa -- melhor recusar que mandar chave velha).
+CREATE SCHEMA IF NOT EXISTS app_private;
+
 CREATE OR REPLACE FUNCTION app_private.cofre_ler(p_nome text)
 RETURNS text
 LANGUAGE plpgsql
@@ -127,6 +129,7 @@ BEGIN
   END IF;
 END
 $aviso$;
+
 
 -- ---------------------------------------------------------------------------
 -- 4. Fila presa: avisos antigos viram 'expired' (preservados, o texto continua na
@@ -306,3 +309,56 @@ END
 $prova$;
 
 COMMIT;
+
+-- Escrita no cofre: so pelo servidor. Esta funcao e a unica porta de gravacao e
+-- quem a chama e a edge function `guardar-segredo-do-servidor`, que ja exigiu
+-- CRON_SECRET + admin ativo. Ninguem digita chave na producao, nem por SELECT.
+CREATE OR REPLACE FUNCTION app_private.cofre_do_servidor_gravar(p_nome text, p_valor text)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $fn$
+DECLARE
+  v_id uuid;
+BEGIN
+  IF coalesce(p_nome, '') = '' OR coalesce(p_valor, '') = '' THEN
+    RAISE EXCEPTION 'E097: nome e valor do segredo sao obrigatorios' USING ERRCODE = 'P0001';
+  END IF;
+
+  SELECT d.id INTO v_id FROM vault.decrypted_secrets d WHERE d.name = p_nome LIMIT 1;
+
+  -- Insert/update direto em vault.secrets (encryption_key_id e nonce padrao).
+  -- Gravar por vault.create_secret() exigiria que a funcao tivesse permissao no
+  -- schema vault, e quem grava aqui e a propria funcao SECURITY DEFINER.
+  IF v_id IS NULL THEN
+    INSERT INTO vault.secrets (name, secret, description)
+    VALUES (p_nome, p_valor, 'E097: segredo do servidor (nao digitar a mao)');
+  ELSE
+    UPDATE vault.secrets SET secret = p_valor, updated_at = now() WHERE id = v_id;
+  END IF;
+
+  RETURN true;
+END;
+$fn$;
+
+REVOKE ALL ON FUNCTION app_private.cofre_do_servidor_gravar(text, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION app_private.cofre_do_servidor_gravar(text, text) TO service_role;
+COMMENT ON FUNCTION app_private.cofre_do_servidor_gravar(text, text) IS
+  'E097: grava segredo no vault. Chamada apenas pela edge function guardar-segredo-do-servidor (CRON_SECRET + admin ativo).';
+
+-- Porta publica: o PostgREST so enxerga public, e esta e a funcao que a edge
+-- function chama (rpc). Exige service_role; ninguem mais executa.
+CREATE OR REPLACE FUNCTION public.cofre_do_servidor_gravar(p_nome text, p_valor text)
+RETURNS boolean
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path TO ''
+AS $fn$
+  SELECT app_private.cofre_do_servidor_gravar(p_nome, p_valor);
+$fn$;
+
+REVOKE ALL ON FUNCTION public.cofre_do_servidor_gravar(text, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.cofre_do_servidor_gravar(text, text) TO service_role;
+COMMENT ON FUNCTION public.cofre_do_servidor_gravar(text, text) IS
+  'E097: porta publica do cofre para a edge function guardar-segredo-do-servidor (service_role).';
