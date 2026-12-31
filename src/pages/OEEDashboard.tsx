@@ -166,10 +166,10 @@ function PresetsSalvos({ presets, onApply, onDelete, onRename }: PresetsSalvosPr
             ) : (
               <span role="button" tabIndex={0} aria-label={`Aplicar preset ${preset.name}`} className="text-xs font-medium truncate flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => onApply(preset)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onApply(preset); } }}>{preset.name}</span>
             )}
-            <Button variant="ghost" size="icon" aria-label={`Renomear preset ${preset.name}`} onClick={() => { setEditandoId(preset.id); setNomeEditado(preset.name); }}>
+            <Button variant="ghost" size="icon-sm" aria-label={`Renomear preset ${preset.name}`} onClick={() => { setEditandoId(preset.id); setNomeEditado(preset.name); }}>
               <Pencil className="h-3 w-3" />
             </Button>
-            <Button variant="ghost" size="icon" aria-label={`Excluir preset ${preset.name}`} className="text-destructive" onClick={() => onDelete(preset.id)}>
+            <Button variant="ghost" size="icon-sm" aria-label={`Excluir preset ${preset.name}`} className="text-destructive" onClick={() => onDelete(preset.id)}>
               <Trash2 className="h-3 w-3" />
             </Button>
           </div>
