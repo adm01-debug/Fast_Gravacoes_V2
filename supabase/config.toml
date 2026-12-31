@@ -153,7 +153,7 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.send-push-notification]
-verify_jwt = true
+verify_jwt = false
 
 # Hook de verificacao de senha do Supabase (etapa 231 / F-004, F-005, F-006).
 # Chamado PELO servidor de Auth, sem JWT do usuario: a defesa e a assinatura
