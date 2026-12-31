@@ -1,4 +1,6 @@
--- E097 -- desfazer em arquivo proprio (pedido do coordenador, 30/12, linha 8622).
+-- Volta da 20261231250000_e097_rotinas_autenticam_com_chave_do_servidor.
+-- Fica fora de supabase/migrations para nunca ser aplicada em fila: dentro da pasta
+-- de migrations ele rodaria logo depois da correcao e a anularia.
 --
 -- O que ele faz, e so isto:
 --   1. devolve a 'pending' APENAS os avisos que a correcao marcou (lista em
@@ -8,10 +10,10 @@
 --   2. devolve as rotinas ao texto anterior, lido da tabela de guarda abaixo -- nao do
 --      texto de hoje. Rotina que nao estava guardada fica como esta.
 --   3. religa somente as rotinas que a correcao desligou (lista em e097_rotinas_paradas).
---   4. NAO apaga o cofre, NAO apaga segredo e NAO apaga a tabela de avisos marcados:
---      sem a lista, uma segunda ida e volta devolveria tudo o que estivesse 'expired'.
---      Se a chave antiga tinha de ser restaurada em runtime_config, o que a correcao
---      deixou la continua la: a correcao nao reescreve runtime_config.
+--   4. NAO apaga segredo do vault e NAO apaga a lista de avisos marcados: sem a lista,
+--      uma segunda ida e volta devolveria tudo o que estivesse 'expired'. Se a chave
+--      antiga tinha de ser restaurada em runtime_config, o que a correcao deixou la
+--      continua la: a correcao nao reescreve runtime_config.
 --
 -- Idempotente: rodar duas vezes nao muda nada na segunda.
 

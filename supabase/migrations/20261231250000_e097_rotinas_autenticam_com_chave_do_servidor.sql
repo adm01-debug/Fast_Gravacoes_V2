@@ -1,4 +1,4 @@
--- E097 -- as chamadas automaticas do servidor voltam a ser aceitas.
+﻿-- E097 -- as chamadas automaticas do servidor voltam a ser aceitas.
 --
 -- CAUSA (medida em 30/12/2026, 17:34-23:33 UTC): 360 recusas 401 em 6 horas,
 -- exatamente 1 por minuto. O 401 e sempre o ULTIMO pedido do minuto, depois das 3
@@ -15,107 +15,50 @@
 -- ficaram presos em `pending`.
 --
 -- CORRECAO: a chave passa a ser lida DO COFRE na hora da chamada, por
--- `app_private.chave_do_servidor()`, que le `vault.decrypted_secrets`. Nenhuma copia
--- da chave fica em tabela: trocar a chave no cofre (`vault.update_secret`) muda o que
--- as rotinas usam, sem mexer em rotina nenhuma. As 16 rotinas passam a chamar a
+-- `app_private.chave_do_servidor()`, que le o segredo do `vault` do Supabase.
+-- Nenhuma copia da chave fica em tabela: trocar a chave no cofre muda o que as
+-- rotinas usam, sem mexer em rotina nenhuma. As 16 rotinas passam a chamar a
 -- funcao no lugar de `(SELECT value FROM app_private.runtime_config WHERE key =
 -- 'service_role_key')`; o texto delas nao e reescrito a mao, e a troca e conferida
 -- com EXPLAIN antes de gravar e depois de gravar.
 --
--- O cofre desta migration mora em `public.cofre_do_servidor`: guarda os segredos
--- cifrados por `pgcrypto` com a chave-mestra em `vault` (`COFRE_CHAVE_MESTRA`). O
--- cofre do Supabase (`vault.secrets`) nao e usado aqui porque esta vazio e porque
--- `vault.decrypted_secrets` nao e legivel no SQL do painel -- lido de la, a chave
--- sairia sempre nula e as rotinas voltariam a 401.
+-- POR QUE O `vault` DIRETO (e nao um cofre proprio): o `vault` guarda os segredos
+-- com a chave de criptografia dele, fora do banco. Medido em producao: `postgres`
+-- le e escreve (`r*d*` em secrets e decrypted_secrets, EXECUTE em create_secret),
+-- `authenticated` e `anon` nao tem nada, `service_role` so le. Um cofre proprio com
+-- pgcrypto e chave-mestra guardada dentro do MESMO banco nao protege de quem le o
+-- banco: repete a chave junto com o segredo. E o SQL do painel roda como
+-- `supabase_read_only_user`, que nao abre nem `vault.decrypted_secrets`; por isso
+-- quem escreve no cofre e o servidor, por funcao propria.
 --
--- O VALOR DA CHAVE NAO ESTA NESTE ARQUIVO. Ele e entregue pelo cofre:
--- `SELECT public.cofre_definir('service_role_key', '<valor>', public.chave_do_servidor())`
--- rodado pelo proprio servidor (a funcao confere que quem escreve e a chave-mestra).
--- Sem cofre preenchido, esta migration nao toca a fila e avisa -- nada fica pela metade.
+-- O VALOR DA CHAVE NAO ESTA NESTE ARQUIVO. Ele entra pelo servidor:
+--   edge function `guardar-segredo-do-servidor` (exige o segredo de cron e confere
+--   que quem chama e o dono), que faz `vault.update_secret` ou `vault.create_secret`.
+-- NINGUEM grava a chave a mao na producao, nem por SELECT no painel.
+-- Sem a chave entregue, as rotinas mandam Bearer vazio e o gateway recusa -- que e
+-- melhor do que mandar uma chave velha e achar que esta funcionando.
 --
--- VOLTA: arquivo proprio, 20261231260000_e097_desfazer.sql.
+-- VOLTA: `supabase/rollbacks/20261231250000_e097_desfazer.sql` (fora da pasta de
+-- migrations, com o numero desta correcao no nome -- dentro de migrations ele rodaria
+-- logo depois e anularia a correcao).
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '120s';
 
 -- ---------------------------------------------------------------------------
--- 1. Cofre do servidor (cifrado). Nada em texto claro.
+-- 1. O cofre e o `vault` do Supabase. Nada em texto claro, nada de copia.
+--    O segredo `SERVICE_ROLE_KEY` tem que existir antes de qualquer leitura:
+--    se nao existir, esta migration so cria a porta e avisa (nada pela metade).
 -- ---------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS public.cofre_do_servidor (
-  nome       text PRIMARY KEY,
-  valor      bytea NOT NULL,
-  atualizado timestamptz NOT NULL DEFAULT now()
-);
-
-REVOKE ALL ON TABLE public.cofre_do_servidor FROM PUBLIC, anon, authenticated;
-GRANT SELECT, INSERT, UPDATE ON TABLE public.cofre_do_servidor TO service_role;
-ALTER TABLE public.cofre_do_servidor ENABLE ROW LEVEL SECURITY;
--- Sem policy: so quem tem BYPASSRLS (service_role, postgres) le. O app nao le.
-
-COMMENT ON TABLE public.cofre_do_servidor IS
-  'E097: segredos do servidor cifrados por pgcrypto. Chave-mestra vive no vault (COFRE_CHAVE_MESTRA). Nenhuma copia em texto claro.';
-
--- Chave-mestra: criada uma vez no vault, se ainda nao existir. O valor e gerado
--- pelo banco e nunca aparece em arquivo, log ou resposta.
-DO $mt$
+DO $confere$
 BEGIN
   IF to_regclass('vault.secrets') IS NULL THEN
-    RAISE NOTICE 'E097: sem vault neste banco -- a chave-mestra sera criada na primeira vez que o cofre for usado';
-    RETURN;
+    RAISE EXCEPTION 'E097: extensao vault ausente -- sem cofre nao ha de onde ler a chave'
+      USING ERRCODE = 'P0001';
   END IF;
-  INSERT INTO vault.secrets (name, description, secret)
-  SELECT 'COFRE_CHAVE_MESTRA', 'E097: chave-mestra do cofre do servidor', encode(gen_random_bytes(32), 'hex')
-   WHERE NOT EXISTS (SELECT 1 FROM vault.secrets s WHERE s.name = 'COFRE_CHAVE_MESTRA');
 END
-$mt$;
-
--- Onde vivem as funcoes do pgcrypto: no Supabase o pacote mora em `extensions`;
--- num Postgres puro, em `public`. Sem isso o cofre falharia em um dos dois.
-CREATE OR REPLACE FUNCTION app_private.pgcrypto_schema()
-RETURNS text
-LANGUAGE sql
-STABLE
-SET search_path TO ''
-AS $fn$
-  SELECT coalesce(
-    (SELECT n.nspname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-      WHERE p.proname = 'pgp_sym_encrypt' LIMIT 1),
-    'extensions');
-$fn$;
-
-REVOKE ALL ON FUNCTION app_private.pgcrypto_schema() FROM PUBLIC, anon, authenticated;
-
--- Chave-mestra em memoria. So postgres/service_role executam; o corpo chama a
--- funcao do vault por SECURITY DEFINER da propria extensao.
-
-CREATE OR REPLACE FUNCTION app_private.cofre_chave_mestra()
-RETURNS text
-LANGUAGE plpgsql
-STABLE
-SECURITY DEFINER
-SET search_path TO ''
-AS $fn$
-DECLARE
-  v text;
-BEGIN
-  IF to_regclass('vault.decrypted_secrets') IS NULL THEN
-    RAISE EXCEPTION 'E097: cofre indisponivel (vault ausente)'
-      USING ERRCODE = 'P0001';
-  END IF;
-  SELECT d.decrypted_secret INTO v
-    FROM vault.decrypted_secrets d
-   WHERE d.name = 'COFRE_CHAVE_MESTRA'
-   LIMIT 1;
-  IF coalesce(v, '') = '' THEN
-    RAISE EXCEPTION 'E097: chave-mestra COFRE_CHAVE_MESTRA ausente no vault'
-      USING ERRCODE = 'P0001';
-  END IF;
-  RETURN v;
-END;
-$fn$;
-
-REVOKE ALL ON FUNCTION app_private.cofre_chave_mestra() FROM PUBLIC, anon, authenticated;
+$confere$;
 
 -- Le um segredo do cofre em texto claro. NULL quando nao existe (a rotina entao
 -- manda Bearer vazio e o gateway recusa -- melhor recusar que mandar chave velha).
@@ -127,16 +70,13 @@ SECURITY DEFINER
 SET search_path TO ''
 AS $fn$
 DECLARE
-  v_enc bytea;
-  v_txt text;
+  v text;
 BEGIN
-  SELECT c.valor INTO v_enc FROM public.cofre_do_servidor c WHERE c.nome = p_nome;
-  IF v_enc IS NULL THEN
-    RETURN NULL;
-  END IF;
-  EXECUTE format('SELECT %I.pgp_sym_decrypt($1, $2)', app_private.pgcrypto_schema())
-     INTO v_txt USING v_enc, app_private.cofre_chave_mestra();
-  RETURN v_txt;
+  SELECT d.decrypted_secret INTO v
+    FROM vault.decrypted_secrets d
+   WHERE d.name = p_nome
+   LIMIT 1;
+  RETURN v;
 EXCEPTION WHEN OTHERS THEN
   RAISE WARNING 'E097: nao foi possivel abrir o segredo % (%)', p_nome, SQLERRM;
   RETURN NULL;
@@ -144,29 +84,6 @@ END;
 $fn$;
 
 REVOKE ALL ON FUNCTION app_private.cofre_ler(text) FROM PUBLIC, anon, authenticated, service_role;
-
--- Grava/atualiza um segredo. Exige a chave-mestra como prova de que quem escreve e
--- o servidor (nunca o painel com a chave publica).
-CREATE OR REPLACE FUNCTION public.cofre_definir(p_nome text, p_valor text, p_prova text)
-RETURNS boolean
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path TO ''
-AS $fn$
-BEGIN
-  IF coalesce(p_nome, '') = '' OR coalesce(p_valor, '') = '' THEN
-    RAISE EXCEPTION 'E097: nome e valor do segredo sao obrigatorios' USING ERRCODE = 'P0001';
-  END IF;
-  IF p_prova IS DISTINCT FROM app_private.cofre_chave_mestra() THEN
-    RAISE EXCEPTION 'E097: prova invalida -- escrita no cofre so pelo servidor' USING ERRCODE = '42501';
-  END IF;
-  EXECUTE format('INSERT INTO public.cofre_do_servidor (nome, valor, atualizado) VALUES ($1, %I.pgp_sym_encrypt($2, $3), now()) ON CONFLICT (nome) DO UPDATE SET valor = EXCLUDED.valor, atualizado = now()', app_private.pgcrypto_schema())
-     USING p_nome, p_valor, app_private.cofre_chave_mestra();
-  RETURN true;
-END;
-$fn$;
-
-REVOKE ALL ON FUNCTION public.cofre_definir(text, text, text) FROM PUBLIC, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 2. A chave que as rotinas passam a usar.
@@ -181,9 +98,9 @@ AS $fn$
 DECLARE
   v text;
 BEGIN
-  v := app_private.cofre_ler('service_role_key');
+  v := app_private.cofre_ler('SERVICE_ROLE_KEY');
   IF coalesce(v, '') = '' THEN
-    RAISE WARNING 'E097: cofre sem service_role_key -- a rotina vai ser recusada pelo gateway';
+    RAISE WARNING 'E097: cofre sem SERVICE_ROLE_KEY -- a rotina vai ser recusada pelo gateway';
     RETURN '';
   END IF;
   RETURN v;
@@ -194,31 +111,22 @@ REVOKE ALL ON FUNCTION app_private.chave_do_servidor() FROM PUBLIC, anon, authen
 GRANT EXECUTE ON FUNCTION app_private.chave_do_servidor() TO service_role;
 
 COMMENT ON FUNCTION app_private.chave_do_servidor() IS
-  'E097: chave secreta do servidor lida do cofre na hora da chamada. Nenhuma copia em tabela.';
+  'E097: chave secreta do servidor lida do cofre (vault) na hora da chamada. Nenhuma copia em tabela.';
 
 -- ---------------------------------------------------------------------------
--- 3. O cofre nasce com o que a producao ja tem hoje.
---    Origem unica: o valor de runtime_config que o gateway recusa (JWT HS256 velho).
---    E uma COPIA DE ENTRADA, nao a fonte: a fonte passa a ser o cofre.
---    A chave secreta nova (sb_secret_) entra depois pela mesma funcao.
+-- 3. O que a producao ja tem hoje: a chave velha nao e copiada para o cofre.
+--    Copiar repetiria o defeito na proxima troca. A chave secreta nova entra pelo
+--    servidor (edge function guardar-segredo-do-servidor).
 -- ---------------------------------------------------------------------------
-DO $carga$
-DECLARE
-  v_velha text;
+DO $aviso$
 BEGIN
-  SELECT rc.value INTO v_velha
-    FROM app_private.runtime_config rc WHERE rc.key = 'service_role_key';
-
-  IF coalesce(v_velha, '') <> '' THEN
-    PERFORM public.cofre_definir('service_role_key', v_velha, app_private.cofre_chave_mestra());
-    RAISE NOTICE 'E097: cofre criado com a chave de runtime_config (a que o gateway recusa); troque pela secreta nova com cofre_definir';
+  IF coalesce(app_private.cofre_ler('SERVICE_ROLE_KEY'), '') = '' THEN
+    RAISE WARNING 'E097: cofre sem SERVICE_ROLE_KEY -- rotinas vao mandar Bearer vazio ate o servidor entregar a chave';
   ELSE
-    RAISE NOTICE 'E097: runtime_config sem service_role_key -- cofre fica vazio ate o servidor entregar a chave';
+    RAISE NOTICE 'E097: cofre ja tem SERVICE_ROLE_KEY -- rotinas leem a chave na hora da chamada';
   END IF;
-EXCEPTION WHEN OTHERS THEN
-  RAISE WARNING 'E097: cofre nao preenchido (%) -- rotinas vao mandar Bearer vazio ate isso ser corrigido', SQLERRM;
 END
-$carga$;
+$aviso$;
 
 -- ---------------------------------------------------------------------------
 -- 4. Fila presa: avisos antigos viram 'expired' (preservados, o texto continua na
@@ -242,7 +150,7 @@ BEGIN
     RETURN;
   END IF;
 
-  IF coalesce(app_private.cofre_ler('service_role_key'), '') = '' THEN
+  IF coalesce(app_private.cofre_ler('SERVICE_ROLE_KEY'), '') = '' THEN
     RAISE NOTICE 'E097: cofre vazio -- fila de avisos intacta';
     RETURN;
   END IF;
@@ -272,8 +180,10 @@ $fila$;
 --    conferida com EXPLAIN: se nao compilar, a rotina fica como esta e o nome sai
 --    no aviso. Rotina de ENVIO PARA FORA fica desligada (parecer de 30/12:
 --    health-monitor manda ao Sentry; cron-alert-email manda e-mail pelo Resend;
---    security-alert e send-email-report dependem de decisao do dono sobre quem
---    recebe). Religar e `cron.alter_job(<id>, active := true)` depois da decisao.
+--    send-email-report e security-alert mandam e-mail e, medido em producao,
+--    dos 14 usuarios 10 sao @fast.local sem caixa real - so acertariam 4 caixas,
+--    levando relatorio de operacao para o dono e para a TI sem pedido).
+--    Religar e `cron.alter_job(<id>, active := true)` depois da decisao do dono.
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS app_private.e097_rotinas_guardadas (
   jobid    integer PRIMARY KEY,
