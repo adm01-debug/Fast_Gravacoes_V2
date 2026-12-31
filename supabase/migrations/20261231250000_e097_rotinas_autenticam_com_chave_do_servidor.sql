@@ -1,4 +1,4 @@
--- E097 -- as chamadas automaticas do servidor voltam a ser aceitas.
+﻿-- E097 -- as chamadas automaticas do servidor voltam a ser aceitas.
 --
 -- CAUSA (medida em 30/12/2026, 17:34-23:33 UTC): 360 recusas 401 em 6 horas,
 -- exatamente 1 por minuto. O 401 e sempre o ULTIMO pedido do minuto, depois das 3
@@ -272,8 +272,10 @@ $fila$;
 --    conferida com EXPLAIN: se nao compilar, a rotina fica como esta e o nome sai
 --    no aviso. Rotina de ENVIO PARA FORA fica desligada (parecer de 30/12:
 --    health-monitor manda ao Sentry; cron-alert-email manda e-mail pelo Resend;
---    security-alert e send-email-report dependem de decisao do dono sobre quem
---    recebe). Religar e `cron.alter_job(<id>, active := true)` depois da decisao.
+--    send-email-report e security-alert mandam e-mail e, medido em producao,
+--    dos 14 usuarios 10 sao @fast.local sem caixa real - so acertariam 4 caixas,
+--    levando relatorio de operacao para o dono e para a TI sem pedido).
+--    Religar e `cron.alter_job(<id>, active := true)` depois da decisao do dono.
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS app_private.e097_rotinas_guardadas (
   jobid    integer PRIMARY KEY,
