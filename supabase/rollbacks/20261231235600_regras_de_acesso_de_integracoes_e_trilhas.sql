@@ -1,4 +1,9 @@
--- Volta da 20261231235600: repoe regras, permissoes e as duas funcoes como estavam em 27/12/2026.
+-- Volta da 20261231235600: as regras "Staff grava" (20261206190000) e as regras de
+-- webhook da main voltam; permissoes de tabela de novo abertas para authenticated
+-- como estavam em 27/12/2026. As funcoes agendar_sync (text,text) e
+-- remover_agendamento_sync(uuid) continuam as mesmas (recriadas iguais pela 235600):
+-- agendar_sync volta ao corpo literal da 20261229120000; remover_agendamento_sync
+-- nunca existiu na main antes desta entrega -> DROP.
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 GRANT ALL ON public.webhook_endpoints, public.webhook_deliveries, public.sync_agendamentos TO authenticated;
@@ -14,7 +19,7 @@ CREATE POLICY "Staff grava webhook_deliveries" ON public.webhook_deliveries FOR 
 DROP POLICY IF EXISTS "Staff grava sync_agendamentos" ON public.sync_agendamentos;
 CREATE POLICY "Staff grava sync_agendamentos" ON public.sync_agendamentos FOR ALL TO authenticated USING (public.is_staff()) WITH CHECK (public.is_staff());
 DROP POLICY IF EXISTS "Gestao cadastra webhooks" ON public.webhook_endpoints;
-CREATE POLICY "Gestao cadastra webhooks" ON public.webhook_endpoints FOR INSERT TO authenticated WITH CHECK (public.has_any_active_role() AND criado_por = (SELECT auth.uid()));
+CREATE POLICY "Gestao cadastra webhooks" ON public.webhook_endpoints FOR INSERT TO authenticated WITH CHECK ((public.has_any_active_role() AND criado_por = (SELECT auth.uid())));
 DROP POLICY IF EXISTS "Gestao atualiza webhooks" ON public.webhook_endpoints;
 CREATE POLICY "Gestao atualiza webhooks" ON public.webhook_endpoints FOR UPDATE TO authenticated USING (public.has_any_active_role()) WITH CHECK (public.has_any_active_role());
 DROP POLICY IF EXISTS "Gestao remove webhooks" ON public.webhook_endpoints;
@@ -25,12 +30,13 @@ DROP POLICY IF EXISTS "Perfis ativos leem entregas" ON public.webhook_deliveries
 CREATE POLICY "Perfis ativos leem entregas" ON public.webhook_deliveries FOR SELECT TO authenticated USING (public.has_any_active_role());
 DROP POLICY IF EXISTS "Gestao apaga agenda de sync" ON public.sync_agendamentos;
 CREATE POLICY "Gestao apaga agenda de sync" ON public.sync_agendamentos FOR DELETE TO authenticated USING (public.has_any_active_role());
+DROP FUNCTION IF EXISTS public.remover_agendamento_sync(uuid);
 
 CREATE OR REPLACE FUNCTION public.agendar_sync(p_integracao text, p_horario text)
- RETURNS sync_agendamentos
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'app_private', 'pg_temp'
+RETURNS public.sync_agendamentos
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'app_private', 'pg_temp'
 AS $function$
 DECLARE
   v_cron text;
@@ -104,31 +110,7 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.remover_agendamento_sync(p_id uuid)
- RETURNS boolean
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
-AS $function$
-declare
-  v_integracao text;
-begin
-  if not public.has_any_active_role() then
-    raise exception 'Sem permissao para remover agendamento.' using errcode = '42501';
-  end if;
+REVOKE ALL ON FUNCTION public.agendar_sync(text, text) FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.agendar_sync(text, text) TO authenticated, service_role;
 
-  delete from public.sync_agendamentos where id = p_id
-  returning integracao into v_integracao;
-  if v_integracao is null then
-    return false;
-  end if;
-
-  if exists (select 1 from pg_extension where extname = 'pg_cron') then
-    if exists (select 1 from cron.job where jobname = 'sync-' || v_integracao) then
-      perform cron.unschedule('sync-' || v_integracao);
-    end if;
-  end if;
-  return true;
-end;
-$function$;
 COMMIT;

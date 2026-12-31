@@ -1,8 +1,7 @@
 -- Volta da 20261231235700: repoe regras, permissoes e a funcao como estavam em 27/12/2026.
 BEGIN;
 SET LOCAL lock_timeout = '5s';
-GRANT SELECT ON public.reward_redemptions TO anon;
-GRANT INSERT, UPDATE, DELETE ON public.reward_redemptions TO authenticated;
+GRANT ALL ON public.reward_redemptions TO anon, authenticated;
 DROP POLICY IF EXISTS "Users can create redemptions" ON public.reward_redemptions;
 CREATE POLICY "Users can create redemptions" ON public.reward_redemptions FOR INSERT WITH CHECK ((SELECT auth.uid()) = user_id);
 DROP POLICY IF EXISTS "Coordenacao aprova resgates" ON public.reward_redemptions;
