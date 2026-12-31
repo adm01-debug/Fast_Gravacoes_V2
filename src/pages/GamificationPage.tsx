@@ -59,7 +59,7 @@ export default function GamificationPage() {
     isCalculating
   } = useGamification(period);
 
-  const { isAdmin, isCoordinator } = useAuth();
+  const { user, isAdmin, isCoordinator } = useAuth();
   const canRecalculateRankings = isAdmin || isCoordinator;
 
   const handleRedeem = (reward: Reward) => {
@@ -280,7 +280,8 @@ export default function GamificationPage() {
                       <Button
                         size="sm"
                         onClick={() => reviewRedemption.mutate({ id: redemption.id, status: 'approved' })}
-                        disabled={reviewRedemption.isPending}
+                        disabled={reviewRedemption.isPending || redemption.user_id === user?.id}
+                        title={redemption.user_id === user?.id ? 'Quem pediu o resgate nao decide sobre ele.' : undefined}
                       >
                         Aprovar
                       </Button>
@@ -288,7 +289,8 @@ export default function GamificationPage() {
                         size="sm"
                         variant="outline"
                         onClick={() => reviewRedemption.mutate({ id: redemption.id, status: 'cancelled' })}
-                        disabled={reviewRedemption.isPending}
+                        disabled={reviewRedemption.isPending || redemption.user_id === user?.id}
+                        title={redemption.user_id === user?.id ? 'Quem pediu o resgate nao decide sobre ele.' : undefined}
                       >
                         Recusar
                       </Button>
