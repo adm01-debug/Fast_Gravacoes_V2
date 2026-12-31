@@ -1,4 +1,4 @@
--- Volta da 20261231220000. Fica fora de supabase/migrations para nunca ser aplicada em fila.
+-- Volta da 20261231270000. Fica fora de supabase/migrations para nunca ser aplicada em fila.
 -- Desfaz SO o fechamento de acesso: as tabelas e linhas nunca sairam.
 DO $$
 DECLARE

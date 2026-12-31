@@ -10,7 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const MIGRATION = 'supabase/migrations/20261231220000_bx02_historico_bitrix24_sem_drop.sql';
+const MIGRATION = 'supabase/migrations/20261231270000_bx02_historico_bitrix24_sem_drop.sql';
 
 function ddl(): string {
   return readFileSync(MIGRATION, 'utf8')

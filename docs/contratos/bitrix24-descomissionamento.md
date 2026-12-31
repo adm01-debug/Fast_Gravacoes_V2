@@ -29,7 +29,7 @@ reaproveitadas: viraram negocios em `crm_negocios` com `origem = 'importado_bitr
 | --- | --- | --- |
 | BX-01 | Tira o Bitrix da agenda de sync, desagenda o cron e apaga os agendamentos `bitrix24` | `20261229120000_bx01_agenda_sem_bitrix24.sql` |
 | CRM nativo | Cria `crm_negocios`, o funil que substitui os deals, e faz o backfill das OS `BTX-*` | `20261230140000_crm_negocios_substituto_bitrix24.sql` |
-| BX-02 | Fecha o acesso de tela das quatro tabelas legadas e as marca como historico, sem uso | `20261231220000_bx02_historico_bitrix24_sem_drop.sql` |
+| BX-02 | Fecha o acesso de tela das quatro tabelas legadas e as marca como historico, sem uso | `20261231270000_bx02_historico_bitrix24_sem_drop.sql` |
 
 ## Inventario da BX-02 ? o que sobrou no banco depois da BX-01
 
@@ -59,7 +59,7 @@ As quatro tabelas ficam, com todas as linhas. A BX-02 nao faz `DROP` nem `DELETE
 - `bitrix:read` e `bitrix:sync` saem do uso (o codigo nao as consulta); as linhas de
   `role_permissions` **nao** sao apagadas (historico).
 
-O desfazer `supabase/rollbacks/20261231220000_bx02_historico_bitrix24_sem_drop.sql` reabre os
+O desfazer `supabase/rollbacks/20261231270000_bx02_historico_bitrix24_sem_drop.sql` reabre os
 grants e limpa o comentario, sem tocar em linha nenhuma.
 
 ## Prova
@@ -77,7 +77,7 @@ DO / DO  (rc=0)
 has_anon_sync=false | has_auth_fm=false | has_anon_tok=false | has_auth_st=false
 tabelas=4
 linhas_sync=500
-comentario='historico, sem uso (Bitrix24 descomissionado; ver 20261231220000_bx02_historico_bitrix24_sem_drop)'
+comentario='historico, sem uso (Bitrix24 descomissionado; ver 20261231270000_bx02_historico_bitrix24_sem_drop)'
 === SEGUNDA APLICACAO (idempotencia) ===
 DO / DO  (rc=0)
 === ROLLBACK ===

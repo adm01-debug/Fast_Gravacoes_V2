@@ -57,16 +57,16 @@ $$;
 DO $$
 BEGIN
   IF to_regclass('public.bitrix24_sync_history') IS NOT NULL THEN
-    COMMENT ON TABLE public.bitrix24_sync_history IS 'historico, sem uso (Bitrix24 descomissionado; ver 20261231220000_bx02_historico_bitrix24_sem_drop)';
+    COMMENT ON TABLE public.bitrix24_sync_history IS 'historico, sem uso (Bitrix24 descomissionado; ver 20261231270000_bx02_historico_bitrix24_sem_drop)';
   END IF;
   IF to_regclass('public.bitrix24_oauth_states') IS NOT NULL THEN
-    COMMENT ON TABLE public.bitrix24_oauth_states IS 'historico, sem uso (Bitrix24 descomissionado; ver 20261231220000_bx02_historico_bitrix24_sem_drop)';
+    COMMENT ON TABLE public.bitrix24_oauth_states IS 'historico, sem uso (Bitrix24 descomissionado; ver 20261231270000_bx02_historico_bitrix24_sem_drop)';
   END IF;
   IF to_regclass('public.bitrix24_oauth_tokens') IS NOT NULL THEN
-    COMMENT ON TABLE public.bitrix24_oauth_tokens IS 'historico, sem uso (Bitrix24 descomissionado; ver 20261231220000_bx02_historico_bitrix24_sem_drop)';
+    COMMENT ON TABLE public.bitrix24_oauth_tokens IS 'historico, sem uso (Bitrix24 descomissionado; ver 20261231270000_bx02_historico_bitrix24_sem_drop)';
   END IF;
   IF to_regclass('public.bitrix24_field_mappings') IS NOT NULL THEN
-    COMMENT ON TABLE public.bitrix24_field_mappings IS 'historico, sem uso (Bitrix24 descomissionado; ver 20261231220000_bx02_historico_bitrix24_sem_drop)';
+    COMMENT ON TABLE public.bitrix24_field_mappings IS 'historico, sem uso (Bitrix24 descomissionado; ver 20261231270000_bx02_historico_bitrix24_sem_drop)';
   END IF;
 END;
 $$;
