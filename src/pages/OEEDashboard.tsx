@@ -64,7 +64,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Input } from '@/components/ui/input';
 import { useDashboardPresets, DashboardPreset } from '@/features/admin';
 import { useDashboardSettings } from '@/features/admin/hooks/useDashboardSettings';
-import { montarAnaliseOEE } from '@/features/production/lib/analiseOEE';
+import { montarAlertaDeTecnica, montarAnaliseOEE } from '@/features/production/lib/analiseOEE';
 
 /**
  * A.9.20: traduz as metas salvas em `business_config.kpi_thresholds` para a
@@ -604,7 +604,7 @@ const OEEDashboard = memo(function OEEDashboard() {
                 <div className="flex-1 min-w-0">
                   <h3 className="font-bold text-sm truncate">{data.overallPerformance < 85 ? t('oee.performanceBottleneck', 'Gargalo de Performance') : 'Otimização Ativa'}</h3>
                   <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
-                    {data.overallPerformance < 85 ? `A técnica ${data.byTechnique[0]?.techniqueName} apresenta perdas.` : 'Performance estabilizada.'}
+                    {data.overallPerformance < 85 ? montarAlertaDeTecnica(data.byTechnique) : 'Performance estabilizada.'}
                   </p>
                   <Button variant="link" size="sm" onClick={() => setActiveTab('losses')} className="p-0 h-auto text-indicator-warning text-[10px] font-black uppercase mt-1">
                     {t('common.viewDetails', 'Ver Detalhes')} <ArrowRight className="ml-1 h-3 w-3" />
