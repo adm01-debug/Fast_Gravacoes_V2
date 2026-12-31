@@ -134,7 +134,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
       icon: Clock,
       impact: "Médio",
       action: "Otimizar Sequenciamento",
-      // Sem actionHref: nao existe tela de sequenciamento para onde mandar.
+      actionHref: "/efficiency?tab=sequencing",
       // O ganho de 22% era numero inventado. O sistema nao mede tempo de setup
       // por ordem, entao a recomendacao nao promete percentual.
       remedy: "Agrupe ordens do mesmo material em sequência para trocar menos a matriz entre lotes."
