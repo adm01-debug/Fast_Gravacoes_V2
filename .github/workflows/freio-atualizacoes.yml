@@ -59,3 +59,13 @@ jobs:
           VAGAS: '3'
           SIMULAR: ${{ inputs.simular || false }}
         run: node scripts/ci/freio-atualizacoes.mjs
+
+      # O checkout esparso acima fica gravado em .git/config e nao se desfaz
+      # sozinho. O executor da casa reusa a mesma pasta entre jobs, entao todo
+      # job seguinte enxergava apenas scripts/ci -- e caia com
+      # "find: supabase/functions: No such file or directory" e
+      # "Dependencies lock file is not found". Como este workflow roda a cada
+      # push na main e de 30 em 30 min, ele contaminava a fila inteira de PRs.
+      - name: Devolver o workspace inteiro
+        if: always()
+        run: git sparse-checkout disable || true
