@@ -37,7 +37,7 @@ Todas têm conteúdo que não existe na `main`. "Arquivos" = arquivos com ao men
 | `entrega-unica-261229-0130` | `bf093424ec` | — | 159 arquivos. É ancestral da #1402: todos os commits dela estão lá. | Grande. Pode sair quando a #1402 for mergeada. |
 | `claude/chore-consolida-61-prs-261225-2235` | `731fbc6eb2` | #1255 fechada | 92 arquivos: recharts 2 → 3 (`package.json:141`, `src/lib/recharts.ts`), formulários com esquema (metas, logística, limites), `useSchedulingData`, `edgeAuthMatrix.test.ts`, 4 migrations. | Grande, com DDL e versão major de dependência. |
 | `resgate/1128b` | `18084b5c45` | — | 67 arquivos, todos também na lista da branch acima. Inclui as mesmas 4 migrations. | Grande, com DDL. |
-| `copilot/resgata-1365-migrations-261229-2240` | `b8a6369b73` | #1376 fechada | 49 arquivos, 24 migrations. A #1389 (aberta) leva a maior parte, renumerada. | DDL em produção. |
+| `copilot/resgata-1365-migrations-261229-2240` | `b8a6369b73` | #1376 fechada | 49 arquivos, 22 migrations, duas delas retiradas da `main` em `ef09296f` (#1300). A #1389 (aberta) leva a maior parte, renumerada. | DDL em produção. |
 | `copilot/fix-e097-rotinas-aceitas-261230-0200` | `0218eb07fd` | #1371 fechada | Migration `20261231250000_e097_…` e o arquivo de volta. Comentário na PR diz que ela não aplica e que a #1388 (aberta) a reescreve. | DDL em produção. Nada na `main` a substitui ainda. |
 
 **Banco: NÃO VERIFICADO.** O acesso ao projeto `uoujzvpecohinketylud` foi negado nesta sessão (MCP sem permissão; API de gestão com 401). Nenhuma exclusão dependeu disso: toda branch com migration ausente na `main` foi mantida.
@@ -96,11 +96,11 @@ Corte: 30/12/2026 11:27 UTC. Prova: data do último commit (`git log -1 --format
 | Branch | PR | Conteúdo |
 |---|---|---|
 | `claude/chore-restaura-24-itens-csv-261231-1131` | #1418 | As 24 linhas perdidas do `itens.csv`, reconferidas na `main` atual. |
-| `claude/chore-auditoria-branches-261231-1135` | a deste relatório | Este arquivo. |
+| `claude/chore-auditoria-branches-261231-1135` | #1419 | Este arquivo. |
 
 ## Achados fora do escopo (não corrigidos)
 
-- **CI sem aprovar nada desde 26/12.** Último `ci.yml` verde: 26/12 17:41 UTC. Dois defeitos independentes medidos nos logs: o checkout do runner próprio vem incompleto (`Dependencies lock file is not found`, na #1416) e, quando vem completo, 2 testes de automação caem com `Comando uv falhou` (na #1410). As correções estão espalhadas nas #1395, #1396, #1410 e #1411.
+- **CI sem aprovar nada desde 26/12.** Último `ci.yml` verde: 26/12 17:41 UTC. Dois defeitos independentes medidos nos logs: o checkout do runner próprio vem incompleto (`Dependencies lock file is not found`, nas #1416 e #1418) e, quando vem completo, 2 testes de automação caem com `Comando uv falhou` (na #1410). As correções estão espalhadas nas #1395, #1396, #1410 e #1411.
 - **Branch `contexto` não existe mais no remoto.** O `AGENTS.md` manda lê-la antes de toda tarefa.
 - **`itens.csv`:** as linhas A.18.86 e A.18.92 estão coladas num registro só (19 colunas em vez de 10).
 - **`openapi-edge-functions.yaml:6`** diz 38 functions; há 41 pastas.
