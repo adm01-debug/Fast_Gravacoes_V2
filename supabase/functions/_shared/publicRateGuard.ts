@@ -27,14 +27,24 @@ import { sanitizeIp, tooManyRequests } from "./rateLimit.ts";
 type Supa = any;
 
 /**
- * Último IP do X-Forwarded-For — o que o ingress anexou. O primeiro pode ser
- * forjado pelo cliente e driblaria o teto por IP.
+ * IP real de quem chamou. Premissa MEDIDA em producao (23/12/2026, DP e Gifts),
+ * nao suposta:
+ *   - `cf-connecting-ip` traz o IP real; a Cloudflare responde 403 a quem tenta
+ *     forja-lo. E a primeira escolha.
+ *   - `x-forwarded-for` chega como "IP real, ..., proxy interno": o ULTIMO item
+ *     e um intermediario que muda a cada chamada. Usado como chave, o teto por
+ *     IP nunca acumula e o bloqueio de IP deixa de reconhecer a pessoa.
+ *   - Um `x-forwarded-for` escrito pelo cliente NAO altera o primeiro item,
+ *     entao o primeiro e o endereco real.
+ * Mesma ordem de Departamento_Pessoal_V3/supabase/functions/_shared/clientIp.ts.
  */
 export function getClientIp(req: Request): string | null {
+  const cf = req.headers.get("cf-connecting-ip")?.trim();
+  if (cf) return cf;
   const fwd = req.headers.get("x-forwarded-for");
   if (fwd) {
-    const last = fwd.split(",").pop()?.trim();
-    if (last) return last;
+    const first = fwd.split(",")[0]?.trim();
+    if (first) return first;
   }
   return req.headers.get("x-real-ip")?.trim() ?? null;
 }
