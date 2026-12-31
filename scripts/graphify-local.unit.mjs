@@ -489,7 +489,7 @@ const args=process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(calls)},JSON.stringify(args)+'\\n');
 const bin=${JSON.stringify(bin)};
 fs.mkdirSync(bin,{recursive:true});
-for(const name of args[0]==='venv'?['python']:['graphify']){
+for(const name of ['python','graphify']){
  const dest=path.join(bin,name);
  fs.writeFileSync(dest,fs.readFileSync(path.join(${JSON.stringify(backup)},name)));
  fs.chmodSync(dest,0o700);
