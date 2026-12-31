@@ -3,44 +3,25 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 /**
- * Tarefa 173 — o endereco contado e o do visitante, nao o que ele escreve.
- * O ingress anexa o IP real ao FIM do X-Forwarded-For; tudo antes foi enviado
- * pelo cliente. As copias locais de getClientIp liam o PRIMEIRO item, entao
- * bastava variar o cabecalho para cada requisicao cair num balde novo de rate
- * limit (e para o bloqueio de IP nunca casar com o IP real).
+ * Tarefa 173 ? o endereco contado e o do visitante.
  *
- * Este teste fixa o comportamento esperado de `getClientIp` em
- * _shared/publicRateGuard.ts e garante que ninguem volta a ler o primeiro item
- * nem a manter uma copia propria nas funcoes que decidem bloqueio.
+ * Premissa MEDIDA em producao (23/12/2026, DP e Gifts), nao suposta:
+ *   - `x-forwarded-for` chega como "IP real, ..., proxy interno": o ULTIMO item e
+ *     um intermediario que muda a cada chamada. Usado como chave, o rate limit
+ *     por IP nunca acumula e o bloqueio de IP deixa de reconhecer a pessoa.
+ *   - `cf-connecting-ip` traz o IP real (a Cloudflare barra quem tenta forja-lo).
+ *   - Um `x-forwarded-for` escrito pelo cliente NAO altera o primeiro item.
+ *
+ * O comportamento de `getClientIp` e provado em
+ * supabase/functions/_shared/ipForjado.test.ts, que EXECUTA a funcao. Aqui fica
+ * so o que o Deno nao alcanca: nenhuma funcao pode voltar a manter copia propria
+ * da leitura de IP.
  */
 function fonte(rel: string): string {
   return readFileSync(resolve(process.cwd(), rel), 'utf8');
 }
 
-function corpoDaFuncao(codigo: string): string {
-  const inicio = codigo.indexOf('export function getClientIp');
-  expect(inicio).toBeGreaterThan(-1);
-  const fim = codigo.indexOf('\n}', inicio);
-  return codigo.slice(inicio, fim);
-}
-
-describe('173 - endereco real de quem acessa', () => {
-  const guarda = fonte('supabase/functions/_shared/publicRateGuard.ts');
-  const corpo = corpoDaFuncao(guarda);
-
-  it('le o ULTIMO item do X-Forwarded-For', () => {
-    expect(corpo).toContain('pop()');
-  });
-
-  it('nao le o primeiro item do X-Forwarded-For', () => {
-    expect(corpo).not.toContain('split(",")[0]');
-    expect(corpo).not.toContain("split(',')[0]");
-  });
-
-  it('cai no x-real-ip quando nao ha X-Forwarded-For', () => {
-    expect(corpo).toContain('x-real-ip');
-  });
-
+describe('173 - uma unica leitura de IP para quem decide bloqueio', () => {
   const funcoesQueDecidemBloqueio = [
     'check-login-lockout',
     'validate-login-ip',
@@ -54,6 +35,13 @@ describe('173 - endereco real de quem acessa', () => {
   });
 
   it('a guarda publica continua lendo o IP pelo getClientIp', () => {
+    const guarda = fonte('supabase/functions/_shared/publicRateGuard.ts');
     expect(guarda).toContain('sanitizeIp(getClientIp(req))');
+  });
+
+  it('o csp-report tambem usa o getClientIp compartilhado', () => {
+    const codigo = fonte('supabase/functions/csp-report/index.ts');
+    expect(codigo).toContain('import { getClientIp } from "../_shared/publicRateGuard.ts";');
+    expect(codigo).not.toContain('function getClientIp');
   });
 });
