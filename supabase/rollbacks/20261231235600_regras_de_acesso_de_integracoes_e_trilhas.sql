@@ -5,6 +5,10 @@ GRANT ALL ON public.webhook_endpoints, public.webhook_deliveries, public.sync_ag
 GRANT INSERT, UPDATE, DELETE ON public.audit_log, public.backup_logs TO authenticated;
 DROP POLICY IF EXISTS "Staff grava audit_log" ON public.audit_log;
 CREATE POLICY "Staff grava audit_log" ON public.audit_log FOR ALL TO authenticated USING (public.is_staff()) WITH CHECK (public.is_staff());
+-- Sem esta restritiva a permissiva acima fica sozinha e a trilha passa a aceitar
+-- linha escrita pelo app. Producao tem as duas lado a lado (medido 31/12/2026).
+DROP POLICY IF EXISTS "Deny all changes to audit logs" ON public.audit_log;
+CREATE POLICY "Deny all changes to audit logs" ON public.audit_log AS RESTRICTIVE FOR ALL TO public USING (false);
 DROP POLICY IF EXISTS "Staff grava backup_logs" ON public.backup_logs;
 CREATE POLICY "Staff grava backup_logs" ON public.backup_logs FOR ALL TO authenticated USING (public.is_staff()) WITH CHECK (public.is_staff());
 DROP POLICY IF EXISTS "Staff grava webhook_endpoints" ON public.webhook_endpoints;
