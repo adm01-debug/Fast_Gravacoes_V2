@@ -151,14 +151,15 @@ begin
     raise exception 'Premio nao encontrado.' using errcode = 'P0002';
   end if;
 
-  if new.points_spent is distinct from v_custo then
-    raise exception 'Este premio custa % pontos; nao e possivel resgatar por %.',
-      v_custo, new.points_spent using errcode = 'P0001';
-  end if;
-
-  -- Estoque consumido = resgates nao cancelados do premio. Na alteracao,
-  -- desconsidera a propria linha antiga.
+  -- O preco so e conferido no INSERT: um resgate ja feito guarda o custo da
+  -- epoca. Se o premio mudar de preco depois, a aprovacao e o cancelamento
+  -- usam new.points_spent, nao o preco atual.
   if tg_op = 'INSERT' then
+    if new.points_spent is distinct from v_custo then
+      raise exception 'Este premio custa % pontos; nao e possivel resgatar por %.',
+        v_custo, new.points_spent using errcode = 'P0001';
+    end if;
+
     -- -1 = sem limite: nao bloqueia.
     if coalesce(v_estoque, 0) = 0 then
       raise exception 'Este premio esta esgotado.' using errcode = 'P0001';
@@ -196,6 +197,10 @@ begin
      and r.id is distinct from new.id;
 
   v_saldo := v_saldo - v_gasto;
+
+  if tg_op = 'UPDATE' then
+    v_custo := new.points_spent;
+  end if;
 
   if v_saldo < v_custo then
     raise exception 'Saldo insuficiente. % tem % pontos, mas este resgate custa %.',
