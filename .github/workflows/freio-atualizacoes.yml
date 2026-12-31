@@ -44,10 +44,7 @@ jobs:
         with:
           persist-credentials: false
           ref: main
-          sparse-checkout: |
-            scripts/ci/freio-atualizacoes.mjs
-            scripts/ci/freio-atualizacoes.unit.mjs
-          sparse-checkout-cone-mode: false
+          # Sem sparse-checkout: o executor reusa a pasta e o filtro ficava ligado para os jobs seguintes.
 
       - name: Testar o freio
         run: node --test scripts/ci/freio-atualizacoes.unit.mjs
