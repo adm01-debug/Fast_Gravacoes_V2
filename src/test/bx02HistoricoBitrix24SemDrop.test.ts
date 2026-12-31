@@ -61,6 +61,18 @@ describe('BX-02 ? historico do Bitrix24 sem DROP', () => {
     expect(ddl()).toMatch(/to_regclass\(/);
   });
 
+  it('o desfazer nao da escrita a anon nem a PUBLIC (recado 11256)', () => {
+    const rb = readFileSync(
+      'supabase/rollbacks/20261231270000_bx02_historico_bitrix24_sem_drop.sql',
+      'utf8',
+    );
+    const corpo = rb.split('\n').filter((l) => !l.trimStart().startsWith('--')).join('\n');
+    expect(corpo).not.toMatch(/GRANT\s+ALL\s+ON\s+TABLE.*\bTO\s+.*\b(anon|PUBLIC)\b/i);
+    expect(corpo).not.toMatch(/GRANT\s+(INSERT|UPDATE|DELETE|TRUNCATE|ALL)[^;]*\bTO\s+anon\b/i);
+    expect(corpo).not.toMatch(/\bTO\s+(anon,\s*)?PUBLIC\b|\bTO\s+.*,\s*PUBLIC\b/i);
+    expect(corpo).toMatch(/GRANT SELECT[^;]*\bTO anon\b/i);
+  });
+
   it('nao mexe na rastreabilidade do legado em crm_negocios', () => {
     const corpo = ddl();
     expect(corpo).not.toContain('legado_bitrix_deal_id');
