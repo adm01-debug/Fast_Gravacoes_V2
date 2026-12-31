@@ -1,16 +1,17 @@
 -- Volta da 20261231270000. Fica fora de supabase/migrations para nunca ser aplicada em fila.
 -- Desfaz SO o fechamento de acesso: as tabelas e linhas nunca sairam.
 --
--- O QUE A PRODUCAO TEM (lido em 2026-12-31 via information_schema/relacl, projeto uoujzvpecohinketylud):
---   anon:           SELECT, REFERENCES, TRIGGER, MAINTAIN (sem INSERT/UPDATE/DELETE/TRUNCATE)
+-- O QUE A PRODUCAO TEM (lido em 2026-12-31 via relacl, projeto uoujzvpecohinketylud):
+--   anon:           SELECT, REFERENCES, TRIGGER, MAINTAIN (leitura de visitante sem login!)
 --   authenticated:  SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN
 --   PUBLIC:         NENHUM privilegio (nao ha entrada de PUBLIC no relacl)
---   servico:        service_role e postgres ficam com os privilegios de sempre (nao sao tocados pelo REVOKE).
+--   servico:        service_role e postgres ficam com os privilegios de sempre.
 --
--- LOGICA (recado 11256): devolver exatamente o que ha na producao; se algo la for acesso de
--- visitante, nao devolver e escrever isso no arquivo. Em producao anon tem apenas leitura
--- (SELECT) e os privilegios de DDL/referencia, nao tem escrita. Nao ha PUBLIC. Portanto o
--- desfazer NAO da GRANT ALL a anon nem a PUBLIC: devolve os mesmos privilegios medidos acima.
+-- DECISAO DE PROPOSITO (recados 11256 e 11277): em producao anon tem leitura nas 4 tabelas
+-- bitrix24_* (uma delas, bitrix24_oauth_tokens, e de autorizacao de acesso). O desfazer nao
+-- devolve esse acesso de visitante: anon fica SEM privilegio (nem SELECT). Se um dia for
+-- preciso reabrir leitura publica, sera decisao explicita do dono com migration propria.
+-- authenticated recebe exatamente o que tem hoje (inclusive escrita), e PUBLIC nao recebe nada.
 DO $$
 DECLARE
   t text;
@@ -24,7 +25,6 @@ BEGIN
   LOOP
     IF to_regclass(format('public.%I', t)) IS NOT NULL THEN
       EXECUTE format('REVOKE ALL ON TABLE public.%I FROM anon, authenticated, PUBLIC', t);
-      EXECUTE format('GRANT SELECT, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.%I TO anon', t);
       EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.%I TO authenticated', t);
       EXECUTE format('COMMENT ON TABLE public.%I IS NULL', t);
     END IF;

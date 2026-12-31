@@ -60,11 +60,11 @@ As quatro tabelas ficam, com todas as linhas. A BX-02 nao faz `DROP` nem `DELETE
   `role_permissions` **nao** sao apagadas (historico).
 
 O desfazer `supabase/rollbacks/20261231270000_bx02_historico_bitrix24_sem_drop.sql` devolve
-os grants exatamente como a producao os tem (medido em 31/12/2026): `anon` recebe so leitura
-(`SELECT`, `REFERENCES`, `TRIGGER`, `MAINTAIN`), `authenticated` recebe `SELECT/INSERT/UPDATE/DELETE`
-e mais `REFERENCES`, `TRIGGER`, `MAINTAIN`, e `PUBLIC` nao recebe nada. Em producao o visitante sem
-login nao tem escrita nem existe privilegio de `PUBLIC`, entao o desfazer nao da `GRANT ALL` a
-ninguem. Limpa o comentario, sem tocar em linha nenhuma.
+os grants para `authenticated` exatamente como a producao os tem (SELECT/INSERT/UPDATE/DELETE +
+REFERENCES/TRIGGER/MAINTAIN), mas **nao devolve o acesso de visitante**: de proposito, `anon` fica
+sem privilegio (nem SELECT) e `PUBLIC` nao recebe nada. A producao hoje tem leitura de `anon` nas 4
+tabelas (uma delas guarda tokens/estado OAuth); reabrir isso fica como decisao explicita do dono em
+migration propria. Limpa o comentario, sem tocar em linha nenhuma.
 
 ## Prova
 
