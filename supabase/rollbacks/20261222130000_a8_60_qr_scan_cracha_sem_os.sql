@@ -6,6 +6,20 @@
 
 BEGIN;
 
+DO $guarda$
+DECLARE
+  v_orfa bigint;
+BEGIN
+  SELECT count(*) INTO v_orfa FROM public.qr_scan_history WHERE job_id IS NULL;
+  IF v_orfa > 0 THEN
+    RAISE EXCEPTION
+      'desfazer recusado: % leitura(s) de cracha com job_id nulo. Nada foi alterado.',
+      v_orfa
+      USING HINT = 'exporte e decida o destino dessas leituras antes de voltar a coluna para NOT NULL';
+  END IF;
+END
+$guarda$;
+
 DROP INDEX IF EXISTS public.idx_qr_scan_history_badge_checkin;
 
 ALTER TABLE public.qr_scan_history ALTER COLUMN job_id SET NOT NULL;
