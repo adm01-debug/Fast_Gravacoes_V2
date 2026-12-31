@@ -397,7 +397,7 @@ describe('useInventory', () => {
     await expect(result.current.deleteMovement('mov-alheio')).rejects.toThrow('Nenhuma movimentação foi desfeita');
   });
 
-  it('transferItems retorna lista vazia e não chama o Supabase quando itemIds está vazio', async () => {
+  it('transferItems retorna zero e não chama o Supabase quando itemIds está vazio', async () => {
     mockSupabaseFrom({});
     const rpc = vi.fn();
     (supabase as unknown as { rpc: Mock }).rpc = rpc;
@@ -410,7 +410,7 @@ describe('useInventory', () => {
       value = await result.current.transferItems({ fromLocation: 'A', toLocation: 'B', itemIds: [] });
     });
 
-    expect(value).toEqual([]);
+    expect(value).toBe(0);
     expect(rpc).not.toHaveBeenCalled();
   });
 

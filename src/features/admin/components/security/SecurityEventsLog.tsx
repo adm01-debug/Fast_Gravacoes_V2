@@ -82,7 +82,7 @@ export function SecurityEventsLog() {
   const allEvents = [
     ...newEvents.filter(ne => !events?.some(e => e.id === ne.id)),
     ...(events || [])
-  ].slice(0, 200);
+  ];
 
   return (
     <Card>

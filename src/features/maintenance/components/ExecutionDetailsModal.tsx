@@ -136,14 +136,20 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
       const photosFolder = folder?.folder("fotos");
       const photoResponses = record.responses.filter((r: ExecutionRow) => r.photo_url);
 
+      let semFoto = 0;
       for (let i = 0; i < photoResponses.length; i++) {
         const resp = photoResponses[i];
         try {
-          const response = await fetch(await resolveStoredFileUrl(resp.photo_url, 'tpm-evidences'));
+          const url = await resolveStoredFileUrl(resp.photo_url, 'tpm-evidences');
+          // Sem assinatura volta o caminho gravado: baixa-lo traria o HTML do app como foto.
+          if (!/^https?:/i.test(url)) throw new Error('URL de evidência não assinada');
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const blob = await response.blob();
           photosFolder?.file(`item_${i+1}_${resp.item?.description.substring(0, 20)}.jpg`, blob);
         } catch (e) {
           // Foto individual indisponível: pula e continua montando o ZIP.
+          semFoto++;
           logger.warn(`Falha ao buscar foto ${resp.photo_url}`, e, 'ExecutionDetailsModal');
         }
       }
@@ -153,6 +159,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
 
       const content = await zip.generateAsync({ type: "blob" });
       saveAs(content, `tpm_execucao_${record.id.substring(0, 8)}.zip`);
+      if (semFoto > 0) toast.warning(`ZIP gerado sem ${semFoto} de ${photoResponses.length} fotos: não puderam ser baixadas.`);
     } catch (e) {
       logger.warn('Falha em detalhe de execucao TPM', e, 'ExecutionDetailsModal');
       toast.error("Erro ao gerar ZIP");
@@ -228,7 +235,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
         r.item?.description || 'Item',
         r.is_checked ? 'Sim' : 'Não',
         r.notes || '',
-        r.photo_url || ''
+        r.photo_url ? '(ver anexo)' : ''
       ]),
       ['', ''],
       ['PEÇAS', 'Código', 'Quantidade', 'Custo'],
