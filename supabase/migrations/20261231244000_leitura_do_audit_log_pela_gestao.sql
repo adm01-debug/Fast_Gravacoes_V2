@@ -33,3 +33,13 @@ CREATE POLICY "Deny deletes to audit logs"
   USING (false);
 
 DROP POLICY IF EXISTS "Deny all changes to audit logs" ON public.audit_log;
+
+-- TRUNCATE nao e INSERT/UPDATE/DELETE: as tres restritivas acima nao o cobrem.
+-- A "Deny all" sai, mas o bloqueio de TRUNCATE entra no lugar dela.
+DROP POLICY IF EXISTS "Deny truncate to audit logs" ON public.audit_log;
+CREATE POLICY "Deny truncate to audit logs"
+  ON public.audit_log
+  AS RESTRICTIVE
+  FOR TRUNCATE
+  TO public
+  USING (false);

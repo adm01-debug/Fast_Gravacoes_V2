@@ -299,11 +299,10 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
 
   const reviewRedemption = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: 'approved' | 'cancelled' }) => {
-      const { error } = await supabase
-        .from('reward_redemptions')
-        .update({ status })
-        .eq('id', id)
-        .eq('status', 'pending');
+      // Decidir pela tabela nao existe mais (a #1365 fechou a gravacao direta):
+      // aprovar ou recusar passa por `decidir_resgate`, que confere papel,
+      // devolve pontos e estoque no cancelamento e recusa o proprio pedido.
+      const { error } = await supabase.rpc('decidir_resgate', { p_id: id, p_status: status });
       if (error) throw new Error(error.message);
     },
     onSuccess: (_data, variables) => {
