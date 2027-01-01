@@ -53,16 +53,23 @@ export function usePullToRefresh<T extends HTMLElement = HTMLDivElement>({
 
   // O gesto só vale no topo do conteúdo: o gate olha o scroller real, não o
   // próprio div do puxe-para-atualizar, que não rola.
-  const noTopo = useCallback(() => {
-    const element = ref.current;
-    if (!element) return false;
-    const scroller = resolveScroller(element);
-    return !scroller || scroller.scrollTop <= 0;
+  // Parte do ponto tocado: uma lista rolavel dentro da pagina tambem precisa
+  // estar no topo, senao voltar a lista disparava a atualizacao.
+  const noTopo = useCallback((alvo: EventTarget | null) => {
+    if (!ref.current) return false;
+    let node: HTMLElement | null = alvo instanceof Element ? (alvo as HTMLElement) : ref.current;
+    while (node) {
+      const scroller = resolveScroller(node);
+      if (!scroller) return true;
+      if (scroller.scrollTop > 0) return false;
+      node = scroller.parentElement;
+    }
+    return true;
   }, []);
 
   const handleTouchStart = useCallback((e: TouchEvent) => {
     if (disabled || refreshing) return;
-    if (!noTopo()) return;
+    if (!noTopo(e.target)) return;
 
     startYRef.current = e.touches[0].clientY;
     currentYRef.current = startYRef.current;
@@ -70,7 +77,7 @@ export function usePullToRefresh<T extends HTMLElement = HTMLDivElement>({
 
   const handleTouchMove = useCallback((e: TouchEvent) => {
     if (disabled || refreshing) return;
-    if (!noTopo()) return;
+    if (!noTopo(e.target)) return;
 
     currentYRef.current = e.touches[0].clientY;
     const distance = Math.max(0, currentYRef.current - startYRef.current);

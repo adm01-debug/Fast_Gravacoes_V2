@@ -468,6 +468,56 @@
     "recentAchievements": "Conquistas Recentes"
   },
   "onboarding": {
+    "flow": {
+      "regiao": "Dica deste fluxo",
+      "progresso": "Dica {{atual}} de {{total}}",
+      "entendi": "Entendi",
+      "pular": "Dispensar dica",
+      "proxima": "Próxima dica",
+      "anterior": "Dica anterior",
+      "kanban": {
+        "s1": {
+          "title": "Arraste para mover a OS",
+          "content": "Arraste o cartão de uma coluna para outra para mudar a etapa da ordem: Na Fila, No Jeito, Agendado, Em Produção e Finalizado."
+        },
+        "s2": {
+          "title": "Ache a OS em segundos",
+          "content": "Use a busca (ou Ctrl+K) e os filtros para localizar ordens por cliente, técnica, máquina, prioridade ou atraso."
+        },
+        "s3": {
+          "title": "Detalhes sem sair do quadro",
+          "content": "Clique no cartão para abrir os detalhes, ver o histórico e ajustar responsável, máquina ou prazo."
+        }
+      },
+      "new-job": {
+        "s1": {
+          "title": "Passo 1: identificação",
+          "content": "Informe cliente, produto, técnica e quantidade. Os campos obrigatórios são validados antes de avançar."
+        },
+        "s2": {
+          "title": "Passo 2: agendamento",
+          "content": "Escolha máquina, data e horário. O painel de sugestão indica a máquina mais adequada pela técnica e pela carga."
+        },
+        "s3": {
+          "title": "Passo 3: revisão",
+          "content": "Confira o resumo e clique em criar. A OS entra no Kanban como Na Fila e já pode ser agendada."
+        }
+      },
+      "kiosk": {
+        "s1": {
+          "title": "Toque para apontar a produção",
+          "content": "Selecione a máquina no topo, escolha a OS e toque em Iniciar. Pausar e Finalizar registram o tempo real da produção."
+        },
+        "s2": {
+          "title": "Checklist antes de começar",
+          "content": "Ao iniciar uma OS, confirme o checklist pré-produção exibido na tela antes do apontamento."
+        },
+        "s3": {
+          "title": "Sair do modo quiosque",
+          "content": "Toque em \"Sair do Kiosk\" no canto superior esquerdo e confirme. Após 3 minutos sem toque a tela bloqueia e pede para retomar."
+        }
+      }
+    },
     "welcome": {
       "title": "Bem-vindo ao FAST GRAVAÇÕES!",
       "content": "Vamos fazer um tour rápido para você conhecer as principais funcionalidades da sua nova Fábrica Autônoma."
