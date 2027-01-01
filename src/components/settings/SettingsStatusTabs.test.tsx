@@ -115,7 +115,7 @@ describe('SettingsBackupTab — status real', () => {
   it('leva ao backup do servidor pelo botao', () => {
     const abrir = vi.fn();
     render(<SettingsBackupTab onAbrirBackupServidor={abrir} />);
-    fireEvent.click(screen.getByRole('button', { name: /histórico de backups no servidor/i }));
+    fireEvent.click(screen.getByRole('button', { name: /ver os backups do servidor em monitoramento/i }));
     expect(abrir).toHaveBeenCalledTimes(1);
   });
 });
