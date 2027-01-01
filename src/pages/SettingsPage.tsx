@@ -124,7 +124,10 @@ export default function SettingsPage() {
       // Export/backup precisa de TODAS as linhas: .select() puro trunca em
       // 1000 (cap do PostgREST) e o backup sairia incompleto sem aviso.
       const jobsQuery = supabase.from('jobs').select('*').order('id');
-      const profilesQuery = supabase.from('profiles').select('*').order('id');
+      // E152: `phone` nao tem GRANT para authenticated; o backup nao a le.
+      const profilesQuery = supabase.from('profiles')
+        .select('id, full_name, avatar_url, created_at, updated_at')
+        .order('id');
       const [jobs, operators] = await Promise.all([
         fetchAllRows((o, l) => jobsQuery.range(o, o + l - 1)),
         fetchAllRows((o, l) => profilesQuery.range(o, o + l - 1)),
