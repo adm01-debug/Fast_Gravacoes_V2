@@ -45,6 +45,19 @@ export default defineConfig({
     // Use the forks pool to isolate large simulation suites (500+ cases).
     // (Vitest 4 removed `poolOptions`; `singleFork` defaults to false.)
     pool: 'forks',
+    // Sem limite de workers o Vitest 4 abre um fork por CPU; com 683
+    // arquivos de teste e coverage v8 ligada, o runner local (43GB, swap
+    // em uso) mata o processo com SIGTERM (exit 143) antes de terminar a
+    // suite (run 52978635136, medido 31/12: 2min43s e morto; o passo
+    // anterior ja vinha de 5min14s). 4 forks contem o pico de memoria sem
+    // serializar a suite: a medicao desta maquina fica para a CI/nova
+    // execucao; se ainda faltar folego, reduzir para 2.
+    // CI=true: 2 forks. O executor local tem 43GB e swap em uso; medido
+    // 31/12 (run 52978635136): 683 arquivos com coverage v8 morrem por
+    // memoria (exit 143) em 2min43s. Com 2 workers e sem coverage no passo
+    // comum, o pico cai e a fila de ~51 PRs destrava.
+    maxWorkers: process.env.CI ? 2 : 4,
+    minWorkers: 1,
     // O deploy.yml roda `npm run test` (sem coverage) e o worker era encerrado
     // enquanto o ultimo `onUserConsoleLog` ainda estava a caminho do processo
     // pai: Vitest registrava "EnvironmentTeardownError: Closing rpc while
@@ -71,36 +84,42 @@ export default defineConfig({
     },
     testTimeout: 30_000,
     hookTimeout: 10_000,
-    coverage: {
-      provider: 'v8',
-      reporter: ['text', 'lcov', 'json-summary'],
-      // A.22.103/106: sem `include` o relatorio so conta os arquivos que algum
-      // teste importa; codigo sem teste ficava fora do denominador.
-      include: ['src/**/*.{ts,tsx}'],
-      thresholds: {
-        // Baseline com `include`, medido em 26/12/2026 (Node 24): 49,53 linhas /
-        // 46,76 statements / 39,68 funcoes / 39,67 branches. Ratchet ~1pt abaixo.
-        // Só subir, nunca descer.
-        lines: 48,
-        functions: 38,
-        branches: 38,
-        statements: 45,
-        // Pisos por pasta/arquivo (A.22.91-93), da mesma medicao.
-        'src/features/jobs/**': { lines: 66, statements: 62, functions: 57, branches: 54 },
-        'src/lib/offlineStorage.ts': { lines: 98, statements: 95, functions: 88, branches: 79 },
-        'src/lib/excelExport.ts': { lines: 99, statements: 99, functions: 99 },
-        'src/lib/pdfExport.ts': { lines: 96, statements: 96, functions: 99, branches: 85 },
-        'src/lib/oeeExport.ts': { lines: 99, statements: 99, functions: 99, branches: 99 },
-        'src/lib/spcExport.ts': { lines: 92, statements: 92, functions: 65, branches: 67 },
-        'src/lib/calendarExports.ts': { lines: 96, statements: 96, functions: 99, branches: 93 },
+    // No CI o passo comum roda sem coverage (ordem de 31/12, linha 10347):
+    // coverage v8 sobre 683 arquivos e o que estoura a memoria do executor.
+    // Localmente (`npm run test:coverage`) a cobertura e os thresholds
+    // continuam valendo integralmente.
+    coverage: process.env.CI
+      ? { enabled: false }
+      : {
+        provider: 'v8',
+        reporter: ['text', 'lcov', 'json-summary'],
+        // A.22.103/106: sem `include` o relatorio so conta os arquivos que algum
+        // teste importa; codigo sem teste ficava fora do denominador.
+        include: ['src/**/*.{ts,tsx}'],
+        thresholds: {
+          // Baseline com `include`, medido em 26/12/2026 (Node 24): 49,53 linhas /
+          // 46,76 statements / 39,68 funcoes / 39,67 branches. Ratchet ~1pt abaixo.
+          // Só subir, nunca descer.
+          lines: 48,
+          functions: 38,
+          branches: 38,
+          statements: 45,
+          // Pisos por pasta/arquivo (A.22.91-93), da mesma medicao.
+          'src/features/jobs/**': { lines: 66, statements: 62, functions: 57, branches: 54 },
+          'src/lib/offlineStorage.ts': { lines: 98, statements: 95, functions: 88, branches: 79 },
+          'src/lib/excelExport.ts': { lines: 99, statements: 99, functions: 99 },
+          'src/lib/pdfExport.ts': { lines: 96, statements: 96, functions: 99, branches: 85 },
+          'src/lib/oeeExport.ts': { lines: 99, statements: 99, functions: 99, branches: 99 },
+          'src/lib/spcExport.ts': { lines: 92, statements: 92, functions: 65, branches: 67 },
+          'src/lib/calendarExports.ts': { lines: 96, statements: 96, functions: 99, branches: 93 },
+        },
+        exclude: [
+          '**/node_modules/**',
+          '**/dist/**',
+          'src/test/**',
+          'src/**/*.d.ts',
+          'src/integrations/**',
+        ],
       },
-      exclude: [
-        '**/node_modules/**',
-        '**/dist/**',
-        'src/test/**',
-        'src/**/*.d.ts',
-        'src/integrations/**',
-      ],
-    },
   },
 });
