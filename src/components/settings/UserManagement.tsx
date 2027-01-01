@@ -82,8 +82,12 @@ export function UserManagement() {
   const { data: users = [], isLoading } = useQuery({
     queryKey: QUERY_KEYS.USERS_MANAGEMENT,
     queryFn: async () => {
+      // E152: o telefone vem da visao (filtrada por papel); a tabela
+      // `profiles` nao entrega mais `phone` por GRANT. A visao nao entra em
+      // types.ts de proposito: regenerar os tipos mudaria a resolucao do
+      // PostgREST e quebraria as consultas tipadas existentes.
       const { data, error } = await supabase
-        .from('profiles')
+        .from('profiles_com_telefone' as 'profiles')
         .select('*')
         .order('created_at', { ascending: false });
       if (error) throw error;
