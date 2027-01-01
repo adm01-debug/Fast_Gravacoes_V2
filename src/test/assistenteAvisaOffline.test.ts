@@ -31,4 +31,20 @@ describe('assistente tecnico avisa quando perde a rede', () => {
   it('monta o OfflineOverlay com botao de tentar novamente', () => {
     expect(pagina).toContain('<OfflineOverlay />');
   });
+
+  // A.11.48: a tela passou a perguntar a saude da IA, mas a edge nao tinha
+  // `action=health` — o polling batia num endpoint inexistente (400), caia em
+  // "indisponivel" e o assistente aparecia quebrado mesmo estando de pe.
+  it('a edge responde action=health antes de autenticar', () => {
+    const edge = readFileSync(
+      path.join(process.cwd(), 'supabase/functions/technical-assistant/index.ts'),
+      'utf8',
+    );
+    expect(edge).toContain('searchParams.get("action") === "health"');
+    expect(edge).toContain('provedor_configurado: provedorConfigurado');
+    expect(edge).toContain('status: provedorConfigurado ? 200 : 503');
+    // O hook le `provedor_configurado`; se a edge devolver outro nome a tela
+    // fica presa em "Verificando".
+    expect(edge).toMatch(/provedorConfigurado\s*=\s*Boolean\(/);
+  });
 });
