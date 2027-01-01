@@ -132,7 +132,10 @@ export default function SettingsPage() {
   const handleExportData = async () => {
     toast.loading('Exportando dados...', { id: 'export' });
     try {
+      // Export/backup precisa de TODAS as linhas: .select() puro trunca em
+      // 1000 (cap do PostgREST) e o backup sairia incompleto sem aviso.
       const jobsQuery = supabase.from('jobs').select('*').order('id');
+      // E152: `phone` nao tem GRANT para authenticated; o backup nao a le.
       const profilesQuery = supabase.from('profiles')
         .select('id, full_name, avatar_url, created_at, updated_at')
         .order('id');
