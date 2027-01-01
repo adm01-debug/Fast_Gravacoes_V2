@@ -40,4 +40,11 @@ CREATE POLICY "Autores anulam amostras SPC"
   );
 
 -- Leitura continua a mesma (policy de SELECT por papel ativo ja existente).
-GRANT SELECT, INSERT, UPDATE ON public.spc_measurements TO authenticated;
+-- A anulacao so pode gravar as tres colunas da marca. O UPDATE de tabela que a
+-- tabela ja tem (vem do default privilege do schema) cobre todas as colunas e
+-- deixaria, no mesmo UPDATE que anula, reescrever valor, parametro, data e
+-- operador: registro de qualidade sobrescrito. Por isso o UPDATE e revogado e
+-- devolvido coluna a coluna (a tela envia so voided_at, voided_by, void_reason).
+REVOKE UPDATE ON public.spc_measurements FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT ON public.spc_measurements TO authenticated;
+GRANT UPDATE (voided_at, voided_by, void_reason) ON public.spc_measurements TO authenticated;
