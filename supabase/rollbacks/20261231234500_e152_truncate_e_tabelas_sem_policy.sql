@@ -49,6 +49,7 @@ end $$;
 
 -- 2) policies como estavam em producao.
 drop policy if exists cadastros_espelho_le_gestao on public.cadastros_espelho;
+drop policy if exists cadastros_espelho_leitura_operacional on public.cadastros_espelho;
 create policy cadastros_espelho_leitura_operacional
   on public.cadastros_espelho
   for select
