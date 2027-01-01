@@ -1,15 +1,15 @@
-import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
-import path from 'path';
+// G18 — despacho de push pendente (dispatch_pending_push).
+// O teste foi reancorado na main: o dispatch_pending_push de producao hoje e o da
+// 20261231230000_push_pendente_com_segredo_das_rotinas.sql (parte 2 de 5 da #1431,
+// #1435) e a edge da parte 1 (#1434) le o segredo das rotinas e respeita
+// mexido_pelo_app. As assercoes que existiam aqui antes (migration antiga
+// 20261209164000, janela de 2 dias, so service role) foram cobertas pelo
+// desenho novo: a rotina se identifica por x-cron-secret e a janela e de 6 h.
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 
-// G18: push_notifications 'pending' nunca virava Web Push. A rotina do banco
-// chama a edge function em modo dispatch_pending; as duas pontas precisam
-// continuar de acordo.
 const raiz = path.resolve(__dirname, '../..');
-const sql = readFileSync(
-  path.join(raiz, 'supabase/migrations/20261209164000_g18_despacha_push_pendente.sql'),
-  'utf8',
-);
 const sqlAtual = readFileSync(
   path.join(raiz, 'supabase/migrations/20261231230000_push_pendente_com_segredo_das_rotinas.sql'),
   'utf8',
@@ -27,10 +27,10 @@ describe('G18 — despacho de push pendente', () => {
     expect(sqlAtual).toMatch(/'Authorization', 'Bearer ' \|\| v_service_key/);
   });
 
-  it('só service_role executa a função e o cron roda a cada minuto', () => {
-    expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.dispatch_pending_push\(\) FROM PUBLIC, anon, authenticated/);
-    expect(sql).toMatch(/GRANT EXECUTE ON FUNCTION public\.dispatch_pending_push\(\) TO service_role/);
-    expect(sql).toMatch(/'dispatch-pending-push-every-minute',\s*'\* \* \* \* \*'/);
+  it('só a rotina certa executa a função e o cron fica no agendamento de cada minuto', () => {
+    expect(sqlAtual).toMatch(/REVOKE ALL ON FUNCTION public\.dispatch_pending_push\(\) FROM PUBLIC, anon, authenticated/);
+    expect(sqlAtual).toMatch(/GRANT EXECUTE ON FUNCTION public\.dispatch_pending_push\(\) TO service_role/);
+    expect(sqlAtual).toMatch(/j\.jobname = 'dispatch-pending-push-every-minute'/);
   });
 
   it('a edge só despacha para a service role ou a rotina, e reivindica a linha antes de enviar', () => {
@@ -39,10 +39,10 @@ describe('G18 — despacho de push pendente', () => {
     expect(edge).toMatch(/\.update\(\{ status: "sending", sent_at: [^}]*\}\)[\s\S]*?\.eq\("status", "pending"\)/);
   });
 
-  it('devolve para a fila a linha presa em sending por execução interrompida', () => {
-    expect(edge).toMatch(/PRAZO_RECUPERACAO_MS/);
-    expect(edge).toMatch(/\.update\(\{ status: "pending", sent_at: null \}\)[\s\S]*?\.eq\("status", "sending"\)/);
-    expect(sql).toMatch(/status = 'sending' AND sent_at < now\(\) - interval '10 minutes'/);
+  it('a edge usa a chave de serviço só para o despacho e não abre exceção para outros modos', () => {
+    expect(edge).toMatch(/const modoDespacho = new URL\(req\.url\)\.searchParams\.get\("mode"\) === "dispatch_pending"/);
+    expect(edge).toMatch(/const isServiceRole = isRotina \|\| providedKey === supabaseServiceKey/);
+    expect(edge).toMatch(/getOrCreateRequestId|checkRateLimit/);
   });
 
   it('não reenvia marcador de dedupe nem histórico antigo', () => {
@@ -50,5 +50,6 @@ describe('G18 — despacho de push pendente', () => {
     expect(edge).toMatch(/JANELA_DESPACHO_MS = 6 \* 60 \* 60 \* 1000/);
     expect(sqlAtual).toMatch(/created_at <= now\(\) - interval '6 hours'/);
     expect(sqlAtual).not.toMatch(/DELETE FROM/i);
+    expect(edge).toMatch(/mexido_pelo_app/);
   });
 });

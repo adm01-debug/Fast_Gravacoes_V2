@@ -128,7 +128,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         Promise.allSettled([
           supabase
             .from('profiles')
-            .select('*')
+            // E152: `phone` saiu do SELECT de tabela (sem GRANT para
+            // authenticated). Quem precisa do telefone le profiles_com_telefone.
+            .select('id, full_name, avatar_url, created_at, updated_at')
             .eq('id', userId)
             .maybeSingle(),
           supabase
@@ -161,7 +163,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setRoleLoadFailed(roleFailed);
 
       if (profileData) {
-        setProfile(profileData as Profile);
+        setProfile(profileData as unknown as Profile);
       } else {
         setProfile(null);
       }
