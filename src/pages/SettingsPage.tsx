@@ -1,10 +1,9 @@
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
-import { supabase } from '@/integrations/supabase/client';
-import { fetchAllRows } from '@/lib/fetchAllRows';
 import { UserManagement } from '@/components/settings/UserManagement';
 import { PasswordResetRequests } from '@/components/settings/PasswordResetRequests';
 import { TwoFactorSetup } from '@/components/settings/TwoFactorSetup';
@@ -105,6 +104,7 @@ export default function SettingsPage() {
   const [settings, setSettings] = usePersistedSettings();
   const { thresholds, entityThresholds, gravarLimites, gravarLimiteDeEntidade, resetarLimites } = useAlertThresholds();
   const [settingsTab, setSettingsTab] = useTabParam<SettingsTab>('general', SETTINGS_TABS);
+  const navigate = useNavigate();
 
   const handleSettingChange = (key: string, value: boolean) => {
     setSettings((prev: typeof settings) => ({ ...prev, [key]: value }));
@@ -118,27 +118,13 @@ export default function SettingsPage() {
     gravarLimiteDeEntidade(entityId, value);
     toast.success('Limite específico aplicado!');
   };
-  const handleExportData = async () => {
-    toast.loading('Exportando dados...', { id: 'export' });
-    try {
-      // Export/backup precisa de TODAS as linhas: .select() puro trunca em
-      // 1000 (cap do PostgREST) e o backup sairia incompleto sem aviso.
-      const jobsQuery = supabase.from('jobs').select('*').order('id');
-      // E152: `phone` nao tem GRANT para authenticated; o backup nao a le.
-      const profilesQuery = supabase.from('profiles')
-        .select('id, full_name, avatar_url, created_at, updated_at')
-        .order('id');
-      const [jobs, operators] = await Promise.all([
-        fetchAllRows((o, l) => jobsQuery.range(o, o + l - 1)),
-        fetchAllRows((o, l) => profilesQuery.range(o, o + l - 1)),
-      ]);
-      const { data: machines } = await supabase.from('machines').select('*');
-      const exportData = { exportedAt: new Date().toISOString(), jobs, operators, machines };
-      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `backup-${new Date().toISOString().split('T')[0]}.json`; a.click(); URL.revokeObjectURL(url);
-      toast.success('Dados exportados com sucesso!', { id: 'export' });
-    } catch { toast.error('Erro ao exportar dados', { id: 'export' }); }
+  // E153: a base nao sai do sistema pelo navegador. O backup diario ja roda no
+  // servidor (db-backup.yml: dump de public + app_private com teste de restauracao
+  // em todo run) e fica registrado em backup_logs. O botao antigo baixava jobs,
+  // operadores e maquinas da base inteira para o computador de quem clicasse -
+  // cada copia dessas virava um dado fora de controle, sem trilha e sem prazo.
+  const handleAbrirBackupServidor = () => {
+    navigate('/admin/monitoring');
   };
 
   return (
@@ -170,7 +156,7 @@ export default function SettingsPage() {
           <TabsContent value="notifications"><SettingsNotificationsTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
           <TabsContent value="alerts"><SettingsAlertsTab thresholds={thresholds} entityThresholds={entityThresholds} onThresholdChange={handleThresholdChange} onEntityThresholdChange={handleEntityThresholdChange} onSave={() => toast.success('Limites de alerta salvos!')} onReset={() => { resetarLimites(); toast.success('Limites restaurados para padrão'); }} /></TabsContent>
           <TabsContent value="users" className="space-y-4"><UserManagement /><PasswordResetRequests /></TabsContent>
-          <TabsContent value="backup"><SettingsBackupTab onExportData={handleExportData} /></TabsContent>
+          <TabsContent value="backup"><SettingsBackupTab onAbrirBackupServidor={handleAbrirBackupServidor} /></TabsContent>
           <TabsContent value="import"><SettingsImportTab /></TabsContent>
           <TabsContent value="integrations"><IntegrationHub /></TabsContent>
         </Tabs>

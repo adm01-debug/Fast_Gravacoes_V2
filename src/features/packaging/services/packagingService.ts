@@ -58,11 +58,19 @@ export interface PackagingDefectRow {
 export const PACKAGING_QUEUE_LIMIT = 1000;
 
 export const packagingService = {
-  async listTasks(filter?: { status?: PackagingTaskStatus | PackagingTaskStatus[] }): Promise<PackagingTaskWithJob[]> {
+  async listTasks(filter?: {
+    status?: PackagingTaskStatus | PackagingTaskStatus[];
+    /** So tarefas concluidas a partir deste instante (ISO). Conclusoes antigas ficam de fora. */
+    completedSince?: string;
+  }): Promise<PackagingTaskWithJob[]> {
     let query = supabase
       .from('packaging_tasks')
       .select('*, jobs:job_id (id, order_number, client, product, quantity, status, cancel_reason, technique_id, techniques:technique_id (name, short_name))')
-      .order('created_at', { ascending: false });
+      // E401: fila e trabalho, nao mural. A tarefa que chegou primeiro tem de sair
+      // primeiro; com a mais nova no topo, a antiga envelhecia e estourava o SLA
+      // sem ninguem ver. O desempate por `id` deixa a ordem estavel entre consultas.
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true });
 
     if (filter?.status) {
       if (Array.isArray(filter.status)) {
@@ -70,6 +78,10 @@ export const packagingService = {
       } else {
         query = query.eq('status', filter.status);
       }
+    }
+
+    if (filter?.completedSince) {
+      query = query.gte('completed_at', filter.completedSince);
     }
 
     const { data, error } = await query.limit(PACKAGING_QUEUE_LIMIT);

@@ -154,6 +154,12 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
                       <p className="text-xs">{selectedSheet.ink_specifications}</p>
                    </div>
                 )}
+                {selectedSheet.ink_formula && (
+                   <div className="space-y-1">
+                      <p className="text-[10px] font-bold uppercase text-muted-foreground">Fórmula de Tinta</p>
+                      <p className="text-xs whitespace-pre-line">{selectedSheet.ink_formula}</p>
+                   </div>
+                )}
               </CardContent>
             </Card>
 

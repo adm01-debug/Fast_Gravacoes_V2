@@ -5457,6 +5457,7 @@ export type Database = {
           gold_standard_image_url: string | null
           id: string
           ink_specifications: string | null
+          ink_formula: string | null
           is_active: boolean
           machine_settings: Json | null
           material_id: string | null
@@ -5488,6 +5489,7 @@ export type Database = {
           gold_standard_image_url?: string | null
           id?: string
           ink_specifications?: string | null
+          ink_formula?: string | null
           is_active?: boolean
           machine_settings?: Json | null
           material_id?: string | null
@@ -5519,6 +5521,7 @@ export type Database = {
           gold_standard_image_url?: string | null
           id?: string
           ink_specifications?: string | null
+          ink_formula?: string | null
           is_active?: boolean
           machine_settings?: Json | null
           material_id?: string | null

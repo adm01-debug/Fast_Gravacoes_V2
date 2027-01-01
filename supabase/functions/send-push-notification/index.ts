@@ -233,11 +233,14 @@ async function despacharPendentes(
     .gte("created_at", desde);
   if (recuperaError) console.error("Error recovering stuck push rows:", recuperaError);
 
+  // E417: o aviso de ranking (calculate-rankings) e' gravado como broadcast
+  // (`user_id: null`, alvo nos inscritos). O filtro `user_id IS NOT NULL`
+  // descartava essas linhas e o aviso nunca saia. Linhas com dono seguem
+  // iguais; as sem dono sao resolvidas para os inscritos em push_subscriptions.
   const { data: candidatas, error: candError } = await supabase
     .from("push_notifications")
     .select("id")
     .eq("status", "pending")
-    .not("user_id", "is", null)
     .or("data->>type.is.null,data->>type.neq.cron_email_sent")
     .gte("created_at", desde)
     .order("created_at", { ascending: true })
@@ -258,11 +261,13 @@ async function despacharPendentes(
     .select("id, user_id, title, body, icon, data, mexido_pelo_app");
   if (claimError) throw claimError;
 
-  const userIds = [...new Set((linhas ?? []).map((l: { user_id: string }) => l.user_id))];
-  const { data: inscricoes, error: subError } = await supabase
-    .from("push_subscriptions")
-    .select("*")
-    .in("user_id", userIds);
+  const userIds = [...new Set((linhas ?? []).map((l: { user_id: string | null }) => l.user_id))];
+  // Broadcast (user_id null): os destinatarios sao todos os inscritos.
+  let consultaInscricoes = supabase.from("push_subscriptions").select("*");
+  if (userIds.some((id) => id !== null)) {
+    consultaInscricoes = consultaInscricoes.in("user_id", userIds.filter((id) => id !== null));
+  }
+  const { data: inscricoes, error: subError } = await consultaInscricoes;
   if (subError) {
     // Devolve as linhas para a fila: falha de leitura nao e falha de entrega.
     await supabase
@@ -281,11 +286,13 @@ async function despacharPendentes(
   // do colaborador (telefone solto e' recusado por ela). Canal ADICIONAL: falha
   // de leitura aqui nunca devolve a linha nem derruba o push.
   const contatoPorUsuario = new Map<string, string>();
-  if (zappLigado && userIds.length > 0) {
-    const { data: perfis, error: perfilError } = await supabase
-      .from("profiles")
-      .select("id, email")
-      .in("id", userIds);
+  const idsComDono = userIds.filter((id): id is string => id !== null);
+  const temBroadcast = userIds.some((id) => id === null);
+  if (zappLigado && (idsComDono.length > 0 || temBroadcast)) {
+    const consultaPerfis = supabase.from("profiles").select("id, email");
+    const { data: perfis, error: perfilError } = temBroadcast
+      ? await consultaPerfis
+      : await consultaPerfis.in("id", idsComDono);
     if (perfilError) {
       console.error("Error reading profiles.email for Zapp:", perfilError);
     }
@@ -304,12 +311,16 @@ async function despacharPendentes(
   const expirados: string[] = [];
 
   for (const n of (linhas ?? []) as Array<{
-    id: string; user_id: string; title: string; body: string; icon: string | null; data: unknown;
+    id: string; user_id: string | null; title: string; body: string; icon: string | null; data: unknown;
     mexido_pelo_app: boolean;
   }>) {
     const textoAviso = textoDoAviso(n.title, n.body);
-    const email = contatoPorUsuario.get(n.user_id);
-    if (email) {
+    // broadcast (user_id null) -> todos os inscritos; com dono -> so os dele.
+    const emailDoDono = n.user_id === null ? null : contatoPorUsuario.get(n.user_id);
+    const emailsZapp = n.user_id === null
+      ? [...contatoPorUsuario.values()]
+      : (emailDoDono ? [emailDoDono] : []);
+    for (const email of emailsZapp) {
       const envio = await enviarPorZapp({ kind: "colaborador", email }, textoAviso, {
         requestId: `fast-push-${n.id}`,
       });
@@ -344,7 +355,9 @@ async function despacharPendentes(
       }
     }
 
-    const subs = porUsuario.get(n.user_id) ?? [];
+    const subs = n.user_id === null
+      ? [...porUsuario.values()].flat()
+      : (porUsuario.get(n.user_id) ?? []);
     if (subs.length === 0) {
       // Sem aparelho inscrito nao e erro: o aviso segue na Central do app.
       semAparelho++;
