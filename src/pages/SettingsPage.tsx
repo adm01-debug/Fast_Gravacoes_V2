@@ -106,6 +106,7 @@ export default function SettingsPage() {
   const [settings, setSettings] = usePersistedSettings();
   const { thresholds, entityThresholds, gravarLimites, gravarLimiteDeEntidade, resetarLimites } = useAlertThresholds();
   const [settingsTab, setSettingsTab] = useTabParam<SettingsTab>('general', SETTINGS_TABS);
+  const navigate = useNavigate();
 
   const handleSettingChange = (key: string, value: boolean) => {
     setSettings((prev: typeof settings) => ({ ...prev, [key]: value }));
@@ -180,7 +181,7 @@ export default function SettingsPage() {
           <TabsContent value="notifications"><SettingsNotificationsTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
           <TabsContent value="alerts"><SettingsAlertsTab thresholds={thresholds} entityThresholds={entityThresholds} onThresholdChange={handleThresholdChange} onEntityThresholdChange={handleEntityThresholdChange} onSave={() => toast.success('Limites de alerta salvos!')} onReset={() => { resetarLimites(); toast.success('Limites restaurados para padrão'); }} /></TabsContent>
           <TabsContent value="users" className="space-y-4"><UserManagement /><PasswordResetRequests /></TabsContent>
-          <TabsContent value="backup"><SettingsBackupTab onExportData={handleExportData} /></TabsContent>
+          <TabsContent value="backup"><SettingsBackupTab onAbrirBackupServidor={handleAbrirBackupServidor} /></TabsContent>
           <TabsContent value="import"><SettingsImportTab /></TabsContent>
           <TabsContent value="integrations"><IntegrationHub /></TabsContent>
         </Tabs>
