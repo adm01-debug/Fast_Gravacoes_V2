@@ -39,6 +39,23 @@ describe('usePackagingQueue', () => {
     expect(result.current.data).toEqual([{ id: 't1' }]);
   });
 
+  it('com completedSince, pede concluidas desde o instante no servidor', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(
+      () => usePackagingQueue('ready_to_ship', { completedSince: '2027-01-01T03:00:00.000Z' }),
+      {
+        wrapper: ({ children }: { children: React.ReactNode }) =>
+          React.createElement(QueryClientProvider, { client }, children),
+      },
+    );
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(listTasks).toHaveBeenCalledWith({
+      status: 'ready_to_ship',
+      completedSince: '2027-01-01T03:00:00.000Z',
+    });
+  });
+
   it('com status, repassa o filtro ao serviço', async () => {
     const { result } = renderizar(['packaging']);
     await waitFor(() => expect(result.current.isSuccess).toBe(true));

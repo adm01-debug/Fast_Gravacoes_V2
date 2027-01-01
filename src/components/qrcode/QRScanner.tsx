@@ -106,21 +106,17 @@ export const QRScanner = () => {
   // E417: carimbo unico por leitura. O QR leitor dispara o mesmo codigo varias
   // vezes por segundo e a leitura sem OS (cracha) nao tem chave no servidor.
   // Guardar o id aqui, por leitura, faz o reenvio repetir sem duplicar.
-  // Um carimbo por (job, acao) por sessao de tela: repetir a mesma leitura
-  // reaproveita o id; trocar de job/acao gera outro.
-  const carimbosRef = useRef(new Map<string, string>());
-  const recordScan = async (jobId: string | null, action: string): Promise<{ error: unknown }> => {
+  // O carimbo/dedupe pertence a UM evento (uma leitura de cracha, uma
+  // transicao de status): o mesmo evento reenviado reaproveita o id; ler outro
+  // cracha ou pausar de novo a mesma OS gera um evento novo com id novo.
+  // Sem argumento de carimbo, cada chamada e um evento novo.
+  const recordScan = async (jobId: string | null, action: string, carimbo?: string): Promise<{ error: unknown }> => {
     if (!user?.id) return { error: new Error('Sessao sem usuario') };
     try {
       const deviceInfo = navigator.userAgent;
       // Offline devolve { error: null }; online devolve o resultado do insert.
-      const chaveCarimbo = `${jobId ?? 'sem-os'}:${action}`;
-      let carimbo = carimbosRef.current.get(chaveCarimbo);
-      if (!carimbo) {
-        carimbo = crypto.randomUUID();
-        carimbosRef.current.set(chaveCarimbo, carimbo);
-      }
-      const resultado = await recordQRScanOffline(jobId, user.id, action, deviceInfo, undefined, carimbo) as { error?: unknown } | null | undefined;
+      const scanId = carimbo ?? crypto.randomUUID();
+      const resultado = await recordQRScanOffline(jobId, user.id, action, deviceInfo, undefined, scanId) as { error?: unknown } | null | undefined;
       return { error: resultado?.error ?? null };
     } catch (error) {
       logger.warn('Falha ao registrar leitura de QR offline', error, 'QRScanner');
