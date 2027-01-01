@@ -1,8 +1,12 @@
 -- Volta da 20261231235600: repoe regras, permissoes e as duas funcoes como estavam em 27/12/2026.
+\set ON_ERROR_STOP on
 BEGIN;
 SET LOCAL lock_timeout = '5s';
-GRANT ALL ON public.webhook_endpoints, public.webhook_deliveries, public.sync_agendamentos TO authenticated;
-GRANT INSERT, UPDATE, DELETE ON public.audit_log, public.backup_logs TO authenticated;
+-- Permissoes de tabela como a base montada as deixou (privilegios parciais por coluna):
+REVOKE ALL ON public.webhook_endpoints, public.webhook_deliveries, public.sync_agendamentos, public.audit_log, public.backup_logs FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.webhook_endpoints TO authenticated;
+GRANT SELECT ON public.webhook_deliveries TO authenticated;
+GRANT SELECT, DELETE ON public.sync_agendamentos TO authenticated;
 DROP POLICY IF EXISTS "Staff grava audit_log" ON public.audit_log;
 CREATE POLICY "Staff grava audit_log" ON public.audit_log FOR ALL TO authenticated USING (public.is_staff()) WITH CHECK (public.is_staff());
 DROP POLICY IF EXISTS "Staff grava backup_logs" ON public.backup_logs;
