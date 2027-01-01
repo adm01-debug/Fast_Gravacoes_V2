@@ -1,7 +1,8 @@
 -- Volta da 20261230150000 (E152): telefone do perfil volta a ser lido direto da tabela.
 -- Fica fora de supabase/migrations para nunca ser aplicada em fila.
--- Devolve o estado anterior: profiles.phone acessivel por SELECT de tabela para
--- authenticated e anon, sem a visao profiles_com_telefone e sem is_staff_gestor().
+-- Devolve o estado anterior para authenticated: profiles.phone acessivel por
+-- SELECT de tabela, sem a visao profiles_com_telefone e sem is_staff_gestor().
+-- anon NAO recebe SELECT em profiles.
 \set ON_ERROR_STOP on
 BEGIN;
 SET LOCAL lock_timeout = '5s';
@@ -14,10 +15,10 @@ DROP VIEW IF EXISTS public.profiles_com_telefone;
 DROP FUNCTION IF EXISTS public.is_staff_gestor();
 
 -- O REVOKE por coluna da ida nao tem efeito enquanto houver GRANT de SELECT de
--- tabela, entao basta devolver o GRANT de tabela. O anon recebe de volta o que
--- tinha antes da ida (SELECT em profiles); o restante do acesso de anon segue o
--- que a migration anterior deixou.
+-- tabela, entao basta devolver o GRANT de tabela para a equipe logada.
+-- anon segue sem SELECT em public.profiles (estado deixado pela ida): quem nao
+-- entrou nao recebe leitura de perfil de volta no desfazer.
 GRANT SELECT ON public.profiles TO authenticated;
-GRANT SELECT ON public.profiles TO anon;
+REVOKE SELECT ON public.profiles FROM anon;
 
 COMMIT;
