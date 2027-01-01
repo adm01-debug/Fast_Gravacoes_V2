@@ -53,6 +53,7 @@ import {
 } from "@/features/admin/hooks/useMonitoringData";
 import { CronHealthCard } from "@/features/admin/components/monitoring/CronHealthCard";
 import { BackupFreshnessCard } from "@/features/admin/components/monitoring/BackupFreshnessCard";
+import { BackupHistoryCard } from "@/features/admin/components/monitoring/BackupHistoryCard";
 import { CronHealthHistoryCard } from "@/features/admin/components/monitoring/CronHealthHistoryCard";
 import { CronEmailPreferenceCard } from "@/features/admin/components/monitoring/CronEmailPreferenceCard";
 import { CronP95TrendCard } from "@/features/admin/components/monitoring/CronP95TrendCard";
@@ -271,6 +272,7 @@ export default function SystemMonitoringPage() {
 
         <CronHealthCard />
         <BackupFreshnessCard />
+        <BackupHistoryCard />
 
         <EdgeHealthCard />
 

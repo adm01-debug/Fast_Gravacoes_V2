@@ -63,7 +63,7 @@ export function SettingsBackupTab({ onAbrirBackupServidor }: SettingsBackupTabPr
             A base não é baixada pelo navegador: uma cópia no seu computador fica sem controle de quem viu e por quanto tempo.
             Precisa de uma cópia para auditoria? Peça ao responsável técnico.
           </p>
-          <Button onClick={onAbrirBackupServidor} variant="outline" className="w-full"><Download className="h-4 w-4 mr-2" />Ver o histórico de backups no servidor</Button>
+          <Button onClick={onAbrirBackupServidor} variant="outline" className="w-full"><Download className="h-4 w-4 mr-2" />Ver os backups do servidor em Monitoramento</Button>
         </CardContent>
       </Card>
 
