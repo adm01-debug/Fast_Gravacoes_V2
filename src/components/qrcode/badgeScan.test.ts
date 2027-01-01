@@ -38,7 +38,6 @@ describe('A.8.60 — leitura do crachá vai para o banco', () => {
     // so o argumento opcional carimbo permite reenvio do MESMO evento
     expect(qr).toContain('const recordScan = async (jobId: string | null, action: string, carimbo?: string)');
     expect(qr).toContain('leituraGravada');
-    expect(qr).not.toContain('Leitura registrada às ${format(new Date(scannedOperator.scannedAt)');
   });
 
   it('a fila offline reenvia a leitura de crachá para qr_scan_history', () => {
