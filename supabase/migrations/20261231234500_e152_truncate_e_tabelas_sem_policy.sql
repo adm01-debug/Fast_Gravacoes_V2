@@ -124,4 +124,23 @@ create policy outbox_entregas_le
       or app_private.has_role((select auth.uid()), 'manager'::app_role)
       or app_private.has_role((select auth.uid()), 'admin'::app_role));
 
+
+-- 4) tarefa de embalagem: o operador so mexe no que e dele.
+-- A policy "Operador conclui tarefas de embalagem" (UPDATE, so papel) nao olhava o
+-- dono: o operador alterava a tarefa de qualquer colega. Coordenacao e gestao
+-- continuam com "Staff manage all packaging tasks" (ALL), que e proposital.
+drop policy if exists "Operador conclui tarefas de embalagem" on public.packaging_tasks;
+create policy "Operador conclui tarefas de embalagem"
+  on public.packaging_tasks
+  for update
+  to authenticated
+  using (
+    app_private.has_role((select auth.uid()), 'operator'::app_role)
+    and (assigned_to is null or assigned_to = (select auth.uid()))
+  )
+  with check (
+    app_private.has_role((select auth.uid()), 'operator'::app_role)
+    and (assigned_to is null or assigned_to = (select auth.uid()))
+  );
+
 commit;
