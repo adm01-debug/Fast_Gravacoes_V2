@@ -6,8 +6,9 @@
 -- nunca existiu na main antes desta entrega -> DROP.
 BEGIN;
 SET LOCAL lock_timeout = '5s';
-GRANT ALL ON public.webhook_endpoints, public.webhook_deliveries, public.sync_agendamentos TO authenticated;
-GRANT INSERT, UPDATE, DELETE ON public.audit_log, public.backup_logs TO authenticated;
+-- Permissoes como estavam em producao em 27/12/2026 (relacl lido neste desfazer).
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.webhook_endpoints, public.webhook_deliveries, public.sync_agendamentos TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.audit_log, public.backup_logs TO authenticated;
 DROP POLICY IF EXISTS "Staff grava audit_log" ON public.audit_log;
 CREATE POLICY "Staff grava audit_log" ON public.audit_log FOR ALL TO authenticated USING (public.is_staff()) WITH CHECK (public.is_staff());
 DROP POLICY IF EXISTS "Staff grava backup_logs" ON public.backup_logs;
