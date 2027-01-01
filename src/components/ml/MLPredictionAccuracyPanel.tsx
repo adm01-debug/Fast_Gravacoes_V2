@@ -333,8 +333,8 @@ export function MLPredictionAccuracyPanel({
             )}
 
             <div className="space-y-2">
-              <Label>A previsão acertou?</Label>
-              <RadioGroup value={accurate} onValueChange={setAccurate} className="flex gap-6">
+              <Label id="previsao-acertou">A previsão acertou?</Label>
+              <RadioGroup aria-labelledby="previsao-acertou" value={accurate} onValueChange={setAccurate} className="flex gap-6">
                 <div className="flex items-center gap-2">
                   <RadioGroupItem value="sim" id="accurate-sim" />
                   <Label htmlFor="accurate-sim">Acertou</Label>

@@ -68,13 +68,13 @@ export function SettingsNotificationsTab({ settings, onSettingChange }: Settings
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
-            <div className="space-y-0.5"><Label>Sons de Alerta</Label><p className="text-sm text-muted-foreground">Tocar sons ao receber notificações</p></div>
-            <Switch checked={settings.sounds} onCheckedChange={(checked) => onSettingChange('sounds', checked)} />
+            <div className="space-y-0.5"><Label htmlFor="notif-sons">Sons de Alerta</Label><p className="text-sm text-muted-foreground">Tocar sons ao receber notificações</p></div>
+            <Switch id="notif-sons" checked={settings.sounds} onCheckedChange={(checked) => onSettingChange('sounds', checked)} />
           </div>
           <Separator />
           <div className="flex items-center justify-between">
-            <div className="space-y-0.5"><Label>Notificações Visuais</Label><p className="text-sm text-muted-foreground">Mostrar toasts na tela</p></div>
-            <Switch checked={settings.notifications} onCheckedChange={(checked) => onSettingChange('notifications', checked)} />
+            <div className="space-y-0.5"><Label htmlFor="notif-visuais">Notificações Visuais</Label><p className="text-sm text-muted-foreground">Mostrar toasts na tela</p></div>
+            <Switch id="notif-visuais" checked={settings.notifications} onCheckedChange={(checked) => onSettingChange('notifications', checked)} />
           </div>
         </CardContent>
       </Card>

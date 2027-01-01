@@ -42,6 +42,11 @@ describe('SwipeIndicator', () => {
     await waitFor(() => expect(screen.getByTestId('swipe-destino').textContent).toBe('OEE'));
   });
 
+  it('parado, nao deixa o nome do destino na tela', () => {
+    montar('/jobs');
+    expect(screen.getByTestId('swipe-indicator').textContent).toBe('');
+  });
+
   it('apaga quando o gesto termina', async () => {
     const { rerender } = montar('/jobs', { swiping: true, direction: 'right', distance: 100 });
     const alvo = screen.getByTestId('swipe-indicator').firstElementChild as HTMLElement;

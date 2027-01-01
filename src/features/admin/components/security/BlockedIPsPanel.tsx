@@ -17,16 +17,6 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -41,6 +31,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 export function BlockedIPsPanel() {
   const { data: blockedIPs, isLoading } = useBlockedIPs();
@@ -50,7 +41,7 @@ export function BlockedIPsPanel() {
   const unblockIP = useUnblockIP();
 
   const [showAddDialog, setShowAddDialog] = useState(false);
-  const [ipToUnblock, setIpToUnblock] = useState<string | null>(null);
+  const { confirm } = useConfirmation();
   const [newIP, setNewIP] = useState('');
   const [reason, setReason] = useState('');
   const [isPermanent, setIsPermanent] = useState(false);
@@ -77,10 +68,13 @@ export function BlockedIPsPanel() {
     setExpiresHours('24');
   };
 
-  const handleUnblock = async () => {
-    if (!ipToUnblock) return;
-    await unblockIP.mutateAsync(ipToUnblock);
-    setIpToUnblock(null);
+  const handleUnblock = async (id: string) => {
+    const confirmado = await confirm({
+      title: 'Desbloquear IP?',
+      description: 'Este IP poderá acessar o sistema novamente.',
+      confirmLabel: 'Desbloquear',
+    });
+    if (confirmado) await unblockIP.mutateAsync(id);
   };
 
   // Merge realtime new blocks with existing. O bloqueio chega pelo realtime ainda
@@ -178,7 +172,7 @@ export function BlockedIPsPanel() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => setIpToUnblock(ip.id)}
+                            onClick={() => void handleUnblock(ip.id)}
                           >
                             <Unlock className="h-4 w-4 mr-1" />
                             Desbloquear
@@ -237,7 +231,7 @@ export function BlockedIPsPanel() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => setIpToUnblock(ip.id)}
+                            onClick={() => void handleUnblock(ip.id)}
                           >
                             <Unlock className="h-4 w-4 mr-1" />
                             Desbloquear
@@ -329,12 +323,12 @@ export function BlockedIPsPanel() {
 
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label>Bloqueio Permanente</Label>
+                <Label htmlFor="blocked-ip-permanent">Bloqueio Permanente</Label>
                 <p className="text-sm text-muted-foreground">
                   O IP ficará bloqueado indefinidamente
                 </p>
               </div>
-              <Switch
+              <Switch id="blocked-ip-permanent"
                 checked={isPermanent}
                 onCheckedChange={setIsPermanent}
               />
@@ -371,23 +365,6 @@ export function BlockedIPsPanel() {
         </DialogContent>
       </Dialog>
 
-      {/* Unblock Confirmation */}
-      <AlertDialog open={!!ipToUnblock} onOpenChange={() => setIpToUnblock(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Desbloquear IP?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Este IP poderá acessar o sistema novamente.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleUnblock}>
-              Desbloquear
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </Card>
   );
 }

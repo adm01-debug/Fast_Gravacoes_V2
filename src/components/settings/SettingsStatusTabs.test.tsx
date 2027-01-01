@@ -90,19 +90,33 @@ describe('SettingsBackupTab — status real', () => {
   });
 
   it('nao mostra status fixo de integracao sem checar', () => {
-    render(<SettingsBackupTab onExportData={vi.fn()} />);
+    render(<SettingsBackupTab onAbrirBackupServidor={vi.fn()} />);
     expect(screen.queryByText('Configurar')).toBeNull();
   });
 
   it('mostra backup como conectado so quando ha registro', () => {
     backup.data = { backup_id: 'b-1', created_at: '2026-12-04T10:00:00Z', tables_backed_up: [] };
-    render(<SettingsBackupTab onExportData={vi.fn()} />);
+    render(<SettingsBackupTab onAbrirBackupServidor={vi.fn()} />);
     expect(screen.getByText(/Último backup em/)).toBeInTheDocument();
   });
 
   it('sem registro diz que nao houve backup', () => {
-    render(<SettingsBackupTab onExportData={vi.fn()} />);
+    render(<SettingsBackupTab onAbrirBackupServidor={vi.fn()} />);
     expect(screen.getByText('Nenhum backup registrado')).toBeInTheDocument();
+  });
+
+  // E153: a base nao pode voltar a ser baixada pelo navegador.
+  it('nao oferece download da base para o computador', () => {
+    render(<SettingsBackupTab onAbrirBackupServidor={vi.fn()} />);
+    expect(screen.queryByText(/Exportar Dados/i)).toBeNull();
+    expect(document.querySelector('a[download]')).toBeNull();
+  });
+
+  it('leva ao backup do servidor pelo botao', () => {
+    const abrir = vi.fn();
+    render(<SettingsBackupTab onAbrirBackupServidor={abrir} />);
+    fireEvent.click(screen.getByRole('button', { name: /backups do servidor em Monitoramento/i }));
+    expect(abrir).toHaveBeenCalledTimes(1);
   });
 });
 

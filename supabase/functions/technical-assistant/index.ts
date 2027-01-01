@@ -466,9 +466,29 @@ export function normalizarMensagens(
   return saida;
 }
 
+// A.11.47/A.11.48: `useSaudeAssistente` mede a saude real da IA por aqui a
+// cada 60s. Sem esta acao o polling batia no fluxo de conversa, levava 400 e a
+// tela anunciava "IA Indisponivel" com a IA funcionando.
+function responderHealth(req: Request): Response | null {
+  const action = new URL(req.url).searchParams.get("action");
+  if (action !== "health") return null;
+  const cors = withRequestId(getCorsHeaders(req), getOrCreateRequestId(req));
+  const provedor = Boolean(Deno.env.get("LOVABLE_API_KEY"));
+  return new Response(
+    JSON.stringify({ ok: provedor, provedor_configurado: provedor }),
+    {
+      status: provedor ? 200 : 503,
+      headers: { ...cors, "Content-Type": "application/json" },
+    },
+  );
+}
+
 export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Response> => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
+
+  const health = responderHealth(req);
+  if (health) return health;
 
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: "technical-assistant", requestId });
