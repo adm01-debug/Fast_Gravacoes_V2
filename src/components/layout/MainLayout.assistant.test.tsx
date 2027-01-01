@@ -66,14 +66,9 @@ describe('MainLayout — botao do assistente nao derruba o layout', () => {
       </QueryClientProvider>,
     );
 
-    // O AssistantButton e lazy(): no run frio da suite completa o chunk leva
-    // mais de 1s para resolver. Prazo explicito evita flake por tempo de import.
-    await waitFor(
-      () => {
-        expect(screen.getByRole('button', { name: /assistente ia/i })).toBeTruthy();
-      },
-      { timeout: 15000 },
-    );
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /assistente ia/i })).toBeTruthy();
+    });
     expect(screen.queryByText(/erro em assistente/i)).toBeNull();
     expect(screen.queryByText(/erro ao carregar/i)).toBeNull();
   });
