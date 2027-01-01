@@ -74,6 +74,7 @@ export interface MachineSettingProfile {
 export interface SheetProductionParams {
   gifts_product_id: string | null;
   ink_id: string | null;
+  ink_formula: string | null;
   machine_setting_profile_id: string | null;
   screen_size: string | null;
   screen_mesh_count: number | null;
@@ -93,6 +94,7 @@ export type TechnicalSheetWithParams = TechnicalSheet & Partial<SheetProductionP
 export const EMPTY_SHEET_PARAMS: SheetProductionParams = {
   gifts_product_id: null,
   ink_id: null,
+  ink_formula: null,
   machine_setting_profile_id: null,
   screen_size: null,
   screen_mesh_count: null,
@@ -150,6 +152,7 @@ const uuidOuNulo = z.preprocess((v) => vazioParaNulo(v) ?? null, z.string().uuid
 export const sheetParamsSchema = z.object({
   gifts_product_id: texto(64),
   ink_id: uuidOuNulo,
+  ink_formula: texto(2000),
   machine_setting_profile_id: uuidOuNulo,
   screen_size: z.preprocess(
     (v) => {
@@ -237,6 +240,7 @@ export function describeSheetParams(
     linhas.push(['Tinta', ink ? `${inkLabel(ink)}${ink.is_active ? '' : ' (desativada)'}` : 'Tinta não encontrada na biblioteca']);
   }
   linhas.push(
+    ['Fórmula de tinta', params.ink_formula],
     ['Tela', params.screen_size ? `${params.screen_size} cm` : null],
     ['Fios da tela', fmt(params.screen_mesh_count, ' fios')],
     ['Rodo', params.squeegee_type ? SQUEEGEE_TYPE_LABELS[params.squeegee_type] : null],
@@ -257,5 +261,6 @@ export function describeSheetParams(
       for (const l of profileLines(profile)) linhas.push([l.label, l.value]);
     }
   }
-  return linhas.filter((l): l is [string, string] => !!l[1]).map(([label, value]) => ({ label, value }));
+  const naoVazios = linhas.filter((l): l is [string, string] => !!l[1] && l[1].trim() !== '');
+  return naoVazios.map(([label, value]) => ({ label, value }));
 }

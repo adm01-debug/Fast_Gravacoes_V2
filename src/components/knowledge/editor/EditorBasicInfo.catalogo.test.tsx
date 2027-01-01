@@ -34,6 +34,7 @@ const formVazio = {
   estimated_time_minutes: '',
   recommended_machine_id: '',
   ink_specifications: '',
+  ink_formula: '',
   tooling_specifications: '',
   squeegee_passes: '',
   pressure: '',
