@@ -10,6 +10,7 @@ export interface TechnicalSheet {
   machine_settings: Record<string, string> | null;
   settings_ranges: Record<string, { min?: string; max?: string }> | null;
   ink_specifications: string | null;
+  ink_formula: string | null;
   tooling_specifications: string | null;
   status: 'draft' | 'published' | 'review_needed';
   version: number;
