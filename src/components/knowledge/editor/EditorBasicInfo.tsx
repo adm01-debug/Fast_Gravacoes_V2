@@ -22,6 +22,7 @@ export interface EditorFormData {
   estimated_time_minutes: string;
   recommended_machine_id: string;
   ink_specifications: string;
+  ink_formula: string;
   tooling_specifications: string;
   squeegee_passes: string;
   pressure: string;
@@ -178,6 +179,16 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
               value={formData.ink_specifications}
               onChange={(e) => setFormData({ ...formData, ink_specifications: e.target.value })}
               placeholder="Ex: Tinta Vinílica Branca + 10% Retardador"
+            />
+          </div>
+          <div className="space-y-2 md:col-span-2">
+            <Label htmlFor={`${campoUid}-formula`}>Fórmula de Tinta</Label>
+            <Textarea id={`${campoUid}-formula`}
+              value={formData.ink_formula}
+              onChange={(e) => setFormData({ ...formData, ink_formula: e.target.value })}
+              placeholder="Ex: Tinta base + solvente 70% + catalisador 30% (opcional)"
+              rows={2}
+              maxLength={2000}
             />
           </div>
           <div className="space-y-2">

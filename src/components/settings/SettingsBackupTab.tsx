@@ -5,7 +5,8 @@ import { Download, Plug, Database, Mail } from 'lucide-react';
 import { useLastBackup, useSystemHealth } from './useSystemStatus';
 
 interface SettingsBackupTabProps {
-  onExportData: () => void;
+  /** E153: abre o backup do servidor; a base nao e mais baixada pelo navegador. */
+  onAbrirBackupServidor: () => void;
 }
 
 const STATE_BADGE: Record<'connected' | 'disconnected' | 'unknown', { label: string; className: string }> = {
@@ -14,7 +15,7 @@ const STATE_BADGE: Record<'connected' | 'disconnected' | 'unknown', { label: str
   unknown: { label: 'Não verificável', className: '' },
 };
 
-export function SettingsBackupTab({ onExportData }: SettingsBackupTabProps) {
+export function SettingsBackupTab({ onAbrirBackupServidor }: SettingsBackupTabProps) {
   // #189/#214/#215: os três cartões de integração tinham status fixo
   // ("Conectado" / "Configurar") sem consultar nada.
   const health = useSystemHealth();
@@ -51,11 +52,18 @@ export function SettingsBackupTab({ onExportData }: SettingsBackupTabProps) {
       <Card className="glass-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Download className="h-5 w-5 text-primary" />Backup de Dados</CardTitle>
-          <CardDescription>Exporte seus dados para backup local</CardDescription>
+          <CardDescription>Backup diário feito e testado no servidor</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">O backup incluirá: Jobs, Operadores, Máquinas e configurações.</p>
-          <Button onClick={onExportData} className="w-full"><Download className="h-4 w-4 mr-2" />Exportar Dados (JSON)</Button>
+          <p className="text-sm text-muted-foreground">
+            O backup roda sozinho todo dia: copia o banco inteiro (Jobs, Operadores, Máquinas e configurações) e
+            restaura a cópia num banco descartável para provar que ela abre. Os arquivos ficam guardados no servidor.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            A base não é baixada pelo navegador: uma cópia no seu computador fica sem controle de quem viu e por quanto tempo.
+            Precisa de uma cópia para auditoria? Peça ao responsável técnico.
+          </p>
+          <Button onClick={onAbrirBackupServidor} variant="outline" className="w-full"><Download className="h-4 w-4 mr-2" />Ver o histórico de backups em Monitoramento</Button>
         </CardContent>
       </Card>
 
