@@ -18,16 +18,19 @@ DECLARE
 BEGIN
   v_base_url := coalesce(app_private.functions_base_url(), '');
   IF v_base_url = '' THEN
-    RAISE EXCEPTION 'functions_base_url vazio ? push pendente nao despachado'
+    RAISE EXCEPTION 'functions_base_url vazio — push pendente nao despachado'
       USING ERRCODE = 'P0001';
   END IF;
 
   SELECT rc.value INTO v_service_key FROM app_private.runtime_config rc WHERE rc.key = 'service_role_key';
   IF coalesce(v_service_key, '') = '' THEN
-    RAISE EXCEPTION 'service_role_key ausente em app_private.runtime_config ? push pendente nao despachado'
+    RAISE EXCEPTION 'service_role_key ausente em app_private.runtime_config — push pendente nao despachado'
       USING ERRCODE = 'P0001';
   END IF;
 
+  -- Nada a fazer (e nenhuma chamada HTTP) quando nao ha aviso pendente recente.
+  -- Inclui linhas presas em 'sending' ha mais de 10 min (execucao interrompida):
+  -- a edge function as devolve para a fila.
   IF NOT EXISTS (
     SELECT 1 FROM public.push_notifications
      WHERE user_id IS NOT NULL
@@ -53,5 +56,11 @@ $$;
 
 REVOKE ALL ON FUNCTION public.dispatch_pending_push() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.dispatch_pending_push() TO service_role;
+
+-- O COMMENT volta ao texto de 20261209164000_g18_despacha_push_pendente.sql: sem ele, a
+-- funcao antiga continuaria descrita como E097 ("nao envia mais a service_role_key"), o que
+-- passa a ser falso depois da volta.
+COMMENT ON FUNCTION public.dispatch_pending_push() IS
+  'G18: dispara a edge function send-push-notification (mode=dispatch_pending) para as linhas pending de push_notifications. Chamada pelo pg_cron a cada minuto.';
 
 COMMIT;
