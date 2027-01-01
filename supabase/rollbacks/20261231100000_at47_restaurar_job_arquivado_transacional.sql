@@ -8,6 +8,21 @@
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 
+DO $guarda$
+DECLARE
+  v_n bigint;
+BEGIN
+  IF to_regclass('public.archived_jobs_restauradas') IS NOT NULL THEN
+    EXECUTE 'SELECT count(*) FROM public.archived_jobs_restauradas' INTO v_n;
+    IF v_n > 0 THEN
+      RAISE EXCEPTION
+        'desfazer recusado: % OS restaurada(s) tem o pacote original so nesta tabela. Nada foi apagado.', v_n
+        USING HINT = 'exporte public.archived_jobs_restauradas antes de decidir';
+    END IF;
+  END IF;
+END
+$guarda$;
+
 DROP FUNCTION IF EXISTS public.restaurar_job_arquivado(uuid);
 
 -- Descomente so depois de decidir que o historico de restauracoes pode sumir:
