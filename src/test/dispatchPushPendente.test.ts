@@ -47,10 +47,16 @@ describe('G18 — despacho de push pendente', () => {
 describe('E417 - aviso de ranking (broadcast sem dono) e despachado', () => {
   const rankings = readFileSync(path.join(raiz, 'supabase/functions/calculate-rankings/index.ts'), 'utf8');
 
-  it('o calculo grava o aviso sem dono, e o despacho aceita linha sem dono', () => {
+  it('o calculo grava o aviso sem dono, e a edge nao descarta linha sem dono', () => {
     expect(rankings).toMatch(/user_id: null,[\s\S]{0,400}status: "pending"/);
     expect(edge).not.toMatch(/\.not\("user_id", "is", null\)/);
-    expect(sql).not.toMatch(/WHERE user_id IS NOT NULL/);
+  });
+
+  it('a rotina do banco mantem o filtro por dono (producao inalterada) e a edge aceita a linha sem dono', () => {
+    // O filtro do banco (user_id IS NOT NULL) segue igual em producao; o aviso
+    // de ranking e despachado pela edge, que passou a aceitar user_id nulo.
+    expect(sql).toMatch(/WHERE user_id IS NOT NULL/);
+    expect(edge).toMatch(/let consultaInscricoes = supabase\.from\("push_subscriptions"\)\.select\("\*"\);/);
   });
 
   it('a linha sem dono vai para todos os inscritos e a linha com dono so para o dele', () => {
