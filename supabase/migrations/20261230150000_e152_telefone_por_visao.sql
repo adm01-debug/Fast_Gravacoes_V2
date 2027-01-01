@@ -8,10 +8,12 @@
 --
 -- Depois: a coluna sai do alcance de quem consulta a tabela e passa a ser
 -- servida por uma visao. A visao roda como dona (security_invoker=false) para
--- poder ler a coluna sem GRANT, e o WHERE decide por papel quem ve o telefone:
+-- poder ler a coluna sem GRANT, e repete o alcance de linhas da policy
+-- "Staff can view all profiles" (id = auth.uid() OR is_staff()); o CASE do
+-- phone decide por papel quem ve o telefone:
 --   * o proprio usuario: sempre ve o seu;
 --   * coordinator/manager/admin: veem todos (tela de Usuarios edita);
---   * operator: so o proprio.
+--   * operator: so o proprio (linhas: o proprio + colegas, telefone NULL).
 --
 -- REVOKE antes de tudo para que nenhuma concessao antiga (ou padrao) continue
 -- valendo mesmo se o GRANT padrao for reaplicado por outra migration.
@@ -62,7 +64,8 @@ SELECT
     WHEN public.is_staff_gestor() THEN p.phone
     ELSE NULL
   END AS phone
-FROM public.profiles p;
+FROM public.profiles p
+WHERE p.id = auth.uid() OR public.is_staff();
 
 GRANT SELECT ON public.profiles_com_telefone TO authenticated;
 
