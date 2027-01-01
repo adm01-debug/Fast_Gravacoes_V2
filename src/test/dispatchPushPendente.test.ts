@@ -40,3 +40,26 @@ describe('G18 — despacho de push pendente', () => {
     expect(edge).toMatch(/JANELA_DESPACHO_MS = 2 \* 24/);
   });
 });
+
+// E417: o aviso de fim de periodo do ranking (calculate-rankings) e' gravado
+// como broadcast (`user_id: null`). O despacho filtrava `user_id IS NOT NULL`
+// e jogava fora justamente essas linhas: o aviso nunca chegava a ninguem.
+describe('E417 - aviso de ranking (broadcast sem dono) e despachado', () => {
+  const rankings = readFileSync(path.join(raiz, 'supabase/functions/calculate-rankings/index.ts'), 'utf8');
+
+  it('o calculo grava o aviso sem dono, e o despacho aceita linha sem dono', () => {
+    expect(rankings).toMatch(/user_id: null,[\s\S]{0,400}status: "pending"/);
+    expect(edge).not.toMatch(/\.not\("user_id", "is", null\)/);
+    expect(sql).not.toMatch(/WHERE user_id IS NOT NULL/);
+  });
+
+  it('a linha sem dono vai para todos os inscritos e a linha com dono so para o dele', () => {
+    expect(edge).toMatch(/n\.user_id === null\s*\n\s*\? \[\.\.\.porUsuario\.values\(\)\]\.flat\(\)\s*\n\s*: \(porUsuario\.get\(n\.user_id\) \?\? \[\]\)/);
+    expect(edge).toMatch(/const emailsZapp = n\.user_id === null\s*\n\s*\? \[\.\.\.contatoPorUsuario\.values\(\)\]/);
+  });
+
+  it('aviso de ranking nao e marcador de dedupe nem fica fora da janela', () => {
+    expect(rankings).toMatch(/type: "ranking_fechado"/);
+    expect(rankings).not.toMatch(/cron_email_sent/);
+  });
+});

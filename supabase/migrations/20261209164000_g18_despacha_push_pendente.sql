@@ -42,8 +42,7 @@ BEGIN
   -- a edge function as devolve para a fila.
   IF NOT EXISTS (
     SELECT 1 FROM public.push_notifications
-     WHERE user_id IS NOT NULL
-       AND created_at > now() - interval '2 days'
+     WHERE created_at > now() - interval '2 days'
        AND (
          status = 'pending'
          OR (status = 'sending' AND sent_at < now() - interval '10 minutes')
