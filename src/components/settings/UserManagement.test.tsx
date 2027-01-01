@@ -29,6 +29,13 @@ const roles = [
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: (table: string) => {
+      // E152: a lista vem da visao (o telefone nao tem GRANT na tabela);
+      // update/delete continuam indo na tabela `profiles`.
+      if (table === 'profiles_com_telefone') {
+        return {
+          select: () => ({ order: () => Promise.resolve({ data: profiles, error: null }) }),
+        };
+      }
       if (table === 'profiles') {
         return {
           select: () => ({ order: () => Promise.resolve({ data: profiles, error: null }) }),
