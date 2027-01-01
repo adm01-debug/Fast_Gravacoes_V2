@@ -40,4 +40,9 @@ CREATE POLICY "Autores anulam amostras SPC"
   );
 
 -- Leitura continua a mesma (policy de SELECT por papel ativo ja existente).
-GRANT SELECT, INSERT, UPDATE ON public.spc_measurements TO authenticated;
+-- Anular e' so marcar a linha: UPDATE fica restrito as colunas de anulacao.
+-- O UPDATE na tabela inteira permitiria ao autor reescrever a medicao original
+-- (valor, parametro, data, operator_id) na mesma chamada que anula.
+REVOKE UPDATE ON public.spc_measurements FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT ON public.spc_measurements TO authenticated;
+GRANT UPDATE (voided_at, voided_by, void_reason) ON public.spc_measurements TO authenticated;

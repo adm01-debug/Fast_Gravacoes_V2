@@ -34,13 +34,13 @@ DROP POLICY IF EXISTS "Coordination can change abc settings" ON public.abc_setti
 CREATE POLICY "Coordination can change abc settings" ON public.abc_settings
   FOR ALL TO authenticated
   USING (
-    public.has_role((SELECT auth.uid()), 'coordinator'::app_role)
-    OR public.has_role((SELECT auth.uid()), 'manager'::app_role)
+    app_private.has_role((SELECT auth.uid()), 'coordinator'::public.app_role)
+    OR app_private.has_role((SELECT auth.uid()), 'manager'::public.app_role)
     OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)
   )
   WITH CHECK (
-    public.has_role((SELECT auth.uid()), 'coordinator'::app_role)
-    OR public.has_role((SELECT auth.uid()), 'manager'::app_role)
+    app_private.has_role((SELECT auth.uid()), 'coordinator'::public.app_role)
+    OR app_private.has_role((SELECT auth.uid()), 'manager'::public.app_role)
     OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)
   );
 
