@@ -46,4 +46,17 @@ describe('DigitalTwin - Etapa 171: acoes do What-If', () => {
     fireEvent.click(resetar);
     expect(resetar).toBeDisabled();
   });
+
+  it('sem leitura de OEE avisa e nao inicia o cenario', () => {
+    const comLeitura = kpi.value;
+    kpi.value = { productivityByTechnique: [], totalJobs: 0 };
+    render(<MemoryRouter><DigitalTwin /></MemoryRouter>);
+    toastSpy.mockClear();
+
+    fireEvent.click(screen.getByRole('button', { name: /What-If/ }));
+
+    expect(toastSpy).toHaveBeenCalledWith(expect.stringMatching(/sem leitura/i));
+    expect(screen.getByRole('button', { name: /Resetar Simula/i })).toBeDisabled();
+    kpi.value = comLeitura;
+  });
 });

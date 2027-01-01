@@ -50,7 +50,10 @@ import { useTabDefault } from '@/hooks/use-tab-default';
 
 export default function SecurityDashboard() {
   // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('overview', ['overview', 'devices', 'mfa', 'password', 'alerts', 'events']);
+  const { propriedadesAbas } = useTabDefault('overview', [
+    'overview', 'devices', 'mfa', 'password', 'alerts', 'events', 'blocked',
+    'geo', 'ratelimit', 'permissions', 'audit', 'csp', 'rls',
+  ]);
   const navigate = useNavigate();
   const { isCoordinator, isManager } = useAuth();
   const { data: blockedIPs, isError: blockedIPsError, refetch: refetchBlockedIPs } = useBlockedIPs();

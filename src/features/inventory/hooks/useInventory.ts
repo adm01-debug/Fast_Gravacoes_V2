@@ -267,7 +267,7 @@ export function useInventory() {
   const transferItemsMutation = useMutation({
     mutationFn: async ({ fromLocation, toLocation, itemIds }: { fromLocation: string, toLocation: string, itemIds: string[] }) => {
       if (!user?.id) throw new Error('Sessão expirada. Faça login novamente.');
-      if (itemIds.length === 0) return [];
+      if (itemIds.length === 0) return 0;
 
       // F-150: UPDATE do item e INSERT da movimentacao na mesma transacao.
       // Antes, uma falha na segunda escrita deixava o item no local novo sem
@@ -281,10 +281,11 @@ export function useInventory() {
 
       return typeof transferidos === 'number' ? transferidos : itemIds.length;
     },
-    onSuccess: () => {
+    onSuccess: (transferidos) => {
       queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
       queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
-      toast.success('Transferência concluída');
+      if (transferidos > 0) toast.success(`Transferência concluída: ${transferidos} item(ns)`);
+      else toast.info('Nada foi transferido: os itens já estavam no local de destino.');
     },
     onError: (error: unknown) => {
       // A.5.32: a RPC roda em transacao, mas a tela ja podia ter sido desenhada

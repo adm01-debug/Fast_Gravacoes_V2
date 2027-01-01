@@ -468,6 +468,56 @@
     "recentAchievements": "Recent Achievements"
   },
   "onboarding": {
+    "flow": {
+      "regiao": "Tip for this flow",
+      "progresso": "Tip {{atual}} of {{total}}",
+      "entendi": "Got it",
+      "pular": "Dismiss tip",
+      "proxima": "Next tip",
+      "anterior": "Previous tip",
+      "kanban": {
+        "s1": {
+          "title": "Drag to move the job",
+          "content": "Drag the card from one column to another to change the order stage: Queued, Ready, Scheduled, In Production and Finished."
+        },
+        "s2": {
+          "title": "Find a job in seconds",
+          "content": "Use search (or Ctrl+K) and the filters to locate orders by customer, technique, machine, priority or delay."
+        },
+        "s3": {
+          "title": "Details without leaving the board",
+          "content": "Click the card to open details, see the history and adjust assignee, machine or deadline."
+        }
+      },
+      "new-job": {
+        "s1": {
+          "title": "Step 1: identification",
+          "content": "Enter customer, product, technique and quantity. Required fields are validated before you move on."
+        },
+        "s2": {
+          "title": "Step 2: scheduling",
+          "content": "Choose machine, date and time. The suggestion panel shows the most suitable machine by technique and workload."
+        },
+        "s3": {
+          "title": "Step 3: review",
+          "content": "Check the summary and click create. The job enters the Kanban as Queued and can be scheduled right away."
+        }
+      },
+      "kiosk": {
+        "s1": {
+          "title": "Tap to record production",
+          "content": "Select the machine at the top, choose the job and tap Start. Pause and Finish record the actual production time."
+        },
+        "s2": {
+          "title": "Checklist before starting",
+          "content": "When starting a job, confirm the pre-production checklist shown on screen before recording."
+        },
+        "s3": {
+          "title": "Leaving kiosk mode",
+          "content": "Tap \"Sair do Kiosk\" in the top-left corner and confirm. After 3 minutes without touch the screen locks and asks to resume."
+        }
+      }
+    },
     "welcome": {
       "title": "Welcome to FAST GRAVAÇÕES!",
       "content": "Let's take a quick tour to show you the main features of your new Autonomous Factory."
