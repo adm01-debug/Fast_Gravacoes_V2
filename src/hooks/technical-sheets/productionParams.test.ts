@@ -72,6 +72,12 @@ describe('sheetParamsSchema', () => {
     });
   });
 
+  it('formula de tinta: texto livre so com espacos vira nulo e respeita o limite', () => {
+    expect(sheetParamsSchema.parse({ ...formVazio, ink_formula: '   ' }).ink_formula).toBeNull();
+    expect(sheetParamsSchema.parse({ ...formVazio, ink_formula: '  Solvente 70% + tinta 30% ' }).ink_formula).toBe('Solvente 70% + tinta 30%');
+    expect(sheetParamsSchema.safeParse({ ...formVazio, ink_formula: 'x'.repeat(2001) }).success).toBe(false);
+  });
+
   it('recusa os mesmos valores que o CHECK do banco', () => {
     expect(sheetParamsSchema.safeParse({ ...formVazio, squeegee_shore: '30' }).success).toBe(false);
     expect(sheetParamsSchema.safeParse({ ...formVazio, coats: '1.5' }).success).toBe(false);
@@ -96,6 +102,13 @@ describe('biblioteca', () => {
 });
 
 describe('describeSheetParams', () => {
+  it('mostra a formula de tinta quando preenchida e omite quando vazia', () => {
+    const linhas = describeSheetParams(pickSheetParams({ ink_formula: 'Solvente 70% + tinta 30%' }), [], []);
+    expect(linhas).toEqual([{ label: 'Fórmula de tinta', value: 'Solvente 70% + tinta 30%' }]);
+    expect(describeSheetParams(pickSheetParams({ ink_formula: '   ' }), [], [])).toEqual([]);
+    expect(describeSheetParams(pickSheetParams({}), [], [])).toEqual([]);
+  });
+
   it('resolve tinta e configuracao na biblioteca e so mostra o que foi preenchido', () => {
     const params = pickSheetParams({
       ink_id: INK_ID,

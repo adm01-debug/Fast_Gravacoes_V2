@@ -5,6 +5,7 @@ import { useState, useMemo } from 'react';
 import { useTabDefault } from '@/hooks/use-tab-default';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePackagingQueue } from '@/features/packaging/hooks/usePackagingQueue';
+import type { PackagingTaskStatus } from '@/features/packaging/types/packaging.schema';
 import { usePackagingSettings, computeSla } from '@/features/packaging/hooks/usePackagingSettings';
 import { usePackagingSlaOverrides } from '@/features/packaging/hooks/usePackagingSlaOverrides';
 import { PackagingQueueList } from '@/features/packaging/components/PackagingQueueList';
@@ -35,6 +36,11 @@ import { AlertCircle } from 'lucide-react';
 import { packagingService, PACKAGING_QUEUE_LIMIT } from '@/features/packaging/services/packagingService';
 import { usePageTitle } from '@/hooks/usePageTitle';
 
+
+// Status que a fila de embalagem ainda tem de resolver. `ready_to_ship` fica
+// fora: e historico e so entra na tela o que foi concluido hoje.
+const FILA_STATUS_ABERTOS: PackagingTaskStatus[] = ['pending', 'in_triage', 'packaging', 'on_hold'];
+
 export default function PackagingDashboard() {
   // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
   const { propriedadesAbas } = useTabDefault('pending', ['pending', 'in-progress', 'triage', 'done', 'quality', 'settings']);
@@ -51,7 +57,29 @@ export default function PackagingDashboard() {
   // operador só as tarefas dele, então o número sairia pela metade. Mostra só
   // para quem vê a fila inteira.
   const showQuality = isManager || isCoordinator;
-  const { data: allTasks, isLoading, error: queueError, refetch: refetchQueue } = usePackagingQueue();
+  // A.7.3: a fila so puxa do servidor as tarefas que estao na tela. Antes vinha
+  // so as 1.000 mais recentes de qualquer status: com o tempo, as concluidas
+  // empurravam as pendentes para fora do teto e elas sumiam da tela.
+  const { data: queueTasks, isLoading, error: queueError, refetch: refetchQueue } = usePackagingQueue(
+    FILA_STATUS_ABERTOS,
+  );
+  const hoje = formatDateOnly(new Date());
+  // As concluidas sao filtradas no servidor desde a meia-noite local: sem isso,
+  // 1.000 concluidas antigas ocupam o teto e escondem as de hoje.
+  const inicioDeHoje = useMemo(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d.toISOString();
+  }, [hoje]); // eslint-disable-line react-hooks/exhaustive-deps -- recalcula quando o dia vira
+  const { data: concluidasHoje } = usePackagingQueue('ready_to_ship', { completedSince: inicioDeHoje });
+  const allTasks = useMemo(() => {
+    const abertas = queueTasks ?? [];
+    const concluidas = (concluidasHoje ?? []).filter(
+      (t) => !!t.completed_at && formatDateOnly(new Date(t.completed_at)) === hoje,
+    );
+    const vistos = new Set(abertas.map((t) => t.id));
+    return [...abertas, ...concluidas.filter((t) => !vistos.has(t.id))];
+  }, [queueTasks, concluidasHoje, hoje]);
   const { data: settings, error: settingsError, refetch: refetchSettings } = usePackagingSettings();
   const { data: slaOverrides, error: overridesError, refetch: refetchOverrides } = usePackagingSlaOverrides();
 

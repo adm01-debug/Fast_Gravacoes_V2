@@ -27,8 +27,17 @@ describe('A.8.60 — leitura do crachá vai para o banco', () => {
     expect(qr).toContain('recordScan(BADGE_SCAN_JOB_ID, "badge_checkin")');
     // grava antes de exibir o operador, para a tela poder afirmar o resultado
     expect(qr.indexOf('recordScan(BADGE_SCAN_JOB_ID')).toBeLessThan(qr.indexOf('setScannedOperator({'));
+  });
+
+  it('cada leitura de cracha e cada transicao gera carimbo proprio, sem chave fixa sem-os', () => {
+    const qr = ler('src/components/qrcode/QRScanner.tsx');
+    expect(qr).not.toContain('sem-os:');
+    expect(qr).not.toContain('carimbosRef');
+    expect(qr).toContain('crypto.randomUUID()');
+    expect(qr).toContain('recordQRScanOffline(jobId, user.id, action, deviceInfo, undefined, scanId)');
+    // so o argumento opcional carimbo permite reenvio do MESMO evento
+    expect(qr).toContain('const recordScan = async (jobId: string | null, action: string, carimbo?: string)');
     expect(qr).toContain('leituraGravada');
-    expect(qr).not.toContain('Leitura registrada às {format(new Date(scannedOperator.scannedAt)');
   });
 
   it('a fila offline reenvia a leitura de crachá para qr_scan_history', () => {
