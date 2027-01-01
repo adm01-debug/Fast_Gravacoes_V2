@@ -58,7 +58,11 @@ export interface PackagingDefectRow {
 export const PACKAGING_QUEUE_LIMIT = 1000;
 
 export const packagingService = {
-  async listTasks(filter?: { status?: PackagingTaskStatus | PackagingTaskStatus[] }): Promise<PackagingTaskWithJob[]> {
+  async listTasks(filter?: {
+    status?: PackagingTaskStatus | PackagingTaskStatus[];
+    /** So tarefas concluidas a partir deste instante (ISO). Conclusoes antigas ficam de fora. */
+    completedSince?: string;
+  }): Promise<PackagingTaskWithJob[]> {
     let query = supabase
       .from('packaging_tasks')
       .select('*, jobs:job_id (id, order_number, client, product, quantity, status, cancel_reason, technique_id, techniques:technique_id (name, short_name))')
@@ -74,6 +78,10 @@ export const packagingService = {
       } else {
         query = query.eq('status', filter.status);
       }
+    }
+
+    if (filter?.completedSince) {
+      query = query.gte('completed_at', filter.completedSince);
     }
 
     const { data, error } = await query.limit(PACKAGING_QUEUE_LIMIT);

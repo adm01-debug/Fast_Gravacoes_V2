@@ -64,7 +64,14 @@ export default function PackagingDashboard() {
     FILA_STATUS_ABERTOS,
   );
   const hoje = formatDateOnly(new Date());
-  const { data: concluidasHoje } = usePackagingQueue('ready_to_ship');
+  // As concluidas sao filtradas no servidor desde a meia-noite local: sem isso,
+  // 1.000 concluidas antigas ocupam o teto e escondem as de hoje.
+  const inicioDeHoje = useMemo(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d.toISOString();
+  }, [hoje]); // eslint-disable-line react-hooks/exhaustive-deps -- recalcula quando o dia vira
+  const { data: concluidasHoje } = usePackagingQueue('ready_to_ship', { completedSince: inicioDeHoje });
   const allTasks = useMemo(() => {
     const abertas = queueTasks ?? [];
     const concluidas = (concluidasHoje ?? []).filter(
