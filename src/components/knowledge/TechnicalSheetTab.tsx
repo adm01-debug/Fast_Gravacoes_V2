@@ -59,7 +59,7 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
 
                   {/* Technical Settings Section */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {(sheet.ink_specifications || sheet.tooling_specifications || sheet.materials?.name) && (
+                    {(sheet.ink_specifications || sheet.ink_formula || sheet.tooling_specifications || sheet.materials?.name) && (
                       <div className="space-y-4">
                         <h3 className="flex items-center gap-2 text-sm font-semibold text-primary">
                           <Droplets className="h-4 w-4" />
@@ -82,6 +82,12 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
                             <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
                               <Label className="text-[10px] text-muted-foreground uppercase">Tinta / Solventes / Pigmentos</Label>
                               <p className="text-sm font-medium">{sheet.ink_specifications}</p>
+                            </div>
+                          )}
+                          {sheet.ink_formula && (
+                            <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
+                              <Label className="text-[10px] text-muted-foreground uppercase">Fórmula de Tinta</Label>
+                              <p className="text-sm font-medium whitespace-pre-line">{sheet.ink_formula}</p>
                             </div>
                           )}
                           {sheet.tooling_specifications && (
