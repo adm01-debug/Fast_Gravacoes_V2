@@ -34,7 +34,7 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
   const [formData, setFormData] = useState({
     technique_id: '', product_category_id: '', material_id: '',
     title: '', description: '', estimated_time_minutes: '', recommended_machine_id: '',
-    ink_specifications: '', tooling_specifications: '',
+    ink_specifications: '', ink_formula: '', tooling_specifications: '',
     squeegee_passes: '', pressure: '', speed: '', temperature: '',
     squeegee_passes_min: '', squeegee_passes_max: '',
     pressure_min: '', pressure_max: '',
@@ -69,6 +69,7 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
         estimated_time_minutes: sheet.estimated_time_minutes?.toString() || '',
         recommended_machine_id: sheet.recommended_machine_id || '',
         ink_specifications: sheet.ink_specifications || '',
+        ink_formula: sheet.ink_formula || '',
         tooling_specifications: sheet.tooling_specifications || '',
         squeegee_passes: String(ms.squeegee_passes ?? ''),
         pressure: String(ms.pressure ?? ''),
@@ -106,6 +107,7 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
       estimated_time_minutes: formData.estimated_time_minutes ? parseInt(formData.estimated_time_minutes, 10) : undefined,
       recommended_machine_id: formData.recommended_machine_id || undefined,
       ink_specifications: formData.ink_specifications || undefined,
+      ink_formula: formData.ink_formula || undefined,
       tooling_specifications: formData.tooling_specifications || undefined,
       machine_settings: {
         squeegee_passes: formData.squeegee_passes,

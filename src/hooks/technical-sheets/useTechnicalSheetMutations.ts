@@ -23,6 +23,7 @@ export const useTechnicalSheetMutations = () => {
           machine_settings: sheet.machine_settings || {},
           settings_ranges: sheet.settings_ranges || {},
           ink_specifications: sheet.ink_specifications || null,
+          ink_formula: sheet.ink_formula || null,
           tooling_specifications: sheet.tooling_specifications || null,
           gap_specifications: sheet.gap_specifications || null,
           challenges_notes: sheet.challenges_notes || null,

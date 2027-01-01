@@ -351,7 +351,10 @@ export default function PackagingDashboard() {
                   const rows = completedTodayAll;
                   if (rows.length === 0) return;
                   // A.7.16: endereço de entrega vem da RPC get_packaging_manifest
-                  // (o operador de embalagem não lê o pedido direto).
+                  // (o operador de embalagem não lê o pedido direto). Desde a
+                  // 20261231140000 a RPC lê a expedição registrada em `shipments`
+                  // e devolve vazio quando a OS ainda não tem envio — o Bitrix24
+                  // não é mais consultado.
                   let addresses = new Map<string, string>();
                   try {
                     const manifest = await fetchPackagingManifest(rows.map(t => t.id));
