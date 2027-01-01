@@ -6,23 +6,20 @@
 -- public.techniques.
 DO $rb$
 DECLARE
-  v_col text;
   v_id text;
   v_uso bigint;
   v_sql text;
   v_fk record;
 BEGIN
-  -- 1) formula de tinta: so some se nenhuma ficha tiver formula preenchida
-  SELECT column_name INTO v_col FROM information_schema.columns
-   WHERE table_schema = 'public' AND table_name = 'technical_sheets' AND column_name = 'ink_formula';
-  IF v_col IS NOT NULL THEN
-    EXECUTE 'LOCK TABLE public.technical_sheets IN SHARE UPDATE EXCLUSIVE MODE';
-    IF EXISTS (SELECT 1 FROM public.technical_sheets WHERE ink_formula IS NOT NULL AND btrim(ink_formula) <> '') THEN
-      RAISE NOTICE 'ink_formula mantida: existe formula preenchida em ficha';
-    ELSE
-      ALTER TABLE public.technical_sheets DROP COLUMN ink_formula;
-      RAISE NOTICE 'ink_formula removida: nenhuma ficha com formula';
+  -- 1) formula de tinta: so some se nenhuma ficha tiver formula preenchida.
+  -- Se houver formula gravada, o desfazer para e avisa: nao apaga dado.
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public' AND table_name = 'technical_sheets' AND column_name = 'ink_formula') THEN
+    LOCK TABLE public.technical_sheets IN ACCESS EXCLUSIVE MODE;
+    IF EXISTS (SELECT 1 FROM public.technical_sheets WHERE btrim(coalesce(ink_formula, '')) <> '') THEN
+      RAISE EXCEPTION 'E469: ha formulas de tinta gravadas em technical_sheets.ink_formula; salve os dados antes de desfazer';
     END IF;
+    ALTER TABLE public.technical_sheets DROP COLUMN ink_formula;
   END IF;
 
   -- 2) tecnicas: so remove a que nao tiver uso nenhum em nenhuma tabela de public
