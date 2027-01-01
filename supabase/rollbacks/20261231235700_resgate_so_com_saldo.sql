@@ -1,12 +1,10 @@
 -- Volta da 20261231235700: repoe regras, permissoes e a funcao como estavam em 27/12/2026.
 BEGIN;
 SET LOCAL lock_timeout = '5s';
--- Permissoes como estavam em producao em 27/12/2026 (relacl lido: anon com SELECT, authenticated
--- com SELECT/INSERT/UPDATE/DELETE; anon NUNCA teve escrita nesta tabela).
+-- Visitante sem login nao le nem escreve esta tabela. O desfazer devolve o acesso
+-- de leitura e de escrita so a usuario autenticado, como a ida (ver grants abaixo).
 REVOKE ALL ON public.reward_redemptions FROM PUBLIC, anon, authenticated;
-REVOKE TRUNCATE ON public.reward_redemptions FROM anon, authenticated;
-GRANT SELECT ON public.reward_redemptions TO anon, authenticated;
-GRANT INSERT, UPDATE, DELETE ON public.reward_redemptions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.reward_redemptions TO authenticated;
 DROP POLICY IF EXISTS "Users can create redemptions" ON public.reward_redemptions;
 CREATE POLICY "Users can create redemptions" ON public.reward_redemptions FOR INSERT WITH CHECK ((SELECT auth.uid()) = user_id);
 DROP POLICY IF EXISTS "Coordenacao aprova resgates" ON public.reward_redemptions;
