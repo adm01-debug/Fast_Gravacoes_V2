@@ -5,6 +5,7 @@ import { escapeHtml } from '../_shared/htmlEscape.ts';
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts';
 import { authenticate } from '../_shared/auth.ts';
 import { newDeviceAlertSchema, parseOrError } from '../_shared/validation.ts';
+import { getClientIp } from '../_shared/publicRateGuard.ts';
 import { classifyResendSend, MOTIVO_SEM_CREDENCIAL } from '../_shared/emailDelivery.ts';
 import { enviarAvisoAColaboradores, type ConsultaDePerfis } from '../_shared/zapp-send.ts';
 
@@ -67,8 +68,9 @@ Deno.serve(async (req) => {
     deviceInfo.user_email = auth.ctx.email ?? '';
     // Derive IP from the request, not the caller-supplied body, to prevent
     // a malicious caller from injecting a forged IP into DB rows and alert emails.
-    const forwardedFor = req.headers.get('x-forwarded-for');
-    deviceInfo.ip_address = forwardedFor ? forwardedFor.split(',')[0].trim() : 'unknown';
+    // Ultimo IP do X-Forwarded-For: e o que o ingress anexou. O primeiro vem do
+    // cliente e pode ser qualquer coisa, o que gravaria IP forjado no dispositivo.
+    deviceInfo.ip_address = getClientIp(req) ?? 'unknown';
 
     console.log('Checking device for user:', auth.ctx.userId);
     console.log('Device fingerprint:', deviceInfo.device_fingerprint);
