@@ -392,6 +392,56 @@
     "passwordNumber": "Debe contener al menos un número"
   },
   "onboarding": {
+    "flow": {
+      "regiao": "Consejo de este flujo",
+      "progresso": "Consejo {{atual}} de {{total}}",
+      "entendi": "Entendido",
+      "pular": "Descartar consejo",
+      "proxima": "Siguiente consejo",
+      "anterior": "Consejo anterior",
+      "kanban": {
+        "s1": {
+          "title": "Arrastra para mover la OS",
+          "content": "Arrastra la tarjeta de una columna a otra para cambiar la etapa de la orden: En Cola, Lista, Programada, En Producción y Finalizada."
+        },
+        "s2": {
+          "title": "Encuentra la OS en segundos",
+          "content": "Usa la búsqueda (o Ctrl+K) y los filtros para localizar órdenes por cliente, técnica, máquina, prioridad o retraso."
+        },
+        "s3": {
+          "title": "Detalles sin salir del tablero",
+          "content": "Haz clic en la tarjeta para abrir los detalles, ver el historial y ajustar responsable, máquina o plazo."
+        }
+      },
+      "new-job": {
+        "s1": {
+          "title": "Paso 1: identificación",
+          "content": "Informa cliente, producto, técnica y cantidad. Los campos obligatorios se validan antes de avanzar."
+        },
+        "s2": {
+          "title": "Paso 2: programación",
+          "content": "Elige máquina, fecha y hora. El panel de sugerencias indica la máquina más adecuada por técnica y carga."
+        },
+        "s3": {
+          "title": "Paso 3: revisión",
+          "content": "Revisa el resumen y haz clic en crear. La OS entra al Kanban como En Cola y ya se puede programar."
+        }
+      },
+      "kiosk": {
+        "s1": {
+          "title": "Toca para registrar la producción",
+          "content": "Selecciona la máquina arriba, elige la OS y toca Iniciar. Pausar y Finalizar registran el tiempo real de la producción."
+        },
+        "s2": {
+          "title": "Checklist antes de empezar",
+          "content": "Al iniciar una OS, confirma el checklist de preproducción que aparece en pantalla antes del registro."
+        },
+        "s3": {
+          "title": "Salir del modo quiosco",
+          "content": "Toca \"Sair do Kiosk\" en la esquina superior izquierda y confirma. Tras 3 minutos sin tocar, la pantalla se bloquea y pide reanudar."
+        }
+      }
+    },
     "welcome": {
       "title": "¡Bienvenido a FAST GRAVAÇÕES!",
       "content": "Hagamos un recorrido rápido para mostrarle las principales funcionalidades de su nueva Fábrica Autónoma."

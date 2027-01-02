@@ -105,7 +105,7 @@ export function SwipeIndicator({
           </span>
         )}
       </motion.div>
-      {nomeDestino && (
+      {isVisible && nomeDestino && (
         <span
           data-testid="swipe-indicator-destino"
           className="absolute left-14 whitespace-nowrap rounded-full border border-primary/30 bg-primary/20 px-3 py-1 text-xs font-semibold text-primary backdrop-blur-md"
