@@ -15,16 +15,6 @@ import {
   DialogTitle
 } from '@/components/ui/dialog';
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import {
   Gauge,
   Plus,
   Loader2,
@@ -32,6 +22,8 @@ import {
   Trash2,
   Settings2
 } from 'lucide-react';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
+import { LIMITES_CONFIG, rateLimitSchema } from '@/lib/settingsLimits.schema';
 
 export function RateLimitSettings() {
   const { data: settings, isLoading } = useRateLimitSettings();
@@ -41,7 +33,7 @@ export function RateLimitSettings() {
 
   const [showDialog, setShowDialog] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const { confirm } = useConfirmation();
 
   const [formData, setFormData] = useState({
     endpoint_pattern: '',
@@ -63,7 +55,18 @@ export function RateLimitSettings() {
     setShowDialog(true);
   };
 
+  // Erro por campo, recalculado a cada digitação; trava o envio.
+  const validacao = rateLimitSchema.safeParse(formData);
+  const erros = validacao.success ? {} : validacao.error.flatten().fieldErrors;
+  const erroDoCampo = (campo: keyof typeof erros) =>
+    erros[campo] && (
+      <p role="alert" className="text-xs text-destructive">
+        {erros[campo][0]}
+      </p>
+    );
+
   const handleSave = async () => {
+    if (!validacao.success) return;
     if (editingId) {
       await updateSetting.mutateAsync({ id: editingId, ...formData });
     } else {
@@ -72,10 +75,14 @@ export function RateLimitSettings() {
     handleCloseDialog();
   };
 
-  const handleDelete = async () => {
-    if (!deleteId) return;
-    await deleteSetting.mutateAsync(deleteId);
-    setDeleteId(null);
+  const handleDelete = async (id: string) => {
+    const confirmado = await confirm({
+      title: 'Excluir Regra?',
+      description: 'Esta ação não pode ser desfeita.',
+      confirmLabel: 'Excluir',
+      variant: 'destructive',
+    });
+    if (confirmado) await deleteSetting.mutateAsync(id);
   };
 
   const handleCloseDialog = () => {
@@ -166,7 +173,7 @@ export function RateLimitSettings() {
                         variant="ghost"
                         size="icon"
                         className="text-destructive"
-                        onClick={() => setDeleteId(setting.id)}
+                        onClick={() => void handleDelete(setting.id)}
                        aria-label="Excluir">
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -197,6 +204,7 @@ export function RateLimitSettings() {
               <Label htmlFor="endpoint">Padrão do Endpoint</Label>
               <Input
                 id="endpoint"
+                maxLength={LIMITES_CONFIG.endpointMax}
                 placeholder="/auth/login ou * para todos"
                 value={formData.endpoint_pattern}
                 onChange={(e) => setFormData(prev => ({
@@ -204,6 +212,7 @@ export function RateLimitSettings() {
                   endpoint_pattern: e.target.value
                 }))}
               />
+              {erroDoCampo('endpoint_pattern')}
               <p className="text-xs text-muted-foreground">
                 Use * para wildcard (ex: /api/*)
               </p>
@@ -214,6 +223,7 @@ export function RateLimitSettings() {
                 <Label htmlFor="max_requests">Max Requisições</Label>
                 <Input
                   id="max_requests"
+                  max={LIMITES_CONFIG.requisicoesMax}
                   type="number"
                   min="1"
                   value={formData.max_requests}
@@ -222,12 +232,14 @@ export function RateLimitSettings() {
                     max_requests: parseInt(e.target.value, 10) || 1
                   }))}
                 />
+                {erroDoCampo('max_requests')}
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="window">Janela (seg)</Label>
                 <Input
                   id="window"
+                  max={LIMITES_CONFIG.janelaSegundosMax}
                   type="number"
                   min="1"
                   value={formData.window_seconds}
@@ -236,12 +248,14 @@ export function RateLimitSettings() {
                     window_seconds: parseInt(e.target.value, 10) || 60
                   }))}
                 />
+                {erroDoCampo('window_seconds')}
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="block">Bloqueio (min)</Label>
                 <Input
                   id="block"
+                  max={LIMITES_CONFIG.bloqueioMinutosMax}
                   type="number"
                   min="1"
                   value={formData.block_duration_minutes}
@@ -250,17 +264,18 @@ export function RateLimitSettings() {
                     block_duration_minutes: parseInt(e.target.value, 10) || 15
                   }))}
                 />
+                {erroDoCampo('block_duration_minutes')}
               </div>
             </div>
 
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label>Regra Ativa</Label>
+                <Label htmlFor="rate-rule-active">Regra Ativa</Label>
                 <p className="text-sm text-muted-foreground">
                   Ativar esta regra de rate limiting
                 </p>
               </div>
-              <Switch
+              <Switch id="rate-rule-active"
                 checked={formData.is_active}
                 onCheckedChange={(checked) =>
                   setFormData(prev => ({ ...prev, is_active: checked }))
@@ -286,26 +301,6 @@ export function RateLimitSettings() {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation */}
-      <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Excluir Regra?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Esta ação não pode ser desfeita.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDelete}
-              className="bg-destructive text-destructive-foreground"
-            >
-              Excluir
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </Card>
   );
 }
