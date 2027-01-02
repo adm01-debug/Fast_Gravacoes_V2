@@ -6,86 +6,114 @@
  * devem funcionar com este usuário.
  */
 
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { expect, type Locator, type Page } from '@playwright/test';
 import { E2E_EMAIL, E2E_PASSWORD, E2E_TOTP_SECRET } from './credentials';
 import { generateTotpCode } from './totp';
 
+/** Sessão do login único da execução (tokens: fica em test-results/, ignorado). */
+export const ARQUIVO_SESSAO = 'test-results/.auth/sessao.json';
+
 /**
- * Login padrão da suíte E2E — preenche e-mail/senha e, se a conta tiver MFA
- * ativo (coordinator exige — ver MFALoginVerification.tsx), responde o
- * desafio TOTP automaticamente a partir de E2E_TOTP_SECRET antes de
- * considerar o login concluído.
+ * Deixa a página logada em "/". O login pela tela acontece UMA vez por execução
+ * (auth.setup.ts); aqui a sessão é só reposta. É `sessionStorage`
+ * (integrations/supabase/client.ts), que o `storageState` do Playwright não
+ * guarda. Sem sessão salva, ou perto de vencer, faz o login pela tela.
  */
-export async function login(page: Page): Promise<void> {
+export async function login(page: Page, arquivo = ARQUIVO_SESSAO): Promise<void> {
+  const sessao = lerSessao(arquivo);
+  if (!sessao) {
+    await loginNaTela(page);
+    await salvarSessao(page, arquivo);
+    return;
+  }
+  // Uma vez por aba: depois de um logout, recarregar não pode logar de novo.
+  await page.addInitScript((itens: Record<string, string>) => {
+    if (sessionStorage.getItem('e2e-sessao-reposta')) return;
+    for (const [chave, valor] of Object.entries(itens)) sessionStorage.setItem(chave, valor);
+    sessionStorage.setItem('e2e-sessao-reposta', '1');
+  }, sessao);
+  await page.goto('/');
+  await expect(
+    page.locator('#main-content-scroll'),
+    'A sessão do login único não abriu o sistema (expirada ou encerrada no servidor).',
+  ).toBeAttached({ timeout: 20_000 });
+}
+
+function lerSessao(arquivo: string): Record<string, string> | null {
+  if (!existsSync(arquivo)) return null;
+  const itens = JSON.parse(readFileSync(arquivo, 'utf8')) as Record<string, string>;
+  const vence = Object.entries(itens).find(([chave]) => chave.endsWith('-auth-token'));
+  const expiraEm = vence ? (JSON.parse(vence[1]) as { expires_at?: number }).expires_at ?? 0 : 0;
+  return expiraEm - Date.now() / 1000 > 300 ? itens : null;
+}
+
+export async function salvarSessao(page: Page, arquivo = ARQUIVO_SESSAO): Promise<void> {
+  const itens = await page.evaluate(() => Object.fromEntries(
+    Object.entries(sessionStorage).filter(([chave]) => chave.startsWith('sb-')),
+  ));
+  if (Object.keys(itens).length === 0) {
+    throw new Error('Login E2E concluiu sem sessão em sessionStorage.');
+  }
+  mkdirSync(dirname(arquivo), { recursive: true });
+  writeFileSync(arquivo, JSON.stringify(itens));
+}
+
+/**
+ * Login pela tela — preenche e-mail/senha e, se a conta tiver MFA ativo
+ * (coordinator exige — ver MFALoginVerification.tsx), responde o desafio TOTP
+ * a partir de E2E_TOTP_SECRET antes de considerar o login concluído.
+ */
+export async function loginNaTela(page: Page): Promise<void> {
   await page.goto('/auth');
-  await page.fill('#login-email', E2E_EMAIL);
-  await page.fill('#login-password', E2E_PASSWORD);
-  await page.click('button[type="submit"]');
 
-  // AuthPage.tsx só decide entre navegar direto ou mostrar a tela de MFA
-  // depois de um efeito assíncrono (getAuthenticatorAssuranceLevel +
-  // listFactors) que roda após o signInWithPassword resolver — e só sai da
-  // tela de login quando o AuthProvider termina de carregar perfil e papel
-  // (USER_DATA_TIMEOUT_MS, 6 s). Durante toda essa espera o formulário segue
-  // na tela com o botão de submit DESABILITADO (isLoading de
-  // AuthLoginForm.tsx). Por isso o sinal de "login em andamento" é o botão
-  // desabilitado: esperar pela URL ou pela tela de MFA era esperar por algo
-  // que só aparece no fim, e abortava no meio do carregamento
-  // (run 49223367365, navigation.spec.ts "Botão Voltar") reportando
-  // "MFA não apareceu e a URL continuou em /auth" com a tela de login normal
-  // na frente.
+  // O sinal de fim da tentativa é o que a tela mostra: o desafio, a saída de
+  // /auth ou o aviso de bloqueio. NÃO é o botão de submit: na tela do desafio
+  // ele nasce desabilitado (código vazio), e esperar por ele derrubou a suíte
+  // inteira (E129).
   const mfaInput = page.locator('#mfa-code');
-  let isMfaChallenge = false;
-  let navigated = false;
+  const bloqueio = page.getByText(/nenhum aplicativo autenticador está ativo|consultar os fatores de segurança/);
+  type Sinal = 'mfa' | 'dentro' | 'bloqueado' | 'nada';
+  let sinal: Sinal = 'nada';
 
-  const submit = page.locator('form button[type="submit"]');
-  const loginEmAndamento = async (timeout: number): Promise<boolean> => {
-    try {
-      // Habilitar o botão = a tentativa terminou (sucesso, MFA ou erro).
-      await expect(submit).toBeEnabled({ timeout });
-      return true;
-    } catch {
-      return false;
-    }
+  const esperarSinal = async (timeout: number): Promise<void> => {
+    await expect.poll(async () => {
+      if (await mfaInput.isVisible()) sinal = 'mfa';
+      else if (await bloqueio.isVisible()) sinal = 'bloqueado';
+      else if (!new URL(page.url()).pathname.startsWith('/auth')) sinal = 'dentro';
+      return sinal;
+    }, { timeout }).not.toBe('nada').catch(() => undefined);
   };
 
-  const waitForAuthSignal = async (timeout: number): Promise<boolean> => {
-    try {
-      await expect.poll(async () => {
-        isMfaChallenge = await mfaInput.isVisible();
-        navigated = !page.url().includes('/auth');
-        return isMfaChallenge || navigated;
-      }, { timeout }).toBe(true);
-      return true;
-    } catch {
-      return false;
-    }
+  const enviar = async (): Promise<void> => {
+    await page.fill('#login-email', E2E_EMAIL, { timeout: 10_000 });
+    await page.fill('#login-password', E2E_PASSWORD, { timeout: 10_000 });
+    await page.click('form button[type="submit"]', { timeout: 10_000 });
   };
 
-  if (!(await loginEmAndamento(30_000)) || !(await waitForAuthSignal(10_000))) {
-    // Latência do Auth (ou limite de tentativas do endpoint de token) pode
-    // engolir o primeiro envio: nenhum dos dois sinais aparece. Reenviar as
-    // credenciais com o formulário ainda na tela resolve a lentidão transitória;
-    // se falhar de novo, o erro mostra o que a UI exibiu em vez de um timeout
-    // opaco.
-    if (page.url().includes('/auth')) {
-      await page.fill('#login-email', E2E_EMAIL).catch(() => undefined);
-      await page.fill('#login-password', E2E_PASSWORD).catch(() => undefined);
-      await page.click('button[type="submit"]').catch(() => undefined);
-    }
-    if (!(await loginEmAndamento(30_000)) || !(await waitForAuthSignal(10_000))) {
-      const uiError = await page
-        .locator('[role="alert"], .text-destructive')
-        .first()
-        .textContent({ timeout: 1_000 })
-        .catch(() => null);
-      throw new Error(
-        `Login E2E não concluiu: MFA não apareceu e a URL continuou em /auth. UI mostrou: ${uiError?.trim() || 'nada'}`,
-      );
-    }
+  await enviar();
+  await esperarSinal(20_000);
+  // Latência do Auth pode engolir o primeiro envio: só reenvia se o formulário
+  // voltou a aceitar envio (a tentativa terminou sem nenhum dos sinais).
+  if (sinal === 'nada' && await page.locator('#login-email').isVisible()
+    && await page.locator('form button[type="submit"]').isEnabled()) {
+    await enviar();
+    await esperarSinal(20_000);
   }
 
-  if (isMfaChallenge) {
+  const resultado = sinal as Sinal;
+  if (resultado === 'bloqueado' || resultado === 'nada') {
+    const aviso = resultado === 'bloqueado'
+      ? await bloqueio.textContent()
+      : await page.locator('[data-sonner-toast], [role="alert"], .text-destructive').first()
+        .textContent({ timeout: 1_000 }).catch(() => null);
+    throw new Error(
+      `Login E2E não concluiu: nem segundo fator nem saída de /auth. A tela mostrou: ${aviso?.trim() || 'nada'}`,
+    );
+  }
+
+  if (resultado === 'mfa') {
     if (!E2E_TOTP_SECRET) {
       throw new Error('Conta E2E exige MFA mas E2E_TOTP_SECRET não está definido.');
     }
@@ -97,7 +125,7 @@ export async function login(page: Page): Promise<void> {
     let mfaOk = false;
     for (let attempt = 1; attempt <= 3 && !mfaOk; attempt++) {
       await mfaInput.fill(generateTotpCode(E2E_TOTP_SECRET));
-      await page.click('button[type="submit"]');
+      await page.click('form button[type="submit"]', { timeout: 10_000 });
       mfaOk = await page
         .waitForURL(url => !url.pathname.startsWith('/auth'), { timeout: 10_000 })
         .then(() => true)
@@ -106,8 +134,6 @@ export async function login(page: Page): Promise<void> {
     if (!mfaOk) {
       throw new Error('Falha ao completar desafio MFA após 3 tentativas de código TOTP.');
     }
-  } else if (!navigated) {
-    await page.waitForURL(url => !url.pathname.startsWith('/auth'), { timeout: 15_000 });
   }
 }
 
@@ -174,4 +200,18 @@ export async function expectDirtyGuard(page: Page, campo: Locator): Promise<void
   await expect(confirmacao).toHaveCount(0);
   expect(page.url()).toBe(url);
   await expect(campo).toHaveValue(valor);
+}
+
+/**
+ * Para os testes que clicam em "Sair": sessão própria (login pela tela) e o
+ * pedido de logout reduzido a `scope=local`. O padrão do app é global e
+ * encerraria no servidor a sessão que o restante da execução reaproveita.
+ */
+export async function loginParaSair(page: Page): Promise<void> {
+  await page.route('**/auth/v1/logout*', (route) => {
+    const url = new URL(route.request().url());
+    url.searchParams.set('scope', 'local');
+    return route.fallback({ url: url.toString() });
+  });
+  await loginNaTela(page);
 }
