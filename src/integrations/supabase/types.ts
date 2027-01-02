@@ -6650,6 +6650,10 @@ export type Database = {
         Args: { _schedule: string }
         Returns: number
       }
+      decidir_resgate: {
+        Args: { p_id: string; p_status: string }
+        Returns: string
+      }
       escalate_job_priorities: {
         Args: never
         Returns: {
