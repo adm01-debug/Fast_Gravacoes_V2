@@ -67,6 +67,9 @@ verify_jwt = true
 [functions.backup-scheduler]
 verify_jwt = true
 
+[functions.guardar-segredo-do-servidor]
+verify_jwt = true
+
 [functions.calculate-inventory-intelligence]
 verify_jwt = true
 
