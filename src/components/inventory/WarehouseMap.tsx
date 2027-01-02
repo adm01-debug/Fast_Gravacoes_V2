@@ -240,10 +240,10 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
               </div>
             </div>
             <div className="space-y-2">
-              <Label className="text-[11px] uppercase font-black text-muted-foreground">Nova Localização (Ex: A2, B4)</Label>
+              <Label htmlFor="nova-localizacao" className="text-[11px] uppercase font-black text-muted-foreground">Nova Localização (Ex: A2, B4)</Label>
               <div className="relative">
                 <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/50" />
-                <Input
+                <Input id="nova-localizacao"
                   placeholder="Ex: A2"
                   value={newLocation}
                   onChange={(e) => setNewLocation(e.target.value.toUpperCase())}

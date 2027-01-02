@@ -96,8 +96,8 @@ export function TemplateForm({ formData, setFormData, techniques, isEditing, isP
       </div>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Switch checked={formData.is_active} onCheckedChange={(checked) => setFormData(prev => ({ ...prev, is_active: checked }))} />
-          <Label>Template ativo</Label>
+          <Switch id="template-active" checked={formData.is_active} onCheckedChange={(checked) => setFormData(prev => ({ ...prev, is_active: checked }))} />
+          <Label htmlFor="template-active">Template ativo</Label>
         </div>
       </div>
       <div className="flex justify-end gap-2 pt-4">

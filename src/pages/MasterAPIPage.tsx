@@ -16,6 +16,7 @@ import { WebhookLogsPanel } from '@/features/admin/components/integrations/Webho
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
+import { useTabDefault } from '@/hooks/use-tab-default';
 
 const OPENAPI_SPEC_URL =
   'https://github.com/adm01-debug/Fast_Gravacoes_V2/blob/main/docs/operacoes/openapi-edge-functions.yaml';
@@ -25,6 +26,7 @@ const formatarUso = (valor: string | null) =>
 
 export default function MasterAPIPage() {
   const { keys: chaves, ativas, isLoading, error: erroChaves, podeGerenciar, refetch: recarregarChaves } = useErpApiKeys();
+  const { propriedadesAbas } = useTabDefault('docs', ['docs', 'logs']);
   const chavesOk = !erroChaves && !isLoading && podeGerenciar && ativas > 0;
   const rotuloChaves = erroChaves
     ? 'Chaves sem acesso'
@@ -112,9 +114,10 @@ export default function MasterAPIPage() {
             em outro aplicativo e voltar deixava "nunca usada" ate recarregar.
             Abrir a aba agora relê. */}
         <Tabs
-          defaultValue="docs"
+          {...propriedadesAbas}
           className="space-y-6"
           onValueChange={(valor) => {
+            propriedadesAbas.onValueChange(valor);
             if (valor === 'logs' && podeGerenciar) void recarregarChaves();
           }}
         >

@@ -1,4 +1,4 @@
-import { useState, Suspense, useMemo, memo, useCallback, useEffect } from 'react';
+import { useState, useRef, Suspense, useMemo, memo, useCallback, useEffect } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -222,6 +222,7 @@ const OEEDashboard = memo(function OEEDashboard() {
   } = useTPM();
   const { trigger: haptic } = useHapticFeedback();
 
+  const abasRef = useRef<HTMLDivElement>(null);
   const currentBenchmark = INDUSTRY_BENCHMARKS[industryBenchmark];
   // Meta da empresa (business_config.kpi_thresholds.oee_target, gravada em
   // /executive) tem precedência sobre a referência do ramo na comparação de gap.
@@ -232,6 +233,12 @@ const OEEDashboard = memo(function OEEDashboard() {
 
   const { data, isLoading, error: oeeError, downloadReport } = useOEE(parseInt(period, 10), 30, oeeFilters);
   const { losses } = useProductionLosses(undefined, lossFilters);
+
+  // O painel de insights fica acima das abas: trocar sem rolar parecia não fazer nada.
+  const abrirAba = (aba: string) => {
+    setActiveTab(aba);
+    abasRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  };
 
   const applyPreset = (preset: DashboardPreset) => {
     const p = preset as unknown as OEEPreset;
@@ -645,10 +652,10 @@ const OEEDashboard = memo(function OEEDashboard() {
         )}
 
         <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
-          <HyperInsights data={data} />
+          <HyperInsights data={data} onAbrirAba={abrirAba} />
         </Suspense></SectionErrorBoundary>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <Tabs ref={abasRef} value={activeTab} onValueChange={setActiveTab} className="space-y-6 scroll-mt-4">
           <TabsList className="bg-background/50 border border-primary/20 p-1 flex-wrap h-auto">
             <TabsTrigger value="overview" className="gap-2 text-xs font-bold uppercase tracking-tight">
               <LayoutDashboard className="h-4 w-4" /> Visão Geral
