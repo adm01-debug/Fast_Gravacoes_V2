@@ -47,14 +47,18 @@ function finalizar(md, codigo = 0) {
 }
 
 // ---------- 0. não competir com o resto da máquina (o WSL já travou por memória) ----------
-const memLivreGB = Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))?.[1] || 0) / 1048576;
+const memLivre = () => Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))?.[1] || 0) / 1048576;
 // Limite de carga proporcional aos núcleos (antes: 6 fixos numa máquina de 24 núcleos => pulava à toa).
 // valores inválidos/negativos caem no padrão (antes: 'abc' desligava a proteção de memória; '-1' pulava sempre)
 const num = (v, padrao) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : padrao; };
 const MAX_CARGA = num(process.env.FG_MAX_LOAD, (cpus().length || availableParallelism()));
 const MIN_MEM_GB = num(process.env.FG_MIN_MEM_GB, 3);
-if (loadavg()[0] > MAX_CARGA || memLivreGB < MIN_MEM_GB) {
-  finalizar(`# Rotina ${HOJE}\n\nPULADA: máquina ocupada (carga ${loadavg()[0].toFixed(1)}, ${memLivreGB.toFixed(1)} GB livres). Roda amanhã.\n`, 0);
+// (02/01/2027) Espera a máquina folgar (até 30 min) em vez de desistir do dia no primeiro olhar: pulou em 29 e 31/12 por isso.
+const ocupada = () => loadavg()[0] > MAX_CARGA || memLivre() < MIN_MEM_GB;
+const desistir = Date.now() + num(process.env.FG_ESPERA_MIN, 30) * 60000;
+while (ocupada() && Date.now() < desistir) await new Promise((r) => setTimeout(r, Math.min(20000, Math.max(1, desistir - Date.now()))));
+if (ocupada()) {
+  finalizar(`# Rotina ${HOJE}\n\nPULADA: máquina ocupada por 30 min seguidos (carga ${loadavg()[0].toFixed(1)}, ${memLivre().toFixed(1)} GB livres). Roda amanhã.\n`, 0);
 }
 
 // ---------- 1. atualiza e prepara o worktree do origin/main ----------
@@ -70,13 +74,16 @@ mkdirSync(join(WT, '..'), { recursive: true });
 const add = git('worktree', 'add', '--detach', WT, 'origin/main');
 if (add.status !== 0) finalizar(`# Rotina ${HOJE}\n\nFALHOU ao criar worktree: ${add.stderr}\n`, 1);
 
-symlinkSync(join(REPO, 'node_modules'), join(WT, 'node_modules'));
+// (02/01/2027) O node_modules do clone não acompanha a main (o clone é só espelho) e a rotina falhava quase todo dia desde 22/12.
+// Vale o primeiro compatível com o lockfile da main: o do clone ou o cache que repo-maintenance-deps renova de madrugada.
+const DEPS = [REPO, join(HOME, '.cache/repo-maintenance-deps/Fast_Gravacoes_V2')];
 const lockHash = (d) => (existsSync(join(d, 'package-lock.json')) ? createHash('sha1').update(readFileSync(join(d, 'package-lock.json'))).digest('hex') : '');
 // O que importa é o que ESTÁ instalado em node_modules (lockfile oculto do npm), não o lockfile do checkout principal,
 // que pode estar em outra branch. Sem lockfile oculto, mantém a comparação antiga (mais conservadora).
-function dependenciasCompativeis() {
-  const oculto = join(REPO, 'node_modules/.package-lock.json'), base = join(WT, 'package-lock.json');
-  if (!existsSync(oculto) || !existsSync(base)) return lockHash(REPO) === lockHash(WT);
+function dependenciasCompativeis(dir) {
+  const oculto = join(dir, 'node_modules/.package-lock.json'), base = join(WT, 'package-lock.json');
+  if (!['typescript/bin/tsc', 'eslint/bin/eslint.js', 'vitest/vitest.mjs'].every((f) => existsSync(join(dir, 'node_modules', f)))) return false;
+  if (!existsSync(oculto) || !existsSync(base)) return lockHash(dir) === lockHash(WT);
   try {
     const inst = JSON.parse(readFileSync(oculto, 'utf8')).packages || {}, esp = JSON.parse(readFileSync(base, 'utf8')).packages || {};
     for (const [k, v] of Object.entries(esp)) {
@@ -88,8 +95,14 @@ function dependenciasCompativeis() {
     return true;
   } catch { return false; }
 }
-if (!dependenciasCompativeis() ||
-    !['typescript/bin/tsc', 'eslint/bin/eslint.js', 'vitest/vitest.mjs'].every((f) => existsSync(join(WT, 'node_modules', f)))) {
+let deps = DEPS.find(dependenciasCompativeis);
+if (!deps) { // a main mudou o lockfile depois da madrugada: renova o cache e confere de novo
+  const r = run(join(HOME, '.local/bin/repo-maintenance-deps'), ['--only', 'Fast_Gravacoes_V2'], { timeout: 15 * 60 * 1000 });
+  nota(`dependências renovadas pela própria rotina (exit ${r.status ?? 'indisponível'})`);
+  deps = DEPS.find(dependenciasCompativeis);
+}
+if (deps) symlinkSync(join(deps, 'node_modules'), join(WT, 'node_modules'));
+else {
   git('worktree', 'remove', '--force', WT);
   finalizar(`# Rotina ${HOJE}\n\nFALHOU: dependências ausentes ou lockfile diferente da base; correção não executada.\n`, 1);
 }

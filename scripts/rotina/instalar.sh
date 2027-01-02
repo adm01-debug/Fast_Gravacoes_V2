@@ -26,7 +26,7 @@ Environment="FG_REPO=$REPO_ENV"
 ExecStart=/usr/bin/flock -n $HOME/.cache/fast-gravacoes-git.lock $NODE $STORE/rotina.mjs
 Nice=15
 IOSchedulingClass=idle
-TimeoutStartSec=40min
+TimeoutStartSec=80min
 UNIT
 
 cat > "$UNITS/fast-gravacoes-rotina.timer" <<UNIT
