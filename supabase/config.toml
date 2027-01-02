@@ -48,6 +48,35 @@ additional_redirect_urls = [
 
 # A.15.27/A.15.29: break-glass de MFA (usuario perdeu o celular).
 # Exige papel admin/coordinator/manager E aal2 do chamador.
+# -----------------------------------------------------------------------------
+# CHAVE-16-B: 12 funcoes chamadas por rotina do pg_cron passam a verify_jwt=false.
+#
+# Recado 10649 (coordenador): com verify_jwt=true o gateway recusa com 401 antes
+# do codigo rodar; a rotina nao consegue mandar o JWT da chave de servico atual
+# (a guardada em app_private.runtime_config.service_role_key esta vencida).
+# Cada uma destas 12 funcoes fecha sozinha com requireCronSecret failClosed (ou
+# requireUserOrCronSecret / autorizarResumo, que caem no mesmo failClosed):
+# sem o x-cron-secret valido a funcao responde 401 do mesmo jeito.
+#   backup-scheduler                 requireCronSecret(req, { failClosed: true })
+#   calculate-inventory-intelligence requireUserOrCronSecret (cron = failClosed)
+#   calculate-rankings               requireCronSecret(req, { failClosed: true })
+#   cleanup-security-logs            requireCronSecret(req, { failClosed: true })
+#   cron-alert-email                 requireCronSecret(req, { failClosed: true })
+#   cron-cleanup                     requireCronSecret(req, { failClosed: true })
+#   daily-maintenance-summary        autorizarResumo -> requireCronSecret failClosed
+#   health-monitor                   requireCronSecret(req, { failClosed: true })
+#   metrics-collector                requireCronSecret(req, { failClosed: true })
+#   security-alert                   requireUserOrCronSecret (cron = failClosed)
+#   send-email-report                requireCronSecret(req, { failClosed: true })
+#   tpm-notifications                requireCronSecret(req, { failClosed: true })
+# As chamadas com sessao de usuario (calculate-inventory-intelligence,
+# daily-maintenance-summary, security-alert) continuam exigindo o JWT de
+# dentro do codigo (authenticate + requireRole) quando nao ha x-cron-secret.
+#
+# Prova: sem nada -> 401; so com x-cron-secret correto -> 200.
+# A migration 20261231238000 tira o Bearer vencido so das 16 rotinas que
+# chamam estas 12 funcoes. Publicar as funcoes ANTES de aplicar a migration.
+# -----------------------------------------------------------------------------
 [functions.admin-reset-mfa]
 verify_jwt = true
 
@@ -65,31 +94,31 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.backup-scheduler]
-verify_jwt = true
+verify_jwt = false
 
 [functions.calculate-inventory-intelligence]
-verify_jwt = true
+verify_jwt = false
 
 [functions.calculate-rankings]
-verify_jwt = true
+verify_jwt = false
 
 [functions.check-login-lockout]
 verify_jwt = true
 
 [functions.cleanup-security-logs]
-verify_jwt = true
+verify_jwt = false
 
 [functions.create-operator]
 verify_jwt = true
 
 [functions.cron-alert-email]
-verify_jwt = true
+verify_jwt = false
 
 [functions.cron-cleanup]
-verify_jwt = true
+verify_jwt = false
 
 [functions.daily-maintenance-summary]
-verify_jwt = true
+verify_jwt = false
 
 [functions.erp-api]
 verify_jwt = true
@@ -118,7 +147,7 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.health-monitor]
-verify_jwt = true
+verify_jwt = false
 
 # verify_jwt = true: o otimizador e o plano B da compressao do navegador
 # (src/lib/imageCompression.ts) e aceita qualquer usuario autenticado — ele
@@ -129,7 +158,7 @@ verify_jwt = true
 
 
 [functions.metrics-collector]
-verify_jwt = true
+verify_jwt = false
 
 [functions.ml-predictions]
 verify_jwt = true
@@ -144,10 +173,10 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.security-alert]
-verify_jwt = true
+verify_jwt = false
 
 [functions.send-email-report]
-verify_jwt = true
+verify_jwt = false
 
 [functions.send-loss-risk-alert]
 verify_jwt = true
@@ -175,7 +204,7 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.tpm-notifications]
-verify_jwt = true
+verify_jwt = false
 
 [functions.update-operator]
 verify_jwt = true
