@@ -64,6 +64,9 @@ begin
       update public.gamification_rewards g set stock = g.stock + 1
        where g.id = new.reward_id and g.stock >= 0;
     elsif coalesce(new.status, '') <> 'cancelled' and old.status = 'cancelled' then
+      if v_estoque = 0 then
+        raise exception 'Este premio esta esgotado.' using errcode = 'P0001';
+      end if;
       update public.gamification_rewards g set stock = g.stock - 1
        where g.id = new.reward_id and g.stock > 0;
     end if;

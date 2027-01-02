@@ -112,6 +112,19 @@ tenta "set local role service_role; $(grava $P60 60 cancelled); $(grava $P60B 60
 reabre() { echo "set local role service_role; update public.reward_redemptions set status='pending' where user_id='$OP' and reward_id='$1'"; }
 duas "reabrir dois cancelados" "$(reabre $P60)" "$(reabre $P60B)"
 
+echo "== reabrir cancelado confere o estoque"
+reaberto() { SQL -c "select status from public.reward_redemptions where user_id='$OP'"; }
+# estoque no momento de reabrir, resposta, estoque depois, situacao do resgate depois
+for caso in "0:Este premio esta esgotado.:0:cancelled" "1:aceito:0:pending" "-1:aceito:-1:pending"; do
+  IFS=: read -r antes resposta depois situacao <<<"$caso"
+  zera
+  tenta "set local role service_role; $(grava $P60 60 cancelled)" >/dev/null
+  SQL -c "update public.gamification_rewards set stock=$antes where id='$P60'"
+  confere "reabrir com estoque $antes" "$resposta" "$(tenta "$(reabre $P60)")"
+  confere "estoque depois" "$depois" "$(estoque $P60)"
+  confere "situacao depois" "$situacao" "$(reaberto)"
+done
+
 echo "== decisao da coordenacao"
 for decisao in cancelled approved; do
   zera
