@@ -13,10 +13,12 @@ Description=Sincroniza Fast Gravações preservando alterações locais
 [Service]
 Type=oneshot
 Environment=FG_REPO=$REPO
-ExecStart=/usr/bin/flock -n $HOME/.cache/fast-gravacoes-git.lock $STORE/sincronizar.sh
+ExecStart=/usr/bin/flock -n -E 75 $HOME/.cache/fast-gravacoes-git.lock $STORE/sincronizar.sh
 Nice=10
 IOSchedulingClass=idle
 TimeoutStartSec=5min
+# 75 = trava ocupada pela rotina diaria (ate 80 min): pulado, a proxima hora sincroniza
+SuccessExitStatus=75
 UNIT
 cat > "$UNITS/fast-gravacoes-sync.timer" <<'UNIT'
 [Unit]
