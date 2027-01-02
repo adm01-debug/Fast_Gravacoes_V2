@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Lightbulb, ArrowRight } from "lucide-react";
@@ -13,7 +12,8 @@ interface HyperInsight {
   description: string;
   impact: string;
   action: string;
-  to: string;
+  /** Aba do painel de OEE que mostra o dado citado. */
+  aba: string;
   priority: "high" | "medium" | "low";
 }
 
@@ -43,7 +43,7 @@ function calcularInsights(dados: OEEData | null | undefined): HyperInsight[] {
       description: `Média do período: ${numero(media)}. ${melhor.machineName} (${melhor.techniqueName}) está em ${numero(melhor.oee)} e ${pior.machineName} em ${numero(pior.oee)} — a diferença é o maior desvio da frota.`,
       impact: `+${(melhor.oee - pior.oee).toFixed(1)} p.p. no OEE do pior equipamento`,
       action: "Ver ranking de OEE",
-      to: "/oee",
+      aba: "machines",
       priority: melhor.oee - pior.oee >= 10 ? "high" : "medium",
     });
   }
@@ -58,7 +58,7 @@ function calcularInsights(dados: OEEData | null | undefined): HyperInsight[] {
       description: `${tecnicas.length} técnicas rodaram; ${tecnicaPior.techniqueName} fechou em ${numero(tecnicaPior.averageOEE)} (disponibilidade ${numero(tecnicaPior.averageAvailability)}, performance ${numero(tecnicaPior.averagePerformance)}, qualidade ${numero(tecnicaPior.averageQuality)}).`,
       impact: `${(media - tecnicaPior.averageOEE).toFixed(1)} p.p. abaixo da média`,
       action: "Ver perdas por técnica",
-      to: "/oee",
+      aba: "machines",
       priority: tecnicaPior.averageOEE < 60 ? "high" : "medium",
     });
   }
@@ -78,7 +78,7 @@ function calcularInsights(dados: OEEData | null | undefined): HyperInsight[] {
       description: `${maiorPerda.lostPieces} peças perdidas no período (qualidade ${numero(maiorPerda.quality)}). O fator que mais pesa é ${motivo}.`,
       impact: `${maiorPerda.lostPieces} peças`,
       action: "Abrir perdas",
-      to: "/oee",
+      aba: "losses",
       priority: maiorPerda.lostPieces > 100 ? "high" : "medium",
     });
   }
@@ -86,7 +86,18 @@ function calcularInsights(dados: OEEData | null | undefined): HyperInsight[] {
   return insights.slice(0, 3);
 }
 
-export function HyperInsights({ data }: { data?: OEEData | null }) {
+interface HyperInsightsProps {
+  data?: OEEData | null;
+  onAbrirAba: (aba: string) => void;
+}
+
+export function HyperInsights({ data, onAbrirAba }: HyperInsightsProps) {
+  // O painel fica acima das abas: trocar sem rolar parecia não fazer nada.
+  const abrir = (aba: string) => {
+    onAbrirAba(aba);
+    document.getElementById('oee-abas')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  };
+
   const insights = useMemo(() => calcularInsights(data), [data]);
 
   if (insights.length === 0) {
@@ -109,7 +120,7 @@ export function HyperInsights({ data }: { data?: OEEData | null }) {
           </div>
           <div>
             <h3 className="text-sm font-bold uppercase tracking-tight">Insights e Recomendações (IA)</h3>
-            <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">
+            <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">
               Recomendações calculadas do período
             </p>
           </div>
@@ -128,7 +139,7 @@ export function HyperInsights({ data }: { data?: OEEData | null }) {
                 <Badge variant="secondary" className="text-[11px] uppercase font-bold py-0 h-4">
                   {insight.type}
                 </Badge>
-                <span className="text-[10px] font-black text-primary text-right">
+                <span className="text-xs font-black text-primary text-right">
                   {insight.impact}
                 </span>
               </div>
@@ -141,15 +152,15 @@ export function HyperInsights({ data }: { data?: OEEData | null }) {
                 {insight.description}
               </p>
               <div className="flex items-center justify-between mt-auto pt-3 border-t border-primary/5">
-                <span className="text-[10px] font-bold uppercase text-muted-foreground">Ação sugerida</span>
-                <Link
-                  to={insight.to}
-                  className="flex items-center gap-1 text-[10px] font-black uppercase text-primary hover:underline"
-                  aria-label={`${insight.action} — abrir painel de OEE`}
+                <span className="text-xs font-bold uppercase text-muted-foreground">Ação sugerida</span>
+                <button
+                  type="button"
+                  onClick={() => abrir(insight.aba)}
+                  className="flex items-center gap-1 text-xs font-black uppercase text-primary hover:underline"
                 >
                   {insight.action}
                   <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                </Link>
+                </button>
               </div>
             </CardContent>
           </Card>

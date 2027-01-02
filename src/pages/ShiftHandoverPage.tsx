@@ -59,7 +59,7 @@ export default function ShiftHandoverPage() {
   // A.8.72: o turno passou a sair da configuracao editavel em Configuracoes.
   const { schedule, labels: SHIFT_TYPE_LABELS } = useShiftSchedule();
   // A.18.46 (onda 2): a aba aberta mora em ?tab=.
-  const [activeTab, setActiveTab] = useTabParam<'current' | 'history'>('current', ['current', 'history'] as const);
+  const [activeTab, setActiveTab] = useTabParam<string>('current', ['current', 'pending', 'occurrences', 'history', 'templates']);
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [selectedMachine, setSelectedMachine] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');

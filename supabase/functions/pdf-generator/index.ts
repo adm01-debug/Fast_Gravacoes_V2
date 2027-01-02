@@ -3,7 +3,8 @@ import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/lo
 import { authenticate, requireRole } from "../_shared/auth.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { parseOrError, pdfGeneratorSchema } from "../_shared/validation.ts";
+import { parseOrError } from "../_shared/validation.ts";
+import { reportBodySchema } from "./schemas.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
 // mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
@@ -81,10 +82,15 @@ Deno.serve(async (req) => {
       return rateLimited;
     }
 
-    const corpoPdf = await parseOrError(pdfGeneratorSchema, req, {
+    // A.14.19: valida o conteudo por tipo; sem isso, dado torto saia como "N/A"
+    // no arquivo, sem aviso.
+    const corpoPdf = await parseOrError(reportBodySchema, req, {
       corsHeaders: cors,
       requestId,
-      mensagemLegada: "Tipo de relatório inválido",
+      mensagemLegada: ([primeiro]) =>
+        !primeiro || primeiro.field === "type"
+          ? "Tipo de relatório inválido"
+          : `Dados do relatório inválidos: ${primeiro.field} - ${primeiro.message}`,
     });
     if (corpoPdf.response) return corpoPdf.response;
     const { type, data, options } = corpoPdf.data;

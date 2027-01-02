@@ -220,16 +220,16 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                 <div className="space-y-2"><Label htmlFor={`${campoUid}-1`}>Data</Label><Input id={`${campoUid}-1`} type="date" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)} min={format(new Date(), 'yyyy-MM-dd')} /></div>
                 <div className="space-y-2"><Label htmlFor={`${campoUid}-2`}>Horário de Início</Label><Input id={`${campoUid}-2`} type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} min="07:00" max="20:00" /></div>
                 <div className="space-y-2">
-                  <Label>Máquina</Label>
+                  <Label htmlFor="alerta-maquina">Máquina</Label>
                   <div className="flex gap-2">
                     <Select value={selectedMachineId} onValueChange={setSelectedMachineId}>
-                      <SelectTrigger className="flex-1"><SelectValue placeholder="Selecione uma máquina (opcional)" /></SelectTrigger>
+                      <SelectTrigger id="alerta-maquina" className="flex-1"><SelectValue placeholder="Selecione uma máquina (opcional)" /></SelectTrigger>
                       <SelectContent>
                         {availableMachines.length === 0 ? (<div className="p-2 text-sm text-muted-foreground text-center">Nenhuma máquina disponível</div>) : (
                           availableMachines.map(machine => {
                             const occ = machineOccupancy[machine.id] || { percentage: 0 };
                             const occColor = occ.percentage >= 80 ? 'bg-destructive' : occ.percentage >= 50 ? 'bg-status-delayed' : 'bg-status-ready';
-                            return (<SelectItem key={machine.id} value={machine.id}><div className="flex items-center justify-between gap-3 w-full"><div className="flex items-center gap-2"><Settings2 className="w-3 h-3 text-muted-foreground" /><span>{machine.code} - {machine.name}</span></div><div className="flex items-center gap-2"><div className="w-16 h-2 bg-secondary rounded-full overflow-hidden"><div className={cn("h-full rounded-full transition-all", occColor)} style={{ width: `${occ.percentage}%` }} /></div><span className="text-xs text-muted-foreground min-w-[3ch]" title={occ.plannedOnlyCount > 0 ? `${occ.plannedOnlyCount} OS sem horario de inicio (carga planejada, nao reservada)` : undefined}>{occ.percentage}%</span>{occ.plannedOnlyCount > 0 && <span className="text-[10px] text-muted-foreground" aria-label={`${occ.plannedOnlyCount} OS sem horario`}>+{occ.plannedOnlyCount}</span>}</div></div></SelectItem>);
+                            return (<SelectItem key={machine.id} value={machine.id}><div className="flex items-center justify-between gap-3 w-full"><div className="flex items-center gap-2"><Settings2 className="w-3 h-3 text-muted-foreground" /><span>{machine.code} - {machine.name}</span></div><div className="flex items-center gap-2"><div className="w-16 h-2 bg-secondary rounded-full overflow-hidden"><div className={cn("h-full rounded-full transition-all", occColor)} style={{ width: `${occ.percentage}%` }} /></div><span className="text-xs text-muted-foreground min-w-[3ch]" title={occ.plannedOnlyCount > 0 ? `${occ.plannedOnlyCount} OS sem horario de inicio (carga planejada, nao reservada)` : undefined}>{occ.percentage}%</span>{occ.plannedOnlyCount > 0 && <span className="text-xs text-muted-foreground" aria-label={`${occ.plannedOnlyCount} OS sem horario`}>+{occ.plannedOnlyCount}</span>}</div></div></SelectItem>);
                           })
                         )}
                       </SelectContent>
@@ -307,10 +307,10 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                   <div className="absolute top-0 right-0 p-2 opacity-10">
                     <TrendingDown className="h-10 w-10 text-orange-400" />
                   </div>
-                  <h3 className="text-[10px] font-bold text-muted-foreground uppercase mb-3 text-center">Status Atual</h3>
+                  <h3 className="text-xs font-bold text-muted-foreground uppercase mb-3 text-center">Status Atual</h3>
                   <div className="flex flex-col items-center justify-center space-y-2 py-4">
                     <p className="text-3xl font-bold">{suggestion.occupancy}%</p>
-                    <p className="text-[10px] text-muted-foreground uppercase">Ocupação da Máquina</p>
+                    <p className="text-xs text-muted-foreground uppercase">Ocupação da Máquina</p>
                   </div>
                 </Card>
 
@@ -322,10 +322,10 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                       nao tem relacao com OEE (ocupacao e tempo tomado; OEE e
                       disponibilidade x performance x qualidade). Sem medicao real de
                       OEE para a maquina, o numero honesto e a capacidade que sobra. */}
-                  <h3 className="text-[10px] font-bold text-primary uppercase mb-3 text-center">Capacidade Livre</h3>
+                  <h3 className="text-xs font-bold text-primary uppercase mb-3 text-center">Capacidade Livre</h3>
                   <div className="flex flex-col items-center justify-center space-y-2 py-4">
                     <p className="text-3xl font-bold text-primary">{Math.max(0, 100 - suggestion.occupancy)}%</p>
-                    <p className="text-[10px] text-primary/70 uppercase">Após alocar esta OS</p>
+                    <p className="text-xs text-primary/70 uppercase">Após alocar esta OS</p>
                   </div>
                 </Card>
               </div>

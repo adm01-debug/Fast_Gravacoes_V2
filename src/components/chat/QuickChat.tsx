@@ -180,7 +180,7 @@ export function QuickChat({ channel = 'general', compact = false }: QuickChatPro
                     )}
                     <p>{msg.message}</p>
                   </div>
-                  <span className="text-[10px] text-muted-foreground mt-0.5 px-1">
+                  <span className="text-xs text-muted-foreground mt-0.5 px-1">
                     {format(new Date(msg.created_at), 'HH:mm', { locale: ptBR })}
                   </span>
                 </div>

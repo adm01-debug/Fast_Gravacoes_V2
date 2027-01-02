@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
+import { CorpoInvalidoError, exigirContrato, mlPredictionPayloadSchema } from '@/contracts/edgeFunctions';
 import { logger } from '@/lib/logger';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
@@ -127,11 +128,11 @@ export function useMLPredictions() {
       // A edge so aceita action 'batch_analyze' ou 'single_machine'
       // (supabase/functions/_shared/validation.ts): 'predict' caia em 400 e
       // nenhuma previsao era gerada.
-      const { data, error } = await supabase.functions.invoke('ml-predictions', {
-        body: machineId
-          ? { action: 'single_machine', machine_id: machineId }
-          : { action: 'batch_analyze' },
-      });
+      const body = machineId
+        ? { action: 'single_machine', machine_id: machineId }
+        : { action: 'batch_analyze' };
+      exigirContrato(mlPredictionPayloadSchema, body);
+      const { data, error } = await supabase.functions.invoke('ml-predictions', { body });
 
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
@@ -155,7 +156,9 @@ export function useMLPredictions() {
         }
       })();
 
-      if (error.message.includes('Rate limit')) {
+      if (error instanceof CorpoInvalidoError) {
+        toast.error(error.message);
+      } else if (error.message.includes('Rate limit')) {
         toast.error('Limite de requisições excedido. Tente novamente em alguns minutos.');
       } else if (error.message.includes('Payment required')) {
         toast.error('Créditos insuficientes. Adicione créditos ao workspace.');

@@ -24,7 +24,7 @@ export function BufferPromotionStatus() {
             <div>
               <h3 className="font-bold text-sm flex items-center gap-2">
                 Gestão Automática de Buffer
-                <Badge variant="outline" className="text-[10px] h-4 px-1 border-blue-500/30 text-blue-300">
+                <Badge variant="outline" className="text-xs h-5 px-1 border-blue-500/30 text-blue-300">
                   IA Ativa
                 </Badge>
               </h3>
@@ -43,7 +43,7 @@ export function BufferPromotionStatus() {
                 <Tooltip key={tech.id}>
                   <TooltipTrigger asChild>
                     <div className={cn(
-                      "flex items-center gap-1.5 px-2 py-1 rounded-full border text-[10px] font-bold transition-all",
+                      "flex items-center gap-1.5 px-2 py-1 rounded-full border text-xs font-bold transition-all",
                       isHealthy ? "bg-green-500/10 border-green-500/20 text-green-400" : "bg-blue-500/10 border-blue-500/20 text-blue-300"
                     )}>
                       <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: tech.color }} />
@@ -53,7 +53,7 @@ export function BufferPromotionStatus() {
                   </TooltipTrigger>
                   <TooltipContent>
                     <p className="text-xs">{tech.name}</p>
-                    <p className="text-[10px] text-muted-foreground">Status do Buffer: {isHealthy ? 'Saudável' : 'Reabastecendo...'}</p>
+                    <p className="text-xs text-muted-foreground">Status do Buffer: {isHealthy ? 'Saudável' : 'Reabastecendo...'}</p>
                   </TooltipContent>
                 </Tooltip>
               );
@@ -63,7 +63,7 @@ export function BufferPromotionStatus() {
           <Button
             size="sm"
             variant="ghost"
-            className="h-8 text-[10px] uppercase font-bold text-blue-300 hover:bg-blue-500/10"
+            className="h-8 text-xs uppercase font-bold text-blue-300 hover:bg-blue-500/10"
             onClick={() => triggerPromotion()}
             disabled={isPromoting}
           >

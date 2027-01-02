@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 import { useMLPredictions } from './useMLPredictions';
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
@@ -67,6 +68,15 @@ describe('useMLPredictions.generatePredictions', () => {
     expect(supabase.functions.invoke).toHaveBeenCalledWith('ml-predictions', {
       body: { action: 'single_machine', machine_id: '11111111-1111-4111-8111-111111111111' },
     });
+  });
+
+  it('nao chama a edge com id fora do contrato e mostra a falha no toast', async () => {
+    const { result } = renderHook(() => useMLPredictions(), { wrapper: makeWrapper() });
+
+    await expect(result.current.generatePredictions.mutateAsync('maq-1')).rejects.toThrow('Invalid UUID');
+
+    expect(supabase.functions.invoke).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith('Invalid UUID');
   });
 
   it('so usa acoes que a edge aceita', async () => {

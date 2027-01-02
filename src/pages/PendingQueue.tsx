@@ -408,20 +408,20 @@ export default function PendingQueue() {
         // updated_at, valida a transicao do status real e faz o carimbo de inicio
         // da producao do mesmo jeito que o resto do sistema.
         const results = await Promise.allSettled(
-          selectedJobsList.map(j => jobsService.updateStatus(j.id, targetStatus))
+          selectedJobsList.map(j => jobsService.updateStatus(j.id, targetStatus, undefined, { expectedUpdatedAt: j.updated_at }))
         );
-        const failed = results.filter(r => r.status === 'rejected') as PromiseRejectedResult[];
-        if (failed.length > 0) {
-          throw failed[0].reason;
-        }
+        const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+        if (failed) throw failed.reason;
 
         toast.success(`${selectedJobs.size} jobs movidos para "${action === 'production' ? 'Em Produção' : 'No Jeito'}"`);
 
       setSelectedJobs(new Set());
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Erro ao processar ação em massa');
+    } finally {
+      // Também no erro: parte do lote pode ter sido gravada.
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
       queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
-    } catch {
-      toast.error('Erro ao processar ação em massa');
     }
   };
 

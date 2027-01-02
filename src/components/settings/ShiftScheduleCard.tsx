@@ -85,7 +85,7 @@ export function ShiftScheduleCard() {
               <p className="text-xs text-muted-foreground">{shiftLabelWithHours(chave, rascunho)}</p>
             </div>
             <div className="space-y-1">
-              <Label htmlFor={`turno-${chave}-inicio`} className="text-[10px] uppercase text-muted-foreground">Início</Label>
+              <Label htmlFor={`turno-${chave}-inicio`} className="text-xs uppercase text-muted-foreground">Início</Label>
               <Select
                 value={String(rascunho[chave].start)}
                 onValueChange={(v) => alterar(chave, 'start', Number(v))}
@@ -95,7 +95,7 @@ export function ShiftScheduleCard() {
               </Select>
             </div>
             <div className="space-y-1">
-              <Label htmlFor={`turno-${chave}-fim`} className="text-[10px] uppercase text-muted-foreground">Fim</Label>
+              <Label htmlFor={`turno-${chave}-fim`} className="text-xs uppercase text-muted-foreground">Fim</Label>
               <Select
                 value={String(rascunho[chave].end)}
                 onValueChange={(v) => alterar(chave, 'end', Number(v))}

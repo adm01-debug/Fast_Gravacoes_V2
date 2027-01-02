@@ -14,6 +14,7 @@ import {
   autoPromoteJobsSchema,
   calculateRankingsSchema,
   excelExportSchema,
+  lockoutRequestSchema,
   authHookPasswordVerificationSchema,
   mensagemLegadaSecurityAlert,
   mensagemLegadaSendEmailReport,
@@ -65,6 +66,17 @@ Deno.test("admin-reset-mfa: e-mail chega normalizado e tipo errado e recusado", 
   assertEquals(codigos(adminResetMfaSchema, { userId: 123 }).userId, "invalid_type");
   assertEquals(codigos(adminResetMfaSchema, { email: { a: 1 } }).email, "invalid_type");
   assertEquals(aceita(adminResetMfaSchema, { email: "a".repeat(255) }), false);
+});
+
+// ── check-login-lockout ───────────────────────────────────────────────────
+
+Deno.test("check-login-lockout: o gate do login Google manda e-mail vazio e passa (A.15.41)", () => {
+  // Corpo exato de AuthService.checkPreAuthGate. Recusado com 422, o navegador
+  // segue para o OAuth sem avaliar IP bloqueado, allowlist nem pais.
+  assertEquals(aceita(lockoutRequestSchema, { email: "", action: "check" }), true);
+  assertEquals(aceita(lockoutRequestSchema, { email: "a@b.com", action: "check" }), true);
+  assertEquals(aceita(lockoutRequestSchema, { email: "nao-e-email", action: "check" }), false);
+  assertEquals(aceita(lockoutRequestSchema, { action: "check" }), false);
 });
 
 // ── auto-promote-jobs ─────────────────────────────────────────────────────
