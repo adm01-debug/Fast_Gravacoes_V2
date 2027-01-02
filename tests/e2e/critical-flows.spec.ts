@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { login } from './helpers/e2e-setup';
+import { login, loginParaSair } from './helpers/e2e-setup';
 
 /**
  * End-to-end tests for the authentication flow, protected routes, and core navigation.
@@ -48,7 +48,7 @@ test.describe('Authentication and Authorization Flow', () => {
 
   test('User Logout Flow', async ({ page }) => {
     // Login first
-    await login(page);
+    await loginParaSair(page);
     await expect(page).toHaveURL('/', { timeout: 15000 });
 
     // Logout

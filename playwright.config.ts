@@ -21,12 +21,24 @@ export default defineConfig({
     reducedMotion: 'reduce',
   },
   projects: [
+    // E129: um login por execução. Se ele falhar, os projetos dependentes nem
+    // começam — a execução acaba em minutos, com a mensagem do login, em vez de
+    // repetir o mesmo erro em cada teste até estourar o tempo do job.
+    {
+      name: 'setup',
+      testMatch: /auth\.setup\.ts/,
+      teardown: 'teardown',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    { name: 'teardown', testMatch: /auth\.teardown\.ts/ },
     {
       name: 'chromium',
+      dependencies: ['setup'],
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'mobile-chrome',
+      dependencies: ['setup'],
       use: { ...devices['Pixel 5'] },
     },
   ],
