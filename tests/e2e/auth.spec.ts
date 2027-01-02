@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { login } from './helpers/e2e-setup';
+import { login, loginParaSair } from './helpers/e2e-setup';
 import { E2E_OPERATOR_EMAIL, E2E_OPERATOR_PASSWORD } from './helpers/credentials';
 import { expectDenied } from './helpers/e2e-setup';
 
@@ -32,7 +32,7 @@ test.describe('Auth Flow - Login/Logout', () => {
 
   test('should logout successfully', async ({ page }) => {
     // Login first
-    await login(page);
+    await loginParaSair(page);
     await expect(page).toHaveURL('/');
 
     // Perform logout
