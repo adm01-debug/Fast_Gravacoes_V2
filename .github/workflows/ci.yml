@@ -59,7 +59,7 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: 'npm'
@@ -157,7 +157,7 @@ jobs:
             git fetch --refetch --no-tags origin "$GITHUB_SHA" '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'
           fi
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: 'npm'
@@ -180,7 +180,7 @@ jobs:
 
       - name: Secret scanning (TruffleHog)
         # Pinned to v3 tag for supply-chain safety. Update periodically.
-        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
+        uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
         with:
           path: ./
           base: ${{ github.event.before || 'HEAD~1' }}
@@ -222,7 +222,7 @@ jobs:
       - name: Garantir a pasta inteira do executor
         run: git sparse-checkout disable && git config --local core.sparseCheckout false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: 'npm'
@@ -356,7 +356,7 @@ jobs:
       - name: Garantir a pasta inteira do executor
         run: git sparse-checkout disable && git config --local core.sparseCheckout false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: 'npm'
@@ -452,7 +452,7 @@ jobs:
           cat dist/bundle-diff.md >> $GITHUB_STEP_SUMMARY
 
       - name: Comment bundle diff on PR
-        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v2
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v2
         with:
           header: bundle-diff
           path: dist/bundle-diff.md
@@ -561,7 +561,7 @@ jobs:
       - name: Garantir a pasta inteira do executor
         run: git sparse-checkout disable && git config --local core.sparseCheckout false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: 'npm'
@@ -676,7 +676,7 @@ jobs:
       - name: Garantir a pasta inteira do executor
         run: git sparse-checkout disable && git config --local core.sparseCheckout false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: 'npm'
