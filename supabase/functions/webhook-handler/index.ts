@@ -14,7 +14,7 @@ import {
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 
-import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { checkRateLimit, getClientIp } from "../_shared/rateLimit.ts";
 
 // Tipos de dependência injetável — permite testar o handler sem rede/segredos.
 // deno-lint-ignore no-explicit-any
@@ -55,7 +55,7 @@ export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Res
     // Rate limit: 120 webhooks/min per source IP.
     const rateLimited = await checkRateLimit(supabase, {
       endpoint: "webhook-handler",
-      identity: { ip: req.headers.get("x-forwarded-for") ?? req.headers.get("x-real-ip") },
+      identity: { ip: getClientIp(req) },
       max: 120,
       windowSeconds: 60,
       corsHeaders: withRequestId(getCorsHeaders(req), requestId),

@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { checkRateLimit, getClientIp } from "../_shared/rateLimit.ts";
 import {
   COLUNAS_PERMITIDAS,
   colunaDeOrdem,
@@ -55,7 +55,7 @@ serve(async (req) => {
       identity: {
         userId: auth.ctx.userId,
         email: auth.ctx.email,
-        ip: req.headers.get("x-forwarded-for"),
+        ip: getClientIp(req),
       },
       max: 20,
       windowSeconds: 300,

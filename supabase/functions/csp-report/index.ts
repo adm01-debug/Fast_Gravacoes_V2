@@ -21,17 +21,7 @@ import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { jsonError } from "../_shared/auth.ts";
 import { camposDeZod } from "../_shared/contractError.ts";
 import { cspReportSchema } from "../_shared/validation.ts";
-
-// Último IP do XFF é o que o ingress anexou — o primeiro pode ser forjado
-// pelo cliente e driblaria o rate limit por IP.
-function getClientIp(req: Request): string | null {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) {
-    const last = fwd.split(",").pop()?.trim();
-    if (last) return last;
-  }
-  return req.headers.get("x-real-ip")?.trim() ?? null;
-}
+import { getClientIp } from "../_shared/rateLimit.ts";
 
 // Relatórios CSP reais têm < 4 KB. O schema não usa passthrough, então o zod
 // descarta campos extras — o `raw` persistido fica limitado aos campos

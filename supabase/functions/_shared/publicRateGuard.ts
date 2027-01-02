@@ -5,39 +5,29 @@
 // as tinha locais em csp-report/index.ts; aqui ficam em _shared para serem
 // reaproveitadas e testadas fora do runtime Deno:
 //
-//   1. getClientIp — ÚLTIMO IP do X-Forwarded-For. O primeiro é escrito pelo
-//      cliente: com ele, trocar o header a cada requisição dá um bucket novo
-//      e desliga o teto. sanitizeIp() continua pegando split(",")[0] para os
-//      callers atrás de verify_jwt; aqui o header já chega resolvido.
-//   2. createInboundThrottle — contador EM MEMÓRIA (por isolate, não durável)
-//      consultado ANTES de qualquer ida ao banco. Sem ele, cada requisição de
-//      um flood anônimo vira uma RPC + linhas em rate_limit_logs: escrita sem
-//      teto na produção.
-//   3. guardPublicRequest — reserva atômica do par per-IP + global
-//      (rate_limit_check_and_record_pair): requisição negada não grava NADA.
-//
-// Diferença deliberada em relação a checkRateLimit: aqui NÃO há fail-open
-// silencioso. Quando o teto não pode ser consultado, o resultado é
-// `unavailable` com o motivo, e quem chama decide — numa function pública com
-// a chave de serviço, seguir em frente sem teto e sem sinal é inaceitável.
+//   1. getClientIp ? o IP real do visitante, e mora em _shared/rateLimit.ts
+//      (uma implementa??o s? para o sistema todo): cf-connecting-ip e, na
+//      falta, o PRIMEIRO item do X-Forwarded-For. O ultimo item e um
+//      intermediario que muda a cada chamada, e o primeiro o cliente nao
+//      consegue trocar ? por isso ele e a chave.
 
-import { sanitizeIp, tooManyRequests } from "./rateLimit.ts";
+import { getClientIp, sanitizeIp, tooManyRequests } from "./rateLimit.ts";
 
 // deno-lint-ignore no-explicit-any
 type Supa = any;
 
 /**
- * Último IP do X-Forwarded-For — o que o ingress anexou. O primeiro pode ser
- * forjado pelo cliente e driblaria o teto por IP.
+ * IP real de quem chamou. Premissa MEDIDA em producao (23/12/2026, DP e Gifts),
+ * nao suposta:
+ *   - `cf-connecting-ip` traz o IP real; a Cloudflare responde 403 a quem tenta
+ *     forja-lo. E a primeira escolha.
+ *   - `x-forwarded-for` chega como "IP real, ..., proxy interno": o ULTIMO item
+ *     e um intermediario que muda a cada chamada. Usado como chave, o teto por
+ *     IP nunca acumula e o bloqueio de IP deixa de reconhecer a pessoa.
+ *   - Um `x-forwarded-for` escrito pelo cliente NAO altera o primeiro item,
+ *     entao o primeiro e o endereco real.
+ * Mesma ordem de Departamento_Pessoal_V3/supabase/functions/_shared/clientIp.ts.
  */
-export function getClientIp(req: Request): string | null {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) {
-    const last = fwd.split(",").pop()?.trim();
-    if (last) return last;
-  }
-  return req.headers.get("x-real-ip")?.trim() ?? null;
-}
 
 export type InboundThrottle = (key: string, max: number) => boolean;
 

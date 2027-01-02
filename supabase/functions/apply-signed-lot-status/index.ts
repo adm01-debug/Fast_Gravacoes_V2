@@ -17,6 +17,7 @@ import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { parseOrError } from "../_shared/validation.ts";
+import { getClientIp } from "../_shared/rateLimit.ts";
 
 export const statusDestinoSchema = z.enum(["consumed", "quarantine", "blocked", "active", "expired"]);
 
@@ -27,11 +28,6 @@ export const bodySchema = z.object({
   lot_ids: z.array(z.string().uuid()).min(1, "Nenhum lote informado").max(500),
 });
 
-function getClientIp(req: Request): string | null {
-  const forwardedFor = req.headers.get("x-forwarded-for");
-  if (forwardedFor) return forwardedFor.split(",")[0].trim();
-  return req.headers.get("x-real-ip")?.trim() ?? null;
-}
 
 export async function handler(req: Request): Promise<Response> {
   const preflight = handleCorsPreflight(req);

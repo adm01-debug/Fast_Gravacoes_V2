@@ -26,7 +26,7 @@ import {
   type ConferenciaDoManuseio,
 } from "../_shared/indicadores360.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { checkRateLimit, getClientIp } from "../_shared/rateLimit.ts";
 
 function jsonResponse(req: Request, data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -253,7 +253,7 @@ serve(async (req: Request) => {
   if (!viaCron) {
     const rateLimited = await checkRateLimit(supabase, {
       endpoint: 'erp-api',
-      identity: { ip: req.headers.get('x-forwarded-for') },
+      identity: { ip: getClientIp(req) },
       max: 600,
       windowSeconds: 60,
       corsHeaders: jsonHeaders,

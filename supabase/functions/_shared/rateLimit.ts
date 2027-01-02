@@ -16,7 +16,7 @@
 //   import { checkRateLimit } from "../_shared/rateLimit.ts";
 //   const limited = await checkRateLimit(supabase, {
 //     endpoint: "webhook-handler",
-//     identity: { ip: req.headers.get("x-forwarded-for") },
+//     identity: { ip: getClientIp(req) },
 //     max: 60,
 //     windowSeconds: 60,
 //     corsHeaders,
@@ -65,6 +65,29 @@ function isValidInet(ip: string): boolean {
 export function sanitizeIp(raw: string | null | undefined): string {
   const ip = (raw ?? "").split(",")[0].trim();
   return isValidInet(ip) ? ip : "0.0.0.0";
+}
+
+/**
+ * IP real de quem chamou. Premissa MEDIDA em producao (23/12/2026, DP e Gifts):
+ *   - `cf-connecting-ip` traz o IP real; a Cloudflare responde 403 a quem tenta
+ *     forja-lo.
+ *   - `x-forwarded-for` chega como "IP real, ..., proxy interno": o ULTIMO item
+ *     e um intermediario que muda a cada chamada. Usado como chave, o teto por
+ *     IP nunca acumula e o bloqueio deixa de reconhecer a pessoa.
+ *   - Um `x-forwarded-for` escrito pelo cliente NAO altera o primeiro item,
+ *     entao o primeiro e o endereco real.
+ * Mesma ordem de Departamento_Pessoal_V3/supabase/functions/_shared/clientIp.ts
+ * e de _shared/publicRateGuard.ts.
+ */
+export function getClientIp(req: Request): string | null {
+  const cf = req.headers.get("cf-connecting-ip")?.trim();
+  if (cf) return cf;
+  const fwd = req.headers.get("x-forwarded-for");
+  if (fwd) {
+    const first = fwd.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  return req.headers.get("x-real-ip")?.trim() ?? null;
 }
 
 function resolveKey(identity: RateLimitIdentity): { field: "user_id" | "user_email" | "ip_address"; value: string } {
