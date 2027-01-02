@@ -1,0 +1,120 @@
+# docs:
+#   gatilho: manual (workflow_dispatch), só a partir da main
+#   prova:   uma migration da main, liberada, entra junto com o registro numa transação só
+#   falha:   fecha sem aplicar; se a resposta do banco se perder, o log diz o que ficou registrado
+#   avisa:   quem disparou (execução vermelha)
+
+# Canal de banco sem publicar o resto: o deploy.yml aplica tudo que está pendente e publica as
+# funções; este aplica UM arquivo. A lógica e os testes estão em scripts/ci/canal-do-banco.mjs.
+
+name: Aplicar banco
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'conferir (só leitura) ou aplicar'
+        type: choice
+        options:
+          - conferir
+          - aplicar
+        default: conferir
+        required: true
+      arquivo:
+        description: 'Nome do arquivo de supabase/migrations/, sem pasta'
+        type: string
+        required: true
+      sha256:
+        description: 'sha256 do arquivo (64 caracteres)'
+        type: string
+        required: true
+      confirmacao:
+        description: 'Só no modo aplicar: digite APLICAR'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  statuses: read
+  pull-requests: read
+
+concurrency:
+  group: aplicar-banco
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  aplicar:
+    name: ${{ inputs.modo }} uma migration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MODO: ${{ inputs.modo }}
+      ARQUIVO: ${{ inputs.arquivo }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # achar o commit que trouxe o arquivo
+
+      - name: Conferir origem e entradas
+        env:
+          SHA256: ${{ inputs.sha256 }}
+          CONFIRMACAO: ${{ inputs.confirmacao }}
+        run: |
+          recusa() { echo "::error::$1. Nada foi executado no banco."; exit 1; }
+          [[ "${GITHUB_REF}" == "refs/heads/main" ]] || recusa "dispare a partir da main"
+          [[ "${MODO}" == "conferir" || "${MODO}" == "aplicar" ]] || recusa "modo inválido"
+          [[ "${MODO}" != "aplicar" || "${CONFIRMACAO}" == "APLICAR" ]] || recusa "confirmacao diferente de APLICAR"
+          [[ "${ARQUIVO}" =~ ^[0-9]{14}_[a-z0-9_]+\.sql$ ]] || recusa "nome de arquivo inválido"
+          [[ "${SHA256}" =~ ^[0-9a-f]{64}$ ]] || recusa "sha256 precisa ter 64 caracteres hexadecimais minúsculos"
+
+      - name: Exigir o mesmo arquivo que está na main agora
+        run: |
+          git fetch --no-tags origin main
+          atual="$(git rev-parse --verify "HEAD:supabase/migrations/${ARQUIVO}")"
+          na_main="$(git rev-parse --verify "FETCH_HEAD:supabase/migrations/${ARQUIVO}")"
+          if [[ "${atual}" != "${na_main}" ]]; then
+            echo "::error::o arquivo mudou na main depois deste disparo. Dispare de novo."
+            exit 1
+          fi
+
+      - name: Travas do arquivo e montagem da transação
+        env:
+          SHA256: ${{ inputs.sha256 }}
+        run: node scripts/ci/canal-do-banco.mjs travas "${ARQUIVO}" "${SHA256}" "${RUNNER_TEMP}/transacao.sql"
+
+      # A marca é um status do commit da PR, não do squash na main. Vale a entrega que deixou o
+      # arquivo como ele está: se foi editado depois, a liberação antiga não serve.
+      - name: Exigir "Liberacao de banco" verde na entrega
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit="$(git log -1 --format=%H HEAD -- "supabase/migrations/${ARQUIVO}")"
+          head="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${commit}/pulls" \
+            --jq "[.[] | select(.merged_at != null and .base.ref == \"main\" and .merge_commit_sha == \"${commit}\")] | .[0].head.sha // empty")"
+          if [[ -z "${head}" ]]; then
+            echo "::error::não achei a PR mergeada do commit ${commit}. Nada foi aplicado."
+            exit 1
+          fi
+          estado="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${head}/statuses?per_page=100" \
+            --jq '[.[] | select(.context == "Liberacao de banco")] | .[0].state // "ausente"')"
+          echo "commit ${commit} | head da PR ${head} | Liberacao de banco: ${estado}"
+          if [[ "${estado}" != "success" ]]; then
+            echo "::error::Liberacao de banco = ${estado}. Nada foi aplicado."
+            exit 1
+          fi
+
+      - name: Conferir o registro no banco (só leitura)
+        if: inputs.modo == 'conferir'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node scripts/ci/canal-do-banco.mjs conferir "${ARQUIVO}"
+
+      - name: Aplicar e registrar na mesma transação
+        if: inputs.modo == 'aplicar'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node scripts/ci/canal-do-banco.mjs aplicar "${ARQUIVO}" "${RUNNER_TEMP}/transacao.sql"

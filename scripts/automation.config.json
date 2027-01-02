@@ -931,6 +931,36 @@
       "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
     },
     {
+      "id": "legacy-ci-canal-do-banco",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/canal-do-banco.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/canal-do-banco.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow (aplicar-banco.yml e ci:test); nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-canal-do-banco-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/canal-do-banco.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/canal-do-banco.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por workflow (aplicar-banco.yml e ci:test); nao executado pelo dispatcher."
+    },
+    {
       "id": "legacy-ci-render-docs",
       "kind": "legacy",
       "files": [

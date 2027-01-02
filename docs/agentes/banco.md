@@ -104,6 +104,9 @@ Produtor: `scripts/supabase_snapshot/snapshot.py`, sessão `default_transaction_
 
 - `deploy.yml` (`push` em `main` + dispatch) — único caminho automático: `validate-supabase` (dry-run,
   qualquer ref) → `apply-migrations` (só `main`) → `deploy-edge-functions` (só `main`).
+- `aplicar-banco.yml` (**dispatch only, só `main`**) — aplica **um** arquivo de migration, com o registro na mesma
+  transação, sem publicar funções. Exige o sha256 do arquivo e `Liberacao de banco` verde na PR que o entregou;
+  `modo: conferir` (padrão) só lê. Entra na regra de DDL em produção: só com o sim do dono.
 - `db-admin.yml` (**dispatch only**) — `mode: inspect` (leitura, qualquer ref; GUC mascarado) ou `mode: apply` (**só
   `main`**): grava `app.settings.functions_base_url`, rotaciona `CRON_SECRET`, define
   `CSP_REPORT_ALLOWED_HOSTS`, reinstala o cron `auto-promote-jobs-fallback`.

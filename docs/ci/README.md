@@ -4,10 +4,11 @@
 > `--check` e falha se este arquivo divergir do bloco `# docs:` de cada workflow.
 > Para mudar o que está aqui, mude o bloco no YAML.
 
-**6 de 13 workflows se descrevem.**
+**7 de 14 workflows se descrevem.**
 
 | Workflow | Arquivo | Gatilho | O que prova | Quando falha | Quem é avisado | Custo/sem (min) | Falha (7 d) |
 |---|---|---|---|---|---|---|---|
+| Aplicar banco | [`aplicar-banco.yml`](../../.github/workflows/aplicar-banco.yml) | manual (workflow_dispatch), só a partir da main | uma migration da main, liberada, entra junto com o registro numa transação só | fecha sem aplicar; se a resposta do banco se perder, o log diz o que ficou registrado | quem disparou (execução vermelha) | — | — |
 | Branch Hygiene Audit | [`branch-hygiene-audit.yml`](../../.github/workflows/branch-hygiene-audit.yml) | agendado (segunda 07:56 UTC) e dispatch | issue [branch-hygiene] com patch-equivalentes, abandonadas, PRs paradas e comando de poda pronto; issue [kpi-actions] com o consumo de Actions da semana | o job fica vermelho e as issues não são atualizadas | issues [branch-hygiene] e [kpi-actions] (uma de cada, atualizadas no lugar) | — | — |
 | Contexto para agentes de IA (30 min) | [`contexto.yml`](../../.github/workflows/contexto.yml) | push em main que toque código, banco, scripts das automações ou docs/contexto/regras/manual/; a cada 30 min (minutos 3 e 33); dispatch | branch contexto com docs/contexto/{codigo,supabase,regras}/ regerados das três fontes de verdade (código em main, banco oficial, código+migrations+manual/) e docs/contexto/00-INDEX.md montado a partir dos manifests | falha fatal de produtor reprova o workflow; fontes com artefato publicam e as demais mantêm a última versão; erro de download impede a publicação | ninguém (a branch contexto é a prova; errors.md em supabase/ e erros_do_gerador em codigo/ listam seções com falha) | — | — |
 | Dependency Review | [`dependency-review.yml`](../../.github/workflows/dependency-review.yml) | PR para main. | Nenhuma dependência nova do PR tem vulnerabilidade conhecida de severidade alta ou crítica. | O job falha listando a dependência e o CVE; PRs do Dependabot e de forks são pulados. | O check fica vermelho no GitHub para o autor da PR. | — | — |
@@ -16,6 +17,13 @@
 | Settings Guard | [`settings-guard.yml`](../../.github/workflows/settings-guard.yml) | agendado (diario 07:15 UTC) e dispatch | o perimetro do GitHub (branch protection, merge, actions, environments) contra o baseline versionado | divergencia real deixa o job vermelho e abre/atualiza issue; ponto cego sai verde com aviso | issue [settings-guard] (label settings-guard) | — | — |
 
 ## Detalhe
+
+### Aplicar banco (`aplicar-banco.yml`)
+
+- **Gatilho:** manual (workflow_dispatch), só a partir da main
+- **O que prova:** uma migration da main, liberada, entra junto com o registro numa transação só
+- **Quando falha:** fecha sem aplicar; se a resposta do banco se perder, o log diz o que ficou registrado
+- **Quem é avisado:** quem disparou (execução vermelha)
 
 ### Branch Hygiene Audit (`branch-hygiene-audit.yml`)
 
