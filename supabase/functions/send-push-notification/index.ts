@@ -3,6 +3,7 @@ import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { encryptPushPayload } from "../_shared/webpushEncrypt.ts";
 import { parseOrError } from "../_shared/validation.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { secretEquals } from "../_shared/secretEquals.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { pushNotificationPayloadSchema } from "../_shared/validation.ts";
 import {
@@ -423,15 +424,26 @@ Deno.serve(async (req: Request): Promise<Response> => {
     // Accept service-role key (internal Edge Function calls) or valid user JWT
     const authHeader = req.headers.get("Authorization") || req.headers.get("authorization");
     const providedKey = authHeader?.match(/^Bearer\s+(.+)$/i)?.[1];
-    if (!providedKey) {
+    // E097: o despacho do pg_cron entra com x-cron-secret. public.dispatch_pending_push nao
+    // envia mais a service_role_key guardada no banco (era a recusa 401 de um pedido por
+    // minuto); quem manda o segredo do cron so pode fazer isto, nunca o envio avulso.
+    // verify_jwt=false: o gateway nao valida JWT antes do codigo, entao sem Authorization
+    // so passa quando o modo e dispatch_pending e o x-cron-secret confere.
+    const modoDespacho = new URL(req.url).searchParams.get("mode") === "dispatch_pending";
+    const segredoCron = Deno.env.get("CRON_SECRET") ?? "";
+    const cronAutorizado =
+      modoDespacho &&
+      segredoCron !== "" &&
+      secretEquals(req.headers.get("x-cron-secret") ?? "", segredoCron);
+    let callerUserId: string | null = null;
+    const isServiceRole = providedKey === supabaseServiceKey;
+    if (!providedKey && !cronAutorizado) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       });
     }
-    let callerUserId: string | null = null;
-    const isServiceRole = providedKey === supabaseServiceKey;
-    if (!isServiceRole) {
+    if (!isServiceRole && !cronAutorizado) {
       const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
       const userClient = createClient(supabaseUrl, anonKey);
       const { data: { user }, error: authError } = await userClient.auth.getUser(providedKey);
@@ -468,8 +480,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
       if (rateLimited) return rateLimited;
     }
 
-    // G18: despacho das linhas 'pending' (so a service role: e o pg_cron).
-    if (isServiceRole && new URL(req.url).searchParams.get("mode") === "dispatch_pending") {
+    // G18: despacho das linhas 'pending' (service role ou, desde a E097, o segredo do cron).
+    if ((isServiceRole || cronAutorizado) && modoDespacho) {
       if (!vapidPublicKey || !vapidPrivateKey) {
         return new Response(
           JSON.stringify({ error: "Envio de push nao configurado: VAPID_PUBLIC_KEY e/ou VAPID_PRIVATE_KEY ausentes", claimed: 0 }),
